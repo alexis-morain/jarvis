@@ -20,6 +20,7 @@
   let data = { agents: [], builtin: [], families: [], models: [], connectors: [] };
   let active = null;      // { id, name, icon }
   let editing = null;     // agent being edited, or {} for a new one
+  let editingBuiltin = false;
 
   async function load() {
     const d = await api("GET", "/api/agents");
@@ -92,9 +93,9 @@
 
   // ---- Agents window: list ----
   function openWindow() { $("agents").hidden = false; showList(); load(); }
-  function showList() { editing = null; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
+  function showList() { editing = null; editingBuiltin = false; $("agents-title").textContent = "Agents"; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
   window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
-  window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id); if (a) showForm(a); else showList(); };
+  window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) showForm(a); else showList(); };
   window.openAgentExamples = () => { $("agents").hidden = false; showExamples(); };
   window.openSkills = () => { window.showView("home"); if (window.refreshCasquettes) window.refreshCasquettes(); };
 
@@ -297,21 +298,27 @@
   $("ag-name").addEventListener("input", nameHint);
   function showForm(a) {
     editing = a || {};
+    editingBuiltin = !!(a && a.id === "jarvis");
     $("agents-list-view").hidden = true;
     $("agents-examples-view").hidden = true;
     $("agents-form").hidden = false;
     $("ag-msg").textContent = "";
+    $("agent-icon-name").hidden = editingBuiltin;
+    $("agent-triggers").hidden = editingBuiltin;
+    $("agent-delivery").hidden = editingBuiltin;
+    $("agent-limits").hidden = editingBuiltin;
+    $("agents-title").textContent = editingBuiltin ? "Agent · Jarvis" : "Agent";
     $("ag-icon").value = (a && a.icon) || "";
     $("ag-name").value = (a && a.name) || "";
     nameHint();
-    $("ag-persona").value = (a && a.persona) || "";
+    $("ag-persona").value = (a && (a.personality || a.persona)) || "";
     if (window.Identity) {
       avatarPick = window.Identity.avatarPicker((a && a.avatar) || "", a || {});
       voicePick = window.Identity.voicePicker((a && a.voice) || "", () => $("ag-name").value);
       $("ag-avatar").replaceChildren(avatarPick.el);
       $("ag-voice").replaceChildren(voicePick.el);
     }
-    const trig = (type) => (a ? a.triggers.find((t) => t.type === type) : null);
+    const trig = (type) => (a && a.triggers || []).find((t) => t.type === type);
     for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.checked = a ? !!trig(box.dataset.trig) : box.dataset.trig === "manual";
     $("ag-keyword").value = (trig("voice") || {}).keyword || "";
     $("ag-keys").value = (trig("shortcut") || {}).keys || "";
@@ -319,35 +326,54 @@
     syncSubs();
     const tools = $("ag-tools");
     tools.innerHTML = "";
-    const allowed = new Set(a ? a.capabilities.tools : []);
+    const allowed = new Set(a && a.capabilities ? a.capabilities.tools : []);
     for (const f of data.families) {
       const l = el("label", "check-row");
       const c = document.createElement("input");
       c.type = "checkbox"; c.value = f.id; c.checked = allowed.has(f.id);
       const ceiling = new Set(data.ceiling || []);
-      if (!ceiling.has(f.id)) { c.disabled = true; l.classList.add("muted"); }
+      if (editingBuiltin || !ceiling.has(f.id)) { c.disabled = true; l.classList.add("muted"); }
       l.append(c, " ", f.id.startsWith("mcp:") ? own("span", "", f.label) : el("span", "", f.label));
       tools.append(l);
     }
     tools.append(el("p", "muted small", "Chaque action reste à confirmer, comme dans le Dialogue."));
+    loadAgentSkills(a && a.id);
     const sel = $("ag-model");
     sel.innerHTML = "";
     sel.append(new Option(T("Ta liste de conversation (recommandé)"), ""));
     for (const m of data.models) { const o = new Option(m.label, m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
     sel.value = a && a.model ? a.model.provider + "|" + (a.model.model || "") : "";
     if (sel.selectedIndex < 0) sel.value = "";
-    $("ag-phone").checked = !!(a && a.delivery.includes("phone"));
+    $("ag-phone").checked = !!(a && a.delivery && a.delivery.includes("phone"));
     const cons = $("ag-connectors");
     cons.innerHTML = "";
     for (const c of data.connectors) {
       const l = el("label", "check-row");
       const box = document.createElement("input");
-      box.type = "checkbox"; box.value = "connector:" + c.id; box.checked = !!(a && a.delivery.includes("connector:" + c.id));
+      box.type = "checkbox"; box.value = "connector:" + c.id; box.checked = !!(a && a.delivery && a.delivery.includes("connector:" + c.id));
       l.append(box, " ", own("span", "", (c.type === "slack" ? "Slack" : "Webhook") + " · " + c.name));
       cons.append(l);
     }
-    $("ag-calls").value = (a && a.limits.callsPerDay) || 20;
+    $("ag-calls").value = (a && a.limits && a.limits.callsPerDay) || 20;
     $("ag-name").focus();
+  }
+  let skillSnapshot = [];
+  let skillAgentId = "";
+  async function loadAgentSkills(agentId) {
+    const root = $("ag-skills"); root.replaceChildren(); skillSnapshot = [];
+    skillAgentId = agentId || "";
+    if (!agentId) return;
+    const r = await api("GET", "/api/casquettes");
+    if (r.error) { root.textContent = r.error; return; }
+    const wearers = ["jarvis", ...data.agents.map(x => x.id)];
+    skillSnapshot = r.items || [];
+    for (const skill of skillSnapshot) {
+      const label = el("label", "check-row"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.value = skill.id;
+      cb.checked = !skill.agents || !skill.agents.length || skill.agents.includes(agentId);
+      label.append(cb, " ", own("span", "", (skill.icon ? skill.icon + " " : "") + skill.name)); root.append(label);
+    }
+    root.dataset.agentId = agentId; root.dataset.wearers = JSON.stringify(wearers);
   }
   for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.addEventListener("change", syncSubs);
   $("ag-keys").addEventListener("keydown", (e) => {
@@ -373,16 +399,33 @@
     const delivery = ["page"];
     if ($("ag-phone").checked) delivery.push("phone");
     for (const c of document.querySelectorAll("#ag-connectors input:checked")) delivery.push(c.value);
-    const body = {
+    const body = editingBuiltin ? {
+      name: $("ag-name").value, avatar: avatarPick ? avatarPick.value() : "", personality: $("ag-persona").value,
+      voice: voicePick ? voicePick.value() : "", model: provider ? { provider, model } : null,
+    } : {
       name: $("ag-name").value, icon: $("ag-icon").value, persona: $("ag-persona").value, triggers,
       avatar: avatarPick ? avatarPick.value() : undefined, voice: voicePick ? voicePick.value() : undefined,
       capabilities: { tools: [...document.querySelectorAll("#ag-tools input:checked")].map((c) => c.value) },
       model: provider ? { provider, model } : null, delivery, limits: { callsPerDay: +$("ag-calls").value || 20 },
     };
     $("ag-save").disabled = true;
-    const r = editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
+    const r = editingBuiltin ? await api("PUT", "/api/agents/jarvis/identity", body) : editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
     $("ag-save").disabled = false;
     if (r.error) { $("ag-msg").textContent = r.error; return; }
+    if (skillAgentId) {
+      const wearers = JSON.parse($("ag-skills").dataset.wearers || "[]");
+      for (const skill of skillSnapshot) {
+        const cb = [...$("ag-skills").querySelectorAll("input")].find(x => x.value === skill.id);
+        if (!cb) continue;
+        const old = !skill.agents || !skill.agents.length ? true : skill.agents.includes(skillAgentId);
+        if (old === cb.checked) continue;
+        const agents = skill.agents && skill.agents.length ? skill.agents.slice() : wearers.slice();
+        if (cb.checked && !agents.includes(skillAgentId)) agents.push(skillAgentId);
+        if (!cb.checked) { const i = agents.indexOf(skillAgentId); if (i >= 0) agents.splice(i, 1); }
+        const saved = await api("PUT", "/api/casquettes/" + encodeURIComponent(skill.id), { ...skill, agents });
+        if (saved.error) { $("ag-msg").textContent = saved.error; return; }
+      }
+    }
     apply(r);
     showList();
   });

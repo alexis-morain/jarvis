@@ -156,6 +156,7 @@
   function edit(id) {
     const it = get(id);
     if (!it.builtin) { if (window.openAgentForm) window.openAgentForm(id); return; }
+    if (window.openAgentForm) { window.openAgentForm(id); return; }
     const role = modal.querySelector(".identity-role");
     role.textContent = "";
     role.append(el("span", "", "Agent"), " ", el("span", "", it.role || ""));

@@ -563,10 +563,15 @@
         next[u] = list;
       }
       if (!touched) return;
-      const body = {};
-      for (const u of USES) body[u] = bare(next[u]);
-      const r = await api("PUT", "/api/ai/chains", body);
-      if (!r.error && r.providers) ai = normalize(r);
+      const saved = await api("PUT", "/api/ai/chains", { dictation: bare(next.dictation) });
+      if (saved.error || !saved.providers) return;
+      ai = normalize(saved);
+      for (const appId of ["dialogue", "reunion", "focus", "assistant", "planification"]) {
+        const body = { models: bare(next.chat) };
+        if (appId === "reunion") body.transcriptionModels = bare(next.transcription);
+        const r = await api("PUT", "/api/apps/" + appId + "/models", body);
+        if (r.error || !r.ok) return;
+      }
     }
 
     // ---------- whisper.cpp on this PC ----------
