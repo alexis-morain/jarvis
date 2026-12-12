@@ -1853,7 +1853,7 @@ function loadProvider() {
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.
-const DONATION_URL = "";
+const DONATION_URL = "https://buy.stripe.com/dRmcMX1PEcXmc0raIH9k406";
 
 async function loadStartup() {
   if (DONATION_URL) { $("donate-link").href = DONATION_URL; $("donate-row").hidden = false; }
