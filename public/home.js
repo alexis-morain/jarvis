@@ -64,12 +64,14 @@
     grid.innerHTML = "";
     const I = window.Identity;
     for (const c of CARDS) {
-      const it = I ? I.get(c.id) : { name: ROLES[c.id] };
+      // only Jarvis is an agent since #309: the other cards are apps, until the home page is redone (#310)
+      const agent = c.id === "dialogue" && I;
+      const it = agent ? I.get("jarvis") : { name: ROLES[c.id] };
       grid.appendChild(card({
-        face: I ? I.avatarEl(it, 48) : tabIcon(c.tab), name: it.name, role: ROLES[c.id], text: c.text,
+        face: agent ? I.avatarEl(it, 48) : tabIcon(c.tab), name: it.name, role: agent ? ROLES[c.id] : "", text: c.text,
         // Focus is a window, not a view: it opens over the home page as it does over any tab
         open: () => (c.view ? window.showView(c.view) : c.id === "assistant" ? window.openAssistant() : window.openFocus && window.openFocus()),
-        edit: I ? () => I.edit(c.id) : null, editLabel: T("Personnaliser l'agent"),
+        edit: agent ? () => I.edit("jarvis") : null, editLabel: T("Personnaliser l'agent"),
       }));
     }
     for (const a of (I ? I.list().agents : [])) {

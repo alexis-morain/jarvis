@@ -39,11 +39,12 @@
   }
   // { id, name, avatar, icon, voice, role?, fields?, builtin } of a built-in or added agent; the Dialogue when unknown.
   function get(id) {
+    if (!id || id === "dialogue") id = "jarvis";   // Jarvis's id before #309
     const b = data.builtin.find((x) => x.id === id);
     if (b) return b;
     const a = data.agents.find((x) => x.id === id);
     if (a) return { ...a, fields: ["name", "avatar", "personality", "voice"], builtin: false };
-    return data.builtin.find((x) => x.id === "dialogue") || { id: "dialogue", name: "Jarvis", avatar: "g:jarvis", voice: "", builtin: true };
+    return data.builtin.find((x) => x.id === "jarvis") || { id: "jarvis", name: "Jarvis", avatar: "g:jarvis", voice: "", builtin: true };
   }
   const voiceFor = (id) => (get(id).voice || "");
 

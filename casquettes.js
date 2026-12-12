@@ -1,4 +1,5 @@
-// Casquettes (#302): a shared library of expertises (SEO, marketing lead, proofreader…) that any agent may wear
+// Casquettes (#302), called "Skills" in what the user sees since #308 (the file, the routes and the [[CASQUETTE]] tag keep
+// their name, so they never meet the savoir-faire of skills-store.js and /api/skills): a shared library of expertises (SEO, marketing lead, proofreader…) that any agent may wear
 // when a request calls for it. Unlike an agent (a whole persona with triggers), a casquette is only a consigne and an
 // optional model. The model sees a short index and writes [[CASQUETTE: nom]]; the consigne comes back in the same turn,
 // like [[LIRE_SAVOIRFAIRE]]. Kept in casquettes.json; every text goes through memory.js's filter, since it is reread as guidance.
@@ -9,8 +10,12 @@ const memory = require("./memory");
 const MAX = 30, NAME_MAX = 40, ABOUT_MAX = 120, CONSIGNE_MAX = 4000, ICON_MAX = 4;
 const INDEX_MAX = 2000;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
-// agent ids a casquette may be limited to: the built-in ones (agents.js BUILTIN) and added agents
+// agent ids a casquette may be limited to: "jarvis" (agents.js) and added agents
 const AGENT_RE = /^[0-9a-z]{3,30}$/;
+// Before #309 the apps were agents: "dialogue" was Jarvis; the other former ids are apps now and limit nothing.
+const FORMER_APPS = new Set(["notes", "reunion", "focus", "assistant"]);
+const agentIds = (list) => [...new Set((Array.isArray(list) ? list : []).map(String).filter((a) => AGENT_RE.test(a) && !FORMER_APPS.has(a)).map((a) => (a === "dialogue" ? "jarvis" : a)))].slice(0, 40);
+const who = (agentId) => (!agentId || agentId === "dialogue" ? "jarvis" : String(agentId));
 
 let FILE = "";
 let data = null;
@@ -25,6 +30,7 @@ function read() {
   if (data) return data;
   try { data = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (_) { data = null; }
   if (!data || !Array.isArray(data.items)) data = { items: [] };
+  for (const c of data.items) if (c && c.agents) c.agents = agentIds(c.agents);
   return data;
 }
 function write() {
@@ -37,13 +43,13 @@ function write() {
 const all = () => read().items.slice().sort((a, b) => a.name.localeCompare(b.name, "fr"));
 const get = (id) => read().items.find((c) => c.id === id) || null;
 // an empty agents list means every agent may wear it
-const allowedFor = (c, agentId) => !c.agents || !c.agents.length || c.agents.includes(agentId);
+const allowedFor = (c, agentId) => !c.agents || !c.agents.length || c.agents.includes(who(agentId));
 const forAgent = (agentId) => all().filter((c) => allowedFor(c, agentId));
 
 const REFUSED = {
-  link: "Refusé : la casquette contient une adresse web suspecte.",
-  invisible: "Refusé : la casquette contient des caractères invisibles.",
-  injection: "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.",
+  link: "Refusé : le skill contient une adresse web suspecte.",
+  invisible: "Refusé : le skill contient des caractères invisibles.",
+  injection: "Refusé : le skill ressemble à une consigne pour contourner les règles de Jarvis.",
 };
 
 // -> { out } | { error }
@@ -52,23 +58,23 @@ function check(b = {}) {
   const about = oneLine(b.about, ABOUT_MAX);
   const consigne = String(b.consigne || "").replace(/\r\n/g, "\n").trim().slice(0, CONSIGNE_MAX);
   const icon = oneLine(b.icon, ICON_MAX);
-  if (!name) return { error: "Donne un nom à la casquette." };
-  if (!consigne) return { error: "Écris la consigne de la casquette : son expertise et sa façon de travailler." };
+  if (!name) return { error: "Donne un nom au skill." };
+  if (!consigne) return { error: "Écris la consigne du skill : son expertise et sa façon de travailler." };
   const reason = memory.check(name) || memory.check(about) || memory.check(consigne);
   if (reason) return { error: REFUSED[reason] || REFUSED.injection };
   const m = b.model && typeof b.model === "object" && typeof b.model.provider === "string" && /^[a-z]{2,20}$/.test(b.model.provider)
     ? { provider: b.model.provider, model: oneLine(b.model.model, 120) } : null;
-  const agents = [...new Set((Array.isArray(b.agents) ? b.agents : []).map(String).filter((a) => AGENT_RE.test(a)))].slice(0, 40);
+  const agents = agentIds(b.agents);
   return { out: { name, about, consigne, icon, model: m, agents } };
 }
 
 function create(b) {
   const d = read();
-  if (d.items.length >= MAX) return { error: `Pas plus de ${MAX} casquettes.` };
+  if (d.items.length >= MAX) return { error: `Pas plus de ${MAX} skills.` };
   const c = check(b);
   if (c.error) return c;
   const id = slug(c.out.name) || "casquette";
-  if (get(id)) return { error: "Une casquette porte déjà ce nom." };
+  if (get(id)) return { error: "Un skill porte déjà ce nom." };
   const item = { id, ...c.out, createdAt: new Date().toISOString() };
   d.items.push(item);
   write();
@@ -76,11 +82,11 @@ function create(b) {
 }
 function edit(id, b) {
   const old = get(id);
-  if (!old) return { error: "Casquette introuvable." };
+  if (!old) return { error: "Skill introuvable." };
   const c = check(b);
   if (c.error) return c;
   const nid = slug(c.out.name) || old.id;
-  if (nid !== old.id && get(nid)) return { error: "Une casquette porte déjà ce nom." };
+  if (nid !== old.id && get(nid)) return { error: "Un skill porte déjà ce nom." };
   Object.assign(old, c.out, { id: nid, updatedAt: new Date().toISOString() });
   write();
   return { casquette: old };
@@ -89,7 +95,7 @@ function remove(id) {
   const d = read();
   const n = d.items.length;
   d.items = d.items.filter((c) => c.id !== id);
-  if (d.items.length === n) return { error: "Casquette introuvable." };
+  if (d.items.length === n) return { error: "Skill introuvable." };
   write();
   return { ok: true };
 }

@@ -15,9 +15,10 @@ const DEFAULT_DISTRACTIONS = "YouTube, Instagram, Facebook, TikTok, X, Twitter, 
 function init(opts) {
   FILE = path.join(opts.dataDir, "focus.json");
   // prompts are French; in another language the model is told to write in that language
-  complete = (prompt) => {
+  // agentId: the session's agent (#309), Jarvis by default
+  complete = (prompt, agentId = "") => {
     const l = opts.getLanguage ? opts.getLanguage() : "fr";
-    return opts.complete(l && l !== "fr" ? prompt + `\n\nIMPORTANT : écris tous les textes (étapes, bilan) en ${languageName(l)}, et non en français.` : prompt);
+    return opts.complete(l && l !== "fr" ? prompt + `\n\nIMPORTANT : écris tous les textes (étapes, bilan) en ${languageName(l)}, et non en français.` : prompt, { agentId });
   };
   toLauncher = opts.toLauncher;
   toPage = opts.toPage;
@@ -48,7 +49,7 @@ function publicState() {
   if (!session) return { active: false };
   const s = session;
   return {
-    active: s.active, id: s.id, task: s.task, minutes: s.minutes, startedAt: s.startedAt, endsAt: s.endsAt, endedAt: s.endedAt || null,
+    active: s.active, id: s.id, task: s.task, minutes: s.minutes, agentId: s.agentId || "", startedAt: s.startedAt, endsAt: s.endsAt, endedAt: s.endedAt || null,
     steps: s.steps, current: s.steps.findIndex((x) => !x.done), distractions: s.distractions.length,
     summary: s.summary || "", summaryPending: !!s.summaryPending, reason: s.reason || "",
   };
@@ -79,8 +80,9 @@ function parseSteps(text) {
   return lines.slice(0, 5);
 }
 
-async function start({ task, minutes, distractions } = {}) {
+async function start({ task, minutes, distractions, agentId } = {}) {
   task = String(task || "").trim().slice(0, 500);
+  agentId = /^[0-9a-z]{3,30}$/.test(String(agentId || "")) ? String(agentId) : "";
   minutes = Math.round(Number(minutes));
   if (!task) return { error: "Dis-moi sur quoi tu veux travailler." };
   if (!(minutes >= 5 && minutes <= 240)) return { error: "Choisis une durée entre 5 minutes et 4 heures." };
@@ -94,7 +96,7 @@ Réponds UNIQUEMENT par un tableau JSON de chaînes, sans aucun autre texte. Exe
   let steps = [];
   try {
     // Do not wait for the AI more than 15 s: start with simple steps instead.
-    const r = await Promise.race([complete(prompt), new Promise((ok) => setTimeout(() => ok({ error: "lent" }), 15000))]);
+    const r = await Promise.race([complete(prompt, agentId), new Promise((ok) => setTimeout(() => ok({ error: "lent" }), 15000))]);
     if (!r.error) steps = parseSteps(r.text);
   } catch (_) {}
   if (steps.length < 2) steps = ["Préparer ce qu'il te faut", task.length < 70 ? task : "Avancer sur la tâche", "Relire et conclure"];
@@ -102,7 +104,7 @@ Réponds UNIQUEMENT par un tableau JSON de chaînes, sans aucun autre texte. Exe
   const now = Date.now();
   session = {
     id: new Date(now).toISOString().replace(/[:.]/g, "-"),
-    active: true, task, minutes, startedAt: now, endsAt: now + minutes * 60000,
+    active: true, task, minutes, agentId, startedAt: now, endsAt: now + minutes * 60000,
     steps: steps.map((text) => ({ text, done: false, at: null })), distractions: [],
   };
   arm();
@@ -161,7 +163,7 @@ Décrochages (site ou appli qui distrait ouvert) : ${s.distractions.length}${Obj
 Écris 3 à 5 phrases courtes : ce qui est accompli, les décrochages sans juger, et un conseil concret pour la prochaine fois (par exemple par où reprendre). Texte simple, pas de titre, pas de liste, pas d'emoji.`;
   let summary = "";
   try {
-    const r = await complete(prompt);
+    const r = await complete(prompt, s.agentId || "");
     summary = r.error ? "" : String(r.text || "").trim();
   } catch (_) {}
   if (!summary) summary = `Tu as fait ${done.length} étape${done.length > 1 ? "s" : ""} sur ${s.steps.length} en ${realMin} minutes, avec ${s.distractions.length} décrochage${s.distractions.length > 1 ? "s" : ""}.`;
@@ -169,7 +171,7 @@ Décrochages (site ou appli qui distrait ouvert) : ${s.distractions.length}${Obj
   s.summaryPending = false;
   const d = load();
   const entry = {
-    id: s.id, task: s.task, minutes: s.minutes, realMinutes: realMin, startedAt: s.startedAt, endedAt: s.endedAt, reason,
+    id: s.id, task: s.task, minutes: s.minutes, agentId: s.agentId || "", realMinutes: realMin, startedAt: s.startedAt, endedAt: s.endedAt, reason,
     steps: s.steps, distractions: s.distractions.length, sites, summary,
   };
   store({ history: [entry, ...(d.history || [])].slice(0, 200) });

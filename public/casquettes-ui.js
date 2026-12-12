@@ -20,7 +20,7 @@
 
   // the agents that talk with someone: Jarvis, the Assistant and the added ones
   const wearers = () => [
-    ...agents.builtin.filter((b) => b.id === "dialogue" || b.id === "assistant").map((b) => ({ id: b.id, name: b.name })),
+    ...agents.builtin.map((b) => ({ id: b.id, name: b.name })),
     ...agents.agents.map((a) => ({ id: a.id, name: a.name })),
   ];
   const nameOf = (id) => (wearers().find((w) => w.id === id) || {}).name || id;

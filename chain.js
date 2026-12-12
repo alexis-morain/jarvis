@@ -1,12 +1,27 @@
-// Ordered model lists, one per usage (dictation, meeting transcription, chat and summaries),
-// and the state of each model: paused after a quota error or an overload, blocked by a refused key or an unknown model.
+// Ordered model lists: dictation (global), one per app (#309: dialogue, reunion, focus, assistant, planification) and the
+// meeting transcription (shown with the Réunion app), and the state of each model: paused after a quota error or an overload, blocked by a refused key or an unknown model.
 // Jarvis tries the first available model of a list; availability is inferred from the services' answers.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { PROVIDERS, paidOnly, localName } = require("./providers");
 
+// Kinds of model: what a service can do. "chat" is the kind of every app list.
 const USAGES = ["dictation", "transcription", "chat"];
+// Apps (#308, #309): the frames where the AI works, each with its own ordered list of chat models.
+// images: its answers may carry a capture (the Assistant); transcription: the meeting transcription list belongs to it.
+const APPS = [
+  { id: "dialogue", name: "Dialogue" },
+  { id: "reunion", name: "Réunion", transcription: true },
+  { id: "focus", name: "Focus" },
+  { id: "assistant", name: "Assistant", images: true },
+  { id: "planification", name: "Planification" },
+];
+const APP_IDS = APPS.map((a) => a.id);
+const isApp = (id) => APP_IDS.includes(id);
+// Every stored list.
+const LISTS = ["dictation", "transcription", ...APP_IDS];
+const kindOf = (list) => (isApp(list) ? "chat" : list);
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
 const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
 const LOCAL_URL_RE = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i;
@@ -35,6 +50,7 @@ const ENGINES = {
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function compatible(usage, provider) {
+  usage = kindOf(usage);
   if (usage === "chat") return !!PROVIDERS[provider];
   if (usage === "dictation" && provider === "chrome") return true;
   return has(STT_DEFAULTS, provider);
@@ -97,7 +113,7 @@ function fromOldEntries(usage, entries) {
   for (const e of Array.isArray(entries) ? entries : []) {
     if (!e || typeof e !== "object") continue;
     const models = (Array.isArray(e.models) ? e.models : []).map(String).filter((m) => MODEL_RE.test(m));
-    const defaults = (usage === "chat" ? CHAT_DEFAULTS : STT_DEFAULTS)[e.provider] || [];
+    const defaults = (kindOf(usage) === "chat" ? CHAT_DEFAULTS : STT_DEFAULTS)[e.provider] || [];
     for (const model of models.length ? models : defaults.length ? defaults : [""]) out.push({ provider: e.provider, model, baseUrl: e.baseUrl });
   }
   return normalizeList(usage, out);
@@ -147,14 +163,29 @@ function migrate(usage, s) {
   return legacyDictation(s);
 }
 
-// The three lists of the settings, migrated from the old fields when they were never saved.
+// The item first, the rest of the list after it (an agent's pinned model, the Assistant's former model).
+function pinnedFirst(list, item) {
+  if (!item || !item.provider) return list;
+  const found = list.find((i) => i.provider === item.provider && (i.model || "") === (item.model || "")) || null;
+  return found ? [found, ...list.filter((i) => i !== found)] : list;
+}
+
+// Every list of the settings, migrated from the old fields when they were never saved.
+// An app list never saved starts from the former single chat list (#309); the Assistant's starts with its former
+// model (assistantModel, #302). `chat` is a read-only alias of the Dialogue's list, for older readers.
 function listsOf(s) {
   s = s || {};
   const saved = s.chains && typeof s.chains === "object" ? s.chains : {};
   const out = {};
-  for (const usage of USAGES) {
+  for (const usage of ["dictation", "transcription"]) {
     out[usage] = Array.isArray(saved[usage]) ? normalizeList(usage, saved[usage]) : migrate(usage, s);
   }
+  const chat = Array.isArray(saved.chat) ? normalizeList("chat", saved.chat) : migrate("chat", s);
+  for (const app of APP_IDS) {
+    if (Array.isArray(saved[app])) out[app] = normalizeList(app, saved[app]);
+    else out[app] = app === "assistant" ? pinnedFirst(chat, s.assistantModel) : chat.slice();
+  }
+  out.chat = out.dialogue;
   return out;
 }
 
@@ -167,14 +198,14 @@ function withItems(list, items) {
 }
 function withoutProvider(lists, provider) {
   const out = {};
-  for (const usage of USAGES) out[usage] = (lists[usage] || []).filter((i) => i.provider !== provider);
+  for (const usage of LISTS) out[usage] = (lists[usage] || []).filter((i) => i.provider !== provider);
   return out;
 }
 // Takes one address of "custom" / "ollama" out of the lists (an Ollama item without address is the default one).
 function withoutInstance(lists, provider, baseUrl, defaultUrl = "") {
   const at = (i) => i.baseUrl || defaultUrl;
   const out = {};
-  for (const usage of USAGES) out[usage] = (lists[usage] || []).filter((i) => !(i.provider === provider && at(i) === baseUrl));
+  for (const usage of LISTS) out[usage] = (lists[usage] || []).filter((i) => !(i.provider === provider && at(i) === baseUrl));
   return out;
 }
 // Puts the item first; used by the older settings forms, which pick one engine or model.
@@ -205,7 +236,7 @@ const customKeyName = (url) => "CUSTOM_API_KEY_" + crypto.createHash("sha256").u
 function keyFor(usage, item, keys, settings = {}) {
   if (item.provider === "chrome" || item.provider === "local") return "";
   const p = PROVIDERS[item.provider];
-  const legacy = usage === "chat" ? "" : keys[usage === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"] || "";
+  const legacy = kindOf(usage) === "chat" ? "" : keys[usage === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"] || "";
   const legacyUrl = cleanUrl(((settings.legacyUrls || {})[usage]) || "");
   // each custom service has its own key (#284); the single older key only serves the address saved with it
   if (item.provider === "custom") {
@@ -336,11 +367,17 @@ function classify(item, r, now = Date.now()) {
     return { kind: "minute", until: Math.min(t && t > now ? t : now + MINUTE_MS, now + MAX_WAIT_MS) };
   }
   if (r.timedOut || status === 0 || status === 408 || status >= 500) return { kind: "overload" };
+  // a text-only model, asked again without the images, that still failed (#304): the next model may do better
+  if (r.noImage) return { kind: "vision" };
   return { kind: "other" };
 }
 
 // Kinds that move on to the next model of the list.
-const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "day", "limit", "overload"]);
+const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "day", "limit", "overload", "vision"]);
+// Kinds that only say "too many requests right now": when every model ends on one of these, the user is told to
+// raise their quotas or add a model (#304), instead of the last service's own message.
+const LIMIT_KINDS = new Set(["credit", "minute", "day", "limit", "overload"]);
+const OUT_OF_LIMITS = "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.";
 
 // Model states, kept in memory and in a small file of the data folder.
 // Per "provider:model": { state: "paused" | "blocked", until (ms or null), reason, fails, key, at }.
@@ -445,19 +482,22 @@ function statesFor(dataDir) {
 // attempt(item) returns { ok: true, headers?, ... } or { status, error, headers?, body?, timedOut?, missing? }.
 // switchAll: any failure moves on (transcription and dictation); otherwise only the kinds in SWITCH do.
 // Returns { ok: true, item, ... }, the first real failure, or { paused: true, until } when every model is paused,
-// or { empty: true } when the list is empty.
+// or { empty: true } when the list is empty. limited: true when every model was out of its limits (tried and failed
+// with a LIMIT_KINDS answer, or skipped while paused); without switchAll, error is then OUT_OF_LIMITS (#304).
+// onFailure(item, r, kind): called for each model that failed, to log it.
 // Called once per real request with the item and the tokens the service reported (usage-counter.js, #286).
 let usageHook = null;
 const setUsageHook = (fn) => { usageHook = fn; };
 
-async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false } = {}) {
+async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false, onFailure = null } = {}) {
   if (!items.length) return { empty: true };
-  let first = null, firstMissing = null, until = null;
+  let first = null, firstMissing = null, until = null, limited = true;
   for (const item of items) {
     if (now() > deadline - minLeft) break;
     if (states && !states.available(item, keyPrint(item))) {
       const s = states.get(item, keyPrint(item));
       if (s.until && (!until || s.until < until)) until = s.until;
+      if (s.state !== "paused") limited = false;   // blocked: a refused key or an unknown model
       continue;
     }
     const r = (await attempt(item)) || { status: 0 };
@@ -465,17 +505,21 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
     if (r.ok) { if (states) states.success(item, r.headers, keyPrint(item)); return { ...r, item }; }
     const c = classify(item, r, now());
     if (states) states.failure(item, c, keyPrint(item));
+    if (onFailure) { try { onFailure(item, r, c.kind); } catch (_) {} }
+    if (!LIMIT_KINDS.has(c.kind)) limited = false;
     if (c.kind === "missing") firstMissing = firstMissing || { ...r, item, kind: c.kind };
     else first = first || { ...r, item, kind: c.kind };
     if (!switchAll && !SWITCH.has(c.kind)) return { ...r, item, kind: c.kind };
   }
-  return first || firstMissing || { paused: true, until };
+  const out = first || firstMissing || { paused: true, until };
+  if (!limited) return out;
+  return switchAll ? { ...out, limited: true } : { ...out, limited: true, error: OUT_OF_LIMITS };
 }
 
 module.exports = {
-  USAGES, CHAT_DEFAULTS, STT_DEFAULTS, ENGINES, MAX_ITEMS, GEMINI_BASE,
+  USAGES, APPS, APP_IDS, LISTS, isApp, kindOf, pinnedFirst, CHAT_DEFAULTS, STT_DEFAULTS, ENGINES, MAX_ITEMS, GEMINI_BASE,
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
   withItems, withoutProvider, withoutInstance, customKeyName, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
-  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH,
+  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH, LIMIT_KINDS, OUT_OF_LIMITS,
 };

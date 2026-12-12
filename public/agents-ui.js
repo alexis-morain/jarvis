@@ -123,6 +123,81 @@
       grid.append(item);
     }
   }
+  const importMsg = $("agents-import-msg");
+  const importFiles = $("agents-claude-files");
+  $("agents-import-claude").addEventListener("click", () => { importMsg.textContent = ""; importFiles.click(); });
+  const frontmatter = (text) => {
+    const m = String(text).replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+    if (!m) return { meta: {}, body: String(text).trim() };
+    const meta = {};
+    for (const line of m[1].split(/\r?\n/)) {
+      const field = line.match(/^([\w-]+):\s*(.*?)\s*$/);
+      if (field) meta[field[1]] = field[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
+    }
+    return { meta, body: m[2].trim() };
+  };
+  const projectDocs = (p) => {
+    const docs = p.documents || p.knowledgeDocuments || p.knowledge || [];
+    return (Array.isArray(docs) ? docs : Object.values(docs || {})).map((d, i) => typeof d === "string"
+      ? { name: `Document ${i + 1}`, text: d }
+      : { name: String(d.name || d.title || `Document ${i + 1}`), text: String(d.content || d.text || d.body || "") }).filter((d) => d.text.trim());
+  };
+  async function createImportedAgent(name, persona, docs = []) {
+    const known = new Set(data.agents.map((a) => a.id));
+    const result = await api("POST", "/api/agents", {
+      name, persona, triggers: [{ type: "manual" }], capabilities: { tools: [] }, delivery: ["page"],
+      limits: { callsPerDay: 20 }, model: null,
+    });
+    if (result.error) throw new Error(result.error);
+    apply(result);
+    const agent = (result.agents || []).find((a) => !known.has(a.id) && a.name === name);
+    if (!agent) throw new Error(T("Impossible de joindre le moteur de Jarvis."));
+    // Casquettes carry project knowledge while keeping each stored instruction within its size limit.
+    const chunks = docs.flatMap((d) => {
+      const full = `${d.name}\n\n${d.text}`;
+      const out = [];
+      for (let i = 0; i < full.length; i += 3500) out.push(full.slice(i, i + 3500));
+      return out;
+    });
+    for (let i = 0; i < chunks.length; i++) {
+      const r = await api("POST", "/api/casquettes", {
+        name: (name + " · doc " + (i + 1)).slice(0, 40), about: "Document de connaissance importé depuis Claude.",
+        consigne: chunks[i], agents: [agent.id], model: null,
+      });
+      if (r.error) throw new Error(r.error);
+    }
+  }
+  async function importClaude(files) {
+    if (!files.length) return;
+    importMsg.textContent = T("Import en cours…");
+    let imported = 0, failed = [];
+    for (const file of files) {
+      try {
+        const content = await file.text();
+        if (file.name.toLowerCase().endsWith(".md")) {
+          const parsed = frontmatter(content), name = parsed.meta.name || file.name.replace(/\.md$/i, "");
+          const persona = [parsed.meta.description, parsed.body].filter(Boolean).join("\n\n");
+          if (!persona.trim()) throw new Error(T("Impossible de lire le fichier."));
+          await createImportedAgent(name, persona, []);
+          imported++;
+          continue;
+        }
+        const json = JSON.parse(content), projects = Array.isArray(json) ? json : (json.projects || (json.data && json.data.projects));
+        if (!Array.isArray(projects)) throw new Error(T("Impossible de lire le fichier."));
+        for (const p of projects) {
+          const name = String(p.name || p.title || "").trim();
+          const persona = [p.description, p.instructions || p.prompt].filter(Boolean).join("\n\n").trim();
+          if (!name || !persona) { failed.push(`${name || file.name} : ${T("Impossible de lire le fichier.")}`); continue; }
+          await createImportedAgent(name, persona, projectDocs(p));
+          imported++;
+        }
+      } catch (e) { failed.push(`${file.name} : ${e.message}`); }
+    }
+    importMsg.textContent = [imported ? T("Import terminé.") + " " + imported : "", ...failed].filter(Boolean).join(" · ") || T("Aucun agent importé.");
+    importFiles.value = "";
+    load();
+  }
+  importFiles.addEventListener("change", () => importClaude([...importFiles.files || []]));
   $("agents-blank").addEventListener("click", () => showForm(null));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("agents").hidden) $("agents").hidden = true; });
   $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
