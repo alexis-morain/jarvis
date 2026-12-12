@@ -76,6 +76,7 @@ static class JarvisSetup
         { "home.js", @"public\home.js" },
         { "identity.js", @"public\identity.js" },
         { "wake-words.js", @"public\wake-words.js" },
+        { "app-launch.js", @"public\app-launch.js" },
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },

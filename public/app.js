@@ -868,29 +868,14 @@ function routeAgentName(w, via) {
     if (w.rest) return handleUserText(w.rest);
     return handsFree ? again() : listenOnce();
   }
-  if (w.id === "reunion") {
-    if (window.showView) window.showView("notes");
-    if (w.rest && window.askMeeting) window.askMeeting(w.rest);
-    return again();
-  }
-  if (w.id === "focus") {
-    if (window.openFocus) window.openFocus();
-    if (window.prefillFocus) window.prefillFocus(window.WakeWords.splitFocus(w.rest));
-    return again();
-  }
-  if (w.id === "assistant") {   // the Assistant (#251): its own window on the window used before Jarvis
-    if (window.openAssistant) window.openAssistant(w.rest);
-    return again();
-  }
-  if (w.id === "notes") {
-    // with words after the name, they start the note; with none, dictation starts in it (it ends hands-free mode)
-    if (window.newPersoNote) window.newPersoNote({ listen: !w.rest, text: w.rest }).then((ok) => { if (!ok || w.rest) again(); });
-    return;
-  }
-  // an added agent: the Dialogue with it; a button agent stays chosen, any other answers this request only
-  if (window.showView) window.showView("dialog");
+  // an added agent answers in the app where you are (#313): Réunion takes the question, the Dialogue elsewhere.
+  // A button agent stays chosen, any other answers this request only.
+  const view = document.documentElement.dataset.view;
+  if (w.rest && view === "notes" && window.askMeeting) return window.askMeeting(w.rest, w.id);
+  if (w.rest && view !== "dialog" && window.showView) window.showView("dialog");
   if (w.manual && window.activateAgent) window.activateAgent(w.id);
   if (w.rest) return handleUserText(w.rest, { agentId: w.id });
+  if (view !== "dialog" && window.showView) window.showView("dialog");
   namedAgent = w.id;
   if (!w.manual) addMsg("memo", tr("Agent appelé") + " : " + w.name);
   return handsFree ? again() : listenOnce();
@@ -1021,6 +1006,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     } else {
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
       if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
+      if (reply.openApp && window.AppLaunch) window.AppLaunch.handle(reply.openApp);   // Jarvis opened an app (#313)
       if (reply.casquette) addMsg("memo", "Casquette : " + reply.casquette.name);
       for (const r of reply.reads || []) addMsg("memo", "Lu : " + r.label);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);

@@ -102,6 +102,7 @@ $res = @(
   "/resource:$root\public\home.js,home.js",
   "/resource:$root\public\identity.js,identity.js",
   "/resource:$root\public\wake-words.js,wake-words.js",
+  "/resource:$root\public\app-launch.js,app-launch.js",
   "/resource:$root\public\focus-ui.js,focus-ui.js",
   "/resource:$root\public\templates-ui.js,templates-ui.js",
   "/resource:$root\public\tools-ui.js,tools-ui.js",
