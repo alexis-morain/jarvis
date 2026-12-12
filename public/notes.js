@@ -228,7 +228,7 @@ function showView(v) {
   if ($("home")) $("home").hidden = view !== "home";
   $("view-notes").classList.toggle("on", notes);
   $("view-dialog").classList.toggle("on", view === "dialog");
-  $("view-perso").classList.toggle("on", view === "perso");
+  if ($("view-perso")) $("view-perso").classList.toggle("on", view === "perso");
   if (view !== "home") localStorage.setItem("jarvis.view", view);
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
@@ -239,7 +239,6 @@ function showView(v) {
 window.showView = showView;
 $("view-dialog").addEventListener("click", () => showView("dialog"));
 $("view-notes").addEventListener("click", () => showView("notes"));
-$("view-perso").addEventListener("click", () => showView("perso"));
 
 const isLive = (e) => { const now = Date.now(); return now >= Date.parse(e.start) - 15 * 60000 && now < Date.parse(e.end); };
 
