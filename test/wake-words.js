@@ -4,10 +4,7 @@ const assert = require("assert");
 const W = require("../public/wake-words.js");
 
 const data = {
-  builtin: [
-    { id: "dialogue", name: "Jarvis" }, { id: "notes", name: "Notes" },
-    { id: "reunion", name: "Nora" }, { id: "focus", name: "Timo" },
-  ],
+  builtin: [{ id: "dialogue", name: "Jarvis" }],
   agents: [
     { id: "a1b2c3", name: "Compta", enabled: true, triggers: [{ type: "manual" }] },
     { id: "d4e5f6", name: "Jean-Luc", enabled: true, triggers: [{ type: "schedule", when: "tous les jours à 8:00" }] },
@@ -17,18 +14,12 @@ const data = {
 };
 const list = W.build(data);
 const ids = list.map((e) => e.id).sort();
-// Jarvis stays with app.js; a paused agent and a 2-letter name are never called
-assert.deepStrictEqual(ids, ["a1b2c3", "d4e5f6", "focus", "notes", "reunion"]);
+// Jarvis stays with app.js; the built-in apps are no longer agents (#309), so only the user's agents are listed here
+assert.deepStrictEqual(ids, ["a1b2c3", "d4e5f6"]);
 const m = (t) => W.match(t, list);
 
 // variants: case, accents, punctuation, greeting, one extra final letter
-assert.deepStrictEqual(m("Nora, résume la réunion."), { id: "reunion", kind: "builtin", name: "Nora", manual: false, rest: "résume la réunion." });
-assert.strictEqual(m("nora résume la réunion").rest, "résume la réunion");
-assert.strictEqual(m("NORA ! résume").id, "reunion");
-assert.strictEqual(m("Norah, résume la réunion").id, "reunion");
-assert.strictEqual(m("Dis Nora, c'était quoi la décision ?").rest, "c'était quoi la décision ?");
-assert.strictEqual(m("Hey Timo 25 minutes").id, "focus");
-assert.strictEqual(m("Timo.").rest, "");
+assert.deepStrictEqual(m("Compta, combien j'ai dépensé ?"), { id: "a1b2c3", kind: "agent", name: "Compta", manual: true, rest: "combien j'ai dépensé ?" });
 assert.strictEqual(m("compta, combien j'ai dépensé ?").id, "a1b2c3");
 assert.strictEqual(m("compta, combien j'ai dépensé ?").manual, true);
 assert.strictEqual(m("Jean-Luc, fais le point").id, "d4e5f6");
@@ -36,19 +27,12 @@ assert.strictEqual(m("jean luc fais le point").rest, "fais le point");
 assert.strictEqual(m("Jean Luc, fais le point").rest, "fais le point");
 
 // false positives: a name said in passing, a word starting with the name, a paused or too short agent
-assert.strictEqual(m("j'ai parlé à Nora hier"), null);
-assert.strictEqual(m("Noraaa"), null);
-assert.strictEqual(m("Normal, ça marche"), null);
-assert.strictEqual(m("Timothée arrive"), null);
+assert.strictEqual(m("j'ai parlé à Compta hier"), null);
+assert.strictEqual(m("Comptable, ça marche"), null);
 assert.strictEqual(m("Zoé, aide-moi"), null);
 assert.strictEqual(m("Al, aide-moi"), null);
 assert.strictEqual(m("Jarvis, quelle heure est-il ?"), null, "Jarvis keeps its own matching in app.js");
 assert.strictEqual(m(""), null);
-// a common word ("Notes") calls only after "dis", "ok"… or alone
-assert.strictEqual(m("notes de la réunion de lundi, tu peux les résumer ?"), null);
-assert.strictEqual(m("Dis Notes, acheter du pain").rest, "acheter du pain");
-assert.strictEqual(m("OK notes acheter du pain").id, "notes");
-assert.strictEqual(m("Notes").id, "notes");
 
 // the Dialogue renamed: its new name is listed (it acts as "Jarvis")
 const renamed = W.build({ builtin: [{ id: "dialogue", name: "Max" }], agents: [] });
@@ -61,7 +45,7 @@ assert.strictEqual(W.match("Leo pro, vas-y", two).id, "bbb222");
 assert.strictEqual(W.match("Léo, vas-y", two).id, "aaa111");
 
 // non-Latin names
-const ru = W.build({ builtin: [{ id: "reunion", name: "Нора" }], agents: [] });
+const ru = W.build({ builtin: [], agents: [{ id: "ccc333", name: "Нора", triggers: [] }] });
 assert.strictEqual(W.match("Нора, итоги встречи", ru).rest, "итоги встречи");
 
 // warnings at typing
@@ -82,12 +66,15 @@ assert.deepStrictEqual(W.splitFocus("une demi-heure"), { minutes: 30, task: "" }
 assert.deepStrictEqual(W.splitFocus("le rapport"), { minutes: 0, task: "le rapport" });
 assert.deepStrictEqual(W.splitFocus(""), { minutes: 0, task: "" });
 
-// the page wires it: script before app.js, shipped in the Windows installer
+// the page wires it: script before app.js, shipped in the Windows installer (app-launch.js too, #313)
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "public", "index.html"), "utf8");
 assert.ok(html.indexOf('src="/wake-words.js"') > 0 && html.indexOf('src="/wake-words.js"') < html.indexOf('src="/app.js"'));
+assert.ok(html.includes('src="/app-launch.js"'));
 assert.ok(fs.readFileSync(path.join(root, "installer", "Setup.cs"), "utf8").includes('@"public\\wake-words.js"'));
+assert.ok(fs.readFileSync(path.join(root, "installer", "Setup.cs"), "utf8").includes('@"public\\app-launch.js"'));
 assert.ok(fs.readFileSync(path.join(root, "installer", "build-installer.ps1"), "utf8").includes("public\\wake-words.js,wake-words.js"));
+assert.ok(fs.readFileSync(path.join(root, "installer", "build-installer.ps1"), "utf8").includes("public\\app-launch.js,app-launch.js"));
 
 console.log("ok");

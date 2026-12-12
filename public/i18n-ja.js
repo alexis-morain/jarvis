@@ -2128,3 +2128,9 @@ Object.assign(I18N_PACKS.ja, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP サーバー「$1」に接続されていません。設定で有効化またはテストできます。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Importer des .md (Claude)": ".md ファイルを読み込む（Claude）",
+  "Aucun skill importé.": "インポートされた skill はありません。",
+  "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis の返答の下にある「 → Skill 」で、その返答を再利用できる skill として保存できます。ホームの「 .md ファイルを読み込む（Claude）」で .md ファイルを取り込めます。",
+});

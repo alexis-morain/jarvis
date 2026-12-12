@@ -52,7 +52,16 @@ réponse une balise [[MEMOIRE: le fait, en une phrase courte à la troisième pe
 Écris un fait (« Il préfère les réponses courtes »), jamais un ordre (« Réponds toujours court »).
 N'en mets pas pour une information passagère, banale ou déjà connue ci-dessous.
 S'il te demande d'oublier quelque chose, ajoute [[OUBLIER: le souvenir concerné, tel qu'il est écrit ci-dessous]].
-Ne lis jamais ces balises à voix haute et n'en parle pas ; dis simplement que tu t'en souviendras, ou que c'est oublié.`;
+Ne lis jamais ces balises à voix haute et n'en parle pas ; dis simplement que tu t'en souviendras, ou que c'est oublié.
+
+OUVRIR UNE APP : quand il faut poursuivre dans une app (Réunion, Focus, Assistant), termine ta réponse par UNE balise
+[[OUVRIR_APP: app | demande]], sans rien après :
+- il demande de résumer une réunion, de l'ouvrir, ou de travailler dessus : [[OUVRIR_APP: reunion | identifiant | ce qu'il en demande (résumé, question…)]],
+  avec l'identifiant du mémo SES RÉUNIONS ; choisis-le toi-même (« la réunion de tout à l'heure » = la plus récente).
+  Si tu ne peux pas l'identifier, réponds normalement plutôt (avec [[LIRE_REUNION]] au besoin).
+- il veut un temps concentré : [[OUVRIR_APP: focus | la tâche, avec sa durée s'il la donne (ex. 25 minutes sur le rapport)]]
+- il s'adresse à l'Assistant sur ce qu'il a sous les yeux : [[OUVRIR_APP: assistant | sa question]]
+Ne mets pas de balise quand tu réponds simplement dans le Dialogue. Ne lis jamais ces balises à voix haute et n'en parle pas.`;
 
 const DEFAULTS = { dictation: DEFAULT_DICTATION, dialog: DEFAULT_DIALOG };
 const norm = (t) => String(t || "").replace(/\r\n/g, "\n").trim();
