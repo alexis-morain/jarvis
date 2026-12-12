@@ -20,7 +20,6 @@
   };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // the user's own words
-  const STATUS = { ok: "dernière fois : faite", silence: "dernière fois : rien à signaler", failed: "dernière fois : échec", limit: "limite du jour atteinte", missed: "dernière fois : manquée (Jarvis arrêté)" };
 
   let data = { jobs: [], inbox: [], settings: {}, ntfy: {} };
   let first = true;
@@ -33,12 +32,14 @@
   function apply(d) {
     if (!d || !d.jobs) return;
     data = d;
-    renderJobs(); renderInbox(); renderNtfy();
+    renderInbox(); renderNtfy();
     if (window.renderTimers) window.renderTimers();
+    window.dispatchEvent(new CustomEvent("jarvis:schedule", { detail: data }));
     if (first) { first = false; setTimeout(showMissed, 1500); }   // after the session is drawn
   }
   let reloadTimer = null;
   const reload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(load, 300); };
+  window.ScheduleStore = { get: () => data, reload, apply, api, when };
 
   // ---- Dialogue ----
   window.scheduledChips = () => data.jobs
@@ -91,6 +92,7 @@
     const r = await api("POST", "/api/schedule/inbox/" + id + "/propose");
     if (r.error) { if (btn) btn.disabled = false; memo(r.error); return; }
     $("setup").hidden = true;
+    if ($("planification")) $("planification").hidden = true;
     if (window.showView) window.showView("dialog");
     for (const p of r.proposals || []) if (window.showToolProposal) window.showToolProposal(p);
     reload();
@@ -136,49 +138,11 @@
     for (const it of missed) if (!it.pending) api("POST", "/api/schedule/inbox/read", { id: it.id });
   }
 
-  // ---- Settings: list ----
-  function renderJobs() {
-    const ul = $("plan-list");
-    if (!ul) return;
-    ul.innerHTML = "";
-    if (!data.jobs.length) { ul.append(el("li", "muted small", "Aucun rappel ni tâche planifiée. Dis par exemple « rappelle-moi demain à 9 h d'appeler Paul »." )); return; }
-    for (const j of data.jobs) {
-      const li = el("li", "tool-item");
-      const info = el("div");
-      info.style.minWidth = "0";
-      const name = own("strong", "", j.name);
-      const meta = el("div", "muted small");
-      meta.append(el("span", "", j.kind === "consigne" ? "Consigne" : "Rappel"), " · ", own("span", "", j.when));
-      if (!j.enabled) meta.append(" · ", el("span", "", "en pause"));
-      else if (j.nextAt) meta.append(" · ", el("span", "", "prochaine fois"), " ", own("span", "", when(j.nextAt)));
-      info.append(name, meta);
-      if (j.kind === "consigne") {
-        const more = el("div", "muted small");
-        more.append(own("span", "", j.text));
-        info.append(more);
-        const st = el("div", "muted small");
-        st.append(el("span", "", "Aujourd'hui"), " ", own("span", "", j.runsToday + "/" + j.maxPerDay));
-        if (j.running) st.append(" · ", el("span", "", "en cours…"));
-        else if (STATUS[j.lastStatus]) st.append(" · ", el("span", "", STATUS[j.lastStatus]));
-        if (j.lastStatus === "failed" && j.lastError) st.append(" · ", own("span", "warn", j.lastError));
-        info.append(st);
-      }
-      const btns = el("div", "row");
-      btns.style.flexWrap = "nowrap";
-      if (j.kind === "consigne") {
-        const run = el("button", "link-btn", "Lancer"); run.type = "button"; run.title = "Faire la tâche maintenant";
-        run.addEventListener("click", async () => { run.disabled = true; apply(await api("POST", "/api/schedule/" + j.id + "/run")); });
-        btns.append(run);
-      }
-      const pause = el("button", "link-btn", j.enabled ? "Pause" : "Reprendre"); pause.type = "button";
-      pause.addEventListener("click", async () => { const r = await api("PUT", "/api/schedule/" + j.id, { enabled: !j.enabled }); if (r.error) $("plan-msg").textContent = r.error; else apply(r); });
-      const del = el("button", "link-btn danger-link", "Supprimer"); del.type = "button";
-      del.addEventListener("click", async () => apply(await api("DELETE", "/api/schedule/" + j.id)));
-      btns.append(pause, del);
-      li.append(info, btns);
-      ul.append(li);
-    }
-  }
+  // ---- Settings: link to Planification app + inbox ----
+  if ($("planif-open-btn")) $("planif-open-btn").addEventListener("click", () => {
+    $("setup").hidden = true;
+    if (window.openPlanification) window.openPlanification();
+  });
 
   function renderInbox() {
     const ul = $("plan-inbox");
@@ -211,16 +175,7 @@
     }
   }
 
-  // ---- Settings: add ----
-  const PH = { rappel: "Ce qu'il faut te rappeler", consigne: "La consigne : résume mon agenda du jour et mes tâches" };
-  $("plan-kind").addEventListener("change", () => { $("plan-text").placeholder = T(PH[$("plan-kind").value]); });
-  $("plan-add").addEventListener("click", async () => {
-    $("plan-msg").textContent = "";
-    const r = await api("POST", "/api/schedule", { kind: $("plan-kind").value, when: $("plan-when").value, text: $("plan-text").value });
-    if (r.error) { $("plan-msg").textContent = r.error; return; }
-    $("plan-when").value = ""; $("plan-text").value = "";
-    apply(r);
-  });
+  // ---- Settings: inbox actions ----
   $("plan-inbox-read").addEventListener("click", async () => apply(await api("POST", "/api/schedule/inbox/read", {})));
   $("plan-inbox-clear").addEventListener("click", async () => apply(await api("DELETE", "/api/schedule/inbox")));
 

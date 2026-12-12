@@ -329,6 +329,40 @@ function syncJobs(agent) {
 }
 
 // ---- views ----
+const RUN_EVENTS = new Set(["done", "silence", "failed", "limit", "missed", "error"]);
+const RUN_TRIGGERS = new Set([...UNATTENDED, "manual"]);
+// Reads only metadata (time, trigger, event, duration/engine) from agents.log, never the persona or the result.
+function lastLogRuns() {
+  const out = new Map();
+  if (!LOG) return out;
+  for (const file of [LOG, LOG.replace(/\.log$/, ".old.log")]) {
+    let text = "";
+    try { text = fs.readFileSync(file, "utf8"); } catch (_) { continue; }
+    const lines = text.trim().split(/\r?\n/);
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const p = lines[i].split(" | ");
+      if (p.length < 5) continue;
+      const [at, id, , trigger, event] = p;
+      if (!id || id === "-" || out.has(id)) continue;
+      if (!RUN_EVENTS.has(event) || !RUN_TRIGGERS.has(trigger)) continue;
+      out.set(id, { at, trigger, event, detail: p.slice(5).join(" | ") });
+    }
+  }
+  return out;
+}
+function autoRuns() {
+  const logs = lastLogRuns();
+  return read().agents.filter((a) => (a.triggers || []).some((t) => UNATTENDED.includes(t.type))).map((a) => {
+    const p = publicAgent(a);
+    return {
+      id: p.id, name: p.name, icon: p.icon, avatar: p.avatar, enabled: p.enabled,
+      triggers: p.triggers.filter((t) => UNATTENDED.includes(t.type)),
+      nextAt: p.nextAt, lastAt: p.lastAt, lastStatus: p.lastStatus, lastError: p.lastError,
+      failures: p.failures, runsToday: p.runsToday, limits: p.limits, running: p.running,
+      lastLog: logs.get(p.id) || null,
+    };
+  });
+}
 function publicAgent(a) {
   const day = today();
   const st = a.state || {};
@@ -601,6 +635,7 @@ async function route(req, res, url, { readBody, sendJson, fromPage }) {
   const body = req.method === "GET" || req.method === "DELETE" ? {} : await readBody(req).catch(() => ({}));
   const send = (r) => sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, ...state() });
   if (url === "/api/agents" && req.method === "GET") return sendJson(res, 200, state());
+  if (url === "/api/agents/runs" && req.method === "GET") return sendJson(res, 200, { agents: autoRuns() });
   if (url === "/api/agents" && req.method === "POST") return send(create(body));
   const mi = url.match(/^\/api\/agents\/([a-z]{3,20})\/identity$/);
   if (mi && req.method === "PUT") return send(setIdentity(mi[1], body));
@@ -643,4 +678,4 @@ function start() {
 }
 function stop() { if (agendaTimer) clearInterval(agendaTimer); agendaTimer = null; for (const t of noteTimers.values()) clearTimeout(t); noteTimers.clear(); }
 
-module.exports = { init, start, stop, route, state, roster, create, edit, remove, forApp, forChat, runUnattended, onMeetingSummary, checkAgenda, noteTouched, onDue, stripper, overlay, identityOf, identityPrompt, setIdentity, normalizeIdentities, agentIdOf, ceiling, effectiveTools, chainFor, JARVIS, BUILTIN, EXAMPLES, TRIGGERS, ATTENDED, UNATTENDED, _test: { find } };
+module.exports = { init, start, stop, route, state, autoRuns, roster, create, edit, remove, forApp, forChat, runUnattended, onMeetingSummary, checkAgenda, noteTouched, onDue, stripper, overlay, identityOf, identityPrompt, setIdentity, normalizeIdentities, agentIdOf, ceiling, effectiveTools, chainFor, JARVIS, BUILTIN, EXAMPLES, TRIGGERS, ATTENDED, UNATTENDED, _test: { find } };
