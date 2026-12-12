@@ -1,7 +1,13 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    "Importer depuis Claude": "استيراد من Claude",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "اختر عدة ملفات ‎.md‎ من Claude Code أو ملف projects.json من تصدير Claude. ستُضاف مستندات المشروع إلى مهارات الوكيل.",
+    "Import en cours…": "جارٍ الاستيراد…",
+    "Import terminé.": "اكتمل الاستيراد.",
+    "Aucun agent importé.": "لم يتم استيراد أي وكيل.",
     "Remix": "ريمكس",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "من الصفحة الرئيسية، يتيح «إضافة وكيل» استيراد وكلاء Claude Code ومشاريع claude.ai.",
     "(remix)": "(ريمكس)",
     "Ouvrir les réglages": "فتح الإعدادات",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "للكتابة في نافذة، فعّل «لوحة المفاتيح والنقرات في التطبيقات المسموح بها» في الإعدادات > التحكم في الكمبيوتر.",
@@ -11,9 +17,10 @@ I18N_PACKS.ar = {
     "Ajouter un tag": "إضافة وسم",
     "Ajouter un tag…": "إضافة وسم…",
     "Retirer ce tag": "إزالة هذا الوسم",
+    "Afficher ou masquer les tags": "إظهار الوسوم أو إخفاؤها",
     "Tag proposé : l'agent qui a répondu": "وسم مقترح: الوكيل الذي أجاب",
     "Aucune conversation avec ces tags.": "لا توجد محادثة بهذه الوسوم.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "في السجل (☰)، يضيف الزر # وسومًا إلى المحادثة؛ والنقر على وسم أعلى القائمة يُبقي فقط المحادثات التي تحمله.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "في السجل (☰)، يضيف الزر # وسومًا إلى المحادثة؛ وزر الوسوم في الأعلى يُظهرها أو يخفيها، والنقر على وسم يُبقي فقط المحادثات التي تحمله.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "مساعد النافذة",
     "Oublier": "انسَ",
@@ -1706,6 +1713,7 @@ I18N_PACKS.ar = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "لم يُختر أي ذكاء اصطناعي للإملاء على الخادم: أضف واحدًا في الإعدادات.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "استغرق الإملاء وقتًا طويلًا للرد. أعد المحاولة بعد لحظة.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "كل أنظمة الذكاء الاصطناعي لديك متوقفة مؤقتًا (بلوغ الحد أو ازدحام الخدمة). أعد المحاولة لاحقًا، أو أضف ذكاءً اصطناعيًا في الإعدادات (الذكاء الاصطناعي).",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "النموذج تجاوز الحد. ارفع حصصك أو أضف نموذجًا جديدًا.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "لم يُختر أي ذكاء اصطناعي للمحادثة: أضف واحدًا في الإعدادات (الذكاء الاصطناعي).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "يرفض Google هذا المفتاح. تحقّق من أنه من Google AI Studio.",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "تعذّر الوصول إلى Gemini. تحقّق من اتصالك بالإنترنت.",
@@ -2111,4 +2119,12 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
   "^Casquette : (.+)$": "القبعة: $1",
   "^Pas plus de (\\d+) casquettes\\.$": "لا أكثر من $1 قبعة.",
+});
+
+Object.assign(I18N_PACKS.ar, {
+  "Un service manque": "خدمة مفقودة",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "عندما يحتاج Jarvis إلى خدمة خادم MCP الخاص بها غير متصل، يعرض لك بطاقة «خدمة مفقودة»: يفتح الزر الإعدادات لتوصيله.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "خادم MCP «$1» غير متصل. يمكنك تفعيله أو اختباره في الإعدادات.",
 });

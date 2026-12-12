@@ -1,7 +1,13 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    "Importer depuis Claude": "Импортировать из Claude",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Выберите несколько файлов .md из Claude Code или projects.json из экспорта Claude. Документы будут добавлены как навыки агента.",
+    "Import en cours…": "Импорт…",
+    "Import terminé.": "Импорт завершён.",
+    "Aucun agent importé.": "Агенты не импортированы.",
     "Remix": "Ремикс",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "На главной странице через «Добавить агента» можно импортировать агентов Claude Code и проекты claude.ai.",
     "(remix)": "(ремикс)",
     "Ouvrir les réglages": "Открыть настройки",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "Чтобы писать в окне, включите «Клавиатура и клики в разрешённых приложениях» в Настройки > Управление компьютером.",
@@ -11,9 +17,10 @@ I18N_PACKS.ru = {
     "Ajouter un tag": "Добавить тег",
     "Ajouter un tag…": "Добавить тег…",
     "Retirer ce tag": "Убрать этот тег",
+    "Afficher ou masquer les tags": "Показать или скрыть теги",
     "Tag proposé : l'agent qui a répondu": "Предложенный тег: агент, который ответил",
     "Aucune conversation avec ces tags.": "Нет разговоров с этими тегами.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "В истории (☰) кнопка # добавляет теги к разговору; щелчок по тегу вверху списка оставляет только разговоры с ним.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "В истории (☰) кнопка # добавляет теги к разговору; кнопка «Теги» вверху показывает или скрывает их, а щелчок по тегу оставляет только разговоры с ним.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "Помощник по окну",
     "Oublier": "Забыть",
@@ -1706,6 +1713,7 @@ I18N_PACKS.ru = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "Для диктовки на сервере не выбран ИИ: добавь его в настройках.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "Диктовка отвечала слишком долго. Попробуй ещё раз чуть позже.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "Все твои ИИ сейчас на паузе (лимит исчерпан или сервис перегружен). Попробуй чуть позже или добавь ИИ в настройках (Искусственный интеллект).",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "Модель вне лимита. Увеличьте квоты или добавьте новую модель.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "Для разговора не выбран ИИ: добавь его в настройках (Искусственный интеллект).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google отклоняет этот ключ. Проверь, что он из Google AI Studio.",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Не удаётся связаться с Gemini. Проверь подключение к интернету.",
@@ -2111,4 +2119,12 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Casquette : (.+)$": "Роль: $1",
   "^Pas plus de (\\d+) casquettes\\.$": "Не больше $1 ролей.",
+});
+
+Object.assign(I18N_PACKS.ru, {
+  "Un service manque": "Не хватает сервиса",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Когда Джарвису нужен сервис, сервер MCP которого не подключён, он показывает карточку «Не хватает сервиса»: кнопка открывает настройки, чтобы подключить его.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "Сервер MCP «$1» не подключён. Его можно включить или проверить в настройках.",
 });

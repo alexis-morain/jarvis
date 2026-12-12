@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.43.0.0")]
+[assembly: AssemblyVersion("1.45.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.43.0";
+    public const string Version = "1.45.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -82,6 +82,7 @@ static class JarvisSetup
         { "schedule-ui.js", @"public\schedule-ui.js" },
         { "agents-ui.js", @"public\agents-ui.js" },
         { "ask-card.js", @"public\ask-card.js" },
+        { "connect-card.js", @"public\connect-card.js" },
         { "casquettes-ui.js", @"public\casquettes-ui.js" },
         { "mail-ui.js", @"public\mail-ui.js" },
         { "connectors.js", @"public\connectors.js" },
@@ -124,6 +125,7 @@ static class JarvisSetup
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },
+        { "icon-assistant-192.png", @"public\icon-assistant-192.png" },
         { "logo-gemini.svg", @"public\logos\gemini.svg" },
         { "logo-openai.svg", @"public\logos\openai.svg" },
         { "logo-claude.svg", @"public\logos\claude.svg" },

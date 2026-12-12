@@ -153,7 +153,7 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 - « Crée les tâches de ma réunion avec Marc » : Jarvis affiche les tâches à confirmer avant de les créer dans Notion.
 
 **Mode focus** (onglet **Focus**, le dernier des onglets en haut) : dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
-- Une petite fenêtre reste au-dessus de tes fenêtres (en bas à droite, déplaçable) avec le chrono et l'étape en cours : ✓ pour la cocher, ■ deux fois pour terminer, clic sur le texte pour ouvrir Jarvis.
+- Une petite fenêtre liée à la petite sphère (elle la suit quand tu la déplaces, et tu peux la déplacer elle aussi) avec le chrono et l'étape en cours : ✓ pour la cocher, ■ deux fois pour terminer, › pour la réduire en pastille (le + la rouvre), survole le texte pour lire l'étape en entier, clic sur le texte pour ouvrir Jarvis.
 - Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit la fenêtre qui distrait (rien n'est fermé).
 - À la fin (temps écoulé, toutes les étapes cochées ou arrêt), Jarvis fait un petit bilan : ce que tu as fini, combien de fois tu as décroché. L'historique de tes sessions est en bas du panneau.
 

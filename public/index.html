@@ -354,6 +354,8 @@
   <aside id="drawer" class="drawer" aria-hidden="true">
     <div class="drawer-head">
       <h2 id="drawer-title">Historique</h2>
+      <!-- tags of the cards take a full line: hidden by default, this button shows them -->
+      <button id="tags-toggle" class="icon-btn tags-toggle" type="button" aria-pressed="false" title="Afficher ou masquer les tags" aria-label="Afficher ou masquer les tags" hidden>Tags</button>
       <button id="drawer-close" class="icon-btn" aria-label="Fermer">✕</button>
     </div>
     <label id="history-search-box" class="tr-search history-search">
@@ -439,6 +441,12 @@
         <h3>Partir d'un exemple</h3>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
         <div id="agents-examples" class="ex-grid"></div>
+        <div class="row claude-import-row">
+          <button type="button" id="agents-import-claude" class="btn-ghost">Importer depuis Claude</button>
+          <input type="file" id="agents-claude-files" accept=".md,.json,text/markdown,application/json" multiple hidden />
+          <span id="agents-import-msg" class="muted small" role="status" aria-live="polite"></span>
+        </div>
+        <p class="muted small">Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.</p>
         <div class="ex-blank-bar"><button type="button" id="agents-blank" class="btn-primary">Partir d'une page blanche</button></div>
       </div>
       <form id="agents-form" hidden autocomplete="off">
@@ -933,6 +941,7 @@
   <script src="/schedule-ui.js"></script>
   <script src="/agents-ui.js"></script>
   <script src="/ask-card.js"></script>
+  <script src="/connect-card.js"></script>
   <script src="/casquettes-ui.js"></script>
   <script src="/actions.js"></script>
   <script src="/learning-ui.js"></script>

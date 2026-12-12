@@ -1,2 +1,2 @@
-# Uncomment and fill once the Stripe Payment Link exists (see docs/funding.md).
-# custom: ["https://buy.stripe.com/REPLACE_ME"]
+# See docs/funding.md. Only the public Payment Link goes here, never a Stripe API key.
+custom: ["https://buy.stripe.com/dRmcMX1PEcXmc0raIH9k406"]

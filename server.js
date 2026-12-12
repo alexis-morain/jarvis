@@ -42,7 +42,7 @@ const clarify = require("./clarify");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.43.0";
+const VERSION = "1.45.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -465,9 +465,9 @@ async function providerItem(item, keys, system, history, deadline, opts = {}) {
   const model = item.model || (await autoModels(item.provider, settings, key))[0];
   if (!model) return { status: 404, error: `Je ne trouve aucun modèle chez ${p.name}. Choisis-en un dans les réglages (Intelligence artificielle).` };
   const r = await providers.chat(item.provider, settings, key, model, system, history, { ...opts, timeout: Math.min(120000, deadline - Date.now()) });
+  if (r.noImage) logChat(`IA : ${providers.label(item.provider, item, model)} refuse les images, nouvel essai sans image : ${r.error ? "échec" : "réponse"}`);
   if (!r.error) return { ok: true, raw: r.text || "", model, headers: r.headers, usage: r.usage };
-  console.error("[Jarvis]", p.name, model, r.status, r.error);
-  return r;
+  return { ...r, model };   // logged by completeChat's onFailure
 }
 
 // Seeing the screen goes through Jarvis.exe, which only exists on Windows for now; meetings are recorded by recorder.js elsewhere.
@@ -507,7 +507,7 @@ async function geminiItem(item, keys, history, extra, deadline, o = {}) {
   const { status, data, timedOut } = await callGemini(apiKey, model, history, extra, Math.min(o.system ? 120000 : 40000, deadline - Date.now()), true, o);
   if (status !== 200) {
     console.error("[Jarvis] Erreur Gemini", model, status, JSON.stringify(data).slice(0, 500));
-    return { status, timedOut, body: data, error: friendlyError(status, data) };
+    return { status, timedOut, body: data, error: friendlyError(status, data), model };
   }
   const raw = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
   const u = data.usageMetadata || {};
@@ -515,6 +515,15 @@ async function geminiItem(item, keys, history, extra, deadline, o = {}) {
 }
 
 const ALL_PAUSED = "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).";
+// The console and jarvis.log: which model of the chat list failed and why (#304), never a key.
+function logChat(msg) { console.log("[Jarvis] " + msg); wakeLog(msg); }
+function chatFailureLine(item, r, kind) {
+  const err = r.body && r.body.error;
+  const short = String((err && (err.message || (typeof err === "string" ? err : ""))) || r.error || "")
+    .replace(/\b(sk-|gsk_|AIza|sk_)[\w-]+/g, "…").replace(/[A-Za-z0-9_\-]{32,}/g, "…").replace(/\s+/g, " ").trim().slice(0, 160);
+  const what = r.missing ? "clé absente" : r.timedOut ? "délai dépassé" : `HTTP ${r.status || 0}`;
+  return `IA : échec de ${providers.label(item.provider, item, r.model || item.model)} (${what}, ${kind})${short ? " : " + short : ""}`;
+}
 const NO_CHAT_MODEL = "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).";
 // The page gives up after 90 s, so the whole list must answer before.
 const CHAIN_BUDGET = 85000;
@@ -537,8 +546,11 @@ async function completeChat(history, { extra = "", system = null, budget = CHAIN
     item.provider === "gemini"
       ? geminiItem(item, keys, history, extra, deadline, geminiOpts)
       : providerItem(item, keys, sys, history, deadline, maxTokens ? { maxTokens } : {}),
-  { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline });
-  if (!r.ok) return { error: r.empty ? NO_CHAT_MODEL : r.paused ? ALL_PAUSED : r.error || "Je n'ai pas pu joindre l'IA. Réessaie dans un instant." };
+  { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline,
+    onFailure: (item, f, kind) => logChat(chatFailureLine(item, f, kind)) });
+  if (r.limited) logChat("IA : aucun modèle de la liste n'a répondu (limites atteintes)");
+  // limited: every model was out of its limits; the page links its message to Réglages > Intelligence artificielle
+  if (!r.ok) return { error: r.empty ? NO_CHAT_MODEL : r.limited ? chain.OUT_OF_LIMITS : r.paused ? ALL_PAUSED : r.error || "Je n'ai pas pu joindre l'IA. Réessaie dans un instant.", ...(r.limited ? { errorCode: "outOfLimits" } : {}) };
   if (r.item !== list[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
   // to measure what the stable start of the prompt saves (#199)
   if (r.usage && r.usage.prompt) console.log(`[Jarvis] Tokens ${r.model} : ${r.usage.prompt} envoyés, dont ${r.usage.cached} en cache`);
@@ -587,12 +599,13 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     console.log("[Jarvis] Contexte : correction de l'utilisateur repérée");
   }
   let r = await completeChat(history, { extra, images, ...chainOpt });
-  if (r.error) return { error: r.error };
+  if (r.error) return { error: r.error, ...(r.errorCode ? { errorCode: r.errorCode } : {}) };
   // [[LIRE_REUNION]], [[CHERCHER_CONVERSATIONS]], [[LIRE_SAVOIRFAIRE]] and [[DECRIRE_OUTIL]] are read in the same turn
   const parseAsks = (raw) => {
     const a = meetingCtx.parseReadTags(agent ? agent.strip(raw) : raw); const h = historySearch.parseTags(a.text);
     const k = skills.parseReadTags(h.text); const d = mcp.parseDescribeTags(k.text); const c = casquettes.parseTags(d.text);
-    return { text: c.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids, casquette: c.name };
+    const n = mcp.parseConnectTag(c.text);
+    return { text: n.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids, casquette: c.name, connect: n.name };
   };
   // a page or a transcript must not be able to write Jarvis's memory nor its savoir-faire
   const noLearning = (t) => t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "");
@@ -692,11 +705,13 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   const q = clarify.parse(text);
   if (q.ask) console.log(`[Jarvis] Question de clarification posée (${q.ask.options.length} choix)`);
+  const connect = asked.connect ? mcp.connectCard(asked.connect) : null;
+  if (connect) console.log(`[Jarvis] Carte « Connecter le MCP » proposée : ${connect.name}`);
   return {
     text: q.text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
     memorized, forgotten, memoryRefused: refused, proposals, actions, learn, learned,
     reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
-    ask: q.ask, casquette: worn ? casquettes.badge(worn) : null,
+    ask: q.ask, casquette: worn ? casquettes.badge(worn) : null, connect,
     via: r.via,
   };
 }
@@ -835,7 +850,7 @@ const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
 // "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
 // "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
-const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
+const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "open-connectors-settings", "show"];
 let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
@@ -1523,7 +1538,7 @@ async function saveLimits(body) {
   return { ok: true, ...(await aiState()) };
 }
 
-// chat: the former single list, applied to every app not given (saveSettings); an app id: that app's list.
+// Each app keeps its own list; the global list belongs to dictation.
 async function saveChains(body) {
   if (Object.prototype.hasOwnProperty.call(body, "chat")) return { error: "La liste de conversation se règle dans les apps." };
   const chains = {};
@@ -1679,6 +1694,15 @@ const server = http.createServer(async (req, res) => {
         wakeLog("Assistant : ouvert depuis la page");
         return sendJson(res, 200, { ok: true });
       }
+      if (url === "/api/assistant/settings") {
+        if (process.platform !== "win32") {
+          broadcast("open-connectors-settings");
+          return sendJson(res, 200, { ok: true });
+        }
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant-connectors" });
+        return sendJson(res, 200, { ok: true });
+      }
       if (url === "/api/assistant/capture") {
         // macOS and Linux: the whole screen, after the delay the page shows
         const shot = await windowContext.captureDesktop();
@@ -1705,7 +1729,7 @@ const server = http.createServer(async (req, res) => {
           userText: h[h.length - 1].text, agentId: ag.agent.id, agent: ag.builtin ? null : ag, casquette: typeof b.casquette === "string" ? b.casquette.slice(0, 40) : "",
           chain: ag.chain, app: "assistant", untrusted: !!ctx, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
         });
-        if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error }); }
+        if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error, errorCode: r.errorCode }); }
         const out = windowContext.parseDraft(r.text);
         // reminders and quick notes only: timers and the rest live in Jarvis's main window
         const actions = (r.actions || []).filter((a) => a.type === "reminder" || a.type === "note");
@@ -1724,6 +1748,12 @@ const server = http.createServer(async (req, res) => {
         // goes through computer control (local-tools.js): a card the user confirms, then Jarvis.exe types (Actions.cs)
         const card = localTools.propose("pc-fenetre", { texte: typeof b.text === "string" ? b.text : "" });
         return sendJson(res, 200, card);
+      }
+      if (url === "/api/assistant/settings") {
+        // the link of "Modèle hors limite" (#304): Jarvis.exe brings the main window forward, the page opens the AI section
+        if (process.platform === "win32" && meetings.publicState().recorderReady) meetings.sendRecorder({ cmd: "open-ai-settings" });
+        else broadcast("open-ai-settings");
+        return sendJson(res, 200, { ok: true });
       }
       if (url === "/api/assistant/forget") { assistantWin.clear(); localTools.setWindowTarget(null); wakeLog("Assistant : capture oubliée"); return sendJson(res, 200, { ok: true }); }
       return sendJson(res, 404, { error: "Introuvable." });

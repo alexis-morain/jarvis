@@ -17,6 +17,8 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 2. Release : branche `claude/release-X.Y.Z` depuis `dev`, version changée dans **4 fichiers** : `package.json`, `server.js` (`const VERSION`), `installer/Launcher.cs` et `installer/Setup.cs` (`AssemblyVersion("X.Y.Z.0")`, `Version = "X.Y.Z"`). PR → `dev`.
 3. PR `dev` → `main` intitulée « Release X.Y.Z : … », qui liste les PR incluses.
 4. Tag annoté `vX.Y.Z` sur le commit de fusion dans `main`, puis push du tag : `release.yml` construit et publie les installateurs (~6 min ; la signature SignPath peut attendre mon approbation).
+- Pour les releases suivantes, lancer **Actions → Release dev to main** et saisir `release` en confirmation. Le workflow incrémente par défaut le numéro mineur, ouvre et vérifie les PR de version et de release, fusionne, tague, puis attend la publication.
+- Depuis le CLI : `gh workflow run release-dev.yml --ref main -f confirm=release`. Pour choisir la version : ajouter `-f release_version=2.3.4` (le préfixe `v` est accepté).
 - Patch = corrections seules, mineure = nouveautés.
 - En CI, un job `macos` « annulé » est souvent un doublon (push + pull_request) : vérifie l'autre exécution avant de croire à un échec.
 
@@ -30,7 +32,7 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 ## Diagnostiquer chez moi
 
 L'app installée tourne depuis `%LOCALAPPDATA%\Programs\Jarvis` ; ses données sont dans `%APPDATA%\Jarvis` :
-`jarvis.log` (journal de Jarvis.exe), `actions.log` (actions sur l'ordinateur, `local-tools.js`), `planifications.log` (rappels et tâches planifiées, `planner.js` : une ligne par étape, sans le contenu), `agents.log` (agents, `agents.js` : une ligne par exécution, déclencheur, durée, moteur, résultat, sans le contenu), `transcription.log` (serveur : chaque morceau de réunion mis en file, appel, retour avec durée `ms`, moteur et nombre de segments, ou échec avec code), `reglages.json`, `fichiers-annulation.json` (journal d'annulation de `local-files.js`), `reunions/<id>/reunion.json` (`chunks` avec `micPeak`/`sysPeak`/`transcribed`/`transcribedAt`/`transcribeMs`, `transcript`).
+`jarvis.log` (journal de Jarvis.exe), `actions.log` (actions sur l'ordinateur, `local-tools.js`), `planifications.log` (rappels et tâches planifiées, `planner.js` : une ligne par étape, sans le contenu), `agents.log` (agents, `agents.js` : une ligne par exécution, déclencheur, durée, moteur, résultat, sans le contenu), `transcription.log` (serveur : chaque morceau de réunion mis en file, appel, retour avec durée `ms`, moteur et nombre de segments, ou échec avec code), `consommation-ia.json` (requêtes et jetons envoyés à chaque IA, par modèle et par jour, `usage-counter.js`), `profil-source.json` (cache du profil externe, `profile-source.js`), `reglages.json` (les clés `chain` et `transcriptionChain` gardent les listes de modèles choisies, migrées par `chain.js`), `fichiers-annulation.json` (journal d'annulation de `local-files.js`), `reunions/<id>/reunion.json` (`chunks` avec `micPeak`/`sysPeak`/`transcribed`/`transcribedAt`/`transcribeMs`, `transcript`).
 Commence par là. Ne montre jamais le contenu de `MES_CLES.txt` (masque les valeurs).
 Gemini (fournisseur par défaut) est parfois surchargé (503) : mesure avant d'accuser le code.
 
