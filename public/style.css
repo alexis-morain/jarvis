@@ -290,6 +290,9 @@ body.mode-thinking .status { color: var(--amber); }
 .msg.assistant { align-self: flex-start; background: var(--fond-surface); border: 1px solid var(--line); border-bottom-left-radius: var(--arrondi-4); backdrop-filter: blur(6px); }
 .msg.system { align-self: center; background: none; box-shadow: none; color: var(--muted); font-size: 0.82rem; padding: var(--espace-2); }
 .msg-via { display: block; margin-top: var(--espace-6); font-size: 0.72rem; color: var(--muted); white-space: normal; }
+.msg-acts { display: flex; gap: var(--espace-6); margin-top: var(--espace-4); }
+.msg-skill-btn { font-size: 0.75rem; color: var(--muted); }
+.msg-skill-btn:hover { color: var(--ink); }
 .msg.error { align-self: center; background: #fff3ea; color: var(--etat-erreur-texte); border: 1px solid var(--etat-erreur-bordure); font-size: 0.88rem; box-shadow: none; }
 
 .composer { width: 100%; display: flex; gap: var(--espace-8); margin-top: 10px; }
