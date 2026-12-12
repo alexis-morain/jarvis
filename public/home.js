@@ -1,14 +1,15 @@
-// Home page (#236): the small house button of the top bar opens one card per agent. The four built-in ones open
-// their tab; the added ones (agents.json) open the Dialogue with that agent. Each card shows the agent's identity
-// (identity.js: name, avatar) and a pencil to change it; "+ Ajouter un agent" starts from an example.
+// Home page (#236): the small house button of the top bar opens one card per app (Réunion, Dialogue, Focus,
+// Assistant, Dictée; Code is announced but not there yet) then one card per agent. Each card's pencil opens its
+// AI settings (models and prompt of that app); the Dictée card opens them too, it has no tab of its own.
 (() => {
   const T = (s) => (window.tr ? window.tr(s) : s);
   const CARDS = [
-    { id: "dialogue", tab: "view-dialog", name: "Dialogue", text: "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi." },
     { id: "reunion", tab: "view-notes", name: "Réunion", text: "Enregistre tes réunions et retrouve la transcription et des notes claires." },
+    { id: "dialogue", tab: "view-dialog", name: "Dialogue", text: "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi." },
     { id: "focus", tab: "focus-btn", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
     { id: "assistant", tab: "home-btn", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon." },
-    { id: "planification", tab: "home-btn", name: "Planification", text: "Retrouve tes rappels et tâches planifiées." },
+    { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes." },
+    { id: "code", name: "Code", soon: true, text: "L'app Code arrive : Jarvis t'aidera à écrire et à relire ton code." },
   ];
   const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const sec = document.createElement("section");
@@ -20,11 +21,11 @@
 
   const span = (cls, text, mine) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; if (mine) s.dataset.noi18n = ""; return s; };
   // A card is a div: it holds the pencil button, and a button may not hold another one.
-  function card({ face, name, role, text, mine, open, edit, editLabel }) {
+  function card({ face, name, role, text, mine, open, edit, editLabel, soon }) {
     const c = document.createElement("div");
-    c.className = "home-card";
+    c.className = "home-card" + (soon ? " home-card-soon" : "");
     c.tabIndex = 0;
-    c.setAttribute("role", "button");
+    if (!soon) c.setAttribute("role", "button");
     const head = document.createElement("div");
     head.className = "home-card-head";
     head.append(face);
@@ -47,8 +48,10 @@
       pen.addEventListener("click", (e) => { e.stopPropagation(); edit(); });
       c.append(pen);
     }
-    c.addEventListener("click", open);
-    c.addEventListener("keydown", (e) => { if (e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } });
+    if (!soon) {
+      c.addEventListener("click", open);
+      c.addEventListener("keydown", (e) => { if (e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } });
+    }
     return c;
   }
   const tabIcon = (tab) => {
@@ -59,12 +62,14 @@
     return ic;
   };
   const appIcon = (id, tab) => {
-    if (id !== "assistant" && id !== "planification") return tabIcon(tab);
+    if (id !== "assistant" && id !== "dictee" && id !== "code") return tabIcon(tab);
     const ic = document.createElement("span"); ic.className = "home-card-ic";
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "24"); svg.setAttribute("height", "24");
     svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "1.8"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round"); svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = id === "assistant" ? '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 7V5h6v2M9 12h.01M15 12h.01M9 16h6"/>' : '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-4"/>';
+    svg.innerHTML = id === "assistant" ? '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 7V5h6v2M9 12h.01M15 12h.01M9 16h6"/>'
+      : id === "dictee" ? '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'
+      : '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>';
     ic.append(svg); return ic;
   };
 
@@ -73,9 +78,9 @@
     const I = window.Identity;
     for (const c of CARDS) {
       grid.appendChild(card({
-        face: appIcon(c.id, c.tab), name: c.name, role: "", text: c.text,
-        open: () => c.id === "planification" ? (window.openPlanification ? window.openPlanification() : window.openSetup && window.openSetup("", "planif")) : c.id === "assistant" ? window.openAssistant() : c.id === "focus" ? window.openFocus && window.openFocus() : window.showView(c.id === "reunion" ? "notes" : "dialog"),
-        edit: () => window.openAppSettings && window.openAppSettings(c.id), editLabel: T("Réglages de l'app"),
+        face: appIcon(c.id, c.tab), name: c.name, role: c.soon ? T("À venir") : "", text: c.text, soon: c.soon,
+        open: () => c.id === "dictee" ? window.openAppSettings("dictee") : c.id === "assistant" ? window.openAssistant() : c.id === "focus" ? window.openFocus && window.openFocus() : window.showView(c.id === "reunion" ? "notes" : "dialog"),
+        edit: c.soon ? undefined : () => window.openAppSettings && window.openAppSettings(c.id), editLabel: T("Réglages IA de l'app"),
       }));
     }
     if (I) {
@@ -117,9 +122,9 @@
   $("home-btn").addEventListener("click", () => { window.showView("home"); renderSkills(); });
   window.openAppSettings = async (id) => {
     const modal = $("app-settings"); modal.hidden = false;
-    const names = { dialogue: "Dialogue", reunion: "Réunion", focus: "Focus", assistant: "Assistant", planification: "Planification" };
-    $("app-settings-title").textContent = "Réglages de " + names[id];
-    await window.ChainUi.mountAppModels($("app-model-editor"), id);
+    const names = { dialogue: "Dialogue", reunion: "Réunion", focus: "Focus", assistant: "Assistant", dictee: "Dictée" };
+    $("app-settings-title").textContent = "Réglages IA de " + names[id];
+    await window.ChainUi.mountAppSettings($("app-model-editor"), id);
   };
   $("app-settings-x").addEventListener("click", () => { $("app-settings").hidden = true; });
   $("app-settings").addEventListener("click", e => { if (e.target === $("app-settings")) $("app-settings").hidden = true; });

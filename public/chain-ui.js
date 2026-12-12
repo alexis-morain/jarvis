@@ -57,6 +57,48 @@
   }
   // what PUT /api/ai/chains takes back
   const bare = (list) => list.map((e) => ({ provider: e.provider, model: e.model, ...(e.baseUrl ? { baseUrl: e.baseUrl } : {}) }));
+
+  // The editable system prompts (#158), edited from each app's card (Dialogue, Dictée) since the IA settings
+  // keep only the providers.
+  const PROMPTS = [
+    { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
+    { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
+  ];
+  // One editable prompt (title, hint, textarea, save/reset). `pr` holds { defaults, max, saved, draft, clean }.
+  function promptBlock(p, pr, saveBody) {
+    const block = document.createElement("div");
+    const ta = el("textarea", { rows: 10, maxLength: pr.max, spellcheck: false, value: pr.draft[p.key] });
+    ta.setAttribute("data-noi18n", "");
+    ta.setAttribute("aria-label", p.title);
+    const count = el("span", { className: "muted small" });
+    const note = el("span", { className: "ok-msg", "aria-live": "polite" });
+    const same = () => ta.value.trim() === pr.defaults[p.key].trim();
+    const upd = () => { count.textContent = ta.value.length + " / " + pr.max; reset.disabled = same() && !pr.saved[p.key]; };
+    const save = el("button", { type: "button", className: "pill-btn primary", textContent: "Enregistrer" });
+    const reset = el("button", { type: "button", className: "pill-btn", textContent: "Revenir au texte par défaut" });
+    ta.addEventListener("input", () => { pr.draft[p.key] = ta.value; upd(); });
+    save.addEventListener("click", async () => { if (await saveBody({ [p.key]: same() ? "" : ta.value }, note)) { pr.saved[p.key] = same() ? "" : ta.value.trim(); upd(); } });
+    reset.addEventListener("click", async () => { ta.value = pr.defaults[p.key]; pr.draft[p.key] = ta.value; if (await saveBody({ [p.key]: "" }, note)) pr.saved[p.key] = ""; upd(); });
+    upd();
+    block.append(el("h5", { textContent: p.title }), el("p", { className: "muted small", textContent: p.hint }), ta,
+      el("div", { className: "row save-row" }, count, note, reset, save));
+    if (p.key === "dictation") {
+      const cleanId = "ai-clean-dictation" + (pr.scope || "");
+      const clean = el("input", { type: "checkbox", id: cleanId, checked: pr.clean });
+      const cleanNote = el("span", { className: "ok-msg" });
+      clean.addEventListener("change", async () => { pr.clean = clean.checked; if (!(await saveBody({ cleanDictation: pr.clean }, cleanNote))) { pr.clean = !pr.clean; clean.checked = pr.clean; } });
+      block.prepend(el("div", { className: "row" }, clean, el("label", { htmlFor: cleanId, textContent: "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)" }), cleanNote));
+    }
+    return block;
+  }
+  // Loads /api/prompts into the shape promptBlock expects, for the given prompt keys.
+  async function loadPromptState(keys, scope) {
+    const r = await api("GET", "/api/prompts");
+    if (r.error || !r.defaults) return { error: r.error || NO_SERVER };
+    const draft = {};
+    for (const k of keys) draft[k] = r.prompts[k] || r.defaults[k];
+    return { defaults: r.defaults, max: r.max || 8000, saved: { ...r.prompts }, draft, clean: !!r.prompts.cleanDictation, scope };
+  }
   const keyOf = (e) => e.provider + ":" + e.model;
   const sameEntry = (a, b) => keyOf(a) === keyOf(b) && (a.baseUrl || "") === (b.baseUrl || "");
 
@@ -272,9 +314,10 @@
       } else {
         const s1 = el("section", { className: "ai-step" }, el("h4", { textContent: "Ajoute tes IA" }));
         s1.append(renderAdded(), adding ? renderAddForm() : renderAddButton(), msg);
-        const s2 = el("section", { className: "ai-step" }, el("h4", { textContent: settingsOnly ? "Liste de la dictée" : "Choisis leurs actions" }), renderTabs(), settingsOnly ? null : renderHow());
+        // The IA settings keep only the providers (#…): each app's models and prompts are edited from its home card.
+        const s2 = el("section", { className: "ai-step" }, el("h4", { textContent: "Choisis leurs actions" }), renderTabs(), renderHow());
         const s3 = el("section", { className: "ai-step" });
-        if (settingsOnly) box.append(s1, s2);
+        if (settingsOnly) box.append(s1);
         else { AiSetup.renderRecap(s3, ai.chains); s3.className = "ai-step ai-summary"; box.append(s1, s2, s3, renderPrompts()); }
       }
       if (focus) { const f = box.querySelector(`[data-focus="${focus}"]`); if (f) f.focus(); }
@@ -852,15 +895,10 @@
     // ---------- 4. editable system prompts (#158) ----------
     // The textareas keep their draft in `pr`, so a re-render (render() rebuilds the whole box) does not lose typing.
     let pr = null, prLoading = false;
-    const PROMPTS = [
-      { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
-      { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
-    ];
     async function loadPrompts() {
       prLoading = true;
-      const r = await api("GET", "/api/prompts");
+      pr = await loadPromptState(["dictation", "dialog"]);
       prLoading = false;
-      if (r.error || !r.defaults) { pr = { error: r.error || NO_SERVER }; } else pr = { defaults: r.defaults, max: r.max || 8000, saved: { ...r.prompts }, draft: { dictation: r.prompts.dictation || r.defaults.dictation, dialog: r.prompts.dialog || r.defaults.dialog }, clean: !!r.prompts.cleanDictation };
       render();
     }
     function renderPrompts() {
@@ -875,28 +913,7 @@
         setTimeout(() => { if (note.textContent === "✓ Enregistré.") note.textContent = ""; }, 2000);
         return true;
       };
-      const cleanId = "ai-clean-dictation";
-      const clean = el("input", { type: "checkbox", id: cleanId, checked: pr.clean });
-      const cleanNote = el("span", { className: "ok-msg" });
-      clean.addEventListener("change", async () => { pr.clean = clean.checked; if (!(await saveBody({ cleanDictation: pr.clean }, cleanNote))) { pr.clean = !pr.clean; clean.checked = pr.clean; } });
-      sec.append(el("div", { className: "row" }, clean, el("label", { htmlFor: cleanId, textContent: "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)" }), cleanNote));
-      for (const p of PROMPTS) {
-        const ta = el("textarea", { rows: 10, maxLength: pr.max, spellcheck: false, value: pr.draft[p.key] });
-        ta.setAttribute("data-noi18n", "");
-        ta.setAttribute("aria-label", p.title);
-        const count = el("span", { className: "muted small" });
-        const note = el("span", { className: "ok-msg", "aria-live": "polite" });
-        const same = () => ta.value.trim() === pr.defaults[p.key].trim();
-        const upd = () => { count.textContent = ta.value.length + " / " + pr.max; reset.disabled = same() && !pr.saved[p.key]; };
-        const save = el("button", { type: "button", className: "pill-btn primary", textContent: "Enregistrer" });
-        const reset = el("button", { type: "button", className: "pill-btn", textContent: "Revenir au texte par défaut" });
-        ta.addEventListener("input", () => { pr.draft[p.key] = ta.value; upd(); });
-        save.addEventListener("click", async () => { if (await saveBody({ [p.key]: same() ? "" : ta.value }, note)) { pr.saved[p.key] = same() ? "" : ta.value.trim(); upd(); } });
-        reset.addEventListener("click", async () => { ta.value = pr.defaults[p.key]; pr.draft[p.key] = ta.value; if (await saveBody({ [p.key]: "" }, note)) pr.saved[p.key] = ""; upd(); });
-        upd();
-        sec.append(el("h5", { textContent: p.title }), el("p", { className: "muted small", textContent: p.hint }), ta,
-          el("div", { className: "row save-row" }, count, note, reset, save));
-      }
+      for (const p of PROMPTS) sec.append(promptBlock(p, pr, saveBody));
       return sec;
     }
 
@@ -904,23 +921,73 @@
     return { refresh, stop: () => clearTimeout(localTimer), pickLocalModel };
   }
 
+  // One ordered model list with its "+ Ajouter un modèle" and "Enregistrer" buttons, shared by the apps' settings
+  // and the Dictée card's. save(list, note) persists it; `items` is the live array draw() renders.
+  function modelListSection({ title, items, compatible, save }) {
+    const section = document.createElement("section"); section.className = "app-model-list";
+    const h = document.createElement("h3"); h.textContent = title; section.append(h);
+    const rows = document.createElement("ol"); rows.className = "ai-rows"; section.append(rows);
+    const note = document.createElement("span"); note.className = "ok-msg";
+    const draw = () => { rows.replaceChildren(); items.forEach((m, i) => { const li = document.createElement("li"); li.className = "ai-row"; const label = document.createElement("span"); label.textContent = m.label || [m.provider,m.model].filter(Boolean).join(" · "); li.append(label); for (const [txt, delta] of [["↑",-1],["↓",1],["×",0]]) { const b=document.createElement("button"); b.type="button"; b.className="link-btn"; b.textContent=txt; b.onclick=()=>{ if(delta===0) items.splice(i,1); else if(items[i+delta]) [items[i],items[i+delta]]=[items[i+delta],items[i]]; draw(); }; li.append(b); } rows.append(li); }); };
+    const add = document.createElement("button"); add.type="button"; add.className="pill-btn"; add.textContent="+ Ajouter un modèle"; add.onclick=()=>{ const m=compatible.find(x=>!items.some(y=>y.provider===x.provider&&y.model===x.model&&y.baseUrl===x.baseUrl)); if(m){items.push(m);draw();} };
+    const saveBtn = document.createElement("button"); saveBtn.type="button"; saveBtn.className="pill-btn primary"; saveBtn.textContent="Enregistrer"; saveBtn.onclick=()=>save(items, note);
+    section.append(add, saveBtn, note); draw();
+    return section;
+  }
+
+  // An app's AI settings, opened from its home card: its model lists, plus its prompt when it has one
+  // (Dialogue: Jarvis's instruction; Dictée: the clean-up of the dictated text, whose model list is the
+  // dictation chain — it belongs to no app).
+  async function mountAppSettings(root, appId) {
+    const promptKey = appId === "dialogue" ? "dialog" : (appId === "dictee" || appId === "dictation") ? "dictation" : "";
+    await mountAppModels(root, promptKey === "dictation" ? "dictation" : appId);
+    if (!promptKey || root.dataset.error) return;
+    const state = await loadPromptState([promptKey], appId);
+    const holder = document.createElement("section"); holder.className = "app-model-list";
+    holder.append(Object.assign(document.createElement("h3"), { textContent: "Consigne" }));
+    if (state.error) holder.append(el("p", { className: "warn", textContent: state.error }));
+    else holder.append(promptBlock(PROMPTS.find((p) => p.key === promptKey), state, async (patch, note) => {
+      const r = await api("PUT", "/api/settings", { prompts: patch });
+      if (r.error) { note.textContent = r.error; return false; }
+      state.saved = { ...state.saved, ...r.prompts };
+      note.textContent = "✓ Enregistré.";
+      setTimeout(() => { if (note.textContent === "✓ Enregistré.") note.textContent = ""; }, 2000);
+      return true;
+    }));
+    root.append(holder);
+  }
+
   async function mountAppModels(root, appId) {
     const api = async (method, url, body) => fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
-    const state = await api("GET", "/api/apps/" + encodeURIComponent(appId));
     root.replaceChildren();
-    if (state.error) { root.textContent = state.error; return; }
+    if (appId === "dictation") {
+      const state = await api("GET", "/api/ai");
+      if (state.error) { root.textContent = state.error; root.dataset.error = "1"; return; }
+      const items = state.chains.dictation.slice();
+      root.append(modelListSection({ title: "Modèles", items, compatible: state.compatible.dictation,
+        save: async (list, note) => {
+          const r = await api("PUT", "/api/ai/chains", { dictation: bare(list) });
+          if (r.error) { note.textContent = r.error; return; }
+          items.splice(0, items.length, ...r.chains.dictation.map((m) => ({ ...m })));
+          note.textContent = "✓ Enregistré.";
+        } }));
+      return;
+    }
+    const state = await api("GET", "/api/apps/" + encodeURIComponent(appId));
+    if (state.error) { root.textContent = state.error; root.dataset.error = "1"; return; }
     const app = state.app, lists = [{ key: "models", title: "Modèles", compatible: state.compatible.chat }];
     if (app.transcription) lists.push({ key: "transcriptionModels", title: "Transcription", compatible: state.compatible.transcription });
     for (const spec of lists) {
-      let items = app[spec.key].slice();
-      const section = document.createElement("section"); section.className = "app-model-list";
-      const title = document.createElement("h3"); title.textContent = spec.title; section.append(title);
-      const rows = document.createElement("ol"); rows.className = "ai-rows"; section.append(rows);
-      const draw = () => { rows.replaceChildren(); items.forEach((m, i) => { const li = document.createElement("li"); li.className = "ai-row"; const label = document.createElement("span"); label.textContent = m.label || [m.provider,m.model].filter(Boolean).join(" · "); li.append(label); for (const [txt, delta] of [["↑",-1],["↓",1],["×",0]]) { const b=document.createElement("button"); b.type="button"; b.className="link-btn"; b.textContent=txt; b.onclick=()=>{ if(delta===0) items.splice(i,1); else if(items[i+delta]) [items[i],items[i+delta]]=[items[i+delta],items[i]]; draw(); }; li.append(b); } rows.append(li); }); };
-      const add = document.createElement("button"); add.type="button"; add.className="pill-btn"; add.textContent="+ Ajouter un modèle"; add.onclick=()=>{ const m=spec.compatible.find(x=>!items.some(y=>y.provider===x.provider&&y.model===x.model&&y.baseUrl===x.baseUrl)); if(m){items.push(m);draw();} };
-      const save = document.createElement("button"); save.type="button"; save.className="pill-btn primary"; save.textContent="Enregistrer"; save.onclick=async()=>{ const body={ [spec.key]:items.map(({provider,model,baseUrl})=>({provider,model,baseUrl})) }; const r=await api("PUT","/api/apps/"+encodeURIComponent(appId)+"/models",body); if(r.error){note.textContent=r.error;return;} app[spec.key]=r.app[spec.key]; note.textContent="✓ Enregistré."; };
-      const note=document.createElement("span"); note.className="ok-msg"; section.append(add,save,note); draw(); root.append(section);
+      const items = app[spec.key].slice();
+      root.append(modelListSection({ title: spec.title, items, compatible: spec.compatible,
+        save: async (list, note) => {
+          const body = { [spec.key]: list.map(({provider,model,baseUrl}) => ({provider,model,baseUrl})) };
+          const r = await api("PUT", "/api/apps/" + encodeURIComponent(appId) + "/models", body);
+          if (r.error) { note.textContent = r.error; return; }
+          app[spec.key] = r.app[spec.key];
+          note.textContent = "✓ Enregistré.";
+        } }));
     }
   }
-  window.ChainUi = { mount, mountAppModels, normalize };
+  window.ChainUi = { mount, mountAppModels, mountAppSettings, normalize };
 })();
