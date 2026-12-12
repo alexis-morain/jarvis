@@ -1674,6 +1674,9 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .home-card-edit { position: absolute; top: 12px; inset-inline-end: 12px; width: 32px; height: 32px; opacity: .55; }
 .home-card:hover .home-card-edit, .home-card:focus-within .home-card-edit { opacity: 1; }
 .home-card-add { border-style: dashed; background: transparent; box-shadow: none; }
+/* An app announced but not there yet (Code): greyed, no pointer. */
+.home-card-soon { cursor: default; opacity: .55; filter: grayscale(1); }
+.home-card-soon:hover, .home-card-soon:focus-visible { border-color: var(--line); box-shadow: 0 10px 40px rgba(31, 24, 53, 0.05); }
 .home-card-add .home-card-ic { font-size: 1.6rem; font-weight: 300; }
 .home-card-add-name { font-size: 1.15rem; font-weight: 600; }
 .msg.assistant.has-avatar::before { display: none; }
