@@ -1681,6 +1681,20 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 [dir="rtl"] .msg-avatar { left: auto; right: -54px; }
 .msg-who { display: block; margin-bottom: var(--espace-4); font-size: 0.75rem; font-weight: 600; color: var(--texte-accent); white-space: normal; }
 .agent-chip .avatar, #agents-active .avatar { margin-inline-end: var(--espace-4); }
+
+/* Agent picker (#311): the one agent chooser of every app; each slot lays it out */
+.agent-picker { display: inline-flex; min-width: 0; max-width: 100%; }
+.agent-picker .rich-select-container { width: auto; }
+.agent-picker .rich-select-label { width: auto; padding: var(--espace-4) 11px; border-radius: var(--arrondi-pilule); font-size: 0.8rem; gap: var(--espace-6); }
+.agent-picker .rich-select-label .rich-select-label-name { font-size: 0.8rem; }
+.agent-picker .rich-select-label .avatar, .agent-picker .rich-select-item .avatar { flex-shrink: 0; }
+.agent-picker .rich-select-item .avatar { margin-inline-end: var(--espace-4); }
+#agent-picker-bar { display: flex; justify-content: center; width: 100%; margin: var(--espace-4) 0; }
+#agent-picker-bar:empty { display: none; }
+.note-agent { display: inline-flex; align-items: center; flex: none; max-width: 160px; }
+.note-agent .rich-select-label { width: 100%; }
+.focus-agent { display: inline-flex; }
+.focus-agent .rich-select-container { width: auto; max-width: 100%; }
 .ag-name { display: inline-flex; align-items: center; gap: var(--espace-6); }
 .avatar-grid { display: flex; flex-wrap: wrap; gap: var(--espace-8); }
 .avatar-pick { padding: 3px; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer; }

@@ -25,12 +25,11 @@
   }
   function note(text) { const d = el("div", "msg system", text); log.append(d); scroll(); return d; }
 
-  // identity (#242): the Assistant's name and avatar, renamed or not
+  // identity (#242): the name and avatar of the agent answering in this window
   function identity() {
     const I = window.Identity;
     if (!I) return;
-    const it = I.get("assistant");
-    if (it.id !== "assistant") return;
+    const it = I.get(agentPicker ? agentPicker.value : "jarvis");
     $("asst-name").textContent = it.name;
     const box = $("asst-avatar");
     box.innerHTML = "";
@@ -150,21 +149,23 @@
   });
   $("asst-cancel").addEventListener("click", () => { const id = pendingCard; hideCard(); if (id) post("/api/actions/cancel", { id }); });
 
-  // ---- model and casquette (#302): the model is kept in reglages.json, the casquette for this window only ----
+  // ---- model and agent (#311): the model is kept in reglages.json, the agent for this window only;
+  // the skills it wears come with it (GET /api/assistant/options?agentId=) ----
   const H_GET = { headers: { "X-Jarvis": "1" } };
+  const agentPicker = window.AgentPicker && $("asst-agent") ? window.AgentPicker({
+    app: "assistant",
+    onChange: () => { identity(); loadOptions(); },
+  }) : null;
+  if (agentPicker) $("asst-agent").append(agentPicker.el);
   async function loadOptions() {
     let o;
-    try { o = await (await fetch("/api/assistant/options", H_GET)).json(); } catch (_) { return; }
-    const ms = $("asst-model"), cs = $("asst-casq");
-    const keepCasq = cs.value;
+    const q = agentPicker ? "?agentId=" + encodeURIComponent(agentPicker.value) : "";
+    try { o = await (await fetch("/api/assistant/options" + q, H_GET)).json(); } catch (_) { return; }
+    const ms = $("asst-model");
     ms.innerHTML = "";
     ms.add(new Option(T("Automatique"), ""));
     for (const m of o.models || []) ms.add(new Option(m.label, m.provider + "|" + m.model));
     ms.value = o.model ? o.model.provider + "|" + o.model.model : "";
-    cs.innerHTML = "";
-    cs.add(new Option(T("Au besoin"), ""));
-    for (const c of o.casquettes || []) { const opt = new Option((c.icon ? c.icon + " " : "") + c.name, c.id); opt.dataset.noi18n = ""; cs.add(opt); }
-    cs.value = [...cs.options].some((x) => x.value === keepCasq) ? keepCasq : "";
   }
   $("asst-model").addEventListener("change", async (e) => {
     const [provider, model] = e.target.value ? e.target.value.split("|") : ["", ""];
@@ -235,7 +236,7 @@
     say("user", text);
     history.push({ role: "user", text });
     const wait = note(T("Je regarde ta fenêtre…"));
-    const r = await post("/api/assistant/chat", { history, session, casquette: $("asst-casq").value });
+    const r = await post("/api/assistant/chat", { history, session, agentId: agentPicker ? agentPicker.value : "" });
     wait.remove();
     busy = false;
     if (r.error) { history.pop(); return r.errorCode === "outOfLimits" ? sayOutOfLimits(r.error) : say("error", T(r.error)); }

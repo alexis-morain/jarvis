@@ -156,13 +156,17 @@
   });
   $("focus-task").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("focus-setup").requestSubmit(); } });
 
+  // The focus agent (#311): who cuts up the task and writes the wrap-up, remembered between sessions
+  const agentPicker = window.AgentPicker && $("focus-agent") ? window.AgentPicker({ app: "focus" }) : null;
+  if (agentPicker) $("focus-agent").append(agentPicker.el);
+
   $("focus-setup").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("focus-start");
     btn.disabled = true;
     btn.textContent = "Je découpe ta tâche…";
     $("focus-msg").textContent = "";
-    const r = await post("/api/focus/start", { task: $("focus-task").value, minutes: Number($("focus-min").value), distractions: $("focus-distractions").value });
+    const r = await post("/api/focus/start", { task: $("focus-task").value, minutes: Number($("focus-min").value), distractions: $("focus-distractions").value, agentId: agentPicker ? agentPicker.value : "" });
     btn.disabled = false;
     btn.textContent = "Démarrer le focus";
     if (r.error) { $("focus-msg").textContent = r.error; return; }
