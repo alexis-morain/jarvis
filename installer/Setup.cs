@@ -81,6 +81,7 @@ static class JarvisSetup
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
         { "schedule-ui.js", @"public\schedule-ui.js" },
+        { "planification.js", @"public\planification.js" },
         { "agents-ui.js", @"public\agents-ui.js" },
         { "ask-card.js", @"public\ask-card.js" },
         { "connect-card.js", @"public\connect-card.js" },

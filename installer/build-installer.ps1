@@ -107,6 +107,7 @@ $res = @(
   "/resource:$root\public\templates-ui.js,templates-ui.js",
   "/resource:$root\public\tools-ui.js,tools-ui.js",
   "/resource:$root\public\schedule-ui.js,schedule-ui.js",
+  "/resource:$root\public\planification.js,planification.js",
   "/resource:$root\public\agents-ui.js,agents-ui.js",
   "/resource:$root\public\ask-card.js,ask-card.js",
   "/resource:$root\public\connect-card.js,connect-card.js",

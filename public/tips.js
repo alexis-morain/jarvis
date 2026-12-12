@@ -20,7 +20,7 @@
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
     { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },
-    { id: "scheduled-task", text: "Dis « Chaque matin à 8 h, résume mon agenda » : Jarvis le fait seul à l'heure dite, même fenêtre fermée. Tes rappels et tâches sont dans Réglages > Rappels et notifications." },
+    { id: "scheduled-task", text: "Dis « Chaque matin à 8 h, résume mon agenda » : Jarvis le fait seul à l'heure dite, même fenêtre fermée. Retrouve tes rappels, tâches et agents automatiques dans Accueil > Planification." },
     { id: "casquettes", text: "Sur l'accueil, la section Skills te permet de créer les expertises que Jarvis et tes agents peuvent porter." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
     { id: "clarify-question", text: "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner." },

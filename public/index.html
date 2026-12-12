@@ -747,18 +747,10 @@
       </section>
       <section class="set-sec" data-sec="planif" hidden>
       <h3>Rappels et tâches planifiées</h3>
-      <p class="muted">Ils sonnent même fenêtre fermée, tant que Jarvis tourne sur ton ordinateur. Une consigne est faite par Jarvis seul, à l'heure dite (« chaque matin à 8 h, résume mon agenda ») : il n'agit jamais sur l'ordinateur sans toi, ce qu'il propose attend ta confirmation.</p>
-      <ul id="plan-list" class="tools-list" aria-label="Tâches planifiées"></ul>
-      <div class="sub-block">
-        <div class="row field-row">
-          <select id="plan-kind"><option value="rappel">Rappel</option><option value="consigne">Consigne</option></select>
-          <input id="plan-when" type="text" maxlength="120" placeholder="Quand : demain à 9:00, tous les lundis à 9:00…" />
-        </div>
-        <div class="row field-row"><input id="plan-text" type="text" maxlength="1000" placeholder="Ce qu'il faut te rappeler" /></div>
-        <div class="row"><span id="plan-msg" class="warn"></span><button type="button" id="plan-add" class="pill-btn primary">Ajouter</button></div>
-      </div>
+      <p class="muted">Retrouve et gère tes rappels, tâches planifiées et agents automatiques dans l'app Planification.</p>
+      <div class="row"><button type="button" id="planif-open-btn" class="pill-btn">Ouvrir Planification</button></div>
 
-      <h3>Boîte de réception</h3>
+      <h3 id="plan-inbox-head">Boîte de réception</h3>
       <p class="muted">Les résultats des consignes et les rappels arrivés pendant que la fenêtre était fermée.</p>
       <ul id="plan-inbox" class="tools-list" aria-label="Boîte de réception"></ul>
       <div class="row"><button type="button" id="plan-inbox-read" class="link-btn">Tout marquer comme lu</button><button type="button" id="plan-inbox-clear" class="link-btn danger-link">Vider</button></div>
@@ -946,6 +938,7 @@
   <script src="/shortcuts-ui.js"></script>
   <script src="/tools-ui.js"></script>
   <script src="/schedule-ui.js"></script>
+  <script src="/planification.js"></script>
   <script src="/agents-ui.js"></script>
   <script src="/ask-card.js"></script>
   <script src="/connect-card.js"></script>
