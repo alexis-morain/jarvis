@@ -1,7 +1,13 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    "Importer depuis Claude": "从 Claude 导入",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "选择多个 Claude Code 的 .md 文件，或 Claude 导出中的 projects.json。项目文档将作为技能添加到对应智能体。",
+    "Import en cours…": "正在导入…",
+    "Import terminé.": "导入完成。",
+    "Aucun agent importé.": "未导入智能体。",
     "Remix": "改编",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "在主页中，点击“添加智能体”即可导入 Claude Code 智能体和 claude.ai 项目。",
     "(remix)": "（改编）",
     "Ouvrir les réglages": "打开设置",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "要在窗口中输入，请在 设置 > 电脑控制 中勾选“在允许的应用中使用键盘和点击”。",
@@ -11,9 +17,10 @@ I18N_PACKS.zh = {
     "Ajouter un tag": "添加标签",
     "Ajouter un tag…": "添加标签…",
     "Retirer ce tag": "移除此标签",
+    "Afficher ou masquer les tags": "显示或隐藏标签",
     "Tag proposé : l'agent qui a répondu": "建议的标签：回答的智能体",
     "Aucune conversation avec ces tags.": "没有带这些标签的对话。",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "在历史记录（☰）中，用 # 按钮给对话加标签；点击列表顶部的标签，只显示带有该标签的对话。",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "在历史记录（☰）中，用 # 按钮给对话加标签；顶部的“标签”按钮可显示或隐藏标签，点击某个标签只显示带有该标签的对话。",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "窗口助手",
     "Oublier": "忘记",
@@ -1706,6 +1713,7 @@ I18N_PACKS.zh = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "未选择服务器端听写的 AI：请在设置中添加。",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "听写响应太慢。请稍后再试。",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "你的所有 AI 暂时都已暂停（达到上限或服务过载）。请稍后再试，或在设置（人工智能）中添加 AI。",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "模型已超出限额。请提高配额或添加新模型。",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "未选择用于对话的 AI：请在设置（人工智能）中添加。",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google 拒绝了此密钥。请确认它来自 Google AI Studio。",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "无法连接 Gemini。请检查网络连接。",
@@ -2111,4 +2119,12 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Casquette : (.+)$": "角色：$1",
   "^Pas plus de (\\d+) casquettes\\.$": "角色最多 $1 个。",
+});
+
+Object.assign(I18N_PACKS.zh, {
+  "Un service manque": "缺少一个服务",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "当 Jarvis 需要一个 MCP 服务器未连接的服务时，它会显示一张「缺少一个服务」卡片：按钮会打开设置来进行连接。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP 服务器「$1」未连接。你可以在设置中启用或测试它。",
 });

@@ -122,7 +122,7 @@ function fake(name, log) {
     assert.deepStrictEqual(models(x, "ollama"), ["jan-model-a", "jan-model-b", "lmstudio-model-a", "lmstudio-model-b"]);
 
     // Each service is called with its own key (and none for the local ones).
-    x = await call("PUT", "/api/ai/chains", { chat: [{ provider: "custom", model: "infomaniak-model-a", baseUrl: B.url }, { provider: "custom", model: "scw-model-a", baseUrl: A.url }] });
+    x = await call("PUT", "/api/ai/chains", { dialogue: [{ provider: "custom", model: "infomaniak-model-a", baseUrl: B.url }, { provider: "custom", model: "scw-model-a", baseUrl: A.url }] });
     assert.strictEqual(x.status, 200, JSON.stringify(x.body));
     log.length = 0;
     x = await call("POST", "/api/chat", { history: [{ role: "user", text: "coucou" }] });

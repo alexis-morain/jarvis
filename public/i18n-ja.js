@@ -1,7 +1,13 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    "Importer depuis Claude": "Claude からインポート",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code の .md ファイルを複数選択するか、Claude のエクスポートから取り出した projects.json を選択してください。プロジェクト文書は各エージェントのスキルとして追加されます。",
+    "Import en cours…": "インポート中…",
+    "Import terminé.": "インポートが完了しました。",
+    "Aucun agent importé.": "エージェントはインポートされませんでした。",
     "Remix": "リミックス",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "ホームの「エージェントを追加」から、Claude Code のエージェントや claude.ai のプロジェクトをインポートできます。",
     "(remix)": "(リミックス)",
     "Ouvrir les réglages": "設定を開く",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "ウィンドウに書き込むには、設定 > コンピューター操作で「許可したアプリでのキーボードとクリック」をオンにしてください。",
@@ -11,9 +17,10 @@ I18N_PACKS.ja = {
     "Ajouter un tag": "タグを追加",
     "Ajouter un tag…": "タグを追加…",
     "Retirer ce tag": "このタグを外す",
+    "Afficher ou masquer les tags": "タグの表示を切り替える",
     "Tag proposé : l'agent qui a répondu": "おすすめのタグ：回答したエージェント",
     "Aucune conversation avec ces tags.": "これらのタグが付いた会話はありません。",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "履歴（☰）では、# ボタンで会話にタグを付けられます。リスト上部のタグをクリックすると、そのタグの会話だけが残ります。",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "履歴（☰）では、# ボタンで会話にタグを付けられます。上の「タグ」ボタンで表示・非表示を切り替えられ、タグをクリックするとそのタグの会話だけが残ります。",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "ウィンドウアシスタント",
     "Oublier": "忘れる",
@@ -1706,6 +1713,7 @@ I18N_PACKS.ja = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "サーバーでの音声入力用の AI が選ばれていません。設定で追加してください。",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "音声入力の応答に時間がかかりすぎました。少ししてからもう一度お試しください。",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "すべての AI が一時停止中です（上限に達したかサービスが混雑）。少ししてから試すか、設定（人工知能）で AI を追加してください。",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "モデルが上限に達しました。クォータを増やすか、新しいモデルを追加してください。",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "会話用の AI が選ばれていません。設定（人工知能）で追加してください。",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google がこのキーを拒否しました。Google AI Studio のキーか確認してください。",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Gemini に接続できません。インターネット接続を確認してください。",
@@ -2111,4 +2119,12 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Casquette : (.+)$": "ロール：$1",
   "^Pas plus de (\\d+) casquettes\\.$": "ロールは最大 $1 個です。",
+});
+
+Object.assign(I18N_PACKS.ja, {
+  "Un service manque": "サービスが見つかりません",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis が MCP サーバーが接続されていないサービスを必要とするとき、「サービスが見つかりません」カードを表示します：ボタンで設定を開いて接続できます。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP サーバー「$1」に接続されていません。設定で有効化またはテストできます。",
 });

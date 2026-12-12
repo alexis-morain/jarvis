@@ -20,6 +20,7 @@
   let data = { agents: [], builtin: [], families: [], models: [], connectors: [] };
   let active = null;      // { id, name, icon }
   let editing = null;     // agent being edited, or {} for a new one
+  let editingBuiltin = false;
 
   async function load() {
     const d = await api("GET", "/api/agents");
@@ -48,7 +49,7 @@
   }
   function renderBar() {
     const chips = $("agents-chips"), act = $("agents-active");
-    if (!chips) return;
+    if (!chips || !act) return;
     chips.innerHTML = "";
     for (const a of data.agents) {
       if (!a.enabled || !a.triggers.some((t) => t.type === "manual") || (active && active.id === a.id)) continue;
@@ -67,8 +68,8 @@
       act.append(" ", x);
     }
   }
-  $("agents-open").addEventListener("click", () => openWindow());
-  $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
+  if ($("agents-open")) $("agents-open").addEventListener("click", () => openWindow());
+  if ($("agents-connectors")) $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
 
   // shortcuts of the agents, while Jarvis's window is in front (Jarvis.exe's global shortcuts are not concerned)
   const comboOf = (e) => {
@@ -92,10 +93,11 @@
 
   // ---- Agents window: list ----
   function openWindow() { $("agents").hidden = false; showList(); load(); }
-  function showList() { editing = null; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
+  function showList() { editing = null; editingBuiltin = false; $("agents-title").textContent = "Agents"; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
   window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
-  window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id); if (a) showForm(a); else showList(); };
+  window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) showForm(a); else showList(); };
   window.openAgentExamples = () => { $("agents").hidden = false; showExamples(); };
+  window.openSkills = () => { window.showView("home"); if (window.refreshCasquettes) window.refreshCasquettes(); };
 
   // ---- Agents window: start from an example or a blank page ----
   function showExamples() {
@@ -123,6 +125,81 @@
       grid.append(item);
     }
   }
+  const importMsg = $("agents-import-msg");
+  const importFiles = $("agents-claude-files");
+  $("agents-import-claude").addEventListener("click", () => { importMsg.textContent = ""; importFiles.click(); });
+  const frontmatter = (text) => {
+    const m = String(text).replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+    if (!m) return { meta: {}, body: String(text).trim() };
+    const meta = {};
+    for (const line of m[1].split(/\r?\n/)) {
+      const field = line.match(/^([\w-]+):\s*(.*?)\s*$/);
+      if (field) meta[field[1]] = field[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
+    }
+    return { meta, body: m[2].trim() };
+  };
+  const projectDocs = (p) => {
+    const docs = p.documents || p.knowledgeDocuments || p.knowledge || [];
+    return (Array.isArray(docs) ? docs : Object.values(docs || {})).map((d, i) => typeof d === "string"
+      ? { name: `Document ${i + 1}`, text: d }
+      : { name: String(d.name || d.title || `Document ${i + 1}`), text: String(d.content || d.text || d.body || "") }).filter((d) => d.text.trim());
+  };
+  async function createImportedAgent(name, persona, docs = []) {
+    const known = new Set(data.agents.map((a) => a.id));
+    const result = await api("POST", "/api/agents", {
+      name, persona, triggers: [{ type: "manual" }], capabilities: { tools: [] }, delivery: ["page"],
+      limits: { callsPerDay: 20 }, model: null,
+    });
+    if (result.error) throw new Error(result.error);
+    apply(result);
+    const agent = (result.agents || []).find((a) => !known.has(a.id) && a.name === name);
+    if (!agent) throw new Error(T("Impossible de joindre le moteur de Jarvis."));
+    // Casquettes carry project knowledge while keeping each stored instruction within its size limit.
+    const chunks = docs.flatMap((d) => {
+      const full = `${d.name}\n\n${d.text}`;
+      const out = [];
+      for (let i = 0; i < full.length; i += 3500) out.push(full.slice(i, i + 3500));
+      return out;
+    });
+    for (let i = 0; i < chunks.length; i++) {
+      const r = await api("POST", "/api/casquettes", {
+        name: (name + " · doc " + (i + 1)).slice(0, 40), about: "Document de connaissance importé depuis Claude.",
+        consigne: chunks[i], agents: [agent.id], model: null,
+      });
+      if (r.error) throw new Error(r.error);
+    }
+  }
+  async function importClaude(files) {
+    if (!files.length) return;
+    importMsg.textContent = T("Import en cours…");
+    let imported = 0, failed = [];
+    for (const file of files) {
+      try {
+        const content = await file.text();
+        if (file.name.toLowerCase().endsWith(".md")) {
+          const parsed = frontmatter(content), name = parsed.meta.name || file.name.replace(/\.md$/i, "");
+          const persona = [parsed.meta.description, parsed.body].filter(Boolean).join("\n\n");
+          if (!persona.trim()) throw new Error(T("Impossible de lire le fichier."));
+          await createImportedAgent(name, persona, []);
+          imported++;
+          continue;
+        }
+        const json = JSON.parse(content), projects = Array.isArray(json) ? json : (json.projects || (json.data && json.data.projects));
+        if (!Array.isArray(projects)) throw new Error(T("Impossible de lire le fichier."));
+        for (const p of projects) {
+          const name = String(p.name || p.title || "").trim();
+          const persona = [p.description, p.instructions || p.prompt].filter(Boolean).join("\n\n").trim();
+          if (!name || !persona) { failed.push(`${name || file.name} : ${T("Impossible de lire le fichier.")}`); continue; }
+          await createImportedAgent(name, persona, projectDocs(p));
+          imported++;
+        }
+      } catch (e) { failed.push(`${file.name} : ${e.message}`); }
+    }
+    importMsg.textContent = [imported ? T("Import terminé.") + " " + imported : "", ...failed].filter(Boolean).join(" · ") || T("Aucun agent importé.");
+    importFiles.value = "";
+    load();
+  }
+  importFiles.addEventListener("change", () => importClaude([...importFiles.files || []]));
   $("agents-blank").addEventListener("click", () => showForm(null));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("agents").hidden) $("agents").hidden = true; });
   $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
@@ -221,21 +298,27 @@
   $("ag-name").addEventListener("input", nameHint);
   function showForm(a) {
     editing = a || {};
+    editingBuiltin = !!(a && a.id === "jarvis");
     $("agents-list-view").hidden = true;
     $("agents-examples-view").hidden = true;
     $("agents-form").hidden = false;
     $("ag-msg").textContent = "";
+    $("agent-icon-name").hidden = editingBuiltin;
+    $("agent-triggers").hidden = editingBuiltin;
+    $("agent-delivery").hidden = editingBuiltin;
+    $("agent-limits").hidden = editingBuiltin;
+    $("agents-title").textContent = editingBuiltin ? "Agent · Jarvis" : "Agent";
     $("ag-icon").value = (a && a.icon) || "";
     $("ag-name").value = (a && a.name) || "";
     nameHint();
-    $("ag-persona").value = (a && a.persona) || "";
+    $("ag-persona").value = (a && (a.personality || a.persona)) || "";
     if (window.Identity) {
       avatarPick = window.Identity.avatarPicker((a && a.avatar) || "", a || {});
       voicePick = window.Identity.voicePicker((a && a.voice) || "", () => $("ag-name").value);
       $("ag-avatar").replaceChildren(avatarPick.el);
       $("ag-voice").replaceChildren(voicePick.el);
     }
-    const trig = (type) => (a ? a.triggers.find((t) => t.type === type) : null);
+    const trig = (type) => (a && a.triggers || []).find((t) => t.type === type);
     for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.checked = a ? !!trig(box.dataset.trig) : box.dataset.trig === "manual";
     $("ag-keyword").value = (trig("voice") || {}).keyword || "";
     $("ag-keys").value = (trig("shortcut") || {}).keys || "";
@@ -243,33 +326,54 @@
     syncSubs();
     const tools = $("ag-tools");
     tools.innerHTML = "";
-    const allowed = new Set(a ? a.capabilities.tools : []);
+    const allowed = new Set(a && a.capabilities ? a.capabilities.tools : []);
     for (const f of data.families) {
       const l = el("label", "check-row");
       const c = document.createElement("input");
       c.type = "checkbox"; c.value = f.id; c.checked = allowed.has(f.id);
+      const ceiling = new Set(data.ceiling || []);
+      if (editingBuiltin || !ceiling.has(f.id)) { c.disabled = true; l.classList.add("muted"); }
       l.append(c, " ", f.id.startsWith("mcp:") ? own("span", "", f.label) : el("span", "", f.label));
       tools.append(l);
     }
     tools.append(el("p", "muted small", "Chaque action reste à confirmer, comme dans le Dialogue."));
+    loadAgentSkills(a && a.id);
     const sel = $("ag-model");
     sel.innerHTML = "";
     sel.append(new Option(T("Ta liste de conversation (recommandé)"), ""));
     for (const m of data.models) { const o = new Option(m.label, m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
     sel.value = a && a.model ? a.model.provider + "|" + (a.model.model || "") : "";
     if (sel.selectedIndex < 0) sel.value = "";
-    $("ag-phone").checked = !!(a && a.delivery.includes("phone"));
+    $("ag-phone").checked = !!(a && a.delivery && a.delivery.includes("phone"));
     const cons = $("ag-connectors");
     cons.innerHTML = "";
     for (const c of data.connectors) {
       const l = el("label", "check-row");
       const box = document.createElement("input");
-      box.type = "checkbox"; box.value = "connector:" + c.id; box.checked = !!(a && a.delivery.includes("connector:" + c.id));
+      box.type = "checkbox"; box.value = "connector:" + c.id; box.checked = !!(a && a.delivery && a.delivery.includes("connector:" + c.id));
       l.append(box, " ", own("span", "", (c.type === "slack" ? "Slack" : "Webhook") + " · " + c.name));
       cons.append(l);
     }
-    $("ag-calls").value = (a && a.limits.callsPerDay) || 20;
+    $("ag-calls").value = (a && a.limits && a.limits.callsPerDay) || 20;
     $("ag-name").focus();
+  }
+  let skillSnapshot = [];
+  let skillAgentId = "";
+  async function loadAgentSkills(agentId) {
+    const root = $("ag-skills"); root.replaceChildren(); skillSnapshot = [];
+    skillAgentId = agentId || "";
+    if (!agentId) return;
+    const r = await api("GET", "/api/casquettes");
+    if (r.error) { root.textContent = r.error; return; }
+    const wearers = ["jarvis", ...data.agents.map(x => x.id)];
+    skillSnapshot = r.items || [];
+    for (const skill of skillSnapshot) {
+      const label = el("label", "check-row"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.value = skill.id;
+      cb.checked = !skill.agents || !skill.agents.length || skill.agents.includes(agentId);
+      label.append(cb, " ", own("span", "", (skill.icon ? skill.icon + " " : "") + skill.name)); root.append(label);
+    }
+    root.dataset.agentId = agentId; root.dataset.wearers = JSON.stringify(wearers);
   }
   for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.addEventListener("change", syncSubs);
   $("ag-keys").addEventListener("keydown", (e) => {
@@ -295,16 +399,33 @@
     const delivery = ["page"];
     if ($("ag-phone").checked) delivery.push("phone");
     for (const c of document.querySelectorAll("#ag-connectors input:checked")) delivery.push(c.value);
-    const body = {
+    const body = editingBuiltin ? {
+      name: $("ag-name").value, avatar: avatarPick ? avatarPick.value() : "", personality: $("ag-persona").value,
+      voice: voicePick ? voicePick.value() : "", model: provider ? { provider, model } : null,
+    } : {
       name: $("ag-name").value, icon: $("ag-icon").value, persona: $("ag-persona").value, triggers,
       avatar: avatarPick ? avatarPick.value() : undefined, voice: voicePick ? voicePick.value() : undefined,
       capabilities: { tools: [...document.querySelectorAll("#ag-tools input:checked")].map((c) => c.value) },
       model: provider ? { provider, model } : null, delivery, limits: { callsPerDay: +$("ag-calls").value || 20 },
     };
     $("ag-save").disabled = true;
-    const r = editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
+    const r = editingBuiltin ? await api("PUT", "/api/agents/jarvis/identity", body) : editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
     $("ag-save").disabled = false;
     if (r.error) { $("ag-msg").textContent = r.error; return; }
+    if (skillAgentId) {
+      const wearers = JSON.parse($("ag-skills").dataset.wearers || "[]");
+      for (const skill of skillSnapshot) {
+        const cb = [...$("ag-skills").querySelectorAll("input")].find(x => x.value === skill.id);
+        if (!cb) continue;
+        const old = !skill.agents || !skill.agents.length ? true : skill.agents.includes(skillAgentId);
+        if (old === cb.checked) continue;
+        const agents = skill.agents && skill.agents.length ? skill.agents.slice() : wearers.slice();
+        if (cb.checked && !agents.includes(skillAgentId)) agents.push(skillAgentId);
+        if (!cb.checked) { const i = agents.indexOf(skillAgentId); if (i >= 0) agents.splice(i, 1); }
+        const saved = await api("PUT", "/api/casquettes/" + encodeURIComponent(skill.id), { ...skill, agents });
+        if (saved.error) { $("ag-msg").textContent = saved.error; return; }
+      }
+    }
     apply(r);
     showList();
   });

@@ -1,0 +1,208 @@
+name: Release dev to main
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type release to merge dev into main and publish
+        required: true
+        type: string
+      release_version:
+        description: Optional X.Y.Z (or vX.Y.Z); defaults to the next minor version
+        required: false
+        type: string
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-dev-to-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm release
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: test "$CONFIRM" = release || { echo 'Set confirm to release to continue'; exit 1; }
+
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Choose version and prepare release branch
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_VERSION: ${{ inputs.release_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin dev main --tags
+          latest=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)
+          [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "No valid vX.Y.Z release tag found: $latest"; exit 1; }
+          latest_version=${latest#v}
+
+          if [[ -n "$REQUESTED_VERSION" ]]; then
+            version=${REQUESTED_VERSION#v}
+          else
+            IFS=. read -r major minor patch <<< "$latest_version"
+            version="$major.$((minor + 1)).0"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Use a release version such as 1.45.0 or v1.45.0"; exit 1; }
+          LATEST="$latest_version" VERSION="$version" node -e 'const p=s=>s.split(".").map(Number),a=p(process.env.LATEST),b=p(process.env.VERSION); if (b[0]<a[0] || b[0]===a[0] && (b[1]<a[1] || b[1]===a[1] && b[2]<=a[2])) process.exit(1)' || {
+            echo "Version $version must be newer than the latest release $latest"; exit 1;
+          }
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then
+            echo "Tag v$version already exists"; exit 1
+          fi
+
+          branch="claude/release-$version"
+          git checkout -b "$branch" origin/dev
+          VERSION="$version" node <<'NODE'
+          const fs = require('node:fs');
+          const version = process.env.VERSION;
+          const replacements = [
+            ['package.json', /("version"\s*:\s*")[^"]+(")/, `$1${version}$2`],
+            ['server.js', /(const VERSION = ")[^"]+(")/, `$1${version}$2`],
+            ['installer/Launcher.cs', /(AssemblyVersion\(")[0-9.]+("\))/, `$1${version}.0$2`],
+            ['installer/Setup.cs', /(AssemblyVersion\(")[0-9.]+("\))/, `$1${version}.0$2`],
+            ['installer/Setup.cs', /(Version = ")[0-9.]+(";)/, `$1${version}$2`],
+          ];
+          for (const [file, pattern, replacement] of replacements) {
+            const source = fs.readFileSync(file, 'utf8');
+            if (!pattern.test(source)) throw new Error(`Could not find version in ${file}`);
+            fs.writeFileSync(file, source.replace(pattern, replacement));
+          }
+          NODE
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add package.json server.js installer/Launcher.cs installer/Setup.cs
+          git commit -m "chore(release): $version"
+          git push origin "$branch"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "release_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Open version pull request to dev
+        id: version_pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          BRANCH: ${{ steps.prepare.outputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr=$(gh pr create --base dev --head "$BRANCH" \
+            --title "Release $VERSION" \
+            --body "Automated version bump for release v$VERSION. This workflow will run CI on the exact branch commit, then merge into dev.")
+          echo "number=${pr##*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Run CI on the version branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.prepare.outputs.branch }}
+          RELEASE_SHA: ${{ steps.prepare.outputs.release_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run ci.yml --ref "$BRANCH"
+          for _ in {1..30}; do
+            run_id=$(gh run list --workflow ci.yml --branch "$BRANCH" --event workflow_dispatch --commit "$RELEASE_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')
+            [[ -n "$run_id" ]] && break
+            sleep 3
+          done
+          [[ -n "${run_id:-}" ]] || { echo "Could not find CI run for $BRANCH at $RELEASE_SHA"; exit 1; }
+          gh run watch "$run_id" --exit-status
+
+      - name: Merge version pull request into dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.version_pr.outputs.number }}
+          RELEASE_SHA: ${{ steps.prepare.outputs.release_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          head_sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+          [[ "$head_sha" == "$RELEASE_SHA" ]] || { echo 'Release branch changed after CI passed'; exit 1; }
+          gh pr merge "$PR_NUMBER" --merge
+          git fetch origin dev
+          echo "dev_sha=$(git rev-parse origin/dev)" >> "$GITHUB_ENV"
+
+      - name: Run CI on the updated dev branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEV_SHA: ${{ env.dev_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run ci.yml --ref dev
+          for _ in {1..30}; do
+            run_id=$(gh run list --workflow ci.yml --branch dev --event workflow_dispatch --commit "$DEV_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')
+            [[ -n "$run_id" ]] && break
+            sleep 3
+          done
+          [[ -n "${run_id:-}" ]] || { echo "Could not find CI run for dev at $DEV_SHA"; exit 1; }
+          gh run watch "$run_id" --exit-status
+
+      - name: Open and merge dev to main
+        id: main_pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          DEV_SHA: ${{ env.dev_sha }}
+          LATEST: ${{ steps.prepare.outputs.latest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          included=$(git log --format='%s' "$LATEST..origin/dev" | sed -n 's/.*(#\([0-9][0-9]*\)).*/#\1/p' | sort -Vu | paste -sd ', ' -)
+          [[ -n "$included" ]] || included='No merged pull requests detected'
+          {
+            printf 'Automated release of dev commit %s (version %s). CI passed on the exact dev commit.\n\n' "$DEV_SHA" "$VERSION"
+            printf 'Included PRs since %s: %s\n\n' "$LATEST" "$included"
+            printf 'This workflow will merge the PR, tag its merge commit, and publish the installers.\n'
+          } > "$RUNNER_TEMP/release-body.md"
+          pr=$(gh pr create --base main --head dev \
+            --title "Release $VERSION : dev to main" \
+            --body-file "$RUNNER_TEMP/release-body.md")
+          number=${pr##*/}
+          head_sha=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
+          [[ "$head_sha" == "$DEV_SHA" ]] || { echo 'dev changed after CI passed'; exit 1; }
+          gh pr merge "$number" --merge
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Tag main and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.main_pr.outputs.number }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          merge_sha=$(gh pr view "$PR_NUMBER" --json mergeCommit --jq .mergeCommit.oid)
+          git fetch origin main --tags
+          test "$(git rev-parse "origin/main^{commit}")" = "$merge_sha" || {
+            echo 'main moved after the release PR merged; refusing to tag a non-tip commit'; exit 1;
+          }
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "Tag v$VERSION already exists"; exit 1
+          fi
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git tag -a "v$VERSION" "$merge_sha" -m "Jarvis $VERSION"
+          git push origin "refs/tags/v$VERSION"
+          gh workflow run release.yml --ref "v$VERSION" -f publish=true
+
+          for _ in {1..30}; do
+            run_id=$(gh run list --workflow release.yml --branch "v$VERSION" --event workflow_dispatch --limit 5 --json databaseId --jq '.[0].databaseId // empty')
+            [[ -n "$run_id" ]] && break
+            sleep 3
+          done
+          [[ -n "${run_id:-}" ]] || { echo "Could not find release run for v$VERSION"; exit 1; }
+          gh run watch "$run_id" --exit-status

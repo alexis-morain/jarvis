@@ -80,10 +80,10 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-chain-"));
     assert.deepStrictEqual(log().slice(-1), ["groq openai/gpt-oss-120b"]);
 
     // Saving the lists: new order; an empty list is refused.
-    x = await call("PUT", "/api/ai/chains", { chat: [{ provider: "groq", model: "openai/gpt-oss-120b" }, { provider: "gemini", model: "gemini-flash-latest" }] });
+    x = await call("PUT", "/api/ai/chains", { dialogue: [{ provider: "groq", model: "openai/gpt-oss-120b" }, { provider: "gemini", model: "gemini-flash-latest" }] });
     assert.strictEqual(x.status, 200, JSON.stringify(x.body));
     assert.deepStrictEqual(pairs(x.body.chains.chat), ["groq openai/gpt-oss-120b", "gemini gemini-flash-latest"]);
-    assert.strictEqual((await call("PUT", "/api/ai/chains", { transcription: [] })).status, 400);
+    assert.strictEqual((await call("PUT", "/api/ai/chains", { dialogue: [] })).status, 400);
     let st = JSON.parse(fs.readFileSync(path.join(data, "reglages.json"), "utf8"));
     assert.deepStrictEqual(pairs(st.chains.chat), ["groq openai/gpt-oss-120b", "gemini gemini-flash-latest"]);
     assert.strictEqual(st.provider, "gemini");                               // the old fields are kept, not rewritten

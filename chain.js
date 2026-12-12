@@ -367,11 +367,17 @@ function classify(item, r, now = Date.now()) {
     return { kind: "minute", until: Math.min(t && t > now ? t : now + MINUTE_MS, now + MAX_WAIT_MS) };
   }
   if (r.timedOut || status === 0 || status === 408 || status >= 500) return { kind: "overload" };
+  // a text-only model, asked again without the images, that still failed (#304): the next model may do better
+  if (r.noImage) return { kind: "vision" };
   return { kind: "other" };
 }
 
 // Kinds that move on to the next model of the list.
-const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "day", "limit", "overload"]);
+const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "day", "limit", "overload", "vision"]);
+// Kinds that only say "too many requests right now": when every model ends on one of these, the user is told to
+// raise their quotas or add a model (#304), instead of the last service's own message.
+const LIMIT_KINDS = new Set(["credit", "minute", "day", "limit", "overload"]);
+const OUT_OF_LIMITS = "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.";
 
 // Model states, kept in memory and in a small file of the data folder.
 // Per "provider:model": { state: "paused" | "blocked", until (ms or null), reason, fails, key, at }.
@@ -476,19 +482,22 @@ function statesFor(dataDir) {
 // attempt(item) returns { ok: true, headers?, ... } or { status, error, headers?, body?, timedOut?, missing? }.
 // switchAll: any failure moves on (transcription and dictation); otherwise only the kinds in SWITCH do.
 // Returns { ok: true, item, ... }, the first real failure, or { paused: true, until } when every model is paused,
-// or { empty: true } when the list is empty.
+// or { empty: true } when the list is empty. limited: true when every model was out of its limits (tried and failed
+// with a LIMIT_KINDS answer, or skipped while paused); without switchAll, error is then OUT_OF_LIMITS (#304).
+// onFailure(item, r, kind): called for each model that failed, to log it.
 // Called once per real request with the item and the tokens the service reported (usage-counter.js, #286).
 let usageHook = null;
 const setUsageHook = (fn) => { usageHook = fn; };
 
-async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false } = {}) {
+async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false, onFailure = null } = {}) {
   if (!items.length) return { empty: true };
-  let first = null, firstMissing = null, until = null;
+  let first = null, firstMissing = null, until = null, limited = true;
   for (const item of items) {
     if (now() > deadline - minLeft) break;
     if (states && !states.available(item, keyPrint(item))) {
       const s = states.get(item, keyPrint(item));
       if (s.until && (!until || s.until < until)) until = s.until;
+      if (s.state !== "paused") limited = false;   // blocked: a refused key or an unknown model
       continue;
     }
     const r = (await attempt(item)) || { status: 0 };
@@ -496,11 +505,15 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
     if (r.ok) { if (states) states.success(item, r.headers, keyPrint(item)); return { ...r, item }; }
     const c = classify(item, r, now());
     if (states) states.failure(item, c, keyPrint(item));
+    if (onFailure) { try { onFailure(item, r, c.kind); } catch (_) {} }
+    if (!LIMIT_KINDS.has(c.kind)) limited = false;
     if (c.kind === "missing") firstMissing = firstMissing || { ...r, item, kind: c.kind };
     else first = first || { ...r, item, kind: c.kind };
     if (!switchAll && !SWITCH.has(c.kind)) return { ...r, item, kind: c.kind };
   }
-  return first || firstMissing || { paused: true, until };
+  const out = first || firstMissing || { paused: true, until };
+  if (!limited) return out;
+  return switchAll ? { ...out, limited: true } : { ...out, limited: true, error: OUT_OF_LIMITS };
 }
 
 module.exports = {
@@ -508,5 +521,5 @@ module.exports = {
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
   withItems, withoutProvider, withoutInstance, customKeyName, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
-  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH,
+  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH, LIMIT_KINDS, OUT_OF_LIMITS,
 };

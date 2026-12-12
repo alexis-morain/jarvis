@@ -1,7 +1,13 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    "Importer depuis Claude": "Claude থেকে আমদানি করুন",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code-এর একাধিক .md ফাইল অথবা Claude রপ্তানি থেকে projects.json বেছে নিন। প্রকল্পের নথি সংশ্লিষ্ট এজেন্টের skills-এ যোগ হবে।",
+    "Import en cours…": "আমদানি হচ্ছে…",
+    "Import terminé.": "আমদানি সম্পন্ন।",
+    "Aucun agent importé.": "কোনো এজেন্ট আমদানি হয়নি।",
     "Remix": "রিমিক্স",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "হোম পেজের “এজেন্ট যোগ করুন” থেকে Claude Code এজেন্ট ও claude.ai প্রকল্প আমদানি করা যায়।",
     "(remix)": "(রিমিক্স)",
     "Ouvrir les réglages": "সেটিংস খুলুন",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "একটি উইন্ডোতে লিখতে সেটিংস > কম্পিউটার নিয়ন্ত্রণে «অনুমোদিত অ্যাপে কিবোর্ড ও ক্লিক» চালু করুন।",
@@ -11,9 +17,10 @@ I18N_PACKS.bn = {
     "Ajouter un tag": "ট্যাগ যোগ করুন",
     "Ajouter un tag…": "ট্যাগ যোগ করুন…",
     "Retirer ce tag": "এই ট্যাগ সরান",
+    "Afficher ou masquer les tags": "ট্যাগ দেখান বা লুকান",
     "Tag proposé : l'agent qui a répondu": "প্রস্তাবিত ট্যাগ: যে এজেন্ট উত্তর দিয়েছে",
     "Aucune conversation avec ces tags.": "এই ট্যাগগুলোর কোনো কথোপকথন নেই।",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "ইতিহাসে (☰), # বোতাম দিয়ে কথোপকথনে ট্যাগ দিন; তালিকার উপরে কোনো ট্যাগে ক্লিক করলে শুধু সেগুলোই থাকে।",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "ইতিহাসে (☰), # বোতাম দিয়ে কথোপকথনে ট্যাগ দিন; উপরের ট্যাগ বোতাম সেগুলো দেখায় বা লুকায়, আর কোনো ট্যাগে ক্লিক করলে শুধু সেগুলোই থাকে।",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "উইন্ডো সহকারী",
     "Oublier": "ভুলে যান",
@@ -1706,6 +1713,7 @@ I18N_PACKS.bn = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "সার্ভারে ডিক্টেশনের জন্য কোনো AI বেছে নেওয়া হয়নি: সেটিংসে একটি যোগ করো।",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "ডিক্টেশন উত্তর দিতে খুব বেশি সময় নিয়েছে। একটু পরে আবার চেষ্টা করো।",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "তোমার সব AI এখন বিরতিতে (সীমা শেষ বা সেবা ব্যস্ত)। একটু পরে চেষ্টা করো, অথবা সেটিংস (কৃত্রিম বুদ্ধিমত্তা)-এ একটি AI যোগ করো।",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "মডেল সীমার বাইরে। আপনার কোটা বাড়ান বা নতুন মডেল যোগ করুন।",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "কথোপকথনের জন্য কোনো AI বেছে নেওয়া হয়নি: সেটিংস (কৃত্রিম বুদ্ধিমত্তা)-এ একটি যোগ করো।",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google এই কী প্রত্যাখ্যান করছে। দেখো এটি Google AI Studio থেকে এসেছে কি না।",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Gemini-এ পৌঁছানো যাচ্ছে না। তোমার ইন্টারনেট সংযোগ দেখো।",
@@ -2111,4 +2119,12 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.rules, {
   "^Casquette : (.+)$": "ভূমিকা: $1",
   "^Pas plus de (\\d+) casquettes\\.$": "$1টির বেশি ভূমিকা নয়।",
+});
+
+Object.assign(I18N_PACKS.bn, {
+  "Un service manque": "একটি পরিষেবা নেই",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis যখন এমন একটি পরিষেবার প্রয়োজন যার MCP সার্ভার সংযুক্ত নয়, তখন সে «একটি পরিষেবা নেই» কার্ড দেখায়: বোতামটি সেটিংস খুলে এটি সংযোগ করতে দেয়।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP সার্ভার «$1» সংযুক্ত নয়। আপনি সেটিংসে এটি চালু বা পরীক্ষা করতে পারেন।",
 });

@@ -218,29 +218,4 @@
   new MutationObserver(() => { if (ROOT.dataset.view !== "perso") { micStop(); saveNow(); } })
     .observe(ROOT, { attributes: true, attributeFilter: ["data-view"] });
 
-  // "nouvelle note perso" (Dialogue, voice or typed): creates the note, opens the tab and starts listening.
-  // The phrase is the one each language's tip tells the user to say; normalize() keeps only Latin letters, so other scripts are matched raw.
-  const RAW_CMDS = [/личн\S* заметк/i, /个人笔记/, /個人(メモ|ノート)/, /निजी नोट/, /ব্যক্তিগত নোট/, /ملاحظة شخصية/];
-  window.isPersoNoteCommand = (text) => {
-    const t = String(text || "").trim(), n = normalize(t);
-    if (t.split(/\s+/).length > 9 || t.length > 80) return false;
-    return /\bnotes? (perso|personnelle)s?\b/.test(n) && /\b(nouvelle|nouvel|cree|creer|ouvre|ouvrir|commence|demarre|lance|prends?|prendre)\b/.test(n)
-      || /\b(new|create|open|start) (a )?personal note\b/.test(n)
-      || /\b(nueva|crea|crear|abre|abrir) (una )?nota personal\b/.test(n)
-      || /\b(nova|cria|criar|abre|abrir) (uma )?nota pessoal\b/.test(n)
-      || RAW_CMDS.some((re) => re.test(t));
-  };
-  window.newPersoNote = async ({ listen = true, text = "" } = {}) => {
-    if (!(await createNote())) return false;
-    window.showView("perso");
-    textEl.focus();
-    if (text) window.insertDictation(text + " ");
-    if (listen) {
-      // Wait until Jarvis has finished answering and speaking, or the dictation would write down his own voice.
-      const n = cur, until = Date.now() + 60000;
-      while ((busy || isSpeaking()) && Date.now() < until) await new Promise((r) => setTimeout(r, 200));
-      if (cur === n && ROOT.dataset.view === "perso") micStart();
-    }
-    return true;
-  };
 })();

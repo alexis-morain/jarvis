@@ -1,7 +1,7 @@
 // "Le saviez-vous ?" banner: one short tip every few hours (at load, or while the page stays open), to discover features little by little.
 // Tips are written in French like the rest of the page: i18n.js (and the i18n-<code>.js packs) translate them.
 // Not shown during the guided first launch (welcome.js) or a tutorial, and it can be turned off in Settings > General.
-(function () {
+(() => {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
   const ALL_TIPS = [
     { id: "hold-hotkey", text: "Maintiens Ctrl + Windows, parle, puis relâche : Jarvis te répond." },
@@ -21,10 +21,11 @@
     { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },
     { id: "scheduled-task", text: "Dis « Chaque matin à 8 h, résume mon agenda » : Jarvis le fait seul à l'heure dite, même fenêtre fermée. Tes rappels et tâches sont dans Réglages > Rappels et notifications." },
-    { id: "casquettes", text: "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête." },
+    { id: "casquettes", text: "Sur l'accueil, la section Skills te permet de créer les expertises que Jarvis et tes agents peuvent porter." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
     { id: "clarify-question", text: "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner." },
-    { id: "agents", text: "Crée un agent depuis le Dialogue (bouton Agents) : une consigne, des outils et un déclencheur à toi, comme « mode compta : … » ou « chaque lundi à 9 h »." },
+    { id: "mcp-connect", text: "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },
+    { id: "agents", text: "Sur l'accueil, « Ajouter un agent » te permet de créer un agent avec son identité, ses autorisations et ses déclencheurs." },
     { id: "ntfy-phone", text: "Reçois tes rappels sur ton téléphone : installe l'appli ntfy et règle-la dans Réglages > Rappels et notifications." },
     { id: "timer-pomodoro", text: "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite." },
     { id: "calc", text: "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },
@@ -35,13 +36,13 @@
     { id: "learn-ask", text: "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul." },
     { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },
     { id: "history-tags", text: "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent." },
-    { id: "home-page", text: "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun." },
+    { id: "home-page", text: "Le bouton maison ouvre l'accueil : ouvre Dialogue, Réunion, Focus, Assistant ou Planification, règle leurs modèles, puis gère tes Agents et Skills." },
     { id: "agent-identity", text: "Sur l'accueil, le crayon d'une carte change le nom, l'image, la personnalité et la voix de l'agent." },
     { id: "agents-local-examples", text: "Sur l'accueil, « Ajouter un agent » part d'un exemple pensé pour ton ordinateur : explique ma fenêtre, presse-papiers, rangement des Téléchargements…" },
+    { id: "claude-agents-import", text: "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai." },
     { id: "files-tidy", text: "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
     { id: "meetings-split", text: "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre." },
-    { id: "perso-notes", text: "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute." },
     { id: "meeting-recall", text: "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond." },
     { id: "new-note", text: "« + Nouvelle note » ouvre une note et lance l'enregistrement : ton micro et le son de ton PC sont enregistrés à part." },
     { id: "consent", text: "Pense à prévenir les participants avant d'enregistrer une réunion." },
@@ -64,7 +65,7 @@
     { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Jarvis." },
     { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Jarvis connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },
-    { id: "focus-mode", text: "Le mode focus (onglet Focus, en haut) découpe ta tâche en 3 à 5 étapes et garde un chrono au-dessus de tes fenêtres." },
+    { id: "focus-mode", text: "Depuis la carte Focus de l'accueil, Jarvis découpe ta tâche en 3 à 5 étapes et garde un chrono au-dessus de tes fenêtres." },
     { id: "focus-distraction", text: "En mode focus, Jarvis te rappelle ta tâche quand un site qui distrait (YouTube, Instagram…) passe devant." },
     { id: "tools", text: "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi." },
     { id: "confirm-actions", text: "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer »." },
@@ -85,7 +86,6 @@
     { id: "connectors-many", text: "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
     { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser »." },
-    { id: "agent-names", text: "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté." },
     { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis." },
     { id: "mcp-plugins", text: "Réglages > Connecteurs et outils > Serveurs MCP : « Récupérer depuis… » reprend les plugins MCP de Claude, ChatGPT ou Vibe pour que Jarvis s'en serve aussi." },
     { id: "ai-prompts", text: "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original." },

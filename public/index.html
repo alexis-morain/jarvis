@@ -17,7 +17,6 @@
       <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
         <button type="button" id="view-notes" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
         <button type="button" id="view-dialog" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
-        <button type="button" id="view-perso" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.38 5.63a1 1 0 0 0-3-3l-5.01 5.01a2 2 0 0 0-.51.85l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .85-.51z"/></svg><span>Notes</span></button>
         <button type="button" id="focus-btn" role="tab" title="Mode focus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Focus</span><i class="focus-dot"></i></button>
       </div>
       <span id="session-label" class="session-label">Nouvelle session</span>
@@ -90,13 +89,8 @@
     <p id="interim" class="interim"></p>
     <p id="wake-badge" class="wake-badge" hidden title="Jarvis écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Jarvis »</p>
 
-    <!-- agents (#161): the active agent, the agents with a button, and the ways to the agents and the connectors -->
-    <div id="agents-bar" class="agents-bar" aria-label="Agents">
-      <span id="agents-active" class="agents-active" hidden></span>
-      <span id="agents-chips" class="agents-chips"></span>
-      <button type="button" id="agents-open" class="chip agents-link" title="Créer et régler tes agents"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Agents</span></button>
-      <button type="button" id="agents-connectors" class="chip agents-link" title="Connecteurs et outils"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs</span></button>
-    </div>
+    <!-- Agent picker (#311): who answers here. -->
+    <div id="agent-picker-bar" class="agent-picker-bar"></div>
     <section id="log" class="log" aria-live="polite"></section>
     <div id="timers" class="timers" aria-live="polite"></div>
 
@@ -278,6 +272,7 @@
             <span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
           </button>
           <span class="bar-sep"></span>
+          <span id="note-agent" class="note-agent" title="Agent de cette réunion : il répond aux questions et rédige la synthèse"></span>
           <form id="note-ask" class="note-ask" autocomplete="off">
             <input id="note-ask-input" type="text" placeholder="Pose une question sur cette réunion…" />
             <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
@@ -362,6 +357,8 @@
   <aside id="drawer" class="drawer" aria-hidden="true">
     <div class="drawer-head">
       <h2 id="drawer-title">Historique</h2>
+      <!-- tags of the cards take a full line: hidden by default, this button shows them -->
+      <button id="tags-toggle" class="icon-btn tags-toggle" type="button" aria-pressed="false" title="Afficher ou masquer les tags" aria-label="Afficher ou masquer les tags" hidden>Tags</button>
       <button id="drawer-close" class="icon-btn" aria-label="Fermer">✕</button>
     </div>
     <label id="history-search-box" class="tr-search history-search">
@@ -411,6 +408,8 @@
     </div>
   </div>
 
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="app-model-editor"></div></div></div>
+
   <div id="agents" class="modal" hidden>
     <div class="modal-box agents-box" role="dialog" aria-modal="true" aria-labelledby="agents-title">
       <button type="button" id="agents-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
@@ -421,15 +420,15 @@
         <div class="row"><span id="agents-msg" class="warn"></span><button type="button" id="agents-new" class="pill-btn primary">+ Nouvel agent</button></div>
         <p class="muted small">Journal : agents.log, dans le dossier des données.</p>
         <div id="casq-block" class="casq-block">
-          <h3>Casquettes</h3>
-          <p class="muted small">Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.</p>
-          <ul id="casq-list" class="tools-list" aria-label="Casquettes"></ul>
-          <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-new" class="pill-btn">+ Nouvelle casquette</button></div>
+          <h3>Skills</h3>
+          <p class="muted small">Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.</p>
+          <ul id="casq-list" class="tools-list" aria-label="Skills"></ul>
+          <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-new" class="pill-btn">+ Nouveau skill</button></div>
         </div>
       </div>
       <form id="casq-form" hidden autocomplete="off">
-        <h3>Casquette</h3>
-        <div class="row field-row"><input id="cq-icon" type="text" maxlength="4" class="ag-icon" placeholder="🎩" aria-label="Icône" /><input id="cq-name" type="text" maxlength="40" placeholder="Nom de la casquette (ex. : Expert SEO)" aria-label="Nom" /></div>
+        <h3>Skill</h3>
+        <div class="row field-row"><input id="cq-icon" type="text" maxlength="4" class="ag-icon" placeholder="🎩" aria-label="Icône" /><input id="cq-name" type="text" maxlength="40" placeholder="Nom du skill (ex. : Expert SEO)" aria-label="Nom" /></div>
         <div class="field"><span class="field-label">En une ligne : quand la prendre</span>
           <div class="row"><input id="cq-about" type="text" maxlength="120" placeholder="Référencement d'un site, mots-clés, titres et descriptions" /></div></div>
         <div class="field"><span class="field-label">Consigne : son expertise et sa façon de travailler</span>
@@ -445,16 +444,22 @@
         <h3>Partir d'un exemple</h3>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
         <div id="agents-examples" class="ex-grid"></div>
+        <div class="row claude-import-row">
+          <button type="button" id="agents-import-claude" class="btn-ghost">Importer depuis Claude</button>
+          <input type="file" id="agents-claude-files" accept=".md,.json,text/markdown,application/json" multiple hidden />
+          <span id="agents-import-msg" class="muted small" role="status" aria-live="polite"></span>
+        </div>
+        <p class="muted small">Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.</p>
         <div class="ex-blank-bar"><button type="button" id="agents-blank" class="btn-primary">Partir d'une page blanche</button></div>
       </div>
       <form id="agents-form" hidden autocomplete="off">
-        <div class="row field-row"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
+        <div id="agent-icon-name" class="row field-row"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
         <p id="ag-name-hint" class="muted small" hidden></p>
         <div class="field"><span class="field-label">Consigne : qui il est, ce qu'il fait</span>
           <textarea id="ag-persona" rows="5" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea></div>
         <div class="field"><span class="field-label">Image</span><div id="ag-avatar"></div></div>
         <div class="field"><span class="field-label">Voix</span><div id="ag-voice"></div></div>
-        <div class="field"><span class="field-label">Déclencheurs</span>
+        <div class="field" id="agent-triggers"><span class="field-label">Déclencheurs</span>
           <label class="check-row"><input type="checkbox" data-trig="manual" /> <span>Bouton dans le Dialogue</span></label>
           <label class="check-row"><input type="checkbox" data-trig="voice" /> <span>Mot-clé en début de phrase</span></label>
           <div class="row ag-sub" data-for="voice"><input id="ag-keyword" type="text" maxlength="40" placeholder="mode compta" /></div>
@@ -467,13 +472,14 @@
           <label class="check-row"><input type="checkbox" data-trig="note.saved" /> <span>Note perso enregistrée</span></label>
           <p class="muted small">Heure, réunion, rendez-vous, note : personne n'est devant l'écran, l'agent ne fait aucune action. Ce qu'il propose arrive dans la boîte de réception, à confirmer.</p>
         </div>
-        <div class="field"><span class="field-label">Outils qu'il peut proposer</span><div id="ag-tools"></div></div>
+        <div class="field"><span class="field-label">Autorisations</span><div id="ag-tools"></div></div>
+        <div class="field"><span class="field-label">Skills</span><div id="ag-skills"></div></div>
         <div class="field"><span class="field-label">Modèle</span><select id="ag-model"></select></div>
-        <div class="field"><span class="field-label">Où envoyer ses résultats (sans personne devant l'écran)</span>
+        <div class="field" id="agent-delivery"><span class="field-label">Où envoyer ses résultats (sans personne devant l'écran)</span>
           <p class="muted small">Toujours dans la boîte de réception de Jarvis.</p>
           <label class="check-row"><input type="checkbox" id="ag-phone" /> <span>Sur le téléphone (ntfy)</span></label>
           <div id="ag-connectors"></div></div>
-        <div class="field"><span class="field-label">Appels à l'IA par jour, au plus</span><div class="row"><input id="ag-calls" type="number" min="1" max="200" value="20" /></div></div>
+        <div class="field" id="agent-limits"><span class="field-label">Appels à l'IA par jour, au plus</span><div class="row"><input id="ag-calls" type="number" min="1" max="200" value="20" /></div></div>
         <div class="row"><span id="ag-msg" class="warn"></span></div>
         <div class="modal-foot"><button type="button" id="ag-cancel" class="btn-ghost">Retour</button><button type="submit" id="ag-save" class="btn-primary">Enregistrer</button></div>
       </form>
@@ -503,6 +509,8 @@
           <p class="muted small">Si l'un d'eux passe au premier plan pendant la session, un rappel s'affiche en grand par-dessus ton écran. Sépare-les par des virgules.</p>
           <textarea id="focus-distractions" rows="2" maxlength="1000"></textarea>
         </details>
+        <span class="f-label">Agent</span>
+        <span id="focus-agent" class="focus-agent"></span>
         <div class="f-actions">
           <span id="focus-msg" class="warn"></span>
           <button type="submit" id="focus-start" class="pill-btn primary">Démarrer le focus</button>
@@ -929,9 +937,9 @@
   <script src="/wake-words.js"></script>
   <script src="/app-launch.js"></script>
   <script src="/identity.js"></script>
+  <script src="/agent-picker.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
-  <script src="/perso-notes.js"></script>
   <script src="/notes.js"></script>
   <script src="/home.js"></script>
   <script src="/focus-ui.js"></script>
@@ -941,6 +949,7 @@
   <script src="/schedule-ui.js"></script>
   <script src="/agents-ui.js"></script>
   <script src="/ask-card.js"></script>
+  <script src="/connect-card.js"></script>
   <script src="/casquettes-ui.js"></script>
   <script src="/actions.js"></script>
   <script src="/learning-ui.js"></script>

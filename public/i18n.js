@@ -32,9 +32,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ajouter un tag": "Add a tag",
     "Ajouter un tag…": "Add a tag…",
     "Retirer ce tag": "Remove this tag",
+    "Afficher ou masquer les tags": "Show or hide the tags",
     "Tag proposé : l'agent qui a répondu": "Suggested tag: the agent that answered",
     "Aucune conversation avec ces tags.": "No conversation has these tags.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "In the history (☰), the # button tags a conversation; click a tag at the top of the list to keep only the ones that carry it.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "In the history (☰), the # button tags a conversation; the Tags button at the top shows or hides them, and clicking a tag keeps only the ones that carry it.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "Window assistant",
     "Oublier": "Forget",
@@ -482,6 +483,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "MCP (plugins)": "MCP (plugins)",
     "De nouveaux outils pour Jarvis, ou ceux de Claude, ChatGPT ou Vibe.": "New tools for Jarvis, or the ones from Claude, ChatGPT or Vibe.",
     "Aucun serveur MCP": "No MCP server",
+    "Un service manque": "A service is missing",
+    "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "When Jarvis needs a service whose MCP server is not connected, it shows you an “A service is missing” card: the button opens the settings to plug it in.",
     "Commande": "Command",
     "désactivé": "off",
     "en erreur": "error",
@@ -999,7 +1002,13 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je transcris…": "Transcribing…",
     "La reconnaissance vocale n'a pas répondu.": "Speech recognition didn't respond.",
     "Le serveur de Jarvis ne répond pas.": "The Jarvis server isn't responding.",
+    "Importer depuis Claude": "Import from Claude",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Choose multiple Claude Code .md files, or projects.json extracted from a Claude export. Project documents will be added as skills to each agent.",
+    "Import en cours…": "Importing…",
+    "Import terminé.": "Import complete.",
+    "Aucun agent importé.": "No agents imported.",
     "Remix": "Remix",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "On the home page, “Add an agent” lets you import Claude Code agents and claude.ai projects.",
     "(remix)": "(remix)",
     "Ouvrir les réglages": "Open settings",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "To write in a window, tick “Keyboard and clicks in allowed apps” in Settings > Computer control.",
@@ -1491,6 +1500,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "No AI is chosen for dictation on the server: add one in the settings.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "Dictation took too long to answer. Try again in a moment.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "All your AIs are paused for now (limit reached or service overloaded). Try again a little later, or add an AI in the settings (Artificial intelligence).",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "Model out of limits. Raise your quotas or add a new model.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "No AI is chosen for chat: add one in the settings (Artificial intelligence).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google refuses this key. Check that it comes from Google AI Studio.",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Cannot reach Gemini. Check your Internet connection.",
@@ -1787,6 +1797,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^✓ Écrit dans la note : « (.+) »$/, "✓ Typed in the note: “$1”"],
     [/^Rang (\d+) sur (\d+)$/, "Position $1 of $2"],
     [/^Je ne trouve aucun modèle chez (.+)\. Choisis-en un dans les réglages \(Intelligence artificielle\)\.$/, "I can't find any model at $1. Pick one in the settings (Artificial intelligence)."],
+    // "Connecter le MCP" card (connect-card.js)
+    [/^Le serveur MCP « (.+) » n'est pas connecté\. Tu peux l'activer ou le tester dans les réglages\.$/, "MCP server “$1” is not connected. You can turn it on or test it in the settings."],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

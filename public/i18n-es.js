@@ -1,7 +1,13 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    "Importer depuis Claude": "Importar desde Claude",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Elige varios archivos .md de Claude Code o projects.json extraído de una exportación de Claude. Los documentos se añadirán como skills de cada agente.",
+    "Import en cours…": "Importando…",
+    "Import terminé.": "Importación completada.",
+    "Aucun agent importé.": "No se importó ningún agente.",
     "Remix": "Remix",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "En la página de inicio, «Añadir un agente» permite importar agentes de Claude Code y proyectos de claude.ai.",
     "(remix)": "(remix)",
     "Ouvrir les réglages": "Abrir los ajustes",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "Para escribir en una ventana, marca «Teclado y clics en las apps autorizadas» en Ajustes > Control del ordenador.",
@@ -11,9 +17,10 @@ I18N_PACKS.es = {
     "Ajouter un tag": "Añadir una etiqueta",
     "Ajouter un tag…": "Añadir una etiqueta…",
     "Retirer ce tag": "Quitar esta etiqueta",
+    "Afficher ou masquer les tags": "Mostrar u ocultar las etiquetas",
     "Tag proposé : l'agent qui a répondu": "Etiqueta sugerida: el agente que respondió",
     "Aucune conversation avec ces tags.": "Ninguna conversación tiene estas etiquetas.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "En el historial (☰), el botón # pone etiquetas a una conversación; un clic en una etiqueta arriba de la lista deja solo las que la llevan.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "En el historial (☰), el botón # pone etiquetas a una conversación; el botón Etiquetas de arriba las muestra u oculta, y un clic en una etiqueta deja solo las que la llevan.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "Asistente de ventana",
     "Oublier": "Olvidar",
@@ -1706,6 +1713,7 @@ I18N_PACKS.es = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "No hay ninguna IA elegida para el dictado en el servidor: añade una en los ajustes.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "El dictado tardó demasiado en responder. Inténtalo de nuevo en un momento.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "Todas tus IA están en pausa por ahora (límite alcanzado o servicio saturado). Inténtalo un poco más tarde, o añade una IA en los ajustes (Inteligencia artificial).",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "Modelo fuera de límite. Aumenta tus cuotas o añade un nuevo modelo.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "No hay ninguna IA elegida para la conversación: añade una en los ajustes (Inteligencia artificial).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google rechaza esta clave. Comprueba que viene de Google AI Studio.",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "No se puede contactar con Gemini. Revisa tu conexión a Internet.",
@@ -2111,4 +2119,12 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.rules, {
   "^Casquette : (.+)$": "Gorra: $1",
   "^Pas plus de (\\d+) casquettes\\.$": "No más de $1 gorras.",
+});
+
+Object.assign(I18N_PACKS.es, {
+  "Un service manque": "Falta un servicio",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Cuando Jarvis necesita un servicio cuyo servidor MCP no está conectado, te muestra una tarjeta «Falta un servicio»: el botón abre los ajustes para conectarlo.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "El servidor MCP «$1» no está conectado. Puedes activarlo o probarlo en los ajustes.",
 });

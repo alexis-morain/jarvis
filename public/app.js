@@ -125,6 +125,17 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
+// A link to Réglages > Intelligence artificielle at the end of an error message.
+function addAiSettingsLink(msg) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "link-btn";
+  b.style.cssText = "color: inherit; text-decoration: underline; font-size: inherit";
+  b.textContent = "Ouvrir les réglages de l'IA";
+  b.addEventListener("click", () => openSetup("", "ia"));
+  msg.append(" ", b);
+}
+
 // via: the provider and model that wrote an answer ("Groq · openai/gpt-oss-120b"), shown discreetly under it.
 // agent: id of the agent that answered (identity.js); its avatar and, for an added agent, its name head the bubble.
 function addMsg(role, text, container = logEl, via, agent) {
@@ -595,14 +606,7 @@ async function stopClipPTT() {
   if (seq !== clipSeq) return;
   console.info("[stt] release to text", Math.round(performance.now() - released), "ms");
   if (error) {
-    const msg = addMsg("error", error);
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "link-btn";
-    b.style.cssText = "color: inherit; text-decoration: underline; font-size: inherit";
-    b.textContent = "Ouvrir les réglages de l'IA";
-    b.addEventListener("click", () => openSetup("", "ia"));
-    msg.append(" ", b);
+    addAiSettingsLink(addMsg("error", error));
     if (dictTarget === "note") dictToast(error);
   }
   finishPTT(text, error ? "ai" : "");
@@ -854,6 +858,14 @@ refreshAgentNames();
 function matchAgentName(text) { return agentNames.length && window.WakeWords ? window.WakeWords.match(text, agentNames) : null; }
 // The added agent named with nothing after its name answers the next request (one turn only).
 let namedAgent = "";
+// The Dialogue's agent picker (#311): who answers, remembered between visits. It replaces the agents bar,
+// which #310 removes from the page.
+let agentPicker = null;
+if (window.AgentPicker) {
+  agentPicker = window.AgentPicker({ app: "dialogue" });
+  const bar = $("agent-picker-bar");
+  if (bar) bar.append(agentPicker.el);
+}
 // One line in jarvis.log: which agent and how, never what was said.
 function logAgentName(id, via) {
   fetch("/api/wake-log", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ agent: id, via }) }).catch(() => {});
@@ -978,8 +990,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // agentId: the agent chosen in the Dialogue (agents-ui.js, #161)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (window.activeAgentId ? window.activeAgentId() : ""), byName: !!byName }),
+        // agentId: the agent chosen in the Dialogue (agent-picker.js, #311)
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName }),
       });
       reply = await res.json();
     } catch (_) {
@@ -1000,7 +1012,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     if (reply.error) {
       session.messages.pop();
       persist();
-      addMsg("error", reply.error);
+      const shown = addMsg("error", reply.error);
+      if (reply.errorCode === "outOfLimits") addAiSettingsLink(shown);   // every model out of its limits (#304)
       setMode("speaking", "");
       await speak(reply.error);
     } else {
@@ -1021,6 +1034,12 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       if (reply.ask && window.AskCard) {
         const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
         const card = window.AskCard.build(reply.ask, (t) => sendAnswer(t));
+        logEl.appendChild(card);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      // an MCP server is needed but not connected ([[CONNECTER_MCP]], mcp.js): open the settings on click
+      if (reply.connect && window.ConnectCard) {
+        const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(); });
         logEl.appendChild(card);
         logEl.scrollTop = logEl.scrollHeight;
       }
@@ -1143,6 +1162,10 @@ function connectHotkeys() {
       case "open-ai-settings":
         openSetup("", "ia");
         break;
+      case "open-connectors-settings":
+        openSetup("", "connecteurs");
+        if (window.loadConnectors) window.loadConnectors();
+        break;
       case "ctrlwin-tap":
         if (listenMode === "handsfree") toggleHandsFree();
         break;
@@ -1248,6 +1271,8 @@ $("new-session-btn").addEventListener("click", () => {
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;
+// the tags of the cards take a full line: hidden by default, the Tags button shows them
+let tagsShown = false;
 
 function fmtDate(iso, withDay) {
   const d = new Date(iso);
@@ -1277,6 +1302,8 @@ async function showList() {
   $("drawer-title").textContent = "Historique";
   $("drawer-detail").hidden = true;
   $("history-search-box").hidden = false;
+  $("tags-toggle").hidden = false;
+  $("tags-toggle").setAttribute("aria-pressed", String(tagsShown));
   renderTagFilter();   // hidden in a conversation's detail
   const q = $("history-search").value.trim();
   if (q) return showSearch(q);
@@ -1434,7 +1461,7 @@ function sessRow(s, metaText, snippet) {
   const drawChips = () => {
     chips.innerHTML = "";
     for (const t of sessionTags.get(s.id) || []) { const c = document.createElement("span"); c.className = "tag-chip small"; c.textContent = t; chips.appendChild(c); }
-    chips.hidden = !chips.childElementCount;
+    chips.hidden = !tagsShown || !chips.childElementCount;
   };
   drawChips();
   b.append(chips);
@@ -1494,6 +1521,7 @@ async function showDetail(id) {
   $("drawer-list").hidden = true;
   $("history-search-box").hidden = true;
   $("history-tags").hidden = true;
+  $("tags-toggle").hidden = true;
   $("drawer-detail").hidden = false;
   $("drawer-title").textContent = s.title;
   $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
@@ -1507,6 +1535,11 @@ async function showDetail(id) {
 }
 
 $("history-btn").addEventListener("click", openDrawer);
+$("tags-toggle").addEventListener("click", () => {
+  tagsShown = !tagsShown;
+  $("tags-toggle").setAttribute("aria-pressed", String(tagsShown));
+  showList();
+});
 $("drawer-close").addEventListener("click", closeDrawer);
 scrim.addEventListener("click", () => { closeDrawer(); closeAgenda(); });
 $("detail-back").addEventListener("click", showList);
@@ -1829,7 +1862,7 @@ function loadProvider() {
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.
-const DONATION_URL = "";
+const DONATION_URL = "https://buy.stripe.com/dRmcMX1PEcXmc0raIH9k406";
 
 async function loadStartup() {
   if (DONATION_URL) { $("donate-link").href = DONATION_URL; $("donate-row").hidden = false; }
