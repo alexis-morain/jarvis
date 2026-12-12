@@ -1,12 +1,27 @@
-// Ordered model lists, one per usage (dictation, meeting transcription, chat and summaries),
-// and the state of each model: paused after a quota error or an overload, blocked by a refused key or an unknown model.
+// Ordered model lists: dictation (global), one per app (#309: dialogue, reunion, focus, assistant, planification) and the
+// meeting transcription (shown with the Réunion app), and the state of each model: paused after a quota error or an overload, blocked by a refused key or an unknown model.
 // Jarvis tries the first available model of a list; availability is inferred from the services' answers.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { PROVIDERS, paidOnly, localName } = require("./providers");
 
+// Kinds of model: what a service can do. "chat" is the kind of every app list.
 const USAGES = ["dictation", "transcription", "chat"];
+// Apps (#308, #309): the frames where the AI works, each with its own ordered list of chat models.
+// images: its answers may carry a capture (the Assistant); transcription: the meeting transcription list belongs to it.
+const APPS = [
+  { id: "dialogue", name: "Dialogue" },
+  { id: "reunion", name: "Réunion", transcription: true },
+  { id: "focus", name: "Focus" },
+  { id: "assistant", name: "Assistant", images: true },
+  { id: "planification", name: "Planification" },
+];
+const APP_IDS = APPS.map((a) => a.id);
+const isApp = (id) => APP_IDS.includes(id);
+// Every stored list.
+const LISTS = ["dictation", "transcription", ...APP_IDS];
+const kindOf = (list) => (isApp(list) ? "chat" : list);
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
 const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
 const LOCAL_URL_RE = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i;
@@ -35,6 +50,7 @@ const ENGINES = {
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function compatible(usage, provider) {
+  usage = kindOf(usage);
   if (usage === "chat") return !!PROVIDERS[provider];
   if (usage === "dictation" && provider === "chrome") return true;
   return has(STT_DEFAULTS, provider);
@@ -97,7 +113,7 @@ function fromOldEntries(usage, entries) {
   for (const e of Array.isArray(entries) ? entries : []) {
     if (!e || typeof e !== "object") continue;
     const models = (Array.isArray(e.models) ? e.models : []).map(String).filter((m) => MODEL_RE.test(m));
-    const defaults = (usage === "chat" ? CHAT_DEFAULTS : STT_DEFAULTS)[e.provider] || [];
+    const defaults = (kindOf(usage) === "chat" ? CHAT_DEFAULTS : STT_DEFAULTS)[e.provider] || [];
     for (const model of models.length ? models : defaults.length ? defaults : [""]) out.push({ provider: e.provider, model, baseUrl: e.baseUrl });
   }
   return normalizeList(usage, out);
@@ -147,14 +163,29 @@ function migrate(usage, s) {
   return legacyDictation(s);
 }
 
-// The three lists of the settings, migrated from the old fields when they were never saved.
+// The item first, the rest of the list after it (an agent's pinned model, the Assistant's former model).
+function pinnedFirst(list, item) {
+  if (!item || !item.provider) return list;
+  const found = list.find((i) => i.provider === item.provider && (i.model || "") === (item.model || "")) || null;
+  return found ? [found, ...list.filter((i) => i !== found)] : list;
+}
+
+// Every list of the settings, migrated from the old fields when they were never saved.
+// An app list never saved starts from the former single chat list (#309); the Assistant's starts with its former
+// model (assistantModel, #302). `chat` is a read-only alias of the Dialogue's list, for older readers.
 function listsOf(s) {
   s = s || {};
   const saved = s.chains && typeof s.chains === "object" ? s.chains : {};
   const out = {};
-  for (const usage of USAGES) {
+  for (const usage of ["dictation", "transcription"]) {
     out[usage] = Array.isArray(saved[usage]) ? normalizeList(usage, saved[usage]) : migrate(usage, s);
   }
+  const chat = Array.isArray(saved.chat) ? normalizeList("chat", saved.chat) : migrate("chat", s);
+  for (const app of APP_IDS) {
+    if (Array.isArray(saved[app])) out[app] = normalizeList(app, saved[app]);
+    else out[app] = app === "assistant" ? pinnedFirst(chat, s.assistantModel) : chat.slice();
+  }
+  out.chat = out.dialogue;
   return out;
 }
 
@@ -167,14 +198,14 @@ function withItems(list, items) {
 }
 function withoutProvider(lists, provider) {
   const out = {};
-  for (const usage of USAGES) out[usage] = (lists[usage] || []).filter((i) => i.provider !== provider);
+  for (const usage of LISTS) out[usage] = (lists[usage] || []).filter((i) => i.provider !== provider);
   return out;
 }
 // Takes one address of "custom" / "ollama" out of the lists (an Ollama item without address is the default one).
 function withoutInstance(lists, provider, baseUrl, defaultUrl = "") {
   const at = (i) => i.baseUrl || defaultUrl;
   const out = {};
-  for (const usage of USAGES) out[usage] = (lists[usage] || []).filter((i) => !(i.provider === provider && at(i) === baseUrl));
+  for (const usage of LISTS) out[usage] = (lists[usage] || []).filter((i) => !(i.provider === provider && at(i) === baseUrl));
   return out;
 }
 // Puts the item first; used by the older settings forms, which pick one engine or model.
@@ -205,7 +236,7 @@ const customKeyName = (url) => "CUSTOM_API_KEY_" + crypto.createHash("sha256").u
 function keyFor(usage, item, keys, settings = {}) {
   if (item.provider === "chrome" || item.provider === "local") return "";
   const p = PROVIDERS[item.provider];
-  const legacy = usage === "chat" ? "" : keys[usage === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"] || "";
+  const legacy = kindOf(usage) === "chat" ? "" : keys[usage === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"] || "";
   const legacyUrl = cleanUrl(((settings.legacyUrls || {})[usage]) || "");
   // each custom service has its own key (#284); the single older key only serves the address saved with it
   if (item.provider === "custom") {
@@ -473,7 +504,7 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
 }
 
 module.exports = {
-  USAGES, CHAT_DEFAULTS, STT_DEFAULTS, ENGINES, MAX_ITEMS, GEMINI_BASE,
+  USAGES, APPS, APP_IDS, LISTS, isApp, kindOf, pinnedFirst, CHAT_DEFAULTS, STT_DEFAULTS, ENGINES, MAX_ITEMS, GEMINI_BASE,
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
   withItems, withoutProvider, withoutInstance, customKeyName, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,

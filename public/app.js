@@ -134,7 +134,7 @@ function addMsg(role, text, container = logEl, via, agent) {
   if (role === "assistant" && window.Identity) {
     const it = window.Identity.get(agent || "dialogue");
     if (it.avatar !== "g:jarvis") { const av = window.Identity.avatarEl(it, 40); av.classList.add("msg-avatar"); div.prepend(av); div.classList.add("has-avatar"); }
-    if (agent && agent !== "dialogue") { const who = document.createElement("small"); who.className = "msg-who"; who.dataset.noi18n = ""; who.textContent = it.name; div.prepend(who); }
+    if (agent && agent !== "dialogue" && agent !== "jarvis") { const who = document.createElement("small"); who.className = "msg-who"; who.dataset.noi18n = ""; who.textContent = it.name; div.prepend(who); }
   }
   if (via && role === "assistant") {
     const v = document.createElement("small");
@@ -754,7 +754,7 @@ function listenHandsFree() {
       }
       // another agent's name opens the sentence (#247); "Jarvis" and the Dialogue's own name go on as before
       const w = matchAgentName(final);
-      if (w && w.id !== "dialogue") return routeAgentName(w, "mains libres");
+      if (w && w.id !== "jarvis") return routeAgentName(w, "mains libres");
       handleUserText(final.trim());
     }
   };
@@ -863,7 +863,7 @@ function routeAgentName(w, via) {
   logAgentName(w.id, via);
   const handsFree = listenMode === "handsfree";
   const again = () => { if (handsFree && listenMode === "handsfree") listenHandsFree(); else idle(); };
-  if (w.id === "dialogue") {   // the Dialogue renamed: its new name acts as "Jarvis"
+  if (w.id === "jarvis") {   // Jarvis renamed: its new name acts as "Jarvis"
     if (window.showView) window.showView("dialog");
     if (w.rest) return handleUserText(w.rest);
     return handsFree ? again() : listenOnce();

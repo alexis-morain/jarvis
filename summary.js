@@ -3,7 +3,7 @@ const { languageName } = require("./languages");
 let meetings = null;
 let TPL_FILE = "";
 let notify = () => {};
-// complete(prompt) -> { text } or { error }, given by server.js.
+// complete(prompt, { agentId }) -> { text } or { error }, given by server.js.
 let completeWith = async () => ({ error: "Aucune IA n'est configurée." });
 const running = new Set();
 
@@ -141,8 +141,9 @@ ${transcriptText(m).slice(-200000) || "(aucune transcription)"}
 """`;
 }
 
-async function complete(prompt) {
-  const r = await completeWith(prompt);
+// opts.agentId: the meeting's agent (#309), which writes its summary.
+async function complete(prompt, opts = {}) {
+  const r = await completeWith(prompt, opts);
   if (r.error) return { error: r.error };
   const text = String(r.text || "").replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim();
   return text ? { text, via: r.via } : { error: "Réponse vide de l'IA." };
@@ -159,7 +160,7 @@ async function generate(id, templateId) {
   running.add(id);
   notify(id, { summaryStatus: "generating", summaryTemplate: tplId });
   try {
-    const r = await complete(buildPrompt(m, all[tplId]));
+    const r = await complete(buildPrompt(m, all[tplId]), { agentId: m.agentId || "" });
     if (r.error) {
       notify(id, { summaryStatus: "error", summaryError: r.error });
       return { error: r.error };
