@@ -75,6 +75,7 @@ static class JarvisSetup
         { "perso-notes.js", @"public\perso-notes.js" },
         { "home.js", @"public\home.js" },
         { "identity.js", @"public\identity.js" },
+        { "agent-picker.js", @"public\agent-picker.js" },
         { "wake-words.js", @"public\wake-words.js" },
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },

@@ -89,6 +89,8 @@
     <p id="interim" class="interim"></p>
     <p id="wake-badge" class="wake-badge" hidden title="Jarvis écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Jarvis »</p>
 
+    <!-- Agent picker (#311): who answers here. -->
+    <div id="agent-picker-bar" class="agent-picker-bar"></div>
     <section id="log" class="log" aria-live="polite"></section>
     <div id="timers" class="timers" aria-live="polite"></div>
 
@@ -270,6 +272,7 @@
             <span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
           </button>
           <span class="bar-sep"></span>
+          <span id="note-agent" class="note-agent" title="Agent de cette réunion : il répond aux questions et rédige la synthèse"></span>
           <form id="note-ask" class="note-ask" autocomplete="off">
             <input id="note-ask-input" type="text" placeholder="Pose une question sur cette réunion…" />
             <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
@@ -506,6 +509,8 @@
           <p class="muted small">Si l'un d'eux passe au premier plan pendant la session, un rappel s'affiche en grand par-dessus ton écran. Sépare-les par des virgules.</p>
           <textarea id="focus-distractions" rows="2" maxlength="1000"></textarea>
         </details>
+        <span class="f-label">Agent</span>
+        <span id="focus-agent" class="focus-agent"></span>
         <div class="f-actions">
           <span id="focus-msg" class="warn"></span>
           <button type="submit" id="focus-start" class="pill-btn primary">Démarrer le focus</button>
@@ -931,6 +936,7 @@
   <script src="/sphere.js"></script>
   <script src="/wake-words.js"></script>
   <script src="/identity.js"></script>
+  <script src="/agent-picker.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
   <script src="/notes.js"></script>
