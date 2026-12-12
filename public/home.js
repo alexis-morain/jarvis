@@ -58,13 +58,22 @@
     if (svg) { const k = svg.cloneNode(true); k.setAttribute("width", 24); k.setAttribute("height", 24); ic.appendChild(k); }
     return ic;
   };
+  const appIcon = (id, tab) => {
+    if (id !== "assistant" && id !== "planification") return tabIcon(tab);
+    const ic = document.createElement("span"); ic.className = "home-card-ic";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "24"); svg.setAttribute("height", "24");
+    svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "1.8"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = id === "assistant" ? '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 7V5h6v2M9 12h.01M15 12h.01M9 16h6"/>' : '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-4"/>';
+    ic.append(svg); return ic;
+  };
 
   function render() {
     grid.innerHTML = ""; agentsGrid.innerHTML = "";
     const I = window.Identity;
     for (const c of CARDS) {
       grid.appendChild(card({
-        face: tabIcon(c.tab), name: c.name, role: "", text: c.text,
+        face: appIcon(c.id, c.tab), name: c.name, role: "", text: c.text,
         open: () => c.id === "planification" ? (window.openPlanification ? window.openPlanification() : window.openSetup && window.openSetup("", "planif")) : c.id === "assistant" ? window.openAssistant() : c.id === "focus" ? window.openFocus && window.openFocus() : window.showView(c.id === "reunion" ? "notes" : "dialog"),
         edit: () => window.openAppSettings && window.openAppSettings(c.id), editLabel: T("Réglages de l'app"),
       }));
