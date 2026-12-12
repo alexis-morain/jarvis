@@ -1,4 +1,4 @@
-// Wake words (#247): in hands-free, every agent answers to its name (Nora, Timo, Notes, the added agents, renamed or not).
+// Wake words (#247, #313): in hands-free, Jarvis and the user's agents answer to their name.
 // "Jarvis" itself keeps its own matching in app.js (WAKE_RE): this file only adds the other names.
 // Pure functions, shared by the page (window.WakeWords) and the node test (test/wake-words.js).
 (function (root) {

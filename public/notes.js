@@ -961,7 +961,7 @@ $("note-ask").addEventListener("submit", async (e) => {
   try {
     r = await (await fetch("/api/meeting/ask", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1), agentId: meetingPicker ? meetingPicker.value : "" }),
+      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1), agentId: agentId || (meetingPicker ? meetingPicker.value : "") }),
     })).json();
   } catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
   askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse." };
@@ -969,7 +969,8 @@ $("note-ask").addEventListener("submit", async (e) => {
 });
 
 // "Nora, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
-window.askMeeting = async (q) => {
+// agentId (#313): the agent called by its name answers here; empty means the meeting's own choice.
+window.askMeeting = async (q, agentId = "") => {
   if (!openNote) {
     try { notesCache = await (await fetch("/api/meetings")).json(); } catch (_) {}
     if (!notesCache.length) return;
@@ -978,6 +979,16 @@ window.askMeeting = async (q) => {
   }
   $("note-ask-input").value = q;
   $("note-ask").requestSubmit();
+};
+
+// Jarvis opens a meeting from the Dialogue ([[OUVRIR_APP]], #313): true when the note opened.
+window.openMeeting = async (id) => {
+  try {
+    const r = await fetch("/api/meeting/" + encodeURIComponent(id));
+    if (!r.ok) return false;
+    showNote(await r.json());
+    return true;
+  } catch (_) { return false; }
 };
 
 (async () => {

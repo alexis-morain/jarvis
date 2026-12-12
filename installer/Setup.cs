@@ -77,6 +77,7 @@ static class JarvisSetup
         { "identity.js", @"public\identity.js" },
         { "agent-picker.js", @"public\agent-picker.js" },
         { "wake-words.js", @"public\wake-words.js" },
+        { "app-launch.js", @"public\app-launch.js" },
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },

@@ -581,7 +581,24 @@ async function cleanDictation(text) {
 // agentId: who answers, for the casquettes it may wear (#302); casquette: one chosen by the user for the whole turn.
 // app: the app's model list (#309); chain: a list built by the caller (the agent's pinned model first). untrusted: the turn carries outside data from the start
 // (the Assistant's window): no memory written, every action confirmed again; source names that data on the cards.
-async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, source: outsideSource = "" } = {}) {
+// [[OUVRIR_APP: app | demande]] (#313): Jarvis hands the request to an app (Réunion on a meeting, Focus,
+// Assistant); the page routes it (public/app-launch.js). A Réunion tag is refused when no meeting matches,
+// and jarvis.log only ever keeps the app's name and where the request came from.
+const OPEN_APPS = new Set(["reunion", "focus", "assistant"]);
+const OPEN_APP_NAMES = { reunion: "Réunion", focus: "Focus", assistant: "Assistant" };
+function parseOpenAppTag(raw) {
+  let open = null;
+  const text = String(raw || "").replace(/\[\[\s*OUVRIR[_ ]?APP\s*:\s*([^\]]*?)\s*\]\]/gi, (_, body) => {
+    const parts = body.split("|").map((s) => s.trim());
+    const app = String(parts[0] || "").toLowerCase();
+    if (OPEN_APPS.has(app) && !open)
+      open = { app, id: app === "reunion" ? String(parts[1] || "").slice(0, 120) : "", ask: String(parts[app === "reunion" ? 2 : 1] || "").slice(0, 500) };
+    return "";
+  }).trim();
+  return { text, open };
+}
+
+async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, source: outsideSource = "", openedFrom = "le Dialogue" } = {}) {
   let chainOpt = pinned ? { chain: pinned, app } : { app };
   const chatList = () => pinned || readSettings().chains[chain.isApp(app) ? app : "dialogue"];
   let worn = casquette ? casquettes.resolve(casquette, agentId) : null;
@@ -605,11 +622,21 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     const a = meetingCtx.parseReadTags(agent ? agent.strip(raw) : raw); const h = historySearch.parseTags(a.text);
     const k = skills.parseReadTags(h.text); const d = mcp.parseDescribeTags(k.text); const c = casquettes.parseTags(d.text);
     const n = mcp.parseConnectTag(c.text);
-    return { text: n.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids, casquette: c.name, connect: n.name };
+    const o = parseOpenAppTag(n.text);
+    if (o.open && o.open.app === "reunion") {
+      // the meeting must exist (full or short id, title): the opening is refused otherwise (#313)
+      let all = [];
+      try { all = meetings.list(); } catch (_) {}
+      const m = meetingCtx.resolve(o.open.id, all);
+      if (m) o.open.id = m.id;
+      else { console.log("[Jarvis] App Réunion non ouverte : réunion introuvable"); o.open = null; }
+    }
+    return { text: o.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids, casquette: c.name, connect: n.name, openApp: o.open };
   };
   // a page or a transcript must not be able to write Jarvis's memory nor its savoir-faire
   const noLearning = (t) => t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "");
   let asked = parseAsks(r.raw);
+  let openApp = asked.openApp;
   let { text, memorized, forgotten, refused, proposals, actions, learn, learned } = applyMemoryTags(outside ? noLearning(asked.text) : asked.text, userText);
   // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
   // Whatever it proposes after that is flagged: it is always confirmed again and never "always allowed".
@@ -678,6 +705,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     if (r2.error) { text = text || r2.error; break; }
     r = r2;
     asked = parseAsks(r2.raw);
+    if (asked.openApp) openApp = asked.openApp;
     toRead = pendingMeetings();
     toSearch = pendingSearches();
     toSkills = fresh(asked.skills, "s"); toDescribe = fresh(asked.tools, "t");
@@ -707,12 +735,14 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   if (q.ask) console.log(`[Jarvis] Question de clarification posée (${q.ask.options.length} choix)`);
   const connect = asked.connect ? mcp.connectCard(asked.connect) : null;
   if (connect) console.log(`[Jarvis] Carte « Connecter le MCP » proposée : ${connect.name}`);
+  if (openApp) wakeLog(`App ouverte : ${OPEN_APP_NAMES[openApp.app]}, depuis ${openedFrom}`);
   return {
     text: q.text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
     memorized, forgotten, memoryRefused: refused, proposals, actions, learn, learned,
     reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
     ask: q.ask, casquette: worn ? casquettes.badge(worn) : null, connect,
     via: r.via,
+    ...(openApp ? { openApp } : {}),
   };
 }
 
@@ -1782,7 +1812,7 @@ const server = http.createServer(async (req, res) => {
       const extra = `\n\nL'utilisateur te montre son écran : l'image jointe à son dernier message est une capture de la fenêtre « ${String(shot.title || "sans titre").slice(0, 120)} »${shot.app ? " (" + shot.app + ")" : ""}. Réponds à sa question à partir de ce que tu vois. Décris seulement ce qui est utile, sans lire tout l'écran à voix haute. Ne répète pas d'informations sensibles visibles (mots de passe, numéros de carte, codes).`;
       const ag = agents.forApp(body.agentId, "dialogue", { images: true });
       if (ag.error) return sendJson(res, 200, { error: ag.error });
-      const r = await askGemini(h, extra + ag.extra, true, [], { agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: ag.chain, app: "dialogue" });
+      const r = await askGemini(h, extra + ag.extra, true, [], { agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: ag.chain, app: "dialogue", openedFrom: "l'analyse d'écran" });
       if (!r.error) r.seen = shot.title || "fenêtre active";
       if (!ag.builtin && !r.error) r.agent = ag.agent;
       return sendJson(res, 200, r);
