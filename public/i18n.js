@@ -32,9 +32,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ajouter un tag": "Add a tag",
     "Ajouter un tag…": "Add a tag…",
     "Retirer ce tag": "Remove this tag",
+    "Afficher ou masquer les tags": "Show or hide the tags",
     "Tag proposé : l'agent qui a répondu": "Suggested tag: the agent that answered",
     "Aucune conversation avec ces tags.": "No conversation has these tags.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "In the history (☰), the # button tags a conversation; click a tag at the top of the list to keep only the ones that carry it.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "In the history (☰), the # button tags a conversation; the Tags button at the top shows or hides them, and clicking a tag keeps only the ones that carry it.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "Window assistant",
     "Oublier": "Forget",

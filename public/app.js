@@ -1262,6 +1262,8 @@ $("new-session-btn").addEventListener("click", () => {
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;
+// the tags of the cards take a full line: hidden by default, the Tags button shows them
+let tagsShown = false;
 
 function fmtDate(iso, withDay) {
   const d = new Date(iso);
@@ -1291,6 +1293,8 @@ async function showList() {
   $("drawer-title").textContent = "Historique";
   $("drawer-detail").hidden = true;
   $("history-search-box").hidden = false;
+  $("tags-toggle").hidden = false;
+  $("tags-toggle").setAttribute("aria-pressed", String(tagsShown));
   renderTagFilter();   // hidden in a conversation's detail
   const q = $("history-search").value.trim();
   if (q) return showSearch(q);
@@ -1448,7 +1452,7 @@ function sessRow(s, metaText, snippet) {
   const drawChips = () => {
     chips.innerHTML = "";
     for (const t of sessionTags.get(s.id) || []) { const c = document.createElement("span"); c.className = "tag-chip small"; c.textContent = t; chips.appendChild(c); }
-    chips.hidden = !chips.childElementCount;
+    chips.hidden = !tagsShown || !chips.childElementCount;
   };
   drawChips();
   b.append(chips);
@@ -1508,6 +1512,7 @@ async function showDetail(id) {
   $("drawer-list").hidden = true;
   $("history-search-box").hidden = true;
   $("history-tags").hidden = true;
+  $("tags-toggle").hidden = true;
   $("drawer-detail").hidden = false;
   $("drawer-title").textContent = s.title;
   $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
@@ -1521,6 +1526,11 @@ async function showDetail(id) {
 }
 
 $("history-btn").addEventListener("click", openDrawer);
+$("tags-toggle").addEventListener("click", () => {
+  tagsShown = !tagsShown;
+  $("tags-toggle").setAttribute("aria-pressed", String(tagsShown));
+  showList();
+});
 $("drawer-close").addEventListener("click", closeDrawer);
 scrim.addEventListener("click", () => { closeDrawer(); closeAgenda(); });
 $("detail-back").addEventListener("click", showList);

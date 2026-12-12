@@ -11,9 +11,10 @@ I18N_PACKS.ar = {
     "Ajouter un tag": "إضافة وسم",
     "Ajouter un tag…": "إضافة وسم…",
     "Retirer ce tag": "إزالة هذا الوسم",
+    "Afficher ou masquer les tags": "إظهار الوسوم أو إخفاؤها",
     "Tag proposé : l'agent qui a répondu": "وسم مقترح: الوكيل الذي أجاب",
     "Aucune conversation avec ces tags.": "لا توجد محادثة بهذه الوسوم.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "في السجل (☰)، يضيف الزر # وسومًا إلى المحادثة؛ والنقر على وسم أعلى القائمة يُبقي فقط المحادثات التي تحمله.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "في السجل (☰)، يضيف الزر # وسومًا إلى المحادثة؛ وزر الوسوم في الأعلى يُظهرها أو يخفيها، والنقر على وسم يُبقي فقط المحادثات التي تحمله.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "مساعد النافذة",
     "Oublier": "انسَ",

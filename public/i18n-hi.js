@@ -11,9 +11,10 @@ I18N_PACKS.hi = {
     "Ajouter un tag": "टैग जोड़ें",
     "Ajouter un tag…": "टैग जोड़ें…",
     "Retirer ce tag": "यह टैग हटाएँ",
+    "Afficher ou masquer les tags": "टैग दिखाएँ या छिपाएँ",
     "Tag proposé : l'agent qui a répondu": "सुझाया गया टैग: जवाब देने वाला एजेंट",
     "Aucune conversation avec ces tags.": "इन टैग वाली कोई बातचीत नहीं।",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "इतिहास (☰) में, # बटन से बातचीत पर टैग लगाएँ; सूची के ऊपर किसी टैग पर क्लिक करने से सिर्फ़ वही बातचीत दिखती हैं।",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "इतिहास (☰) में, # बटन से बातचीत पर टैग लगाएँ; ऊपर वाला टैग बटन उन्हें दिखाता या छिपाता है, और किसी टैग पर क्लिक करने से सिर्फ़ वही बातचीत दिखती हैं।",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "विंडो सहायक",
     "Oublier": "भूलें",

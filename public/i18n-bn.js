@@ -11,9 +11,10 @@ I18N_PACKS.bn = {
     "Ajouter un tag": "ট্যাগ যোগ করুন",
     "Ajouter un tag…": "ট্যাগ যোগ করুন…",
     "Retirer ce tag": "এই ট্যাগ সরান",
+    "Afficher ou masquer les tags": "ট্যাগ দেখান বা লুকান",
     "Tag proposé : l'agent qui a répondu": "প্রস্তাবিত ট্যাগ: যে এজেন্ট উত্তর দিয়েছে",
     "Aucune conversation avec ces tags.": "এই ট্যাগগুলোর কোনো কথোপকথন নেই।",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "ইতিহাসে (☰), # বোতাম দিয়ে কথোপকথনে ট্যাগ দিন; তালিকার উপরে কোনো ট্যাগে ক্লিক করলে শুধু সেগুলোই থাকে।",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "ইতিহাসে (☰), # বোতাম দিয়ে কথোপকথনে ট্যাগ দিন; উপরের ট্যাগ বোতাম সেগুলো দেখায় বা লুকায়, আর কোনো ট্যাগে ক্লিক করলে শুধু সেগুলোই থাকে।",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "উইন্ডো সহকারী",
     "Oublier": "ভুলে যান",

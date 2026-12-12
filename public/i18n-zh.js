@@ -11,9 +11,10 @@ I18N_PACKS.zh = {
     "Ajouter un tag": "添加标签",
     "Ajouter un tag…": "添加标签…",
     "Retirer ce tag": "移除此标签",
+    "Afficher ou masquer les tags": "显示或隐藏标签",
     "Tag proposé : l'agent qui a répondu": "建议的标签：回答的智能体",
     "Aucune conversation avec ces tags.": "没有带这些标签的对话。",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "在历史记录（☰）中，用 # 按钮给对话加标签；点击列表顶部的标签，只显示带有该标签的对话。",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "在历史记录（☰）中，用 # 按钮给对话加标签；顶部的“标签”按钮可显示或隐藏标签，点击某个标签只显示带有该标签的对话。",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "窗口助手",
     "Oublier": "忘记",

@@ -11,9 +11,10 @@ I18N_PACKS.ru = {
     "Ajouter un tag": "Добавить тег",
     "Ajouter un tag…": "Добавить тег…",
     "Retirer ce tag": "Убрать этот тег",
+    "Afficher ou masquer les tags": "Показать или скрыть теги",
     "Tag proposé : l'agent qui a répondu": "Предложенный тег: агент, который ответил",
     "Aucune conversation avec ces tags.": "Нет разговоров с этими тегами.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "В истории (☰) кнопка # добавляет теги к разговору; щелчок по тегу вверху списка оставляет только разговоры с ним.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "В истории (☰) кнопка # добавляет теги к разговору; кнопка «Теги» вверху показывает или скрывает их, а щелчок по тегу оставляет только разговоры с ним.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "Помощник по окну",
     "Oublier": "Забыть",

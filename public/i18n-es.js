@@ -11,9 +11,10 @@ I18N_PACKS.es = {
     "Ajouter un tag": "Añadir una etiqueta",
     "Ajouter un tag…": "Añadir una etiqueta…",
     "Retirer ce tag": "Quitar esta etiqueta",
+    "Afficher ou masquer les tags": "Mostrar u ocultar las etiquetas",
     "Tag proposé : l'agent qui a répondu": "Etiqueta sugerida: el agente que respondió",
     "Aucune conversation avec ces tags.": "Ninguna conversación tiene estas etiquetas.",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "En el historial (☰), el botón # pone etiquetas a una conversación; un clic en una etiqueta arriba de la lista deja solo las que la llevan.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "En el historial (☰), el botón # pone etiquetas a una conversación; el botón Etiquetas de arriba las muestra u oculta, y un clic en una etiqueta deja solo las que la llevan.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "Asistente de ventana",
     "Oublier": "Olvidar",

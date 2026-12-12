@@ -11,9 +11,10 @@ I18N_PACKS.ja = {
     "Ajouter un tag": "タグを追加",
     "Ajouter un tag…": "タグを追加…",
     "Retirer ce tag": "このタグを外す",
+    "Afficher ou masquer les tags": "タグの表示を切り替える",
     "Tag proposé : l'agent qui a répondu": "おすすめのタグ：回答したエージェント",
     "Aucune conversation avec ces tags.": "これらのタグが付いた会話はありません。",
-    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "履歴（☰）では、# ボタンで会話にタグを付けられます。リスト上部のタグをクリックすると、そのタグの会話だけが残ります。",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "履歴（☰）では、# ボタンで会話にタグを付けられます。上の「タグ」ボタンで表示・非表示を切り替えられ、タグをクリックするとそのタグの会話だけが残ります。",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "ウィンドウアシスタント",
     "Oublier": "忘れる",

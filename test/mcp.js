@@ -16,7 +16,11 @@ const FAKE = path.join(__dirname, "fixtures", "fake-mcp.js");
 const SECRET = "s3cr3t-value-" + "x".repeat(12);
 const TOKEN = "Bearer tok-" + "y".repeat(20);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-mcp-"));
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (_) { return false; } };
+const alive = (pid) => {
+  try { process.kill(pid, 0); } catch (_) { return false; }
+  // an exited process nobody reaped (zombie, PID 1 does not always reap) still answers kill(pid, 0): read its state
+  try { return !/^[ZX]/.test(fs.readFileSync("/proc/" + pid + "/stat", "utf8").split(") ")[1][0]); } catch (_) { return true; }
+};
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // a streamable HTTP MCP server: JSON for initialize, an event stream for the rest, a session id, auth required
