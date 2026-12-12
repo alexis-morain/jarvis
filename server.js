@@ -42,7 +42,7 @@ const clarify = require("./clarify");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.45.0";
+const VERSION = "1.46.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -1538,10 +1538,11 @@ async function saveLimits(body) {
   return { ok: true, ...(await aiState()) };
 }
 
-// chat: the former single list, applied to every app not given (saveSettings); an app id: that app's list.
+// Each app keeps its own list; the global list belongs to dictation.
 async function saveChains(body) {
+  if (Object.prototype.hasOwnProperty.call(body, "chat")) return { error: "La liste de conversation se règle dans les apps." };
   const chains = {};
-  for (const u of [...chain.USAGES, ...chain.APP_IDS]) {
+  for (const u of ["dictation", ...chain.APP_IDS]) {
     if (body[u] === undefined) continue;
     if (!Array.isArray(body[u])) return { error: "Liste de modèles invalide." };
     const list = chain.normalizeList(u, body[u]);

@@ -40,6 +40,9 @@
     .asst-opts { display: flex; gap: var(--espace-12); padding: var(--espace-6) var(--espace-16); border-bottom: var(--trait-1) solid var(--line); background: var(--fond-surface); font-size: var(--taille-12); color: var(--muted); }
     .asst-opts label { display: flex; align-items: center; gap: var(--espace-6); min-width: 0; flex: 1; }
     .asst-opts select { min-width: 0; flex: 1; font: inherit; font-size: var(--taille-12); padding: var(--espace-4) var(--espace-6); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); background: var(--fond-surface); color: var(--ink); }
+    .asst-agent { min-width: 0; flex: 1; display: inline-flex; }
+    .asst-agent .rich-select-container { width: 100%; }
+    .asst-agent .rich-select-label { width: 100%; font: inherit; font-size: var(--taille-12); padding: var(--espace-4) var(--espace-6); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); background: var(--fond-surface); color: var(--ink); justify-content: flex-start; }
     .asst-log .msg.memo { align-self: flex-start; max-width: 92%; }
     .asst-log .ask-card, .asst-log .tool-card { max-width: 100%; }
     .asst-zoom img { max-width: 100%; border-radius: var(--arrondi-8); box-shadow: var(--shadow); }
@@ -53,7 +56,7 @@
   </header>
   <div class="asst-opts">
     <label><span>Modèle</span><select id="asst-model" data-noi18n></select></label>
-    <label><span>Casquette</span><select id="asst-casq"></select></label>
+    <label><span>Agent</span><span id="asst-agent" class="asst-agent"></span></label>
   </div>
   <section class="asst-ctx" id="asst-ctx">
     <img id="asst-thumb" alt="" hidden />
@@ -80,6 +83,8 @@
   <script src="/i18n.js"></script>
   <script src="/platform.js"></script>
   <script src="/identity.js"></script>
+  <script src="/rich-select.js"></script>
+  <script src="/agent-picker.js"></script>
   <script src="/ask-card.js"></script>
   <script src="/connect-card.js"></script>
   <script src="/assistant-ui.js"></script>

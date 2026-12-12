@@ -399,10 +399,23 @@ async function openNoteById(id) {
 
 let askHistory = [];
 
+// The meeting's agent (#311): one picker, re-pointed at each open note; the same agent answers the
+// questions and writes the summary (the server keeps the choice in reunion.json).
+let meetingPicker = null;
+function meetingPickerEl() {
+  if (!meetingPicker && window.AgentPicker && $("note-agent")) {
+    meetingPicker = window.AgentPicker({ app: "reunion" });
+    $("note-agent").append(meetingPicker.el);
+  }
+  return meetingPicker;
+}
+
 function showNote(note) {
   openNote = note;
   localStorage.setItem("jarvis.openNote", note.id);
   askHistory = [];
+  const mp = meetingPickerEl();
+  if (mp) mp.set(note.agentId);
   $("note-answers").hidden = true;
   $("rec-panel").hidden = true;
   $("rec-msg").textContent = "";
@@ -948,7 +961,7 @@ $("note-ask").addEventListener("submit", async (e) => {
   try {
     r = await (await fetch("/api/meeting/ask", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1) }),
+      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1), agentId: meetingPicker ? meetingPicker.value : "" }),
     })).json();
   } catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
   askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse." };
@@ -1104,7 +1117,7 @@ $("summary-run").addEventListener("click", async () => {
   renderSummary();
   const r = await fetch(`/api/meeting/${id}/summary`, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ template: $("summary-template").value }),
+    body: JSON.stringify({ template: $("summary-template").value, agentId: meetingPicker ? meetingPicker.value : "" }),
   }).then((x) => x.json()).catch(() => ({ error: "Moteur injoignable." }));
   if (!openNote || openNote.id !== id) return;
   summaryState = "";

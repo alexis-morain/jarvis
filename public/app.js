@@ -858,6 +858,14 @@ refreshAgentNames();
 function matchAgentName(text) { return agentNames.length && window.WakeWords ? window.WakeWords.match(text, agentNames) : null; }
 // The added agent named with nothing after its name answers the next request (one turn only).
 let namedAgent = "";
+// The Dialogue's agent picker (#311): who answers, remembered between visits. It replaces the agents bar,
+// which #310 removes from the page.
+let agentPicker = null;
+if (window.AgentPicker) {
+  agentPicker = window.AgentPicker({ app: "dialogue" });
+  const bar = $("agent-picker-bar");
+  if (bar) bar.append(agentPicker.el);
+}
 // One line in jarvis.log: which agent and how, never what was said.
 function logAgentName(id, via) {
   fetch("/api/wake-log", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ agent: id, via }) }).catch(() => {});
@@ -997,8 +1005,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // agentId: the agent chosen in the Dialogue (agents-ui.js, #161)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (window.activeAgentId ? window.activeAgentId() : ""), byName: !!byName }),
+        // agentId: the agent chosen in the Dialogue (agent-picker.js, #311)
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName }),
       });
       reply = await res.json();
     } catch (_) {

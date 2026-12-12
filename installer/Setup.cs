@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.45.0.0")]
+[assembly: AssemblyVersion("1.46.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.45.0";
+    public const string Version = "1.46.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -75,6 +75,7 @@ static class JarvisSetup
         { "perso-notes.js", @"public\perso-notes.js" },
         { "home.js", @"public\home.js" },
         { "identity.js", @"public\identity.js" },
+        { "agent-picker.js", @"public\agent-picker.js" },
         { "wake-words.js", @"public\wake-words.js" },
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },
