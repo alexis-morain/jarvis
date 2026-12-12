@@ -2120,3 +2120,11 @@ Object.assign(I18N_PACKS.es.rules, {
   "^Casquette : (.+)$": "Gorra: $1",
   "^Pas plus de (\\d+) casquettes\\.$": "No más de $1 gorras.",
 });
+
+Object.assign(I18N_PACKS.es, {
+  "Un service manque": "Falta un servicio",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Cuando Jarvis necesita un servicio cuyo servidor MCP no está conectado, te muestra una tarjeta «Falta un servicio»: el botón abre los ajustes para conectarlo.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "El servidor MCP «$1» no está conectado. Puedes activarlo o probarlo en los ajustes.",
+});

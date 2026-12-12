@@ -65,6 +65,13 @@ static class AssistantWindow
         ThreadPool.QueueUserWorkItem(_ => Net.PostHotkey("open-ai-settings"));
     }
 
+    public static void OpenConnectorsSettings()
+    {
+        if (onUi == null) return;
+        onUi(() => Win.FocusOrOpen(browser, true));
+        ThreadPool.QueueUserWorkItem(_ => Net.PostHotkey("open-connectors-settings"));
+    }
+
     static void Grab(IntPtr h, Dictionary<string, object> d)
     {
         if (h == IntPtr.Zero || !Win.IsWindow(h) || IsAssistant(h)) { d["error"] = JarvisLauncher.L("Je ne sais pas encore quelle fenêtre regarder : clique dans la fenêtre à me montrer, puis refais Ctrl + clic sur la sphère.", "I don't know which window to look at yet: click in the window to show me, then Ctrl + click the sphere again."); return; }

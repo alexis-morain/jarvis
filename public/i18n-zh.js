@@ -2120,3 +2120,11 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Casquette : (.+)$": "角色：$1",
   "^Pas plus de (\\d+) casquettes\\.$": "角色最多 $1 个。",
 });
+
+Object.assign(I18N_PACKS.zh, {
+  "Un service manque": "缺少一个服务",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "当 Jarvis 需要一个 MCP 服务器未连接的服务时，它会显示一张「缺少一个服务」卡片：按钮会打开设置来进行连接。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP 服务器「$1」未连接。你可以在设置中启用或测试它。",
+});

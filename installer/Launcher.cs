@@ -2154,6 +2154,7 @@ static class RecorderLink
                                 ThreadPool.QueueUserWorkItem(_ => ScreenGrab.Capture(sid));
                             }
                             else if (cmd == "assistant") AssistantWindow.FromServer();   // home card or the Assistant's name (#251)
+                            else if (cmd == "assistant-connectors") AssistantWindow.OpenConnectorsSettings();
                             else if (cmd == "open-ai-settings") AssistantWindow.OpenAiSettings();   // the Assistant's "Modèle hors limite" link (#304)
                             else if (cmd == "focus") FocusMode.Apply(msg.ContainsKey("state") ? msg["state"] as Dictionary<string, object> : null);
                             else if (cmd == "type")

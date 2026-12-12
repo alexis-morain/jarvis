@@ -1043,6 +1043,12 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         logEl.appendChild(card);
         logEl.scrollTop = logEl.scrollHeight;
       }
+      // an MCP server is needed but not connected ([[CONNECTER_MCP]], mcp.js): open the settings on click
+      if (reply.connect && window.ConnectCard) {
+        const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(); });
+        logEl.appendChild(card);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
       await spoken;
     }
   } finally {
@@ -1161,6 +1167,10 @@ function connectHotkeys() {
         break;
       case "open-ai-settings":
         openSetup("", "ia");
+        break;
+      case "open-connectors-settings":
+        openSetup("", "connecteurs");
+        if (window.loadConnectors) window.loadConnectors();
         break;
       case "ctrlwin-tap":
         if (listenMode === "handsfree") toggleHandsFree();

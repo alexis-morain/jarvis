@@ -2120,3 +2120,11 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^Casquette : (.+)$": "ভূমিকা: $1",
   "^Pas plus de (\\d+) casquettes\\.$": "$1টির বেশি ভূমিকা নয়।",
 });
+
+Object.assign(I18N_PACKS.bn, {
+  "Un service manque": "একটি পরিষেবা নেই",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis যখন এমন একটি পরিষেবার প্রয়োজন যার MCP সার্ভার সংযুক্ত নয়, তখন সে «একটি পরিষেবা নেই» কার্ড দেখায়: বোতামটি সেটিংস খুলে এটি সংযোগ করতে দেয়।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP সার্ভার «$1» সংযুক্ত নয়। আপনি সেটিংসে এটি চালু বা পরীক্ষা করতে পারেন।",
+});

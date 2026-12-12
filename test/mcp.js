@@ -250,7 +250,16 @@ scopes = []
   x = await call("PUT", "/api/mcp/" + id, { enabled: false });
   assert.strictEqual(x.body.servers[0].enabled, false);
   assert.ok(!toolsMod.promptSection().includes("mcp-faux"), "disabled server not offered");
+  // a server not connected ([[CONNECTER_MCP]]): named in the prompt, the tag parsed, the card only for a real server
+  assert.match(mcpMod.promptSection(), /NON CONNECTÉS[^]*« Faux serveur »[^]*\[\[CONNECTER_MCP: nom du serveur\]\]/);
+  const tag = mcpMod.parseConnectTag("Il me faut ce service. [[CONNECTER_MCP: Faux serveur]]");
+  assert.strictEqual(tag.text, "Il me faut ce service.");
+  assert.strictEqual(tag.name, "Faux serveur");
+  assert.deepStrictEqual(mcpMod.connectCard(tag.name), { name: "Faux serveur" });
+  assert.strictEqual(mcpMod.connectCard("inconnu"), null);
+  assert.strictEqual(mcpMod.connectCard(""), null);
   await call("PUT", "/api/mcp/" + id, { enabled: true });
+  assert.ok(!mcpMod.promptSection().includes("NON CONNECTÉS"), "connected server not listed as off");
   // changing an env list: kept value when left empty, removed name gone from MES_CLES.txt
   x = await call("PUT", "/api/mcp/" + id, { env: [{ name: "FAKE_PID_FILE", value: "" }] });
   assert.deepStrictEqual(x.body.servers[0].env.map((e) => e.name + ":" + e.saved), ["FAKE_PID_FILE:true"]);

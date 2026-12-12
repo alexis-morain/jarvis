@@ -24,6 +24,7 @@
     { id: "casquettes", text: "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
     { id: "clarify-question", text: "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner." },
+    { id: "mcp-connect", text: "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },
     { id: "agents", text: "Crée un agent depuis le Dialogue (bouton Agents) : une consigne, des outils et un déclencheur à toi, comme « mode compta : … » ou « chaque lundi à 9 h »." },
     { id: "ntfy-phone", text: "Reçois tes rappels sur ton téléphone : installe l'appli ntfy et règle-la dans Réglages > Rappels et notifications." },
     { id: "timer-pomodoro", text: "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite." },

@@ -483,6 +483,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "MCP (plugins)": "MCP (plugins)",
     "De nouveaux outils pour Jarvis, ou ceux de Claude, ChatGPT ou Vibe.": "New tools for Jarvis, or the ones from Claude, ChatGPT or Vibe.",
     "Aucun serveur MCP": "No MCP server",
+    "Un service manque": "A service is missing",
+    "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "When Jarvis needs a service whose MCP server is not connected, it shows you an “A service is missing” card: the button opens the settings to plug it in.",
     "Commande": "Command",
     "désactivé": "off",
     "en erreur": "error",
@@ -1795,6 +1797,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^✓ Écrit dans la note : « (.+) »$/, "✓ Typed in the note: “$1”"],
     [/^Rang (\d+) sur (\d+)$/, "Position $1 of $2"],
     [/^Je ne trouve aucun modèle chez (.+)\. Choisis-en un dans les réglages \(Intelligence artificielle\)\.$/, "I can't find any model at $1. Pick one in the settings (Artificial intelligence)."],
+    // "Connecter le MCP" card (connect-card.js)
+    [/^Le serveur MCP « (.+) » n'est pas connecté\. Tu peux l'activer ou le tester dans les réglages\.$/, "MCP server “$1” is not connected. You can turn it on or test it in the settings."],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

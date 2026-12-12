@@ -2120,3 +2120,11 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^Casquette : (.+)$": "Роль: $1",
   "^Pas plus de (\\d+) casquettes\\.$": "Не больше $1 ролей.",
 });
+
+Object.assign(I18N_PACKS.ru, {
+  "Un service manque": "Не хватает сервиса",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Когда Джарвису нужен сервис, сервер MCP которого не подключён, он показывает карточку «Не хватает сервиса»: кнопка открывает настройки, чтобы подключить его.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "Сервер MCP «$1» не подключён. Его можно включить или проверить в настройках.",
+});

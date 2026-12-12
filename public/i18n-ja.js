@@ -2120,3 +2120,11 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Casquette : (.+)$": "ロール：$1",
   "^Pas plus de (\\d+) casquettes\\.$": "ロールは最大 $1 個です。",
 });
+
+Object.assign(I18N_PACKS.ja, {
+  "Un service manque": "サービスが見つかりません",
+  "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis が MCP サーバーが接続されていないサービスを必要とするとき、「サービスが見つかりません」カードを表示します：ボタンで設定を開いて接続できます。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP サーバー「$1」に接続されていません。設定で有効化またはテストできます。",
+});

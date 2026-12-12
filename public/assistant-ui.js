@@ -247,6 +247,12 @@
     for (const p of r.proposals || []) proposalCard(p);
     for (const a of r.actions || []) runAction(a);
     if (r.otherActions) note(T("Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis."));
+    // The main window owns connector settings, so the button brings it forward.
+    if (r.connect && window.ConnectCard) log.append(window.ConnectCard.build(r.connect, async () => {
+      const result = await post("/api/assistant/settings", {});
+      if (result && result.error) say("error", T(result.error));
+    }));
+    if (r.connect && window.ConnectCard) scroll();
     // clarifying question (#302): the answer is the next question
     if (r.ask && window.AskCard) { log.append(window.AskCard.build(r.ask, (t) => ask(t))); scroll(); }
     history.push({ role: "assistant", text: (r.text || "") + (r.draft ? "\n[[BROUILLON]]\n" + r.draft + "\n[[/BROUILLON]]" : "") });
