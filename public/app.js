@@ -154,6 +154,22 @@ function addMsg(role, text, container = logEl, via, agent) {
     v.textContent = via;
     div.appendChild(v);
   }
+  if (role === "assistant" && text && !text.startsWith("[[")) {
+    // keep a good answer as a reusable skill: opens the Skills form on the home page, prefilled
+    const T = window.tr || ((x) => x);
+    const users = container.querySelectorAll(".msg.user");
+    const question = (users.length ? users[users.length - 1] : { textContent: "" }).textContent || "";
+    const acts = document.createElement("div");
+    acts.className = "msg-acts";
+    const sk = document.createElement("button");
+    sk.type = "button";
+    sk.className = "link-btn msg-skill-btn";
+    sk.dataset.noi18n = "";
+    sk.textContent = T("→ Skill");
+    sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: text }); });
+    acts.append(sk);
+    div.appendChild(acts);
+  }
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
   return div;

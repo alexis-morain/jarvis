@@ -241,6 +241,30 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
   assert.strictEqual(calls.length, 2, "once per calendar event");
   assert.ok(/Point client/.test(calls[1].opts.extra));
 
+  // GET /api/agents/runs: automatic-trigger agents with nextAt and last result from agents.log (no content)
+  const callRoute = async (method, url, fromPage = true) => {
+    let out;
+    await agents.route({ method, headers: {} }, {}, url, { readBody: async () => ({}), sendJson: (_, code, obj) => { out = { code, obj }; }, fromPage });
+    return out;
+  };
+  assert.strictEqual((await callRoute("GET", "/api/agents/runs", false)).code, 403);
+  const manualOnly = agents.create({ ...base, name: "Manuel", triggers: [{ type: "manual" }] }).agent;
+  const scheduled = agents.create({ ...base, name: "Veille matin", triggers: [{ type: "schedule", when: "tous les jours à 8:00" }, { type: "manual" }] }).agent;
+  answer = { raw: "Rien à signaler. [[OUTIL: brevo | {}]]", via: "Groq" };
+  await agents.runUnattended(findAgent(scheduled.id), "schedule");
+  const runs = await callRoute("GET", "/api/agents/runs");
+  assert.strictEqual(runs.code, 200);
+  const autoIds = runs.obj.agents.map((x) => x.id);
+  assert.ok(autoIds.includes(scheduled.id) && autoIds.includes(b.id) && !autoIds.includes(manualOnly.id), "only automatic-trigger agents");
+  const sView = runs.obj.agents.find((x) => x.id === scheduled.id);
+  assert.ok(sView.nextAt, "nextAt present for scheduled agent");
+  assert.strictEqual(sView.triggers.length, 1);
+  assert.strictEqual(sView.triggers[0].type, "schedule");
+  assert.strictEqual(sView.lastLog.event, "done");
+  assert.strictEqual(sView.lastLog.trigger, "schedule");
+  assert.ok(/Groq/.test(sView.lastLog.detail) && !/Rien à signaler/.test(JSON.stringify(sView)), "metadata only, no content or persona");
+  assert.strictEqual(sView.persona, undefined, "no persona in /api/agents/runs");
+
   // pause removes the scheduled job, removal too; a job of a removed agent is dropped
   assert.ok(agents.edit(a.id, { enabled: false }).agent);
   assert.ok(!sched.list().some((j) => j.agentId === a.id));

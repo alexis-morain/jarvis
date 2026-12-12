@@ -2128,3 +2128,9 @@ Object.assign(I18N_PACKS.ru, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "Сервер MCP «$1» не подключён. Его можно включить или проверить в настройках.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Importer des .md (Claude)": "Импортировать файлы .md (Claude)",
+  "Aucun skill importé.": "Ни один skill не импортирован.",
+  "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Под ответом Джарвиса кнопка « → Skill » сохраняет его как повторно используемый skill ; на главной « Импортировать файлы .md (Claude) » подхватывает ваши файлы .md.",
+});

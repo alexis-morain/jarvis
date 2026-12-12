@@ -239,6 +239,7 @@ function showView(v) {
 window.showView = showView;
 $("view-dialog").addEventListener("click", () => showView("dialog"));
 $("view-notes").addEventListener("click", () => showView("notes"));
+if ($("view-perso")) $("view-perso").addEventListener("click", () => showView("perso"));
 
 const isLive = (e) => { const now = Date.now(); return now >= Date.parse(e.start) - 15 * 60000 && now < Date.parse(e.end); };
 

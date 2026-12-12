@@ -100,6 +100,62 @@
   function hideForm() { editing = null; $("casq-form").hidden = true; $("agents-list-view").hidden = false; }
 
   $("casq-new").addEventListener("click", () => showForm(null));
+
+  // ---- import of local .md files from Claude (SKILL.md or plain notes): one file, one skill ----
+  const importFiles = $("casq-import-files");
+  $("casq-import").addEventListener("click", () => { $("casq-msg").textContent = ""; importFiles.click(); });
+  // same format as the agent import (agents-ui.js): frontmatter name/description, body = the consigne
+  const frontmatter = (text) => {
+    const m = String(text).replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+    if (!m) return { meta: {}, body: String(text).trim() };
+    const meta = {};
+    for (const line of m[1].split(/\r?\n/)) {
+      const field = line.match(/^([\w-]+):\s*(.*?)\s*$/);
+      if (field) meta[field[1]] = field[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
+    }
+    return { meta, body: m[2].trim() };
+  };
+  importFiles.addEventListener("change", async () => {
+    const files = [...importFiles.files || []];
+    importFiles.value = "";
+    if (!files.length) return;
+    $("casq-msg").textContent = T("Import en cours…");
+    let imported = 0;
+    const failed = [];
+    for (const file of files) {
+      try {
+        const parsed = frontmatter(await file.text());
+        const name = (parsed.meta.name || file.name.replace(/\.(md|markdown)$/i, "")).trim();
+        const about = String(parsed.meta.description || "").replace(/\s+/g, " ").trim();
+        if (!name || !parsed.body) throw new Error(T("Impossible de lire le fichier."));
+        // the server caps a consigne at 4000 characters: a longer file becomes "name · suite 2" parts,
+        // like the knowledge documents of the agent import
+        const parts = [];
+        for (let i = 0; i < parsed.body.length; i += 3500) parts.push(parsed.body.slice(i, i + 3500));
+        for (let i = 0; i < parts.length; i++) {
+          const r = await api("POST", "/api/casquettes", {
+            name: (i ? name.slice(0, 30) + " · suite " + (i + 1) : name).slice(0, 40),
+            about: i ? "" : about, consigne: parts[i], icon: "", agents: [], model: null,
+          });
+          if (r.error) throw new Error(T(r.error));
+        }
+        imported++;
+      } catch (e) { failed.push(file.name + " : " + e.message); }
+    }
+    $("casq-msg").textContent = [imported ? T("Import terminé.") + " " + imported : "", ...failed].filter(Boolean).join(" · ") || T("Aucun skill importé.");
+    load();
+  });
+
+  // ---- a skill born from the conversation: "→ Skill" under an answer (app.js) opens the form prefilled ----
+  window.openSkillFromConversation = ({ question = "", answer = "" } = {}) => {
+    if (window.showView) window.showView("home");
+    if (window.refreshCasquettes) window.refreshCasquettes();
+    setTimeout(() => showForm({
+      name: (question || "Nouveau skill").slice(0, 40),
+      consigne: (question ? `Quand il demande « ${question} », réponds dans cet esprit :\n\n` : "") + answer,
+    }), 0);
+  };
+
   $("cq-cancel").addEventListener("click", hideForm);
   $("casq-form").addEventListener("submit", async (e) => {
     e.preventDefault();
