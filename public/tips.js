@@ -40,6 +40,7 @@
     { id: "agent-identity", text: "Sur l'accueil, le crayon d'une carte change le nom, l'image, la personnalité et la voix de l'agent." },
     { id: "agents-local-examples", text: "Sur l'accueil, « Ajouter un agent » part d'un exemple pensé pour ton ordinateur : explique ma fenêtre, presse-papiers, rangement des Téléchargements…" },
     { id: "claude-agents-import", text: "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai." },
+    { id: "skill-from-answer", text: "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md." },
     { id: "files-tidy", text: "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
     { id: "meetings-split", text: "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre." },

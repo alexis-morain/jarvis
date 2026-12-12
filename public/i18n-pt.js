@@ -2128,3 +2128,9 @@ Object.assign(I18N_PACKS.pt, {
 Object.assign(I18N_PACKS.pt.rules, {
   "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "O servidor MCP «$1» não está conectado. Você pode ativá-lo ou testá-lo nos ajustes.",
 });
+
+Object.assign(I18N_PACKS.pt.strings, {
+  "Importer des .md (Claude)": "Importar arquivos .md (Claude)",
+  "Aucun skill importé.": "Nenhum skill importado.",
+  "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Sob uma resposta do Jarvis, « → Skill » a guarda como um skill reutilizável ; na página inicial, « Importar arquivos .md (Claude) » traz seus arquivos .md.",
+});

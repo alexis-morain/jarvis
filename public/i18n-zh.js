@@ -2128,3 +2128,9 @@ Object.assign(I18N_PACKS.zh, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP 服务器「$1」未连接。你可以在设置中启用或测试它。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Importer des .md (Claude)": "导入 .md 文件（Claude）",
+  "Aucun skill importé.": "未导入任何 skill。",
+  "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
+});

@@ -2128,3 +2128,9 @@ Object.assign(I18N_PACKS.bn, {
 Object.assign(I18N_PACKS.bn.rules, {
   "^Le serveur MCP « (.+) » n'est pas connecté\\. Tu peux l'activer ou le tester dans les réglages\\.$": "MCP সার্ভার «$1» সংযুক্ত নয়। আপনি সেটিংসে এটি চালু বা পরীক্ষা করতে পারেন।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Importer des .md (Claude)": ".md ফাইল আমদানি করুন (Claude)",
+  "Aucun skill importé.": "কোনো skill আমদানি হয়নি।",
+  "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis-এর উত্তরের নিচে « → Skill » সেটিকে বারবার ব্যবহারযোগ্য skill হিসেবে সংরক্ষণ করে ; হোম পেজে « .md ফাইল আমদানি করুন (Claude) » আপনার .md ফাইলগুলো নিয়ে আসে।",
+});
