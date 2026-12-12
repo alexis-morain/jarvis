@@ -31,11 +31,12 @@
     if (!a.error) agents = a;
     render();
   }
+  window.refreshCasquettes = load;
 
   function render() {
     const ul = $("casq-list");
     ul.innerHTML = "";
-    if (!items.length) { ul.append(el("li", "muted small", "Aucune casquette pour l'instant.")); return; }
+    if (!items.length) { ul.append(el("li", "muted small", "Aucun skill pour l'instant.")); return; }
     for (const c of items) {
       const li = el("li", "tool-item");
       const info = el("div");
@@ -58,7 +59,7 @@
       edit.addEventListener("click", () => showForm(c));
       const del = btn("link-btn", "Supprimer");
       del.addEventListener("click", async () => {
-        if (!confirm(T("Supprimer cette casquette ?"))) return;
+        if (!confirm(T("Supprimer ce skill ?"))) return;
         const r = await api("DELETE", "/api/casquettes/" + encodeURIComponent(c.id));
         if (r.error) $("casq-msg").textContent = T(r.error); else { items = r.items; render(); }
       });
