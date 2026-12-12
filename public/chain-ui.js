@@ -2,7 +2,7 @@
 // 1. the AIs added (one card each, "Ajouter une IA" menu), 2. one ordered list of models per use (dictation,
 // meeting transcription, chat and summaries), reordered by drag and drop or the arrow keys, 3. where the data goes (ai-setup.js).
 // Texts are written in French like the rest of the page: i18n.js translates them.
-(function () {
+(() => {
   const NO_SERVER = "Impossible de joindre le moteur de Jarvis.";
   async function api(method, url, body) {
     try {
@@ -200,7 +200,9 @@
   const QUOTA = new Set(["minute", "day", "limit", "credit"]);
   const isQuota = (s) => !!s && s.state === "paused" && QUOTA.has(s.reason) && s.until > Date.now();
 
-  function mount(root, { welcome = false, onChange } = {}) {
+  function mount(root, { welcome = false, onChange, settingsOnly = false } = {}) {
+    settingsOnly = settingsOnly || root.id === "set-ai";
+    const uses = settingsOnly ? ["dictation"] : USES;
     let ai = null, editingLimits = "", editingModel = "", tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, trMode = "chunks";
     let saving = Promise.resolve();
     const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
@@ -231,7 +233,7 @@
       render();
       saving = saving.then(async () => {
         const body = {};
-        for (const u of USES) body[u] = bare(chains[u]);
+        for (const u of uses) body[u] = bare(chains[u]);
         const r = await api("PUT", "/api/ai/chains", body);
         if (r.error || !r.providers) { await refresh(); say(r.error || NO_SERVER); return; }
         ai = normalize(r);
@@ -270,11 +272,10 @@
       } else {
         const s1 = el("section", { className: "ai-step" }, el("h4", { textContent: "Ajoute tes IA" }));
         s1.append(renderAdded(), adding ? renderAddForm() : renderAddButton(), msg);
-        const s2 = el("section", { className: "ai-step" }, el("h4", { textContent: "Choisis leurs actions" }), renderTabs(), renderHow());
+        const s2 = el("section", { className: "ai-step" }, el("h4", { textContent: settingsOnly ? "Liste de la dictée" : "Choisis leurs actions" }), renderTabs(), settingsOnly ? null : renderHow());
         const s3 = el("section", { className: "ai-step" });
-        AiSetup.renderRecap(s3, ai.chains);
-        s3.className = "ai-step ai-summary";
-        box.append(s1, s2, s3, renderPrompts());
+        if (settingsOnly) box.append(s1, s2);
+        else { AiSetup.renderRecap(s3, ai.chains); s3.className = "ai-step ai-summary"; box.append(s1, s2, s3, renderPrompts()); }
       }
       if (focus) { const f = box.querySelector(`[data-focus="${focus}"]`); if (f) f.focus(); }
     }
@@ -549,7 +550,7 @@
     async function fillFirst(id) {
       const next = {};
       let touched = false;
-      for (const u of USES) {
+      for (const u of uses) {
         // models skipped for lack of a key (the defaults of a fresh install) would only confuse the recap
         let list = ai.chains[u].filter((e) => e.ready || e.provider === id);
         if (!list.some((e) => e.provider === id)) list.push(...ai.compatible[u].filter((e) => e.provider === id));
@@ -654,7 +655,7 @@
     function renderTabs() {
       const wrap = el("div", { className: "ai-tabs-wrap" });
       const bar = el("div", { className: "ai-tabs", role: "tablist", "aria-label": "Choisis leurs actions" });
-      for (const u of USES) {
+      for (const u of uses) {
         const b = el("button", { type: "button", role: "tab", id: "ai-tab-" + u, className: "ai-tab" + (u === tab ? " on" : ""), "aria-selected": String(u === tab), "aria-controls": "ai-panel-" + u, tabIndex: u === tab ? 0 : -1, textContent: TABS[u], dataset: { focus: "tab-" + u } });
         b.addEventListener("click", () => { tab = u; render(); });
         bar.append(b);
@@ -663,8 +664,8 @@
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault();
         const rtl = document.documentElement.dir === "rtl";
-        const step = (e.key === "ArrowRight") !== rtl ? 1 : USES.length - 1;
-        tab = USES[(USES.indexOf(tab) + step) % USES.length];
+        const step = (e.key === "ArrowRight") !== rtl ? 1 : uses.length - 1;
+        tab = uses[(uses.indexOf(tab) + step) % uses.length];
         render();
         box.querySelector(`[data-focus="tab-${tab}"]`).focus();
       });
@@ -898,5 +899,23 @@
     return { refresh, stop: () => clearTimeout(localTimer), pickLocalModel };
   }
 
-  window.ChainUi = { mount, normalize };
+  async function mountAppModels(root, appId) {
+    const api = async (method, url, body) => fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
+    const state = await api("GET", "/api/apps/" + encodeURIComponent(appId));
+    root.replaceChildren();
+    if (state.error) { root.textContent = state.error; return; }
+    const app = state.app, lists = [{ key: "models", title: "Modèles", compatible: state.compatible.chat }];
+    if (app.transcription) lists.push({ key: "transcriptionModels", title: "Transcription", compatible: state.compatible.transcription });
+    for (const spec of lists) {
+      let items = app[spec.key].slice();
+      const section = document.createElement("section"); section.className = "app-model-list";
+      const title = document.createElement("h3"); title.textContent = spec.title; section.append(title);
+      const rows = document.createElement("ol"); rows.className = "ai-rows"; section.append(rows);
+      const draw = () => { rows.replaceChildren(); items.forEach((m, i) => { const li = document.createElement("li"); li.className = "ai-row"; const label = document.createElement("span"); label.textContent = m.label || [m.provider,m.model].filter(Boolean).join(" · "); li.append(label); for (const [txt, delta] of [["↑",-1],["↓",1],["×",0]]) { const b=document.createElement("button"); b.type="button"; b.className="link-btn"; b.textContent=txt; b.onclick=()=>{ if(delta===0) items.splice(i,1); else if(items[i+delta]) [items[i],items[i+delta]]=[items[i+delta],items[i]]; draw(); }; li.append(b); } rows.append(li); }); };
+      const add = document.createElement("button"); add.type="button"; add.className="pill-btn"; add.textContent="+ Ajouter un modèle"; add.onclick=()=>{ const m=spec.compatible.find(x=>!items.some(y=>y.provider===x.provider&&y.model===x.model&&y.baseUrl===x.baseUrl)); if(m){items.push(m);draw();} };
+      const save = document.createElement("button"); save.type="button"; save.className="pill-btn primary"; save.textContent="Enregistrer"; save.onclick=async()=>{ const body={ [spec.key]:items.map(({provider,model,baseUrl})=>({provider,model,baseUrl})) }; const r=await api("PUT","/api/apps/"+encodeURIComponent(appId)+"/models",body); if(r.error){note.textContent=r.error;return;} app[spec.key]=r.app[spec.key]; note.textContent="✓ Enregistré."; };
+      const note=document.createElement("span"); note.className="ok-msg"; section.append(add,save,note); draw(); root.append(section);
+    }
+  }
+  window.ChainUi = { mount, mountAppModels, normalize };
 })();

@@ -156,11 +156,12 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-apps-"));
     assert.match(lastCall().system, /AGENT « Plume »[\s\S]*app Assistant/);
     assert.ok((await call("POST", "/api/assistant/chat", { history: [{ role: "user", text: "x" }], agentId: "inconnu99" })).body.error, "unknown agent");
 
-    // the former single list (older Settings > AI) still sets every app until the page moves to the apps' lists
+    // a legacy chat-list update is rejected now that each app owns its model list
+    const beforeLegacy = settings();
     x = await call("PUT", "/api/ai/chains", { chat: [LITE] });
-    assert.strictEqual(x.status, 200, JSON.stringify(x.body));
+    assert.strictEqual(x.status, 400, JSON.stringify(x.body));
     st = settings();
-    for (const id of chain.APP_IDS) assert.deepStrictEqual(models(st.chains[id]), ["gemini-flash-lite-latest"], id);
+    for (const id of chain.APP_IDS) assert.deepStrictEqual(models(st.chains[id]), models(beforeLegacy.chains[id]), id);
     console.log("apps: ok");
   } catch (e) {
     console.error(out.slice(-3000));

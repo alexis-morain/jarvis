@@ -1,23 +1,22 @@
 // Home page (#236): the small house button of the top bar opens one card per agent. The four built-in ones open
 // their tab; the added ones (agents.json) open the Dialogue with that agent. Each card shows the agent's identity
 // (identity.js: name, avatar) and a pencil to change it; "+ Ajouter un agent" starts from an example.
-(function () {
+(() => {
   const T = (s) => (window.tr ? window.tr(s) : s);
   const CARDS = [
-    { id: "reunion", tab: "view-notes", view: "notes", text: "Enregistre tes réunions et retrouve la transcription et des notes claires." },
-    { id: "dialogue", tab: "view-dialog", view: "dialog", text: "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi." },
-    { id: "notes", tab: "view-perso", view: "perso", text: "Écris ou dicte tes notes personnelles, rangées au même endroit." },
-    { id: "focus", tab: "focus-btn", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
-    { id: "assistant", tab: "home-btn", text: "Ctrl + clic sur la petite sphère : il regarde ta fenêtre et rédige un brouillon pour toi." },
+    { id: "dialogue", tab: "view-dialog", name: "Dialogue", text: "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi." },
+    { id: "reunion", tab: "view-notes", name: "Réunion", text: "Enregistre tes réunions et retrouve la transcription et des notes claires." },
+    { id: "focus", tab: "focus-btn", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
+    { id: "assistant", tab: "home-btn", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon." },
+    { id: "planification", tab: "home-btn", name: "Planification", text: "Retrouve tes rappels et tâches planifiées." },
   ];
-  const ROLES = { reunion: "Réunions", dialogue: "Dialogue", notes: "Notes", focus: "Focus", assistant: "Assistant" };
   const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const sec = document.createElement("section");
   sec.id = "home";
   sec.className = "home";
   sec.hidden = document.documentElement.dataset.view !== "home";
-  sec.innerHTML = '<h2>Accueil</h2><p class="home-sub">Choisis un agent pour commencer.</p><div class="home-grid"></div>';
-  const grid = sec.querySelector(".home-grid");
+  sec.innerHTML = '<h2>Accueil</h2><h3>Apps</h3><div class="home-grid" id="home-apps"></div><h3>Agents</h3><div class="home-grid" id="home-agents"></div><h3>Skills</h3><div id="home-skills"></div>';
+  const grid = sec.querySelector("#home-apps"), agentsGrid = sec.querySelector("#home-agents");
 
   const span = (cls, text, mine) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; if (mine) s.dataset.noi18n = ""; return s; };
   // A card is a div: it holds the pencil button, and a button may not hold another one.
@@ -61,22 +60,23 @@
   };
 
   function render() {
-    grid.innerHTML = "";
+    grid.innerHTML = ""; agentsGrid.innerHTML = "";
     const I = window.Identity;
     for (const c of CARDS) {
-      // only Jarvis is an agent since #309: the other cards are apps, until the home page is redone (#310)
-      const agent = c.id === "dialogue" && I;
-      const it = agent ? I.get("jarvis") : { name: ROLES[c.id] };
       grid.appendChild(card({
-        face: agent ? I.avatarEl(it, 48) : tabIcon(c.tab), name: it.name, role: agent ? ROLES[c.id] : "", text: c.text,
-        // Focus is a window, not a view: it opens over the home page as it does over any tab
-        open: () => (c.view ? window.showView(c.view) : c.id === "assistant" ? window.openAssistant() : window.openFocus && window.openFocus()),
-        edit: agent ? () => I.edit("jarvis") : null, editLabel: T("Personnaliser l'agent"),
+        face: tabIcon(c.tab), name: c.name, role: "", text: c.text,
+        open: () => c.id === "planification" ? (window.openPlanification ? window.openPlanification() : window.openSetup && window.openSetup("", "planif")) : c.id === "assistant" ? window.openAssistant() : c.id === "focus" ? window.openFocus && window.openFocus() : window.showView(c.id === "reunion" ? "notes" : "dialog"),
+        edit: () => window.openAppSettings && window.openAppSettings(c.id), editLabel: T("Réglages de l'app"),
       }));
+    }
+    if (I) {
+      const jarvis = I.get("jarvis");
+      agentsGrid.appendChild(card({ face: I.avatarEl(jarvis, 48), name: jarvis.name, text: jarvis.personality || "Assistant personnel", mine: true,
+        open: () => window.showView("dialog"), edit: () => I.edit("jarvis"), editLabel: T("Modifier l'agent") }));
     }
     for (const a of (I ? I.list().agents : [])) {
       const attended = a.triggers.some((t) => t.type === "manual" || t.type === "shortcut");
-      grid.appendChild(card({
+      agentsGrid.appendChild(card({
         face: I.avatarEl(a, 48), name: a.name, role: a.enabled ? "" : T("en pause"), text: a.persona.split(/(?<=[.!?])\s/)[0], mine: true,
         open: () => { if (attended && a.enabled) { window.showView("dialog"); if (window.activateAgent) window.activateAgent(a.id); } else if (window.openAgentForm) window.openAgentForm(a.id); },
         edit: () => window.openAgentForm && window.openAgentForm(a.id), editLabel: T("Modifier l'agent"),
@@ -87,8 +87,10 @@
     add.className = "home-card home-card-add";
     add.append(span("home-card-ic", "+"), span("home-card-add-name", "Ajouter un agent"), span("home-card-text", "Pars d'un exemple pensé pour ton ordinateur, ou d'une page blanche."));
     add.addEventListener("click", () => window.openAgentExamples && window.openAgentExamples());
-    grid.appendChild(add);
+    agentsGrid.appendChild(add);
+    renderSkills();
   }
+  function renderSkills() { if (window.refreshCasquettes) window.refreshCasquettes(); }
   // The Assistant (#251): on Windows, Jarvis.exe captures the window used before Jarvis and opens the Assistant's window;
   // elsewhere a popup, where the user captures the screen. question: words said after its name (#247).
   window.openAssistant = async (question) => {
@@ -100,5 +102,16 @@
   render();
   if (window.Identity) window.Identity.onChange(render);
   $("notes").parentNode.insertBefore(sec, $("notes"));
-  $("home-btn").addEventListener("click", () => window.showView("home"));
+  const skills = $("home-skills");
+  if ($("casq-block")) skills.appendChild($("casq-block"));
+  if ($("casq-form")) skills.appendChild($("casq-form"));
+  $("home-btn").addEventListener("click", () => { window.showView("home"); renderSkills(); });
+  window.openAppSettings = async (id) => {
+    const modal = $("app-settings"); modal.hidden = false;
+    const names = { dialogue: "Dialogue", reunion: "Réunion", focus: "Focus", assistant: "Assistant", planification: "Planification" };
+    $("app-settings-title").textContent = "Réglages de " + names[id];
+    await window.ChainUi.mountAppModels($("app-model-editor"), id);
+  };
+  $("app-settings-x").addEventListener("click", () => { $("app-settings").hidden = true; });
+  $("app-settings").addEventListener("click", e => { if (e.target === $("app-settings")) $("app-settings").hidden = true; });
 })();

@@ -17,7 +17,6 @@
       <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
         <button type="button" id="view-notes" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
         <button type="button" id="view-dialog" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
-        <button type="button" id="view-perso" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.38 5.63a1 1 0 0 0-3-3l-5.01 5.01a2 2 0 0 0-.51.85l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .85-.51z"/></svg><span>Notes</span></button>
         <button type="button" id="focus-btn" role="tab" title="Mode focus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Focus</span><i class="focus-dot"></i></button>
       </div>
       <span id="session-label" class="session-label">Nouvelle session</span>
@@ -90,13 +89,6 @@
     <p id="interim" class="interim"></p>
     <p id="wake-badge" class="wake-badge" hidden title="Jarvis écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Jarvis »</p>
 
-    <!-- agents (#161): the active agent, the agents with a button, and the ways to the agents and the connectors -->
-    <div id="agents-bar" class="agents-bar" aria-label="Agents">
-      <span id="agents-active" class="agents-active" hidden></span>
-      <span id="agents-chips" class="agents-chips"></span>
-      <button type="button" id="agents-open" class="chip agents-link" title="Créer et régler tes agents"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Agents</span></button>
-      <button type="button" id="agents-connectors" class="chip agents-link" title="Connecteurs et outils"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs</span></button>
-    </div>
     <section id="log" class="log" aria-live="polite"></section>
     <div id="timers" class="timers" aria-live="polite"></div>
 
@@ -410,6 +402,8 @@
       <div class="modal-foot"><button type="button" id="dict-close" class="btn-ghost">Fermer</button><button type="button" id="dict-save" class="btn-primary">Enregistrer</button></div>
     </div>
   </div>
+
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="app-model-editor"></div></div></div>
 
   <div id="agents" class="modal" hidden>
     <div class="modal-box agents-box" role="dialog" aria-modal="true" aria-labelledby="agents-title">
@@ -930,7 +924,6 @@
   <script src="/identity.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
-  <script src="/perso-notes.js"></script>
   <script src="/notes.js"></script>
   <script src="/home.js"></script>
   <script src="/focus-ui.js"></script>

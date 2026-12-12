@@ -1525,8 +1525,9 @@ async function saveLimits(body) {
 
 // chat: the former single list, applied to every app not given (saveSettings); an app id: that app's list.
 async function saveChains(body) {
+  if (Object.prototype.hasOwnProperty.call(body, "chat")) return { error: "La liste de conversation se règle dans les apps." };
   const chains = {};
-  for (const u of [...chain.USAGES, ...chain.APP_IDS]) {
+  for (const u of ["dictation", ...chain.APP_IDS]) {
     if (body[u] === undefined) continue;
     if (!Array.isArray(body[u])) return { error: "Liste de modèles invalide." };
     const list = chain.normalizeList(u, body[u]);

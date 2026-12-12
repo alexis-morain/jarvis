@@ -48,7 +48,7 @@
   }
   function renderBar() {
     const chips = $("agents-chips"), act = $("agents-active");
-    if (!chips) return;
+    if (!chips || !act) return;
     chips.innerHTML = "";
     for (const a of data.agents) {
       if (!a.enabled || !a.triggers.some((t) => t.type === "manual") || (active && active.id === a.id)) continue;
@@ -67,8 +67,8 @@
       act.append(" ", x);
     }
   }
-  $("agents-open").addEventListener("click", () => openWindow());
-  $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
+  if ($("agents-open")) $("agents-open").addEventListener("click", () => openWindow());
+  if ($("agents-connectors")) $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
 
   // shortcuts of the agents, while Jarvis's window is in front (Jarvis.exe's global shortcuts are not concerned)
   const comboOf = (e) => {
@@ -96,6 +96,7 @@
   window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
   window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id); if (a) showForm(a); else showList(); };
   window.openAgentExamples = () => { $("agents").hidden = false; showExamples(); };
+  window.openSkills = () => { window.showView("home"); if (window.refreshCasquettes) window.refreshCasquettes(); };
 
   // ---- Agents window: start from an example or a blank page ----
   function showExamples() {
@@ -248,6 +249,8 @@
       const l = el("label", "check-row");
       const c = document.createElement("input");
       c.type = "checkbox"; c.value = f.id; c.checked = allowed.has(f.id);
+      const ceiling = new Set(data.ceiling || []);
+      if (!ceiling.has(f.id)) { c.disabled = true; l.classList.add("muted"); }
       l.append(c, " ", f.id.startsWith("mcp:") ? own("span", "", f.label) : el("span", "", f.label));
       tools.append(l);
     }

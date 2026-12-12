@@ -31,6 +31,7 @@
     if (!a.error) agents = a;
     render();
   }
+  window.refreshCasquettes = load;
 
   function render() {
     const ul = $("casq-list");
