@@ -1,7 +1,13 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    "Importer depuis Claude": "Импортировать из Claude",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Выберите несколько файлов .md из Claude Code или projects.json из экспорта Claude. Документы будут добавлены как навыки агента.",
+    "Import en cours…": "Импорт…",
+    "Import terminé.": "Импорт завершён.",
+    "Aucun agent importé.": "Агенты не импортированы.",
     "Remix": "Ремикс",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "На главной странице через «Добавить агента» можно импортировать агентов Claude Code и проекты claude.ai.",
     "(remix)": "(ремикс)",
     "Ouvrir les réglages": "Открыть настройки",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "Чтобы писать в окне, включите «Клавиатура и клики в разрешённых приложениях» в Настройки > Управление компьютером.",

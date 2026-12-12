@@ -1,7 +1,13 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    "Importer depuis Claude": "Claude からインポート",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code の .md ファイルを複数選択するか、Claude のエクスポートから取り出した projects.json を選択してください。プロジェクト文書は各エージェントのスキルとして追加されます。",
+    "Import en cours…": "インポート中…",
+    "Import terminé.": "インポートが完了しました。",
+    "Aucun agent importé.": "エージェントはインポートされませんでした。",
     "Remix": "リミックス",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "ホームの「エージェントを追加」から、Claude Code のエージェントや claude.ai のプロジェクトをインポートできます。",
     "(remix)": "(リミックス)",
     "Ouvrir les réglages": "設定を開く",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "ウィンドウに書き込むには、設定 > コンピューター操作で「許可したアプリでのキーボードとクリック」をオンにしてください。",

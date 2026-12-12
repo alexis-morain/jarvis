@@ -1,7 +1,13 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    "Importer depuis Claude": "从 Claude 导入",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "选择多个 Claude Code 的 .md 文件，或 Claude 导出中的 projects.json。项目文档将作为技能添加到对应智能体。",
+    "Import en cours…": "正在导入…",
+    "Import terminé.": "导入完成。",
+    "Aucun agent importé.": "未导入智能体。",
     "Remix": "改编",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "在主页中，点击“添加智能体”即可导入 Claude Code 智能体和 claude.ai 项目。",
     "(remix)": "（改编）",
     "Ouvrir les réglages": "打开设置",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "要在窗口中输入，请在 设置 > 电脑控制 中勾选“在允许的应用中使用键盘和点击”。",

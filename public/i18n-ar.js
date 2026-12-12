@@ -1,7 +1,13 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    "Importer depuis Claude": "استيراد من Claude",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "اختر عدة ملفات ‎.md‎ من Claude Code أو ملف projects.json من تصدير Claude. ستُضاف مستندات المشروع إلى مهارات الوكيل.",
+    "Import en cours…": "جارٍ الاستيراد…",
+    "Import terminé.": "اكتمل الاستيراد.",
+    "Aucun agent importé.": "لم يتم استيراد أي وكيل.",
     "Remix": "ريمكس",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "من الصفحة الرئيسية، يتيح «إضافة وكيل» استيراد وكلاء Claude Code ومشاريع claude.ai.",
     "(remix)": "(ريمكس)",
     "Ouvrir les réglages": "فتح الإعدادات",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "للكتابة في نافذة، فعّل «لوحة المفاتيح والنقرات في التطبيقات المسموح بها» في الإعدادات > التحكم في الكمبيوتر.",

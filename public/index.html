@@ -447,6 +447,12 @@
         <h3>Partir d'un exemple</h3>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
         <div id="agents-examples" class="ex-grid"></div>
+        <div class="row claude-import-row">
+          <button type="button" id="agents-import-claude" class="btn-ghost">Importer depuis Claude</button>
+          <input type="file" id="agents-claude-files" accept=".md,.json,text/markdown,application/json" multiple hidden />
+          <span id="agents-import-msg" class="muted small" role="status" aria-live="polite"></span>
+        </div>
+        <p class="muted small">Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.</p>
         <div class="ex-blank-bar"><button type="button" id="agents-blank" class="btn-primary">Partir d'une page blanche</button></div>
       </div>
       <form id="agents-form" hidden autocomplete="off">

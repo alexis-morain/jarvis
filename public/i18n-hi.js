@@ -1,7 +1,13 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    "Importer depuis Claude": "Claude से आयात करें",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code की कई .md फ़ाइलें या Claude निर्यात से निकाली गई projects.json चुनें। प्रोजेक्ट दस्तावेज़ हर एजेंट के skills में जोड़े जाएंगे।",
+    "Import en cours…": "आयात हो रहा है…",
+    "Import terminé.": "आयात पूरा हुआ।",
+    "Aucun agent importé.": "कोई एजेंट आयात नहीं हुआ।",
     "Remix": "रीमिक्स",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "होम पेज पर “एजेंट जोड़ें” से Claude Code एजेंट और claude.ai प्रोजेक्ट आयात किए जा सकते हैं।",
     "(remix)": "(रीमिक्स)",
     "Ouvrir les réglages": "सेटिंग खोलें",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "किसी विंडो में लिखने के लिए सेटिंग > कंप्यूटर नियंत्रण में «अनुमत ऐप्स में कीबोर्ड और क्लिक» चालू करें।",

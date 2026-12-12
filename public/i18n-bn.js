@@ -1,7 +1,13 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    "Importer depuis Claude": "Claude থেকে আমদানি করুন",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code-এর একাধিক .md ফাইল অথবা Claude রপ্তানি থেকে projects.json বেছে নিন। প্রকল্পের নথি সংশ্লিষ্ট এজেন্টের skills-এ যোগ হবে।",
+    "Import en cours…": "আমদানি হচ্ছে…",
+    "Import terminé.": "আমদানি সম্পন্ন।",
+    "Aucun agent importé.": "কোনো এজেন্ট আমদানি হয়নি।",
     "Remix": "রিমিক্স",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "হোম পেজের “এজেন্ট যোগ করুন” থেকে Claude Code এজেন্ট ও claude.ai প্রকল্প আমদানি করা যায়।",
     "(remix)": "(রিমিক্স)",
     "Ouvrir les réglages": "সেটিংস খুলুন",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "একটি উইন্ডোতে লিখতে সেটিংস > কম্পিউটার নিয়ন্ত্রণে «অনুমোদিত অ্যাপে কিবোর্ড ও ক্লিক» চালু করুন।",

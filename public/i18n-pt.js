@@ -1,7 +1,13 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    "Importer depuis Claude": "Importar do Claude",
+    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Escolha vários arquivos .md do Claude Code ou projects.json extraído de uma exportação do Claude. Os documentos serão adicionados como skills de cada agente.",
+    "Import en cours…": "Importando…",
+    "Import terminé.": "Importação concluída.",
+    "Aucun agent importé.": "Nenhum agente foi importado.",
     "Remix": "Remix",
+    "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai.": "Na página inicial, “Adicionar agente” permite importar agentes do Claude Code e projetos do claude.ai.",
     "(remix)": "(remix)",
     "Ouvrir les réglages": "Abrir os ajustes",
     "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "Para escrever numa janela, marque «Teclado e cliques nos apps autorizados» em Ajustes > Controle do computador.",
