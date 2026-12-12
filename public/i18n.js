@@ -1492,6 +1492,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "No AI is chosen for dictation on the server: add one in the settings.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "Dictation took too long to answer. Try again in a moment.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "All your AIs are paused for now (limit reached or service overloaded). Try again a little later, or add an AI in the settings (Artificial intelligence).",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "Model out of limits. Raise your quotas or add a new model.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "No AI is chosen for chat: add one in the settings (Artificial intelligence).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google refuses this key. Check that it comes from Google AI Studio.",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Cannot reach Gemini. Check your Internet connection.",

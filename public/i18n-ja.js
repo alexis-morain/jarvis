@@ -1707,6 +1707,7 @@ I18N_PACKS.ja = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "サーバーでの音声入力用の AI が選ばれていません。設定で追加してください。",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "音声入力の応答に時間がかかりすぎました。少ししてからもう一度お試しください。",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "すべての AI が一時停止中です（上限に達したかサービスが混雑）。少ししてから試すか、設定（人工知能）で AI を追加してください。",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "モデルが上限に達しました。クォータを増やすか、新しいモデルを追加してください。",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "会話用の AI が選ばれていません。設定（人工知能）で追加してください。",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google がこのキーを拒否しました。Google AI Studio のキーか確認してください。",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Gemini に接続できません。インターネット接続を確認してください。",

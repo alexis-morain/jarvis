@@ -87,6 +87,25 @@ function friendly(status, msg, name) {
 
 const AUDIO_RE = /whisper|voxtral|transcribe/i;
 
+// A text-only model refusing the images of a request (#304), e.g. "glm-5.3 is not a multimodal model" (Scaleway, 400).
+const NO_VISION_RE = /multi-?modal|vision|image/i;
+function refusesImage(r) {
+  if (!r || r.status !== 400) return false;
+  let body = "";
+  try { body = JSON.stringify(r.body || {}).slice(0, 2000); } catch (_) {}
+  return NO_VISION_RE.test(`${r.error || ""} ${body}`);
+}
+// The same messages without their images (PDFs and text kept), to ask a text-only model again.
+function withoutImages(history) {
+  return history.map((m) => {
+    if (!m || (!m.image && !(Array.isArray(m.files) && m.files.length))) return m;
+    const { image, ...rest } = m;
+    if (Array.isArray(rest.files)) rest.files = rest.files.filter((f) => !/^image\//.test(String(f.mime || "")));
+    return rest;
+  });
+}
+const hasImages = (history) => history.some((m) => attachments.filesOf(m).some((f) => /^image\//.test(String(f.mime || ""))));
+
 // The rate-limit headers chain.js reads to pause a model (Groq, OpenAI, Anthropic, OpenRouter), lowercased.
 const RATE_HEADER_RE = /^(retry-after|x-ratelimit-|anthropic-ratelimit-)/;
 function rateHeaders(res) {
@@ -144,7 +163,19 @@ async function defaultModel(id, settings, key) {
   return list.length ? list[0].id : "";
 }
 
-async function chat(id, settings, key, model, system, history, { maxTokens = 8192, timeout = 120000 } = {}) {
+const NO_IMAGE_NOTE = "\n\nCe modèle ne lit pas les images : la capture ou l'image jointe a été retirée. Réponds à partir du texte fourni (le texte de la fenêtre, s'il est donné plus haut) ; s'il ne suffit pas, dis simplement que tu ne peux pas voir l'image.";
+
+// A model that refuses the images (#304) is asked once more without them, with the text it was given.
+// The answer then carries noImage: true.
+async function chat(id, settings, key, model, system, history, opts = {}) {
+  const r = await chatOnce(id, settings, key, model, system, history, opts);
+  if (!refusesImage(r) || !hasImages(history)) return r;
+  const sys = Array.isArray(system) ? [...system.slice(0, -1), (system[system.length - 1] || "") + NO_IMAGE_NOTE] : (system || "") + NO_IMAGE_NOTE;
+  const again = await chatOnce(id, settings, key, model, sys, withoutImages(history), opts);
+  return { ...again, noImage: true, imageError: r.error };
+}
+
+async function chatOnce(id, settings, key, model, system, history, { maxTokens = 8192, timeout = 120000 } = {}) {
   const p = PROVIDERS[id];
   const base = baseOf(id, settings);
   const shownName = displayName(id, settings);
@@ -228,4 +259,4 @@ async function openrouterKey(key) {
   } catch (_) { return null; }
 }
 
-module.exports = { LOCAL_INFERERS, localName, hostnameOf, normalizeLocalUrl, displayName, PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey };
+module.exports = { LOCAL_INFERERS, localName, hostnameOf, normalizeLocalUrl, displayName, PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey, refusesImage, withoutImages, hasImages };

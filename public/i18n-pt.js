@@ -1707,6 +1707,7 @@ I18N_PACKS.pt = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "Nenhuma IA foi escolhida para o ditado no servidor: adicione uma nas configurações.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "O ditado demorou demais para responder. Tente de novo em instantes.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "Todas as suas IAs estão em pausa no momento (limite atingido ou serviço sobrecarregado). Tente um pouco mais tarde ou adicione uma IA nas configurações (Inteligência artificial).",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "Modelo fora do limite. Aumente suas cotas ou adicione um novo modelo.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "Nenhuma IA foi escolhida para a conversa: adicione uma nas configurações (Inteligência artificial).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "O Google recusa esta chave. Verifique se ela vem do Google AI Studio.",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Não foi possível falar com o Gemini. Verifique sua conexão com a Internet.",

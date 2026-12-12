@@ -1707,6 +1707,7 @@ I18N_PACKS.hi = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "सर्वर पर डिक्टेशन के लिए कोई AI नहीं चुना गया: सेटिंग्स में जोड़ें।",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "डिक्टेशन ने जवाब देने में बहुत समय लिया। थोड़ी देर में फिर कोशिश करें।",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "तुम्हारे सभी AI अभी रुके हुए हैं (सीमा पूरी या सेवा व्यस्त)। थोड़ी देर बाद कोशिश करें, या सेटिंग्स (आर्टिफ़िशियल इंटेलिजेंस) में AI जोड़ें।",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "मॉडल सीमा से बाहर है। अपना कोटा बढ़ाएँ या नया मॉडल जोड़ें।",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "बातचीत के लिए कोई AI नहीं चुना गया: सेटिंग्स (आर्टिफ़िशियल इंटेलिजेंस) में जोड़ें।",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google इस कुंजी को अस्वीकार करता है। जाँचें कि यह Google AI Studio से है।",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "Gemini तक नहीं पहुँच पा रहे। अपना इंटरनेट कनेक्शन जाँचें।",

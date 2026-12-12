@@ -56,6 +56,15 @@ static class AssistantWindow
 
     public static void FromServer() { Start(ScreenGrab.TargetFor(Win.GetForegroundWindow())); }
 
+    // The link under "Modèle hors limite" (#304): Jarvis's main window, on Réglages > Intelligence artificielle.
+    // A page still opening gets the hotkey replayed by the server.
+    public static void OpenAiSettings()
+    {
+        if (onUi == null) return;
+        onUi(() => Win.FocusOrOpen(browser, true));
+        ThreadPool.QueueUserWorkItem(_ => Net.PostHotkey("open-ai-settings"));
+    }
+
     static void Grab(IntPtr h, Dictionary<string, object> d)
     {
         if (h == IntPtr.Zero || !Win.IsWindow(h) || IsAssistant(h)) { d["error"] = JarvisLauncher.L("Je ne sais pas encore quelle fenêtre regarder : clique dans la fenêtre à me montrer, puis refais Ctrl + clic sur la sphère.", "I don't know which window to look at yet: click in the window to show me, then Ctrl + click the sphere again."); return; }

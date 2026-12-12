@@ -125,6 +125,17 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
+// A link to Réglages > Intelligence artificielle at the end of an error message.
+function addAiSettingsLink(msg) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "link-btn";
+  b.style.cssText = "color: inherit; text-decoration: underline; font-size: inherit";
+  b.textContent = "Ouvrir les réglages de l'IA";
+  b.addEventListener("click", () => openSetup("", "ia"));
+  msg.append(" ", b);
+}
+
 // via: the provider and model that wrote an answer ("Groq · openai/gpt-oss-120b"), shown discreetly under it.
 // agent: id of the agent that answered (identity.js); its avatar and, for an added agent, its name head the bubble.
 function addMsg(role, text, container = logEl, via, agent) {
@@ -595,14 +606,7 @@ async function stopClipPTT() {
   if (seq !== clipSeq) return;
   console.info("[stt] release to text", Math.round(performance.now() - released), "ms");
   if (error) {
-    const msg = addMsg("error", error);
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "link-btn";
-    b.style.cssText = "color: inherit; text-decoration: underline; font-size: inherit";
-    b.textContent = "Ouvrir les réglages de l'IA";
-    b.addEventListener("click", () => openSetup("", "ia"));
-    msg.append(" ", b);
+    addAiSettingsLink(addMsg("error", error));
     if (dictTarget === "note") dictToast(error);
   }
   finishPTT(text, error ? "ai" : "");
@@ -1015,7 +1019,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     if (reply.error) {
       session.messages.pop();
       persist();
-      addMsg("error", reply.error);
+      const shown = addMsg("error", reply.error);
+      if (reply.errorCode === "outOfLimits") addAiSettingsLink(shown);   // every model out of its limits (#304)
       setMode("speaking", "");
       await speak(reply.error);
     } else {

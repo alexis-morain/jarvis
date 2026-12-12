@@ -1707,6 +1707,7 @@ I18N_PACKS.zh = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "未选择服务器端听写的 AI：请在设置中添加。",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "听写响应太慢。请稍后再试。",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "你的所有 AI 暂时都已暂停（达到上限或服务过载）。请稍后再试，或在设置（人工智能）中添加 AI。",
+    "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "模型已超出限额。请提高配额或添加新模型。",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "未选择用于对话的 AI：请在设置（人工智能）中添加。",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google 拒绝了此密钥。请确认它来自 Google AI Studio。",
     "Impossible de joindre Gemini. Vérifie ta connexion Internet.": "无法连接 Gemini。请检查网络连接。",

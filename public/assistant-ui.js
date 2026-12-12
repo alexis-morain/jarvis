@@ -116,6 +116,21 @@
     return d;
   }
 
+  // Every model of the list out of its limits (#304): a link to Réglages > Intelligence artificielle, in Jarvis's main window.
+  function sayOutOfLimits(msg) {
+    const d = say("error", T(msg));
+    const a = el("a", "", T("Ouvrir les réglages de l'IA"));
+    a.href = "#";
+    a.style.color = "inherit";
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (window.openSetup) window.openSetup("", "ia");
+      else post("/api/assistant/settings");
+    });
+    d.append(" ", a);
+    return d;
+  }
+
   async function proposeType(text) {
     if (!text.trim()) return;
     const card = await post("/api/assistant/type", { text });
@@ -223,7 +238,7 @@
     const r = await post("/api/assistant/chat", { history, session, casquette: $("asst-casq").value });
     wait.remove();
     busy = false;
-    if (r.error) { history.pop(); return say("error", T(r.error)); }
+    if (r.error) { history.pop(); return r.errorCode === "outOfLimits" ? sayOutOfLimits(r.error) : say("error", T(r.error)); }
     if (r.casquette) note(T("Casquette : " + r.casquette.name));
     for (const x of r.reads || []) note(T("Lu : " + x.label));
     const shown = r.text || (r.draft ? "" : "…");
