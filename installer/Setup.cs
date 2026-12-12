@@ -124,6 +124,7 @@ static class JarvisSetup
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },
+        { "icon-assistant-192.png", @"public\icon-assistant-192.png" },
         { "logo-gemini.svg", @"public\logos\gemini.svg" },
         { "logo-openai.svg", @"public\logos\openai.svg" },
         { "logo-claude.svg", @"public\logos\claude.svg" },

@@ -152,7 +152,7 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 - "Crée les tâches de ma réunion avec Marc" (create the tasks from my meeting with Marc): Jarvis shows the tasks to confirm before creating them in Notion.
 
 **Focus mode** (the **Focus** tab, last of the tabs at the top): say what you want to work on and for how long. Jarvis splits the task into 3 to 5 steps. The suggested durations (add or remove some, ★ = default) and the list of distracting sites are set in Réglages > **Mode focus**.
-- A small window stays on top of your windows (bottom right, movable) with the timer and the current step: ✓ checks it, ■ twice ends the session, a click on the text opens Jarvis.
+- A small window linked to the small sphere (it follows it when you move it, and you can move it too) with the timer and the current step: ✓ checks it, ■ twice ends the session, › collapses it into a pill (the + brings it back), hover the text to read the whole step, a click on the text opens Jarvis.
 - If a distracting site or app comes to the front (YouTube, Instagram, X, TikTok… the list is editable), a large reminder shows your task: **Retourner à ma tâche** (Back to my task) minimises the distracting window (nothing is closed).
 - At the end (time is up, all steps checked, or stopped), Jarvis gives a short review: what you finished, how many times you drifted. Your session history is at the bottom of the panel.
 

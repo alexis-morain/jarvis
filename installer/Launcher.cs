@@ -101,6 +101,18 @@ static class JarvisLauncher
         catch { }
     }
 
+    static Icon trayIcon;
+
+    // The sphere drawn at tray size keeps its colours and transparency, where the icon extracted
+    // from the exe comes out flat and grey.
+    public static Icon TrayIcon()
+    {
+        if (trayIcon == null)
+            using (var bmp = SphereArt.Make(16, 0.6f, SphereArt.Normal, 0))
+                trayIcon = Icon.FromHandle(bmp.GetHicon());
+        return trayIcon;
+    }
+
     public static bool StartWithWindows
     {
         get
@@ -287,7 +299,7 @@ class TrayContext : ApplicationContext
 
         tray = new NotifyIcon
         {
-            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
+            Icon = JarvisLauncher.TrayIcon(),
             Text = JarvisLauncher.L("Jarvis — maintenez Ctrl + Windows pour parler", "Jarvis — hold Ctrl + Windows to talk"),
             ContextMenuStrip = menu,
             Visible = true
@@ -2375,7 +2387,7 @@ static class Dictation
 
 static class FocusMode
 {
-    static Control ui;
+    static Bubble sphere;
     static Action openJarvis;
     static FocusWidget widget;
     static FocusOverlay overlay;
@@ -2389,12 +2401,12 @@ static class FocusMode
     static DateTime graceUntil = DateTime.MinValue;
     static readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
 
-    public static void Init(Control uiControl, Action open) { ui = uiControl; openJarvis = open; }
+    public static void Init(Bubble sphereControl, Action open) { sphere = sphereControl; openJarvis = open; }
 
     public static void Apply(Dictionary<string, object> st)
     {
-        if (ui == null || st == null) return;
-        try { ui.BeginInvoke((Action)(() => { try { ApplyUi(st); } catch (Exception e) { JarvisLauncher.Log("Focus : " + e.Message); } })); } catch { }
+        if (sphere == null || st == null) return;
+        try { sphere.BeginInvoke((Action)(() => { try { ApplyUi(st); } catch (Exception e) { JarvisLauncher.Log("Focus : " + e.Message); } })); } catch { }
     }
 
     static long Num(Dictionary<string, object> d, string k) { try { return d.ContainsKey(k) && d[k] != null ? Convert.ToInt64(Convert.ToDouble(d[k])) : 0; } catch { return 0; } }
@@ -2427,7 +2439,7 @@ static class FocusMode
         Steps = list.ToArray(); Done = done.ToArray();
         var pats = st.ContainsKey("patterns") ? st["patterns"] as object[] : null;
         patterns = pats == null ? new string[0] : pats.Select(p => Convert.ToString(p)).Where(p => p.Length > 0).ToArray();
-        if (widget == null) { widget = new FocusWidget(); widget.Show(); }
+        if (widget == null) { widget = new FocusWidget(sphere); widget.Show(); }
         widget.Invalidate();
         if (overlay != null) overlay.Invalidate();
     }
@@ -2491,13 +2503,18 @@ class FocusWidget : Form
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 1000 };
     readonly float k;
-    RectangleF checkBtn, stopBtn, textArea;
+    readonly Bubble sphere;
+    readonly ToolTip tip = new ToolTip();
+    RectangleF checkBtn, stopBtn, collapseBtn, textArea;
     DateTime stopArmed = DateTime.MinValue;
     int hover;
+    bool collapsed, following, tipShown;
+    Point sphereOffset;
     static readonly Color Ink = Color.FromArgb(33, 27, 51), Mute = Color.FromArgb(128, 120, 150), Accent = Color.FromArgb(124, 77, 255), Lav = Color.FromArgb(240, 235, 253);
 
-    public FocusWidget()
+    public FocusWidget(Bubble anchor)
     {
+        sphere = anchor;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         TopMost = true;
@@ -2506,10 +2523,9 @@ class FocusWidget : Form
         BackColor = Color.White;
         Text = "Jarvis focus";
         using (var g = CreateGraphics()) k = g.DpiX / 96f;
-        Size = new Size((int)(340 * k), (int)(104 * k));
-        var wa = Screen.PrimaryScreen.WorkingArea;
-        Location = new Point(wa.Right - Width - (int)(18 * k), wa.Bottom - Height - (int)(18 * k));
-        using (var p = FocusMode.Round(new RectangleF(0, 0, Width, Height), 16 * k)) Region = new Region(p);
+        sphere.LocationChanged += OnSphereMoved;
+        SetCollapsed(false);
+        Place();
         timer.Tick += (s, e) =>
         {
             Invalidate();
@@ -2519,12 +2535,62 @@ class FocusWidget : Form
         timer.Start();
     }
 
+    // Next to the sphere, on its left when there is room, otherwise on its right.
+    void Place()
+    {
+        var s = sphere.Location;
+        var wa = Screen.FromPoint(new Point(s.X + sphere.Width / 2, s.Y + sphere.Height / 2)).WorkingArea;
+        var p = Clamp(new Point(s.X - Width - (int)(10 * k), s.Y + (sphere.Height - Height) / 2), wa);
+        if (p.X + Width > s.X && p.X < s.X + sphere.Width)
+            p = Clamp(new Point(s.X + sphere.Width + (int)(10 * k), p.Y), wa);
+        Location = p;
+    }
+
+    Point Clamp(Point p, Rectangle wa)
+    {
+        return new Point(Math.Max(wa.Left, Math.Min(p.X, wa.Right - Width)), Math.Max(wa.Top, Math.Min(p.Y, wa.Bottom - Height)));
+    }
+
+    void OnSphereMoved(object s, EventArgs e)
+    {
+        if (!Visible) return;
+        var wa = Screen.FromPoint(sphere.Location).WorkingArea;
+        following = true;
+        try { Location = Clamp(new Point(sphere.Location.X + sphereOffset.X, sphere.Location.Y + sphereOffset.Y), wa); }
+        finally { following = false; }
+    }
+
+    protected override void OnLocationChanged(EventArgs e)
+    {
+        base.OnLocationChanged(e);
+        if (!following)
+            sphereOffset = new Point(Location.X - sphere.Location.X, Location.Y - sphere.Location.Y);
+    }
+
+    void SetCollapsed(bool value)
+    {
+        collapsed = value;
+        Size = value ? new Size((int)(150 * k), (int)(38 * k)) : new Size((int)(340 * k), (int)(104 * k));
+        using (var p = FocusMode.Round(new RectangleF(0, 0, Width, Height), 16 * k)) Region = new Region(p);
+        if (tipShown) { tip.Hide(this); tipShown = false; }
+        Invalidate();
+    }
+
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams
     {
         get { var cp = base.CreateParams; cp.ExStyle |= 0x80 /*TOOLWINDOW*/ | 0x08000000 /*NOACTIVATE*/ | 0x8 /*TOPMOST*/; return cp; }
     }
-    protected override void Dispose(bool disposing) { if (disposing) timer.Dispose(); base.Dispose(disposing); }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            timer.Dispose();
+            tip.Dispose();
+            sphere.LocationChanged -= OnSphereMoved;
+        }
+        base.Dispose(disposing);
+    }
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -2536,10 +2602,37 @@ class FocusWidget : Form
         using (var p = FocusMode.Round(new RectangleF(0.5f, 0.5f, W - 1, H - 1), 16 * k)) using (var pen = new Pen(Color.FromArgb(214, 204, 245), 1)) g.DrawPath(pen, p);
 
         int n = FocusMode.Steps.Length, cur = FocusMode.Current;
-        string head = cur >= 0 ? (JarvisLauncher.English ? "Step " + (cur + 1) + " of " + n : "Étape " + (cur + 1) + " sur " + n) : JarvisLauncher.L("Bravo, tout est fait", "Well done, everything is done");
-        using (var f = new Font("Segoe UI", 8.5f)) using (var b = new SolidBrush(Mute)) g.DrawString(head + "  ·  focus", f, b, pad, 12 * k);
         var left = FocusMode.Left;
         string clock = FocusMode.Clock(left);
+
+        if (collapsed)
+        {
+            string sub = cur >= 0 ? (cur + 1) + "/" + n : "✓";
+            float padS = 12 * k;
+            collapseBtn = new RectangleF(W - padS - 26 * k, (H - 26 * k) / 2, 26 * k, 26 * k);
+            textArea = new RectangleF(padS, 0, collapseBtn.Left - padS - 4 * k, H);
+            using (var f = new Font("Segoe UI Semibold", 10f))
+            {
+                var cw = g.MeasureString(clock, f).Width;
+                using (var b = new SolidBrush(left.TotalMinutes < 2 ? Color.FromArgb(200, 70, 60) : Ink))
+                using (var sf = new StringFormat { LineAlignment = StringAlignment.Center })
+                    g.DrawString(clock, f, b, new RectangleF(textArea.X, 0, cw + 4, H), sf);
+                using (var b = new SolidBrush(Mute))
+                using (var sf = new StringFormat { LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(sub, f, b, new RectangleF(textArea.X + cw + 6 * k, 0, Math.Max(10, textArea.Width - cw - 6 * k), H), sf);
+            }
+            using (var br = new SolidBrush(hover == 3 ? Lav : Color.FromArgb(244, 242, 248))) g.FillEllipse(br, collapseBtn);
+            using (var pen = new Pen(hover == 3 ? Accent : Mute, 2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            {
+                float cx = collapseBtn.X + 13 * k, cy = collapseBtn.Y + 13 * k, a = 5 * k;
+                g.DrawLine(pen, cx - a, cy, cx + a, cy);
+                g.DrawLine(pen, cx, cy - a, cx, cy + a);
+            }
+            return;
+        }
+
+        string head = cur >= 0 ? (JarvisLauncher.English ? "Step " + (cur + 1) + " of " + n : "Étape " + (cur + 1) + " sur " + n) : JarvisLauncher.L("Bravo, tout est fait", "Well done, everything is done");
+        using (var f = new Font("Segoe UI", 8.5f)) using (var b = new SolidBrush(Mute)) g.DrawString(head + "  ·  focus", f, b, pad, 12 * k);
         using (var f = new Font("Segoe UI Semibold", 15f))
         using (var b = new SolidBrush(left.TotalMinutes < 2 ? Color.FromArgb(200, 70, 60) : Accent))
         {
@@ -2548,8 +2641,9 @@ class FocusWidget : Form
         }
 
         float bs = 30 * k, by = 40 * k;
-        checkBtn = new RectangleF(W - pad - bs * 2 - 8 * k, by, bs, bs);
-        stopBtn = new RectangleF(W - pad - bs, by, bs, bs);
+        checkBtn = new RectangleF(W - pad - bs * 3 - 16 * k, by, bs, bs);
+        stopBtn = new RectangleF(W - pad - bs * 2 - 8 * k, by, bs, bs);
+        collapseBtn = new RectangleF(W - pad - bs, by, bs, bs);
         textArea = new RectangleF(pad, by, checkBtn.Left - pad - 8 * k, bs);
         using (var f = new Font("Segoe UI Semibold", 10.5f)) using (var b = new SolidBrush(Ink))
         using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap, LineAlignment = StringAlignment.Center })
@@ -2568,6 +2662,12 @@ class FocusWidget : Form
             float s = bs * .30f;
             g.FillRectangle(br, stopBtn.X + (bs - s) / 2, stopBtn.Y + (bs - s) / 2, s, s);
         }
+        using (var br = new SolidBrush(hover == 3 ? Lav : Color.FromArgb(244, 242, 248))) g.FillEllipse(br, collapseBtn);
+        using (var pen = new Pen(hover == 3 ? Accent : Mute, 2.2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        {
+            float cx = collapseBtn.X, cy = collapseBtn.Y, s = bs;
+            g.DrawLines(pen, new[] { new PointF(cx + s * .38f, cy + s * .32f), new PointF(cx + s * .58f, cy + s * .5f), new PointF(cx + s * .38f, cy + s * .68f) });
+        }
         if (armed) using (var f = new Font("Segoe UI", 8f)) using (var b = new SolidBrush(Color.FromArgb(200, 70, 60))) g.DrawString(JarvisLauncher.L("Clique encore pour terminer", "Click again to finish"), f, b, pad, H - 22 * k);
         else
         {
@@ -2583,24 +2683,38 @@ class FocusWidget : Form
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        int h = checkBtn.Contains(e.Location) ? 1 : stopBtn.Contains(e.Location) ? 2 : 0;
-        Cursor = h != 0 ? Cursors.Hand : textArea.Contains(e.Location) ? Cursors.Hand : Cursors.SizeAll;
+        int h = collapsed ? (collapseBtn.Contains(e.Location) ? 3 : 0)
+            : checkBtn.Contains(e.Location) ? 1 : stopBtn.Contains(e.Location) ? 2 : collapseBtn.Contains(e.Location) ? 3 : 0;
+        Cursor = h != 0 ? Cursors.Hand : !collapsed && textArea.Contains(e.Location) ? Cursors.Hand : Cursors.SizeAll;
         if (h != hover) { hover = h; Invalidate(); }
+        if (!collapsed && textArea.Contains(e.Location))
+        {
+            if (!tipShown) { tip.Show(FocusMode.CurrentStep, this, e.X + 8, e.Y + 18, 5000); tipShown = true; }
+        }
+        else if (tipShown) { tip.Hide(this); tipShown = false; }
     }
-    protected override void OnMouseLeave(EventArgs e) { if (hover != 0) { hover = 0; Invalidate(); } }
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        if (tipShown) { tip.Hide(this); tipShown = false; }
+        if (hover != 0) { hover = 0; Invalidate(); }
+    }
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
         if (e.Button != MouseButtons.Left) return;
-        if (checkBtn.Contains(e.Location)) { FocusMode.CheckStep(); return; }
-        if (stopBtn.Contains(e.Location))
+        if (collapseBtn.Contains(e.Location)) { SetCollapsed(!collapsed); return; }
+        if (!collapsed)
         {
-            if (DateTime.Now < stopArmed) { stopArmed = DateTime.MinValue; FocusMode.Stop(); }
-            else stopArmed = DateTime.Now.AddSeconds(3);
-            Invalidate();
-            return;
+            if (checkBtn.Contains(e.Location)) { FocusMode.CheckStep(); return; }
+            if (stopBtn.Contains(e.Location))
+            {
+                if (DateTime.Now < stopArmed) { stopArmed = DateTime.MinValue; FocusMode.Stop(); }
+                else stopArmed = DateTime.Now.AddSeconds(3);
+                Invalidate();
+                return;
+            }
+            if (textArea.Contains(e.Location)) { FocusMode.OpenJarvis(); return; }
         }
-        if (textArea.Contains(e.Location)) { FocusMode.OpenJarvis(); return; }
         ReleaseCapture();
         SendMessage(Handle, 0xA1 /*WM_NCLBUTTONDOWN*/, (IntPtr)2 /*HTCAPTION*/, IntPtr.Zero);
     }

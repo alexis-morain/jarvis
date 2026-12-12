@@ -150,6 +150,7 @@ $res = @(
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png",
+  "/resource:$root\public\icon-assistant-192.png,icon-assistant-192.png",
   "/resource:$root\public\logos\gemini.svg,logo-gemini.svg",
   "/resource:$root\public\logos\openai.svg,logo-openai.svg",
   "/resource:$root\public\logos\claude.svg,logo-claude.svg",
