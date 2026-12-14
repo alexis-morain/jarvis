@@ -2122,6 +2122,15 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Déjà dans Jarvis": "Jarvis に追加済み",
 });
 
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Consigne de Focus": "集中の指示",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "「集中」がタスクをステップに分けるときと、セッションを振り返るときに送られます。回答の形式（ステップのリスト）と言語は自動で追加されます。",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "アシスタントは「対話」の Jarvis の指示を使います。ここで変更すると「対話」でも変わります。キャプチャしたウィンドウは自動で追加されます。",
+  "Ouvrir les modèles de synthèse": "要約テンプレートを開く",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会議の改善ノートは要約テンプレート（会議の種類ごとに 1 つ：コーチング、初回の通話…）に従います。会議についての質問は「対話」の Jarvis の指示を使います。",
+});
+
 // #341: home tip without Planification
 Object.assign(I18N_PACKS.ja.strings, {
   "Le bouton maison ouvre l'accueil : ouvre Dialogue, Réunion, Focus ou Assistant, règle leurs modèles, puis gère tes Agents et Skills.": "ホームボタンでホームを開きます。対話・会議・フォーカス・アシスタントを開き、モデルを設定し、エージェントとスキルを管理できます。",

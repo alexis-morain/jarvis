@@ -2122,6 +2122,15 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Déjà dans Jarvis": "ইতিমধ্যে Jarvis-এ আছে",
 });
 
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Consigne de Focus": "ফোকাসের নির্দেশনা",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "ফোকাস যখন আপনার কাজকে ধাপে ভাগ করে এবং আপনার সেশনের পর্যালোচনা করে, তখন পাঠানো হয়। উত্তরের রূপ (ধাপের তালিকা) ও আপনার ভাষা স্বয়ংক্রিয়ভাবে যোগ হয়।",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "অ্যাসিস্ট্যান্ট ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহার করে: এখানে বদলালে ডায়ালগেও বদলে যায়। ধরা উইন্ডোটি স্বয়ংক্রিয়ভাবে যোগ হয়।",
+  "Ouvrir les modèles de synthèse": "সারাংশের টেমপ্লেট খুলুন",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "মিটিংয়ের উন্নত নোট তার সারাংশ টেমপ্লেট অনুসরণ করে (প্রতি ধরনের মিটিংয়ের জন্য একটি: কোচিং, প্রথম কল…)। মিটিং নিয়ে প্রশ্নে ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহৃত হয়।",
+});
+
 // #341: home tip without Planification
 Object.assign(I18N_PACKS.bn.strings, {
   "Le bouton maison ouvre l'accueil : ouvre Dialogue, Réunion, Focus ou Assistant, règle leurs modèles, puis gère tes Agents et Skills.": "হোম বোতাম হোম পেজ খোলে: সংলাপ, মিটিং, ফোকাস বা অ্যাসিস্ট্যান্ট খোলো, তাদের মডেল ঠিক করো, তারপর তোমার এজেন্ট ও স্কিল সামলাও।",

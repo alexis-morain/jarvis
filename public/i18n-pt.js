@@ -2122,6 +2122,15 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Déjà dans Jarvis": "Já está no Jarvis",
 });
 
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Consigne de Focus": "Instrução do Foco",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Enviada quando o Foco divide sua tarefa em etapas e quando faz o balanço da sua sessão. O formato da resposta (lista de etapas) e seu idioma são adicionados automaticamente.",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "O Assistente usa a instrução do Jarvis do Diálogo: alterá-la aqui também a altera no Diálogo. A janela capturada é adicionada automaticamente.",
+  "Ouvrir les modèles de synthèse": "Abrir os modelos de síntese",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "As notas aprimoradas de uma reunião seguem seus modelos de síntese (um por tipo de reunião: coaching, primeira chamada…). As perguntas sobre uma reunião usam a instrução do Jarvis do Diálogo.",
+});
+
 // #341: home tip without Planification
 Object.assign(I18N_PACKS.pt.strings, {
   "Le bouton maison ouvre l'accueil : ouvre Dialogue, Réunion, Focus ou Assistant, règle leurs modèles, puis gère tes Agents et Skills.": "O botão de início abre a página inicial: abre Diálogo, Reunião, Focus ou Assistente, ajusta os seus modelos e gere os teus Agentes e Skills.",
