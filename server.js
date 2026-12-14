@@ -30,6 +30,7 @@ const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
 const openUrl = require("./open-url");
 const claudeAgents = require("./claude-agents");
+const harnaisStore = require("./harnais-store");
 const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
@@ -64,6 +65,15 @@ tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (..
 mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
+// The common folder of the harnesses' skills, agents and memory (harnais-store.js, #372, study #389).
+// Nothing runs on its own: moves and redirections happen only on an explicit click in the settings.
+const harnais = harnaisStore.createHarnesses({
+  dataDir: DATA_DIR,
+  settingsFile: SETTINGS_FILE,
+  getSettings: () => readRawSettings().harnais,
+  save: (h) => saveSettings({ harnais: h }),
+  log: (m) => wakeLog(m),
+});
 const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
 memory.init({ file: MEMORY_FILE, budget: () => readRawSettings().memoryBudget });
 skills.init({ dataDir: DATA_DIR });
@@ -117,6 +127,7 @@ function readSettings() {
     donationAskedAt: askedAt(s.donationAskedAt),   // #352: last showing of the donation banner (ms), 0 = never
     ...profileSourceSettings(s),
     ...aiSettings(s),
+    harnais: harnaisStore.cleanSettings(s.harnais),   // common folder of the harnesses (#372)
   };
 }
 
@@ -245,6 +256,7 @@ function saveSettings(patch) {
     endpoints: endpointsOf({ endpoints: s.endpoints, providerUrls: s.providerUrls }),
     chains,
     aiLimits: usageLib.cleanAllLimits(s.aiLimits),
+    harnais: harnaisStore.cleanSettings(s.harnais),   // common folder of the harnesses (#372)
   };
   for (const k of LEGACY_FIELDS) if (k in raw) clean[k] = raw[k];
   if (raw.agentIdentities) clean.agentIdentities = raw.agentIdentities;   // written only by agents.js (#242)
@@ -2258,13 +2270,21 @@ const server = http.createServer(async (req, res) => {
       if (!fromPage || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
       return mcp.route(req, res, url, { readBody, sendJson });
     }
+    // Common folder of the harnesses' skills, agents and memory (harnais-store.js, #372): pointing a harness
+    // moves and links its files, so only Jarvis's own page may call these (exact Origin + custom header)
+    if (url.startsWith("/api/harnais")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      return harnais.route(req, res, url, { readBody, sendJson });
+    }
     // Agents (agents.js, #161): Jarvis's own page only
     if (url.startsWith("/api/agents")) {
       const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
-      // Claude Code agents found on this computer (claude-agents.js, #353): read only, for the import list
+      // Claude Code agents found on this computer (claude-agents.js, #353): read only, for the import list.
+      // The environment follows the harness redirection (#372): the Jarvis folder once it is pointed.
       if (url === "/api/agents/claude-local" && req.method === "GET") {
         if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
-        return sendJson(res, 200, { agents: claudeAgents.scan() });
+        return sendJson(res, 200, { agents: claudeAgents.scan({ env: { ...process.env, ...harnais.envAll() } }) });
       }
       return agents.route(req, res, url, { readBody, sendJson, fromPage });
     }
@@ -2633,6 +2653,9 @@ server.on("error", (e) => {
 });
 
 // Loopback only: Jarvis must never be reachable from the network.
+// The harnesses' folder chosen at installation (#372) is kept on the first launch only: JARVIS_HARNAIS_DIR
+// (install.sh), or the marker file the Windows setup writes in the data folder.
+harnais.firstRun(process.env.JARVIS_HARNAIS_DIR || (() => { try { return fs.readFileSync(path.join(DATA_DIR, "harnais-dossier.txt"), "utf8").trim(); } catch (_) { return ""; } })());
 server.listen(PORT, "127.0.0.1", () => {
   console.log("==============================================");
   console.log(`  Jarvis est en ligne : http://localhost:${PORT}`);

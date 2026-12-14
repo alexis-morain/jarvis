@@ -26,6 +26,15 @@ DATA_DIR="$BASE/data"
 STATE_DIR="$BASE"
 BIN="$HOME/.local/bin/jarvis"
 
+# The common folder where Jarvis gathers the code apps' skills, agents and memory (Claude Code, Vibe…),
+# asked once here (#372). Enter keeps the sane default (the data folder); it can be changed at any time
+# in Jarvis's settings. Jarvis only honours it at its first launch.
+HARNAIS_DIR="${JARVIS_HARNAIS_DIR:-}"
+if [ -z "$HARNAIS_DIR" ] && [ -t 0 ]; then
+  printf "Folder for the code apps' skills and agents (Enter = %s/harnais): " "$DATA_DIR"
+  read -r HARNAIS_DIR || HARNAIS_DIR=""
+fi
+
 uninstall() {
   [ -x "$BIN" ] && "$BIN" --stop >/dev/null 2>&1 || true
   rm -rf "$APP_DIR" "$BASE/node" "$STATE_DIR/browser"
@@ -94,7 +103,7 @@ fi
 
 cat >"$BIN" <<EOF
 #!/bin/sh
-JARVIS_NODE='$NODE' JARVIS_DATA='$DATA_DIR' JARVIS_STATE='$STATE_DIR' exec sh '$APP_DIR/jarvis.sh' "\$@"
+JARVIS_NODE='$NODE' JARVIS_DATA='$DATA_DIR' JARVIS_STATE='$STATE_DIR' JARVIS_HARNAIS_DIR='$HARNAIS_DIR' exec sh '$APP_DIR/jarvis.sh' "\$@"
 EOF
 chmod +x "$BIN"
 

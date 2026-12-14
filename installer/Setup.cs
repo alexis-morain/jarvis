@@ -80,6 +80,7 @@ static class JarvisSetup
         { "tools-ui.js", @"public\tools-ui.js" },
         { "agents-ui.js", @"public\agents-ui.js" },
         { "ask-card.js", @"public\ask-card.js" },
+        { "harnais-ui.js", @"public\harnais-ui.js" },
         { "code.js", @"public\code.js" },
         { "proposal-card.js", @"public\proposal-card.js" },
         { "connect-card.js", @"public\connect-card.js" },
@@ -124,6 +125,7 @@ static class JarvisSetup
         { "platform.js", @"public\platform.js" },
         { "open-url.js", "open-url.js" },
         { "claude-agents.js", "claude-agents.js" },
+        { "harnais-store.js", "harnais-store.js" },
         { "app-code.js", "app-code.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
@@ -148,7 +150,7 @@ static class JarvisSetup
         bool silent = args.Length > 0 && args[0].Equals("/S", StringComparison.OrdinalIgnoreCase);
         if (silent)
         {
-            try { Install(true); Environment.Exit(0); }
+            try { Install(true, ""); Environment.Exit(0); }
             catch (Exception e) { Console.Error.WriteLine(e); Environment.Exit(1); }
         }
         Application.EnableVisualStyles();
@@ -175,7 +177,7 @@ static class JarvisSetup
         return File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Jarvis.lnk"));
     }
 
-    public static void Install(bool desktopShortcut)
+    public static void Install(bool desktopShortcut, string harnessFolder)
     {
         StopRunningJarvis();
         Directory.CreateDirectory(Path.Combine(Dest, "public"));
@@ -186,6 +188,15 @@ static class JarvisSetup
         // Jarvis's own Node.js: nothing to install by hand, and always the version Jarvis is tested with.
         Extract("node.exe.gz", Path.Combine(Dest, @"node\node.exe"), true);
         Extract("node-LICENSE.gz", Path.Combine(Dest, @"node\LICENSE"), true);
+
+        // The common folder for the code apps' skills and agents (#372): Jarvis reads this marker at its
+        // first launch only; afterwards the folder lives in its settings and can be changed there.
+        if (!string.IsNullOrWhiteSpace(harnessFolder))
+        {
+            string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jarvis");
+            Directory.CreateDirectory(data);
+            File.WriteAllText(Path.Combine(data, "harnais-dossier.txt"), harnessFolder.Trim());
+        }
 
         string exe = Path.Combine(Dest, "Jarvis.exe");
         CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Jarvis.lnk"), exe);
@@ -277,6 +288,10 @@ class SetupForm : JarvisForm
     readonly Label info = new Label();
     readonly JarvisCheck desktop = new JarvisCheck();
     readonly JarvisCheck launch = new JarvisCheck();
+    // The common folder for the code apps' skills and agents (#372): optional, a sane default when left alone.
+    readonly JarvisCheck harnais = new JarvisCheck();
+    readonly JarvisButton harnaisPick = new JarvisButton();
+    readonly Label harnaisDir = new Label();
     readonly JarvisButton action = new JarvisButton();
     bool done;
 
@@ -284,7 +299,7 @@ class SetupForm : JarvisForm
     {
         Text = JarvisSetup.L("Installation de Jarvis", "Install Jarvis");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        ClientSize = new Size(460, 250);
+        ClientSize = new Size(460, 306);
 
         var logo = new PictureBox
         {
@@ -313,23 +328,44 @@ class SetupForm : JarvisForm
         launch.Checked = true;
         launch.Bounds = new Rectangle(110, 150, 330, 26);
 
+        harnais.Text = JarvisSetup.L("Rassembler les skills et agents des apps de code (Claude Code, Vibe…) dans un dossier commun", "Gather the code apps' skills and agents (Claude Code, Vibe…) into one common folder");
+        harnais.Checked = false;
+        harnais.Bounds = new Rectangle(110, 178, 330, 40);
+        harnaisPick.Text = JarvisSetup.L("Choisir le dossier…", "Choose the folder…");
+        harnaisPick.Bounds = new Rectangle(110, 222, 150, 28);
+        harnaisPick.Enabled = false;
+        harnaisPick.Click += (s, e) =>
+        {
+            using (var d = new FolderBrowserDialog())
+            {
+                d.Description = JarvisSetup.L("Dossier où Jarvis rassemblera les skills et agents des apps de code.", "The folder where Jarvis gathers the code apps' skills and agents.");
+                d.ShowNewFolderButton = true;
+                if (d.ShowDialog(this) == DialogResult.OK) harnaisDir.Text = d.SelectedPath;
+            }
+        };
+        harnaisDir.ForeColor = JarvisTheme.Ink;
+        harnaisDir.BackColor = JarvisTheme.Bg;
+        harnaisDir.AutoEllipsis = true;
+        harnaisDir.Bounds = new Rectangle(268, 227, 172, 20);
+        harnais.CheckedChanged += (s, e) => { harnaisPick.Enabled = harnais.Checked; if (!harnais.Checked) harnaisDir.Text = ""; };
+
         action.Text = JarvisSetup.L("Installer", "Install");
-        action.Bounds = new Rectangle(330, 198, 110, 34);
+        action.Bounds = new Rectangle(330, 258, 110, 34);
         action.Click += OnAction;
         AcceptButton = action;
 
-        Controls.AddRange(new Control[] { logo, title, info, desktop, launch, action });
+        Controls.AddRange(new Control[] { logo, title, info, desktop, launch, harnais, harnaisPick, harnaisDir, action });
     }
 
     void OnAction(object sender, EventArgs e)
     {
         if (done) { Close(); return; }
-        action.Enabled = desktop.Enabled = launch.Enabled = false;
+        action.Enabled = desktop.Enabled = launch.Enabled = harnais.Enabled = harnaisPick.Enabled = false;
         info.Text = JarvisSetup.L("Installation en cours…", "Installing…");
         Refresh();
         try
         {
-            JarvisSetup.Install(desktop.Checked);
+            JarvisSetup.Install(desktop.Checked, harnais.Checked ? harnaisDir.Text : "");
             done = true;
             info.Text = desktop.Checked
                 ? JarvisSetup.L("Jarvis est installé !\nVous le trouverez dans le menu Démarrer et sur le Bureau.", "Jarvis is installed!\nYou'll find it in the Start menu and on the desktop.")
@@ -383,7 +419,7 @@ class UpdateForm : JarvisForm
             string error = null;
             try
             {
-                JarvisSetup.Install(desktop);
+                JarvisSetup.Install(desktop, "");
                 // no --tray: the Jarvis window opens again
                 Process.Start(Path.Combine(JarvisSetup.Dest, "Jarvis.exe"));
             }
