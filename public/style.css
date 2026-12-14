@@ -1748,24 +1748,9 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .ai-limit-actions { display: flex; align-items: center; gap: var(--espace-8); flex-wrap: wrap; }
 .ai-usage-text { font-size: .75rem; color: var(--couleur-gris-600); white-space: nowrap; }
 
-/* Planification app (#312) */
-.planif-box { max-width: 720px; }
-.planif-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espace-12); padding-inline-end: var(--espace-32); margin-bottom: var(--espace-12); }
-.planif-head h2 { margin: 0 0 var(--espace-4); }
-.planif-head p { margin: 0; }
-.planif-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.3em; padding: 0 var(--espace-6); margin-inline-start: var(--espace-6); border-radius: var(--arrondi-pilule); background: var(--action-principale); color: var(--texte-sur-accent); font-size: var(--taille-12); font-weight: var(--graisse-semi-gras); }
-.planif-add { margin-bottom: var(--espace-16); }
-.planif-add .field-row input[type="text"] { flex: 1; min-width: 0; }
-.planif-add .warn:empty { display: none; }
-.planif-sec { margin-top: var(--espace-16); }
-.planif-sec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-8); }
-.planif-sec-head h3 { margin: 0; }
-.planif-tag { display: inline-block; margin-inline-start: var(--espace-6); padding: 1px var(--espace-8); border-radius: var(--arrondi-pilule); background: var(--fond-lavande); color: var(--texte-accent-sombre); font-size: var(--taille-12); font-weight: var(--graisse-moyen); vertical-align: middle; }
-.planif-tag.paused { background: var(--fond-neutre); color: var(--texte-attenue); }
-.planif-item-head { display: flex; align-items: center; gap: var(--espace-6); flex-wrap: wrap; }
-.planif-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espace-8); flex-shrink: 0; }
-@media (max-width: 600px) {
-  .planif-head { flex-direction: column; padding-inline-end: var(--espace-24); }
-  .planif-box .tool-item { flex-direction: column; }
-  .planif-btns { justify-content: flex-start; }
-}
+/* donation bar (#352): across the top of the window, above the top bar */
+.donate-bar { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  background: var(--fond-surface-douce); border-bottom: 1px solid var(--bordure-accent); font-size: 14px; }
+.donate-bar[hidden] { display: none; }
+.donate-bar .donate-text { flex: 1; min-width: 0; }
+.donate-bar .tip-x { position: static; }

@@ -173,14 +173,10 @@
     if (r.error) say("error", T(r.error));
   });
 
-  // ---- what the answer brings: casquette worn, reads, tools to confirm, reminders and notes ----
+  // ---- what the answer brings: casquette worn, reads, tools to confirm, notes ----
   // the confirmation cards are drawn by proposal-card.js, shared with the Dialogue (#340)
   async function runAction(a) {
-    if (a.type === "reminder") {
-      const r = await post("/api/schedule", { kind: "rappel", when: { inMinutes: a.minutes }, text: a.text, source: "dialogue" });
-      const at = new Date(Date.now() + a.minutes * 60000).toLocaleTimeString(window.LOCALE || "fr-FR", { hour: "2-digit", minute: "2-digit" });
-      note(r.error ? T(r.error) : T("Rappel prévu à " + at + " : " + a.text));
-    } else if (a.type === "note") {
+    if (a.type === "note") {
       const r = await post("/api/quicknote", { text: a.text });
       note(T(r.error ? "Note non enregistrée : " + r.error : "Noté dans « " + r.title + " » : " + a.text));
     }
