@@ -48,16 +48,17 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 
 | Pour… | Faites… |
 |---|---|
-| Parler une fois | **Maintiens Ctrl + Windows**, parle, puis relâche : Jarvis s'ouvre, écoute, et répond quand tu relâches. |
-| Dictée continue | **Maintiens Ctrl et appuie deux fois sur Windows** dans une autre appli, ou dans Jarvis quand il affiche Notes : le texte s'écrit phrase par phrase, dans l'appli ou dans la note ouverte, jusqu'à ce que tu appuies à nouveau sur Ctrl + Windows. Elle n'ouvre jamais Dialogue. Tu peux taper ou corriger pendant qu'elle écoute : seul un nouvel appui sur Ctrl + Windows l'arrête. Tant qu'elle est active, la petite sphère devient verte avec un anneau qui pulse. |
-| Activer le mode mains libres | **Maintiens Ctrl et appuie deux fois sur Windows** quand Jarvis affiche Dialogue, ou dis « Jarvis » si tu l'as activé : Jarvis écoute en continu. |
-| Arrêter le mode mains libres ou la dictée continue | **Ctrl + Windows** (un simple appui). |
+| Parler une fois | **Maintiens Ctrl + Espace**, parle, puis relâche : Jarvis ouvre Dialogue, écoute, et répond quand tu relâches. |
+| Dictée continue | **Maintiens Ctrl et appuie deux fois sur Windows**, dans une autre appli ou dans Jarvis : le texte s'écrit phrase par phrase dans le champ où tu es (appli, note ouverte, Focus, Dialogue…), jusqu'à ce que tu appuies à nouveau sur Ctrl + Windows. Elle n'ouvre jamais Dialogue. Tu peux taper ou corriger pendant qu'elle écoute : seul un nouvel appui sur Ctrl + Windows l'arrête. Tant qu'elle est active, la petite sphère devient verte avec un anneau qui pulse. |
+| Activer le mode mains libres | **Maintiens Ctrl et appuie deux fois sur Espace**, depuis n'importe quelle fenêtre, ou dis « Jarvis » si tu l'as activé : Dialogue s'ouvre et Jarvis écoute en continu. |
+| Arrêter le mode mains libres | **Ctrl + Espace** (un simple appui). |
+| Arrêter la dictée continue | **Ctrl + Windows** (un simple appui). |
 | Repartir de zéro | Dites **« nouvelle session »** (ou bouton « + Nouvelle session »). |
-| Interrompre Jarvis | Clique sur la sphère pendant qu'il parle (ou maintiens Ctrl + Windows pour lui répondre). |
+| Interrompre Jarvis | Clique sur la sphère pendant qu'il parle (ou maintiens Ctrl + Espace pour lui répondre). |
 | Revoir une conversation | Bouton **☰** en haut à gauche : historique, avec « Reprendre » ou « Supprimer ». |
 | Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
-| Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Si la fenêtre de Jarvis est active, la phrase part à Jarvis. Sinon, **maintiens Ctrl et appuie deux fois sur Windows** pour dicter en continu. |
-| Dicter dans une note | Dans Notes ou dans Réunion, avec une note ouverte, **maintiens Ctrl + Windows** : le texte s'insère au curseur (ou à la place du texte sélectionné) quand tu relâches, sans passer par Dialogue. Sans note ouverte, Jarvis te le dit et ne fait rien. |
+| Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Sinon, **maintiens Ctrl et appuie deux fois sur Windows** pour dicter en continu. |
+| Dicter dans Jarvis | **Maintiens Ctrl + Windows** dans un champ de Jarvis (Focus, Assistant, la barre de Dialogue…) : le texte s'y écrit quand tu relâches, sans être envoyé. Dans Notes ou Réunion, avec une note ouverte, il s'insère au curseur (ou à la place du texte sélectionné). Sans champ où écrire, Jarvis te le dit et ne fait rien. |
 | Poser une question sur ta fenêtre | **Maintiens Alt + Windows** dans n'importe quelle appli, pose ta question, relâche : Jarvis capture cette fenêtre, s'ouvre et répond en tenant compte de ce qu'il voit. |
 | Arrêter Jarvis qui parle ou réfléchit | Bouton **pause** dans la barre de texte (ou clic sur la sphère). |
 | Longueur des réponses, modèle d'IA | Bouton **curseurs** dans la barre de texte. |
@@ -127,7 +128,7 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches du connecteur Notion choisi, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
 - **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Jarvis y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.
 - En mode Dialogue, Jarvis connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? ».
-- Dans Réunion et dans Notes, le mode mains libres se coupe (sinon Jarvis répondrait à la réunion ou à ta dictée). Maintenir Ctrl + Windows dans Notes ou dans Réunion, note ouverte, dicte dans la note (au curseur, ou à la fin si le curseur n'y est pas) au lieu de passer en mode Dialogue ; maintiens-le quand Dialogue est affiché pour parler à Jarvis.
+- Dans Réunion et dans Notes, le mode mains libres se coupe (sinon Jarvis répondrait à la réunion ou à ta dictée). Maintenir Ctrl + Windows dans Notes ou dans Réunion, note ouverte, dicte dans la note (au curseur, ou à la fin si le curseur n'y est pas) ; Ctrl + Espace, lui, ouvre Dialogue pour parler à Jarvis.
 
 **Appeler Jarvis par son nom** : Réglages > Voix > coche « Appeler Jarvis par son nom ». Fenêtre ouverte, dis « Jarvis, … » suivi de ta question (ou « Jarvis », puis ta question). Une petite pastille « Dis « Jarvis » » montre qu'il écoute. Pause automatique pendant l'enregistrement d'une réunion.
 
@@ -161,7 +162,7 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 
 Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D…) continuent de marcher : Jarvis les ignore.
 
-**Changer les raccourcis** : Réglages > Voix > Raccourcis clavier. Clique sur un raccourci, appuie sur les touches de ton choix et relâche-les ; pour un double appui (comme Ctrl + Windows + Windows), garde les autres touches enfoncées et appuie deux fois sur la dernière. Jarvis refuse une combinaison déjà prise par un autre raccourci, ou qui gênerait la frappe (Ctrl + C, une lettre seule…). « Par défaut » remet la combinaison d'origine, « Désactiver » coupe le mains libres ou l'assistant. Le changement marche tout de suite, sans redémarrer. Les raccourcis sont gardés dans `raccourcis.json`. Les textes d'aide de Jarvis citent toujours les raccourcis d'origine.
+**Changer les raccourcis** : Réglages > Voix > Raccourcis clavier. Clique sur un raccourci, appuie sur les touches de ton choix et relâche-les ; pour un double appui (comme Ctrl + Windows + Windows), garde les autres touches enfoncées et appuie deux fois sur la dernière. Jarvis refuse une combinaison déjà prise par un autre raccourci, ou qui gênerait la frappe (Ctrl + C, une lettre seule…). « Par défaut » remet la combinaison d'origine, « Désactiver » coupe le raccourci (sauf « Dicter »). Le changement marche tout de suite, sans redémarrer. Les raccourcis sont gardés dans `raccourcis.json`. Les textes d'aide de Jarvis citent toujours les raccourcis d'origine.
 
 **L'assistant (Alt + Windows)** : la capture ne concerne que la fenêtre où tu es (ou, si c'est Jarvis, la dernière que tu utilisais), prise au moment où tu appuies. Elle part avec ta question à l'IA de « Conversation et synthèses », qui doit savoir lire les images (Gemini, Claude, GPT-4o…) : sinon Jarvis te le dit. Elle n'est jamais enregistrée, et si tu ne dis rien elle est oubliée. Jarvis refuse les gestionnaires de mots de passe (KeePass, Bitwarden, 1Password…) et la navigation privée, comme pour « Lire l'écran ».
 

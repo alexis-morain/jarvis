@@ -13,7 +13,7 @@ const { RATE } = require("../stt-live");
 // ---- the recorder keeps a tail and shifts the offset ----
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-test-ov-"));
 const chunks = [];
-recorder.init({ meetings: { chunk: (c) => chunks.push(c) }, platform: "linux" });
+recorder.init({ meetings: { chunk: (c) => chunks.push(c), addRecorderClient: () => {} }, platform: "linux" });   // addRecorderClient: called where a recorder is installed
 const pcm = (seconds) => Buffer.alloc(RATE * seconds * 2);
 const track = (buffers) => ({
   parts: buffers.slice(), bytes: buffers.reduce((a, b) => a + b.length, 0), tail: null, live: null,

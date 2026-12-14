@@ -539,7 +539,7 @@ function insertIntoMeetingNote(text) {
   const persoInsert = window.insertDictation, persoCan = window.canDictateIntoNote;
   window.insertDictation = (text) => (meetingNoteOpen() ? insertIntoMeetingNote(text) : persoInsert && persoInsert(text));
   window.canDictateIntoNote = () => meetingNoteOpen() || !!(persoCan && persoCan());
-  // The launcher routes Ctrl + Windows by view: "notes" = dictate into the open note, "dialog" = talk to Jarvis.
+  // The view, still reported for an older Jarvis.exe that routes Ctrl + Windows by it (since #347 it sends dictate-field).
   window.reportView = () => {
     const view = window.canDictateIntoNote() ? "notes" : "dialog";
     fetch("/api/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ view }), signal: AbortSignal.timeout(5000) }).catch(() => {});

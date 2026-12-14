@@ -22,7 +22,7 @@ flowchart LR
 
 1. **`Jarvis.exe`** ([installer/Launcher.cs](installer/Launcher.cs)) starts with Windows and sits in the tray.
    It runs `node server.js`, opens the page in a Chrome window with its own profile, and watches the keyboard.
-   When you hold Ctrl + Windows, it tells the server, which tells the page.
+   When you hold Ctrl + Space (talk) or Ctrl + Windows (dictate), it tells the server, which tells the page.
 2. **The page** ([public/](public/)) listens with Chrome's built-in speech recognition, shows the answer, and reads it aloud with Chrome's voices.
 3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar; meeting notes only when the question is about them),
    calls the AI, and saves the conversation.
@@ -105,7 +105,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `statistiques.json` | Local usage counters shown in the side panel ([stats.js](stats.js)): words dictated per month, dictation time, meetings with their duration, dialogue exchanges, first use. Built once from the existing meetings and sessions, never sent anywhere |
 | `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary-store.js](dictionary-store.js)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in [public/dictionary.js](public/dictionary.js)). Routes `GET`/`PUT /api/dictionary` |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
-| `raccourcis.json` | Keyboard shortcuts of `Jarvis.exe` (`talk`, `handsfree`, `assistant`), written by [shortcuts.js](shortcuts.js) and reread by the launcher when the file changes |
+| `raccourcis.json` | Keyboard shortcuts of `Jarvis.exe`, written by [shortcuts.js](shortcuts.js) and reread by the launcher when the file changes. `talk` / `handsfree` = dictation (Ctrl + Windows, held or double press) into the field in front, Jarvis's page included: the launcher sends `dictate-field` and the page picks its focused field, the open note or the Dialogue box (#347). `dialog` / `dialogfree` = talking to Jarvis in Dialogue (Ctrl + Space, held or double press, #349). `assistant` = Alt + Windows |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `switch` (each model of the chain left behind: model, HTTP code, reason, rate-limit headers), `paused`/`resumed` (a queue pause and its end), `fix-done`/`fix-failed` (the AI clean-up of the transcript at the end of a meeting), `failed`/`gave-up` (code, sanitised error), `live-off` (reason `slow`, `error`, or `stream` with the stream's error), `live-start` and `live-on` (`ms` to open a Live session). Rotated past 512 KB. Never a key nor transcribed text |
 
 | `actions.json` | Acting on the computer: `enabled` (false by default), `families`, allowed `folders` and `apps`, `fileFolders` (file tools), search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
