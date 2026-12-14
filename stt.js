@@ -407,7 +407,7 @@ function openLive(handlers = {}) {
 const WHISPER = {
   version: "v1.9.2",
   official: (f) => `https://github.com/ggml-org/whisper.cpp/releases/download/${WHISPER.version}/${f}`,
-  ours: (f) => `https://github.com/vianmora/jarvis/releases/download/whisper-${WHISPER.version}/${f}`,
+  ours: (f) => `https://github.com/jarvis-la-suite/jarvis/releases/download/whisper-${WHISPER.version}/${f}`,
   builds: {
     "win32-x64": { file: "whisper-bin-x64.zip", sha256: "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a" },
     "linux-x64": { file: "whisper-bin-ubuntu-x64.tar.gz", sha256: "46811a3ecf584307480a220b9ef5ff81b7b22dc41577cbc274ce3afc61f753b1" },

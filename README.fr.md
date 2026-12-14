@@ -8,7 +8,7 @@
 
 Jarvis écoute la réunion depuis ton ordinateur, note qui a dit quoi, et propose un compte rendu clair à la fin
 
-<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
+<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
 Le projet Jarvis est complètement gratuit, à considérer comme un commun numérique. Il est développé sur mon temps libre, pour un usage personnel, je le mets à disposition de tous.
 
@@ -146,7 +146,7 @@ Jarvis parle **10 langues** : français, anglais, espagnol, portugais, russe, ch
    - **Mac** : fais glisser **Jarvis** dans **Applications**, puis ouvre-le. La première fois, macOS dit qu'il ne peut pas vérifier Jarvis, parce que Jarvis n'est pas signé par Apple :
      clique sur **OK**, ouvre **Réglages Système > Confidentialité et sécurité**, descends et clique sur **Ouvrir quand même** à côté de Jarvis (sur macOS 14 ou plus ancien : clic droit sur Jarvis > **Ouvrir**).
    - **Linux** (Ubuntu, Debian, Mint…) : double-clique sur le fichier et clique sur **Installer** (ou tape `sudo apt install ./Jarvis-Linux-x64.deb`).
-     Pour un Raspberry Pi ou un portable ARM, prends le [paquet arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
+     Pour un Raspberry Pi ou un portable ARM, prends le [paquet arm64](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
 2. **Ouvre Jarvis**. Un petit guide t'accompagne : ta langue, ta première IA (Gemini, gratuite avec ton compte Google, ou une autre : Ollama sur ton ordinateur, Mistral, OpenAI…),
    ton micro et un essai de la voix.
 3. **Prends ta première note** : passe en mode **Notes** et clique sur **+ Nouvelle note** à ta prochaine réunion.
@@ -161,7 +161,7 @@ Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](doc
 les faire mettre au propre par Jarvis, les partager, et utiliser l'assistant vocal (en cliquant sur la sphère ou en disant « Jarvis »), l'agenda et le mode focus.
 Pas encore là non plus : le raccourci **Ctrl + Windows**, la dictée dans les autres applis et le partage d'écran. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
 
-**Autres distributions Linux** (Fedora, Arch…) : [télécharge le zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
+**Autres distributions Linux** (Fedora, Arch…) : [télécharge le zip](https://github.com/jarvis-la-suite/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
 Il télécharge sa propre copie de Node.js si ton ordinateur n'en a pas, et la vérifie. Ajoute `--autostart` pour que Jarvis démarre à l'ouverture de ta session ;
 `sh install.sh --uninstall` le désinstalle (tes notes sont gardées).
 
@@ -194,7 +194,7 @@ Dans **Réglages > Intelligence artificielle**, tu ranges leurs modèles pour la
 Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, lis [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
 
 **Quelque chose ne marche pas ?**
-[Ouvre une issue](https://github.com/vianmora/jarvis/issues/new/choose) et décris ce qui s'est passé.
+[Ouvre une issue](https://github.com/jarvis-la-suite/jarvis/issues/new/choose) et décris ce qui s'est passé.
 
 ## Soutenir Jarvis
 

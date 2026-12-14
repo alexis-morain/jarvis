@@ -10,7 +10,7 @@ Jarvis apporte tout ce dont il a besoin, Node.js compris : il n'y a rien d'autre
 Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent sur tous les PC Windows) ; si ton ordinateur n'a ni l'un ni l'autre, Jarvis te le dit et te donne le lien.
 
 **Windows**
-1. Télécharge **[`Jarvis-Setup.exe`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe)**, puis double-clique dessus.
+1. Télécharge **[`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe)**, puis double-clique dessus.
    - Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires** > **Exécuter quand même**.
    - Si ton antivirus (Avast…) réagit : c'est parce que le programme est fait maison et non signé. Autorise-le.
 2. Clique sur **Installer**. Jarvis s'installe pour toi seul, sans droits administrateur.
@@ -243,7 +243,7 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Message | Solution |
 |---|---|
 | « Ma clé Gemini est refusée » | Bouton réglages en haut à droite, recolle une clé depuis https://aistudio.google.com/apikey |
-| Le clavier devient lent | Clic droit sur l'icône Jarvis près de l'horloge > « Quitter Jarvis », puis signale-le dans une [issue GitHub](https://github.com/vianmora/jarvis/issues). |
+| Le clavier devient lent | Clic droit sur l'icône Jarvis près de l'horloge > « Quitter Jarvis », puis signale-le dans une [issue GitHub](https://github.com/jarvis-la-suite/jarvis/issues). |
 | « Limite gratuite atteinte » | Le quota gratuit est limité par minute et par jour : attends un peu. Jarvis essaie déjà d'autres modèles automatiquement. |
 | Bandeau orange « La transcription est bloquée » | Lis la raison, corrige-la dans **Ouvrir les réglages de l'IA** (clé, crédit, moteur), puis clique sur **Réessayer les morceaux en échec** : les minutes manquantes sont complétées. |
 | « Micro refusé » | Quitte Jarvis (clic droit sur l'icône près de l'horloge > Quitter) puis relance-le : il réautorise son micro au démarrage. Sinon : icône à gauche de l'adresse en haut de la fenêtre > Micro > Autoriser, puis F5. |
@@ -254,16 +254,16 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 ## macOS et Linux
 Jarvis marche aussi sur macOS et Linux, avec la même page que sous Windows. Il manque seulement, pour l'instant, ce que fait le lanceur Windows (`Jarvis.exe`).
 
-**Installer sur Mac** : télécharge **[`Jarvis-macOS.dmg`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg)**, ouvre-le et fais glisser **Jarvis** dans **Applications**.
+**Installer sur Mac** : télécharge **[`Jarvis-macOS.dmg`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-macOS.dmg)**, ouvre-le et fais glisser **Jarvis** dans **Applications**.
 À la première ouverture, macOS dit qu'il ne peut pas vérifier Jarvis, parce que Jarvis n'est pas signé par Apple : clique sur **OK**, ouvre **Réglages Système > Confidentialité et sécurité**,
 descends et clique sur **Ouvrir quand même** à côté de Jarvis (sur macOS 14 ou plus ancien : clic droit sur Jarvis dans Applications > **Ouvrir**). Ensuite, Jarvis s'ouvre normalement.
 Si macOS demande si Chrome peut utiliser le micro, clique sur **OK**.
 
-**Installer sur Ubuntu, Debian, Mint…** : télécharge **[`Jarvis-Linux-x64.deb`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb)**
-([arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb) pour un Raspberry Pi ou un portable ARM), double-clique dessus et clique sur **Installer**
+**Installer sur Ubuntu, Debian, Mint…** : télécharge **[`Jarvis-Linux-x64.deb`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-x64.deb)**
+([arm64](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb) pour un Raspberry Pi ou un portable ARM), double-clique dessus et clique sur **Installer**
 (ou tape `sudo apt install ./Jarvis-Linux-x64.deb`). Jarvis apparaît dans le menu des applications.
 
-**Autres distributions Linux** : [télécharge le zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
+**Autres distributions Linux** : [télécharge le zip](https://github.com/jarvis-la-suite/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
 Si ton ordinateur n'a pas Node.js 18 ou plus récent, l'installeur télécharge sa propre copie depuis nodejs.org et la vérifie.
 
 Pour mettre à jour, installe la nouvelle version de la même façon : ta clé et tes notes sont conservées. Ouvre ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Jarvis te prévient quand une nouvelle version sort (voir [Mises à jour](#mises-à-jour)).

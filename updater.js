@@ -1,8 +1,8 @@
 // "Is there a newer Jarvis?" (issues #20, #84): asks GitHub for the latest release and remembers why a check failed.
 // Kept apart from server.js so it can be tested with a fake fetch (test/update-check.js).
-const RELEASES_API = "https://api.github.com/repos/vianmora/jarvis/releases/latest";
-const RELEASES_PAGE = "https://github.com/vianmora/jarvis/releases/";
-const ASSET_PREFIX = "https://github.com/vianmora/jarvis/releases/download/";
+const RELEASES_API = "https://api.github.com/repos/jarvis-la-suite/jarvis/releases/latest";
+const RELEASES_PAGE = "https://github.com/jarvis-la-suite/jarvis/releases/";
+const ASSET_PREFIX = "https://github.com/jarvis-la-suite/jarvis/releases/download/";
 const UPDATE_EVERY = 6 * 60 * 60 * 1000;   // a release published this morning must show up the same day
 const UA = { "User-Agent": "Jarvis-update-check" };
 
@@ -106,7 +106,7 @@ function createWhatsNew(deps) {
       const saved = deps.readSaved() || {};
       if (saved.version === version && saved.notes) return out(saved.notes);
       if (!parseVersion(version)) return out("");
-      const res = await doFetch("https://api.github.com/repos/vianmora/jarvis/releases/tags/v" + version, { headers: { Accept: "application/vnd.github+json", ...UA }, signal: AbortSignal.timeout(timeoutMs) });
+      const res = await doFetch("https://api.github.com/repos/jarvis-la-suite/jarvis/releases/tags/v" + version, { headers: { Accept: "application/vnd.github+json", ...UA }, signal: AbortSignal.timeout(timeoutMs) });
       if (!res.ok) return out("");
       const r = await res.json();
       const notes = String((r && r.body) || "").slice(0, 6000);
