@@ -1,4 +1,4 @@
-// Settings > Voix > Keyboard shortcuts: the keys of Jarvis.exe for talking, hands-free and the assistant.
+// Settings > Voix > Keyboard shortcuts: the keys of Jarvis.exe for dictating, talking to Jarvis, hands-free and the assistant (#349).
 // The keys are recorded here, in the page; the server checks them and writes raccourcis.json, which Jarvis.exe rereads.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -7,17 +7,19 @@
   if (!box) return;
 
   const ROWS = [
-    { field: "talk", name: "Parler", desc: "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la fenêtre où tu écris." },
-    { field: "handsfree", name: "Mains libres", desc: "Dans Jarvis : il t'écoute sans que tu tiennes les touches. Dans une autre fenêtre : dictée continue.", canBeOff: true },
+    { field: "dialog", name: "Parler à Jarvis", desc: "Maintiens les touches, parle, relâche : le Dialogue s'ouvre et Jarvis te répond.", canBeOff: true },
+    { field: "dialogfree", name: "Mains libres", desc: "Le Dialogue s'ouvre et Jarvis t'écoute sans que tu tiennes les touches. Un simple appui l'arrête.", canBeOff: true },
+    { field: "talk", name: "Dicter", desc: "Maintiens les touches et parle : le texte s'écrit dans le champ où tu es, dans une autre appli comme dans Jarvis (Focus, Assistant, Dialogue, note)." },
+    { field: "handsfree", name: "Dictée continue", desc: "Dicte en continu dans le champ où tu es, sans tenir les touches. Un simple appui l'arrête.", canBeOff: true },
     { field: "assistant", name: "Assistant", desc: "Maintiens les touches et pose ta question : Jarvis regarde la fenêtre où tu es et te répond.", canBeOff: true,
       note: "Une capture de cette fenêtre part avec ta question à l'IA de « Conversation et synthèses ». Elle n'est pas enregistrée. Jarvis refuse les gestionnaires de mots de passe et la navigation privée ; évite quand même une fenêtre qui montre des données sensibles." },
   ];
   // Outside Windows there is no Jarvis.exe: no assistant (it needs its screen capture), and the keys work in Jarvis's window only (#177).
   const WIN = !window.JARVIS_OS || window.JARVIS_OS === "win";
   if (!WIN) {
-    ROWS.splice(2, 1);
-    ROWS[0].desc = "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.";
-    ROWS[1].desc = "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.";
+    ROWS.splice(ROWS.findIndex((r) => r.field === "assistant"), 1);
+    ROWS.find((r) => r.field === "talk").desc = "Maintiens les touches et parle : le texte s'écrit dans le champ de Jarvis où tu es (Focus, Dialogue, note).";
+    ROWS.find((r) => r.field === "handsfree").desc = "Dicte en continu dans le champ de Jarvis où tu es, sans tenir les touches. Un simple appui l'arrête.";
   }
   const SHOWN = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
   let state = { shortcuts: {}, defaults: {} };
@@ -182,7 +184,7 @@
   const IS_MOD = (k) => k === "Ctrl" || k === "Alt" || k === "Shift" || k === "Win";
   const L = { down: new Set(), combo: "", holding: false, used: false, lastTap: 0, continuous: false, timer: null };
   let queue = Promise.resolve();
-  // in order: dictate-note must reach the page before dictate-start, ptt-start before ptt-stop
+  // in order: dictate-field must reach the page before dictate-start, ptt-start before ptt-stop
   const send = (action) => {
     queue = queue.then(() => fetch("/api/hotkey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }), signal: AbortSignal.timeout(5000) }).catch(() => {}));
   };
@@ -196,25 +198,26 @@
     return { keys, trigger: keys[keys.length - 1], double };
   }
   const sameKeys = (keys) => keys.length === L.down.size && keys.every((k) => L.down.has(k));
-  const FIELDS = ["talk", "handsfree"];
+  const FIELDS = ["talk", "handsfree", "dialog", "dialogfree"];
+  const HOLDS = ["talk", "dialog"];
   const matching = () => FIELDS.find((f) => { const p = parsed(f); return p && sameKeys(p.keys); }) || "";
   const partOfAny = () => FIELDS.some((f) => { const p = parsed(f); return p && [...L.down].every((k) => p.keys.includes(k)); });
-  const inNote = () => !!(window.canDictateIntoNote && window.canDictateIntoNote());
   function setContinuous(on) {
     if (L.continuous === on) return;
     L.continuous = on;
     send(on ? "continuous-dictation-on" : "continuous-dictation-off");
   }
-  function beginHold() {
+  // talk = dictation into the field in front (#347), dialog = talking to Jarvis (#349)
+  function beginHold(field) {
     L.holding = true;
-    if (inNote()) { send("dictate-note"); send("dictate-start"); } else send("ptt-start");
+    if (field === "talk") { send("dictate-field"); send("dictate-start"); } else send("ptt-start");
   }
   function endHold() {
     L.holding = false;
     send("ptt-stop");
   }
-  function handsFree() {
-    if (inNote()) { send("dictate-note"); setContinuous(true); } else send("handsfree-on");
+  function handsFree(field) {
+    if (field === "handsfree") { send("dictate-field"); setContinuous(true); } else send("handsfree-on");
   }
   // The flags of each event say which modifiers are really down: a key released while the window was elsewhere is dropped.
   // On a Mac, keys pressed with ⌘ send no keyup: they go when ⌘ does.
@@ -241,9 +244,11 @@
     L.combo = matching();
     if (!L.combo) { if (!partOfAny()) { L.used = true; L.lastTap = 0; } return; }
     L.used = false;
-    // a new press of the talk or hands-free keys ends continuous dictation: neither a hold nor a tap
-    if (L.continuous) { setContinuous(false); L.used = true; return; }
-    if (L.combo === "talk") L.timer = setTimeout(() => { if (L.combo === "talk" && !L.used) beginHold(); }, HOLD_MS);
+    // a new press of the dictation keys ends continuous dictation: neither a hold nor a tap
+    const dictKeys = (f) => { const p = parsed(f); return !!p && sameKeys(p.keys); };
+    if (L.continuous && (dictKeys("talk") || dictKeys("handsfree"))) { setContinuous(false); L.used = true; return; }
+    const hold = HOLDS.find((f) => dictKeys(f));
+    if (hold) L.timer = setTimeout(() => { if (!L.used && dictKeys(hold)) beginHold(hold); }, HOLD_MS);
   }, true);
   window.addEventListener("keyup", (e) => {
     if (!localOn() || capture) return;
@@ -260,15 +265,15 @@
       if (!L.down.size) L.used = false;
       return;
     }
-    const hf = parsed("handsfree"), talk = parsed("talk");
-    const pressedKeys = (parsed(pressed) || talk).keys;
-    const isHf = !!hf && hf.keys.length === pressedKeys.length && hf.keys.every((x) => pressedKeys.includes(x));
-    // a short press of the talk or hands-free keys stops hands-free listening on the page
-    if (pressed === "talk" || isHf) send("ctrlwin-tap");
-    const now = Date.now();
-    if (isHf && !hf.double) { L.lastTap = 0; handsFree(); }
-    else if (isHf && k === hf.trigger && L.down.size === hf.keys.length - 1) {
-      if (now - L.lastTap < DOUBLE_MS) { L.lastTap = 0; handsFree(); } else L.lastTap = now;
+    const pressedKeys = parsed(pressed).keys;
+    const same = (f) => { const p = parsed(f); return !!p && p.keys.length === pressedKeys.length && p.keys.every((x) => pressedKeys.includes(x)); };
+    const tapField = ["handsfree", "dialogfree"].find(same) || "";
+    // a short press of the dictation or talking keys stops hands-free listening on the page
+    if (HOLDS.includes(pressed) || tapField) send("ctrlwin-tap");
+    const now = Date.now(), tap = tapField && parsed(tapField);
+    if (tap && !tap.double) { L.lastTap = 0; handsFree(tapField); }
+    else if (tap && k === tap.trigger && L.down.size === tap.keys.length - 1) {
+      if (now - L.lastTap < DOUBLE_MS) { L.lastTap = 0; handsFree(tapField); } else L.lastTap = now;
     } else L.lastTap = 0;
     resync(e);
     if (!L.down.size) L.used = false;
