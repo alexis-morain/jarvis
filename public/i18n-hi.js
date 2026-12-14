@@ -890,7 +890,6 @@ I18N_PACKS.hi = {
     "Des notes de réunion toutes seules": "मीटिंग नोट्स अपने आप बनते हैं",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "नोट्स खोलें: Jarvis आपकी मीटिंग को लाइव ट्रांसक्राइब करता है, सारांश लिखता है और करने योग्य काम निकालता है।",
     "Agenda et mode focus": "कैलेंडर और फ़ोकस मोड",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "कैलेंडर आपकी आने वाली मीटिंग दिखाता है और नोट्स तैयार करता है। फ़ोकस टैब किसी काम को चरणों में बाँटता है ताकि आप ध्यान लगा सकें।",
     "Branche tes outils": "अपने टूल जोड़ें",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "सारांश Slack या Teams, ईमेल, Notion… पर भेजें। सेटिंग्स में अपने टूल जोड़ें: आपके क्लिक करने से पहले कुछ नहीं भेजा जाता।",
     "Précédent": "पिछला",
@@ -1145,17 +1144,9 @@ I18N_PACKS.hi = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "कैलेंडर",
     "Actualiser": "रीफ़्रेश करें",
-    "Relire l'agenda": "कैलेंडर फिर से लोड करें",
-    "Toute la journée": "पूरा दिन",
-    "Pas d'autre détail.": "कोई और जानकारी नहीं।",
-    "Rejoindre la réunion ↗": "मीटिंग से जुड़ें ↗",
     "Rejoindre": "जुड़ें",
-    "Ouvre la note, lance l'enregistrement et la visio": "नोट खोलता है, रिकॉर्डिंग और वीडियो कॉल शुरू करता है",
-    "Ouvre la note pour préparer la réunion": "मीटिंग की तैयारी के लिए नोट खोलता है",
     "Aucun agenda relié pour l'instant.": "अभी कोई कैलेंडर जुड़ा नहीं है।",
     "Lecture de l'agenda…": "कैलेंडर पढ़ा जा रहा है…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "कोई कैलेंडर जुड़ा नहीं। सेटिंग्स (गियर आइकन) के “Google Calendar” भाग में अपना Google Calendar जोड़ें।",
-    "Aucun rendez-vous dans les 15 prochains jours.": "अगले 15 दिनों में कोई अपॉइंटमेंट नहीं।",
     "Mode focus": "फ़ोकस मोड",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "मुझे बताएँ कि आप किस पर और कितनी देर काम करना चाहते हैं। मैं आपके काम को छोटे चरणों में बाँट दूँगा; एक छोटी विंडो टाइमर और मौजूदा चरण के साथ बाकी विंडो के ऊपर बनी रहती है।",
     "Sur quoi veux-tu travailler ?": "आप किस पर काम करना चाहते हैं?",
@@ -2133,4 +2124,9 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Importer des .md (Claude)": ".md फ़ाइलें आयात करें (Claude)",
   "Aucun skill importé.": "कोई skill आयात नहीं हुआ।",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis के जवाब के नीचे « → Skill » उसे दोबारा इस्तेमाल होने वाले skill के रूप में सहेजता है ; होम पर « .md फ़ाइलें आयात करें (Claude) » आपकी .md फ़ाइलें ले आता है।",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "सेटिंग्स में जोड़ने के बाद, आपका कैलेंडर अगली मुलाक़ातें मीटिंग में दिखाता है, नोट्स के लिए तैयार। फ़ोकस टैब किसी काम को चरणों में बाँटता है ताकि आप एकाग्र रहें।",
 });

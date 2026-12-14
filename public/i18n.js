@@ -907,7 +907,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Des notes de réunion toutes seules": "Meeting notes that write themselves",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Open Notes: Jarvis transcribes your meeting live, writes a summary and pulls out the tasks to do.",
     "Agenda et mode focus": "Calendar and focus mode",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "The calendar shows your upcoming meetings and prepares your notes. The Focus tab splits a task into steps to help you concentrate.",
     "Branche tes outils": "Connect your tools",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "Send a recap to Slack or Teams, by e-mail, to Notion… Connect your tools in the settings: nothing is sent before you click.",
     "Précédent": "Previous",
@@ -1071,11 +1070,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Gras (Ctrl+B)": "Bold (Ctrl+B)", "Italique (Ctrl+I)": "Italic (Ctrl+I)", "Souligné (Ctrl+U)": "Underline (Ctrl+U)", "Titre": "Heading", "Liste à puces": "Bulleted list",
     "Liste numérotée": "Numbered list", "Lien": "Link", "Effacer la mise en forme": "Clear formatting", "Contenu de l'e-mail": "E-mail content", "Les deux": "Both",
     "Adresse du lien :": "Link address:", "Ajoute au moins un destinataire.": "Add at least one recipient.", "Envoi…": "Sending…", "Adresse invalide": "Invalid address", "adresse@exemple.fr": "address@example.com",
-    "Agenda": "Calendar", "Actualiser": "Refresh", "Relire l'agenda": "Reload the calendar", "Toute la journée": "All day", "Pas d'autre détail.": "No other details.",
-    "Rejoindre la réunion ↗": "Join the meeting ↗", "Rejoindre": "Join", "Ouvre la note, lance l'enregistrement et la visio": "Opens the note, starts recording and the video call",
-    "Ouvre la note pour préparer la réunion": "Opens the note to prepare the meeting", "Aucun agenda relié pour l'instant.": "No calendar linked yet.", "Lecture de l'agenda…": "Reading the calendar…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "No calendar linked. Add your Google Calendar in the settings (gear icon), “Google Calendar” section.",
-    "Aucun rendez-vous dans les 15 prochains jours.": "No appointments in the next 15 days.",
+    "Agenda": "Calendar", "Actualiser": "Refresh", "Rejoindre": "Join",
+    "Aucun agenda relié pour l'instant.": "No calendar linked yet.", "Lecture de l'agenda…": "Reading the calendar…",
     "Mode focus": "Focus mode", "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Tell me what you want to work on and for how long. I'll break your task into small steps; a small window stays on top of your windows with the timer and the current step.",
     "Sur quoi veux-tu travailler ?": "What do you want to work on?", "Pendant combien de temps ?": "For how long?", "min": "min",
     "Sites et applis qui me distraient": "Sites and apps that distract me", "Si l'un d'eux passe au premier plan pendant la session, un rappel s'affiche en grand par-dessus ton écran. Sépare-les par des virgules.": "If one of them comes to the front during the session, a big reminder appears over your screen. Separate them with commas.",
@@ -1628,6 +1624,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "In the Agents window, create hats (SEO expert, marketing lead…): Jarvis, Iris and your agents put them on when your request calls for it.",
     "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "At the top of the Assistant (Ctrl + click on the sphere), pick its AI model and the hat it wears.",
     "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "When your request is unclear, Jarvis asks you a question with answers to click instead of guessing.",
+    // tutorial without the Agenda window (#342)
+    "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Once linked in the settings, your calendar puts your next appointments in Meeting, ready for your notes. The Focus tab splits a task into steps to help you stay focused.",
   };
   // sentences with a variable part
   const RULES = [
@@ -1823,7 +1821,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
   if (LANG === "fr") return;
 
   // never translate the user's own content
-  const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #note-summary, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, .agenda-item .agenda-title, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';
+  const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #note-summary, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';
   const ATTRS = ["placeholder", "title", "aria-label"];
   const skip = (el) => !el || (el.closest && el.closest(SKIP));
   // labels (placeholder, tooltip) are always interface text, even on a text box or inside the transcript;

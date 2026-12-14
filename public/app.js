@@ -1557,7 +1557,7 @@ $("tags-toggle").addEventListener("click", () => {
   showList();
 });
 $("drawer-close").addEventListener("click", closeDrawer);
-scrim.addEventListener("click", () => { closeDrawer(); closeAgenda(); });
+scrim.addEventListener("click", () => { closeDrawer(); });
 $("detail-back").addEventListener("click", showList);
 $("detail-resume").addEventListener("click", () => {
   if (!viewing || busy) return;
@@ -1580,7 +1580,7 @@ $("detail-delete").addEventListener("click", async () => {
   showList();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
+  if (e.key === "Escape") { closeDrawer(); $("setup").hidden = true; $("focus").hidden = true; }
 });
 
 // "My computer": measured only while the side panel is open and the page is visible.
@@ -1966,7 +1966,6 @@ async function loadAgenda(force = false) {
   try {
     agendaData = await (await fetch("/api/agenda" + (force ? "?refresh=1" : ""), { signal: AbortSignal.timeout(20000) })).json();
   } catch (_) {}
-  renderAgenda();
   refreshAgendaState();
   checkMeetingStart();
 }
@@ -1979,99 +1978,6 @@ function agendaDay(iso) {
   if (k(d) === k(tomorrow)) return "Demain";
   const s = d.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" });
   return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function renderAgenda() {
-  const box = $("agenda-list");
-  box.innerHTML = "";
-  if (!agendaData.configured) {
-    box.innerHTML = '<p class="empty">Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».</p>';
-    return;
-  }
-  if (agendaData.error) {
-    const p = document.createElement("p");
-    p.className = "empty";
-    p.textContent = "Impossible de lire l'agenda : " + agendaData.error;
-    box.appendChild(p);
-  }
-  const now = Date.now();
-  const list = agendaData.events.filter((e) => Date.parse(e.end) > now - 2 * 3600000);
-  if (!list.length && !agendaData.error) { box.innerHTML = '<p class="empty">Aucun rendez-vous dans les 15 prochains jours.</p>'; return; }
-  let lastDay = "";
-  for (const e of list) {
-    const day = agendaDay(e.start);
-    if (day !== lastDay) {
-      const h = document.createElement("div");
-      h.className = "day";
-      h.textContent = day;
-      box.appendChild(h);
-      lastDay = day;
-    }
-    const s = Date.parse(e.start), en = Date.parse(e.end);
-    const live = !e.allDay && now >= s && now < en;
-    // A link inside a <button> is not clickable.
-    const b = document.createElement("div");
-    b.className = "agenda-item" + (live ? " now" : "") + (en < now ? " past" : "");
-    b.tabIndex = 0;
-    b.setAttribute("role", "button");
-    const time = document.createElement("span");
-    time.className = "agenda-time";
-    time.textContent = e.allDay ? "Toute la journée" : `${tFmt(e.start)} – ${tFmt(e.end)}` + (live ? " · en cours" : "");
-    const title = document.createElement("span");
-    title.className = "agenda-title";
-    title.textContent = e.title;
-    const more = document.createElement("div");
-    more.className = "agenda-more";
-    const who = e.attendees.map((a) => a.name || a.email).filter(Boolean);
-    const lines = [];
-    if (who.length) lines.push("Avec : " + who.join(", "));
-    if (e.location) lines.push("Lieu : " + e.location);
-    if (e.description) lines.push(e.description.replace(/<[^>]+>/g, " ").replace(/[ \t]+\n/g, "\n").trim().slice(0, 400));
-    const det = document.createElement("div");
-    det.className = "agenda-detail";
-    det.textContent = lines.join("\n") || "Pas d'autre détail.";
-    more.appendChild(det);
-    if (e.link) {
-      const a = document.createElement("a");
-      a.className = "agenda-join";
-      a.href = e.link; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = "Rejoindre la réunion ↗";
-      a.addEventListener("click", (ev) => ev.stopPropagation());
-      more.appendChild(a);
-    }
-    if (!e.allDay && en > now && typeof openFromEvent === "function") {
-      const soon = now >= s - 15 * 60000 && !!e.link;
-      const existing = (typeof notesCache !== "undefined" ? notesCache : []).find((n) => n.eventId === e.id);
-      const act = document.createElement("button");
-      act.type = "button";
-      act.className = soon ? "btn-primary small agenda-act" : "btn-ghost agenda-act";
-      act.textContent = existing ? "Ouvrir la note" : soon ? "Rejoindre" : "Préparer";
-      act.title = soon ? "Ouvre la note, lance l'enregistrement et la visio" : "Ouvre la note pour préparer la réunion";
-      act.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        closeAgenda();
-        if (soon && !existing) window.open(e.link, "_blank", "noopener");
-        openFromEvent(e, soon && !existing);
-      });
-      b.append(time, title, act, more);
-    } else b.append(time, title, more);
-    const toggle = () => b.classList.toggle("open");
-    b.addEventListener("click", toggle);
-    b.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target === b) toggle(); });
-    box.appendChild(b);
-  }
-}
-
-function openAgenda() {
-  $("agenda").classList.add("open");
-  $("agenda").setAttribute("aria-hidden", "false");
-  scrim.hidden = false;
-  loadAgenda();
-}
-function closeAgenda() {
-  $("agenda").classList.remove("open");
-  $("agenda").setAttribute("aria-hidden", "true");
-  if (!drawer.classList.contains("open")) scrim.hidden = true;
 }
 
 let bannerEvent = null;
@@ -2099,9 +2005,6 @@ function refreshAgendaState() {
     : `Agenda relié : ${agendaData.events.length} rendez-vous sur les 15 prochains jours. Jarvis peut répondre à tes questions sur ton agenda.`;
 }
 
-$("agenda-btn").addEventListener("click", openAgenda);
-$("agenda-close").addEventListener("click", closeAgenda);
-$("agenda-refresh").addEventListener("click", () => loadAgenda(true));
 $("agenda-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const url = $("agenda-input").value.trim();
@@ -2255,7 +2158,7 @@ function showUpdateCard(u) {
 function placeUpdateChip() {
   const bar = document.querySelector(".topbar"), chip = $("update-chip"), actions = bar.querySelector(".top-actions");
   // measured from its place among the bar's actions; it may have been moved to the rail last time
-  if (chip.parentNode !== actions) actions.insertBefore(chip, $("agenda-btn"));
+  if (chip.parentNode !== actions) actions.insertBefore(chip, $("settings-btn"));
   bar.classList.remove("chip-left", "chip-dot");
   chip.style.left = chip.style.top = "";
   if (chip.hidden) return;

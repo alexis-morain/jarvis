@@ -890,7 +890,6 @@ I18N_PACKS.es = {
     "Des notes de réunion toutes seules": "Notas de reunión que se escriben solas",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Abre Notas: Jarvis transcribe tu reunión en directo, escribe un resumen y extrae las tareas pendientes.",
     "Agenda et mode focus": "Agenda y modo focus",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "La agenda muestra tus próximas reuniones y prepara tus notas. La pestaña Enfoque divide una tarea en pasos para que te concentres.",
     "Branche tes outils": "Conecta tus herramientas",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "Envía un resumen a Slack o Teams, por correo, a Notion… Conecta tus herramientas en los ajustes: nada se envía antes de que hagas clic.",
     "Précédent": "Anterior",
@@ -1145,17 +1144,9 @@ I18N_PACKS.es = {
     "adresse@exemple.fr": "direccion@ejemplo.com",
     "Agenda": "Agenda",
     "Actualiser": "Actualizar",
-    "Relire l'agenda": "Recargar la agenda",
-    "Toute la journée": "Todo el día",
-    "Pas d'autre détail.": "Sin más detalles.",
-    "Rejoindre la réunion ↗": "Unirse a la reunión ↗",
     "Rejoindre": "Unirse",
-    "Ouvre la note, lance l'enregistrement et la visio": "Abre la nota, inicia la grabación y la videollamada",
-    "Ouvre la note pour préparer la réunion": "Abre la nota para preparar la reunión",
     "Aucun agenda relié pour l'instant.": "Aún no hay ninguna agenda vinculada.",
     "Lecture de l'agenda…": "Leyendo la agenda…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "Ninguna agenda vinculada. Añade tu Google Calendar en los ajustes (icono del engranaje), sección «Google Calendar».",
-    "Aucun rendez-vous dans les 15 prochains jours.": "No hay citas en los próximos 15 días.",
     "Mode focus": "Modo concentración",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Dime en qué quieres trabajar y durante cuánto tiempo. Divido tu tarea en pequeños pasos; una ventanita queda por encima de tus ventanas con el temporizador y el paso actual.",
     "Sur quoi veux-tu travailler ?": "¿En qué quieres trabajar?",
@@ -2133,4 +2124,9 @@ Object.assign(I18N_PACKS.es.strings, {
   "Importer des .md (Claude)": "Importar archivos .md (Claude)",
   "Aucun skill importé.": "Ningún skill importado.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Bajo una respuesta de Jarvis, « → Skill » la guarda como un skill reutilizable ; en el inicio, « Importar archivos .md (Claude) » recupera tus archivos .md.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.es.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Una vez vinculado en los ajustes, tu calendario coloca tus próximas citas en Reunión, listas para tus notas. La pestaña Enfoque divide una tarea en pasos para que mantengas la concentración.",
 });

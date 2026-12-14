@@ -94,9 +94,8 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 
 **The sphere near the cursor**: while you dictate into another app (holding Ctrl + Windows, or continuous dictation), a small sphere follows the text cursor. It reacts to your voice, turns while the text is being transcribed, and disappears as soon as the text is written. It never takes the focus: you keep typing in your app. If the app does not say where its cursor is, the sphere stays near the mouse. If dictation fails, it shows a short message: click it to open the AI settings. To turn it off: right-click the Jarvis icon next to the clock > **Sphère près du curseur pendant la dictée** (Sphere near the cursor while dictating).
 
-**Calendar** (calendar button at the top right):
-- Connect your Google Calendar once: Réglages > **Agenda Google**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
-- The calendar panel shows your appointments for the next 15 days; click one to see the guests, the place and the video-call link.
+**Calendar** (no button any more: its appointments show in the Meeting app):
+- Connect your Google Calendar once: Réglages > **Agenda**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
 - When an appointment starts, a notification appears next to the clock and a banner shows up in Jarvis.
 - You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to the chosen AI with your questions).
 
@@ -109,7 +108,6 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 **Réunions tab** (Meetings, the first tab at the top, open at launch): meeting notes.
 - **+ Nouvelle note** (New note): opens a note and starts recording. Jarvis records two separate tracks: your microphone (you) and your PC's sound (the other people in the call). Remember to tell them.
 - Today's and tomorrow's appointments appear at the top: **Démarrer** (Start, for an appointment in progress or starting within 15 minutes) opens the note and records; **Préparer** (Prepare) opens the note without recording. The "your appointment is starting" banner also offers **Prendre des notes** (Take notes).
-- **Calendar** (calendar button): click an appointment to see its details and the **Rejoindre la réunion** (Join the meeting) link. On the right: **Préparer** (opens the note), **Rejoindre** (Join: only if there is a video-call link and it starts within 15 minutes; opens the call, the note and the recording) or **Ouvrir la note** (Open the note).
 - In a note linked to an appointment with a video call, **Rejoindre la visio** (Join the call) appears above the text bar until the meeting is over.
 - Notes are written in markdown, formatted as you type: `# ` heading, `## ` subheading, `- ` list, `1. ` numbered list, `> ` quote, `**bold**`, `*italic*`, `` `code` ``. Tab / Shift+Tab to indent a list item. Everything is saved automatically.
 - At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: the chosen AI answers from your notes).

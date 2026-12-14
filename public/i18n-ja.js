@@ -890,7 +890,6 @@ I18N_PACKS.ja = {
     "Des notes de réunion toutes seules": "会議ノートが自動で完成",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "「ノート」を開くと、Jarvis が会議をリアルタイムで文字起こしし、要約を書き、やるべきタスクを抜き出します。",
     "Agenda et mode focus": "予定とフォーカスモード",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "予定には今後の会議が表示され、ノートも準備されます。「集中」タブは、作業を小さなステップに分けて集中を助けます。",
     "Branche tes outils": "ツールをつなぐ",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "議事録を Slack や Teams、メール、Notion などに送れます。設定でツールをつないでください。クリックするまで何も送信されません。",
     "Précédent": "戻る",
@@ -1145,17 +1144,9 @@ I18N_PACKS.ja = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "カレンダー",
     "Actualiser": "更新",
-    "Relire l'agenda": "カレンダーを再読み込み",
-    "Toute la journée": "終日",
-    "Pas d'autre détail.": "その他の詳細はありません。",
-    "Rejoindre la réunion ↗": "会議に参加 ↗",
     "Rejoindre": "参加",
-    "Ouvre la note, lance l'enregistrement et la visio": "ノートを開き、録音とビデオ通話を開始します",
-    "Ouvre la note pour préparer la réunion": "ノートを開いて会議の準備をします",
     "Aucun agenda relié pour l'instant.": "カレンダーはまだ連携されていません。",
     "Lecture de l'agenda…": "カレンダーを読み込んでいます…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "カレンダーが連携されていません。設定（歯車アイコン）の「Google Calendar」セクションで Google カレンダーを追加してください。",
-    "Aucun rendez-vous dans les 15 prochains jours.": "今後 15 日間に予定はありません。",
     "Mode focus": "集中モード",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "何にどれくらい取り組みたいか教えてください。タスクを小さなステップに分けます。小さなウィンドウがタイマーと現在のステップを表示して、他のウィンドウの上に表示され続けます。",
     "Sur quoi veux-tu travailler ?": "何に取り組みますか？",
@@ -2133,4 +2124,9 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Importer des .md (Claude)": ".md ファイルを読み込む（Claude）",
   "Aucun skill importé.": "インポートされた skill はありません。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis の返答の下にある「 → Skill 」で、その返答を再利用できる skill として保存できます。ホームの「 .md ファイルを読み込む（Claude）」で .md ファイルを取り込めます。",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "設定で連携すると、次の予定が「会議」に表示され、すぐにメモを取れます。「集中」タブはタスクをステップに分けて集中を助けます。",
 });

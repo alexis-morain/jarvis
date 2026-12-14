@@ -890,7 +890,6 @@ I18N_PACKS.ru = {
     "Des notes de réunion toutes seules": "Заметки о встречах пишутся сами",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Открой «Заметки»: Jarvis расшифровывает встречу в реальном времени, пишет резюме и выделяет задачи.",
     "Agenda et mode focus": "Календарь и режим фокуса",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Календарь показывает ближайшие встречи и готовит заметки. Вкладка «Фокус» делит задачу на шаги, чтобы легче сосредоточиться.",
     "Branche tes outils": "Подключи свои инструменты",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "Отправляй итоги в Slack или Teams, по e-mail, в Notion… Подключи инструменты в настройках: ничего не уходит без твоего нажатия.",
     "Précédent": "Назад",
@@ -1145,17 +1144,9 @@ I18N_PACKS.ru = {
     "adresse@exemple.fr": "adres@primer.ru",
     "Agenda": "Календарь",
     "Actualiser": "Обновить",
-    "Relire l'agenda": "Перезагрузить календарь",
-    "Toute la journée": "Весь день",
-    "Pas d'autre détail.": "Других подробностей нет.",
-    "Rejoindre la réunion ↗": "Присоединиться к встрече ↗",
     "Rejoindre": "Войти",
-    "Ouvre la note, lance l'enregistrement et la visio": "Открывает заметку, запускает запись и видеозвонок",
-    "Ouvre la note pour préparer la réunion": "Открывает заметку, чтобы подготовить встречу",
     "Aucun agenda relié pour l'instant.": "Календарь ещё не подключён.",
     "Lecture de l'agenda…": "Читаю календарь…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "Календарь не подключён. Добавьте Google Календарь в настройках (значок шестерёнки), раздел «Google Calendar».",
-    "Aucun rendez-vous dans les 15 prochains jours.": "Нет встреч в ближайшие 15 дней.",
     "Mode focus": "Режим фокуса",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Скажите, над чем хотите поработать и сколько времени. Я разобью задачу на маленькие шаги; маленькое окно останется поверх остальных с таймером и текущим шагом.",
     "Sur quoi veux-tu travailler ?": "Над чем вы хотите поработать?",
@@ -2133,4 +2124,9 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Importer des .md (Claude)": "Импортировать файлы .md (Claude)",
   "Aucun skill importé.": "Ни один skill не импортирован.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Под ответом Джарвиса кнопка « → Skill » сохраняет его как повторно используемый skill ; на главной « Импортировать файлы .md (Claude) » подхватывает ваши файлы .md.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "После подключения в настройках календарь показывает ближайшие встречи во вкладке «Встреча», готовые для заметок. Вкладка «Фокус» разбивает задачу на шаги, чтобы не терять концентрацию.",
 });

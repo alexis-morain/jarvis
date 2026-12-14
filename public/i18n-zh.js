@@ -890,7 +890,6 @@ I18N_PACKS.zh = {
     "Des notes de réunion toutes seules": "会议记录自动完成",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "打开“笔记”：Jarvis 会实时转写会议，生成摘要并提取待办任务。",
     "Agenda et mode focus": "日程与专注模式",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "日程显示你接下来的会议并准备笔记。“专注”标签页把任务拆成几个步骤，帮你集中注意力。",
     "Branche tes outils": "连接你的工具",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "把会议纪要发送到 Slack 或 Teams、邮件、Notion……在设置中连接你的工具：点击之前不会发送任何内容。",
     "Précédent": "上一步",
@@ -1145,17 +1144,9 @@ I18N_PACKS.zh = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "日历",
     "Actualiser": "刷新",
-    "Relire l'agenda": "重新加载日历",
-    "Toute la journée": "全天",
-    "Pas d'autre détail.": "没有其他详情。",
-    "Rejoindre la réunion ↗": "加入会议 ↗",
     "Rejoindre": "加入",
-    "Ouvre la note, lance l'enregistrement et la visio": "打开笔记，开始录音并加入视频通话",
-    "Ouvre la note pour préparer la réunion": "打开笔记以准备会议",
     "Aucun agenda relié pour l'instant.": "尚未关联日历。",
     "Lecture de l'agenda…": "正在读取日历…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "未关联日历。请在设置（齿轮图标）的“Google Calendar”部分添加你的 Google 日历。",
-    "Aucun rendez-vous dans les 15 prochains jours.": "未来 15 天内没有日程。",
     "Mode focus": "专注模式",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "告诉我你想做什么、做多久。我会把任务拆成小步骤；一个小窗口会停留在所有窗口上方，显示计时器和当前步骤。",
     "Sur quoi veux-tu travailler ?": "你想做什么？",
@@ -2133,4 +2124,9 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Importer des .md (Claude)": "导入 .md 文件（Claude）",
   "Aucun skill importé.": "未导入任何 skill。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "在设置中关联后，你的日历会把接下来的日程放进“会议”，方便你记笔记。“专注”标签会把任务拆成步骤，帮你保持专注。",
 });
