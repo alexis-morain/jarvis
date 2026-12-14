@@ -44,6 +44,26 @@ r = casq.edit("expert-seo", { name: "SEO", consigne: "c" });
 assert.strictEqual(r.casquette.id, "seo");
 assert.ok(casq.remove("seo").ok && casq.remove("seo").error);
 
+// ---- the read-only scan of Claude Code's skills (#330), pointed at a fake ~/.claude ----
+const claudeDir = path.join(tmp, "claude");
+fs.mkdirSync(path.join(claudeDir, "skills", "seo"), { recursive: true });
+fs.mkdirSync(path.join(claudeDir, "commands"), { recursive: true });
+fs.mkdirSync(path.join(claudeDir, "proj", ".claude", "commands"), { recursive: true });
+fs.writeFileSync(path.join(claudeDir, "skills", "seo", "SKILL.md"), "---\nname: Expert SEO\ndescription: Référencement d'un site\n---\n\nTu pars de l'intention de recherche.\n");
+fs.writeFileSync(path.join(claudeDir, "commands", "deploy.md"), "Déploie le site proprement.\n");
+fs.writeFileSync(path.join(claudeDir, "proj", ".claude", "commands", "proj-cmd.md"), "Commande du projet.\n");
+fs.writeFileSync(path.join(claudeDir, "skills", "seo", "notes.md"), "not a skill: only SKILL.md counts\n");
+fs.writeFileSync(path.join(claudeDir, ".claude.json"), JSON.stringify({ projects: { [path.join(claudeDir, "proj")]: {} } }));
+process.env.CLAUDE_CONFIG_DIR = claudeDir;
+let scan = casq.scanClaude();
+const byName = (n) => scan.items.find((i) => i.name === n);
+assert.deepStrictEqual(scan.items.map((i) => i.name).sort(), ["Expert SEO", "deploy", "proj-cmd"].sort(), "SKILL.md of skills, every command .md, the project's .claude too; notes.md left out");
+assert.strictEqual(byName("Expert SEO").about, "Référencement d'un site");
+assert.strictEqual(byName("Expert SEO").kind, "skill");
+assert.match(byName("Expert SEO").body, /intention de recherche/);
+assert.strictEqual(byName("deploy").kind, "command");
+delete process.env.CLAUDE_CONFIG_DIR;
+
 // ---- clarify.js ----
 assert.deepStrictEqual(clarify.parse("Bonjour"), { text: "Bonjour", ask: null });
 let q = clarify.parse("Quel ton ? [[QUESTION: Quel ton ? | Formel | Amical | formel | A | B | C]]");
@@ -62,7 +82,7 @@ assert.strictEqual(clarify.parse("[[QUESTION: | a]]").ask, null, "no question, n
   fs.writeFileSync(path.join(data, "casquettes.json"), JSON.stringify({ items: [{ id: "expert-seo", name: "Expert SEO", about: "Référencement", consigne: "Tu pars de l'intention de recherche.", icon: "🔎", model: null, agents: [] }] }));
   const port = 47980 + Math.floor(Math.random() * 15);
   const srv = spawn(process.execPath, ["-r", path.join(__dirname, "fixtures", "fetch-mock-casquettes.js"), path.join(__dirname, "..", "server.js")],
-    { env: { ...process.env, JARVIS_DATA: data, JARVIS_PORT: String(port) }, stdio: ["ignore", "pipe", "pipe"] });
+    { env: { ...process.env, JARVIS_DATA: data, JARVIS_PORT: String(port), CLAUDE_CONFIG_DIR: claudeDir }, stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   srv.stdout.on("data", (d) => { out += d; });
   srv.stderr.on("data", (d) => { out += d; });
@@ -132,6 +152,15 @@ assert.strictEqual(clarify.parse("[[QUESTION: | a]]").ask, null, "no question, n
     assert.strictEqual(saved.chains.assistant[0].model, last.model, "kept by other saves");
     assert.ok(!saved.assistantModel, "assistantModel became the Assistant's list");
     assert.notStrictEqual(saved.chains.dialogue[0].model, last.model, "the Dialogue's list is not touched");
+
+    // a skill born from the conversation (#330): the tag becomes a confirmation card, the text stays clean
+    x = await ask("relis ce texte");
+    assert.strictEqual(x.body.text, "Voici un skill.");
+    assert.deepStrictEqual(x.body.actions, [{ type: "casquette", name: "Relecteur", about: "quand un texte doit être relu", consigne: "Tu corriges sans changer le ton." }]);
+    assert.ok(prompts().some((p) => p.includes("CREER_SKILL")), "the prompt documents the tag");
+    // the scan route of the fake ~/.claude above
+    x = await call("GET", "/api/casquettes/claude", null, true);
+    assert.ok((x.body.items || []).some((i) => i.name === "Expert SEO"), JSON.stringify(x.body).slice(0, 200));
 
     // routes: Jarvis's own page only
     assert.strictEqual((await call("POST", "/api/casquettes", { name: "a", consigne: "b" })).status, 403);

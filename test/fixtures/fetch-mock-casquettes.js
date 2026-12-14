@@ -16,6 +16,7 @@ global.fetch = async (url, opts = {}) => {
     if (/seo/i.test(question)) text = sys.includes("<<<CASQUETTE>>>") ? "Voici trois mots-clés." : "[[CASQUETTE: Expert SEO]]";
     else if (/brouillon/.test(question)) text = "Quel ton veux-tu ? [[QUESTION: Quel ton ? | Formel | Amical | Formel]]";
     else if (/retiens/.test(question)) text = "C'est noté. [[MEMOIRE: Il aime le rouge.]]";
+    else if (/relis/.test(question)) text = "Voici un skill.\n[[CREER_SKILL: Relecteur | quand un texte doit être relu | Tu corriges sans changer le ton.]]";
     return json(200, { candidates: [{ content: { parts: [{ text }] } }], usageMetadata: { promptTokenCount: 10, cachedContentTokenCount: 0 } });
   }
   if (/generativelanguage/.test(url)) return json(200, { models: [] });
