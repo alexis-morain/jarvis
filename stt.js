@@ -314,6 +314,7 @@ const keyPrint = (usage, settings, keys) => (item) => chain.fingerprint(chain.ke
 
 // input: a WAV (path or Buffer) with { track }, or { mic, pc } for both tracks of the same chunk.
 // The transcription list is walked in order, skipping paused models: any failure moves on to the next model.
+// opts.onFailure(item, r, kind): each model that failed and was left behind (transcription.log, #363).
 // Returns { segments: [{ track, speaker, start_time, end_time, text }], used: { engine, host }, via } with times from the start of the chunk,
 // or { retry: true, error } when no model could do it: the caller keeps the audio and tries again later.
 async function transcribeChunk(input, opts = {}) {
@@ -321,7 +322,7 @@ async function transcribeChunk(input, opts = {}) {
   const tracks = normaliseTracks(input, opts.track);
   if (!tracks.mic && !tracks.pc) return { segments: [] };
   const r = await chain.run(listOf("transcription", settings), (item) => chunkWith(item, tracks, { settings, keys, language, opts }),
-    { states: cfg.states, keyPrint: keyPrint("transcription", settings, keys), switchAll: true });
+    { states: cfg.states, keyPrint: keyPrint("transcription", settings, keys), switchAll: true, ...(opts.onFailure ? { onFailure: opts.onFailure } : {}) });
   if (r.ok) return { segments: r.segments, used: usedBy(r.item), via: chain.labelOf(r.item) };
   if (r.empty) return fail("noModel");
   if (r.paused) return fail("allPaused");
