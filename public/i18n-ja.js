@@ -2121,7 +2121,7 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "ロールは最大 $1 個です。",
 });
 
-Object.assign(I18N_PACKS.ja, {
+Object.assign(I18N_PACKS.ja.strings, {
   "Un service manque": "サービスが見つかりません",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis が MCP サーバーが接続されていないサービスを必要とするとき、「サービスが見つかりません」カードを表示します：ボタンで設定を開いて接続できます。",
 });
@@ -2133,4 +2133,13 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Importer des .md (Claude)": ".md ファイルを読み込む（Claude）",
   "Aucun skill importé.": "インポートされた skill はありません。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis の返答の下にある「 → Skill 」で、その返答を再利用できる skill として保存できます。ホームの「 .md ファイルを読み込む（Claude）」で .md ファイルを取り込めます。",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Ajouter le service": "サービスを追加",
+  "C'est branché : reprendre ma demande": "接続しました：依頼を再開",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis はまだ「$1」にアクセスできません。設定でその MCP サーバーを追加してから、依頼を再開してください。",
 });

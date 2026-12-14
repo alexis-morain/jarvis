@@ -2121,7 +2121,7 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "角色最多 $1 个。",
 });
 
-Object.assign(I18N_PACKS.zh, {
+Object.assign(I18N_PACKS.zh.strings, {
   "Un service manque": "缺少一个服务",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "当 Jarvis 需要一个 MCP 服务器未连接的服务时，它会显示一张「缺少一个服务」卡片：按钮会打开设置来进行连接。",
 });
@@ -2133,4 +2133,13 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Importer des .md (Claude)": "导入 .md 文件（Claude）",
   "Aucun skill importé.": "未导入任何 skill。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Ajouter le service": "添加该服务",
+  "C'est branché : reprendre ma demande": "已接入：继续我的请求",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis 还无法访问“$1”。请在设置中添加它的 MCP 服务器，然后继续你的请求。",
 });

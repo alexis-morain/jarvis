@@ -2121,7 +2121,7 @@ Object.assign(I18N_PACKS.es.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "No más de $1 gorras.",
 });
 
-Object.assign(I18N_PACKS.es, {
+Object.assign(I18N_PACKS.es.strings, {
   "Un service manque": "Falta un servicio",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Cuando Jarvis necesita un servicio cuyo servidor MCP no está conectado, te muestra una tarjeta «Falta un servicio»: el botón abre los ajustes para conectarlo.",
 });
@@ -2133,4 +2133,13 @@ Object.assign(I18N_PACKS.es.strings, {
   "Importer des .md (Claude)": "Importar archivos .md (Claude)",
   "Aucun skill importé.": "Ningún skill importado.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Bajo una respuesta de Jarvis, « → Skill » la guarda como un skill reutilizable ; en el inicio, « Importar archivos .md (Claude) » recupera tus archivos .md.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.es.strings, {
+  "Ajouter le service": "Añadir el servicio",
+  "C'est branché : reprendre ma demande": "Ya está conectado: retomar mi petición",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis aún no tiene acceso a «$1». Añade su servidor MCP en los ajustes y luego retoma tu petición.",
 });

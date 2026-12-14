@@ -2121,7 +2121,7 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "$1টির বেশি ভূমিকা নয়।",
 });
 
-Object.assign(I18N_PACKS.bn, {
+Object.assign(I18N_PACKS.bn.strings, {
   "Un service manque": "একটি পরিষেবা নেই",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis যখন এমন একটি পরিষেবার প্রয়োজন যার MCP সার্ভার সংযুক্ত নয়, তখন সে «একটি পরিষেবা নেই» কার্ড দেখায়: বোতামটি সেটিংস খুলে এটি সংযোগ করতে দেয়।",
 });
@@ -2133,4 +2133,13 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Importer des .md (Claude)": ".md ফাইল আমদানি করুন (Claude)",
   "Aucun skill importé.": "কোনো skill আমদানি হয়নি।",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis-এর উত্তরের নিচে « → Skill » সেটিকে বারবার ব্যবহারযোগ্য skill হিসেবে সংরক্ষণ করে ; হোম পেজে « .md ফাইল আমদানি করুন (Claude) » আপনার .md ফাইলগুলো নিয়ে আসে।",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Ajouter le service": "সার্ভিস যোগ করুন",
+  "C'est branché : reprendre ma demande": "যুক্ত হয়েছে: আমার অনুরোধ আবার চালান",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis-এর এখনও “$1”-এ অ্যাক্সেস নেই। সেটিংসে এর MCP সার্ভার যোগ করুন, তারপর আপনার অনুরোধ আবার করুন।",
 });

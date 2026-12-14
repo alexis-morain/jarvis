@@ -1628,9 +1628,14 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "In the Agents window, create hats (SEO expert, marketing lead…): Jarvis, Iris and your agents put them on when your request calls for it.",
     "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "At the top of the Assistant (Ctrl + click on the sphere), pick its AI model and the hat it wears.",
     "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "When your request is unclear, Jarvis asks you a question with answers to click instead of guessing.",
+    // « Un service manque » card for a service with no MCP server, and the retry (#345)
+    "Ajouter le service": "Add the service",
+    "C'est branché : reprendre ma demande": "It's plugged in: resume my request",
   };
   // sentences with a variable part
   const RULES = [
+    // « Un service manque » card for a service with no MCP server, and the retry (#345)
+    [/^Jarvis n'a pas encore accès à « (.+) »\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\.$/, "Jarvis has no access to “$1” yet. Add its MCP server in the settings, then resume your request."],
     // casquettes (#302)
     [/^Casquette : (.+)$/, "Hat: $1"], [/^Pas plus de (\d+) casquettes\.$/, "No more than $1 hats."],
     // local inferers (providers.js)

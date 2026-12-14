@@ -2121,7 +2121,7 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "Не больше $1 ролей.",
 });
 
-Object.assign(I18N_PACKS.ru, {
+Object.assign(I18N_PACKS.ru.strings, {
   "Un service manque": "Не хватает сервиса",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Когда Джарвису нужен сервис, сервер MCP которого не подключён, он показывает карточку «Не хватает сервиса»: кнопка открывает настройки, чтобы подключить его.",
 });
@@ -2133,4 +2133,13 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Importer des .md (Claude)": "Импортировать файлы .md (Claude)",
   "Aucun skill importé.": "Ни один skill не импортирован.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Под ответом Джарвиса кнопка « → Skill » сохраняет его как повторно используемый skill ; на главной « Импортировать файлы .md (Claude) » подхватывает ваши файлы .md.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Ajouter le service": "Добавить сервис",
+  "C'est branché : reprendre ma demande": "Подключено: повторить мой запрос",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "У Jarvis пока нет доступа к «$1». Добавьте его MCP-сервер в настройках, затем повторите запрос.",
 });
