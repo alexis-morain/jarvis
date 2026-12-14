@@ -85,6 +85,7 @@ static class JarvisSetup
         { "planification.js", @"public\planification.js" },
         { "agents-ui.js", @"public\agents-ui.js" },
         { "ask-card.js", @"public\ask-card.js" },
+        { "proposal-card.js", @"public\proposal-card.js" },
         { "connect-card.js", @"public\connect-card.js" },
         { "casquettes-ui.js", @"public\casquettes-ui.js" },
         { "mail-ui.js", @"public\mail-ui.js" },
