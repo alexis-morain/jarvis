@@ -252,7 +252,7 @@
     if (r.connect && window.ConnectCard) log.append(window.ConnectCard.build(r.connect, async () => {
       const result = await post("/api/assistant/settings", {});
       if (result && result.error) say("error", T(result.error));
-    }));
+    }, () => ask(text)));
     if (r.connect && window.ConnectCard) scroll();
     // clarifying question (#302): the answer is the next question
     if (r.ask && window.AskCard) { log.append(window.AskCard.build(r.ask, (t) => ask(t))); scroll(); }

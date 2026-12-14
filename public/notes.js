@@ -1232,48 +1232,154 @@ async function copyNote(kind) {
   const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   const byName = (a, b) => a.name.localeCompare(b.name, "fr");
   const done = (o) => (/termin|annul|archiv|fini/i.test(o.state || "") ? 1 : 0);
-  const sels = () => [...$("np-fields").querySelectorAll("select")];
-  const fieldOf = (sel) => opts.fields.find((f) => f.name === sel.dataset.name);
+  const fold = (x) => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  // One control per Notion property: a list for select/status, chips + search for a relation (several pages, #339).
+  // get() is a string for a list, an array of page ids for a relation; set() takes either (older exports kept one id).
+  let ctls = [];
   const optOf = (f, id) => f.options.find((o) => o.id === id);
+  const asIds = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
   function optionsFor(f) {
     let list = f.options;
     if (f.type === "relation") {
-      for (const s of sels()) {
-        const g = fieldOf(s);
-        if (!g || g === f || g.type !== "relation" || !s.value) continue;
-        const chosen = optOf(g, s.value);
-        if (!chosen) continue;
-        const linked = list.filter((o) => o.links.includes(chosen.id) || chosen.links.includes(o.id));
+      for (const c of ctls) {
+        if (c.f === f || c.f.type !== "relation") continue;
+        const chosen = c.get().map((id) => optOf(c.f, id)).filter(Boolean);
+        if (!chosen.length) continue;
+        const linked = list.filter((o) => chosen.some((x) => o.links.includes(x.id) || x.links.includes(o.id)));
         if (linked.length) list = linked;
       }
     }
     return list.slice().sort((a, b) => done(a) - done(b) || byName(a, b));
   }
-  function refill(except) {
-    for (const s of sels()) {
-      if (s === except) continue;
-      const f = fieldOf(s), prev = s.value;
-      const list = optionsFor(f);
+  function selectCtl(f) {
+    const s = document.createElement("select");
+    s.dataset.name = f.name;
+    s.setAttribute("data-noi18n", ""); // Notion property options are the user's own data (the list lives outside #np-fields while open)
+    const c = { f, el: s, get: () => s.value, set: (v) => { s.value = asIds(v)[0] || ""; } };
+    c.refresh = () => {
+      const prev = s.value, list = optionsFor(f);
       s.innerHTML = "";
       s.add(new Option("— Aucun —", ""));
       for (const o of list) s.add(new Option(o.name + (done(o) ? " (" + o.state + ")" : ""), o.id));
       if (prev && !list.some((o) => o.id === prev) && optOf(f, prev)) s.add(new Option(optOf(f, prev).name, prev));
       s.value = prev;
-    }
+    };
+    s.addEventListener("change", () => refill(c));
+    return c;
   }
+  function relationCtl(f) {
+    let chosen = [];
+    const box = document.createElement("div");
+    box.className = "np-rel";
+    const chips = document.createElement("div");
+    chips.className = "np-rel-chips";
+    chips.setAttribute("data-noi18n", ""); // page names are the user's own
+    const q = document.createElement("input");
+    q.type = "search"; q.className = "np-rel-q"; q.autocomplete = "off";
+    q.placeholder = "Rechercher dans « " + (f.target || f.name) + " »…";
+    q.setAttribute("aria-label", f.name);
+    const list = document.createElement("div");
+    list.className = "np-rel-list"; list.hidden = true;
+    list.setAttribute("role", "listbox");
+    list.setAttribute("data-noi18n", "");
+    box.append(chips, q, list);
+    const c = { f, el: box, get: () => chosen.slice(), set: (v) => { chosen = asIds(v).filter((id) => optOf(f, id)); drawChips(); } };
+    function drawChips() {
+      chips.innerHTML = "";
+      for (const id of chosen) {
+        const o = optOf(f, id);
+        const chip = document.createElement("span");
+        chip.className = "np-chip";
+        chip.append(o ? o.name : "…");
+        const x = document.createElement("button");
+        x.type = "button"; x.textContent = "×";
+        x.title = tr("Retirer"); x.setAttribute("aria-label", x.title); // chips are skipped by i18n.js (page names)
+        x.addEventListener("click", () => { chosen = chosen.filter((y) => y !== id); drawChips(); refill(c); });
+        chip.append(x);
+        chips.append(chip);
+      }
+    }
+    function pick(o) {
+      if (!chosen.includes(o.id)) chosen.push(o.id);
+      q.value = ""; list.hidden = true;
+      drawChips(); refill(c);
+    }
+    let active = 0, shown = [];
+    function drawList(note) {
+      const term = fold(q.value.trim());
+      shown = optionsFor(f).filter((o) => !chosen.includes(o.id) && (!term || fold(o.name).includes(term))).slice(0, 30);
+      list.innerHTML = "";
+      active = Math.min(active, Math.max(0, shown.length - 1));
+      shown.forEach((o, i) => {
+        const it = document.createElement("div");
+        it.className = "np-rel-item" + (i === active ? " active" : "");
+        it.setAttribute("role", "option");
+        it.textContent = o.name + (done(o) ? " (" + o.state + ")" : "");
+        it.addEventListener("mousedown", (e) => { e.preventDefault(); pick(o); }); // mousedown: the input keeps the focus
+        list.append(it);
+      });
+      if (!shown.length || note) {
+        const p = document.createElement("div");
+        p.className = "np-rel-note";
+        p.textContent = tr(note || "Aucun résultat");
+        list.append(p);
+      }
+      list.hidden = false;
+    }
+    // Bases over the listed limit (or a name not in the list yet) are searched in Notion as you type.
+    let timer = 0, seq = 0;
+    function remote() {
+      clearTimeout(timer);
+      const term = q.value.trim();
+      if (term.length < 2 || (!f.more && shown.length)) return;
+      timer = setTimeout(async () => {
+        const mine = ++seq;
+        drawList("Recherche dans Notion…");
+        try {
+          const r = await (await fetch("/api/connectors/" + encodeURIComponent(notionId) + "/search?field=" + encodeURIComponent(f.name) + "&q=" + encodeURIComponent(term))).json();
+          if (mine !== seq) return;
+          for (const o of r.options || []) if (!optOf(f, o.id)) f.options.push(o);
+          drawList(r.error || "");
+        } catch (_) { if (mine === seq) drawList("Impossible de joindre le moteur de Jarvis."); }
+      }, 350);
+    }
+    q.addEventListener("focus", () => drawList());
+    q.addEventListener("input", () => { active = 0; drawList(); remote(); });
+    q.addEventListener("blur", () => { list.hidden = true; });
+    q.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); active = Math.max(0, Math.min(shown.length - 1, active + (e.key === "ArrowDown" ? 1 : -1))); drawList(); }
+      else if (e.key === "Enter") { e.preventDefault(); if (!list.hidden && shown[active]) pick(shown[active]); }
+      else if (e.key === "Escape" && !list.hidden) { e.preventDefault(); e.stopPropagation(); list.hidden = true; }
+      else if (e.key === "Backspace" && !q.value && chosen.length) { chosen.pop(); drawChips(); refill(c); }
+    });
+    c.refresh = () => { if (!list.hidden) drawList(); };
+    return c;
+  }
+  function refill(except) { for (const c of ctls) if (c !== except) c.refresh(); }
   function buildFields() {
     const box = $("np-fields");
     box.innerHTML = "";
+    ctls = [];
     for (const f of opts.fields) {
-      const lab = document.createElement("label");
-      lab.append(f.name);
-      const s = document.createElement("select");
-      s.dataset.name = f.name;
-      s.setAttribute("data-noi18n", ""); // Notion property options are the user's own data (the list lives outside #np-fields while open)
-      s.addEventListener("change", () => refill(s));
-      lab.append(s);
-      if (window.richSelect) window.richSelect(s); // created after load, so not covered by enhanceAll
+      const lab = document.createElement(f.type === "relation" ? "div" : "label");
+      lab.className = "np-field";
+      const name = document.createElement("span");
+      name.setAttribute("data-noi18n", "");
+      name.textContent = f.name;
+      lab.append(name);
+      if (f.error) {
+        const p = document.createElement("span");
+        p.className = "np-hint";
+        p.textContent = f.error;
+        lab.append(p);
+        box.append(lab);
+        continue;
+      }
+      const c = f.type === "relation" ? relationCtl(f) : selectCtl(f);
+      lab.append(c.el);
       box.append(lab);
+      if (c.el.tagName === "SELECT" && window.richSelect) window.richSelect(c.el); // created after load, so not covered by enhanceAll
+      ctls.push(c);
     }
     refill();
   }
@@ -1288,30 +1394,31 @@ async function copyNote(kind) {
   function guess(n) {
     const prev = (sameConnector(n) && n.exported.values) || {};
     const hay = ((n.title || "") + " " + (n.attendees || []).map((a) => a.name || a.email || "").join(" ")).toLowerCase();
-    for (const s of sels()) s.value = "";
+    for (const c of ctls) c.set("");
     refill();
     let found = false;
-    for (const s of sels()) {
-      const f = fieldOf(s);
-      if (prev[f.name] && optOf(f, prev[f.name])) { s.value = prev[f.name]; found = true; continue; }
+    for (const c of ctls) {
+      const f = c.f, was = asIds(prev[f.name]).filter((id) => optOf(f, id));
+      if (was.length) { c.set(f.type === "relation" ? was : was[0]); found = true; continue; }
       if (f.type !== "relation") continue;
       const hit = f.options.filter((o) => o.name.length >= 3 && hay.includes(o.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0];
-      if (hit) { s.value = hit.id; found = true; }
+      if (hit) { c.set([hit.id]); found = true; }
     }
     refill();
-    if (found) for (const s of sels()) {
-      const f = fieldOf(s);
-      if (s.value || f.type !== "relation" || prev[f.name] === "") continue;
+    if (found) for (const c of ctls) {
+      const f = c.f;
+      if (c.get().length || f.type !== "relation" || prev[f.name] === "") continue;
       const list = optionsFor(f);
-      if (list.length === 1 && list.length < f.options.length) s.value = list[0].id;
+      if (list.length === 1 && list.length < f.options.length) c.set([list[0].id]);
     }
     const tpl = { coaching: "coaching", decouverte: "1er appel" }[n.summaryTemplate] || "";
-    if (tpl) for (const s of sels()) {
-      const f = fieldOf(s);
-      if (f.type === "relation" || s.value) continue;
+    if (tpl) for (const c of ctls) {
+      const f = c.f;
+      if (f.type === "relation" || c.get()) continue;
       const o = f.options.find((x) => x.name.toLowerCase() === tpl.toLowerCase());
-      if (o) s.value = o.id;
+      if (o) c.set(o.id);
     }
+    refill();
     const day = (d) => (d ? String(d).slice(0, 10) : "");
     const when = day(n.eventStart || n.startedAt || n.createdAt);
     const words = (s) => new Set(String(s || "").toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter((w) => w.length > 2));
@@ -1387,12 +1494,18 @@ async function copyNote(kind) {
         });
       } else add(c.name, c.type === "slack" ? "Publier les notes améliorées dans ce canal" : "Envoyer la réunion à ce webhook", () => openTool(c));
     }
+    const toSettings = () => { close(); if (window.loadConnectors) window.loadConnectors(); if (window.openSetup) window.openSetup("", "connecteurs"); };
     if (!items.children.length) {
       msg.className = "np-msg warn";
       msg.textContent = "Aucun connecteur branché pour l'instant.";
       const go = document.createElement("button"); go.type = "button"; go.className = "np-link"; go.textContent = " En brancher un dans les réglages";
-      go.addEventListener("click", () => { close(); if (window.loadConnectors) window.loadConnectors(); if (window.openSetup) window.openSetup("", "connecteurs"); });
+      go.addEventListener("click", toSettings);
       msg.append(go);
+    } else {
+      // always offer more destinations (#337): Réglages > Connecteurs
+      add("+ Ajouter un connecteur", "Notion, e-mail, Slack, webhook… dans les réglages", toSettings);
+      items.lastChild.classList.add("sv-add");
+      items.lastChild.querySelector("strong").textContent = tr("+ Ajouter un connecteur");
     }
   });
   function sendView(v) {
@@ -1444,7 +1557,7 @@ async function copyNote(kind) {
       if (dirty) await saveNow();
       const r = await (await fetch(`/api/meeting/${openNote.id}/export`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ connector: notionId, values: Object.fromEntries(sels().map((s) => [s.dataset.name, s.value])), pageId, pageUrl }),
+        body: JSON.stringify({ connector: notionId, values: Object.fromEntries(ctls.map((c) => [c.f.name, c.get()])), pageId, pageUrl }),
       })).json();
       if (r.error) { msg.className = "np-msg warn"; msg.textContent = r.error; return; }
       openNote.exported = r.exported || { url: r.url, at: new Date().toISOString() };
@@ -1455,5 +1568,7 @@ async function copyNote(kind) {
     } finally { send.disabled = false; }
   });
   pop.addEventListener("click", (e) => e.stopPropagation());
-  document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".notion-menu")) close(); });
+  // A rich-select list lives in <body> while open, and re-renders its items on a pick: the clicked item may already be
+  // detached here. Neither is a click outside the popup (#338).
+  document.addEventListener("click", (e) => { if (!pop.hidden && e.target.isConnected && !e.target.closest(".notion-menu, .rich-select-dropdown")) close(); });
 })();

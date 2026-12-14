@@ -1070,7 +1070,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Gras (Ctrl+B)": "Bold (Ctrl+B)", "Italique (Ctrl+I)": "Italic (Ctrl+I)", "Souligné (Ctrl+U)": "Underline (Ctrl+U)", "Titre": "Heading", "Liste à puces": "Bulleted list",
     "Liste numérotée": "Numbered list", "Lien": "Link", "Effacer la mise en forme": "Clear formatting", "Contenu de l'e-mail": "E-mail content", "Les deux": "Both",
     "Adresse du lien :": "Link address:", "Ajoute au moins un destinataire.": "Add at least one recipient.", "Envoi…": "Sending…", "Adresse invalide": "Invalid address", "adresse@exemple.fr": "address@example.com",
-    "Agenda": "Calendar", "Actualiser": "Refresh", "Rejoindre": "Join",
+    "Agenda": "Calendar", "Actualiser": "Refresh", 
+    "Rejoindre": "Join", 
     "Aucun agenda relié pour l'instant.": "No calendar linked yet.", "Lecture de l'agenda…": "Reading the calendar…",
     "Mode focus": "Focus mode", "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Tell me what you want to work on and for how long. I'll break your task into small steps; a small window stays on top of your windows with the timer and the current step.",
     "Sur quoi veux-tu travailler ?": "What do you want to work on?", "Pendant combien de temps ?": "For how long?", "min": "min",
@@ -1624,11 +1625,26 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "In the Agents window, create hats (SEO expert, marketing lead…): Jarvis, Iris and your agents put them on when your request calls for it.",
     "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "At the top of the Assistant (Ctrl + click on the sphere), pick its AI model and the hat it wears.",
     "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "When your request is unclear, Jarvis asks you a question with answers to click instead of guessing.",
+    // meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+    "Aucun résultat": "No results",
+    "Recherche dans Notion…": "Searching Notion…",
+    "Propriété introuvable.": "Property not found.",
+    "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, email, Slack, webhook… in the settings",
+    "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "Linked database not shared with your integration: open it in Notion, ⋯ > Connections, and add your integration.",
+    // tip of #339
+    "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "Meeting > Send to > Notion: search for and pick one or more clients or projects, and the meeting is filed with them.",
+    // « Un service manque » card for a service with no MCP server, and the retry (#345)
+    "Ajouter le service": "Add the service",
+    "C'est branché : reprendre ma demande": "It's plugged in: resume my request",
     // tutorial without the Agenda window (#342)
     "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Once linked in the settings, your calendar puts your next appointments in Meeting, ready for your notes. The Focus tab splits a task into steps to help you stay focused.",
   };
   // sentences with a variable part
   const RULES = [
+    // « Un service manque » card for a service with no MCP server, and the retry (#345)
+    [/^Jarvis n'a pas encore accès à « (.+) »\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\.$/, "Jarvis has no access to “$1” yet. Add its MCP server in the settings, then resume your request."],
+    // meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+    [/^Rechercher dans « (.+) »…$/, "Search “$1”…"],
     // casquettes (#302)
     [/^Casquette : (.+)$/, "Hat: $1"], [/^Pas plus de (\d+) casquettes\.$/, "No more than $1 hats."],
     // local inferers (providers.js)
