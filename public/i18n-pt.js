@@ -2,7 +2,6 @@
 I18N_PACKS.pt = {
   strings: {
     "Importer depuis Claude": "Importar do Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Escolha vários arquivos .md do Claude Code ou projects.json extraído de uma exportação do Claude. Os documentos serão adicionados como skills de cada agente.",
     "Import en cours…": "Importando…",
     "Import terminé.": "Importação concluída.",
     "Aucun agent importé.": "Nenhum agente foi importado.",
@@ -2133,4 +2132,20 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Importer des .md (Claude)": "Importar arquivos .md (Claude)",
   "Aucun skill importé.": "Nenhum skill importado.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Sob uma resposta do Jarvis, « → Skill » a guarda como um skill reutilizável ; na página inicial, « Importar arquivos .md (Claude) » traz seus arquivos .md.",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Projets de claude.ai": "Projetos do claude.ai",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "Seus agentes são arquivos .md em ~/.claude/agents e na pasta .claude/agents de cada projeto. O Jarvis os lê sem alterá-los.",
+  "Chercher sur cet ordinateur": "Procurar neste computador",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "No claude.ai: Configurações > Privacidade > Exportar dados.",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Aguarde o e-mail da Anthropic (de alguns minutos a algumas horas) e baixe o arquivo .zip.",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "Extraia o .zip e escolha o arquivo projects.json abaixo.",
+  "Choisir des fichiers (.md ou projects.json)": "Escolher arquivos (.md ou projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "Os documentos de um projeto viram skills do agente importado.",
+  "Recherche en cours…": "Pesquisando…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "Nenhum agente do Claude Code encontrado neste computador.",
+  "Déjà dans Jarvis": "Já está no Jarvis",
+  "Importer la sélection": "Importar a seleção",
 });

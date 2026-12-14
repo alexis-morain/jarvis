@@ -29,6 +29,7 @@ const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
 const openUrl = require("./open-url");
+const claudeAgents = require("./claude-agents");
 const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
@@ -2158,6 +2159,11 @@ const server = http.createServer(async (req, res) => {
     // Agents (agents.js, #161): Jarvis's own page only
     if (url.startsWith("/api/agents")) {
       const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      // Claude Code agents found on this computer (claude-agents.js, #353): read only, for the import list
+      if (url === "/api/agents/claude-local" && req.method === "GET") {
+        if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+        return sendJson(res, 200, { agents: claudeAgents.scan() });
+      }
       return agents.route(req, res, url, { readBody, sendJson, fromPage });
     }
     // Casquettes (casquettes.js, #302): Jarvis's own page only

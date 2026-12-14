@@ -2,7 +2,6 @@
 I18N_PACKS.ja = {
   strings: {
     "Importer depuis Claude": "Claude からインポート",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code の .md ファイルを複数選択するか、Claude のエクスポートから取り出した projects.json を選択してください。プロジェクト文書は各エージェントのスキルとして追加されます。",
     "Import en cours…": "インポート中…",
     "Import terminé.": "インポートが完了しました。",
     "Aucun agent importé.": "エージェントはインポートされませんでした。",
@@ -2133,4 +2132,20 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Importer des .md (Claude)": ".md ファイルを読み込む（Claude）",
   "Aucun skill importé.": "インポートされた skill はありません。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis の返答の下にある「 → Skill 」で、その返答を再利用できる skill として保存できます。ホームの「 .md ファイルを読み込む（Claude）」で .md ファイルを取り込めます。",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Projets de claude.ai": "claude.ai のプロジェクト",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "エージェントは ~/.claude/agents と各プロジェクトの .claude/agents フォルダにある .md ファイルです。Jarvis は変更せずに読み込みます。",
+  "Chercher sur cet ordinateur": "このコンピューターを検索",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "claude.ai で：設定 > プライバシー > データをエクスポート。",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Anthropic からのメール（数分〜数時間）を待ち、.zip ファイルをダウンロードします。",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": ".zip を展開し、下で projects.json ファイルを選びます。",
+  "Choisir des fichiers (.md ou projects.json)": "ファイルを選択（.md または projects.json）",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "プロジェクトのドキュメントは、インポートしたエージェントのスキルになります。",
+  "Recherche en cours…": "検索中…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "このコンピューターに Claude Code のエージェントは見つかりませんでした。",
+  "Déjà dans Jarvis": "Jarvis に追加済み",
+  "Importer la sélection": "選択したものをインポート",
 });

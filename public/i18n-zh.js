@@ -2,7 +2,6 @@
 I18N_PACKS.zh = {
   strings: {
     "Importer depuis Claude": "从 Claude 导入",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "选择多个 Claude Code 的 .md 文件，或 Claude 导出中的 projects.json。项目文档将作为技能添加到对应智能体。",
     "Import en cours…": "正在导入…",
     "Import terminé.": "导入完成。",
     "Aucun agent importé.": "未导入智能体。",
@@ -2133,4 +2132,20 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Importer des .md (Claude)": "导入 .md 文件（Claude）",
   "Aucun skill importé.": "未导入任何 skill。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Projets de claude.ai": "claude.ai 项目",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "你的智能体是 ~/.claude/agents 以及每个项目的 .claude/agents 文件夹中的 .md 文件。Jarvis 只读取，不会修改。",
+  "Chercher sur cet ordinateur": "在这台电脑上查找",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "在 claude.ai：设置 > 隐私 > 导出数据。",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "等待 Anthropic 的邮件（几分钟到几小时），然后下载 .zip 文件。",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "解压 .zip，然后在下方选择 projects.json 文件。",
+  "Choisir des fichiers (.md ou projects.json)": "选择文件（.md 或 projects.json）",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "项目的文档会成为导入智能体的技能。",
+  "Recherche en cours…": "正在搜索…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "这台电脑上没有找到 Claude Code 智能体。",
+  "Déjà dans Jarvis": "已在 Jarvis 中",
+  "Importer la sélection": "导入所选项",
 });

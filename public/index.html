@@ -445,12 +445,30 @@
         <h3>Partir d'un exemple</h3>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
         <div id="agents-examples" class="ex-grid"></div>
-        <div class="row claude-import-row">
-          <button type="button" id="agents-import-claude" class="btn-ghost">Importer depuis Claude</button>
+        <!-- import from Claude (#353): where the files are, and the steps of the claude.ai export -->
+        <div class="claude-import">
+          <h3>Importer depuis Claude</h3>
+          <div class="claude-import-cols">
+            <div class="claude-import-col">
+              <strong>Claude Code</strong>
+              <p class="muted small">Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.</p>
+              <button type="button" id="agents-claude-scan" class="btn-ghost">Chercher sur cet ordinateur</button>
+            </div>
+            <div class="claude-import-col">
+              <strong>Projets de claude.ai</strong>
+              <ol class="muted small claude-steps">
+                <li>Sur claude.ai : Réglages > Confidentialité > Exporter les données.</li>
+                <li>Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.</li>
+                <li>Extrais le .zip, puis choisis le fichier projects.json ci-dessous.</li>
+              </ol>
+              <button type="button" id="agents-import-claude" class="btn-ghost">Choisir des fichiers (.md ou projects.json)</button>
+            </div>
+          </div>
           <input type="file" id="agents-claude-files" accept=".md,.json,text/markdown,application/json" multiple hidden />
+          <div id="agents-claude-found" class="claude-found" hidden></div>
+          <p class="muted small">Les documents d'un projet deviennent des skills de l'agent importé.</p>
           <span id="agents-import-msg" class="muted small" role="status" aria-live="polite"></span>
         </div>
-        <p class="muted small">Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.</p>
         <div class="ex-blank-bar"><button type="button" id="agents-blank" class="btn-primary">Partir d'une page blanche</button></div>
       </div>
       <form id="agents-form" hidden autocomplete="off">

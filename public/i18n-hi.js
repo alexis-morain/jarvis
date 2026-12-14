@@ -2,7 +2,6 @@
 I18N_PACKS.hi = {
   strings: {
     "Importer depuis Claude": "Claude से आयात करें",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code की कई .md फ़ाइलें या Claude निर्यात से निकाली गई projects.json चुनें। प्रोजेक्ट दस्तावेज़ हर एजेंट के skills में जोड़े जाएंगे।",
     "Import en cours…": "आयात हो रहा है…",
     "Import terminé.": "आयात पूरा हुआ।",
     "Aucun agent importé.": "कोई एजेंट आयात नहीं हुआ।",
@@ -2133,4 +2132,20 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Importer des .md (Claude)": ".md फ़ाइलें आयात करें (Claude)",
   "Aucun skill importé.": "कोई skill आयात नहीं हुआ।",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis के जवाब के नीचे « → Skill » उसे दोबारा इस्तेमाल होने वाले skill के रूप में सहेजता है ; होम पर « .md फ़ाइलें आयात करें (Claude) » आपकी .md फ़ाइलें ले आता है।",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Projets de claude.ai": "claude.ai के प्रोजेक्ट",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "आपके एजेंट ~/.claude/agents में, और हर प्रोजेक्ट के .claude/agents फ़ोल्डर में .md फ़ाइलें हैं। Jarvis उन्हें बिना बदले पढ़ता है।",
+  "Chercher sur cet ordinateur": "इस कंप्यूटर पर खोजें",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "claude.ai पर: सेटिंग्स > गोपनीयता > डेटा निर्यात करें।",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Anthropic के ईमेल का इंतज़ार करें (कुछ मिनट से कुछ घंटे) और .zip फ़ाइल डाउनलोड करें।",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": ".zip निकालें, फिर नीचे projects.json फ़ाइल चुनें।",
+  "Choisir des fichiers (.md ou projects.json)": "फ़ाइलें चुनें (.md या projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "किसी प्रोजेक्ट के दस्तावेज़ आयात किए गए एजेंट के स्किल बन जाते हैं।",
+  "Recherche en cours…": "खोज रहे हैं…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "इस कंप्यूटर पर कोई Claude Code एजेंट नहीं मिला।",
+  "Déjà dans Jarvis": "Jarvis में पहले से है",
+  "Importer la sélection": "चयन आयात करें",
 });

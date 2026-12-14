@@ -1003,7 +1003,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "La reconnaissance vocale n'a pas répondu.": "Speech recognition didn't respond.",
     "Le serveur de Jarvis ne répond pas.": "The Jarvis server isn't responding.",
     "Importer depuis Claude": "Import from Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Choose multiple Claude Code .md files, or projects.json extracted from a Claude export. Project documents will be added as skills to each agent.",
     "Import en cours…": "Importing…",
     "Import terminé.": "Import complete.",
     "Aucun agent importé.": "No agents imported.",
@@ -1628,6 +1627,19 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "In the Agents window, create hats (SEO expert, marketing lead…): Jarvis, Iris and your agents put them on when your request calls for it.",
     "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "At the top of the Assistant (Ctrl + click on the sphere), pick its AI model and the hat it wears.",
     "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "When your request is unclear, Jarvis asks you a question with answers to click instead of guessing.",
+    // agents import from Claude, guided (#353)
+    "Projets de claude.ai": "claude.ai projects",
+    "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "Your agents are .md files in ~/.claude/agents, and in the .claude/agents folder of each project. Jarvis reads them without changing them.",
+    "Chercher sur cet ordinateur": "Search this computer",
+    "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "On claude.ai: Settings > Privacy > Export data.",
+    "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Wait for Anthropic's email (a few minutes to a few hours) and download the .zip file.",
+    "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "Extract the .zip, then pick the projects.json file below.",
+    "Choisir des fichiers (.md ou projects.json)": "Choose files (.md or projects.json)",
+    "Les documents d'un projet deviennent des skills de l'agent importé.": "A project's documents become skills of the imported agent.",
+    "Recherche en cours…": "Searching…",
+    "Aucun agent Claude Code trouvé sur cet ordinateur.": "No Claude Code agent found on this computer.",
+    "Déjà dans Jarvis": "Already in Jarvis",
+    "Importer la sélection": "Import the selection",
   };
   // sentences with a variable part
   const RULES = [
