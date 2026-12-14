@@ -64,13 +64,21 @@
     { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
     { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
     { key: "focus", title: "Consigne de Focus", hint: "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement." },
+    // #363: the meeting transcript clean-up, edited from the Réunion app's settings, with its on/off switch
+    { key: "meeting", title: "Consigne de correction de la transcription (Réunion)", hint: "Envoyée à la fin d'une réunion pour réparer les mots mal entendus, recoller les phrases coupées et retirer les doublons d'écho, à partir du titre, des participants, de tes notes et du dictionnaire. Jamais de reformulation ni de résumé. La transcription brute reste disponible." },
   ];
-  // When each app's prompt is used (#348): the Assistant shares the Dialogue's, Réunion follows the summary templates.
-  const APP_PROMPT = { dialogue: "dialog", assistant: "dialog", dictee: "dictation", dictation: "dictation", focus: "focus" };
+  // When each app's prompt is used (#348): the Assistant shares the Dialogue's, Réunion follows the summary templates
+  // and carries the transcript clean-up (#363).
+  const APP_PROMPT = { dialogue: "dialog", assistant: "dialog", dictee: "dictation", dictation: "dictation", focus: "focus", reunion: "meeting" };
   const APP_NOTE = {
     assistant: "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.",
   };
-  // One editable prompt (title, hint, textarea, save/reset). `pr` holds { defaults, max, saved, draft, clean }.
+  // The on/off switch that goes with a prompt (its key in the settings, and the label shown).
+  const CLEAN = {
+    dictation: { key: "cleanDictation", label: "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)" },
+    meeting: { key: "cleanMeeting", label: "Corriger la transcription à la fin de la réunion avec l'IA (mots mal entendus, phrases coupées, doublons ; la transcription brute reste disponible, et c'est elle qui est gardée si l'IA échoue)" },
+  };
+  // One editable prompt (title, hint, textarea, save/reset). `pr` holds { defaults, max, saved, draft, flags, scope }.
   function promptBlock(p, pr, saveBody) {
     const block = document.createElement("div");
     const ta = el("textarea", { rows: 10, maxLength: pr.max, spellcheck: false, value: pr.draft[p.key] });
@@ -88,12 +96,16 @@
     upd();
     block.append(el("h5", { textContent: p.title }), el("p", { className: "muted small", textContent: p.hint }), ta,
       el("div", { className: "row save-row" }, count, note, reset, save));
-    if (p.key === "dictation") {
-      const cleanId = "ai-clean-dictation" + (pr.scope || "");
-      const clean = el("input", { type: "checkbox", id: cleanId, checked: pr.clean });
+    const clean = p.key === "dictation" || p.key === "meeting" ? CLEAN[p.key] : null;
+    if (clean) {
+      const cleanId = "ai-clean-" + clean.key + (pr.scope || "");
+      const box = el("input", { type: "checkbox", id: cleanId, checked: !!pr.flags[clean.key] });
       const cleanNote = el("span", { className: "ok-msg" });
-      clean.addEventListener("change", async () => { pr.clean = clean.checked; if (!(await saveBody({ cleanDictation: pr.clean }, cleanNote))) { pr.clean = !pr.clean; clean.checked = pr.clean; } });
-      block.prepend(el("div", { className: "row" }, clean, el("label", { htmlFor: cleanId, textContent: "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)" }), cleanNote));
+      box.addEventListener("change", async () => {
+        pr.flags[clean.key] = box.checked;
+        if (!(await saveBody({ [clean.key]: box.checked }, cleanNote))) { pr.flags[clean.key] = !box.checked; box.checked = pr.flags[clean.key]; }
+      });
+      block.prepend(el("div", { className: "row" }, box, el("label", { htmlFor: cleanId, textContent: clean.label }), cleanNote));
     }
     return block;
   }
@@ -103,7 +115,12 @@
     if (r.error || !r.defaults) return { error: r.error || NO_SERVER };
     const draft = {};
     for (const k of keys) draft[k] = r.prompts[k] || r.defaults[k];
-    return { defaults: r.defaults, max: r.max || 8000, saved: { ...r.prompts }, draft, clean: !!r.prompts.cleanDictation, scope };
+    // the switches that may go with them (opt-in for the dictation, opt-out for the meeting, #363)
+    const flags = {
+      cleanDictation: r.prompts.cleanDictation === true,
+      cleanMeeting: r.prompts.cleanMeeting !== false,
+    };
+    return { defaults: r.defaults, max: r.max || 8000, saved: { ...r.prompts }, draft, flags, scope };
   }
   const keyOf = (e) => e.provider + ":" + e.model;
   const sameEntry = (a, b) => keyOf(a) === keyOf(b) && (a.baseUrl || "") === (b.baseUrl || "");
@@ -968,6 +985,19 @@
       go.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
       holder.append(el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue." }), go);
       root.append(holder);
+      // #363: the transcript clean-up, its editable instruction and its on/off switch
+      const state = await loadPromptState(["meeting"], appId);
+      if (state.error) { root.append(el("p", { className: "warn", textContent: state.error })); return; }
+      const section = document.createElement("section"); section.className = "app-model-list";
+      section.append(promptBlock(PROMPTS.find((p) => p.key === "meeting"), state, async (patch, note) => {
+        const r = await api("PUT", "/api/settings", { prompts: patch });
+        if (r.error) { note.textContent = r.error; return false; }
+        state.saved = { ...state.saved, ...r.prompts };
+        note.textContent = "✓ Enregistré.";
+        setTimeout(() => { if (note.textContent === "✓ Enregistré.") note.textContent = ""; }, 2000);
+        return true;
+      }));
+      root.append(section);
       return;
     }
     if (!promptKey) return;

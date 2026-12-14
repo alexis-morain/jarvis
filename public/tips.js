@@ -66,6 +66,7 @@
     { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Jarvis." },
     { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Jarvis connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },
+    { id: "meeting-transcript-fix", text: "À la fin d'une réunion, Jarvis corrige la transcription avec l'IA (mots mal entendus, phrases coupées, doublons) ; la transcription brute reste disponible, et la consigne se règle dans les réglages de l'app Réunion." },
     { id: "focus-mode", text: "Depuis la carte Focus de l'accueil, Jarvis découpe ta tâche en 3 à 5 étapes et garde un chrono au-dessus de tes fenêtres." },
     { id: "focus-distraction", text: "En mode focus, Jarvis te rappelle ta tâche quand un site qui distrait (YouTube, Instagram…) passe devant." },
     { id: "tools", text: "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi." },

@@ -945,6 +945,16 @@ transcribe.init({
   notify: sendTranscript,
   onHealth: sendTranscriptionHealth,
   onFinal: (id) => summary.onTranscriptFinal(id),
+  // AI clean-up of the transcript at the end of a meeting (#363), on the Réunion app's chat list.
+  // On any failure transcribe.js keeps the raw transcript and logs it; the summary then runs anyway.
+  fixMeeting: {
+    enabled: () => readSettings().prompts.cleanMeeting !== false,
+    system: () => prompts.effective("meeting", readSettings().prompts),
+    complete: async (system, user) => {
+      const r = await completeChat([{ role: "user", text: user }], { system, budget: 5 * 60000, maxTokens: 12000, app: "reunion" });
+      return r.error ? null : String(r.raw || "");
+    },
+  },
 });
 summary.init({
   meetings,

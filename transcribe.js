@@ -2,6 +2,8 @@
 const fs = require("fs");
 const path = require("path");
 const stt = require("./stt");
+const chain = require("./chain");
+const dictionary = require("./dictionary-store");
 const { mix, RATE } = require("./stt-live");
 
 // Peak under which a track is not sent for transcription. Real mics peak at 0.0005 to 0.002 in full speech, so keep it low.
@@ -10,6 +12,8 @@ let meetings = null;
 let notify = () => {};
 let onFinal = () => {};
 let getLanguage = () => "fr";
+// End-of-meeting AI clean-up (#363), wired by server.js: { enabled(), system(), complete(system, user) }.
+let fix = null;
 const queue = [];
 let running = false;
 let pauseUntil = 0;
@@ -25,7 +29,11 @@ const LOG_MAX = 512 * 1024;
 
 function log(event, j, fields = {}) {
   if (!logFile) return;
-  const parts = [new Date().toISOString(), event, `${j.id} r${j.rec} #${j.index}`];
+  // A chunk event carries rec and index; the end-of-meeting events (fix pass) carry the id only.
+  let who = String(j.id || "");
+  if (j.rec) who += ` r${j.rec}`;
+  if (j.index !== undefined && j.index !== null) who += ` #${j.index}`;
+  const parts = [new Date().toISOString(), event, who];
   for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null && v !== "") parts.push(`${k}=${v}`);
   try {
     // Simple rotation: past the size limit the file becomes transcription.old.log (one previous file kept).
@@ -43,12 +51,19 @@ function cleanError(e) {
     .slice(0, 200));
 }
 
+// The rate-limit headers that explain why a model was left behind (#363): never a key nor a text.
+const RATE_FIELDS = ["retry-after", "x-ratelimit-remaining-requests", "x-ratelimit-reset-requests", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"];
+const rateLine = (headers) => !headers ? "" : RATE_FIELDS
+  .filter((k) => headers[k] !== undefined && headers[k] !== null && String(headers[k]).trim() !== "")
+  .map((k) => `${k}:${headers[k]}`).join(",").slice(0, 200);
+
 function init(opts) {
   meetings = opts.meetings;
   if (opts.notify) notify = opts.notify;
   if (opts.getLanguage) getLanguage = opts.getLanguage;
   if (opts.onFinal) onFinal = opts.onFinal;
   if (opts.onHealth) notifyHealth = opts.onHealth;
+  if (opts.fixMeeting) fix = opts.fixMeeting;
   if (opts.dataDir) {
     try { fs.mkdirSync(opts.dataDir, { recursive: true }); } catch (_) {}
     logFile = path.join(opts.dataDir, "transcription.log");
@@ -146,13 +161,19 @@ async function pump() {
   try {
     while (queue.length) {
       const wait = pauseUntil - Date.now();
-      if (wait > 0) await new Promise((r) => { const t = setTimeout(r, wait); wake = () => { clearTimeout(t); r(); }; });
-      wake = null;
+      if (wait > 0) {
+        // #363: a pause of the queue is written to the log, with the reason of the last failure.
+        log("paused", queue[0], { ms: wait, reason: queue[0].pauseCode || "" });
+        await new Promise((r) => { const t = setTimeout(r, wait); wake = () => { clearTimeout(t); r(); }; });
+        wake = null;
+        log("resumed", queue[0], { ms: wait });
+      }
       const j = queue[0];
       const r = await handle(j).catch((e) => ({ retry: true, error: e.message }));
       if (r && r.retry) {
         // The chunk stays at the head of the queue, so a quota or network error retries it later.
         j.tries = (j.tries || 0) + 1;
+        j.pauseCode = r.code || "";
         log(j.tries >= 6 ? "gave-up" : "failed", j, { ms: r.ms, code: r.code || "unknown", try: j.tries, error: cleanError(r.error) });
         if (j.tries >= 6) { queue.shift(); console.error("[Jarvis] Transcription abandonnée pour l'instant :", r.error); }
         else pauseUntil = Date.now() + Math.min(5 * 60000, 20000 * j.tries);
@@ -300,7 +321,11 @@ async function handle(j) {
   if (mic || pc) {
     log("start", j, { tracks: [mic && "mic", pc && "pc"].filter(Boolean).join("+"), bytes: (mic ? mic.length : 0) + (pc ? pc.length : 0) });
     const t0 = Date.now();
-    const r = await stt.transcribeChunk({ mic, pc }, { language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 30 })
+    const r = await stt.transcribeChunk({ mic, pc }, {
+      language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 30,
+      // #363: each model left behind during the chain is written to the log, with its reason and headers.
+      onFailure: (item, f, kind) => log("switch", j, { model: chain.labelOf(item), code: f.status || (f.timedOut ? "timeout" : 0), reason: kind, rate: rateLine(f.headers) }),
+    })
       .catch((e) => ({ retry: true, error: e.message }));
     ms = Date.now() - t0;
     if (r.retry) return { ...r, ms };
@@ -336,10 +361,9 @@ async function handle(j) {
         text: String(s.text).trim(),
       };
     });
-  fresh.transcript = fresh.transcript
-    .filter((s) => !(s.rec === j.rec && s.chunk === j.index))
-    .concat(added)
-    .sort((a, b) => a.at.localeCompare(b.at));
+  const others = fresh.transcript.filter((s) => !(s.rec === j.rec && s.chunk === j.index));
+  const kept = dropOverlapped(others, added, fc);
+  fresh.transcript = others.concat(kept).sort((a, b) => a.at.localeCompare(b.at));
   fc.transcribed = true;
   fc.transcribedAt = new Date().toISOString();
   if (mic || pc) fc.transcribeMs = ms;
@@ -351,27 +375,167 @@ async function handle(j) {
   cleanupAudio(fresh, fc);
   log(mic || pc ? "done" : "silent", j, mic || pc ? { ms, engine, host, segments: added.length } : {});
   const final = finalPass(fresh);
+  if (!final) {
+    // #363: stitch what the transcript already covers, without waiting for the last chunk (coveredUntil).
+    const limit = coveredUntil(fresh, j.rec);
+    if (limit > 0) fresh.transcript = stitchSegments(fresh, limit);
+  }
   meetings.write(fresh);
   clearHealth(j.id);
   const lv = liveView(j.id, fresh);
   notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), error: "", errorCode: "", ...(lv ? { live: lv } : {}) });
-  if (final) onFinal(j.id);
+  if (final) await fixMeetingPass(j.id);
+}
+
+// Consecutive segments of the same speaker, less than 3 s apart, become one block. `limit` bounds how far
+// the stitching may go (#363): everything before the first chunk still waiting can be stitched at once
+// (coveredUntil), the rest keeps its shape until its chunk comes back. null = everything (final pass).
+function stitchSegments(m, limit = null) {
+  const out = [];
+  for (const s of m.transcript) {
+    const p = out[out.length - 1];
+    if ((limit === null || s.start_time < limit) && p && p.speaker === s.speaker && p.attribution === s.attribution
+      && s.rec === p.rec && s.start_time - p.end_time < 3 && (p.text.length + s.text.length) < 1200) {
+      p.text += " " + s.text;
+      p.end_time = Math.max(p.end_time, s.end_time);
+    } else out.push({ ...s });
+  }
+  return out;
 }
 
 function finalPass(m) {
   const done = m.status === "enregistrée" && m.chunks.every((c) => c.transcribed || !c.audio);
   if (!done || m.transcriptFinal) return false;
-  const out = [];
-  for (const s of m.transcript) {
-    const p = out[out.length - 1];
-    if (p && p.speaker === s.speaker && p.attribution === s.attribution && s.start_time - p.end_time < 3 && s.rec === p.rec && (p.text.length + s.text.length) < 1200) {
-      p.text += " " + s.text;
-      p.end_time = Math.max(p.end_time, s.end_time);
-    } else out.push({ ...s });
-  }
-  m.transcript = out;
+  m.transcript = stitchSegments(m);
   m.transcriptFinal = true;
   return true;
+}
+
+// ---- Overlapping chunks (#363) ----
+// The recorder writes the last seconds of a chunk at the head of the next one, so no word is cut in two.
+// At assembly, the segments of the shared window that only repeat what the previous chunk already
+// transcribed (the same words, cut differently) are dropped.
+const OVERLAP_MATCH = 0.6;
+const overlapWords = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2);
+function dropOverlapped(existing, added, fc) {
+  const overlap = +fc.overlap || 0;
+  if (!(overlap > 0)) return added;
+  const zoneEnd = (fc.offset || 0) + overlap + 0.5;
+  const prev = existing.filter((s) => (s.rec || 1) === (fc.rec || 1) && s.chunk < fc.index && s.end_time > (fc.offset || 0) - 1 && s.start_time < zoneEnd);
+  if (!prev.length) return added;
+  return added.filter((a) => {
+    if (a.start_time >= zoneEnd) return true;
+    const aw = overlapWords(a.text);
+    if (!aw.length) return true;
+    return !prev.some((p) => {
+      if (p.end_time < a.start_time - 1 || p.start_time > a.end_time + 1) return false;
+      const pw = new Set(overlapWords(p.text));
+      return aw.filter((w) => pw.has(w)).length / aw.length >= OVERLAP_MATCH;
+    });
+  });
+}
+
+// ---- AI clean-up of the transcript at the end of a meeting (#363) ----
+// One chat call per batch of segments, with a little context around each batch. Only the text of the
+// segments changes: ids, speakers and times are kept. The raw transcript is kept in transcriptRaw so the
+// user can go back; on any failure the raw version stays and the log says why.
+const FIX_BATCH_CHARS = 6000;
+const FIX_CONTEXT = 2;
+let fixBatchChars = FIX_BATCH_CHARS;   // lowered by the tests
+
+// Batches of consecutive segments, each about fixBatchChars of transcript.
+function fixBatches(transcript) {
+  const batches = [];
+  let batch = [], chars = 0;
+  for (const s of transcript) {
+    batch.push(s);
+    chars += s.text.length;
+    if (chars >= fixBatchChars) { batches.push(batch); batch = []; chars = 0; }
+  }
+  if (batch.length) batches.push(batch);
+  return batches;
+}
+
+// The editable instruction is built by server.js (prompts.effective("meeting")); the meeting's context
+// goes in the user message: title, participants, notes taken during the meeting, dictionary words.
+function fixUserPrompt(m, batch, all) {
+  const at = (s) => ({ i: s.id, speaker: s.speaker, text: s.text });
+  const k0 = all.indexOf(batch[0]), k1 = all.indexOf(batch[batch.length - 1]);
+  const context = all.slice(Math.max(0, k0 - FIX_CONTEXT), k0).map(at)
+    .concat(all.slice(k1 + 1, k1 + 1 + FIX_CONTEXT).map(at));
+  const who = (m.attendees || []).map((a) => (typeof a === "string" ? a : a.name || a.email)).filter(Boolean);
+  const hint = dictionary.wordsHint();
+  return [
+    `RÉUNION : ${m.title || "sans titre"}`,
+    who.length ? `PARTICIPANTS : ${who.join(", ")}` : "",
+    m.notes ? `NOTES PRISES PENDANT LA RÉUNION :\n${String(m.notes).slice(0, 2000)}` : "",
+    hint ? `VOCABULAIRE : ${hint}` : "",
+    "",
+    "Segments voisins, pour le contexte seulement (ne pas les corriger, ne pas les renvoyer) :",
+    JSON.stringify(context),
+    "",
+    "Segments à corriger, avec leur id :",
+    JSON.stringify(batch.map(at)),
+  ].filter((x) => x !== "").join("\n");
+}
+
+// The answer is a JSON array [{ i, text }]; code fences and chatter around it are tolerated.
+function parseFixes(raw) {
+  const t = String(raw || "").replace(/```(?:json)?/gi, "");
+  const at = t.indexOf("["), end = t.lastIndexOf("]");
+  if (at === -1 || end <= at) return null;
+  try {
+    const list = JSON.parse(t.slice(at, end + 1));
+    if (!Array.isArray(list)) return null;
+    const out = new Map();
+    for (const c of list) if (c && typeof c === "object" && c.i !== undefined && c.i !== null && typeof c.text === "string") out.set(String(c.i), c.text);
+    return out.size ? out : null;
+  } catch (_) { return null; }
+}
+
+// Replaces the text of the segments the AI corrected. An empty or runaway answer is not a correction.
+function applyFixes(transcript, fixes) {
+  let n = 0;
+  for (const s of transcript) {
+    const t = fixes.get(String(s.id));
+    if (t === undefined) continue;
+    const v = t.trim();
+    if (v && v.length <= s.text.length * 3 + 200) { if (v !== s.text) n++; s.text = v; }
+  }
+  return n;
+}
+
+async function fixMeetingPass(id) {
+  const m = meetings.read(id);
+  if (!m) return;
+  const ready = m.transcriptFinal && m.transcript.length && !m.transcriptFixed && fix && fix.enabled() && fix.system && fix.complete;
+  if (!ready) { onFinal(id); return; }
+  const t0 = Date.now();
+  const raw = m.transcript.map((s) => ({ ...s }));
+  const batches = fixBatches(m.transcript);
+  const system = fix.system().trim()
+    + "\n\nSORTIE : renvoie UNIQUEMENT un JSON : [{\"i\": \"id du segment\", \"text\": \"texte corrigé\"}]. Aucun texte hors du JSON.";
+  const fixes = new Map();
+  for (let b = 0; b < batches.length; b++) {
+    let answer = null;
+    try { answer = await fix.complete(system, fixUserPrompt(m, batches[b], m.transcript)); } catch (_) {}
+    const got = answer ? parseFixes(answer) : null;
+    if (!got) {
+      // a failed batch gives up the whole pass: the raw transcript stays as it is
+      log("fix-failed", { id }, { batch: b + 1, of: batches.length });
+      onFinal(id);
+      return;
+    }
+    for (const [k, v] of got) fixes.set(k, v);
+  }
+  m.transcriptRaw = raw;
+  const changed = applyFixes(m.transcript, fixes);
+  m.transcriptFixed = true;
+  m.transcriptFixedAt = new Date().toISOString();
+  meetings.write(m);
+  log("fix-done", { id }, { batches: batches.length, segments: m.transcript.length, changed, ms: Date.now() - t0 });
+  notify(id, { segments: m.transcript });
+  onFinal(id);
 }
 
 function onRecordingEnded(id) {
@@ -381,11 +545,14 @@ function onRecordingEnded(id) {
   pruneAudioDirs(m);
   const final = finalPass(m);
   meetings.write(m);
-  if (final) { notify(id, { segments: m.transcript, pending: 0, missing: [], error: "" }); onFinal(id); }
+  if (final) {
+    notify(id, { segments: m.transcript, pending: 0, missing: [], error: "" });
+    fixMeetingPass(id).catch(() => {});
+  }
 }
 
 module.exports = {
   init, enqueue, pendingCount, onRecordingEnded, resumePending, retry, health: healthList,
   streamReady: () => stt.liveReady(), onStream, livePcm, liveView,
-  _test: { finalPass, queue, health, coveredUntil },
+  _test: { finalPass, stitchSegments, dropOverlapped, fixBatches, fixUserPrompt, parseFixes, applyFixes, fixMeetingPass, setFixBatchChars: (n) => { fixBatchChars = n; }, queue, health, coveredUntil },
 };
