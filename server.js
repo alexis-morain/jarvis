@@ -255,6 +255,11 @@ function parseAction(kind, arg) {
     const m = (q && all.find((x) => n(x.title).includes(q) || q.includes(n(x.title)))) || all[0];
     return m ? { type: "tasks", noteId: m.id, title: m.title || "Réunion" } : null;
   }
+  // a new skill (casquette) born from the conversation (#330): the page shows a card, nothing is created before the click
+  if (kind === "CREER_SKILL") {
+    const name = first.slice(0, 40), about = (rest[0] || "").slice(0, 120), consigne = rest.slice(1).join(" | ").trim().slice(0, 4000);
+    return name && consigne ? { type: "casquette", name, about, consigne } : null;
+  }
   return null;
 }
 
@@ -264,8 +269,8 @@ function applyMemoryTags(raw, userText = "") {
   const ex = tools.extract(raw);
   const l = learning.apply(ex.text, { userText });
   const text = l.text
-    .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
-      const a = parseAction(kind.toUpperCase(), String(arg || "").trim());
+    .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES|CREER[_ -]?SKILL)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
+      const a = parseAction(kind.toUpperCase().replace(/[\s-]+/g, "_"), String(arg || "").trim());
       if (a) actions.push(a);
       return "";
     })
@@ -288,6 +293,7 @@ function systemParts() {
 - Note rapide (« note que… », « ajoute à mes notes… ») : [[NOTE: le texte à noter, reformulé proprement]]. Il s'ajoute à la note ouverte ou à la note « Notes rapides ».
 - Nouvelle note perso (« ouvre une nouvelle note perso », « je veux dicter une note ») : [[NOTEPERSO]], ou [[NOTEPERSO: texte de départ]] s'il dicte déjà le contenu. Jarvis ouvre l'onglet Notes avec une note vide et se met à écouter.
 - Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
+- Nouveau skill (« crée un skill pour … », « garde cette méthode en skill ») : [[CREER_SKILL: nom court | quand Jarvis doit l'endosser | la consigne complète, écrite comme le ferait un expert du domaine]]. Jarvis propose une carte de confirmation : rien n'est créé avant le clic, et tu n'en parles pas d'autre façon.
 Les rappels et les tâches planifiées marchent même fenêtre fermée, tant que Jarvis tourne sur l'ordinateur (et arrivent aussi sur le téléphone si ntfy est réglé) ; le minuteur et le pomodoro seulement fenêtre ouverte.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += clarify.PROMPT;

@@ -402,19 +402,27 @@
       <button type="button" id="agents-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="agents-title">Agents</h2>
       <div id="agents-list-view">
+        <div id="agents-own">
         <p class="muted">Un agent, c'est Jarvis avec une consigne, des outils et des déclencheurs à toi : un bouton, un mot-clé, une heure, la fin d'une réunion… Quand personne n'est devant l'écran, il n'agit jamais : ce qu'il propose attend ta confirmation.</p>
         <ul id="agents-list" class="tools-list" aria-label="Agents"></ul>
         <div class="row"><span id="agents-msg" class="warn"></span><button type="button" id="agents-new" class="pill-btn primary">+ Nouvel agent</button></div>
         <p class="muted small">Journal : agents.log, dans le dossier des données.</p>
-        <div id="casq-block" class="casq-block">
-          <h3>Skills</h3>
-          <p class="muted small">Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.</p>
-          <ul id="casq-list" class="tools-list" aria-label="Skills"></ul>
-          <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-import" class="pill-btn">Importer des .md (Claude)</button><button type="button" id="casq-new" class="pill-btn">+ Nouveau skill</button></div>
-          <input type="file" id="casq-import-files" multiple accept=".md,.markdown,text/markdown" hidden />
         </div>
-      </div>
-      <form id="casq-form" hidden autocomplete="off">
+        <!-- the whole block moves to the home (#330): the scan and the form stay inside, so home.js moves it in one piece -->
+        <div id="casq-block" class="casq-block">
+          <div id="casq-view">
+            <h3>Skills</h3>
+            <p class="muted small">Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.</p>
+            <ul id="casq-list" class="tools-list" aria-label="Skills"></ul>
+            <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-import" class="pill-btn">Importer des .md (Claude)</button><button type="button" id="casq-scan" class="pill-btn">Chercher dans Claude Code</button><button type="button" id="casq-new" class="pill-btn primary">+ Ajouter un skill</button></div>
+            <input type="file" id="casq-import-files" multiple accept=".md,.markdown,text/markdown" hidden />
+          </div>
+          <div id="casq-claude" hidden>
+            <p class="muted small">Skills trouvés dans ~/.claude (Claude Code) : coche ceux à importer, Jarvis les lit sans les modifier.</p>
+            <ul id="casq-claude-list" class="tools-list" aria-label="Skills de Claude Code"></ul>
+            <div class="row"><span id="casq-claude-msg" class="warn"></span><button type="button" id="casq-claude-cancel" class="btn-ghost">Retour</button><button type="button" id="casq-claude-import" class="btn-primary">Importer la sélection</button></div>
+          </div>
+          <form id="casq-form" hidden autocomplete="off">
         <h3>Skill</h3>
         <div class="row field-row"><input id="cq-icon" type="text" maxlength="4" class="ag-icon" placeholder="🎩" aria-label="Icône" /><input id="cq-name" type="text" maxlength="40" placeholder="Nom du skill (ex. : Expert SEO)" aria-label="Nom" /></div>
         <div class="field"><span class="field-label">En une ligne : quand la prendre</span>
@@ -428,6 +436,8 @@
         <div class="row"><span id="cq-msg" class="warn"></span></div>
         <div class="modal-foot"><button type="button" id="cq-cancel" class="btn-ghost">Retour</button><button type="submit" class="btn-primary">Enregistrer</button></div>
       </form>
+        </div>
+      </div>
       <div id="agents-examples-view" hidden>
         <h3>Partir d'un exemple</h3>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>

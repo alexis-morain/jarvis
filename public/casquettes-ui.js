@@ -69,10 +69,19 @@
     }
   }
 
+  // Three views inside the block (#330): the list (shown on the home too), the Claude Code scan, the form.
+  // In the Agents modal, the agent-only parts above (#agents-own) hide while the scan or the form shows.
+  function setView(view) {
+    $("casq-view").hidden = view !== "list";
+    $("casq-claude").hidden = view !== "claude";
+    $("casq-form").hidden = view !== "form";
+    const own = $("agents-own");
+    if (own) own.hidden = view !== "list";
+  }
+
   function showForm(c) {
     editing = c || {};
-    $("agents-list-view").hidden = true;
-    $("casq-form").hidden = false;
+    setView("form");
     $("cq-icon").value = editing.icon || "";
     $("cq-name").value = editing.name || "";
     $("cq-about").value = editing.about || "";
@@ -97,7 +106,7 @@
     }
     $("cq-name").focus();
   }
-  function hideForm() { editing = null; $("casq-form").hidden = true; $("agents-list-view").hidden = false; }
+  function hideForm() { editing = null; setView("list"); }
 
   $("casq-new").addEventListener("click", () => showForm(null));
 
@@ -115,6 +124,18 @@
     }
     return { meta, body: m[2].trim() };
   };
+  // one skill, cut into 3500-character parts like the knowledge documents of the agent import (agents-ui.js)
+  const importOne = async (name, about, body) => {
+    const parts = [];
+    for (let i = 0; i < body.length; i += 3500) parts.push(body.slice(i, i + 3500));
+    for (let i = 0; i < parts.length; i++) {
+      const r = await api("POST", "/api/casquettes", {
+        name: (i ? name.slice(0, 30) + " · suite " + (i + 1) : name).slice(0, 40),
+        about: i ? "" : about, consigne: parts[i], icon: "", agents: [], model: null,
+      });
+      if (r.error) throw new Error(T(r.error));
+    }
+  };
   importFiles.addEventListener("change", async () => {
     const files = [...importFiles.files || []];
     importFiles.value = "";
@@ -128,23 +149,91 @@
         const name = (parsed.meta.name || file.name.replace(/\.(md|markdown)$/i, "")).trim();
         const about = String(parsed.meta.description || "").replace(/\s+/g, " ").trim();
         if (!name || !parsed.body) throw new Error(T("Impossible de lire le fichier."));
-        // the server caps a consigne at 4000 characters: a longer file becomes "name · suite 2" parts,
-        // like the knowledge documents of the agent import
-        const parts = [];
-        for (let i = 0; i < parsed.body.length; i += 3500) parts.push(parsed.body.slice(i, i + 3500));
-        for (let i = 0; i < parts.length; i++) {
-          const r = await api("POST", "/api/casquettes", {
-            name: (i ? name.slice(0, 30) + " · suite " + (i + 1) : name).slice(0, 40),
-            about: i ? "" : about, consigne: parts[i], icon: "", agents: [], model: null,
-          });
-          if (r.error) throw new Error(T(r.error));
-        }
+        await importOne(name, about, parsed.body);
         imported++;
       } catch (e) { failed.push(file.name + " : " + e.message); }
     }
     $("casq-msg").textContent = [imported ? T("Import terminé.") + " " + imported : "", ...failed].filter(Boolean).join(" · ") || T("Aucun skill importé.");
     load();
   });
+
+  // ---- the skills Claude Code already wrote on this computer (#330): a read-only scan, then a checklist ----
+  let claudeItems = [];
+  $("casq-scan").addEventListener("click", async () => {
+    $("casq-msg").textContent = T("Recherche sur cet ordinateur…");
+    const r = await api("GET", "/api/casquettes/claude");
+    if (r.error) { $("casq-msg").textContent = T(r.error); return; }
+    claudeItems = r.items || [];
+    setView("claude");
+    $("casq-claude-msg").textContent = "";
+    const ul = $("casq-claude-list");
+    ul.innerHTML = "";
+    if (!claudeItems.length) { ul.append(el("li", "muted small", "Aucun skill trouvé dans ~/.claude.")); return; }
+    for (const it of claudeItems) {
+      const li = el("li", "tool-item");
+      const row = el("label", "check-row");
+      const cb = el("input");
+      cb.type = "checkbox";
+      cb.value = it.file;
+      row.append(cb, " ");
+      const info = el("div");
+      info.append(own("strong", "", it.name));
+      if (it.about) info.append(own("div", "muted small", it.about));
+      info.append(own("div", "muted small", it.file));
+      row.append(info);
+      li.append(row);
+      ul.append(li);
+    }
+  });
+  $("casq-claude-cancel").addEventListener("click", () => setView("list"));
+  $("casq-claude-import").addEventListener("click", async () => {
+    const chosen = [...$("casq-claude-list").querySelectorAll("input:checked")].map((cb) => claudeItems.find((it) => it.file === cb.value)).filter(Boolean);
+    if (!chosen.length) { $("casq-claude-msg").textContent = T("Coche au moins un skill."); return; }
+    $("casq-claude-msg").textContent = T("Import en cours…");
+    let imported = 0;
+    const failed = [];
+    for (const it of chosen) {
+      try { await importOne(it.name, it.about, it.body); imported++; }
+      catch (e) { failed.push(it.name + " : " + e.message); }
+    }
+    $("casq-claude-msg").textContent = [imported ? T("Import terminé.") + " " + imported : "", ...failed].filter(Boolean).join(" · ") || T("Aucun skill importé.");
+    load();
+  });
+
+  // ---- a skill born from the conversation ([[CREER_SKILL]] in an answer, #330): a card to confirm, never silent ----
+  window.proposeCasquette = (a) => {
+    if (!a || !a.name || !a.consigne) return;
+    const card = el("div", "msg tool-card");
+    const head = el("div", "tool-head", "Skill proposé");
+    const dl = document.createElement("dl");
+    dl.append(el("dt", "", "Nom"), own("dd", "", a.name));
+    if (a.about) dl.append(el("dt", "", "Quand le prendre"), own("dd", "", a.about));
+    const dd = own("dd", "", a.consigne);
+    dd.style.whiteSpace = "pre-wrap";
+    dl.append(el("dt", "", "Consigne"), dd);
+    const note = el("p", "muted small", "Rien n'est créé avant ta confirmation ; tu pourras le modifier dans les Skills.");
+    const actions = el("div", "tool-actions");
+    const status = el("span", "tool-status");
+    const no = btn("link-btn", "Annuler");
+    const ok = btn("pill-btn primary", "Créer le skill");
+    actions.append(status, no, ok);
+    card.append(head, dl, note, actions);
+    const log = $("log");
+    if (log) { log.append(card); log.scrollTop = log.scrollHeight; } else card.hidden = true;
+    const finish = () => { ok.remove(); no.remove(); if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null; };
+    const confirm = async () => {
+      ok.disabled = true;
+      const r = await api("POST", "/api/casquettes", { name: a.name, about: a.about || "", consigne: a.consigne, icon: "", agents: [], model: null });
+      if (r.error) { status.textContent = T(r.error); ok.disabled = false; return; }
+      finish();
+      card.classList.add("done");
+      status.textContent = "✓ Skill créé : " + r.casquette.name;
+      load();
+    };
+    ok.addEventListener("click", confirm);
+    no.addEventListener("click", () => { finish(); card.classList.add("cancelled"); status.textContent = "Annulé."; });
+    window.pendingToolConfirm = confirm;
+  };
 
   // ---- a skill born from the conversation: "→ Skill" under an answer (app.js) opens the form prefilled ----
   window.openSkillFromConversation = ({ question = "", answer = "" } = {}) => {
@@ -175,10 +264,12 @@
   // agents-ui.js shows the list view when the window opens: the casquettes are reloaded then, and the form closed
   new MutationObserver(() => {
     if ($("agents-list-view").hidden || $("agents").hidden) return;
-    $("casq-form").hidden = true;
+    setView("list");
     $("casq-msg").textContent = "";
     load();
   }).observe($("agents-list-view"), { attributes: true, attributeFilter: ["hidden"] });
-  new MutationObserver(() => { if (!$("agents").hidden && !$("agents-list-view").hidden) load(); else if ($("agents").hidden) $("casq-form").hidden = true; })
+  new MutationObserver(() => { if (!$("agents").hidden && !$("agents-list-view").hidden) load(); else if ($("agents").hidden) setView("list"); })
     .observe($("agents"), { attributes: true, attributeFilter: ["hidden"] });
+  // the block lives on the home since #330: reloaded each time the home shows
+  new MutationObserver(() => { if (!$("home").hidden) load(); }).observe($("home"), { attributes: true, attributeFilter: ["hidden"] });
 })();

@@ -117,8 +117,7 @@
   if (window.Identity) window.Identity.onChange(render);
   $("notes").parentNode.insertBefore(sec, $("notes"));
   const skills = $("home-skills");
-  if ($("casq-block")) skills.appendChild($("casq-block"));
-  if ($("casq-form")) skills.appendChild($("casq-form"));
+  if ($("casq-block")) skills.appendChild($("casq-block"));   // the form and the Claude scan move with it (#330)
   $("home-btn").addEventListener("click", () => { window.showView("home"); renderSkills(); });
   window.openAppSettings = async (id) => {
     const modal = $("app-settings"); modal.hidden = false;
