@@ -421,7 +421,6 @@ I18N_PACKS.zh = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "设置 > 人工智能：将鼠标悬停在某个 AI 上，即可查看它能做什么（声音、图像、推理）、它的免费套餐和价格。列表中的每个模型也会显示其费用。",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "大多数 Flash 模型提供免费套餐，每个模型有各自的每分钟和每日限额（可在 Google AI Studio 中查看），在太平洋时间午夜重置。Google 可能会使用你发送的内容来改进其产品。",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "超出限额或使用付费账户：根据模型不同，每百万发送 token 0.10 至 4 美元。Pro 模型以及 Gemini 4 Carbon、Neon 和 Argon 仅限付费账户。",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "免费套餐：每个模型每分钟 30 次请求、每天 1,000 次（每分钟 8,000 token，每天 200,000 token）。Whisper：每分钟 20 次请求、每天 2,000 次，每小时 2 小时音频、每天 8 小时。",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "付费账户：每百万发送 token 0.17 至 0.80 美元，Whisper 每小时音频 0.04 至 0.11 美元。",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "没有免费套餐：需要为你的账户充值。",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "根据模型不同，每百万发送 token 0.05 至 10 美元；转写每分钟 0.003 至 0.006 美元。",
@@ -2178,4 +2177,20 @@ Object.assign(I18N_PACKS.zh.strings, {
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "助手使用“对话”中 Jarvis 的指令：在这里修改也会改动“对话”中的指令。截取的窗口会自动加上。",
   "Ouvrir les modèles de synthèse": "打开总结模板",
   "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会议的优化笔记遵循总结模板（每种会议一个：辅导、首次通话……）。关于会议的提问使用“对话”中 Jarvis 的指令。",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.zh.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "免费额度：每个模型每分钟 10 次请求、每天 100 次（每分钟 8 000 个令牌，每天 200 000 个）。Whisper：每分钟 10 次请求、每天 100 次，每小时 30 分钟音频、每天 2 小时，约合每个模型每天 12 分钟会议。",
+  "Reste d'après le service :": "服务显示剩余：",
+  "remis à zéro à": "重置于",
+  "Audio envoyé aujourd'hui :": "今天发送的音频：",
+  "Audio envoyé cette heure :": "本小时发送的音频：",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "请求数来自服务本身；音频仅由 Jarvis 统计。",
+  "Audio de l'heure": "本小时音频",
+  "Audio du jour": "今日音频",
+  "s d'audio cette heure": "秒音频（本小时）",
+  "s d'audio": "秒音频",
+  "Secondes d'audio par heure": "每小时音频秒数",
+  "Secondes d'audio par jour": "每天音频秒数",
 });

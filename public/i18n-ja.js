@@ -421,7 +421,6 @@ I18N_PACKS.ja = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "設定 > 人工知能：AI にカーソルを合わせると、できること（音声、画像、推論）、無料枠、料金が表示されます。リストの各モデルにも費用が表示されます。",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "ほとんどの Flash モデルに無料枠があり、モデルごとに 1 分あたり・1 日あたりの上限があります（Google AI Studio で確認できます）。上限は太平洋時間の午前 0 時にリセットされます。Google は送信内容を製品の改善に使うことがあります。",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "上限を超えた場合や有料アカウントでは、モデルにより送信 100 万トークンあたり 0.10〜4 ドル。Pro モデルと Gemini 4 Carbon・Neon・Argon は有料アカウント専用です。",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "無料枠：モデルごとに 1 分あたり 30 リクエスト、1 日 1,000 リクエスト（1 分あたり 8,000 トークン、1 日 200,000 トークン）。Whisper：1 分あたり 20 リクエスト、1 日 2,000 リクエスト、1 時間あたり 2 時間分、1 日 8 時間分の音声。",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "有料アカウント：送信 100 万トークンあたり 0.17〜0.80 ドル、Whisper は音声 1 時間あたり 0.04〜0.11 ドル。",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "無料枠はありません。アカウントにクレジットを追加する必要があります。",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "モデルにより送信 100 万トークンあたり 0.05〜10 ドル。文字起こしは 1 分あたり 0.003〜0.006 ドル。",
@@ -2178,4 +2177,20 @@ Object.assign(I18N_PACKS.ja.strings, {
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "アシスタントは「対話」の Jarvis の指示を使います。ここで変更すると「対話」でも変わります。キャプチャしたウィンドウは自動で追加されます。",
   "Ouvrir les modèles de synthèse": "要約テンプレートを開く",
   "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会議の改善ノートは要約テンプレート（会議の種類ごとに 1 つ：コーチング、初回の通話…）に従います。会議についての質問は「対話」の Jarvis の指示を使います。",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.ja.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "無料枠：モデルごとに毎分10リクエスト、1日100リクエスト（毎分8,000トークン、1日200,000トークン）。Whisper：毎分10リクエスト、1日100リクエスト、1時間あたり音声30分、1日2時間。モデルごとに1日約12分の会議分です。",
+  "Reste d'après le service :": "サービスによる残り：",
+  "remis à zéro à": "リセット",
+  "Audio envoyé aujourd'hui :": "今日送信した音声：",
+  "Audio envoyé cette heure :": "この1時間に送信した音声：",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "リクエスト数はサービス自身の値です。音声は Jarvis だけが数えています。",
+  "Audio de l'heure": "この1時間の音声",
+  "Audio du jour": "今日の音声",
+  "s d'audio cette heure": "秒の音声（この1時間）",
+  "s d'audio": "秒の音声",
+  "Secondes d'audio par heure": "1時間あたりの音声秒数",
+  "Secondes d'audio par jour": "1日あたりの音声秒数",
 });

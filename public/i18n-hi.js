@@ -421,7 +421,6 @@ I18N_PACKS.hi = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "सेटिंग्स > आर्टिफ़िशियल इंटेलिजेंस: किसी AI पर माउस ले जाएँ और देखें कि वह क्या कर सकता है (आवाज़, चित्र, तर्क), उसका मुफ़्त प्लान और उसकी कीमतें। सूची का हर मॉडल अपनी लागत भी दिखाता है।",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "ज़्यादातर Flash मॉडल के लिए मुफ़्त प्लान, हर मॉडल की अपनी प्रति मिनट और प्रति दिन सीमाओं के साथ (Google AI Studio में दिखती हैं), जो प्रशांत समय की आधी रात को रीसेट होती हैं। Google आपके भेजे गए डेटा का उपयोग अपने उत्पाद सुधारने के लिए कर सकता है।",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "इसके बाद, या सशुल्क खाते के साथ: मॉडल के अनुसार भेजे गए प्रति दस लाख टोकन पर $0.10 से $4। Pro मॉडल और Gemini 4 Carbon, Neon और Argon केवल सशुल्क खातों के लिए हैं।",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "मुफ़्त प्लान: हर मॉडल पर प्रति मिनट 30 और प्रति दिन 1,000 अनुरोध (प्रति मिनट 8,000 टोकन, प्रति दिन 2,00,000)। Whisper: प्रति मिनट 20 अनुरोध, प्रति दिन 2,000, प्रति घंटा 2 घंटे और प्रति दिन 8 घंटे का ऑडियो।",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "सशुल्क खाते के साथ: भेजे गए प्रति दस लाख टोकन पर $0.17 से $0.80, Whisper प्रति घंटा ऑडियो $0.04 से $0.11।",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "कोई मुफ़्त प्लान नहीं: अपने खाते में क्रेडिट जोड़ना होगा।",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "मॉडल के अनुसार भेजे गए प्रति दस लाख टोकन पर $0.05 से $10; ट्रांसक्रिप्शन प्रति मिनट $0.003 से $0.006।",
@@ -2178,4 +2177,20 @@ Object.assign(I18N_PACKS.hi.strings, {
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "असिस्टेंट डायलॉग के Jarvis वाले निर्देश का उपयोग करता है: इसे यहाँ बदलने से यह डायलॉग में भी बदल जाता है। कैप्चर की गई विंडो अपने-आप जुड़ जाती है।",
   "Ouvrir les modèles de synthèse": "सारांश टेम्पलेट खोलें",
   "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "मीटिंग के बेहतर नोट्स उसके सारांश टेम्पलेट के अनुसार बनते हैं (हर प्रकार की मीटिंग के लिए एक: कोचिंग, पहली कॉल…)। मीटिंग पर पूछे गए सवाल डायलॉग के Jarvis वाले निर्देश का उपयोग करते हैं।",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.hi.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "मुफ़्त योजना: हर मॉडल के लिए प्रति मिनट 10 और प्रति दिन 100 अनुरोध (प्रति मिनट 8,000 टोकन, प्रति दिन 2,00,000)। Whisper: प्रति मिनट 10 अनुरोध, प्रति दिन 100, प्रति घंटे 30 मिनट और प्रति दिन 2 घंटे ऑडियो, यानी हर मॉडल पर रोज़ लगभग 12 मिनट की मीटिंग।",
+  "Reste d'après le service :": "सेवा के अनुसार बचा:",
+  "remis à zéro à": "रीसेट",
+  "Audio envoyé aujourd'hui :": "आज भेजा गया ऑडियो:",
+  "Audio envoyé cette heure :": "इस घंटे भेजा गया ऑडियो:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "अनुरोध सेवा से ही आते हैं; ऑडियो सिर्फ़ Jarvis गिनता है।",
+  "Audio de l'heure": "इस घंटे का ऑडियो",
+  "Audio du jour": "आज का ऑडियो",
+  "s d'audio cette heure": "सेकंड ऑडियो इस घंटे",
+  "s d'audio": "सेकंड ऑडियो",
+  "Secondes d'audio par heure": "प्रति घंटे ऑडियो सेकंड",
+  "Secondes d'audio par jour": "प्रति दिन ऑडियो सेकंड",
 });
