@@ -365,25 +365,34 @@
       const lim = limitsFor(p, inst, model);
       if (!lim) return null;
       const u = ((inst || p).usage || []).find((x) => x.model === model) || { requests: 0, tokens: 0, minuteRequests: 0, minuteTokens: 0 };
-      const daily = [["requests", "requestsDay"], ["tokens", "tokensDay"]].filter(([, l]) => lim[l]).map(([k, l]) => ({ kind: k, per: "day", used: u[k] || 0, max: lim[l] }));
+      // the service's own count (Groq's headers, #365) wins over Jarvis's: it also sees the requests made elsewhere with the same key
+      const left = u.remaining && lim.source !== "user" ? u.remaining : null;
+      const reqMax = left && left.limit ? left.limit : lim.requestsDay, reqUsed = left && reqMax ? Math.max(0, reqMax - left.requests) : u.requests || 0;
+      const daily = [["requests", "requestsDay"], ["tokens", "tokensDay"], ["audioSeconds", "audioSecondsDay"], ["hourAudioSeconds", "audioSecondsHour"]].filter(([, l]) => (l === "requestsDay" ? reqMax : lim[l]))
+        .map(([k, l]) => ({ kind: k, per: l === "audioSecondsHour" ? "hour" : "day", used: k === "requests" ? reqUsed : u[k] || 0, max: l === "requestsDay" ? reqMax : lim[l] }));
       const parts = daily.length ? daily : [["requests", "requestsMinute", "minuteRequests"], ["tokens", "tokensMinute", "minuteTokens"]].filter(([, l]) => lim[l]).map(([k, l, f]) => ({ kind: k, per: "minute", used: u[f] || 0, max: lim[l] }));
       if (!parts.length) return null;
       const top = parts.reduce((a, b) => (b.used / b.max > a.used / a.max ? b : a));
       const pct = Math.min(100, Math.round((top.used / top.max) * 100));
       const nf = (n) => Number(n).toLocaleString(LOCALE);
       const head = lim.source === "user" ? "Aujourd'hui, plafond choisi par toi" : lim.source === "paid" ? "Aujourd'hui, palier de base" : "Aujourd'hui, offre gratuite";
+      const hhmm = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
       const lines = [t(head) + " (" + model + ")",
-        ...(lim.requestsDay ? [t("Requêtes :") + " " + nf(u.requests) + " / " + nf(lim.requestsDay)] : []),
+        ...(reqMax ? [t("Requêtes :") + " " + nf(reqUsed) + " / " + nf(reqMax)] : []),
+        ...(left ? [t("Reste d'après le service :") + " " + nf(left.requests) + (left.resetAt ? " (" + t("remis à zéro à") + " " + hhmm(left.resetAt) + ")" : "")] : []),
+        ...(lim.audioSecondsDay ? [t("Audio envoyé aujourd'hui :") + " " + nf(Math.round(u.audioSeconds || 0)) + " / " + nf(lim.audioSecondsDay) + " s"] : []),
+        ...(lim.audioSecondsHour ? [t("Audio envoyé cette heure :") + " " + nf(Math.round(u.hourAudioSeconds || 0)) + " / " + nf(lim.audioSecondsHour) + " s"] : []),
         ...(lim.tokensDay ? [t("Jetons :") + " " + nf(u.tokens) + " / " + nf(lim.tokensDay)] : []),
         ...(lim.requestsMinute ? [t("Cette minute :") + " " + nf(u.minuteRequests) + " / " + nf(lim.requestsMinute) + " " + t("requêtes")] : []),
         ...(lim.tokensMinute ? [t("Cette minute :") + " " + nf(u.minuteTokens) + " / " + nf(lim.tokensMinute) + " " + t("jetons")] : []),
-        t("Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
-      const label = top.per === "minute" ? (top.kind === "tokens" ? "Jetons de la minute" : "Requêtes de la minute") : top.kind === "tokens" ? "Jetons du jour" : "Requêtes du jour";
+        t(left ? "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement." : "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
+      const audio = top.kind === "audioSeconds" || top.kind === "hourAudioSeconds";
+      const label = audio ? (top.per === "hour" ? "Audio de l'heure" : "Audio du jour") : top.per === "minute" ? (top.kind === "tokens" ? "Jetons de la minute" : "Requêtes de la minute") : top.kind === "tokens" ? "Jetons du jour" : "Requêtes du jour";
       return el("div", { className: "ai-usage" + (pct >= 100 ? " full" : pct >= 80 ? " warn" : ""), title: lines.join("\n"), role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": t(label) + " (" + model + ")" },
         ...(showName ? [el("span", { className: "ai-usage-model", textContent: model, dataset: { noi18n: "" } })] : []),
         el("div", { className: "ai-usage-track" }, el("span", { style: "width:" + pct + "%" })),
-        el("span", { className: "ai-usage-text" }, el("span", { textContent: nf(top.used) + " / " + nf(top.max), dataset: { noi18n: "" } }), " ",
-          el("span", { textContent: top.per === "minute" ? (top.kind === "tokens" ? "jetons par minute" : "requêtes par minute") : top.kind === "tokens" ? "jetons" : "requêtes" })));
+        el("span", { className: "ai-usage-text" }, el("span", { textContent: nf(Math.round(top.used)) + " / " + nf(top.max), dataset: { noi18n: "" } }), " ",
+          el("span", { textContent: audio ? (top.per === "hour" ? "s d'audio cette heure" : "s d'audio") : top.per === "minute" ? (top.kind === "tokens" ? "jetons par minute" : "requêtes par minute") : top.kind === "tokens" ? "jetons" : "requêtes" })));
     }
     // One bar per model of the card that has a limit; a single one when only one model has (#298)
     function usageEl(p, inst) {
@@ -409,7 +418,10 @@
       const scope = models.length > 1 ? el("select", { className: "ai-limit-scope", "aria-label": t("Plafond pour") },
         el("option", { value: "", textContent: "Tous les modèles (valeur de la carte)" }), ...models.map((m) => el("option", { value: m, textContent: m, selected: m === editingModel, dataset: { noi18n: "" } }))) : null;
       if (scope) scope.addEventListener("change", () => { editingModel = scope.value; render(); });
-      const fields = [["requestsDay", "Requêtes par jour"], ["tokensDay", "Jetons par jour"], ["requestsMinute", "Requêtes par minute"], ["tokensMinute", "Jetons par minute"]];
+      // seconds of audio only for the cards that transcribe (#365)
+      const transcribes = models.some((m) => ai.chains.transcription.concat(ai.chains.dictation).some((e) => e.provider === p.id && e.model === m)) || /whisper|transcri|voxtral/i.test(models.join(" "));
+      const fields = [["requestsDay", "Requêtes par jour"], ["tokensDay", "Jetons par jour"], ["requestsMinute", "Requêtes par minute"], ["tokensMinute", "Jetons par minute"],
+        ...(transcribes ? [["audioSecondsHour", "Secondes d'audio par heure"], ["audioSecondsDay", "Secondes d'audio par jour"]] : [])];
       const inputs = fields.map(([k, label]) => el("label", { className: "ai-limit-field" }, el("span", { textContent: label }),
         el("input", { type: "number", min: "1", step: "1", inputMode: "numeric", value: own && own[k] ? String(own[k]) : "", dataset: { limit: k, focus: "limit-" + key + "-" + k } })));
       const save = el("button", { type: "button", className: "pill-btn", textContent: "Enregistrer le plafond" });
