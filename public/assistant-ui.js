@@ -173,56 +173,10 @@
     if (r.error) say("error", T(r.error));
   });
 
-  // ---- what the answer brings: casquette worn, reads, tools to confirm, reminders and notes ----
-  function warnLine(source) {
-    const w = el("p", "pc-warn");
-    w.append(el("span", "", "⚠ "), el("span", "", "Proposé après la lecture d'un contenu non fiable : vérifie bien avant de confirmer."));
-    if (source) { const sp = el("span", "", " (" + source + ")"); sp.dataset.noi18n = ""; w.append(sp); }
-    return w;
-  }
-  function proposalCard(p) {
-    const card = el("div", "msg tool-card");
-    const status = el("span", "tool-status");
-    const actions = el("div", "tool-actions");
-    actions.append(status);
-    if (p.local) {
-      card.append(el("div", "tool-head", T("Jarvis veut agir sur l'ordinateur")));
-      if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) card.append(el("div", "pc-summary", line));
-    } else {
-      card.append(el("div", "tool-head", T("Action proposée : " + (p.name || p.tool))));
-      const dl = el("dl");
-      for (const [k, v] of Object.entries(p.args || {})) { dl.append(el("dt", "", k)); const dd = el("dd", "", typeof v === "string" ? v : JSON.stringify(v)); dd.dataset.noi18n = ""; dl.append(dd); }
-      card.append(dl);
-    }
-    if (p.untrusted) card.append(warnLine(p.source));
-    card.append(actions);
-    log.append(card);
-    scroll();
-    if (p.error) { card.classList.add("failed"); status.textContent = "✗ " + T(p.error); return; }
-    if (p.autoResult) { card.classList.add(p.autoResult.error ? "failed" : "done"); status.textContent = (p.autoResult.error ? "✗ " : "✓ ") + T(p.autoResult.error || p.autoResult.message || "C'est fait."); return; }
-    const no = el("button", "link-btn", T("Annuler")); no.type = "button";
-    const ok = el("button", "pill-btn primary", T("Confirmer")); ok.type = "button";
-    actions.append(no, ok);
-    const finish = () => { clearTimeout(expiry); ok.remove(); no.remove(); };
-    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Jarvis."); }, p.expiresIn || 300000);
-    ok.addEventListener("click", async () => {
-      ok.disabled = no.disabled = true;
-      status.textContent = T("En cours…");
-      const r = p.local ? await post("/api/actions/confirm", { id: p.id, by: "clic" }) : await post("/api/tools/run", { tool: p.tool, args: p.args });
-      finish();
-      card.classList.add(r.error ? "failed" : "done");
-      status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
-      // an MCP tool returns data: the Assistant answers with it right away
-      if (p.kind === "mcp" && !r.error) ask(T("Réponds-moi avec le résultat de l'outil."));
-    });
-    no.addEventListener("click", () => { finish(); if (p.local) post("/api/actions/cancel", { id: p.id }); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
-  }
+  // ---- what the answer brings: casquette worn, reads, tools to confirm, notes ----
+  // the confirmation cards are drawn by proposal-card.js, shared with the Dialogue (#340)
   async function runAction(a) {
-    if (a.type === "reminder") {
-      const r = await post("/api/schedule", { kind: "rappel", when: { inMinutes: a.minutes }, text: a.text, source: "dialogue" });
-      const at = new Date(Date.now() + a.minutes * 60000).toLocaleTimeString(window.LOCALE || "fr-FR", { hour: "2-digit", minute: "2-digit" });
-      note(r.error ? T(r.error) : T("Rappel prévu à " + at + " : " + a.text));
-    } else if (a.type === "note") {
+    if (a.type === "note") {
       const r = await post("/api/quicknote", { text: a.text });
       note(T(r.error ? "Note non enregistrée : " + r.error : "Noté dans « " + r.title + " » : " + a.text));
     }
@@ -245,7 +199,7 @@
     const shown = r.text || (r.draft ? "" : "…");
     if (shown) say("assistant", shown);
     if (r.draft) draftBox(r.draft);
-    for (const p of r.proposals || []) proposalCard(p);
+    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: () => ask(T("Réponds-moi avec le résultat de l'outil.")) });
     for (const a of r.actions || []) runAction(a);
     if (r.otherActions) note(T("Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis."));
     // The main window owns connector settings, so the button brings it forward.
@@ -314,6 +268,17 @@
 
   // Ctrl + click again brings this window back: read the new capture
   window.addEventListener("focus", () => { refresh(); loadOptions(); });
+
+  // "Agrandir" (#340): the Dialogue takes over this conversation, the small window steps aside.
+  // The session id in localStorage is all the main window needs: it loads the same conversation.
+  $("asst-expand").addEventListener("click", async () => {
+    try { localStorage.setItem("jarvis.currentId", session.id); } catch (_) {}
+    const r = await post("/api/assistant/dialogue", { session });
+    if (r.error) return note(T(r.error));
+    // no Jarvis.exe (macOS, Linux): the page opens the Dialogue itself
+    if (r.popup) window.open("/index.html", "_blank");
+  });
+
   identity();
   loadOptions();
   refresh();

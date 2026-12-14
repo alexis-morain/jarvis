@@ -144,7 +144,6 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 When you ask, Jarvis **proposes** the action in the chat with what it will send: nothing goes out until you click **Confirmer** (Confirm), or say "oui, confirme" (yes, confirm).
 
 **Small voice actions** (while the Jarvis window is open):
-- "Rappelle-moi dans 20 minutes d'appeler Paul" (remind me in 20 minutes to call Paul): a reminder at the right time (spoken aloud, with a small sound).
 - "Lance un minuteur de 10 minutes pour les pâtes" (start a 10-minute timer for the pasta), "lance un Pomodoro" (start a Pomodoro: 4 × 25 min with 5-minute breaks, adjustable): a pill at the top right shows the time left; × cancels it.
 - "Combien font 18 % de 2 450 ?" (what is 18% of 2,450?), "5 miles en kilomètres ?" (5 miles in kilometres?): Jarvis works it out and tells you.
 - "Jarvis, note que je dois rappeler le garage" (Jarvis, note that I must call the garage back): the line is added to the open note, otherwise to the **Notes rapides** (Quick notes) note.
