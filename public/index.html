@@ -25,9 +25,6 @@
       <button id="new-session-btn" class="pill-btn" title="Nouvelle session (repartir de zéro)">+ Nouvelle session</button>
       <!-- a new version is out: a discreet chip, before the scripts so app.js wires it up as soon as it loads (#100) -->
       <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span><span class="update-chip-label">Mises à jour</span></button>
-      <button id="agenda-btn" class="icon-btn" title="Agenda" aria-label="Agenda">
- <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
-      </button>
       <button id="settings-btn" class="icon-btn" title="Paramètres et état de l'ordinateur" aria-label="Paramètres et état de l'ordinateur" aria-controls="side-panel" aria-expanded="false">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
@@ -380,16 +377,6 @@
       </div>
     </div>
   </aside>
-  <aside id="agenda" class="drawer drawer-right" aria-hidden="true">
-    <div class="drawer-head">
-      <h2>Agenda</h2>
-      <div class="row">
-        <button id="agenda-refresh" class="link-btn" title="Relire l'agenda">Actualiser</button>
-        <button id="agenda-close" class="icon-btn" aria-label="Fermer">✕</button>
-      </div>
-    </div>
-    <div id="agenda-list" class="drawer-list"></div>
-  </aside>
   <div id="scrim" class="scrim" hidden></div>
 
   <div id="dictionary" class="modal" hidden>
@@ -445,12 +432,30 @@
         <h3>Partir d'un exemple</h3>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
         <div id="agents-examples" class="ex-grid"></div>
-        <div class="row claude-import-row">
-          <button type="button" id="agents-import-claude" class="btn-ghost">Importer depuis Claude</button>
+        <!-- import from Claude (#353): where the files are, and the steps of the claude.ai export -->
+        <div class="claude-import">
+          <h3>Importer depuis Claude</h3>
+          <div class="claude-import-cols">
+            <div class="claude-import-col">
+              <strong>Claude Code</strong>
+              <p class="muted small">Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.</p>
+              <button type="button" id="agents-claude-scan" class="btn-ghost">Chercher sur cet ordinateur</button>
+            </div>
+            <div class="claude-import-col">
+              <strong>Projets de claude.ai</strong>
+              <ol class="muted small claude-steps">
+                <li>Sur claude.ai : Réglages > Confidentialité > Exporter les données.</li>
+                <li>Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.</li>
+                <li>Extrais le .zip, puis choisis le fichier projects.json ci-dessous.</li>
+              </ol>
+              <button type="button" id="agents-import-claude" class="btn-ghost">Choisir des fichiers (.md ou projects.json)</button>
+            </div>
+          </div>
           <input type="file" id="agents-claude-files" accept=".md,.json,text/markdown,application/json" multiple hidden />
+          <div id="agents-claude-found" class="claude-found" hidden></div>
+          <p class="muted small">Les documents d'un projet deviennent des skills de l'agent importé.</p>
           <span id="agents-import-msg" class="muted small" role="status" aria-live="polite"></span>
         </div>
-        <p class="muted small">Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.</p>
         <div class="ex-blank-bar"><button type="button" id="agents-blank" class="btn-primary">Partir d'une page blanche</button></div>
       </div>
       <form id="agents-form" hidden autocomplete="off">

@@ -2,7 +2,6 @@
 I18N_PACKS.zh = {
   strings: {
     "Importer depuis Claude": "从 Claude 导入",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "选择多个 Claude Code 的 .md 文件，或 Claude 导出中的 projects.json。项目文档将作为技能添加到对应智能体。",
     "Import en cours…": "正在导入…",
     "Import terminé.": "导入完成。",
     "Aucun agent importé.": "未导入智能体。",
@@ -890,7 +889,6 @@ I18N_PACKS.zh = {
     "Des notes de réunion toutes seules": "会议记录自动完成",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "打开“笔记”：Jarvis 会实时转写会议，生成摘要并提取待办任务。",
     "Agenda et mode focus": "日程与专注模式",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "日程显示你接下来的会议并准备笔记。“专注”标签页把任务拆成几个步骤，帮你集中注意力。",
     "Branche tes outils": "连接你的工具",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "把会议纪要发送到 Slack 或 Teams、邮件、Notion……在设置中连接你的工具：点击之前不会发送任何内容。",
     "Précédent": "上一步",
@@ -1145,17 +1143,9 @@ I18N_PACKS.zh = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "日历",
     "Actualiser": "刷新",
-    "Relire l'agenda": "重新加载日历",
-    "Toute la journée": "全天",
-    "Pas d'autre détail.": "没有其他详情。",
-    "Rejoindre la réunion ↗": "加入会议 ↗",
     "Rejoindre": "加入",
-    "Ouvre la note, lance l'enregistrement et la visio": "打开笔记，开始录音并加入视频通话",
-    "Ouvre la note pour préparer la réunion": "打开笔记以准备会议",
     "Aucun agenda relié pour l'instant.": "尚未关联日历。",
     "Lecture de l'agenda…": "正在读取日历…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "未关联日历。请在设置（齿轮图标）的“Google Calendar”部分添加你的 Google 日历。",
-    "Aucun rendez-vous dans les 15 prochains jours.": "未来 15 天内没有日程。",
     "Mode focus": "专注模式",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "告诉我你想做什么、做多久。我会把任务拆成小步骤；一个小窗口会停留在所有窗口上方，显示计时器和当前步骤。",
     "Sur quoi veux-tu travailler ?": "你想做什么？",
@@ -2121,7 +2111,7 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "角色最多 $1 个。",
 });
 
-Object.assign(I18N_PACKS.zh, {
+Object.assign(I18N_PACKS.zh.strings, {
   "Un service manque": "缺少一个服务",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "当 Jarvis 需要一个 MCP 服务器未连接的服务时，它会显示一张「缺少一个服务」卡片：按钮会打开设置来进行连接。",
 });
@@ -2133,6 +2123,52 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Importer des .md (Claude)": "导入 .md 文件（Claude）",
   "Aucun skill importé.": "未导入任何 skill。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Aucun résultat": "没有结果",
+  "Recherche dans Notion…": "正在 Notion 中搜索…",
+  "Propriété introuvable.": "找不到该属性。",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion、电子邮件、Slack、Webhook…（在设置中）",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "关联的数据库未与你的集成共享：在 Notion 中打开它，⋯ > 连接，然后添加你的集成。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Rechercher dans « (.+) »…$": "在“$1”中搜索…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.zh.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "会议 > 发送到 > Notion：搜索并选择一个或多个客户或项目，会议会和它们归档在一起。",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Ajouter le service": "添加该服务",
+  "C'est branché : reprendre ma demande": "已接入：继续我的请求",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis 还无法访问“$1”。请在设置中添加它的 MCP 服务器，然后继续你的请求。",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "在设置中关联后，你的日历会把接下来的日程放进“会议”，方便你记笔记。“专注”标签会把任务拆成步骤，帮你保持专注。",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Projets de claude.ai": "claude.ai 项目",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "你的智能体是 ~/.claude/agents 以及每个项目的 .claude/agents 文件夹中的 .md 文件。Jarvis 只读取，不会修改。",
+  "Chercher sur cet ordinateur": "在这台电脑上查找",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "在 claude.ai：设置 > 隐私 > 导出数据。",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "等待 Anthropic 的邮件（几分钟到几小时），然后下载 .zip 文件。",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "解压 .zip，然后在下方选择 projects.json 文件。",
+  "Choisir des fichiers (.md ou projects.json)": "选择文件（.md 或 projects.json）",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "项目的文档会成为导入智能体的技能。",
+  "Recherche en cours…": "正在搜索…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "这台电脑上没有找到 Claude Code 智能体。",
+  "Déjà dans Jarvis": "已在 Jarvis 中",
 });
 
 // donation banner, at most once every 6 months (#352, donate.js)

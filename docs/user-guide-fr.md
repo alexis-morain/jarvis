@@ -94,9 +94,8 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 
 **La sphère près du curseur** : pendant une dictée dans une autre appli (maintien de Ctrl + Windows ou dictée continue), une petite sphère suit le curseur de texte. Elle réagit à ta voix, tourne pendant la transcription, puis disparaît dès que le texte est écrit. Elle ne prend jamais le focus : tu continues à écrire dans ton appli. Si l'appli n'indique pas où est son curseur, la sphère se place près de la souris. Si la dictée échoue, elle affiche un court message : clique dessus pour ouvrir les réglages de l'IA. Pour la désactiver : clic droit sur l'icône Jarvis près de l'horloge > « Sphère près du curseur pendant la dictée ».
 
-**Agenda** (bouton calendrier en haut à droite) :
-- Relie ton agenda Google une fois : réglages > « Agenda Google », colle l'**adresse secrète au format iCal** (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda »). Ce lien est privé : ne le partage pas.
-- Le panneau Agenda montre tes rendez-vous des 15 prochains jours ; clique sur un rendez-vous pour voir les invités, le lieu et le lien de visio.
+**Agenda** (il n'a plus de bouton : ses rendez-vous apparaissent dans l'app Réunion) :
+- Relie ton agenda Google une fois : réglages > « Agenda », colle l'**adresse secrète au format iCal** (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda »). Ce lien est privé : ne le partage pas.
 - Quand un rendez-vous commence, une notification s'affiche près de l'horloge et un bandeau apparaît dans Jarvis.
 - Tu peux demander à Jarvis « qu'est-ce que j'ai demain ? » : il connaît tes rendez-vous des 7 prochains jours (ils sont envoyés à l'IA choisie avec tes questions).
 
@@ -109,7 +108,6 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 **Onglet Réunions** (le premier en haut, ouvert au lancement) : la prise de notes de réunion.
 - **+ Nouvelle note** : ouvre une note et lance l'enregistrement. Jarvis enregistre deux pistes séparées : ton micro (toi) et le son de ton PC (les autres participants de la visio). Pense à les prévenir.
 - Tes rendez-vous du jour et du lendemain apparaissent en haut : « Démarrer » (rendez-vous en cours ou qui commence dans 15 min) ouvre la note et enregistre ; « Préparer » ouvre la note sans enregistrer. Le bandeau « ton rendez-vous commence » propose aussi « Prendre des notes ».
-- **Agenda** (bouton calendrier) : clique sur un rendez-vous pour voir le détail et le lien « Rejoindre la réunion ». À droite : « Préparer » (ouvre la note), « Rejoindre » (seulement s'il y a un lien visio et que ça commence dans 15 min : ouvre la visio, la note et l'enregistrement) ou « Ouvrir la note ».
 - Dans une note liée à un rendez-vous avec visio, « Rejoindre la visio » apparaît au-dessus de la barre d'écriture tant que la réunion n'est pas finie.
 - Les notes s'écrivent en markdown, mis en forme en direct : `# ` titre, `## ` sous-titre, `- ` liste, `1. ` liste numérotée, `> ` citation, `**gras**`, `*italique*`, `` `code` ``. Tab / Maj+Tab pour décaler un point de liste. Tout est enregistré automatiquement.
 - En bas : la pastille d'enregistrement (les points bougent avec le son ; la flèche montre les niveaux « Toi » et « Les autres » ; le carré arrête ; le micro relance), et « Pose une question sur cette réunion… » (l'IA choisie répond à partir de tes notes).

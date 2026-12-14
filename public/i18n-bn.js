@@ -2,7 +2,6 @@
 I18N_PACKS.bn = {
   strings: {
     "Importer depuis Claude": "Claude থেকে আমদানি করুন",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code-এর একাধিক .md ফাইল অথবা Claude রপ্তানি থেকে projects.json বেছে নিন। প্রকল্পের নথি সংশ্লিষ্ট এজেন্টের skills-এ যোগ হবে।",
     "Import en cours…": "আমদানি হচ্ছে…",
     "Import terminé.": "আমদানি সম্পন্ন।",
     "Aucun agent importé.": "কোনো এজেন্ট আমদানি হয়নি।",
@@ -890,7 +889,6 @@ I18N_PACKS.bn = {
     "Des notes de réunion toutes seules": "মিটিং নোট নিজে নিজেই লেখা হয়",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "নোটস খুলুন: Jarvis আপনার মিটিং সরাসরি ট্রান্সক্রাইব করে, সারাংশ লেখে এবং করণীয় কাজগুলো বের করে।",
     "Agenda et mode focus": "ক্যালেন্ডার ও ফোকাস মোড",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "ক্যালেন্ডার আপনার আসন্ন মিটিং দেখায় ও নোট প্রস্তুত করে। ফোকাস ট্যাব একটি কাজকে ধাপে ভাগ করে মনোযোগ ধরে রাখতে সাহায্য করে।",
     "Branche tes outils": "আপনার টুল যুক্ত করুন",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "সারাংশ Slack বা Teams, ইমেল, Notion-এ পাঠান… সেটিংসে আপনার টুল যুক্ত করুন: আপনি ক্লিক না করা পর্যন্ত কিছুই পাঠানো হয় না।",
     "Précédent": "আগের",
@@ -1145,17 +1143,9 @@ I18N_PACKS.bn = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "ক্যালেন্ডার",
     "Actualiser": "রিফ্রেশ করুন",
-    "Relire l'agenda": "ক্যালেন্ডার আবার লোড করুন",
-    "Toute la journée": "সারাদিন",
-    "Pas d'autre détail.": "আর কোনো বিবরণ নেই।",
-    "Rejoindre la réunion ↗": "মিটিংয়ে যোগ দিন ↗",
     "Rejoindre": "যোগ দিন",
-    "Ouvre la note, lance l'enregistrement et la visio": "নোট খোলে, রেকর্ডিং আর ভিডিও কল শুরু করে",
-    "Ouvre la note pour préparer la réunion": "মিটিংয়ের প্রস্তুতির জন্য নোট খোলে",
     "Aucun agenda relié pour l'instant.": "এখনও কোনো ক্যালেন্ডার যুক্ত নেই।",
     "Lecture de l'agenda…": "ক্যালেন্ডার পড়া হচ্ছে…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "কোনো ক্যালেন্ডার যুক্ত নেই। সেটিংসের (গিয়ার আইকন) “Google Calendar” অংশে আপনার Google Calendar যোগ করুন।",
-    "Aucun rendez-vous dans les 15 prochains jours.": "আগামী ১৫ দিনে কোনো অ্যাপয়েন্টমেন্ট নেই।",
     "Mode focus": "ফোকাস মোড",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "বলুন আপনি কী নিয়ে আর কতক্ষণ কাজ করতে চান। আমি আপনার কাজকে ছোট ছোট ধাপে ভাগ করব; একটি ছোট উইন্ডো টাইমার আর বর্তমান ধাপ নিয়ে অন্য সব উইন্ডোর ওপরে থাকবে।",
     "Sur quoi veux-tu travailler ?": "আপনি কী নিয়ে কাজ করতে চান?",
@@ -2121,7 +2111,7 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "$1টির বেশি ভূমিকা নয়।",
 });
 
-Object.assign(I18N_PACKS.bn, {
+Object.assign(I18N_PACKS.bn.strings, {
   "Un service manque": "একটি পরিষেবা নেই",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis যখন এমন একটি পরিষেবার প্রয়োজন যার MCP সার্ভার সংযুক্ত নয়, তখন সে «একটি পরিষেবা নেই» কার্ড দেখায়: বোতামটি সেটিংস খুলে এটি সংযোগ করতে দেয়।",
 });
@@ -2133,6 +2123,52 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Importer des .md (Claude)": ".md ফাইল আমদানি করুন (Claude)",
   "Aucun skill importé.": "কোনো skill আমদানি হয়নি।",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis-এর উত্তরের নিচে « → Skill » সেটিকে বারবার ব্যবহারযোগ্য skill হিসেবে সংরক্ষণ করে ; হোম পেজে « .md ফাইল আমদানি করুন (Claude) » আপনার .md ফাইলগুলো নিয়ে আসে।",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Aucun résultat": "কোনো ফলাফল নেই",
+  "Recherche dans Notion…": "Notion-এ খোঁজা হচ্ছে…",
+  "Propriété introuvable.": "প্রপার্টি পাওয়া যায়নি।",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, ই-মেইল, Slack, ওয়েবহুক… সেটিংসে",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "সংযুক্ত ডেটাবেস আপনার ইন্টিগ্রেশনের সাথে শেয়ার করা নেই: Notion-এ খুলুন, ⋯ > সংযোগ, এবং আপনার ইন্টিগ্রেশন যোগ করুন।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Rechercher dans « (.+) »…$": "“$1”-এ খুঁজুন…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.bn.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "মিটিং > পাঠান > Notion: এক বা একাধিক ক্লায়েন্ট বা প্রজেক্ট খুঁজে বেছে নিন, মিটিং তাদের সাথে রাখা হবে।",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Ajouter le service": "সার্ভিস যোগ করুন",
+  "C'est branché : reprendre ma demande": "যুক্ত হয়েছে: আমার অনুরোধ আবার চালান",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis-এর এখনও “$1”-এ অ্যাক্সেস নেই। সেটিংসে এর MCP সার্ভার যোগ করুন, তারপর আপনার অনুরোধ আবার করুন।",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "সেটিংসে যুক্ত করার পর, আপনার ক্যালেন্ডার পরের অ্যাপয়েন্টমেন্টগুলো মিটিং-এ দেখায়, নোটের জন্য প্রস্তুত। ফোকাস ট্যাব একটি কাজকে ধাপে ভাগ করে যাতে আপনি মনোযোগ ধরে রাখতে পারেন।",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Projets de claude.ai": "claude.ai-এর প্রজেক্ট",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "আপনার এজেন্টগুলো ~/.claude/agents-এ এবং প্রতিটি প্রজেক্টের .claude/agents ফোল্ডারে থাকা .md ফাইল। Jarvis সেগুলো না বদলে পড়ে।",
+  "Chercher sur cet ordinateur": "এই কম্পিউটারে খুঁজুন",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "claude.ai-এ: সেটিংস > গোপনীয়তা > ডেটা এক্সপোর্ট।",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Anthropic-এর ই-মেইলের অপেক্ষা করুন (কয়েক মিনিট থেকে কয়েক ঘণ্টা) এবং .zip ফাইলটি ডাউনলোড করুন।",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": ".zip খুলুন, তারপর নিচে projects.json ফাইলটি বেছে নিন।",
+  "Choisir des fichiers (.md ou projects.json)": "ফাইল বেছে নিন (.md বা projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "একটি প্রজেক্টের নথিগুলো আমদানি করা এজেন্টের স্কিল হয়ে যায়।",
+  "Recherche en cours…": "খোঁজা হচ্ছে…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "এই কম্পিউটারে কোনো Claude Code এজেন্ট পাওয়া যায়নি।",
+  "Déjà dans Jarvis": "ইতিমধ্যে Jarvis-এ আছে",
 });
 
 // donation banner, at most once every 6 months (#352, donate.js)

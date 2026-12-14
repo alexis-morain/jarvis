@@ -2,7 +2,6 @@
 I18N_PACKS.pt = {
   strings: {
     "Importer depuis Claude": "Importar do Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Escolha vários arquivos .md do Claude Code ou projects.json extraído de uma exportação do Claude. Os documentos serão adicionados como skills de cada agente.",
     "Import en cours…": "Importando…",
     "Import terminé.": "Importação concluída.",
     "Aucun agent importé.": "Nenhum agente foi importado.",
@@ -890,7 +889,6 @@ I18N_PACKS.pt = {
     "Des notes de réunion toutes seules": "Notas de reunião que se escrevem sozinhas",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Abra Notas: o Jarvis transcreve sua reunião ao vivo, escreve um resumo e extrai as tarefas a fazer.",
     "Agenda et mode focus": "Agenda e modo foco",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "A agenda mostra suas próximas reuniões e prepara suas notas. A aba Foco divide uma tarefa em etapas para você se concentrar.",
     "Branche tes outils": "Conecte suas ferramentas",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "Envie um resumo para o Slack ou Teams, por e-mail, para o Notion… Conecte suas ferramentas nas configurações: nada é enviado antes do seu clique.",
     "Précédent": "Anterior",
@@ -1145,17 +1143,9 @@ I18N_PACKS.pt = {
     "adresse@exemple.fr": "endereco@exemplo.com",
     "Agenda": "Agenda",
     "Actualiser": "Atualizar",
-    "Relire l'agenda": "Recarregar a agenda",
-    "Toute la journée": "Dia inteiro",
-    "Pas d'autre détail.": "Sem outros detalhes.",
-    "Rejoindre la réunion ↗": "Entrar na reunião ↗",
     "Rejoindre": "Entrar",
-    "Ouvre la note, lance l'enregistrement et la visio": "Abre a nota, inicia a gravação e a videochamada",
-    "Ouvre la note pour préparer la réunion": "Abre a nota para preparar a reunião",
     "Aucun agenda relié pour l'instant.": "Nenhuma agenda vinculada ainda.",
     "Lecture de l'agenda…": "Lendo a agenda…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "Nenhuma agenda vinculada. Adicione seu Google Agenda nas configurações (ícone de engrenagem), seção “Google Calendar”.",
-    "Aucun rendez-vous dans les 15 prochains jours.": "Nenhum compromisso nos próximos 15 dias.",
     "Mode focus": "Modo foco",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Diga em que você quer trabalhar e por quanto tempo. Divido sua tarefa em pequenas etapas; uma janelinha fica por cima das suas janelas com o cronômetro e a etapa atual.",
     "Sur quoi veux-tu travailler ?": "Em que você quer trabalhar?",
@@ -2121,7 +2111,7 @@ Object.assign(I18N_PACKS.pt.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "No máximo $1 chapéus.",
 });
 
-Object.assign(I18N_PACKS.pt, {
+Object.assign(I18N_PACKS.pt.strings, {
   "Un service manque": "Falta um serviço",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Quando o Jarvis precisa de um serviço cujo servidor MCP não está conectado, ele mostra um cartão «Falta um serviço»: o botão abre os ajustes para conectá-lo.",
 });
@@ -2133,6 +2123,52 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Importer des .md (Claude)": "Importar arquivos .md (Claude)",
   "Aucun skill importé.": "Nenhum skill importado.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Sob uma resposta do Jarvis, « → Skill » a guarda como um skill reutilizável ; na página inicial, « Importar arquivos .md (Claude) » traz seus arquivos .md.",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Aucun résultat": "Nenhum resultado",
+  "Recherche dans Notion…": "Pesquisando no Notion…",
+  "Propriété introuvable.": "Propriedade não encontrada.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, e-mail, Slack, webhook… nas configurações",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "Base vinculada não compartilhada com sua integração: abra-a no Notion, ⋯ > Conexões, e adicione sua integração.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Rechercher dans « (.+) »…$": "Pesquisar em “$1”…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.pt.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "Reunião > Enviar para > Notion: pesquise e escolha um ou mais clientes ou projetos, e a reunião é arquivada com eles.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Ajouter le service": "Adicionar o serviço",
+  "C'est branché : reprendre ma demande": "Já está conectado: retomar meu pedido",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "O Jarvis ainda não tem acesso a “$1”. Adicione o servidor MCP dele nas configurações e retome seu pedido.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Depois de vinculada nas configurações, sua agenda coloca seus próximos compromissos em Reunião, prontos para suas notas. A aba Foco divide uma tarefa em etapas para você manter a concentração.",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Projets de claude.ai": "Projetos do claude.ai",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "Seus agentes são arquivos .md em ~/.claude/agents e na pasta .claude/agents de cada projeto. O Jarvis os lê sem alterá-los.",
+  "Chercher sur cet ordinateur": "Procurar neste computador",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "No claude.ai: Configurações > Privacidade > Exportar dados.",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Aguarde o e-mail da Anthropic (de alguns minutos a algumas horas) e baixe o arquivo .zip.",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "Extraia o .zip e escolha o arquivo projects.json abaixo.",
+  "Choisir des fichiers (.md ou projects.json)": "Escolher arquivos (.md ou projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "Os documentos de um projeto viram skills do agente importado.",
+  "Recherche en cours…": "Pesquisando…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "Nenhum agente do Claude Code encontrado neste computador.",
+  "Déjà dans Jarvis": "Já está no Jarvis",
 });
 
 // donation banner, at most once every 6 months (#352, donate.js)

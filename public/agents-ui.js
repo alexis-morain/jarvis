@@ -200,6 +200,53 @@
     load();
   }
   importFiles.addEventListener("change", () => importClaude([...importFiles.files || []]));
+  // Claude Code agents found on this computer (#353): a list to tick, then the same import as the .md files
+  const found = $("agents-claude-found");
+  $("agents-claude-scan").addEventListener("click", async () => {
+    importMsg.textContent = T("Recherche en cours…");
+    const r = await api("GET", "/api/agents/claude-local");
+    found.innerHTML = "";
+    found.hidden = true;
+    if (r.error) { importMsg.textContent = T(r.error); return; }
+    const list = r.agents || [];
+    if (!list.length) { importMsg.textContent = T("Aucun agent Claude Code trouvé sur cet ordinateur."); return; }
+    importMsg.textContent = "";
+    const known = new Set(data.agents.map((a) => a.name.toLowerCase()));
+    const boxes = list.map((x) => {
+      const row = el("label", "claude-found-item");
+      const cb = el("input");
+      cb.type = "checkbox";
+      cb.checked = !known.has(x.name.toLowerCase());
+      const txt = el("span");
+      const name = el("strong", "", x.name);
+      name.setAttribute("data-noi18n", "");   // names and descriptions are the user's own
+      const meta = el("span", "muted small", (x.scope ? x.scope + " · " : "") + x.file);
+      meta.setAttribute("data-noi18n", "");
+      txt.append(name, meta);
+      if (x.description) { const d = el("span", "muted small", x.description); d.setAttribute("data-noi18n", ""); txt.append(d); }
+      if (known.has(x.name.toLowerCase())) txt.append(el("span", "muted small", T("Déjà dans Jarvis")));
+      row.append(cb, txt);
+      found.append(row);
+      return { cb, x };
+    });
+    const go = btn("btn-primary small", T("Importer la sélection"));
+    go.addEventListener("click", async () => {
+      const picked = boxes.filter((b) => b.cb.checked).map((b) => b.x);
+      if (!picked.length) return;
+      go.disabled = true;
+      importMsg.textContent = T("Import en cours…");
+      let imported = 0;
+      const failed = [];
+      for (const x of picked) {
+        try { await createImportedAgent(x.name, x.persona, []); imported++; } catch (e) { failed.push(`${x.name} : ${e.message}`); }
+      }
+      importMsg.textContent = [imported ? T("Import terminé.") + " " + imported : "", ...failed].filter(Boolean).join(" · ") || T("Aucun agent importé.");
+      found.hidden = true;
+      load();
+    });
+    found.append(go);
+    found.hidden = false;
+  });
   $("agents-blank").addEventListener("click", () => showForm(null));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("agents").hidden) $("agents").hidden = true; });
   $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });

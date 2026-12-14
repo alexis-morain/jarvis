@@ -29,6 +29,7 @@ const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
 const openUrl = require("./open-url");
+const claudeAgents = require("./claude-agents");
 const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
@@ -2162,6 +2163,11 @@ const server = http.createServer(async (req, res) => {
     // Agents (agents.js, #161): Jarvis's own page only
     if (url.startsWith("/api/agents")) {
       const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      // Claude Code agents found on this computer (claude-agents.js, #353): read only, for the import list
+      if (url === "/api/agents/claude-local" && req.method === "GET") {
+        if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+        return sendJson(res, 200, { agents: claudeAgents.scan() });
+      }
       return agents.route(req, res, url, { readBody, sendJson, fromPage });
     }
     // Casquettes (casquettes.js, #302): Jarvis's own page only
@@ -2203,7 +2209,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, connectors: connectors.list() });
     }
     {
-      const mc = url.match(/^\/api\/connectors\/([a-z0-9]{6,20})(\/test|\/databases|\/options)?$/);
+      const mc = url.match(/^\/api\/connectors\/([a-z0-9]{6,20})(\/test|\/databases|\/options|\/search)?$/);
       if (mc) {
         const [, id, sub] = mc;
         const c = connectors.full(id);
@@ -2231,6 +2237,11 @@ const server = http.createServer(async (req, res) => {
           const r = await connector.databases(c.token);
           return sendJson(res, r.error ? 400 : 200, r);
         }
+        if (sub === "/search" && req.method === "GET" && c.type === "notion") {
+          const qs = new URL(req.url, "http://localhost").searchParams;
+          const r = await connector.searchRelation(c, qs.get("field"), qs.get("q"));
+          return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
+        }
         if (sub === "/options" && req.method === "GET" && c.type === "notion") {
           const r = await connector.options(c, /[?&]refresh=1/.test(req.url));
           return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
@@ -2252,7 +2263,7 @@ const server = http.createServer(async (req, res) => {
         if (fresh) {
           // values picked for one connector mean nothing to another one's bases
           const prev = fresh.exported && fresh.exported.connector === c.id ? fresh.exported.values || {} : {};
-          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, connector: c.id, values: { ...prev, ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => v)) } };
+          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, connector: c.id, values: { ...prev, ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => (Array.isArray(v) ? v.length : v))) } };
           meetings.write(fresh);
         }
         return sendJson(res, 200, { ok: true, url: r.url, updated: !!r.updated, exported: fresh && fresh.exported });

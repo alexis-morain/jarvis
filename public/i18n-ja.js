@@ -2,7 +2,6 @@
 I18N_PACKS.ja = {
   strings: {
     "Importer depuis Claude": "Claude からインポート",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code の .md ファイルを複数選択するか、Claude のエクスポートから取り出した projects.json を選択してください。プロジェクト文書は各エージェントのスキルとして追加されます。",
     "Import en cours…": "インポート中…",
     "Import terminé.": "インポートが完了しました。",
     "Aucun agent importé.": "エージェントはインポートされませんでした。",
@@ -890,7 +889,6 @@ I18N_PACKS.ja = {
     "Des notes de réunion toutes seules": "会議ノートが自動で完成",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "「ノート」を開くと、Jarvis が会議をリアルタイムで文字起こしし、要約を書き、やるべきタスクを抜き出します。",
     "Agenda et mode focus": "予定とフォーカスモード",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "予定には今後の会議が表示され、ノートも準備されます。「集中」タブは、作業を小さなステップに分けて集中を助けます。",
     "Branche tes outils": "ツールをつなぐ",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "議事録を Slack や Teams、メール、Notion などに送れます。設定でツールをつないでください。クリックするまで何も送信されません。",
     "Précédent": "戻る",
@@ -1145,17 +1143,9 @@ I18N_PACKS.ja = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "カレンダー",
     "Actualiser": "更新",
-    "Relire l'agenda": "カレンダーを再読み込み",
-    "Toute la journée": "終日",
-    "Pas d'autre détail.": "その他の詳細はありません。",
-    "Rejoindre la réunion ↗": "会議に参加 ↗",
     "Rejoindre": "参加",
-    "Ouvre la note, lance l'enregistrement et la visio": "ノートを開き、録音とビデオ通話を開始します",
-    "Ouvre la note pour préparer la réunion": "ノートを開いて会議の準備をします",
     "Aucun agenda relié pour l'instant.": "カレンダーはまだ連携されていません。",
     "Lecture de l'agenda…": "カレンダーを読み込んでいます…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "カレンダーが連携されていません。設定（歯車アイコン）の「Google Calendar」セクションで Google カレンダーを追加してください。",
-    "Aucun rendez-vous dans les 15 prochains jours.": "今後 15 日間に予定はありません。",
     "Mode focus": "集中モード",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "何にどれくらい取り組みたいか教えてください。タスクを小さなステップに分けます。小さなウィンドウがタイマーと現在のステップを表示して、他のウィンドウの上に表示され続けます。",
     "Sur quoi veux-tu travailler ?": "何に取り組みますか？",
@@ -2121,7 +2111,7 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "ロールは最大 $1 個です。",
 });
 
-Object.assign(I18N_PACKS.ja, {
+Object.assign(I18N_PACKS.ja.strings, {
   "Un service manque": "サービスが見つかりません",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis が MCP サーバーが接続されていないサービスを必要とするとき、「サービスが見つかりません」カードを表示します：ボタンで設定を開いて接続できます。",
 });
@@ -2133,6 +2123,52 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Importer des .md (Claude)": ".md ファイルを読み込む（Claude）",
   "Aucun skill importé.": "インポートされた skill はありません。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis の返答の下にある「 → Skill 」で、その返答を再利用できる skill として保存できます。ホームの「 .md ファイルを読み込む（Claude）」で .md ファイルを取り込めます。",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Aucun résultat": "結果なし",
+  "Recherche dans Notion…": "Notion で検索中…",
+  "Propriété introuvable.": "プロパティが見つかりません。",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion、メール、Slack、Webhook…（設定で）",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "リンク先のデータベースがインテグレーションと共有されていません。Notion で開き、⋯ > コネクトからインテグレーションを追加してください。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Rechercher dans « (.+) »…$": "「$1」を検索…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ja.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "会議 > 送信先 > Notion：顧客やプロジェクトを検索して 1 つ以上選ぶと、会議がそれらと一緒に整理されます。",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Ajouter le service": "サービスを追加",
+  "C'est branché : reprendre ma demande": "接続しました：依頼を再開",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis はまだ「$1」にアクセスできません。設定でその MCP サーバーを追加してから、依頼を再開してください。",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "設定で連携すると、次の予定が「会議」に表示され、すぐにメモを取れます。「集中」タブはタスクをステップに分けて集中を助けます。",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Projets de claude.ai": "claude.ai のプロジェクト",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "エージェントは ~/.claude/agents と各プロジェクトの .claude/agents フォルダにある .md ファイルです。Jarvis は変更せずに読み込みます。",
+  "Chercher sur cet ordinateur": "このコンピューターを検索",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "claude.ai で：設定 > プライバシー > データをエクスポート。",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Anthropic からのメール（数分〜数時間）を待ち、.zip ファイルをダウンロードします。",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": ".zip を展開し、下で projects.json ファイルを選びます。",
+  "Choisir des fichiers (.md ou projects.json)": "ファイルを選択（.md または projects.json）",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "プロジェクトのドキュメントは、インポートしたエージェントのスキルになります。",
+  "Recherche en cours…": "検索中…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "このコンピューターに Claude Code のエージェントは見つかりませんでした。",
+  "Déjà dans Jarvis": "Jarvis に追加済み",
 });
 
 // donation banner, at most once every 6 months (#352, donate.js)
