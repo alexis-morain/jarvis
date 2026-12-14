@@ -1774,3 +1774,10 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
   .planif-box .tool-item { flex-direction: column; }
   .planif-btns { justify-content: flex-start; }
 }
+
+/* donation bar (#352): across the top of the window, above the top bar */
+.donate-bar { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  background: var(--fond-surface-douce); border-bottom: 1px solid var(--bordure-accent); font-size: 14px; }
+.donate-bar[hidden] { display: none; }
+.donate-bar .donate-text { flex: 1; min-width: 0; }
+.donate-bar .tip-x { position: static; }

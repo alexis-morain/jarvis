@@ -1,4 +1,4 @@
-// Donation banner (#352, after #69 and docs/funding.md): a discreet call, at most once every 6 months.
+// Donation bar (#352, after #69 and docs/funding.md): a bar across the top of the window, at most once every 6 months.
 // The date of the last showing is kept in the settings (donationAskedAt), so it survives a new Chrome profile.
 // Never at the first launch: the first time the page sees no date, it pretends one was shown 5 months ago,
 // so the first call comes about a month after install. Not during the guided start or a tutorial, not while a

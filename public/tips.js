@@ -196,7 +196,7 @@
   };
   // show a tip only if one is due, the window is visible and nothing else is going on
   function maybeShow() {
-    const dn = $("donate-banner");   // the donation banner (donate.js) sits at the same place
+    const dn = $("donate-banner");   // one call at a time: no tip while the donation bar (donate.js) is shown
     if (document.hidden || !box.hidden || (dn && !dn.hidden) || active() || !due()) return;
     show();
   }
