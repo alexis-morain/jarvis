@@ -1154,6 +1154,11 @@ function connectHotkeys() {
         if (pttAssistant) setMode("listening", "Je t'écoute, avec ta fenêtre sous les yeux… (relâche pour envoyer)");
         else dropAssistantShot();
         break;
+      case "assistant-session":
+        // "Agrandir" (#340): the Assistant handed this conversation to the Dialogue; it is in localStorage.
+        if (window.showView) window.showView("dialog");
+        loadCurrentSession();
+        break;
       case "dictate-note":
         // The next dictate-start / continuous-dictation-on writes into the open note instead of another app.
         dictTarget = "note";
@@ -1285,6 +1290,15 @@ $("new-session-btn").addEventListener("click", () => {
     busy = false;
     if (listenMode === "handsfree") listenHandsFree(); else idle();
   });
+});
+
+// "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue, same conversation.
+$("shrink-assistant").addEventListener("click", async () => {
+  try {
+    const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: "{}" })).json();
+    // no Jarvis.exe (macOS, Linux): the page opens the small window itself
+    if (r && r.popup) window.open("/assistant.html", "_blank", "width=440,height=640");
+  } catch (_) {}
 });
 
 const drawer = $("drawer"), scrim = $("scrim");

@@ -56,6 +56,32 @@ static class AssistantWindow
 
     public static void FromServer() { Start(ScreenGrab.TargetFor(Win.GetForegroundWindow())); }
 
+    // "Agrandir" (#340, from the Assistant): the Dialogue takes over the conversation; the small window steps
+    // aside (hidden, its chat kept for "Réduire"), Jarvis's main window comes forward.
+    public static void OpenDialogue()
+    {
+        IntPtr h = Find();
+        if (h != IntPtr.Zero) Win.Hide(h);
+        if (onUi == null) return;
+        onUi(() => Win.FocusOrOpen(browser, true));
+    }
+
+    // "Réduire" (#340, from the Dialogue): back to the small window next to the sphere, same conversation
+    // (no new capture). A window that was closed starts again with an empty chat.
+    public static void Reopen()
+    {
+        if (onUi == null) return;
+        onUi(() =>
+        {
+            IntPtr h = Find();
+            if (h == IntPtr.Zero) { Open(); return; }
+            Rectangle r = Spot(Dpi());
+            Win.SetWindowPos(h, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004 /*NOZORDER*/);
+            Win.ShowNoActivate(h);
+            Win.Activate(h);
+        });
+    }
+
     // The link under "Modèle hors limite" (#304): Jarvis's main window, on Réglages > Intelligence artificielle.
     // A page still opening gets the hotkey replayed by the server.
     public static void OpenAiSettings()
@@ -297,22 +323,35 @@ static class AssistantWindow
     }
 
     // ---- the chat window: a small Chrome app window next to the sphere (UI thread) ----
-    static void Open()
+    static float Dpi()
     {
         float k = 1f;
         try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) k = g.DpiX / 96f; } catch { }
+        return k;
+    }
+
+    // its place: to the left of the sphere and above it, inside the screen
+    static Rectangle Spot(float k)
+    {
         int w = (int)(440 * k), h = (int)(640 * k);
         Point a = anchor != null ? anchor() : Point.Empty;
         var wa = Screen.FromPoint(a).WorkingArea;
         if (a == Point.Empty) a = new Point(wa.Right - 24, wa.Bottom - 24);
-        // to the left of the sphere and above it, inside the screen
-        int x = Math.Max(wa.Left, Math.Min(a.X - w - (int)(16 * k), wa.Right - w));
-        int y = Math.Max(wa.Top, Math.Min(a.Y - h + (int)(60 * k), wa.Bottom - h));
+        return new Rectangle(
+            Math.Max(wa.Left, Math.Min(a.X - w - (int)(16 * k), wa.Right - w)),
+            Math.Max(wa.Top, Math.Min(a.Y - h + (int)(60 * k), wa.Bottom - h)),
+            w, h);
+    }
+
+    static void Open()
+    {
+        float k = Dpi();
+        Rectangle r = Spot(k);
 
         IntPtr existing = Find();
         if (existing != IntPtr.Zero)
         {
-            Win.SetWindowPos(existing, IntPtr.Zero, x, y, w, h, 0x0004 /*NOZORDER*/);
+            Win.SetWindowPos(existing, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004 /*NOZORDER*/);
             Win.Activate(existing);
             return;
         }
@@ -320,7 +359,7 @@ static class AssistantWindow
         string args = "--app=" + JarvisLauncher.Url + "/assistant.html" +
                       " --user-data-dir=\"" + JarvisLauncher.ProfileDir + "\"" +
                       " --no-first-run --no-default-browser-check" +
-                      " --window-size=" + w + "," + h + " --window-position=" + x + "," + y;
+                      " --window-size=" + r.Width + "," + r.Height + " --window-position=" + r.X + "," + r.Y;
         try { Process.Start(new ProcessStartInfo(browser, args) { UseShellExecute = false }); } catch { return; }
         // Chrome ignores the size and position when its profile already runs (Jarvis's window): set them once it shows.
         var t = new System.Windows.Forms.Timer { Interval = 150 };
@@ -331,7 +370,7 @@ static class AssistantWindow
             if (hw != IntPtr.Zero || ++tries > 60)
             {
                 t.Stop(); t.Dispose();
-                if (hw != IntPtr.Zero) { Win.SetWindowPos(hw, IntPtr.Zero, x, y, w, h, 0x0004); Win.Activate(hw); }
+                if (hw != IntPtr.Zero) { Win.SetWindowPos(hw, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004); Win.Activate(hw); }
             }
         };
         t.Start();

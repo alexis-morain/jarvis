@@ -1727,6 +1727,25 @@ const server = http.createServer(async (req, res) => {
         wakeLog("Assistant : ouvert depuis la page");
         return sendJson(res, 200, { ok: true });
       }
+      if (url === "/api/assistant/dialogue") {
+        // "Agrandir" (#340): the Assistant hands its conversation to the Dialogue and steps aside. The page has
+        // already written the session id to localStorage (same origin); the main window, opened or already open,
+        // picks it up on the "assistant-session" event (broadcast replays it to a window still opening).
+        if (process.platform !== "win32") return sendJson(res, 200, { ok: true, popup: true });
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant-dialogue" });
+        broadcast("assistant-session");
+        wakeLog("Assistant : agrandi dans le Dialogue");
+        return sendJson(res, 200, { ok: true });
+      }
+      if (url === "/api/assistant/restore") {
+        // "Réduire" (#340): back to the small window next to the sphere, same conversation (no new capture).
+        if (process.platform !== "win32") return sendJson(res, 200, { ok: true, popup: true });
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant-restore" });
+        wakeLog("Assistant : rouvert depuis le Dialogue");
+        return sendJson(res, 200, { ok: true });
+      }
       if (url === "/api/assistant/settings") {
         if (process.platform !== "win32") {
           broadcast("open-connectors-settings");

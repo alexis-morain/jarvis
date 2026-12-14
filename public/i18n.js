@@ -38,6 +38,11 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dans l'historique (☰), le bouton # met des tags à une conversation ; le bouton Tags en haut les affiche ou les masque, et un clic sur un tag ne garde que celles qui le portent.": "In the history (☰), the # button tags a conversation; the Tags button at the top shows or hides them, and clicking a tag keeps only the ones that carry it.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "Window assistant",
+    // the Assistant is the reduced form of the Dialogue (#340)
+    "Agrandir": "Enlarge",
+    "Agrandir : ouvrir dans Dialogue, même conversation": "Enlarge: open in Dialogue, same conversation",
+    "Réduire": "Shrink",
+    "Revenir à l'Assistant de fenêtre (Ctrl + clic sur la sphère)": "Back to the window assistant (Ctrl + click the sphere)",
     "Oublier": "Forget",
     "Oublier la capture de cette fenêtre": "Forget the capture of this window",
     "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer.": "Ctrl + click the small sphere from the window you want to show me.",
