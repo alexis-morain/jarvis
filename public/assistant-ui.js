@@ -173,7 +173,7 @@
     if (r.error) say("error", T(r.error));
   });
 
-  // ---- what the answer brings: casquette worn, reads, tools to confirm, reminders and notes ----
+  // ---- what the answer brings: casquette worn, reads, tools to confirm, notes ----
   function warnLine(source) {
     const w = el("p", "pc-warn");
     w.append(el("span", "", "⚠ "), el("span", "", "Proposé après la lecture d'un contenu non fiable : vérifie bien avant de confirmer."));
@@ -218,11 +218,7 @@
     no.addEventListener("click", () => { finish(); if (p.local) post("/api/actions/cancel", { id: p.id }); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
   }
   async function runAction(a) {
-    if (a.type === "reminder") {
-      const r = await post("/api/schedule", { kind: "rappel", when: { inMinutes: a.minutes }, text: a.text, source: "dialogue" });
-      const at = new Date(Date.now() + a.minutes * 60000).toLocaleTimeString(window.LOCALE || "fr-FR", { hour: "2-digit", minute: "2-digit" });
-      note(r.error ? T(r.error) : T("Rappel prévu à " + at + " : " + a.text));
-    } else if (a.type === "note") {
+    if (a.type === "note") {
       const r = await post("/api/quicknote", { text: a.text });
       note(T(r.error ? "Note non enregistrée : " + r.error : "Noté dans « " + r.title + " » : " + a.text));
     }

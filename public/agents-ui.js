@@ -14,10 +14,9 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // the user's own words
   const btn = (cls, text, title) => { const b = el("button", cls, text); b.type = "button"; if (title) b.title = title; return b; };
-  const TRIG = { manual: "bouton", voice: "mot-clé", shortcut: "raccourci", schedule: "horaire", "meeting.end": "fin de réunion", "meeting.start": "rendez-vous", "note.saved": "note enregistrée" };
-  const STATUS = { ok: "dernière fois : fait", silence: "dernière fois : rien à signaler", failed: "dernière fois : échec", limit: "limite du jour atteinte" };
+  const TRIG = { manual: "bouton", voice: "mot-clé", shortcut: "raccourci" };
 
-  let data = { agents: [], builtin: [], families: [], models: [], connectors: [] };
+  let data = { agents: [], builtin: [], families: [], models: [] };
   let active = null;      // { id, name, icon }
   let editing = null;     // agent being edited, or {} for a new one
   let editingBuiltin = false;
@@ -114,7 +113,7 @@
       t.append(el("b", "", x.name), el("span", "muted small", x.about));
       b.append(t);
       const fromExample = (name) => showForm({ name, icon: x.icon, avatar: x.avatar, persona: x.persona, triggers: x.triggers, capabilities: { tools: x.tools || [] },
-        delivery: ["page"], limits: { callsPerDay: 20 }, model: null });
+        limits: { callsPerDay: 20 }, model: null });
       b.addEventListener("click", () => fromExample(x.name));
       // Remix: same prefilled form, but the name is already distinct so it can't clash with the example's agent
       const remix = btn("btn-ghost small", T("Remix"));
@@ -147,7 +146,7 @@
   async function createImportedAgent(name, persona, docs = []) {
     const known = new Set(data.agents.map((a) => a.id));
     const result = await api("POST", "/api/agents", {
-      name, persona, triggers: [{ type: "manual" }], capabilities: { tools: [] }, delivery: ["page"],
+      name, persona, triggers: [{ type: "manual" }], capabilities: { tools: [] },
       limits: { callsPerDay: 20 }, model: null,
     });
     if (result.error) throw new Error(result.error);
@@ -252,7 +251,6 @@
   $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
   $("agents").addEventListener("click", (e) => { if (e.target === $("agents")) $("agents").hidden = true; });
 
-  const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" }) + " " + d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); };
   function triggersLine(list) {
     const span = el("span");
     list.forEach((t, i) => {
@@ -304,26 +302,20 @@
       info.append(own("div", "muted small ag-persona", a.persona));
       const meta = el("div", "muted small");
       meta.append(el("span", "", "Déclencheurs"), " : ", a.triggers.length ? triggersLine(a.triggers) : el("span", "", "aucun"));
-      if (a.nextAt && a.enabled) meta.append(" · ", el("span", "", "prochaine fois"), " ", own("span", "", when(a.nextAt)));
       info.append(meta);
       const st = el("div", "muted small");
       st.append(el("span", "", "Aujourd'hui"), " ", own("span", "", a.runsToday + "/" + a.limits.callsPerDay));
-      if (a.running) st.append(" · ", el("span", "", "en cours…"));
-      else if (STATUS[a.lastStatus]) st.append(" · ", el("span", "", STATUS[a.lastStatus]));
-      if (a.lastStatus === "failed" && a.lastError) st.append(" · ", own("span", "warn", a.lastError));
       info.append(st);
       const btns = el("div", "row");
       btns.style.flexWrap = "wrap";
       btns.style.justifyContent = "flex-end";
-      const run = btn("link-btn", "Lancer", T("Le faire tourner maintenant, sans action : le résultat arrive dans la boîte de réception"));
-      run.addEventListener("click", async () => { run.disabled = true; const r = await api("POST", "/api/agents/" + a.id + "/run"); if (r.error) $("agents-msg").textContent = r.error; else { apply(r); $("agents-msg").textContent = ""; } });
       const mod = btn("link-btn", "Modifier");
       mod.addEventListener("click", () => showForm(a));
       const pause = btn("link-btn", a.enabled ? "Pause" : "Reprendre");
       pause.addEventListener("click", async () => { const r = await api("PUT", "/api/agents/" + a.id, { enabled: !a.enabled }); if (r.error) $("agents-msg").textContent = r.error; else apply(r); });
       const del = btn("link-btn danger-link", "Supprimer");
       del.addEventListener("click", async () => { if (!confirm(T("Supprimer cet agent ?"))) return; apply(await api("DELETE", "/api/agents/" + a.id)); });
-      btns.append(run, mod, pause, del);
+      btns.append(mod, pause, del);
       li.append(info, btns);
       ul.append(li);
     }
@@ -352,7 +344,6 @@
     $("ag-msg").textContent = "";
     $("agent-icon-name").hidden = editingBuiltin;
     $("agent-triggers").hidden = editingBuiltin;
-    $("agent-delivery").hidden = editingBuiltin;
     $("agent-limits").hidden = editingBuiltin;
     $("agents-title").textContent = editingBuiltin ? "Agent · Jarvis" : "Agent";
     $("ag-icon").value = (a && a.icon) || "";
@@ -369,7 +360,6 @@
     for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.checked = a ? !!trig(box.dataset.trig) : box.dataset.trig === "manual";
     $("ag-keyword").value = (trig("voice") || {}).keyword || "";
     $("ag-keys").value = (trig("shortcut") || {}).keys || "";
-    $("ag-when").value = (trig("schedule") || {}).when || "";
     syncSubs();
     const tools = $("ag-tools");
     tools.innerHTML = "";
@@ -391,16 +381,6 @@
     for (const m of data.models) { const o = new Option(m.label, m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
     sel.value = a && a.model ? a.model.provider + "|" + (a.model.model || "") : "";
     if (sel.selectedIndex < 0) sel.value = "";
-    $("ag-phone").checked = !!(a && a.delivery && a.delivery.includes("phone"));
-    const cons = $("ag-connectors");
-    cons.innerHTML = "";
-    for (const c of data.connectors) {
-      const l = el("label", "check-row");
-      const box = document.createElement("input");
-      box.type = "checkbox"; box.value = "connector:" + c.id; box.checked = !!(a && a.delivery && a.delivery.includes("connector:" + c.id));
-      l.append(box, " ", own("span", "", (c.type === "slack" ? "Slack" : "Webhook") + " · " + c.name));
-      cons.append(l);
-    }
     $("ag-calls").value = (a && a.limits && a.limits.callsPerDay) || 20;
     $("ag-name").focus();
   }
@@ -439,13 +419,9 @@
       const t = { type: box.dataset.trig };
       if (t.type === "voice") t.keyword = $("ag-keyword").value;
       if (t.type === "shortcut") t.keys = $("ag-keys").value;
-      if (t.type === "schedule") t.when = $("ag-when").value;
       triggers.push(t);
     }
     const [provider, model] = $("ag-model").value ? $("ag-model").value.split("|") : ["", ""];
-    const delivery = ["page"];
-    if ($("ag-phone").checked) delivery.push("phone");
-    for (const c of document.querySelectorAll("#ag-connectors input:checked")) delivery.push(c.value);
     const body = editingBuiltin ? {
       name: $("ag-name").value, avatar: avatarPick ? avatarPick.value() : "", personality: $("ag-persona").value,
       voice: voicePick ? voicePick.value() : "", model: provider ? { provider, model } : null,
@@ -453,7 +429,7 @@
       name: $("ag-name").value, icon: $("ag-icon").value, persona: $("ag-persona").value, triggers,
       avatar: avatarPick ? avatarPick.value() : undefined, voice: voicePick ? voicePick.value() : undefined,
       capabilities: { tools: [...document.querySelectorAll("#ag-tools input:checked")].map((c) => c.value) },
-      model: provider ? { provider, model } : null, delivery, limits: { callsPerDay: +$("ag-calls").value || 20 },
+      model: provider ? { provider, model } : null, limits: { callsPerDay: +$("ag-calls").value || 20 },
     };
     $("ag-save").disabled = true;
     const r = editingBuiltin ? await api("PUT", "/api/agents/jarvis/identity", body) : editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);

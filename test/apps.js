@@ -12,11 +12,11 @@ const chain = require("../chain");
 
 // ---- chain.js: the lists ----
 const LATEST = { provider: "gemini", model: "gemini-flash-latest" }, LITE = { provider: "gemini", model: "gemini-flash-lite-latest" };
-assert.deepStrictEqual(chain.APP_IDS, ["dialogue", "reunion", "focus", "assistant", "planification"]);
+assert.deepStrictEqual(chain.APP_IDS, ["dialogue", "reunion", "focus", "assistant"]);
 let l = chain.listsOf({ chains: { chat: [LATEST, LITE] }, assistantModel: LITE });
 for (const app of chain.APP_IDS) assert.ok(Array.isArray(l[app]) && l[app].length === 2, app);
 assert.deepStrictEqual(l.dialogue, [LATEST, LITE], "an app never saved starts from the former chat list");
-assert.deepStrictEqual(l.planification, [LATEST, LITE]);
+assert.strictEqual(chain.listsOf({ chains: { planification: [LITE] } }).planification, undefined, "the Planification list is gone (#341)");
 assert.deepStrictEqual(l.assistant, [LITE, LATEST], "assistantModel becomes the head of the Assistant's list");
 assert.strictEqual(l.chat, l.dialogue, "chat: read-only alias of the Dialogue's list");
 assert.notStrictEqual(l.focus, l.dialogue, "each app has its own copy");
