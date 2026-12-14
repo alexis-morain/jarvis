@@ -1,4 +1,4 @@
-// Ordered model lists: dictation (global), one per app (#309: dialogue, reunion, focus, assistant, planification) and the
+// Ordered model lists: dictation (global), one per app (#309: dialogue, reunion, focus, assistant; planification removed in #341) and the
 // meeting transcription (shown with the Réunion app), and the state of each model: paused after a quota error or an overload, blocked by a refused key or an unknown model.
 // Jarvis tries the first available model of a list; availability is inferred from the services' answers.
 const fs = require("fs");
@@ -15,7 +15,6 @@ const APPS = [
   { id: "reunion", name: "Réunion", transcription: true },
   { id: "focus", name: "Focus" },
   { id: "assistant", name: "Assistant", images: true },
-  { id: "planification", name: "Planification" },
 ];
 const APP_IDS = APPS.map((a) => a.id);
 const isApp = (id) => APP_IDS.includes(id);
@@ -271,7 +270,10 @@ function parseReset(v, now) {
 }
 
 // The provider says nothing is left (Groq, OpenAI, Anthropic): pause before the error, until the announced reset.
-// Groq's request counters are per day; the token counters are per minute.
+// Groq's request counters are per day (a few thousand on the free plans) BUT the small models also have a
+// per-minute one: a reset-requests under MINUTE_WINDOW_MS is that window, not the daily one (#363 — after ~50
+// transcription requests Groq was paused a whole day for a 3-minute window). Such a short window stays "limit".
+const MINUTE_WINDOW_MS = 30 * 60000;
 const REMAINING = [
   ["x-ratelimit-remaining-requests", "x-ratelimit-reset-requests", true],
   ["x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"],
@@ -289,7 +291,8 @@ function exhausted(provider, headers, now) {
     if (t && t > until) { until = t; requests = !!perDayAtGroq; }
   }
   if (!until) return null;
-  return { kind: provider === "groq" && requests ? "day" : "limit", until: Math.min(until, now + MAX_WAIT_MS) };
+  const perDay = provider === "groq" && requests && until - now > MINUTE_WINDOW_MS;
+  return { kind: perDay ? "day" : "limit", until: Math.min(until, now + MAX_WAIT_MS) };
 }
 
 // Gemini's daily quotas reset at midnight, Pacific time.

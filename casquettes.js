@@ -150,11 +150,62 @@ function chainFor(c, list) {
 
 const badge = (c) => ({ id: c.id, name: c.name, icon: c.icon || "" });
 
-// Routes: GET/POST /api/casquettes, PUT/DELETE /api/casquettes/<id> (Jarvis's own page only, checked by server.js).
+// The skills Claude Code already wrote on this computer (#330): a read-only scan of ~/.claude — skills/<name>/SKILL.md,
+// commands/**/*.md, and each project's .claude folder of ~/.claude.json — for the import checklist. Nothing is written.
+const SCAN_MAX_FILES = 60, SCAN_FILE_MAX = 2e5, SCAN_BODY_MAX = 12000;
+function scanClaude() {
+  const os = require("os");
+  const root = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
+  const projects = (() => { try { return Object.keys(JSON.parse(fs.readFileSync(path.join(root, ".claude.json"), "utf8")).projects || {}); } catch (_) { return []; } })();
+  const files = [];
+  const collect = (dir, onlySkillMd, depth) => {
+    if (!dir || files.length >= SCAN_MAX_FILES || depth > 3) return;
+    let list = [];
+    try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
+    for (const e of list) {
+      if (files.length >= SCAN_MAX_FILES) return;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) collect(p, onlySkillMd, depth + 1);
+      else if (e.isFile() && (!onlySkillMd || e.name === "SKILL.md") && /\.(md|markdown)$/i.test(e.name)) files.push(p);
+    }
+  };
+  for (const d of [path.join(root, "skills"), ...projects.map((p) => path.join(p, ".claude", "skills"))]) collect(d, true, 0);
+  for (const d of [path.join(root, "commands"), ...projects.map((p) => path.join(p, ".claude", "commands"))]) collect(d, false, 0);
+  const items = [];
+  for (const f of files) {
+    let text = null;
+    try { const st = fs.statSync(f); if (st.isFile() && st.size <= SCAN_FILE_MAX) text = fs.readFileSync(f, "utf8"); } catch (_) { continue; }
+    if (text == null) continue;
+    // same frontmatter format as the .md import: name/description in the header, the body becomes the consigne
+    const m = text.replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+    const meta = {};
+    let body = text.trim();
+    if (m) {
+      for (const line of m[1].split(/\r?\n/)) {
+        const fl = line.match(/^([\w-]+):\s*(.*?)\s*$/);
+        if (fl) meta[fl[1]] = fl[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
+      }
+      body = m[2].trim();
+    }
+    if (!body) continue;
+    const name = String(meta.name || path.basename(f).replace(/\.(md|markdown)$/i, "")).replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!name) continue;
+    items.push({
+      file: f, kind: /[\\/]skills[\\/]/.test(f) ? "skill" : "command", name,
+      about: String(meta.description || "").replace(/\s+/g, " ").trim().slice(0, 120),
+      body: body.slice(0, SCAN_BODY_MAX),
+    });
+  }
+  return { root, items };
+}
+
+// Routes: GET /api/casquettes, GET /api/casquettes/claude (the scan above), POST /api/casquettes,
+// PUT/DELETE /api/casquettes/<id> (Jarvis's own page only, checked by server.js).
 async function route(req, res, url, { readBody, sendJson }) {
   const body = req.method === "GET" || req.method === "DELETE" ? {} : await readBody(req).catch(() => ({}));
   const send = (r) => sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, items: all() });
   if (url === "/api/casquettes" && req.method === "GET") return sendJson(res, 200, { items: all() });
+  if (url === "/api/casquettes/claude" && req.method === "GET") return sendJson(res, 200, scanClaude());
   if (url === "/api/casquettes" && req.method === "POST") return send(create(body));
   const m = url.match(/^\/api\/casquettes\/([a-z0-9-]{1,40})$/);
   if (m && ID_RE.test(m[1])) {
@@ -164,4 +215,4 @@ async function route(req, res, url, { readBody, sendJson }) {
   return sendJson(res, 404, { error: "Introuvable." });
 }
 
-module.exports = { init, all, get, forAgent, create, edit, remove, resolve, promptSection, parseTags, overlay, chainFor, badge, route, MAX, CONSIGNE_MAX };
+module.exports = { init, all, get, forAgent, create, edit, remove, resolve, promptSection, parseTags, overlay, chainFor, badge, scanClaude, route, MAX, CONSIGNE_MAX };

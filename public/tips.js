@@ -19,14 +19,11 @@
     { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
     { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
-    { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },
-    { id: "scheduled-task", text: "Dis « Chaque matin à 8 h, résume mon agenda » : Jarvis le fait seul à l'heure dite, même fenêtre fermée. Retrouve tes rappels, tâches et agents automatiques dans Accueil > Planification." },
     { id: "casquettes", text: "Sur l'accueil, la section Skills te permet de créer les expertises que Jarvis et tes agents peuvent porter." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
     { id: "clarify-question", text: "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner." },
     { id: "mcp-connect", text: "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },
     { id: "agents", text: "Sur l'accueil, « Ajouter un agent » te permet de créer un agent avec son identité, ses autorisations et ses déclencheurs." },
-    { id: "ntfy-phone", text: "Reçois tes rappels sur ton téléphone : installe l'appli ntfy et règle-la dans Réglages > Rappels et notifications." },
     { id: "timer-pomodoro", text: "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite." },
     { id: "calc", text: "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },
     { id: "quick-note", text: "Dis « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à ta note ouverte, ou à « Notes rapides »." },
@@ -36,7 +33,7 @@
     { id: "learn-ask", text: "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul." },
     { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },
     { id: "history-tags", text: "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent." },
-    { id: "home-page", text: "Le bouton maison ouvre l'accueil : ouvre Dialogue, Réunion, Focus, Assistant ou Planification, règle leurs modèles, puis gère tes Agents et Skills." },
+    { id: "home-page", text: "Le bouton maison ouvre l'accueil : ouvre Dialogue, Réunion, Focus ou Assistant, règle leurs modèles, puis gère tes Agents et Skills." },
     { id: "agent-identity", text: "Sur l'accueil, le crayon d'une carte change le nom, l'image, la personnalité et la voix de l'agent." },
     { id: "agents-local-examples", text: "Sur l'accueil, « Ajouter un agent » part d'un exemple pensé pour ton ordinateur : explique ma fenêtre, presse-papiers, rangement des Téléchargements…" },
     { id: "claude-agents-import", text: "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai." },
@@ -66,6 +63,7 @@
     { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Jarvis." },
     { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Jarvis connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },
+    { id: "meeting-transcript-fix", text: "À la fin d'une réunion, Jarvis corrige la transcription avec l'IA (mots mal entendus, phrases coupées, doublons) ; la transcription brute reste disponible, et la consigne se règle dans les réglages de l'app Réunion." },
     { id: "focus-mode", text: "Depuis la carte Focus de l'accueil, Jarvis découpe ta tâche en 3 à 5 étapes et garde un chrono au-dessus de tes fenêtres." },
     { id: "focus-distraction", text: "En mode focus, Jarvis te rappelle ta tâche quand un site qui distrait (YouTube, Instagram…) passe devant." },
     { id: "tools", text: "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi." },
@@ -196,7 +194,8 @@
   };
   // show a tip only if one is due, the window is visible and nothing else is going on
   function maybeShow() {
-    if (document.hidden || !box.hidden || active() || !due()) return;
+    const dn = $("donate-banner");   // one call at a time: no tip while the donation bar (donate.js) is shown
+    if (document.hidden || !box.hidden || (dn && !dn.hidden) || active() || !due()) return;
     show();
   }
 
