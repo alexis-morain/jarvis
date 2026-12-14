@@ -1,5 +1,5 @@
 // Home page (#236): the small house button of the top bar opens one card per app (Réunion, Dialogue, Focus,
-// Assistant, Dictée; Code is announced but not there yet) then one card per agent. Each card's pencil opens its
+// Assistant, Dictée, Code #344) then one card per agent. Each card's pencil opens its
 // AI settings (models and prompt of that app); the Dictée card opens them too, it has no tab of its own.
 (() => {
   const T = (s) => (window.tr ? window.tr(s) : s);
@@ -9,7 +9,7 @@
     { id: "focus", tab: "focus-btn", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
     { id: "assistant", tab: "home-btn", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon." },
     { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes." },
-    { id: "code", name: "Code", soon: true, text: "L'app Code arrive : Jarvis t'aidera à écrire et à relire ton code." },
+    { id: "code", tab: "", name: "Code", text: "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place." },
   ];
   const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const sec = document.createElement("section");
@@ -79,8 +79,8 @@
     for (const c of CARDS) {
       grid.appendChild(card({
         face: appIcon(c.id, c.tab), name: c.name, role: c.soon ? T("À venir") : "", text: c.text, soon: c.soon,
-        open: () => c.id === "dictee" ? window.openAppSettings("dictee") : c.id === "assistant" ? window.openAssistant() : c.id === "focus" ? window.openFocus && window.openFocus() : window.showView(c.id === "reunion" ? "notes" : "dialog"),
-        edit: c.soon ? undefined : () => window.openAppSettings && window.openAppSettings(c.id), editLabel: T("Réglages IA de l'app"),
+        open: () => c.id === "dictee" ? window.openAppSettings("dictee") : c.id === "assistant" ? window.openAssistant() : c.id === "focus" ? window.openFocus && window.openFocus() : c.id === "code" ? window.showView("code") : window.showView(c.id === "reunion" ? "notes" : "dialog"),
+        edit: c.id === "code" ? () => window.openCodeSettings && window.openCodeSettings() : () => window.openAppSettings && window.openAppSettings(c.id), editLabel: c.id === "code" ? T("Réglages de l'app Code") : T("Réglages IA de l'app"),
       }));
     }
     if (I) {
