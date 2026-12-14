@@ -1,5 +1,5 @@
 // What Jarvis learns (#221, #219): memories and savoir-faire written by the model, the user's corrections spotted in
-// the 10 languages, the end-of-session review, proposals to keep or ignore, and a notice with undo for each change.
+// the 12 languages, the end-of-session review, proposals to keep or ignore, and a notice with undo for each change.
 // Setting learnAsk (on by default): a fact or a procedure the user did not explicitly ask to keep becomes a proposal.
 // Off: Jarvis saves on its own. Either way everything goes through memory.js's filter (#216).
 // The review rules are inspired by Hermes Agent's background review (MIT, agent/background_review.py).
@@ -49,6 +49,10 @@ const CORRECTION_RES = [
   / i (already|ve already|have already) (told|said|explained) /, / i told you /, /^ no (that s|it s|it is|i said|i meant|actually) /, / not correct /,
   // es
   / (eso|esto) (es|esta) (falso|mal|incorrecto) /, / no es (asi|correcto|cierto|verdad) /, / te (equivocas|has equivocado) /, / ya te (lo )?(dije|he dicho|explique) /,
+  // de
+  / (das|es) (ist|war) (falsch|nicht richtig|nicht korrekt|nicht wahr|ein fehler) /, / du (irrst dich|liegst falsch|hast unrecht) /, / (ich habe|hab) (es |das |dir )*(doch )?(schon|bereits) (gesagt|erklart) /, /^ nein (das|es|ich|du|eigentlich) /,
+  // it
+  / (e|questo e|non e) (sbagliato|falso|corretto|vero|giusto) /, / (ti sbagli|hai torto|ti sei sbagliat[oa]) /, / te l ho gia (detto|spiegato) /, /^ no (non|e|ho|intendevo) /,
   // pt
   / (isso|isto) (esta|e) (errado|falso|incorreto) /, / nao e (isso|assim|verdade|correto) /, / (voce|tu) (esta|estas) errad[oa] /, / (eu )?ja (te )?(disse|falei|expliquei) /,
   // ru
@@ -66,6 +70,7 @@ const EXPLICIT_RES = [
   / (retiens|retenir|memorise|memoriser|souviens toi|n oublie pas|garde en memoire|garde le en tete|note bien) /,
   / (remember|memorize|memorise|keep in mind|don t forget|do not forget) /,
   / (recuerda|recuerdalo|memoriza|no olvides|acuerdate|lembre|lembra|lembre se|memorize|nao esqueca|guarde isso) /,
+  / (merk dir|merke dir|vergiss nicht|behalte|ricorda|ricordati|memorizza|non dimenticare|tieni a mente) /,
   / (запомни|не забудь) /, /记住|别忘了|记得/, /覚えて|忘れないで|記憶して/, /याद रख|भूलना मत/, /মনে রাখ|ভুলো না/, /تذكر|احفظ|لا تنس/,
 ];
 const explicitAsk = (text) => { const n = norm(text); return EXPLICIT_RES.some((re) => re.test(n)); };

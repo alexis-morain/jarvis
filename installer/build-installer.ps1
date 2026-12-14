@@ -124,6 +124,8 @@ $res = @(
   "/resource:$root\public\dictionary.js,dictionary.js",
   "/resource:$root\public\i18n.js,i18n.js",
   "/resource:$root\public\i18n-es.js,i18n-es.js",
+  "/resource:$root\public\i18n-de.js,i18n-de.js",
+  "/resource:$root\public\i18n-it.js,i18n-it.js",
   "/resource:$root\public\i18n-pt.js,i18n-pt.js",
   "/resource:$root\public\i18n-ru.js,i18n-ru.js",
   "/resource:$root\public\i18n-zh.js,i18n-zh.js",

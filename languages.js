@@ -4,6 +4,8 @@ const LANGUAGES = {
   fr: { fr: "français", en: "French" },
   en: { fr: "anglais", en: "English" },
   es: { fr: "espagnol", en: "Spanish" },
+  de: { fr: "allemand", en: "German" },
+  it: { fr: "italien", en: "Italian" },
   pt: { fr: "portugais", en: "Portuguese" },
   ru: { fr: "russe", en: "Russian" },
   zh: { fr: "chinois mandarin (simplifié)", en: "Simplified Chinese" },

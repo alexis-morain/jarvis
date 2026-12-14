@@ -10,7 +10,7 @@
   const letters = (t) => norm(t).replace(/ /g, "").length;
   // Said before a name: "dis Nora", "hey Timo", "ok Notes".
   // (also the "hey" / "ok" of the other languages the tips name; Arabic once its hamza is gone)
-  const GREET = new Set(["dis", "di", "hey", "he", "hei", "ok", "okay", "oke", "salut", "bonjour", "coucou", "hello", "hi", "eh",
+  const GREET = new Set(["dis", "di", "hey", "he", "hei", "ok", "okay", "oke", "salut", "bonjour", "coucou", "hello", "hi", "eh", "hallo", "ehi", "ciao",
     "эи", "эй", "ок", "хей", "هاي", "اوكي", "हे", "ओके", "হে", "ওকে"].map(norm));
   // Everyday words a name may collide with: heard all the time, so only "dis <name>, …" or the name alone calls them.
   const COMMON = new Set(("notes note focus agent agents oui non merci stop bonjour salut alors voila aide test rappel rappels message messages "

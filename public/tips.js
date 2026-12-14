@@ -70,7 +70,7 @@
     { id: "confirm-actions", text: "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer »." },
     { id: "ai-chains", text: "Range tes IA par usage : Jarvis passe tout seul à la suivante quand l'une atteint sa limite." },
     { id: "data-flow", text: "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis." },
-    { id: "languages", text: "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
+    { id: "languages", text: "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
     { id: "my-computer-panel", text: "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local." },
     { id: "notes-folder", text: "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes." },
     { id: "transcript-blocked", text: "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec »." },

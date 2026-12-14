@@ -98,6 +98,8 @@ static class JarvisSetup
         { "dictionary.js", @"public\dictionary.js" },
         { "i18n.js", @"public\i18n.js" },
         { "i18n-es.js", @"public\i18n-es.js" },
+        { "i18n-de.js", @"public\i18n-de.js" },
+        { "i18n-it.js", @"public\i18n-it.js" },
         { "i18n-pt.js", @"public\i18n-pt.js" },
         { "i18n-ru.js", @"public\i18n-ru.js" },
         { "i18n-zh.js", @"public\i18n-zh.js" },

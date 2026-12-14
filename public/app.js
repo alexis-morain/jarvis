@@ -361,6 +361,8 @@ const STOP_PHRASES = {
   fr: ["stop", "stoppe", "arrete", "arrete toi", "c est tout", "ca suffit", "ca suffit merci"],
   en: ["stop", "stop listening", "that s all", "that is all", "enough", "that will be all"],
   es: ["para", "basta", "detente", "eso es todo", "ya esta"],
+  de: ["stopp", "stop", "halt", "das ist alles", "das war s", "das wars", "genug", "es reicht"],
+  it: ["stop", "basta", "fermati", "e tutto", "ferma", "puo bastare"],
   pt: ["pare", "para", "chega", "e tudo", "isso e tudo", "ja chega"],
   ru: ["стоп", "хватит", "это все", "достаточно", "все"],
   zh: ["停", "停止", "够了", "就这样", "就这些", "好了"],
