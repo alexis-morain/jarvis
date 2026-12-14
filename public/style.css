@@ -1249,6 +1249,22 @@ ol.steps a { color: var(--texte-accent); }
 .dur-x:hover { color: var(--danger); }
 
 .notion-pop { max-height: calc(100vh - 190px); overflow-y: auto; }
+/* Relation of the Notion export (#339): chosen pages as chips, then a search box with its suggestions. */
+#np-form .np-field { display: flex; flex-direction: column; gap: var(--espace-4); font-size: .8rem; color: var(--texte-attenue); margin-bottom: 9px; }
+.np-rel { position: relative; display: flex; flex-direction: column; gap: var(--espace-4); }
+.np-rel-chips { display: flex; flex-wrap: wrap; gap: var(--espace-4); }
+.np-rel-chips:empty { display: none; }
+.np-chip { display: inline-flex; align-items: center; gap: var(--espace-4); max-width: 100%; padding: 2px 4px 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--fond-surface-douce); color: var(--ink); font-size: .82rem; }
+.np-chip button { border: none; background: none; color: var(--muted); font: inherit; font-size: 1rem; line-height: 1; padding: 0 4px; cursor: pointer; }
+.np-chip button:hover { color: var(--deep); }
+.np-rel-q { font: inherit; font-size: .9rem; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--fond-surface); color: var(--ink); }
+.np-rel-q:focus { outline: none; border-color: var(--accent); }
+.np-rel-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; margin-top: 2px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; background: var(--fond-surface); box-shadow: 0 8px 24px rgba(90, 47, 214, 0.14); }
+.np-rel-item { padding: 6px 10px; font-size: .86rem; color: var(--ink); cursor: pointer; }
+.np-rel-item.active, .np-rel-item:hover { background: var(--fond-surface-douce); }
+.np-rel-note { padding: 6px 10px; font-size: .8rem; color: var(--muted); }
+.sv-item.sv-add { border-style: dashed; }
+.sv-item.sv-add strong { color: var(--texte-accent-vif); }
 #np-form input[type="url"] { font: inherit; font-size: .9rem; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--fond-surface); color: var(--ink); }
 
 /* réglages e-mail */

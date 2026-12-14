@@ -2135,6 +2135,23 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis के जवाब के नीचे « → Skill » उसे दोबारा इस्तेमाल होने वाले skill के रूप में सहेजता है ; होम पर « .md फ़ाइलें आयात करें (Claude) » आपकी .md फ़ाइलें ले आता है।",
 });
 
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Aucun résultat": "कोई परिणाम नहीं",
+  "Recherche dans Notion…": "Notion में खोज रहे हैं…",
+  "Propriété introuvable.": "प्रॉपर्टी नहीं मिली।",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, ईमेल, Slack, वेबहुक… सेटिंग्स में",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "जुड़ा डेटाबेस आपके इंटीग्रेशन से साझा नहीं है: इसे Notion में खोलें, ⋯ > कनेक्शन, और अपना इंटीग्रेशन जोड़ें।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Rechercher dans « (.+) »…$": "“$1” में खोजें…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.hi.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "मीटिंग > भेजें > Notion: एक या अधिक क्लाइंट या प्रोजेक्ट खोजें और चुनें, मीटिंग उनके साथ सहेजी जाती है।",
+});
+
 // « Un service manque » card for a service with no MCP server, and the retry (#345)
 Object.assign(I18N_PACKS.hi.strings, {
   "Ajouter le service": "सेवा जोड़ें",

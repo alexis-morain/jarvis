@@ -2135,6 +2135,23 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Под ответом Джарвиса кнопка « → Skill » сохраняет его как повторно используемый skill ; на главной « Импортировать файлы .md (Claude) » подхватывает ваши файлы .md.",
 });
 
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Aucun résultat": "Ничего не найдено",
+  "Recherche dans Notion…": "Поиск в Notion…",
+  "Propriété introuvable.": "Свойство не найдено.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, почта, Slack, вебхук… в настройках",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "Связанная база не открыта для вашей интеграции: откройте её в Notion, ⋯ > Подключения, и добавьте интеграцию.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Rechercher dans « (.+) »…$": "Искать в «$1»…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ru.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "Встреча > Отправить в > Notion: найдите и выберите одного или нескольких клиентов или проекты — встреча будет привязана к ним.",
+});
+
 // « Un service manque » card for a service with no MCP server, and the retry (#345)
 Object.assign(I18N_PACKS.ru.strings, {
   "Ajouter le service": "Добавить сервис",

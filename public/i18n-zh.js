@@ -2135,6 +2135,23 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
 });
 
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Aucun résultat": "没有结果",
+  "Recherche dans Notion…": "正在 Notion 中搜索…",
+  "Propriété introuvable.": "找不到该属性。",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion、电子邮件、Slack、Webhook…（在设置中）",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "关联的数据库未与你的集成共享：在 Notion 中打开它，⋯ > 连接，然后添加你的集成。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Rechercher dans « (.+) »…$": "在“$1”中搜索…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.zh.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "会议 > 发送到 > Notion：搜索并选择一个或多个客户或项目，会议会和它们归档在一起。",
+});
+
 // « Un service manque » card for a service with no MCP server, and the retry (#345)
 Object.assign(I18N_PACKS.zh.strings, {
   "Ajouter le service": "添加该服务",

@@ -2135,6 +2135,23 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "تحت ردّ Jarvis، زر « → Skill » يحفظه كمهارة قابلة لإعادة الاستخدام ؛ في الصفحة الرئيسية، « استيراد ملفات .md (Claude) » يجلب ملفات .md الخاصة بك.",
 });
 
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Aucun résultat": "لا توجد نتائج",
+  "Recherche dans Notion…": "جارٍ البحث في Notion…",
+  "Propriété introuvable.": "الخاصية غير موجودة.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion والبريد وSlack وWebhook… في الإعدادات",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "قاعدة البيانات المرتبطة غير مشتركة مع تكاملك: افتحها في Notion، ⋯ > الاتصالات، وأضف تكاملك.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Rechercher dans « (.+) »…$": "ابحث في «$1»…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ar.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "الاجتماع > إرسال إلى > Notion: ابحث عن عميل أو مشروع أو أكثر واخترهم، فيُحفظ الاجتماع معهم.",
+});
+
 // « Un service manque » card for a service with no MCP server, and the retry (#345)
 Object.assign(I18N_PACKS.ar.strings, {
   "Ajouter le service": "إضافة الخدمة",
