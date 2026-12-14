@@ -7,6 +7,7 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 
 - J'écris en français, souvent en peu de mots. Réponds en français, en allant droit au but.
 - Pour un problème, je veux d'abord **comprendre la cause** (preuves : journal, fichiers de données, mesures), puis la liste des corrections. Pas de code avant que j'aie validé.
+- Les études et comparatifs vont dans une **discussion GitHub** (catégorie Ideas), liée depuis l'issue, jamais dans un fichier `docs/`.
 - Les constats deviennent des **issues GitHub** (`bug` / `enhancement`, avec fichiers:lignes et des cases à cocher), puis je dis « orchestre » : tu découpes le travail en sessions parallèles qui ne touchent **pas les mêmes fichiers**, une PR par groupe d'issues.
 - Une fois que j'ai demandé une release, tu enchaînes sans me redemander : fusion vers `dev`, puis `dev` → `main`, puis tag.
 - Sur `main`, ma copie de travail contient souvent des fichiers modifiés que je n'ai pas encore commités (ex. `README.fr.md`) : n'y touche pas, travaille dans un worktree.
