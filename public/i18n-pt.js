@@ -2134,3 +2134,20 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Aucun skill importé.": "Nenhum skill importado.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Sob uma resposta do Jarvis, « → Skill » a guarda como um skill reutilizável ; na página inicial, « Importar arquivos .md (Claude) » traz seus arquivos .md.",
 });
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Aucun résultat": "Nenhum resultado",
+  "Recherche dans Notion…": "Pesquisando no Notion…",
+  "Propriété introuvable.": "Propriedade não encontrada.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, e-mail, Slack, webhook… nas configurações",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "Base vinculada não compartilhada com sua integração: abra-a no Notion, ⋯ > Conexões, e adicione sua integração.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Rechercher dans « (.+) »…$": "Pesquisar em “$1”…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.pt.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "Reunião > Enviar para > Notion: pesquise e escolha um ou mais clientes ou projetos, e a reunião é arquivada com eles.",
+});

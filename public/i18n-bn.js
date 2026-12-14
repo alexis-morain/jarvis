@@ -2134,3 +2134,20 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Aucun skill importé.": "কোনো skill আমদানি হয়নি।",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis-এর উত্তরের নিচে « → Skill » সেটিকে বারবার ব্যবহারযোগ্য skill হিসেবে সংরক্ষণ করে ; হোম পেজে « .md ফাইল আমদানি করুন (Claude) » আপনার .md ফাইলগুলো নিয়ে আসে।",
 });
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Aucun résultat": "কোনো ফলাফল নেই",
+  "Recherche dans Notion…": "Notion-এ খোঁজা হচ্ছে…",
+  "Propriété introuvable.": "প্রপার্টি পাওয়া যায়নি।",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, ই-মেইল, Slack, ওয়েবহুক… সেটিংসে",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "সংযুক্ত ডেটাবেস আপনার ইন্টিগ্রেশনের সাথে শেয়ার করা নেই: Notion-এ খুলুন, ⋯ > সংযোগ, এবং আপনার ইন্টিগ্রেশন যোগ করুন।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Rechercher dans « (.+) »…$": "“$1”-এ খুঁজুন…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.bn.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "মিটিং > পাঠান > Notion: এক বা একাধিক ক্লায়েন্ট বা প্রজেক্ট খুঁজে বেছে নিন, মিটিং তাদের সাথে রাখা হবে।",
+});
