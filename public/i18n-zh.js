@@ -2134,3 +2134,10 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Aucun skill importé.": "未导入任何 skill。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
 });
+
+// donation banner, at most once every 6 months (#352, donate.js)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Soutenir": "支持",
+  "Jarvis te rend service ?": "Jarvis 帮到你了吗？",
+  "Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.": "Jarvis 免费且开源，并将一直如此。如果方便，自愿金额的捐赠能帮助它持续发展。",
+});

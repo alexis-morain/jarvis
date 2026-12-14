@@ -1628,6 +1628,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "In the Agents window, create hats (SEO expert, marketing lead…): Jarvis, Iris and your agents put them on when your request calls for it.",
     "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "At the top of the Assistant (Ctrl + click on the sphere), pick its AI model and the hat it wears.",
     "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "When your request is unclear, Jarvis asks you a question with answers to click instead of guessing.",
+    // donation banner, at most once every 6 months (#352, donate.js)
+    "Soutenir": "Support",
+    "Jarvis te rend service ?": "Is Jarvis helping you?",
+    "Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.": "Jarvis is free and open source, and will stay that way. If you can, a pay-what-you-want donation helps keep it alive.",
   };
   // sentences with a variable part
   const RULES = [

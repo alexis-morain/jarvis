@@ -2134,3 +2134,10 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Aucun skill importé.": "Ни один skill не импортирован.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Под ответом Джарвиса кнопка « → Skill » сохраняет его как повторно используемый skill ; на главной « Импортировать файлы .md (Claude) » подхватывает ваши файлы .md.",
 });
+
+// donation banner, at most once every 6 months (#352, donate.js)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Soutenir": "Поддержать",
+  "Jarvis te rend service ?": "Jarvis вам помогает?",
+  "Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.": "Jarvis бесплатный и с открытым кодом и таким останется. Если можете, пожертвование в любом размере помогает ему жить.",
+});

@@ -96,6 +96,7 @@ static class JarvisSetup
         { "stats-ui.js", @"public\stats-ui.js" },
         { "feedback-ui.js", @"public\feedback-ui.js" },
         { "tips.js", @"public\tips.js" },
+        { "donate.js", @"public\donate.js" },
         { "dictionary.js", @"public\dictionary.js" },
         { "i18n.js", @"public\i18n.js" },
         { "i18n-es.js", @"public\i18n-es.js" },

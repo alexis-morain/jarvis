@@ -907,6 +907,13 @@
     </div>
   </aside>
 
+  <!-- donation call, at most once every 6 months (#352, donate.js) -->
+  <aside id="donate-banner" class="tip-banner donate-banner" role="note" hidden>
+    <div class="tip-head"><strong>Jarvis te rend service ?</strong><button type="button" id="donate-x" class="tip-x" aria-label="Fermer">&times;</button></div>
+    <p class="tip-text">Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.</p>
+    <div class="tip-foot"><button type="button" id="donate-later" class="link-btn">Plus tard</button><button type="button" id="donate-go" class="pill-btn primary">Soutenir</button></div>
+  </aside>
+
   <!-- a new version is out (issue #20, #46, #65): the card is the popover of the "Mises à jour" chip in the top bar. -->
   <aside id="update-card" class="update-card" hidden aria-live="polite">
     <div class="update-head">
@@ -961,5 +968,6 @@
   <script src="/feedback-ui.js"></script>
   <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
+  <script src="/donate.js"></script>
 </body>
 </html>
