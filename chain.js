@@ -484,7 +484,7 @@ function statesFor(dataDir) {
 // or { empty: true } when the list is empty. limited: true when every model was out of its limits (tried and failed
 // with a LIMIT_KINDS answer, or skipped while paused); without switchAll, error is then OUT_OF_LIMITS (#304).
 // onFailure(item, r, kind): called for each model that failed, to log it.
-// Called once per real request with the item and the tokens the service reported (usage-counter.js, #286).
+// Called once per real request with the item, the tokens the service reported and { requests, audioSeconds, headers } (usage-counter.js, #286, #365).
 let usageHook = null;
 const setUsageHook = (fn) => { usageHook = fn; };
 
@@ -500,7 +500,7 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
       continue;
     }
     const r = (await attempt(item)) || { status: 0 };
-    if (usageHook && (r.ok || r.status) && !r.missing) { try { usageHook(item, r.usage ? (r.usage.prompt || 0) + (r.usage.out || 0) : 0); } catch (_) {} }
+    if (usageHook && (r.ok || r.status) && !r.missing) { try { usageHook(item, r.usage ? (r.usage.prompt || 0) + (r.usage.out || 0) : 0, { requests: r.requests, audioSeconds: r.audioSeconds, headers: r.headers }); } catch (_) {} }
     if (r.ok) { if (states) states.success(item, r.headers, keyPrint(item)); return { ...r, item }; }
     const c = classify(item, r, now());
     if (states) states.failure(item, c, keyPrint(item));

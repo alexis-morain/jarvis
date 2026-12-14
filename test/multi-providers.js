@@ -36,8 +36,10 @@ const { createUsage, cleanLimits, limitKey, modelLimits } = require("./../usage-
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "public", "ai-catalog.js"), "utf8"), { window: win });
   const lim = (...a) => { const r = win.AiCatalog.limitsOf(...a); return r && { ...r }; }; // plain object (vm realm)
   const pick = (l, ...k) => l && Object.fromEntries(k.map((x) => [x, l[x]]));
-  assert.deepStrictEqual(pick(lim({ provider: "groq", model: "openai/gpt-oss-120b" }), "requestsDay", "tokensDay", "source"), { requestsDay: 1000, tokensDay: 200000, source: "free" });
+  assert.deepStrictEqual(pick(lim({ provider: "groq", model: "openai/gpt-oss-120b" }), "requestsDay", "tokensDay", "source"), { requestsDay: 100, tokensDay: 200000, source: "free" });
   assert.strictEqual(lim({ provider: "groq", model: "openai/gpt-oss-120b", paid: true }), null, "free figure dropped on a paid model");
+  // #365: Groq's free plan of 2026-12-14, with the seconds of audio of the Whisper models
+  assert.deepStrictEqual(pick(lim({ provider: "groq", model: "whisper-large-v3" }), "requestsDay", "audioSecondsHour", "audioSecondsDay"), { requestsDay: 100, audioSecondsHour: 1800, audioSecondsDay: 7200 });
   assert.deepStrictEqual(pick(lim({ provider: "openrouter", model: "x/y:free" }), "requestsDay", "requestsMinute"), { requestsDay: 50, requestsMinute: 20 });
   assert.strictEqual(lim({ provider: "openrouter", model: "x/y" }), null);
   assert.deepStrictEqual(pick(lim({ provider: "anthropic", model: "claude-sonnet-5-5" }), "requestsMinute", "source"), { requestsMinute: 4000, source: "paid" });

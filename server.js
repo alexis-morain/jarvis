@@ -52,7 +52,7 @@ const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
 const usageLib = require("./usage-counter");
 const usageCount = usageLib.createUsage({ dataDir: DATA_DIR });
-chain.setUsageHook((item, tokens) => usageCount.record(item, tokens));   // bars of Settings > AI (#286)
+chain.setUsageHook((item, tokens, extra) => usageCount.record(item, tokens, extra));   // bars of Settings > AI (#286, #365)
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });

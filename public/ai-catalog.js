@@ -20,8 +20,10 @@
 // A number that no page gives stays unknown (no bar) rather than guessed:
 // - Gemini: https://aistudio.google.com/docs/rate-limits gives numbers only for a few Live / preview models, none for the text models
 //   Jarvis uses (they are "viewed in Google AI Studio", per model and per account): unknown.
-// - Groq: https://console.groq.com/docs/rate-limits, table "base limits for the Developer plan" (same figures as the free plan before):
-//   gpt-oss-120b / gpt-oss-20b / qwen3.8-27b 30 requests/min, 1,000/day, 8,000 tokens/min, 200,000/day; whisper 20 requests/min, 2,000/day.
+// - Groq: https://console.groq.com/docs/rate-limits, "Free Plan Limits", read again on 2026-12-14 (#365: much lower than in March 2026),
+//   per model and shared by every key of the organisation: whisper-large-v3 / -turbo 10 requests/min, 100/day, 1,800 s of audio per
+//   hour, 7,200 s per day; gpt-oss-120b / gpt-oss-20b / qwen3.8-27b 10 requests/min, 100/day, 8,000 tokens/min, 200,000/day.
+//   When Groq's own headers say what is left (x-ratelimit-remaining-requests), the bar shows that instead (usage-counter.js).
 // - OpenRouter: see above (:free models only; the other models depend on the credit and the upstream service: unknown).
 // - OpenAI: https://developers.openai.com/api/docs/guides/rate-limits, first paid tier ("Build"): gpt-6 / gpt-5.6 families
 //   (Astra, Sol, Terra) 5,000 requests/min and 1,000,000 tokens/min, Luna 5,000 and 2,000,000; no daily figure; older models not listed: unknown.
@@ -49,7 +51,7 @@
     groq: {
       caps: { audio: true, images: true, reasoning: true },
       freeTier: true,
-      free: "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.",
+      free: "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.",
       cost: "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.",
     },
     openai: {
@@ -179,11 +181,12 @@
   }
 
   // Default limits (#294) as numbers, per model, first match wins: [pattern, limits, freeOnly]. requestsDay / tokensDay / requestsMinute /
-  // tokensMinute; sources and dates above. freeOnly: a free-tier figure, dropped once the model is marked paid (the account's plan differs).
+  // tokensMinute, and for transcription audioSecondsHour / audioSecondsDay (#365); sources and dates above. freeOnly: a free-tier figure, dropped once the model is marked paid (the account's plan differs).
   const LIMITS = {
     groq: [
-      [/whisper/, { requestsDay: 2000, requestsMinute: 20 }, true],
-      [/^(openai\/gpt-oss-(120b|20b)|qwen\/qwen3\.8-27b)/, { requestsDay: 1000, tokensDay: 200000, requestsMinute: 30, tokensMinute: 8000 }, true],
+      [/whisper/, { requestsDay: 100, requestsMinute: 10, audioSecondsHour: 1800, audioSecondsDay: 7200 }, true],
+      [/^openai\/gpt-oss-safeguard-20b/, { requestsDay: 100, tokensDay: 200000, requestsMinute: 3, tokensMinute: 2000 }, true],
+      [/^(openai\/gpt-oss-(120b|20b)|qwen\/qwen3\.8-27b)/, { requestsDay: 100, tokensDay: 200000, requestsMinute: 10, tokensMinute: 8000 }, true],
     ],
     openrouter: [[/:free$/, { requestsDay: 50, requestsMinute: 20 }, true]],
     openai: [
@@ -196,14 +199,15 @@
     ],
   };
 
+  const LIMIT_KEYS = ["requestsDay", "tokensDay", "requestsMinute", "tokensMinute", "audioSecondsHour", "audioSecondsDay"];
   // The limits of one model: the user's own plafond (`override`, from the card, any of the four numbers) replaces the default;
   // none for what runs on this computer. Returns { ...numbers, source: "user" | "free" | "paid" } or null.
   function limitsOf(entry, override) {
     const p = entry.provider;
     if (p === "chrome" || p === "local" || p === "ollama") return null;
-    if (override && ["requestsDay", "tokensDay", "requestsMinute", "tokensMinute"].some((k) => override[k] > 0)) {
+    if (override && LIMIT_KEYS.some((k) => override[k] > 0)) {
       const o = {};
-      for (const k of ["requestsDay", "tokensDay", "requestsMinute", "tokensMinute"]) if (override[k] > 0) o[k] = override[k];
+      for (const k of LIMIT_KEYS) if (override[k] > 0) o[k] = override[k];
       return { ...o, source: "user" };
     }
     const m = String(entry.model || "");
@@ -215,5 +219,5 @@
     return null;
   }
 
-  window.AiCatalog = { UPDATED, info, priceOf, priceText, isFree, limitsOf, money };
+  window.AiCatalog = { UPDATED, info, priceOf, priceText, isFree, limitsOf, money, LIMIT_KEYS };
 })();
