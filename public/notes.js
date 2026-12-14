@@ -962,7 +962,7 @@ $("note-ask").addEventListener("submit", async (e) => {
   try {
     r = await (await fetch("/api/meeting/ask", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1), agentId: agentId || (meetingPicker ? meetingPicker.value : "") }),
+      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1), agentId: meetingPicker ? meetingPicker.value : "" }),
     })).json();
   } catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
   askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse." };
