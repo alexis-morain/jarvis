@@ -55,14 +55,17 @@ assert.strictEqual(cards[0].name, "jarvis", "name defaults to the folder's own")
 const fakeBin = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-code-bin-"));
 fs.writeFileSync(path.join(fakeBin, "fakebin"), "");
 fs.writeFileSync(path.join(fakeBin, "fakebin.exe"), "");
-fs.writeFileSync(path.join(fakeBin, "fakebin.CMD"), "");
+fs.writeFileSync(path.join(fakeBin, "fakebin.cmd"), "");   // lower case: detectInPath lowers PATHEXT, and Linux file names are case-sensitive
 fs.writeFileSync(path.join(fakeBin, "wt.exe"), "");   // a Windows Terminal that cannot run (the server test uses it)
 const fakeBin2 = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-code-bin2-"));
 fs.writeFileSync(path.join(fakeBin2, "misterm"), "");
 fs.writeFileSync(path.join(fakeBin2, "gnome-terminal"), "");
 fs.writeFileSync(path.join(fakeBin2, "Terminal.app"), "");   // for the darwin check (JARVIS_APPS_DIR)
-assert.strictEqual(appCode.detectInPath("fakebin", "linux", { PATH: fakeBin }), true);
-assert.strictEqual(appCode.detectInPath("fakebin", "linux", { PATH: path.join(fakeBin, "nope") }), false, "not installed elsewhere");
+// a Linux PATH is split on ":", which also splits a Windows drive letter (CI runs on Windows)
+if (process.platform !== "win32") {
+  assert.strictEqual(appCode.detectInPath("fakebin", "linux", { PATH: fakeBin }), true);
+  assert.strictEqual(appCode.detectInPath("fakebin", "linux", { PATH: path.join(fakeBin, "nope") }), false, "not installed elsewhere");
+}
 assert.strictEqual(appCode.detectInPath("fakebin", "win32", { PATH: fakeBin }), true, "the .exe is found");
 assert.strictEqual(appCode.detectInPath("fakebin", "win32", { PATH: fakeBin, PATHEXT: ".CMD" }), true, "PATHEXT too");
 assert.strictEqual(appCode.detectInPath("", "linux", {}), false);
@@ -76,13 +79,15 @@ assert.deepStrictEqual(t, { cmd: "cmd.exe", args: ["/K", "claude"], cwd: D }, "c
 t = appCode.terminalCommand("claude", "/home/moi/jarvis", "darwin", { JARVIS_APPS_DIR: fakeBin2 });
 assert.strictEqual(t.cmd, "osascript", "Terminal.app through osascript");
 assert.match(t.args[1], /tell application "Terminal" to do script "cd \/home\/moi\/jarvis && claude"/);
-t = appCode.terminalCommand("claude", "/home/moi/jarvis", "linux", { TERMINAL: "misterm", PATH: fakeBin2 + ":" + fakeBin });
-assert.deepStrictEqual(t, { cmd: "misterm", args: ["-e", "claude"], cwd: "/home/moi/jarvis" }, "$TERMINAL first");
-t = appCode.terminalCommand("claude", "/home/moi/jarvis", "linux", { PATH: fakeBin2 + ":" + fakeBin });
-assert.strictEqual(t.cmd, "gnome-terminal", "then the well-known ones");
-assert.deepStrictEqual(t.args, ["--working-directory=/home/moi/jarvis", "--", "claude"]);
-t = appCode.terminalCommand("claude", "/home/moi/jarvis", "linux", { PATH: fakeBin });
-assert.strictEqual(t.error, "Aucun terminal trouvé sur cet ordinateur.", "nothing found: a clear error");
+if (process.platform !== "win32") {   // Linux PATHs (":") again
+  t = appCode.terminalCommand("claude", "/home/moi/jarvis", "linux", { TERMINAL: "misterm", PATH: fakeBin2 + ":" + fakeBin });
+  assert.deepStrictEqual(t, { cmd: "misterm", args: ["-e", "claude"], cwd: "/home/moi/jarvis" }, "$TERMINAL first");
+  t = appCode.terminalCommand("claude", "/home/moi/jarvis", "linux", { PATH: fakeBin2 + ":" + fakeBin });
+  assert.strictEqual(t.cmd, "gnome-terminal", "then the well-known ones");
+  assert.deepStrictEqual(t.args, ["--working-directory=/home/moi/jarvis", "--", "claude"]);
+  t = appCode.terminalCommand("claude", "/home/moi/jarvis", "linux", { PATH: fakeBin });
+  assert.strictEqual(t.error, "Aucun terminal trouvé sur cet ordinateur.", "nothing found: a clear error");
+}
 
 // ---- app-code.js: the quick question (voice C) ----
 assert.strictEqual(appCode.checkQuestion("  bonjour  ").text, "bonjour");
