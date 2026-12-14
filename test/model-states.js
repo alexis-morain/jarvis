@@ -59,6 +59,10 @@ const MIN = 60000;
   assert.deepStrictEqual(c(q, { status: 429, headers: { "retry-after": "12" } }), { kind: "minute", until: now + 12000 });
   assert.deepStrictEqual(c(q, { status: 429 }), { kind: "minute", until: now + MIN });
   assert.deepStrictEqual(c(q, { status: 429, headers: { "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "3h0m0s" } }), { kind: "day", until: now + 3 * 3600000 });
+  // #363: a reset under half an hour is a per-minute window of a small model, not Groq's daily counter —
+  // it must not pause the model for a day (it happened after ~50 transcription requests).
+  assert.deepStrictEqual(c(q, { status: 429, headers: { "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "2m59.56s" } }), { kind: "minute", until: now + 179560 });
+  assert.deepStrictEqual(c(q, { status: 429, headers: { "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "10m0s" } }), { kind: "minute", until: now + 600000 });
   const perDay = { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "Quota exceeded", details: [
     { "@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{ quotaMetric: "generativelanguage.googleapis.com/generate_content_free_tier_requests", quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier" }] },
     { "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "37s" }] } };
