@@ -889,7 +889,6 @@ I18N_PACKS.ar = {
     "Des notes de réunion toutes seules": "ملاحظات اجتماعات تُكتب وحدها",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "افتح «الملاحظات»: يفرّغ Jarvis اجتماعك مباشرةً، ويكتب ملخصًا ويستخرج المهام المطلوبة.",
     "Agenda et mode focus": "التقويم ووضع التركيز",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "يعرض التقويم اجتماعاتك القادمة ويحضّر ملاحظاتك. يقسّم تبويب «التركيز» المهمة إلى خطوات لتبقى مركّزًا.",
     "Branche tes outils": "اربط أدواتك",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "أرسل ملخصًا إلى Slack أو Teams، أو بالبريد الإلكتروني، أو إلى Notion… اربط أدواتك من الإعدادات: لا يُرسل شيء قبل أن تنقر.",
     "Précédent": "السابق",
@@ -1144,17 +1143,9 @@ I18N_PACKS.ar = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "التقويم",
     "Actualiser": "تحديث",
-    "Relire l'agenda": "إعادة تحميل التقويم",
-    "Toute la journée": "طوال اليوم",
-    "Pas d'autre détail.": "لا توجد تفاصيل أخرى.",
-    "Rejoindre la réunion ↗": "الانضمام إلى الاجتماع ↗",
     "Rejoindre": "انضمام",
-    "Ouvre la note, lance l'enregistrement et la visio": "يفتح الملاحظة ويبدأ التسجيل ومكالمة الفيديو",
-    "Ouvre la note pour préparer la réunion": "يفتح الملاحظة لتحضير الاجتماع",
     "Aucun agenda relié pour l'instant.": "لم يُربط أي تقويم بعد.",
     "Lecture de l'agenda…": "جارٍ قراءة التقويم…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "لا يوجد تقويم مربوط. أضف تقويم Google في الإعدادات (أيقونة الترس)، قسم «Google Calendar».",
-    "Aucun rendez-vous dans les 15 prochains jours.": "لا توجد مواعيد في الأيام الـ 15 القادمة.",
     "Mode focus": "وضع التركيز",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "أخبرني بما تريد العمل عليه ولكم من الوقت. سأقسّم مهمتك إلى خطوات صغيرة؛ وتبقى نافذة صغيرة فوق نوافذك فيها المؤقت والخطوة الحالية.",
     "Sur quoi veux-tu travailler ?": "على ماذا تريد أن تعمل؟",
@@ -2120,7 +2111,7 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "لا أكثر من $1 قبعة.",
 });
 
-Object.assign(I18N_PACKS.ar, {
+Object.assign(I18N_PACKS.ar.strings, {
   "Un service manque": "خدمة مفقودة",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "عندما يحتاج Jarvis إلى خدمة خادم MCP الخاص بها غير متصل، يعرض لك بطاقة «خدمة مفقودة»: يفتح الزر الإعدادات لتوصيله.",
 });
@@ -2132,6 +2123,37 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Importer des .md (Claude)": "استيراد ملفات .md (Claude)",
   "Aucun skill importé.": "لم يتم استيراد أي skill.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "تحت ردّ Jarvis، زر « → Skill » يحفظه كمهارة قابلة لإعادة الاستخدام ؛ في الصفحة الرئيسية، « استيراد ملفات .md (Claude) » يجلب ملفات .md الخاصة بك.",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Aucun résultat": "لا توجد نتائج",
+  "Recherche dans Notion…": "جارٍ البحث في Notion…",
+  "Propriété introuvable.": "الخاصية غير موجودة.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion والبريد وSlack وWebhook… في الإعدادات",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "قاعدة البيانات المرتبطة غير مشتركة مع تكاملك: افتحها في Notion، ⋯ > الاتصالات، وأضف تكاملك.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Rechercher dans « (.+) »…$": "ابحث في «$1»…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ar.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "الاجتماع > إرسال إلى > Notion: ابحث عن عميل أو مشروع أو أكثر واخترهم، فيُحفظ الاجتماع معهم.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Ajouter le service": "إضافة الخدمة",
+  "C'est branché : reprendre ma demande": "تم الربط: استئناف طلبي",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "لا يملك Jarvis وصولًا إلى «$1» بعد. أضف خادم MCP الخاص به في الإعدادات، ثم استأنف طلبك.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "بعد ربطه في الإعدادات، يضع تقويمك مواعيدك القادمة في الاجتماع، جاهزة لملاحظاتك. يقسّم تبويب التركيز المهمة إلى خطوات لتبقى مركّزًا.",
 });
 
 // agents import from Claude, guided (#353)

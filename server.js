@@ -2205,7 +2205,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, connectors: connectors.list() });
     }
     {
-      const mc = url.match(/^\/api\/connectors\/([a-z0-9]{6,20})(\/test|\/databases|\/options)?$/);
+      const mc = url.match(/^\/api\/connectors\/([a-z0-9]{6,20})(\/test|\/databases|\/options|\/search)?$/);
       if (mc) {
         const [, id, sub] = mc;
         const c = connectors.full(id);
@@ -2233,6 +2233,11 @@ const server = http.createServer(async (req, res) => {
           const r = await connector.databases(c.token);
           return sendJson(res, r.error ? 400 : 200, r);
         }
+        if (sub === "/search" && req.method === "GET" && c.type === "notion") {
+          const qs = new URL(req.url, "http://localhost").searchParams;
+          const r = await connector.searchRelation(c, qs.get("field"), qs.get("q"));
+          return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
+        }
         if (sub === "/options" && req.method === "GET" && c.type === "notion") {
           const r = await connector.options(c, /[?&]refresh=1/.test(req.url));
           return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
@@ -2254,7 +2259,7 @@ const server = http.createServer(async (req, res) => {
         if (fresh) {
           // values picked for one connector mean nothing to another one's bases
           const prev = fresh.exported && fresh.exported.connector === c.id ? fresh.exported.values || {} : {};
-          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, connector: c.id, values: { ...prev, ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => v)) } };
+          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, connector: c.id, values: { ...prev, ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => (Array.isArray(v) ? v.length : v))) } };
           meetings.write(fresh);
         }
         return sendJson(res, 200, { ok: true, url: r.url, updated: !!r.updated, exported: fresh && fresh.exported });

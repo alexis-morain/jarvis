@@ -889,7 +889,6 @@ I18N_PACKS.es = {
     "Des notes de réunion toutes seules": "Notas de reunión que se escriben solas",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Abre Notas: Jarvis transcribe tu reunión en directo, escribe un resumen y extrae las tareas pendientes.",
     "Agenda et mode focus": "Agenda y modo focus",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "La agenda muestra tus próximas reuniones y prepara tus notas. La pestaña Enfoque divide una tarea en pasos para que te concentres.",
     "Branche tes outils": "Conecta tus herramientas",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "Envía un resumen a Slack o Teams, por correo, a Notion… Conecta tus herramientas en los ajustes: nada se envía antes de que hagas clic.",
     "Précédent": "Anterior",
@@ -1144,17 +1143,9 @@ I18N_PACKS.es = {
     "adresse@exemple.fr": "direccion@ejemplo.com",
     "Agenda": "Agenda",
     "Actualiser": "Actualizar",
-    "Relire l'agenda": "Recargar la agenda",
-    "Toute la journée": "Todo el día",
-    "Pas d'autre détail.": "Sin más detalles.",
-    "Rejoindre la réunion ↗": "Unirse a la reunión ↗",
     "Rejoindre": "Unirse",
-    "Ouvre la note, lance l'enregistrement et la visio": "Abre la nota, inicia la grabación y la videollamada",
-    "Ouvre la note pour préparer la réunion": "Abre la nota para preparar la reunión",
     "Aucun agenda relié pour l'instant.": "Aún no hay ninguna agenda vinculada.",
     "Lecture de l'agenda…": "Leyendo la agenda…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "Ninguna agenda vinculada. Añade tu Google Calendar en los ajustes (icono del engranaje), sección «Google Calendar».",
-    "Aucun rendez-vous dans les 15 prochains jours.": "No hay citas en los próximos 15 días.",
     "Mode focus": "Modo concentración",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Dime en qué quieres trabajar y durante cuánto tiempo. Divido tu tarea en pequeños pasos; una ventanita queda por encima de tus ventanas con el temporizador y el paso actual.",
     "Sur quoi veux-tu travailler ?": "¿En qué quieres trabajar?",
@@ -2120,7 +2111,7 @@ Object.assign(I18N_PACKS.es.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "No más de $1 gorras.",
 });
 
-Object.assign(I18N_PACKS.es, {
+Object.assign(I18N_PACKS.es.strings, {
   "Un service manque": "Falta un servicio",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Cuando Jarvis necesita un servicio cuyo servidor MCP no está conectado, te muestra una tarjeta «Falta un servicio»: el botón abre los ajustes para conectarlo.",
 });
@@ -2132,6 +2123,37 @@ Object.assign(I18N_PACKS.es.strings, {
   "Importer des .md (Claude)": "Importar archivos .md (Claude)",
   "Aucun skill importé.": "Ningún skill importado.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Bajo una respuesta de Jarvis, « → Skill » la guarda como un skill reutilizable ; en el inicio, « Importar archivos .md (Claude) » recupera tus archivos .md.",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.es.strings, {
+  "Aucun résultat": "Sin resultados",
+  "Recherche dans Notion…": "Buscando en Notion…",
+  "Propriété introuvable.": "Propiedad no encontrada.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, correo, Slack, webhook… en los ajustes",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "Base vinculada no compartida con tu integración: ábrela en Notion, ⋯ > Conexiones, y añade tu integración.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Rechercher dans « (.+) »…$": "Buscar en «$1»…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.es.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "Reunión > Enviar a > Notion: busca y elige uno o varios clientes o proyectos, y la reunión se archiva con ellos.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.es.strings, {
+  "Ajouter le service": "Añadir el servicio",
+  "C'est branché : reprendre ma demande": "Ya está conectado: retomar mi petición",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis aún no tiene acceso a «$1». Añade su servidor MCP en los ajustes y luego retoma tu petición.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.es.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Una vez vinculado en los ajustes, tu calendario coloca tus próximas citas en Reunión, listas para tus notas. La pestaña Enfoque divide una tarea en pasos para que mantengas la concentración.",
 });
 
 // agents import from Claude, guided (#353)

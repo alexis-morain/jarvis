@@ -251,13 +251,18 @@ scopes = []
   assert.strictEqual(x.body.servers[0].enabled, false);
   assert.ok(!toolsMod.promptSection().includes("mcp-faux"), "disabled server not offered");
   // a server not connected ([[CONNECTER_MCP]]): named in the prompt, the tag parsed, the card only for a real server
-  assert.match(mcpMod.promptSection(), /NON CONNECTÉS[^]*« Faux serveur »[^]*\[\[CONNECTER_MCP: nom du serveur\]\]/);
+  assert.match(mcpMod.promptSection(), /NON CONNECTÉS[^]*« Faux serveur »[^]*\[\[CONNECTER_MCP: nom du service\]\]/);
   const tag = mcpMod.parseConnectTag("Il me faut ce service. [[CONNECTER_MCP: Faux serveur]]");
   assert.strictEqual(tag.text, "Il me faut ce service.");
   assert.strictEqual(tag.name, "Faux serveur");
-  assert.deepStrictEqual(mcpMod.connectCard(tag.name), { name: "Faux serveur" });
+  assert.deepStrictEqual(mcpMod.connectCard(tag.name), { name: "Faux serveur", kind: "off" });
   assert.strictEqual(mcpMod.connectCard("inconnu"), null);
   assert.strictEqual(mcpMod.connectCard(""), null);
+  // a known service with no server at all (#345): named in the prompt, a card to add it; never claim an action without a tag
+  assert.match(mcpMod.promptSection(), /SANS AUCUN ACCÈS[^]*Notion/);
+  assert.match(mcpMod.promptSection(), /N'annonce jamais « je me connecte »/);
+  assert.deepStrictEqual(mcpMod.connectCard("notion"), { name: "Notion", kind: "missing" });
+  assert.deepStrictEqual(mcpMod.connectCard("Google Calendar"), { name: "Google Agenda", kind: "missing" });
   await call("PUT", "/api/mcp/" + id, { enabled: true });
   assert.ok(!mcpMod.promptSection().includes("NON CONNECTÉS"), "connected server not listed as off");
   // changing an env list: kept value when left empty, removed name gone from MES_CLES.txt

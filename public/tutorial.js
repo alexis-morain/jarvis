@@ -29,7 +29,7 @@
     { // 4. calendar / focus
       icon: svg('<rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 19h36"/><path d="M15 5v8"/><path d="M33 5v8"/><circle cx="24" cy="30" r="6"/><circle cx="24" cy="30" r="1.5"/>'),
       title: "Agenda et mode focus",
-      text: () => "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.",
+      text: () => "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.",
     },
     { // 5. connectors
       icon: svg('<path d="M20 28 28 20"/><path d="M26 14l3-3a8 8 0 0 1 11 11l-3 3"/><path d="M22 34l-3 3A8 8 0 0 1 8 26l3-3"/>'),

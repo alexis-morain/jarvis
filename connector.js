@@ -58,6 +58,15 @@ const titleOf = (page) => {
   return "";
 };
 const propOfType = (db, type) => Object.entries(db.properties || {}).find(([, v]) => v.type === type);
+// a page of a linked base, as the page shows it: links let the page narrow one relation by another (client → its projects)
+const pageOption = (p) => ({
+  id: cleanId(p.id), name: titleOf(p) || "Sans titre",
+  links: Object.values(p.properties || {}).filter((x) => x.type === "relation").flatMap((x) => (x.relation || []).map((r) => cleanId(r.id))),
+  state: Object.values(p.properties || {}).filter((x) => x.type === "status").map((x) => (x.status || {}).name || "")[0] || "",
+});
+// a relation value: one id (older exports) or several (#339); Notion takes at most 100
+const relIds = (val) => [...new Set((Array.isArray(val) ? val : [val]).filter(idOk).map(cleanId))].slice(0, 100);
+const RELATION_MAX = 600;
 
 async function checkToken(token) {
   const me = await api("GET", "/users/me", null, token);
@@ -135,16 +144,14 @@ async function options(conf, force = false) {
   for (const fd of f.fields.filter((x) => x.shown)) {
     const v = db.properties[fd.name];
     if (fd.type === "relation") {
-      if (!fd.shared) continue;
-      const pages = await queryAll(conf.token, fd.target);
-      if (pages.error) continue;
+      // a base not shared with the integration used to be skipped silently (#339): the page now says why the field is empty
+      if (!fd.shared) { fields.push({ name: fd.name, type: "relation", options: [], error: "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration." }); continue; }
+      const pages = await queryAll(conf.token, fd.target, {}, RELATION_MAX);
+      if (pages.error) { fields.push({ name: fd.name, type: "relation", options: [], error: pages.error }); continue; }
       fields.push({
-        name: fd.name, type: "relation",
-        options: pages.filter((p) => !p.archived && !p.in_trash).map((p) => ({
-          id: cleanId(p.id), name: titleOf(p) || "Sans titre",
-          links: Object.values(p.properties || {}).filter((x) => x.type === "relation").flatMap((x) => (x.relation || []).map((r) => cleanId(r.id))),
-          state: Object.values(p.properties || {}).filter((x) => x.type === "status").map((x) => (x.status || {}).name || "")[0] || "",
-        })).sort((a, b) => a.name.localeCompare(b.name, "fr")),
+        name: fd.name, type: "relation", target: fd.targetName,
+        options: pages.filter((p) => !p.archived && !p.in_trash).map(pageOption).sort((a, b) => a.name.localeCompare(b.name, "fr")),
+        more: pages.length >= RELATION_MAX, // the page then also searches Notion as you type
       });
     } else {
       const opts = (v[v.type] && v[v.type].options) || [];
@@ -160,6 +167,25 @@ async function options(conf, force = false) {
   const data = { ok: true, fields, meetings, tasks: !!conf.tasksDb };
   optionsCache.set(conf.id, { at: Date.now(), key, data });
   return data;
+}
+
+// Pages of the base linked by one relation of the meetings base whose title contains q (#339), for bases too big to list.
+async function searchRelation(conf, field, q) {
+  q = String(q || "").trim().slice(0, 100);
+  if (!conf.token || !conf.meetingsDb) return { ok: false, error: "Notion n'est pas encore branché : ajoute ta clé dans Réglages > Connecteurs et outils." };
+  if (q.length < 2) return { ok: true, options: [] };
+  const db = await getDb(conf.token, conf.meetingsDb);
+  if (db.error) return { ok: false, error: db.error };
+  const p = (db.properties || {})[String(field || "")];
+  if (!p || p.type !== "relation") return { ok: false, error: "Propriété introuvable." };
+  const target = cleanId(p.relation.database_id);
+  const t = await getDb(conf.token, target);
+  if (t.error) return { ok: false, error: t.error };
+  const title = propOfType(t, "title");
+  if (!title) return { ok: true, options: [] };
+  const r = await api("POST", `/databases/${target}/query`, { page_size: 25, filter: { property: title[0], title: { contains: q } } }, conf.token, 15000);
+  if (r.error) return { ok: false, error: r.error };
+  return { ok: true, options: (r.results || []).filter((x) => !x.archived && !x.in_trash).map(pageOption) };
 }
 
 const MAX = 1900;
@@ -224,7 +250,7 @@ function valuesToProps(db, values) {
   for (const [name, val] of Object.entries(values || {})) {
     const p = db.properties[name];
     if (!p || val === "" || val == null) continue;
-    if (p.type === "relation" && idOk(val)) props[name] = { relation: [{ id: cleanId(val) }] };
+    if (p.type === "relation") { const ids = relIds(val); if (ids.length) props[name] = { relation: ids.map((id) => ({ id })) }; }
     else if (p.type === "select") props[name] = { select: { name: String(val).slice(0, 100) } };
     else if (p.type === "multi_select") props[name] = { multi_select: [{ name: String(val).slice(0, 100) }] };
     else if (p.type === "status") props[name] = { status: { name: String(val).slice(0, 100) } };
@@ -289,7 +315,7 @@ async function createTasks(conf, tasks, values, meetingTitle) {
   const links = [];
   for (const [name, val] of Object.entries(values || {})) {
     const p = (mdb.properties || {})[name];
-    if (p && p.type === "relation" && idOk(val)) links.push({ db: cleanId(p.relation.database_id), id: cleanId(val) });
+    if (p && p.type === "relation" && relIds(val).length) links.push({ db: cleanId(p.relation.database_id), ids: relIds(val) });
   }
   const title = propOfType(db, "title");
   const date = propOfType(db, "date");
@@ -303,7 +329,7 @@ async function createTasks(conf, tasks, values, meetingTitle) {
     for (const [name, v] of Object.entries(db.properties)) {
       if (v.type !== "relation") continue;
       const l = links.find((x) => x.db === cleanId(v.relation.database_id));
-      if (l) props[name] = { relation: [{ id: l.id }] };
+      if (l) props[name] = { relation: l.ids.map((id) => ({ id })) };
     }
     const r = await api("POST", "/pages", { parent: { database_id: conf.tasksDb }, properties: props }, token);
     if (r.error) { failed++; lastError = r.error; } else created++;
@@ -312,4 +338,4 @@ async function createTasks(conf, tasks, values, meetingTitle) {
   return { ok: true, created, failed };
 }
 
-module.exports = { checkToken, tokenOk, databases, status, cleanConf, options, exportMeeting, createTasks, clearCache, pageIdFrom };
+module.exports = { checkToken, tokenOk, databases, status, cleanConf, options, searchRelation, exportMeeting, createTasks, clearCache, pageIdFrom, valuesToProps };
