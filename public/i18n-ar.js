@@ -2170,3 +2170,12 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "لم يُعثر على أي وكيل Claude Code في هذا الحاسوب.",
   "Déjà dans Jarvis": "موجود بالفعل في Jarvis",
 });
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Consigne de Focus": "تعليمات التركيز",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "تُرسل عندما يقسّم التركيز مهمتك إلى خطوات وعندما يراجع جلستك. يُضاف شكل الإجابة (قائمة خطوات) ولغتك تلقائيًا.",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "يستخدم المساعد تعليمات Jarvis في الحوار: تعديلها هنا يغيّرها في الحوار أيضًا. تُضاف النافذة الملتقطة تلقائيًا.",
+  "Ouvrir les modèles de synthèse": "فتح قوالب الملخص",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "تتبع الملاحظات المحسّنة للاجتماع قوالب الملخص (قالب لكل نوع اجتماع: تدريب، أول مكالمة…). تستخدم الأسئلة عن اجتماع تعليمات Jarvis في الحوار.",
+});

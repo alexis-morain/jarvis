@@ -63,14 +63,17 @@ OUVRIR UNE APP : quand il faut poursuivre dans une app (Réunion, Focus, Assista
 - il s'adresse à l'Assistant sur ce qu'il a sous les yeux : [[OUVRIR_APP: assistant | sa question]]
 Ne mets pas de balise quand tu réponds simplement dans le Dialogue. Ne lis jamais ces balises à voix haute et n'en parle pas.`;
 
-const DEFAULTS = { dictation: DEFAULT_DICTATION, dialog: DEFAULT_DIALOG };
+// Focus (#348): the steps of a task and the review of the session; the JSON shape is asked by focus.js in each request.
+const DEFAULT_FOCUS = `Tu aides l'utilisateur à travailler concentré : tu découpes une tâche en étapes courtes et concrètes, et tu fais le bilan de sa session, avec bienveillance et sans jugement.`;
+
+const DEFAULTS = { dictation: DEFAULT_DICTATION, dialog: DEFAULT_DIALOG, focus: DEFAULT_FOCUS };
 const norm = (t) => String(t || "").replace(/\r\n/g, "\n").trim();
 
-// Settings value -> { dictation, dialog, cleanDictation }; an override equal to the default is dropped.
+// Settings value -> { dictation, dialog, focus, cleanDictation }; an override equal to the default is dropped.
 function normalize(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   const one = (k) => { const t = norm(r[k]).slice(0, MAX).trim(); return t === norm(DEFAULTS[k]) ? "" : t; };
-  return { dictation: one("dictation"), dialog: one("dialog"), cleanDictation: r.cleanDictation === true };
+  return { dictation: one("dictation"), dialog: one("dialog"), focus: one("focus"), cleanDictation: r.cleanDictation === true };
 }
 
 const effective = (kind, prompts) => (prompts && norm(prompts[kind])) || DEFAULTS[kind];

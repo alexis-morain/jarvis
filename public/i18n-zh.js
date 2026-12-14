@@ -2170,3 +2170,12 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "这台电脑上没有找到 Claude Code 智能体。",
   "Déjà dans Jarvis": "已在 Jarvis 中",
 });
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Consigne de Focus": "专注的指令",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "在“专注”把任务拆成步骤以及总结你的专注时段时发送。回答的格式（步骤列表）和你的语言会自动加上。",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "助手使用“对话”中 Jarvis 的指令：在这里修改也会改动“对话”中的指令。截取的窗口会自动加上。",
+  "Ouvrir les modèles de synthèse": "打开总结模板",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会议的优化笔记遵循总结模板（每种会议一个：辅导、首次通话……）。关于会议的提问使用“对话”中 Jarvis 的指令。",
+});

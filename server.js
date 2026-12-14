@@ -1022,7 +1022,9 @@ focus.init({
   complete: async (prompt, { agentId } = {}) => {
     let ag = agents.forApp(agentId, "focus", { trigger: "app" });
     if (ag.error) ag = agents.forApp(agents.JARVIS, "focus");
-    const system = "Tu aides l'utilisateur à travailler concentré : tu découpes une tâche en étapes et tu fais le bilan de sa session, en " + languages.languageName(readSettings().language) + "."
+    // the Focus prompt is editable from its home card (#348); the language stays Jarvis's
+    const st = readSettings();
+    const system = prompts.effective("focus", st.prompts) + "\nRéponds en " + languages.languageName(st.language) + "."
       + agents.identityPrompt(ag.agent.id, { name: "never", app: "focus" });
     const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 60000, maxTokens: 4096, app: "focus", chain: ag.chain });
     if (r.error) return { error: r.error };
