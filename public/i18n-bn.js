@@ -890,7 +890,6 @@ I18N_PACKS.bn = {
     "Des notes de réunion toutes seules": "মিটিং নোট নিজে নিজেই লেখা হয়",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "নোটস খুলুন: Jarvis আপনার মিটিং সরাসরি ট্রান্সক্রাইব করে, সারাংশ লেখে এবং করণীয় কাজগুলো বের করে।",
     "Agenda et mode focus": "ক্যালেন্ডার ও ফোকাস মোড",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "ক্যালেন্ডার আপনার আসন্ন মিটিং দেখায় ও নোট প্রস্তুত করে। ফোকাস ট্যাব একটি কাজকে ধাপে ভাগ করে মনোযোগ ধরে রাখতে সাহায্য করে।",
     "Branche tes outils": "আপনার টুল যুক্ত করুন",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "সারাংশ Slack বা Teams, ইমেল, Notion-এ পাঠান… সেটিংসে আপনার টুল যুক্ত করুন: আপনি ক্লিক না করা পর্যন্ত কিছুই পাঠানো হয় না।",
     "Précédent": "আগের",
@@ -1145,17 +1144,9 @@ I18N_PACKS.bn = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "ক্যালেন্ডার",
     "Actualiser": "রিফ্রেশ করুন",
-    "Relire l'agenda": "ক্যালেন্ডার আবার লোড করুন",
-    "Toute la journée": "সারাদিন",
-    "Pas d'autre détail.": "আর কোনো বিবরণ নেই।",
-    "Rejoindre la réunion ↗": "মিটিংয়ে যোগ দিন ↗",
     "Rejoindre": "যোগ দিন",
-    "Ouvre la note, lance l'enregistrement et la visio": "নোট খোলে, রেকর্ডিং আর ভিডিও কল শুরু করে",
-    "Ouvre la note pour préparer la réunion": "মিটিংয়ের প্রস্তুতির জন্য নোট খোলে",
     "Aucun agenda relié pour l'instant.": "এখনও কোনো ক্যালেন্ডার যুক্ত নেই।",
     "Lecture de l'agenda…": "ক্যালেন্ডার পড়া হচ্ছে…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "কোনো ক্যালেন্ডার যুক্ত নেই। সেটিংসের (গিয়ার আইকন) “Google Calendar” অংশে আপনার Google Calendar যোগ করুন।",
-    "Aucun rendez-vous dans les 15 prochains jours.": "আগামী ১৫ দিনে কোনো অ্যাপয়েন্টমেন্ট নেই।",
     "Mode focus": "ফোকাস মোড",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "বলুন আপনি কী নিয়ে আর কতক্ষণ কাজ করতে চান। আমি আপনার কাজকে ছোট ছোট ধাপে ভাগ করব; একটি ছোট উইন্ডো টাইমার আর বর্তমান ধাপ নিয়ে অন্য সব উইন্ডোর ওপরে থাকবে।",
     "Sur quoi veux-tu travailler ?": "আপনি কী নিয়ে কাজ করতে চান?",
@@ -2159,4 +2150,9 @@ Object.assign(I18N_PACKS.bn.strings, {
 });
 Object.assign(I18N_PACKS.bn.rules, {
   "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis-এর এখনও “$1”-এ অ্যাক্সেস নেই। সেটিংসে এর MCP সার্ভার যোগ করুন, তারপর আপনার অনুরোধ আবার করুন।",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "সেটিংসে যুক্ত করার পর, আপনার ক্যালেন্ডার পরের অ্যাপয়েন্টমেন্টগুলো মিটিং-এ দেখায়, নোটের জন্য প্রস্তুত। ফোকাস ট্যাব একটি কাজকে ধাপে ভাগ করে যাতে আপনি মনোযোগ ধরে রাখতে পারেন।",
 });
