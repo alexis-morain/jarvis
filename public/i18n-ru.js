@@ -2170,3 +2170,12 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "На этом компьютере не найдено агентов Claude Code.",
   "Déjà dans Jarvis": "Уже есть в Jarvis",
 });
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Consigne de Focus": "Инструкция «Фокуса»",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Отправляется, когда «Фокус» разбивает задачу на шаги и подводит итоги сессии. Формат ответа (список шагов) и ваш язык добавляются автоматически.",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "Ассистент использует инструкцию Jarvis из «Диалога»: изменив её здесь, вы измените её и в «Диалоге». Захваченное окно добавляется автоматически.",
+  "Ouvrir les modèles de synthèse": "Открыть шаблоны резюме",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "Улучшенные заметки встречи следуют шаблонам резюме (по одному на тип встречи: коучинг, первый звонок…). Вопросы о встрече используют инструкцию Jarvis из «Диалога».",
+});

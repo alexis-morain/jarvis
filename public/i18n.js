@@ -1648,6 +1648,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Recherche en cours…": "Searching…",
     "Aucun agent Claude Code trouvé sur cet ordinateur.": "No Claude Code agent found on this computer.",
     "Déjà dans Jarvis": "Already in Jarvis",
+    // each app's prompt from its home card (#348)
+    "Consigne de Focus": "Focus prompt",
+    "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Sent when Focus splits your task into steps and when it reviews your session. The shape of the answer (a list of steps) and your language are added automatically.",
+    "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "The Assistant uses Jarvis's Dialogue prompt: changing it here also changes it in the Dialogue. The captured window is added automatically.",
+    "Ouvrir les modèles de synthèse": "Open the summary templates",
+    "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "A meeting's improved notes follow its summary templates (one per kind of meeting: coaching, first call…). Questions about a meeting use Jarvis's Dialogue prompt.",
   };
   // sentences with a variable part
   const RULES = [

@@ -63,7 +63,13 @@
   const PROMPTS = [
     { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
     { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
+    { key: "focus", title: "Consigne de Focus", hint: "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement." },
   ];
+  // When each app's prompt is used (#348): the Assistant shares the Dialogue's, Réunion follows the summary templates.
+  const APP_PROMPT = { dialogue: "dialog", assistant: "dialog", dictee: "dictation", dictation: "dictation", focus: "focus" };
+  const APP_NOTE = {
+    assistant: "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.",
+  };
   // One editable prompt (title, hint, textarea, save/reset). `pr` holds { defaults, max, saved, draft, clean }.
   function promptBlock(p, pr, saveBody) {
     const block = document.createElement("div");
@@ -939,12 +945,22 @@
   // (Dialogue: Jarvis's instruction; Dictée: the clean-up of the dictated text, whose model list is the
   // dictation chain — it belongs to no app).
   async function mountAppSettings(root, appId) {
-    const promptKey = appId === "dialogue" ? "dialog" : (appId === "dictee" || appId === "dictation") ? "dictation" : "";
+    const promptKey = APP_PROMPT[appId] || "";
     await mountAppModels(root, promptKey === "dictation" ? "dictation" : appId);
-    if (!promptKey || root.dataset.error) return;
-    const state = await loadPromptState([promptKey], appId);
+    if (root.dataset.error) return;
     const holder = document.createElement("section"); holder.className = "app-model-list";
     holder.append(Object.assign(document.createElement("h3"), { textContent: "Consigne" }));
+    if (appId === "reunion") {
+      // the meeting summary follows the templates (Settings > Modèles de synthèse), one per kind of meeting
+      const go = el("button", { type: "button", className: "pill-btn", textContent: "Ouvrir les modèles de synthèse" });
+      go.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
+      holder.append(el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue." }), go);
+      root.append(holder);
+      return;
+    }
+    if (!promptKey) return;
+    const state = await loadPromptState([promptKey], appId);
+    if (APP_NOTE[appId]) holder.append(el("p", { className: "muted small", textContent: APP_NOTE[appId] }));
     if (state.error) holder.append(el("p", { className: "warn", textContent: state.error }));
     else holder.append(promptBlock(PROMPTS.find((p) => p.key === promptKey), state, async (patch, note) => {
       const r = await api("PUT", "/api/settings", { prompts: patch });
