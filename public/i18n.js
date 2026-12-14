@@ -1666,6 +1666,25 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "s d'audio": "s of audio",
     "Secondes d'audio par heure": "Seconds of audio per hour",
     "Secondes d'audio par jour": "Seconds of audio per day",
+    // the harnesses' common folder (settings > Dossier des harnais, #372 study #389: index.html, harnais-ui.js)
+    "Dossier des harnais": "Harness folder",
+    "Dossier des skills et agents des harnais": "The harnesses' skills and agents folder",
+    "Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Jarvis peut les rassembler dans un dossier commun de ton ordinateur : chaque harnais continue de tout voir, où qu'il soit lancé.": "Code apps (Claude Code, OpenCode, Vibe, Antigravity…) keep their skills, agents and memory in their own folder. Jarvis can gather them into one common folder on your computer: every harness keeps seeing everything, wherever it is launched from.",
+    "Migrer vers ce dossier": "Migrate to this folder",
+    "« Pointer » copie d'abord les fichiers, vérifie la copie, puis met l'ancien dossier d'accord avec le nouveau : l'original est archivé (jamais supprimé) et un lien le remplace. Quand le harnais accepte une variable d'environnement (CLAUDE_CONFIG_DIR, OPENCODE_CONFIG_DIR, VIBE_HOME), Jarvis l'enregistre aussi pour ses propres lancements.": "“Point” first copies the files and checks the copy, then reconciles the old folder with the new one: the original is archived (never deleted) and a link replaces it. When the harness accepts an environment variable (CLAUDE_CONFIG_DIR, OPENCODE_CONFIG_DIR, VIBE_HOME), Jarvis also records it for its own launches.",
+    "Exemple : D:\\Jarvis\\harnais": "Example: D:\\Jarvis\\harnais",
+    "Pointer {h} vers le dossier Jarvis": "Point {h} at the Jarvis folder",
+    "pointé vers le dossier Jarvis": "pointed at the Jarvis folder",
+    "trouvé sur cet ordinateur": "found on this computer",
+    "introuvable sur cet ordinateur": "not found on this computer",
+    "Harnais {h} : copie, vérification et lien en cours…": "Harness {h}: copying, verifying and linking…",
+    "{h} pointé vers le dossier Jarvis. Ancien contenu archivé, rien n'a été supprimé.": "{h} now points at the Jarvis folder. Old content archived, nothing was deleted.",
+    "Erreur : {e}": "Error: {e}",
+    "Migration : copie, vérification puis bascule de chaque harnais trouvé…": "Migrating: copy, verify, then switch every harness found…",
+    "Dossier enregistré.": "Folder saved.",
+    "{h} : migré ({n} fichiers)": "{h}: migrated ({n} files)",
+    "{h} : rien à faire": "{h}: nothing to do",
+    "{h} : erreur ({e})": "{h}: error ({e})",
   };
   // sentences with a variable part
   const RULES = [
