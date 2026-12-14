@@ -437,7 +437,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "Settings > Artificial intelligence: hover over an AI to see what it can do (sound, images, reasoning), its free tier and its prices. Each model in the list also shows its cost.",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "Free tier for most Flash models, with per-minute and per-day limits specific to each model (shown in Google AI Studio), reset at midnight Pacific time. Google may use what you send to improve its products.",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "Beyond that, or with a paid account: from $0.10 to $4 per million tokens sent, depending on the model. Pro models and Gemini 4 Carbon, Neon and Argon are for paid accounts only.",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "Free tier: per model, 30 requests per minute and 1,000 per day (8,000 tokens per minute, 200,000 per day). Whisper: 20 requests per minute, 2,000 per day, 2 h of audio per hour and 8 h per day.",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "With a paid account: from $0.17 to $0.80 per million tokens sent, Whisper from $0.04 to $0.11 per hour of audio.",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "No free tier: you need to add credit to your account.",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "From $0.05 to $10 per million tokens sent, depending on the model; transcription from $0.003 to $0.006 per minute.",
@@ -1654,6 +1653,19 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "The Assistant uses Jarvis's Dialogue prompt: changing it here also changes it in the Dialogue. The captured window is added automatically.",
     "Ouvrir les modèles de synthèse": "Open the summary templates",
     "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "A meeting's improved notes follow its summary templates (one per kind of meeting: coaching, first call…). Questions about a meeting use Jarvis's Dialogue prompt.",
+    // #365: Groq's free plan, seconds of audio, what the service says is left
+    "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "Free tier: per model, 10 requests per minute and 100 per day (8,000 tokens per minute, 200,000 per day). Whisper: 10 requests per minute, 100 per day, 30 min of audio per hour and 2 h per day, about 12 min of meeting per day and per model.",
+    "Reste d'après le service :": "Left, according to the service:",
+    "remis à zéro à": "reset at",
+    "Audio envoyé aujourd'hui :": "Audio sent today:",
+    "Audio envoyé cette heure :": "Audio sent this hour:",
+    "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "Requests come from the service itself; audio is counted by Jarvis only.",
+    "Audio de l'heure": "Audio this hour",
+    "Audio du jour": "Audio today",
+    "s d'audio cette heure": "s of audio this hour",
+    "s d'audio": "s of audio",
+    "Secondes d'audio par heure": "Seconds of audio per hour",
+    "Secondes d'audio par jour": "Seconds of audio per day",
   };
   // sentences with a variable part
   const RULES = [

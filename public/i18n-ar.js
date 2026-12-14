@@ -421,7 +421,6 @@ I18N_PACKS.ar = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "الإعدادات > الذكاء الاصطناعي: مرّر المؤشر فوق ذكاء اصطناعي لترى ما يستطيع فعله (الصوت، الصور، التفكير)، وخطته المجانية وأسعاره. ويعرض كل نموذج في القائمة تكلفته أيضًا.",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "خطة مجانية لمعظم نماذج Flash، مع حدود في الدقيقة وفي اليوم خاصة بكل نموذج (تظهر في Google AI Studio)، تُصفَّر عند منتصف الليل بتوقيت المحيط الهادئ. قد تستخدم Google ما ترسله لتحسين منتجاتها.",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "بعد ذلك، أو بحساب مدفوع: من 0.10 $ إلى 4 $ لكل مليون رمز مُرسَل حسب النموذج. نماذج Pro وGemini 4 Carbon وNeon وArgon مخصصة للحسابات المدفوعة.",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "الخطة المجانية: لكل نموذج 30 طلبًا في الدقيقة و1000 في اليوم (8000 رمز في الدقيقة، 200000 في اليوم). Whisper: ‏20 طلبًا في الدقيقة، 2000 في اليوم، ساعتان من الصوت في الساعة و8 ساعات في اليوم.",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "بحساب مدفوع: من 0.17 $ إلى 0.80 $ لكل مليون رمز مُرسَل، وWhisper من 0.04 $ إلى 0.11 $ لكل ساعة صوت.",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "لا توجد خطة مجانية: يجب إضافة رصيد إلى حسابك.",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "من 0.05 $ إلى 10 $ لكل مليون رمز مُرسَل حسب النموذج؛ والتفريغ من 0.003 $ إلى 0.006 $ للدقيقة.",
@@ -2178,4 +2177,20 @@ Object.assign(I18N_PACKS.ar.strings, {
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "يستخدم المساعد تعليمات Jarvis في الحوار: تعديلها هنا يغيّرها في الحوار أيضًا. تُضاف النافذة الملتقطة تلقائيًا.",
   "Ouvrir les modèles de synthèse": "فتح قوالب الملخص",
   "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "تتبع الملاحظات المحسّنة للاجتماع قوالب الملخص (قالب لكل نوع اجتماع: تدريب، أول مكالمة…). تستخدم الأسئلة عن اجتماع تعليمات Jarvis في الحوار.",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.ar.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "الخطة المجانية: لكل نموذج 10 طلبات في الدقيقة و100 في اليوم (8 000 رمز في الدقيقة و200 000 في اليوم). Whisper: 10 طلبات في الدقيقة و100 في اليوم، و30 دقيقة صوت في الساعة وساعتان في اليوم، أي نحو 12 دقيقة اجتماع يوميًا لكل نموذج.",
+  "Reste d'après le service :": "المتبقي بحسب الخدمة:",
+  "remis à zéro à": "إعادة الضبط عند",
+  "Audio envoyé aujourd'hui :": "الصوت المرسل اليوم:",
+  "Audio envoyé cette heure :": "الصوت المرسل هذه الساعة:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "الطلبات من الخدمة نفسها؛ أما الصوت فيحسبه Jarvis وحده.",
+  "Audio de l'heure": "صوت هذه الساعة",
+  "Audio du jour": "صوت اليوم",
+  "s d'audio cette heure": "ث من الصوت هذه الساعة",
+  "s d'audio": "ث من الصوت",
+  "Secondes d'audio par heure": "ثوانٍ من الصوت في الساعة",
+  "Secondes d'audio par jour": "ثوانٍ من الصوت في اليوم",
 });

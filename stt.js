@@ -236,19 +236,29 @@ function dropEcho(mic, pc) {
   });
 }
 
+// Seconds of audio in a WAV buffer (its header's byte rate), 0 for anything else: counted against Groq's audio limits (#365).
+function wavSeconds(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 44 || buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WAVE") return 0;
+  const byteRate = buf.readUInt32LE(28);
+  return byteRate > 0 ? Math.round(((buf.length - 44) / byteRate) * 10) / 10 : 0;
+}
+
+// One request per track: both are counted, with their seconds of audio (#365).
 async function perTrack(tracks, run) {
   const out = {};
-  let headers;
+  let headers, requests = 0, audioSeconds = 0;
   for (const track of ["mic", "pc"]) {
     if (!tracks[track]) continue;
     const r = await run(tracks[track], track);
-    if (r.retry) return r;
+    requests++;
+    audioSeconds += wavSeconds(tracks[track]);
+    if (r.retry) return { ...r, requests, audioSeconds };
     out[track] = r.segments;
     headers = r.headers;
   }
   const pc = (out.pc || []).map((s) => ({ ...s, track: "pc", speaker: "Les autres" }));
   const mic = dropEcho(out.mic || [], pc).map((s) => ({ ...s, track: "mic", speaker: "Moi" }));
-  return { headers, segments: mic.concat(pc).sort((a, b) => a.start_time - b.start_time) };
+  return { headers, requests, audioSeconds, segments: mic.concat(pc).sort((a, b) => a.start_time - b.start_time) };
 }
 
 
@@ -292,7 +302,7 @@ async function chunkWith(item, tracks, { settings, keys, language, opts }) {
     const x = await run(buf);
     return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration), headers: x.headers };
   });
-  return r.retry ? asStep(r) : { ok: true, segments: r.segments, headers: r.headers };
+  return r.retry ? asStep(r) : { ok: true, segments: r.segments, headers: r.headers, requests: r.requests, audioSeconds: r.audioSeconds };
 }
 
 function usedBy(item) {
@@ -334,7 +344,7 @@ async function clipWith(item, buf, { settings, keys, language, mime, timeout }) 
     r = await openaiTranscribe(buf, { baseUrl: o.baseUrl, model: o.model, apiKey: o.apiKey, mime, language, local: isLocalUrl(o.baseUrl), verbose: false, timeout });
   }
   if (r.retry) return asStep(r.timedOut ? { ...r, error: MSG.tooSlow, code: "tooSlow" } : r);
-  return { ok: true, text: String((r.data ? r.data.text : r.text) || "").trim(), headers: r.headers };
+  return { ok: true, text: String((r.data ? r.data.text : r.text) || "").trim(), headers: r.headers, audioSeconds: item.provider === "gemini" ? 0 : wavSeconds(buf) };
 }
 
 // A short clip for dictation, sent by the page when Chrome's recognition is not first or failed.
@@ -598,5 +608,5 @@ module.exports = {
   configure, transcribeChunk, transcribeClip, isReady, usable, currentEngine, transcriptionHost, local, liveReady, openLive,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
   LOCAL_MODELS, MSG,
-  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep, clipTimeout },
+  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep, clipTimeout, wavSeconds, perTrack },
 };

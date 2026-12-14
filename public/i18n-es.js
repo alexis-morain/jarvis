@@ -421,7 +421,6 @@ I18N_PACKS.es = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "Ajustes > Inteligencia artificial: pasa el ratón sobre una IA para ver lo que sabe hacer (sonido, imágenes, razonamiento), su plan gratuito y sus precios. Cada modelo de la lista muestra también su coste.",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "Plan gratuito para la mayoría de los modelos Flash, con límites por minuto y por día propios de cada modelo (visibles en Google AI Studio), que se reinician a medianoche, hora del Pacífico. Google puede usar lo que envías para mejorar sus productos.",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "Más allá, o con una cuenta de pago: de 0,10 $ a 4 $ por millón de tokens enviados según el modelo. Los modelos Pro y Gemini 4 Carbon, Neon y Argon están reservados a cuentas de pago.",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "Plan gratuito: por modelo, 30 solicitudes por minuto y 1000 por día (8000 tokens por minuto, 200 000 por día). Whisper: 20 solicitudes por minuto, 2000 por día, 2 h de audio por hora y 8 h por día.",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "Con una cuenta de pago: de 0,17 $ a 0,80 $ por millón de tokens enviados, Whisper de 0,04 $ a 0,11 $ por hora de audio.",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "Sin plan gratuito: hay que añadir crédito a tu cuenta.",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "De 0,05 $ a 10 $ por millón de tokens enviados según el modelo; transcripción de 0,003 $ a 0,006 $ por minuto.",
@@ -2178,4 +2177,20 @@ Object.assign(I18N_PACKS.es.strings, {
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "El Asistente usa la instrucción de Jarvis del Diálogo: cambiarla aquí también la cambia en el Diálogo. La ventana capturada se añade automáticamente.",
   "Ouvrir les modèles de synthèse": "Abrir las plantillas de resumen",
   "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "Las notas mejoradas de una reunión siguen sus plantillas de resumen (una por tipo de reunión: coaching, primera llamada…). Las preguntas sobre una reunión usan la instrucción de Jarvis del Diálogo.",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.es.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "Oferta gratuita: por modelo, 10 solicitudes por minuto y 100 al día (8 000 tokens por minuto, 200 000 al día). Whisper: 10 solicitudes por minuto, 100 al día, 30 min de audio por hora y 2 h al día, unos 12 min de reunión al día por modelo.",
+  "Reste d'après le service :": "Restante, según el servicio:",
+  "remis à zéro à": "se reinicia a las",
+  "Audio envoyé aujourd'hui :": "Audio enviado hoy:",
+  "Audio envoyé cette heure :": "Audio enviado en esta hora:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "Las solicitudes vienen del propio servicio; el audio solo lo cuenta Jarvis.",
+  "Audio de l'heure": "Audio de esta hora",
+  "Audio du jour": "Audio de hoy",
+  "s d'audio cette heure": "s de audio esta hora",
+  "s d'audio": "s de audio",
+  "Secondes d'audio par heure": "Segundos de audio por hora",
+  "Secondes d'audio par jour": "Segundos de audio por día",
 });

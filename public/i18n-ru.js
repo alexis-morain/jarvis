@@ -421,7 +421,6 @@ I18N_PACKS.ru = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "Настройки > Искусственный интеллект: наведи курсор на ИИ, чтобы увидеть, что он умеет (звук, изображения, рассуждение), его бесплатный тариф и цены. Каждая модель в списке тоже показывает свою стоимость.",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "Бесплатный тариф для большинства моделей Flash, с лимитами в минуту и в день для каждой модели (видны в Google AI Studio), которые сбрасываются в полночь по тихоокеанскому времени. Google может использовать то, что ты отправляешь, для улучшения своих продуктов.",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "Сверх лимита или с платным аккаунтом: от 0,10 $ до 4 $ за миллион отправленных токенов в зависимости от модели. Модели Pro и Gemini 4 Carbon, Neon и Argon доступны только платным аккаунтам.",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "Бесплатный тариф: для каждой модели 30 запросов в минуту и 1000 в день (8000 токенов в минуту, 200 000 в день). Whisper: 20 запросов в минуту, 2000 в день, 2 ч аудио в час и 8 ч в день.",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "С платным аккаунтом: от 0,17 $ до 0,80 $ за миллион отправленных токенов, Whisper от 0,04 $ до 0,11 $ за час аудио.",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "Бесплатного тарифа нет: нужно пополнить баланс аккаунта.",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "От 0,05 $ до 10 $ за миллион отправленных токенов в зависимости от модели; транскрипция от 0,003 $ до 0,006 $ за минуту.",
@@ -2178,4 +2177,20 @@ Object.assign(I18N_PACKS.ru.strings, {
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "Ассистент использует инструкцию Jarvis из «Диалога»: изменив её здесь, вы измените её и в «Диалоге». Захваченное окно добавляется автоматически.",
   "Ouvrir les modèles de synthèse": "Открыть шаблоны резюме",
   "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "Улучшенные заметки встречи следуют шаблонам резюме (по одному на тип встречи: коучинг, первый звонок…). Вопросы о встрече используют инструкцию Jarvis из «Диалога».",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.ru.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "Бесплатный план: на модель 10 запросов в минуту и 100 в день (8 000 токенов в минуту, 200 000 в день). Whisper: 10 запросов в минуту, 100 в день, 30 мин аудио в час и 2 ч в день — около 12 мин встречи в день на модель.",
+  "Reste d'après le service :": "Осталось, по данным сервиса:",
+  "remis à zéro à": "сброс в",
+  "Audio envoyé aujourd'hui :": "Аудио отправлено сегодня:",
+  "Audio envoyé cette heure :": "Аудио за этот час:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "Запросы — по данным самого сервиса; аудио считает только Джарвис.",
+  "Audio de l'heure": "Аудио за час",
+  "Audio du jour": "Аудио за день",
+  "s d'audio cette heure": "с аудио за час",
+  "s d'audio": "с аудио",
+  "Secondes d'audio par heure": "Секунд аудио в час",
+  "Secondes d'audio par jour": "Секунд аудио в день",
 });

@@ -421,7 +421,6 @@ I18N_PACKS.bn = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "সেটিংস > কৃত্রিম বুদ্ধিমত্তা: কোনো AI-এর ওপর মাউস রাখো, দেখবে সে কী পারে (শব্দ, ছবি, যুক্তি), তার ফ্রি প্ল্যান আর দাম। তালিকার প্রতিটি মডেলও তার খরচ দেখায়।",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "বেশিরভাগ Flash মডেলের ফ্রি প্ল্যান আছে, প্রতিটি মডেলের নিজস্ব মিনিট ও দিনভিত্তিক সীমা (Google AI Studio-তে দেখা যায়), প্রশান্ত মহাসাগরীয় সময় মধ্যরাতে রিসেট হয়। তুমি যা পাঠাও Google তা তাদের পণ্য উন্নত করতে ব্যবহার করতে পারে।",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "এর বেশি হলে, বা পেইড অ্যাকাউন্টে: মডেল অনুযায়ী পাঠানো প্রতি ১০ লক্ষ টোকেনে $0.10 থেকে $4। Pro মডেল এবং Gemini 4 Carbon, Neon ও Argon শুধু পেইড অ্যাকাউন্টের জন্য।",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "ফ্রি প্ল্যান: প্রতিটি মডেলে মিনিটে ৩০টি ও দিনে ১,০০০টি অনুরোধ (মিনিটে ৮,০০০ টোকেন, দিনে ২,০০,০০০)। Whisper: মিনিটে ২০টি অনুরোধ, দিনে ২,০০০টি, ঘণ্টায় ২ ঘণ্টা ও দিনে ৮ ঘণ্টা অডিও।",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "পেইড অ্যাকাউন্টে: পাঠানো প্রতি ১০ লক্ষ টোকেনে $0.17 থেকে $0.80, Whisper প্রতি ঘণ্টা অডিওতে $0.04 থেকে $0.11।",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "কোনো ফ্রি প্ল্যান নেই: তোমার অ্যাকাউন্টে ক্রেডিট যোগ করতে হবে।",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "মডেল অনুযায়ী পাঠানো প্রতি ১০ লক্ষ টোকেনে $0.05 থেকে $10; ট্রান্সক্রিপশন প্রতি মিনিটে $0.003 থেকে $0.006।",
@@ -2178,4 +2177,20 @@ Object.assign(I18N_PACKS.bn.strings, {
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "অ্যাসিস্ট্যান্ট ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহার করে: এখানে বদলালে ডায়ালগেও বদলে যায়। ধরা উইন্ডোটি স্বয়ংক্রিয়ভাবে যোগ হয়।",
   "Ouvrir les modèles de synthèse": "সারাংশের টেমপ্লেট খুলুন",
   "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "মিটিংয়ের উন্নত নোট তার সারাংশ টেমপ্লেট অনুসরণ করে (প্রতি ধরনের মিটিংয়ের জন্য একটি: কোচিং, প্রথম কল…)। মিটিং নিয়ে প্রশ্নে ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহৃত হয়।",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.bn.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "বিনামূল্যের প্ল্যান: প্রতি মডেলে মিনিটে 10টি ও দিনে 100টি অনুরোধ (মিনিটে 8,000 টোকেন, দিনে 2,00,000)। Whisper: মিনিটে 10টি অনুরোধ, দিনে 100টি, ঘণ্টায় 30 মিনিট ও দিনে 2 ঘণ্টা অডিও, অর্থাৎ প্রতি মডেলে দিনে প্রায় 12 মিনিটের মিটিং।",
+  "Reste d'après le service :": "সেবা অনুযায়ী বাকি:",
+  "remis à zéro à": "রিসেট",
+  "Audio envoyé aujourd'hui :": "আজ পাঠানো অডিও:",
+  "Audio envoyé cette heure :": "এই ঘণ্টায় পাঠানো অডিও:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "অনুরোধের সংখ্যা সেবা নিজেই দেয়; অডিও শুধু Jarvis গোনে।",
+  "Audio de l'heure": "এই ঘণ্টার অডিও",
+  "Audio du jour": "আজকের অডিও",
+  "s d'audio cette heure": "সেকেন্ড অডিও এই ঘণ্টায়",
+  "s d'audio": "সেকেন্ড অডিও",
+  "Secondes d'audio par heure": "ঘণ্টায় অডিও সেকেন্ড",
+  "Secondes d'audio par jour": "দিনে অডিও সেকেন্ড",
 });
