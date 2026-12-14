@@ -1688,12 +1688,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Impossible de lancer le harnais.": "Couldn't start the harness.",
     "Impossible d'ouvrir le terminal.": "Couldn't open the terminal.",
     "Aucun terminal trouvé sur cet ordinateur.": "No terminal found on this computer.",
-  };
-  // sentences with a variable part
-  const RULES = [
-    // App Code (#344): the quick question's guard and timeout
-    [/^Question trop longue \((\d+) caractères, (\d+) au plus\)\.$/, "Question too long ($1 characters, $2 at most)."],
-    [/^Le harnais n'a pas répondu en (\d+) s : question abandonnée\.$/, "The harness didn't answer within $1 s: question abandoned."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
     "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler": "Click the sphere, or hold Ctrl + Space to talk",
     "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Espace": "Say “Jarvis” followed by your question, or hold Ctrl + Space",
@@ -1722,6 +1716,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
   };
   // sentences with a variable part
   const RULES = [
+    // App Code (#344): the quick question's guard and timeout
+    [/^Question trop longue \((\d+) caractères, (\d+) au plus\)\.$/, "Question too long ($1 characters, $2 at most)."],
+    [/^Le harnais n'a pas répondu en (\d+) s : question abandonnée\.$/, "The harness didn't answer within $1 s: question abandoned."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
     [/^✓ Écrit dans le champ : « (.+) »$/, "✓ Typed in the field: “$1”"],
     // « Un service manque » card for a service with no MCP server, and the retry (#345)
