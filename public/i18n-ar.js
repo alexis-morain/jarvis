@@ -2121,7 +2121,7 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "لا أكثر من $1 قبعة.",
 });
 
-Object.assign(I18N_PACKS.ar, {
+Object.assign(I18N_PACKS.ar.strings, {
   "Un service manque": "خدمة مفقودة",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "عندما يحتاج Jarvis إلى خدمة خادم MCP الخاص بها غير متصل، يعرض لك بطاقة «خدمة مفقودة»: يفتح الزر الإعدادات لتوصيله.",
 });
@@ -2150,4 +2150,13 @@ Object.assign(I18N_PACKS.ar.rules, {
 // tip of #339
 Object.assign(I18N_PACKS.ar.strings, {
   "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "الاجتماع > إرسال إلى > Notion: ابحث عن عميل أو مشروع أو أكثر واخترهم، فيُحفظ الاجتماع معهم.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Ajouter le service": "إضافة الخدمة",
+  "C'est branché : reprendre ma demande": "تم الربط: استئناف طلبي",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "لا يملك Jarvis وصولًا إلى «$1» بعد. أضف خادم MCP الخاص به في الإعدادات، ثم استأنف طلبك.",
 });

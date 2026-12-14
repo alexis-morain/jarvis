@@ -2121,7 +2121,7 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "$1 से ज़्यादा भूमिकाएँ नहीं।",
 });
 
-Object.assign(I18N_PACKS.hi, {
+Object.assign(I18N_PACKS.hi.strings, {
   "Un service manque": "एक सेवा उपलब्ध नहीं है",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "जब Jarvis को ऐसी सेवा चाहिए जिसका MCP सर्वर जुड़ा नहीं है, तो वह «एक सेवा उपलब्ध नहीं है» कार्ड दिखाता है: बटन उसे जोड़ने के लिए सेटिंग्स खोलता है।",
 });
@@ -2150,4 +2150,13 @@ Object.assign(I18N_PACKS.hi.rules, {
 // tip of #339
 Object.assign(I18N_PACKS.hi.strings, {
   "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "मीटिंग > भेजें > Notion: एक या अधिक क्लाइंट या प्रोजेक्ट खोजें और चुनें, मीटिंग उनके साथ सहेजी जाती है।",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Ajouter le service": "सेवा जोड़ें",
+  "C'est branché : reprendre ma demande": "जुड़ गया: मेरा अनुरोध फिर से चलाएँ",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis के पास अभी “$1” की पहुँच नहीं है। सेटिंग्स में उसका MCP सर्वर जोड़ें, फिर अपना अनुरोध दोबारा करें।",
 });

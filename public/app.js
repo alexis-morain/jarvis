@@ -1055,7 +1055,9 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       }
       // an MCP server is needed but not connected ([[CONNECTER_MCP]], mcp.js): open the settings on click
       if (reply.connect && window.ConnectCard) {
-        const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(); });
+        // once plugged in, the same question goes again, as soon as Jarvis is free (#345)
+        const again = (n = 0) => (busy && n < 300 ? setTimeout(() => again(n + 1), 200) : handleUserText(text, { agentId: byName }));
+        const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(); }, () => again());
         logEl.appendChild(card);
         logEl.scrollTop = logEl.scrollHeight;
       }
