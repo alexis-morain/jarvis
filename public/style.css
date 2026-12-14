@@ -1575,7 +1575,7 @@ html[data-view="perso"] #history-btn { display: none; }
 .perso-text:focus { border-color: var(--accent); }
 .perso-hint { margin: 0; font-size: 0.85rem; }
 .perso-hint[hidden] { display: none; }
-/* Sphere area: mute button, hotkey help (under the sphere, or a popover behind a "?" on narrow screens), and the side panel's statistics. */
+/* Sphere area: mute button, hotkey help (a popover behind "?"), and the side panel's statistics. */
 .orb-tools { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: var(--espace-6); z-index: 2; }
 .orb-tool { width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--fond-surface); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
 .orb-tool:hover { border-color: var(--accent); color: var(--deep); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
@@ -1583,19 +1583,11 @@ html[data-view="perso"] #history-btn { display: none; }
 .orb-tool .ic-muted, .orb-tool[aria-pressed="true"] .ic-sound { display: none; }
 .orb-tool[aria-pressed="true"] .ic-muted { display: block; }
 .orb-tool[aria-pressed="true"] { color: var(--deep); }
-.orb-help-btn { display: none; }
-.orb-help { position: absolute; top: calc(100% + var(--espace-4)); left: 0; width: max(100%, 220px); margin: 0; font-size: 0.78rem; line-height: 1.25; text-align: left; color: var(--muted); }
-.orb-help:empty { display: none; }
-.orb-wrap { margin-bottom: calc(var(--orb) * 0.12 + 2.4rem); }
-.stage.has-conv .orb-wrap { margin-bottom: calc(var(--espace-4) + 2.4rem); }
-@media (min-width: 1000px) { .stage.has-conv .orb-wrap { margin-bottom: 2.6rem; } }
-@media (max-width: 699px) {
-  .orb-help-btn { display: inline-flex; }
-  .orb-help { display: none; top: calc(34px + var(--espace-8)); right: 0; left: auto; width: 220px; padding: var(--espace-8) var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); color: var(--deep); font-size: 0.85rem; box-shadow: 0 8px 24px rgba(90, 47, 214, 0.14); z-index: 3; }
-  .orb-help.open { display: block; }
-  .orb-wrap, .stage.has-conv .orb-wrap { margin-bottom: calc(var(--orb) * 0.12); }
-  .stage.has-conv .orb-wrap { margin-bottom: var(--espace-4); }
-}
+/* The help is always a popover behind "?" (#343): shown permanently under the sphere it cluttered wide windows. */
+.orb-help { display: none; position: absolute; top: calc(34px + var(--espace-8)); right: 0; width: 220px; margin: 0; padding: var(--espace-8) var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); color: var(--deep); font-size: 0.85rem; line-height: 1.25; text-align: left; box-shadow: 0 8px 24px rgba(90, 47, 214, 0.14); z-index: 3; }
+.orb-help.open:not(:empty) { display: block; }
+.orb-wrap { margin-bottom: calc(var(--orb) * 0.12); }
+.stage.has-conv .orb-wrap { margin-bottom: var(--espace-4); }
 /* Four figures in a 2 x 2 grid, each number above its label (#189); column-reverse keeps dt before dd in the markup. */
 .side-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--espace-12) var(--espace-8); }
 .side-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; }

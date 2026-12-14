@@ -5,7 +5,10 @@ const prompts = require("../prompts");
 
 // no override: defaults
 let p = prompts.normalize(undefined);
-assert.deepStrictEqual(p, { dictation: "", dialog: "", cleanDictation: false });
+assert.deepStrictEqual(p, { dictation: "", dialog: "", focus: "", cleanDictation: false });
+// the Focus prompt (#348): editable, the default when empty
+assert.strictEqual(prompts.effective("focus", prompts.normalize({ focus: "  Étapes de 5 minutes.  " })), "Étapes de 5 minutes.");
+assert.strictEqual(prompts.effective("focus", {}), prompts.DEFAULTS.focus);
 assert.strictEqual(prompts.effective("dictation", p), prompts.DEFAULTS.dictation);
 assert.ok(/processeur de texte UNIQUEMENT/.test(prompts.DEFAULTS.dictation) && /é/.test(prompts.DEFAULTS.dictation));
 
@@ -29,6 +32,6 @@ assert.strictEqual(prompts.dateLine("lundi 7 décembre 2026 à 10:00"), "DATE ET
 
 // length limit and bad input
 assert.strictEqual(prompts.normalize({ dialog: "x".repeat(prompts.MAX + 500) }).dialog.length, prompts.MAX);
-assert.deepStrictEqual(prompts.normalize("nope"), { dictation: "", dialog: "", cleanDictation: false });
+assert.deepStrictEqual(prompts.normalize("nope"), { dictation: "", dialog: "", focus: "", cleanDictation: false });
 assert.strictEqual(prompts.normalize({ cleanDictation: "true" }).cleanDictation, false);
 console.log("prompts: ok");

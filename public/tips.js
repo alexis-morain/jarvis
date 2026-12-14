@@ -4,8 +4,8 @@
 (() => {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
   const ALL_TIPS = [
-    { id: "hold-hotkey", text: "Maintiens Ctrl + Windows, parle, puis relâche : Jarvis te répond." },
-    { id: "dictate-anywhere", text: "Dans une autre appli (Notion, mail…), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
+    { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Jarvis te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
+    { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Jarvis), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "dictate-continuous", text: "Maintiens Ctrl et appuie deux fois sur Windows pour dicter en continu ; un simple Ctrl + Windows l'arrête." },
     { id: "new-session", text: "Dis « nouvelle session » pour repartir d'une conversation vierge." },
     { id: "interrupt-sphere", text: "Clique sur la sphère pendant que Jarvis parle pour l'interrompre." },
@@ -97,7 +97,7 @@
     { id: "notion-relations", text: "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux." },
   ];
   // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
-  const WIN_ONLY = ["dictate-anywhere", "sphere-assistant", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
+  const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
   const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");

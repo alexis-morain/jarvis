@@ -43,7 +43,7 @@ const clarify = require("./clarify");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.47.0";
+const VERSION = "1.48.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -53,7 +53,7 @@ const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
 const usageLib = require("./usage-counter");
 const usageCount = usageLib.createUsage({ dataDir: DATA_DIR });
-chain.setUsageHook((item, tokens) => usageCount.record(item, tokens));   // bars of Settings > AI (#286)
+chain.setUsageHook((item, tokens, extra) => usageCount.record(item, tokens, extra));   // bars of Settings > AI (#286, #365)
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });
@@ -883,9 +883,10 @@ function logAssistantTurn(id, question, answer, via, agent = agents.JARVIS) {
 
 const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
-// "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
+// "dictate-field" (#347) precedes dictate-start / continuous-dictation-on when Jarvis's window is in front: the page writes
+// into its focused field (Focus, Dialogue, a note…). "dictate-note" is its older form, still sent by an older Jarvis.exe.
 // "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
-const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "open-connectors-settings", "show"];
+const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-field", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "open-connectors-settings", "show"];
 let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
@@ -1026,7 +1027,9 @@ focus.init({
   complete: async (prompt, { agentId } = {}) => {
     let ag = agents.forApp(agentId, "focus", { trigger: "app" });
     if (ag.error) ag = agents.forApp(agents.JARVIS, "focus");
-    const system = "Tu aides l'utilisateur à travailler concentré : tu découpes une tâche en étapes et tu fais le bilan de sa session, en " + languages.languageName(readSettings().language) + "."
+    // the Focus prompt is editable from its home card (#348); the language stays Jarvis's
+    const st = readSettings();
+    const system = prompts.effective("focus", st.prompts) + "\nRéponds en " + languages.languageName(st.language) + "."
       + agents.identityPrompt(ag.agent.id, { name: "never", app: "focus" });
     const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 60000, maxTokens: 4096, app: "focus", chain: ag.chain });
     if (r.error) return { error: r.error };

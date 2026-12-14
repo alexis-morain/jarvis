@@ -63,7 +63,13 @@
   const PROMPTS = [
     { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
     { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
+    { key: "focus", title: "Consigne de Focus", hint: "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement." },
   ];
+  // When each app's prompt is used (#348): the Assistant shares the Dialogue's, Réunion follows the summary templates.
+  const APP_PROMPT = { dialogue: "dialog", assistant: "dialog", dictee: "dictation", dictation: "dictation", focus: "focus" };
+  const APP_NOTE = {
+    assistant: "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.",
+  };
   // One editable prompt (title, hint, textarea, save/reset). `pr` holds { defaults, max, saved, draft, clean }.
   function promptBlock(p, pr, saveBody) {
     const block = document.createElement("div");
@@ -359,25 +365,34 @@
       const lim = limitsFor(p, inst, model);
       if (!lim) return null;
       const u = ((inst || p).usage || []).find((x) => x.model === model) || { requests: 0, tokens: 0, minuteRequests: 0, minuteTokens: 0 };
-      const daily = [["requests", "requestsDay"], ["tokens", "tokensDay"]].filter(([, l]) => lim[l]).map(([k, l]) => ({ kind: k, per: "day", used: u[k] || 0, max: lim[l] }));
+      // the service's own count (Groq's headers, #365) wins over Jarvis's: it also sees the requests made elsewhere with the same key
+      const left = u.remaining && lim.source !== "user" ? u.remaining : null;
+      const reqMax = left && left.limit ? left.limit : lim.requestsDay, reqUsed = left && reqMax ? Math.max(0, reqMax - left.requests) : u.requests || 0;
+      const daily = [["requests", "requestsDay"], ["tokens", "tokensDay"], ["audioSeconds", "audioSecondsDay"], ["hourAudioSeconds", "audioSecondsHour"]].filter(([, l]) => (l === "requestsDay" ? reqMax : lim[l]))
+        .map(([k, l]) => ({ kind: k, per: l === "audioSecondsHour" ? "hour" : "day", used: k === "requests" ? reqUsed : u[k] || 0, max: l === "requestsDay" ? reqMax : lim[l] }));
       const parts = daily.length ? daily : [["requests", "requestsMinute", "minuteRequests"], ["tokens", "tokensMinute", "minuteTokens"]].filter(([, l]) => lim[l]).map(([k, l, f]) => ({ kind: k, per: "minute", used: u[f] || 0, max: lim[l] }));
       if (!parts.length) return null;
       const top = parts.reduce((a, b) => (b.used / b.max > a.used / a.max ? b : a));
       const pct = Math.min(100, Math.round((top.used / top.max) * 100));
       const nf = (n) => Number(n).toLocaleString(LOCALE);
       const head = lim.source === "user" ? "Aujourd'hui, plafond choisi par toi" : lim.source === "paid" ? "Aujourd'hui, palier de base" : "Aujourd'hui, offre gratuite";
+      const hhmm = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
       const lines = [t(head) + " (" + model + ")",
-        ...(lim.requestsDay ? [t("Requêtes :") + " " + nf(u.requests) + " / " + nf(lim.requestsDay)] : []),
+        ...(reqMax ? [t("Requêtes :") + " " + nf(reqUsed) + " / " + nf(reqMax)] : []),
+        ...(left ? [t("Reste d'après le service :") + " " + nf(left.requests) + (left.resetAt ? " (" + t("remis à zéro à") + " " + hhmm(left.resetAt) + ")" : "")] : []),
+        ...(lim.audioSecondsDay ? [t("Audio envoyé aujourd'hui :") + " " + nf(Math.round(u.audioSeconds || 0)) + " / " + nf(lim.audioSecondsDay) + " s"] : []),
+        ...(lim.audioSecondsHour ? [t("Audio envoyé cette heure :") + " " + nf(Math.round(u.hourAudioSeconds || 0)) + " / " + nf(lim.audioSecondsHour) + " s"] : []),
         ...(lim.tokensDay ? [t("Jetons :") + " " + nf(u.tokens) + " / " + nf(lim.tokensDay)] : []),
         ...(lim.requestsMinute ? [t("Cette minute :") + " " + nf(u.minuteRequests) + " / " + nf(lim.requestsMinute) + " " + t("requêtes")] : []),
         ...(lim.tokensMinute ? [t("Cette minute :") + " " + nf(u.minuteTokens) + " / " + nf(lim.tokensMinute) + " " + t("jetons")] : []),
-        t("Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
-      const label = top.per === "minute" ? (top.kind === "tokens" ? "Jetons de la minute" : "Requêtes de la minute") : top.kind === "tokens" ? "Jetons du jour" : "Requêtes du jour";
+        t(left ? "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement." : "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
+      const audio = top.kind === "audioSeconds" || top.kind === "hourAudioSeconds";
+      const label = audio ? (top.per === "hour" ? "Audio de l'heure" : "Audio du jour") : top.per === "minute" ? (top.kind === "tokens" ? "Jetons de la minute" : "Requêtes de la minute") : top.kind === "tokens" ? "Jetons du jour" : "Requêtes du jour";
       return el("div", { className: "ai-usage" + (pct >= 100 ? " full" : pct >= 80 ? " warn" : ""), title: lines.join("\n"), role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": t(label) + " (" + model + ")" },
         ...(showName ? [el("span", { className: "ai-usage-model", textContent: model, dataset: { noi18n: "" } })] : []),
         el("div", { className: "ai-usage-track" }, el("span", { style: "width:" + pct + "%" })),
-        el("span", { className: "ai-usage-text" }, el("span", { textContent: nf(top.used) + " / " + nf(top.max), dataset: { noi18n: "" } }), " ",
-          el("span", { textContent: top.per === "minute" ? (top.kind === "tokens" ? "jetons par minute" : "requêtes par minute") : top.kind === "tokens" ? "jetons" : "requêtes" })));
+        el("span", { className: "ai-usage-text" }, el("span", { textContent: nf(Math.round(top.used)) + " / " + nf(top.max), dataset: { noi18n: "" } }), " ",
+          el("span", { textContent: audio ? (top.per === "hour" ? "s d'audio cette heure" : "s d'audio") : top.per === "minute" ? (top.kind === "tokens" ? "jetons par minute" : "requêtes par minute") : top.kind === "tokens" ? "jetons" : "requêtes" })));
     }
     // One bar per model of the card that has a limit; a single one when only one model has (#298)
     function usageEl(p, inst) {
@@ -403,7 +418,10 @@
       const scope = models.length > 1 ? el("select", { className: "ai-limit-scope", "aria-label": t("Plafond pour") },
         el("option", { value: "", textContent: "Tous les modèles (valeur de la carte)" }), ...models.map((m) => el("option", { value: m, textContent: m, selected: m === editingModel, dataset: { noi18n: "" } }))) : null;
       if (scope) scope.addEventListener("change", () => { editingModel = scope.value; render(); });
-      const fields = [["requestsDay", "Requêtes par jour"], ["tokensDay", "Jetons par jour"], ["requestsMinute", "Requêtes par minute"], ["tokensMinute", "Jetons par minute"]];
+      // seconds of audio only for the cards that transcribe (#365)
+      const transcribes = models.some((m) => ai.chains.transcription.concat(ai.chains.dictation).some((e) => e.provider === p.id && e.model === m)) || /whisper|transcri|voxtral/i.test(models.join(" "));
+      const fields = [["requestsDay", "Requêtes par jour"], ["tokensDay", "Jetons par jour"], ["requestsMinute", "Requêtes par minute"], ["tokensMinute", "Jetons par minute"],
+        ...(transcribes ? [["audioSecondsHour", "Secondes d'audio par heure"], ["audioSecondsDay", "Secondes d'audio par jour"]] : [])];
       const inputs = fields.map(([k, label]) => el("label", { className: "ai-limit-field" }, el("span", { textContent: label }),
         el("input", { type: "number", min: "1", step: "1", inputMode: "numeric", value: own && own[k] ? String(own[k]) : "", dataset: { limit: k, focus: "limit-" + key + "-" + k } })));
       const save = el("button", { type: "button", className: "pill-btn", textContent: "Enregistrer le plafond" });
@@ -939,12 +957,22 @@
   // (Dialogue: Jarvis's instruction; Dictée: the clean-up of the dictated text, whose model list is the
   // dictation chain — it belongs to no app).
   async function mountAppSettings(root, appId) {
-    const promptKey = appId === "dialogue" ? "dialog" : (appId === "dictee" || appId === "dictation") ? "dictation" : "";
+    const promptKey = APP_PROMPT[appId] || "";
     await mountAppModels(root, promptKey === "dictation" ? "dictation" : appId);
-    if (!promptKey || root.dataset.error) return;
-    const state = await loadPromptState([promptKey], appId);
+    if (root.dataset.error) return;
     const holder = document.createElement("section"); holder.className = "app-model-list";
     holder.append(Object.assign(document.createElement("h3"), { textContent: "Consigne" }));
+    if (appId === "reunion") {
+      // the meeting summary follows the templates (Settings > Modèles de synthèse), one per kind of meeting
+      const go = el("button", { type: "button", className: "pill-btn", textContent: "Ouvrir les modèles de synthèse" });
+      go.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
+      holder.append(el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue." }), go);
+      root.append(holder);
+      return;
+    }
+    if (!promptKey) return;
+    const state = await loadPromptState([promptKey], appId);
+    if (APP_NOTE[appId]) holder.append(el("p", { className: "muted small", textContent: APP_NOTE[appId] }));
     if (state.error) holder.append(el("p", { className: "warn", textContent: state.error }));
     else holder.append(promptBlock(PROMPTS.find((p) => p.key === promptKey), state, async (patch, note) => {
       const r = await api("PUT", "/api/settings", { prompts: patch });
