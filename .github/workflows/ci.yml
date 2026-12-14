@@ -53,6 +53,11 @@ jobs:
             grep -q "\"$n\"" installer/Setup.cs || { echo "$n is missing from installer/Setup.cs"; exit 1; }
             grep -q ",$n\"" installer/build-installer.ps1 || { echo "$n is missing from installer/build-installer.ps1"; exit 1; }
           done
+          # the server's own .js files at the root too (the installer copies them one by one)
+          for n in *.js; do
+            grep -q "\"$n\"" installer/Setup.cs || { echo "$n is missing from installer/Setup.cs"; exit 1; }
+            grep -q ",$n\"" installer/build-installer.ps1 || { echo "$n is missing from installer/build-installer.ps1"; exit 1; }
+          done
           # files in subfolders (public/logos/...) are checked by their Windows path
           for f in public/*/*; do
             w=$(echo "$f" | tr '/' '\\')
