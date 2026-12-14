@@ -4,8 +4,8 @@ const assert = require("assert");
 const { createUpdateChecker, newerThan } = require("../updater");
 
 const release = (tag) => ({
-  tag_name: tag, name: "Jarvis " + tag, body: "notes", html_url: "https://github.com/vianmora/jarvis/releases/tag/" + tag, published_at: "2026-01-01T00:00:00Z",
-  assets: [{ name: "Jarvis-Setup.exe", browser_download_url: "https://github.com/vianmora/jarvis/releases/download/" + tag + "/Jarvis-Setup.exe" }],
+  tag_name: tag, name: "Jarvis " + tag, body: "notes", html_url: "https://github.com/jarvis-la-suite/jarvis/releases/tag/" + tag, published_at: "2026-01-01T00:00:00Z",
+  assets: [{ name: "Jarvis-Setup.exe", browser_download_url: "https://github.com/jarvis-la-suite/jarvis/releases/download/" + tag + "/Jarvis-Setup.exe" }],
 });
 const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 const status = (n, headers = {}) => ({ ok: false, status: n, headers: { get: (k) => headers[k.toLowerCase()] || null }, json: async () => ({}) });
@@ -46,7 +46,7 @@ function make(fetchImpl, cache = {}) {
   assert.ok(t.logs.some((m) => m.includes("HTTP 403")));
 
   // 403 on the API but the release page redirects to the tag: the check still works
-  t = make(async (url) => (String(url).includes("api.github.com") ? status(403) : status(302, { location: "https://github.com/vianmora/jarvis/releases/tag/v1.20.0" })));
+  t = make(async (url) => (String(url).includes("api.github.com") ? status(403) : status(302, { location: "https://github.com/jarvis-la-suite/jarvis/releases/tag/v1.20.0" })));
   r = await t.c.check(true);
   assert.strictEqual(r.latest.version, "1.20.0");
   assert.strictEqual(t.c.lastError(), "");

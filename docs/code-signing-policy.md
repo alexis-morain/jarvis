@@ -4,7 +4,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 ## What is signed
 
-`Jarvis-Setup.exe`, the Windows installer attached to each [GitHub release](https://github.com/vianmora/jarvis/releases).
+`Jarvis-Setup.exe`, the Windows installer attached to each [GitHub release](https://github.com/jarvis-la-suite/jarvis/releases).
 It is built from this repository by the [Release workflow](../.github/workflows/release.yml) on GitHub-hosted runners, then signed through SignPath.
 Nothing built outside that workflow is signed.
 
