@@ -2169,5 +2169,4 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Recherche en cours…": "検索中…",
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "このコンピューターに Claude Code のエージェントは見つかりませんでした。",
   "Déjà dans Jarvis": "Jarvis に追加済み",
-  "Importer la sélection": "選択したものをインポート",
 });

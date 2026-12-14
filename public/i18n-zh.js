@@ -2169,5 +2169,4 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Recherche en cours…": "正在搜索…",
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "这台电脑上没有找到 Claude Code 智能体。",
   "Déjà dans Jarvis": "已在 Jarvis 中",
-  "Importer la sélection": "导入所选项",
 });

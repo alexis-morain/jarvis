@@ -1648,7 +1648,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Recherche en cours…": "Searching…",
     "Aucun agent Claude Code trouvé sur cet ordinateur.": "No Claude Code agent found on this computer.",
     "Déjà dans Jarvis": "Already in Jarvis",
-    "Importer la sélection": "Import the selection",
   };
   // sentences with a variable part
   const RULES = [

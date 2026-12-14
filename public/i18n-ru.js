@@ -2169,5 +2169,4 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Recherche en cours…": "Идёт поиск…",
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "На этом компьютере не найдено агентов Claude Code.",
   "Déjà dans Jarvis": "Уже есть в Jarvis",
-  "Importer la sélection": "Импортировать выбранное",
 });

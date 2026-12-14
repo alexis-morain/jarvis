@@ -2169,5 +2169,4 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Recherche en cours…": "খোঁজা হচ্ছে…",
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "এই কম্পিউটারে কোনো Claude Code এজেন্ট পাওয়া যায়নি।",
   "Déjà dans Jarvis": "ইতিমধ্যে Jarvis-এ আছে",
-  "Importer la sélection": "নির্বাচিতগুলো আমদানি করুন",
 });

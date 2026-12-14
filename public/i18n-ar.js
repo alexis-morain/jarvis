@@ -2169,5 +2169,4 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Recherche en cours…": "جارٍ البحث…",
   "Aucun agent Claude Code trouvé sur cet ordinateur.": "لم يُعثر على أي وكيل Claude Code في هذا الحاسوب.",
   "Déjà dans Jarvis": "موجود بالفعل في Jarvis",
-  "Importer la sélection": "استيراد المحدد",
 });
