@@ -12,6 +12,14 @@
 <body>
   <div class="grid-bg" aria-hidden="true"></div>
 
+  <!-- donation call, at most once every 6 months (#352, donate.js): a bar across the top of the window, not a card -->
+  <div id="donate-banner" class="donate-bar" role="note" hidden>
+    <span class="donate-text"><strong>Jarvis te rend service ?</strong> Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.</span>
+    <button type="button" id="donate-go" class="pill-btn primary">Soutenir</button>
+    <button type="button" id="donate-later" class="link-btn">Plus tard</button>
+    <button type="button" id="donate-x" class="tip-x" aria-label="Fermer">&times;</button>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
@@ -880,6 +888,7 @@
     </div>
   </aside>
 
+
   <!-- a new version is out (issue #20, #46, #65): the card is the popover of the "Mises à jour" chip in the top bar. -->
   <aside id="update-card" class="update-card" hidden aria-live="polite">
     <div class="update-head">
@@ -932,5 +941,6 @@
   <script src="/feedback-ui.js"></script>
   <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
+  <script src="/donate.js"></script>
 </body>
 </html>

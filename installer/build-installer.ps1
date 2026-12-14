@@ -117,6 +117,7 @@ $res = @(
   "/resource:$root\public\stats-ui.js,stats-ui.js",
   "/resource:$root\public\feedback-ui.js,feedback-ui.js",
   "/resource:$root\public\tips.js,tips.js",
+  "/resource:$root\public\donate.js,donate.js",
   "/resource:$root\public\dictionary.js,dictionary.js",
   "/resource:$root\public\i18n.js,i18n.js",
   "/resource:$root\public\i18n-es.js,i18n-es.js",

@@ -1585,6 +1585,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Recherche en cours…": "Searching…",
     "Aucun agent Claude Code trouvé sur cet ordinateur.": "No Claude Code agent found on this computer.",
     "Déjà dans Jarvis": "Already in Jarvis",
+    // donation banner, at most once every 6 months (#352, donate.js)
+    "Soutenir": "Support",
+    "Jarvis te rend service ?": "Is Jarvis helping you?",
+    "Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.": "Jarvis is free and open source, and will stay that way. If you can, a pay-what-you-want donation helps keep it alive.",
     // each app's prompt from its home card (#348)
     "Consigne de Focus": "Focus prompt",
     "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Sent when Focus splits your task into steps and when it reviews your session. The shape of the answer (a list of steps) and your language are added automatically.",

@@ -2107,6 +2107,13 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Déjà dans Jarvis": "Уже есть в Jarvis",
 });
 
+// donation banner, at most once every 6 months (#352, donate.js)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Soutenir": "Поддержать",
+  "Jarvis te rend service ?": "Jarvis вам помогает?",
+  "Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.": "Jarvis бесплатный и с открытым кодом и таким останется. Если можете, пожертвование в любом размере помогает ему жить.",
+});
+
 // each app's prompt from its home card (#348)
 Object.assign(I18N_PACKS.ru.strings, {
   "Consigne de Focus": "Инструкция «Фокуса»",

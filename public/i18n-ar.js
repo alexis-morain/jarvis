@@ -2107,6 +2107,13 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Déjà dans Jarvis": "موجود بالفعل في Jarvis",
 });
 
+// donation banner, at most once every 6 months (#352, donate.js)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Soutenir": "ادعم",
+  "Jarvis te rend service ?": "هل يفيدك Jarvis؟",
+  "Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.": "Jarvis مجاني ومفتوح المصدر، وسيبقى كذلك. إن استطعت، فإن تبرعًا بالمبلغ الذي تختاره يساعد على استمراره.",
+});
+
 // each app's prompt from its home card (#348)
 Object.assign(I18N_PACKS.ar.strings, {
   "Consigne de Focus": "تعليمات التركيز",

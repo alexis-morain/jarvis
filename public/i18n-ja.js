@@ -2107,6 +2107,13 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Déjà dans Jarvis": "Jarvis に追加済み",
 });
 
+// donation banner, at most once every 6 months (#352, donate.js)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Soutenir": "支援する",
+  "Jarvis te rend service ?": "Jarvis は役に立っていますか？",
+  "Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.": "Jarvis は無料のオープンソースで、これからもそうです。よろしければ、金額自由の寄付が開発の支えになります。",
+});
+
 // each app's prompt from its home card (#348)
 Object.assign(I18N_PACKS.ja.strings, {
   "Consigne de Focus": "集中の指示",

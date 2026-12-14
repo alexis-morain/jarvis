@@ -111,10 +111,13 @@ function readSettings() {
     // #221: ask before saving what Jarvis learns (on by default), end-of-session review (off by default)
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
+    donationAskedAt: askedAt(s.donationAskedAt),   // #352: last showing of the donation banner (ms), 0 = never
     ...profileSourceSettings(s),
     ...aiSettings(s),
   };
 }
+
+const askedAt = (v) => (Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0);
 
 // optional external profile (profile-source.js)
 function profileSourceSettings(s) {
@@ -219,6 +222,7 @@ function saveSettings(patch) {
     memoryBudget: memory.budgetOf(s.memoryBudget),
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
+    donationAskedAt: askedAt(s.donationAskedAt),
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
