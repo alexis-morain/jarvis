@@ -721,7 +721,7 @@ I18N_PACKS.es = {
     "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi.": "Ajustes > Conectores y herramientas > Herramientas: conecta Slack, Teams, un webhook, Brevo… para que Jarvis actúe por ti.",
     "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer ».": "Jarvis nunca envía una acción por su cuenta: no sale nada hasta que pulsas «Confirmar».",
     "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis.": "El recuadro «Adónde van tus datos» te dice, para cada uso, adónde va lo que dices.",
-    "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis habla diez idiomas: cámbialo en Ajustes > General y la interfaz, la voz y las respuestas lo siguen.",
+    "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis habla doce idiomas: cámbialo en Ajustes > General y la interfaz, la voz y las respuestas lo siguen.",
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "Ajustes > Mi ordenador muestra la memoria, el procesador y el espacio libre: útil para el modo local.",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "Puedes elegir la carpeta donde se guardan tus notas en Ajustes > General > Carpeta de tus notas.",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "¿Aviso naranja «La transcripción está bloqueada»? Corrige la causa y pulsa «Reintentar los fragmentos fallidos».",

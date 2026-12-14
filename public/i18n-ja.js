@@ -721,7 +721,7 @@ I18N_PACKS.ja = {
     "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi.": "「設定 > コネクタとツール > ツール」で Slack、Teams、Webhook、Brevo などをつなぐと、Jarvis があなたの代わりに動けます。",
     "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer ».": "Jarvis が勝手に操作を実行することはありません。「確認」を押すまで何も送信されません。",
     "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis.": "「データの行き先」の枠では、用途ごとに話した内容がどこへ送られるかが分かります。",
-    "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis は10の言語に対応しています。「設定 > 一般」で切り替えると、画面・音声・回答が連動します。",
+    "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis は12の言語に対応しています。「設定 > 一般」で切り替えると、画面・音声・回答が連動します。",
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "「設定 > このコンピューター」でメモリ、プロセッサ、空き容量が分かります。ローカルモードに便利です。",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "ノートの保存先フォルダは「設定 > 一般 > ノートのフォルダー」で選べます。",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "オレンジの「文字起こしが止まっています」バナーが出たら、原因を直して「失敗した部分を再試行」を押しましょう。",

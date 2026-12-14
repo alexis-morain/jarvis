@@ -721,7 +721,7 @@ I18N_PACKS.zh = {
     "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi.": "在“设置 > 连接器和工具 > 工具”中接入 Slack、Teams、Webhook、Brevo 等，让 Jarvis 替你行动。",
     "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer ».": "Jarvis 绝不会自己发出操作：在你点击“确认”之前，什么都不会发送。",
     "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis.": "“你的数据去向”面板会告诉你，每种用途下你说的内容会发送到哪里。",
-    "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis 支持十种语言：在“设置 > 常规”中切换，界面、语音和回答都会随之改变。",
+    "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis 支持十二种语言：在“设置 > 常规”中切换，界面、语音和回答都会随之改变。",
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "“设置 > 我的电脑”会显示内存、处理器和可用空间，对本地模式很有帮助。",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "你可以在“设置 > 常规 > 笔记文件夹”中选择存放笔记的文件夹。",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "看到橙色的“转录已被阻止”横幅？先排除原因，再点击“重试失败的片段”。",

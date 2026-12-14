@@ -721,7 +721,7 @@ I18N_PACKS.bn = {
     "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi.": "সেটিংস > কানেক্টর ও টুলস > টুলসে Slack, Teams, ওয়েবহুক, Brevo… যুক্ত করুন, যাতে Jarvis আপনার হয়ে কাজ করতে পারে।",
     "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer ».": "Jarvis কখনো নিজে থেকে কোনো পদক্ষেপ পাঠায় না: আপনি “নিশ্চিত করুন” চাপার আগে কিছুই যায় না।",
     "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis.": "“আপনার ডেটা কোথায় যায়” বক্স প্রতিটি ব্যবহারের জন্য জানায় আপনার কথা কোথায় যায়।",
-    "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis দশটি ভাষায় কথা বলে: সেটিংস > সাধারণে বদলান, ইন্টারফেস, কণ্ঠ ও উত্তর সেই অনুযায়ী বদলাবে।",
+    "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis বারোটি ভাষায় কথা বলে: সেটিংস > সাধারণে বদলান, ইন্টারফেস, কণ্ঠ ও উত্তর সেই অনুযায়ী বদলাবে।",
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "সেটিংস > আমার কম্পিউটার মেমোরি, প্রসেসর ও ফাঁকা জায়গা দেখায়: লোকাল মোডের জন্য কাজের।",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "আপনার নোট কোন ফোল্ডারে থাকবে তা সেটিংস > সাধারণ > নোটের ফোল্ডারে বেছে নিতে পারেন।",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "কমলা ব্যানার “ট্রান্সক্রিপশন আটকে আছে” দেখলে কারণ ঠিক করুন, তারপর “ব্যর্থ অংশগুলো আবার চেষ্টা করুন” চাপুন।",

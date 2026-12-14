@@ -721,7 +721,7 @@ I18N_PACKS.ru = {
     "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi.": "Настройки > Коннекторы и инструменты > Инструменты: подключи Slack, Teams, вебхук, Brevo… чтобы Jarvis действовал за тебя.",
     "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer ».": "Jarvis никогда не отправляет действие сам: ничего не уходит, пока ты не нажмёшь «Подтвердить».",
     "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis.": "Блок «Куда уходят твои данные» показывает для каждого случая, куда отправляется то, что ты говоришь.",
-    "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis говорит на десяти языках: смени язык в Настройках > Общие, и интерфейс, голос и ответы последуют.",
+    "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent.": "Jarvis говорит на двенадцати языках: смени язык в Настройках > Общие, и интерфейс, голос и ответы последуют.",
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "Настройки > Мой компьютер показывают память, процессор и свободное место: полезно для локального режима.",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "Папку для заметок можно выбрать в Настройках > Общие > Папка твоих заметок.",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "Оранжевый баннер «Транскрипция заблокирована»? Устрани причину и нажми «Повторить неудавшиеся фрагменты».",

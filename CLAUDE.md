@@ -39,7 +39,7 @@ Gemini (fournisseur par défaut) est parfois surchargé (503) : mesure avant d'a
 
 ## Conventions qui reviennent
 
-- Textes affichés et messages d'erreur en **français** ; chaque nouvelle chaîne visible va dans `public/i18n.js` (anglais, et motifs regex pour les phrases variables) **et** dans les 8 fichiers `public/i18n-*.js`. `test/i18n-complete.js` échoue s'il en manque une dans une langue (ou si un fichier est vide). En résolvant un conflit sur ces fichiers (deux PR qui ajoutent chacune un bloc à la fin), garder les deux blocs, chacun fermé par `});`, puis `node --check` et ce test.
+- Textes affichés et messages d'erreur en **français** ; chaque nouvelle chaîne visible va dans `public/i18n.js` (anglais, et motifs regex pour les phrases variables) **et** dans les 10 fichiers `public/i18n-*.js`. `test/i18n-complete.js` échoue s'il en manque une dans une langue (ou si un fichier est vide). En résolvant un conflit sur ces fichiers (deux PR qui ajoutent chacune un bloc à la fin), garder les deux blocs, chacun fermé par `});`, puis `node --check` et ce test.
 - Commentaires du code en anglais, courts, qui expliquent le pourquoi.
 - Scripts de `public/` : jamais de bloc nu `{ ... }` au niveau global (ses `function` fuient sur `window` en mode non strict et écrasent celles d'un autre script, #249) ; envelopper dans `(() => { ... })();`. `test/page-globals.js` le vérifie.
 - Pas de dépendance npm : Node seul, `fetch` natif. Tout appel réseau a un délai limite (`AbortSignal.timeout`).
