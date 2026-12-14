@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.47.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.48.0.0")]
 
 static class JarvisLauncher
 {
@@ -300,7 +300,7 @@ class TrayContext : ApplicationContext
         tray = new NotifyIcon
         {
             Icon = JarvisLauncher.TrayIcon(),
-            Text = JarvisLauncher.L("Jarvis — maintenez Ctrl + Windows pour parler", "Jarvis — hold Ctrl + Windows to talk"),
+            Text = JarvisLauncher.L("Jarvis — Ctrl + Espace pour parler, Ctrl + Windows pour dicter", "Jarvis — Ctrl + Space to talk, Ctrl + Windows to dictate"),
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -354,7 +354,7 @@ class TrayContext : ApplicationContext
         {
             try { File.WriteAllText(flag, "1"); } catch { }
             tray.ShowBalloonTip(8000, JarvisLauncher.L("Jarvis est prêt", "Jarvis is ready"),
-                JarvisLauncher.L("Maintenez Ctrl + Windows pour lui parler.\nCtrl + Windows + Windows : mains libres (Ctrl + Windows pour arrêter).", "Hold Ctrl + Windows to talk to it.\nCtrl + Windows + Windows: hands-free (Ctrl + Windows to stop)."), ToolTipIcon.Info);
+                JarvisLauncher.L("Maintenez Ctrl + Espace pour lui parler (deux fois Espace : mains libres).\nMaintenez Ctrl + Windows pour dicter là où vous écrivez.", "Hold Ctrl + Space to talk to it (Space twice: hands-free).\nHold Ctrl + Windows to dictate where you type."), ToolTipIcon.Info);
         }
     }
 
@@ -1170,7 +1170,8 @@ class HotkeyWatcher
     static volatile Shortcut[] swallowable = new Shortcut[0];
     static volatile int swallowedVk;
 
-    Shortcut talk, handsfree, assistant;
+    // talk / handsfree: dictation (hold, continuous); dialog / dialogfree: talking to Jarvis in Dialogue (#349).
+    Shortcut talk, handsfree, dialog, dialogfree, assistant;
     DateTime configStamp = DateTime.MinValue, configCheckedAt = DateTime.MinValue;
     string configError;
 
@@ -1251,13 +1252,17 @@ class HotkeyWatcher
         if (!failed) { configError = null; configStamp = stamp; }
         talk = Read(d, "talk", "Ctrl+Win", false);
         handsfree = Read(d, "handsfree", "Ctrl+Win+Win", true);
+        dialog = Read(d, "dialog", "Ctrl+Space", true);
+        dialogfree = Read(d, "dialogfree", "Ctrl+Space+Space", true);
         assistant = Read(d, "assistant", "Alt+Win", true);
         var list = new List<Shortcut>();
-        foreach (var s in new[] { talk, handsfree, assistant }) if (s != null && s.Key != 0) list.Add(s);
+        foreach (var s in All()) if (s != null && s.Key != 0) list.Add(s);
         swallowable = list.ToArray();
         armed = holding = null;
         combo = null;
     }
+
+    Shortcut[] All() { return new[] { talk, dialog, assistant, handsfree, dialogfree }; }
 
     // An empty value turns the shortcut off; a missing or unreadable one gives the default.
     static Shortcut Read(Dictionary<string, object> d, string name, string def, bool canBeOff)
@@ -1420,24 +1425,40 @@ class HotkeyWatcher
             });
             return;
         }
-        IntPtr dictTarget = Dictation.TargetFor(fg);
+        if (s == dialog)
+        {
+            // Talking to Jarvis (#349): the Dialogue opens and listens while the keys stay down.
+            outbox.Add("ptt-start");
+            onUi(openWindow);
+            return;
+        }
+        // Dictation (#347): into the window in front, the Assistant's included, or into the focused field of Jarvis's page.
+        IntPtr dictTarget = DictationTarget(fg);
         if (dictTarget != IntPtr.Zero)
         {
             outbox.Add("dictate-start");
             CaretUi.Begin(false);
             onUi(() => Dictation.Begin(dictTarget, openWindowHidden));
         }
-        else if (PageView == "notes" && Dictation.IsJarvisWindow(fg))
+        else if (Dictation.IsJarvisWindow(fg))
         {
-            // Jarvis is in Notes: dictation stays dictation, the page types into the open note.
-            outbox.Add("dictate-note");
+            outbox.Add("dictate-field");
             outbox.Add("dictate-start");
         }
         else
         {
+            // Nowhere to write (desktop, taskbar): talking to Jarvis is the useful thing left.
             outbox.Add("ptt-start");
             onUi(openWindow);
         }
+    }
+
+    // The Assistant's window is a dictation target like any app (Dictation.TargetFor leaves it out for the screen captures).
+    static IntPtr DictationTarget(IntPtr fg)
+    {
+        IntPtr t = Dictation.TargetFor(fg);
+        if (t == IntPtr.Zero && AssistantWindow.IsAssistant(fg)) t = fg;
+        return t;
     }
 
     static bool Pressed(int vk) { return (Win.GetAsyncKeyState(vk) & 0x8000) != 0; }
@@ -1445,13 +1466,13 @@ class HotkeyWatcher
     // The shortcut whose keys are exactly those held, hold shortcuts first.
     Shortcut Matching()
     {
-        foreach (var s in new[] { talk, assistant, handsfree }) if (s != null && s.Is(down)) return s;
+        foreach (var s in All()) if (s != null && s.Is(down)) return s;
         return null;
     }
 
     bool PartOfAny()
     {
-        foreach (var s in new[] { talk, assistant, handsfree }) if (s != null && s.Keys.IsSupersetOf(down)) return true;
+        foreach (var s in All()) if (s != null && s.Keys.IsSupersetOf(down)) return true;
         return false;
     }
 
@@ -1486,7 +1507,7 @@ class HotkeyWatcher
             used = true;
             return;
         }
-        Shortcut hold = talk != null && talk.Is(down) ? talk : assistant != null && assistant.Is(down) ? assistant : null;
+        Shortcut hold = talk != null && talk.Is(down) ? talk : dialog != null && dialog.Is(down) ? dialog : assistant != null && assistant.Is(down) ? assistant : null;
         if (hold != null)
         {
             armed = hold;
@@ -1509,15 +1530,19 @@ class HotkeyWatcher
             if (down.Count == 0) used = false;
             return;
         }
-        // A short press of the talk or hands-free keys: it stops hands-free listening on the page.
-        if (pressed == talk || (handsfree != null && handsfree.Keys.SetEquals(pressed.Keys))) outbox.Add("ctrlwin-tap");
+        bool isHf = handsfree != null && handsfree.Keys.SetEquals(pressed.Keys);
+        bool isDf = dialogfree != null && dialogfree.Keys.SetEquals(pressed.Keys);
+        // A short press of the dictation or talking keys: it stops hands-free listening on the page.
+        if (pressed == talk || pressed == dialog || isHf || isDf) outbox.Add("ctrlwin-tap");
         var now = DateTime.UtcNow;
-        if (handsfree != null && handsfree.Keys.SetEquals(pressed.Keys))
+        Shortcut tap = isHf ? handsfree : isDf ? dialogfree : null;
+        if (tap != null)
         {
-            if (!handsfree.Double) { lastTapAt = DateTime.MinValue; HandsFree(now); }
-            else if (vk == handsfree.Trigger && down.Count == handsfree.Keys.Count - 1)
+            Action<DateTime> fire = isHf ? (Action<DateTime>)HandsFree : DialogHandsFree;
+            if (!tap.Double) { lastTapAt = DateTime.MinValue; fire(now); }
+            else if (vk == tap.Trigger && down.Count == tap.Keys.Count - 1)
             {
-                if ((now - lastTapAt).TotalMilliseconds < DoubleTapMs) { lastTapAt = DateTime.MinValue; HandsFree(now); }
+                if ((now - lastTapAt).TotalMilliseconds < DoubleTapMs) { lastTapAt = DateTime.MinValue; fire(now); }
                 else lastTapAt = now;
             }
             else lastTapAt = DateTime.MinValue;
@@ -1526,26 +1551,25 @@ class HotkeyWatcher
         if (down.Count == 0) used = false;
     }
 
+    // Hands-free listening in the Dialogue (#349): Jarvis opens and listens without the keys held.
+    void DialogHandsFree(DateTime now)
+    {
+        outbox.Add("handsfree-on");
+        focusAt = now;
+    }
+
+    // Continuous dictation (#347): into the focused field of Jarvis's page, or typed into any other window. Never opens Dialog.
     void HandsFree(DateTime now)
     {
         IntPtr fg = Win.GetForegroundWindow();
-        bool inJarvis = Dictation.IsJarvisWindow(fg);
-        if (inJarvis && PageView != "notes")
+        IntPtr target = DictationTarget(fg);
+        if (target == IntPtr.Zero && Dictation.IsJarvisWindow(fg))
         {
-            // Dialog in front: hands-free listening.
-            outbox.Add("handsfree-on");
-            focusAt = now;
-        }
-        else if (inJarvis)
-        {
-            // Notes in front: continuous dictation into the open note.
-            outbox.Add("dictate-note");
+            outbox.Add("dictate-field");
             SetContinuous(true);
         }
         else
         {
-            // Any other window: continuous dictation typed into it. Never opens Dialog.
-            IntPtr target = Dictation.TargetFor(fg);
             if (target != IntPtr.Zero)
             {
                 SetContinuous(true);

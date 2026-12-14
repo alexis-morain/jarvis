@@ -13,10 +13,37 @@ let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
 let pttClip = false;
-// Continuous dictation: started by a double press outside Dialog, stopped by the next Ctrl + Windows press.
-// dictTarget says where dictated text goes: "app" = the window the user was in (typed by the launcher), "note" = the open note.
+// Continuous dictation: started by Ctrl + Windows + Windows (in Jarvis too since #347), stopped by the next Ctrl + Windows press.
+// dictTarget says where dictated text goes: "app" = the window the user was in (typed by the launcher), "note" = the open note,
+// "field" = a text field of this page (#347: Focus, the Dialogue's box…), kept in dictField; "none" = nowhere to write.
 let continuousDictation = false;
 let dictTarget = "app";
+let dictField = null;
+
+// Ctrl + Windows with Jarvis's window in front (#347): the focused field, else the open note, else the Dialogue's box.
+const isTextField = (el) => !!el && !el.disabled && !el.readOnly && (el.isContentEditable
+  || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|email|url|)$/i.test(el.getAttribute("type") || "")));
+function pickDictTarget() {
+  dictField = null;
+  const el = document.activeElement;
+  // the meeting and personal notes keep their own insertion (caret, capital letters, save)
+  if (window.canDictateIntoNote && window.canDictateIntoNote() && (!isTextField(el) || el.id === "note-editor" || el.id === "perso-text" || !!el.closest("#note-editor"))) return "note";
+  if (isTextField(el)) { dictField = el; return "field"; }
+  const modalOpen = [...document.querySelectorAll(".modal")].some((m) => !m.hidden);
+  if (!modalOpen && document.documentElement.dataset.view === "dialog" && $("text-input")) { dictField = $("text-input"); return "field"; }
+  return "none";
+}
+// Inserts at the caret (or over the selection), with a space before when needed, and tells the field it changed.
+function insertIntoField(el, text) {
+  if (!el || !el.isConnected || !text) return;
+  el.focus();
+  if (el.isContentEditable) { document.execCommand("insertText", false, text); return; }
+  const start = el.selectionStart ?? el.value.length, end = el.selectionEnd ?? el.value.length;
+  const before = el.value.slice(0, start);
+  if (before && !/\s$/.test(before)) text = " " + text.trimStart();
+  el.setRangeText(text, start, end, "end");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
 
 function dictToast(text) {
   let el = document.getElementById("dict-toast");
@@ -54,6 +81,10 @@ function dictSink(text, more, error = "") {
   countDictation(text);
   if (dictTarget === "note") {
     if (text && window.insertDictation) window.insertDictation(text + " ");
+    return;
+  }
+  if (dictTarget === "field") {
+    if (text) insertIntoField(dictField, text + " ");
     return;
   }
   // Always notify the launcher when the dictation ends, even without text, so it restores the previous window.
@@ -99,7 +130,7 @@ function newId() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-const STATUS_IDLE = "Clique sur la sphère, ou maintiens Ctrl + Windows pour parler";
+const STATUS_IDLE = "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler";
 const helpEl = $("hotkey-help");
 // The static how-to lives next to the sphere (a popover on narrow screens); #status keeps only the live states.
 function setHelp(text) { helpEl.textContent = text; }
@@ -120,7 +151,7 @@ function setMode(mode, text) {
 
 function idle() {
   if (listenMode === "handsfree") return;
-  setHelp(wakeOn() ? "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Windows" : STATUS_IDLE);
+  setHelp(wakeOn() ? "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Espace" : STATUS_IDLE);
   setMode("off", "");
   setTimeout(startWake, 400);
 }
@@ -623,15 +654,15 @@ async function stopClipPTT() {
   console.info("[stt] release to text", Math.round(performance.now() - released), "ms");
   if (error) {
     addAiSettingsLink(addMsg("error", error));
-    if (dictTarget === "note") dictToast(error);
+    if (dictTarget === "note" || dictTarget === "field") dictToast(error);
   }
   finishPTT(text, error ? "ai" : "");
 }
 
 function pttStatus(dictate) {
   if (!dictate) return "Je t'écoute… (relâche pour envoyer)";
-  if (continuousDictation) return dictTarget === "note" ? "Dictée continue dans la note… (Ctrl + Windows pour arrêter)" : "Dictée continue… (Ctrl + Windows pour arrêter)";
-  return dictTarget === "note" ? "Dictée dans la note… (relâche pour arrêter)" : "Dictée… (relâche : j'écris dans ta fenêtre)";
+  if (continuousDictation) return dictTarget === "note" ? "Dictée continue dans la note… (Ctrl + Windows pour arrêter)" : dictTarget === "field" ? "Dictée continue dans le champ… (Ctrl + Windows pour arrêter)" : "Dictée continue… (Ctrl + Windows pour arrêter)";
+  return dictTarget === "note" ? "Dictée dans la note… (relâche pour arrêter)" : dictTarget === "field" ? "Dictée dans le champ… (relâche pour arrêter)" : "Dictée… (relâche : j'écris dans ta fenêtre)";
 }
 
 function startPTT(dictate = false) {
@@ -725,7 +756,7 @@ function finishPTT(clipText, error = "") {
     dictTarget = "app";
     if (busy) return;
     setTimeout(startWake, 400);
-    const shown = target === "note" ? "✓ Écrit dans la note : « " : "✓ Écrit dans ta fenêtre : « ";
+    const shown = target === "note" ? "✓ Écrit dans la note : « " : target === "field" ? "✓ Écrit dans le champ : « " : "✓ Écrit dans ta fenêtre : « ";
     setMode("off", text ? shown + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : "");
     return;
   }
@@ -789,7 +820,7 @@ function listenHandsFree() {
     if (rec !== r || listenMode !== "handsfree") return;
     try { r.start(); } catch (_) {}
   });
-  setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)");
+  setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Espace pour arrêter)");
 }
 
 const WAKE_RE = /\b(?:hey |ok |dis )?(?:jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jar vis|jervis|charvis)\b(.*)$/;
@@ -1070,12 +1101,15 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
   }
 }
 
-// With a note as target, a note must be open; otherwise say so and do nothing (never switch view).
+// With a note or a field of the page as target, it must still be there; otherwise say so and do nothing (never switch view).
 function noteTargetReady(continuous) {
-  if (dictTarget !== "note") return true;
-  if (window.canDictateIntoNote && window.canDictateIntoNote()) return true;
+  if (dictTarget === "field" && dictField && dictField.isConnected) return true;
+  if (dictTarget === "note" && window.canDictateIntoNote && window.canDictateIntoNote()) return true;
+  if (dictTarget !== "note" && dictTarget !== "field" && dictTarget !== "none") return true;
+  const was = dictTarget;
   dictTarget = "app";
-  dictToast("Ouvre une note pour dicter dedans.");
+  dictField = null;
+  dictToast(was === "note" ? "Ouvre une note pour dicter dedans." : "Clique dans un champ pour dicter dedans.");
   if (continuous) postDictationState();
   return false;
 }
@@ -1151,8 +1185,12 @@ function connectHotkeys() {
         if (pttAssistant) setMode("listening", "Je t'écoute, avec ta fenêtre sous les yeux… (relâche pour envoyer)");
         else dropAssistantShot();
         break;
+      case "dictate-field":
+        // The next dictate-start / continuous-dictation-on writes into this page (#347): focused field, open note or Dialogue box.
+        dictTarget = pickDictTarget();
+        break;
       case "dictate-note":
-        // The next dictate-start / continuous-dictation-on writes into the open note instead of another app.
+        // Older Jarvis.exe: the open note.
         dictTarget = "note";
         break;
       case "dictate-start":

@@ -11,14 +11,14 @@
       icon: svg('<rect x="17" y="6" width="14" height="24" rx="7"/><path d="M10 22v2a14 14 0 0 0 28 0v-2"/><path d="M24 38v6"/><path d="M17 44h14"/>'),
       title: "Parle à Jarvis",
       text: () => OS === "win"
-        ? "Maintiens Ctrl + Windows, parle, puis relâche : Jarvis t'écoute et te répond, depuis n'importe quelle fenêtre."
+        ? "Maintiens Ctrl + Espace, parle, puis relâche : Jarvis t'écoute et te répond, depuis n'importe quelle fenêtre."
         : "Clique sur la sphère, puis parle : Jarvis t'écoute et te répond à voix haute. Tu peux aussi lui écrire.",
     },
     { // 2. dictation everywhere
       icon: svg('<rect x="5" y="12" width="38" height="24" rx="4"/><path d="M12 20h2"/><path d="M19 20h2"/><path d="M26 20h2"/><path d="M33 20h3"/><path d="M14 28h20"/>'),
       title: "Dicte partout",
       text: () => OS === "win"
-        ? "Clique dans une autre application, maintiens Ctrl + Windows et parle : le texte s'écrit là où est ton curseur."
+        ? "Clique dans un champ, d'une autre application ou de Jarvis, maintiens Ctrl + Windows et parle : le texte s'écrit là où est ton curseur."
         : "La dictée dans les autres applications fonctionne pour l'instant sous Windows. Ici, clique sur la sphère et parle.",
     },
     { // 3. meeting notes

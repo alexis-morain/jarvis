@@ -6,10 +6,12 @@ const path = require("path");
 
 const FILE = "raccourcis.json";
 const MODS = ["Ctrl", "Alt", "Shift", "Win"];
-const DEFAULTS = { talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win", assistant: "Alt+Win" };
+// #349: Ctrl + Windows is the dictation (into the field in front, in Jarvis too), Ctrl + Space talks to Jarvis in the Dialogue.
+// The field names talk/handsfree are kept for the dictation so that a saved raccourcis.json keeps its meaning for Jarvis.exe.
+const DEFAULTS = { talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win", dialog: "Ctrl+Space", dialogfree: "Ctrl+Space+Space", assistant: "Alt+Win" };
 // hold: active while the keys stay down; tap: fires on a press (or a double press) and release.
-const KINDS = { talk: "hold", handsfree: "tap", assistant: "hold" };
-const NAMES = { talk: "Parler", handsfree: "Mains libres", assistant: "Assistant" };
+const KINDS = { talk: "hold", handsfree: "tap", dialog: "hold", dialogfree: "tap", assistant: "hold" };
+const NAMES = { talk: "Dicter", handsfree: "Dictée continue", dialog: "Parler à Jarvis", dialogfree: "Mains libres", assistant: "Assistant" };
 
 const isKey = (t) => /^([A-Z]|[0-9]|F([1-9]|1[0-9]|2[0-4])|Space)$/.test(t);
 const isMod = (t) => MODS.includes(t);
@@ -39,12 +41,14 @@ function format(p) {
 // French error, or "" when the keys can be used for this kind of shortcut.
 function problem(kind, p) {
   if (p.error) return p.error;
-  if (!p.keys.length) return kind === "talk" ? "Le raccourci pour parler est obligatoire." : "";
+  if (!p.keys.length) return kind === "talk" ? "Le raccourci pour dicter est obligatoire." : "";
   if (p.double && KINDS[kind] === "hold") return "Ce raccourci se maintient : appuie sur les touches ensemble, sans en répéter une.";
   if (p.keys.length > 4) return "Quatre touches au maximum.";
   const keys = p.keys.filter((k) => !isMod(k)), mods = p.keys.filter(isMod);
   if (keys.length > 1) return "Une seule touche en plus de Ctrl, Alt, Maj ou Windows.";
-  if (keys.length && !isFn(keys[0]) && (mods.length < 2 || !mods.some((m) => m !== "Shift")))
+  // Space with a single Ctrl, Alt or Windows is allowed (Ctrl + Space, #349): it types nothing on its own
+  const spaceOk = keys[0] === "Space" && mods.length === 1 && mods[0] !== "Shift";
+  if (keys.length && !isFn(keys[0]) && !spaceOk && (mods.length < 2 || !mods.some((m) => m !== "Shift")))
     return "Avec une lettre, un chiffre ou Espace, ajoute au moins deux touches parmi Ctrl, Alt, Maj et Windows : sinon le raccourci gênerait la frappe.";
   if (!keys.length) {
     if (mods.length < 2 && !(p.double && mods.length === 1 && mods[0] !== "Shift" && mods[0] !== "Win")) return "Choisis au moins deux touches.";
@@ -88,7 +92,7 @@ function read(dataDir) {
   return out;
 }
 
-// patch: some of { talk, handsfree, assistant }; "" turns a shortcut off (except talk).
+// patch: some of { talk, handsfree, dialog, dialogfree, assistant }; "" turns a shortcut off (except talk).
 function save(dataDir, patch) {
   const next = read(dataDir);
   for (const f of Object.keys(DEFAULTS)) {
