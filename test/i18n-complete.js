@@ -6,7 +6,8 @@ const path = require("path");
 const vm = require("vm");
 
 const pub = path.join(__dirname, "..", "public");
-const src = fs.readFileSync(path.join(pub, "i18n.js"), "utf8");
+// CRLF on the Windows CI checkout
+const src = fs.readFileSync(path.join(pub, "i18n.js"), "utf8").replace(/\r\n/g, "\n");
 const MARK = "  };\n  // sentences with a variable part\n  const RULES = [";
 const iEn = src.indexOf("{", src.indexOf("const EN = {"));
 const iMk = src.indexOf(MARK);
