@@ -2134,3 +2134,20 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Aucun skill importé.": "インポートされた skill はありません。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis の返答の下にある「 → Skill 」で、その返答を再利用できる skill として保存できます。ホームの「 .md ファイルを読み込む（Claude）」で .md ファイルを取り込めます。",
 });
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Aucun résultat": "結果なし",
+  "Recherche dans Notion…": "Notion で検索中…",
+  "Propriété introuvable.": "プロパティが見つかりません。",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion、メール、Slack、Webhook…（設定で）",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "リンク先のデータベースがインテグレーションと共有されていません。Notion で開き、⋯ > コネクトからインテグレーションを追加してください。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Rechercher dans « (.+) »…$": "「$1」を検索…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ja.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "会議 > 送信先 > Notion：顧客やプロジェクトを検索して 1 つ以上選ぶと、会議がそれらと一緒に整理されます。",
+});
