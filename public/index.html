@@ -290,6 +290,51 @@
   </section>
   </div>
 
+  <!-- App Code (#344): the discussions (one real folder + one harness) on the left, the chosen one on the right -->
+  <section id="code" class="code-view" hidden>
+    <aside class="code-side">
+      <div class="code-side-head">
+        <h2>Code</h2>
+        <button type="button" id="code-new" class="pill-btn">+ Nouvelle discussion</button>
+      </div>
+      <div id="code-new-form" class="code-new-form" hidden>
+        <input type="text" id="code-new-path" placeholder="Chemin du dossier sur cet ordinateur…" spellcheck="false" />
+        <select id="code-new-harness" aria-label="Harnais"></select>
+        <div class="code-new-row">
+          <button type="button" id="code-new-create" class="pill-btn">Créer</button>
+          <button type="button" id="code-new-cancel" class="link-btn">Annuler</button>
+        </div>
+      </div>
+      <div id="code-folders" class="code-folders"></div>
+      <div id="code-harness-bar" class="code-harness-bar" hidden>
+        <label class="code-harness-label" for="code-harness-select">Harnais</label>
+        <select id="code-harness-select"></select>
+      </div>
+    </aside>
+    <div class="code-main">
+      <div id="code-empty" class="code-empty">
+        <p>Choisis une discussion à gauche, ou crée-en une : un dossier de cet ordinateur et un harnais (Claude Code, OpenCode…).</p>
+        <p class="muted">Jarvis ouvre le terminal de ton ordinateur dans le dossier ; les échanges restent dans les fichiers du harnais.</p>
+      </div>
+      <div id="code-detail" class="code-detail" hidden>
+        <div class="code-detail-head">
+          <div>
+            <h3 id="code-folder-name"></h3>
+            <p id="code-folder-path" class="muted small"></p>
+          </div>
+          <button type="button" id="code-forget" class="icon-btn" title="Retirer cette discussion">✕</button>
+        </div>
+        <button type="button" id="code-open" class="pill-btn">Ouvrir dans le terminal</button>
+        <div class="code-ask">
+          <textarea id="code-ask-input" rows="3" placeholder="Question rapide : une question, une réponse, sans quitter Jarvis…"></textarea>
+          <button type="button" id="code-ask-btn" class="pill-btn">Demander</button>
+        </div>
+        <p id="code-ask-state" class="muted small" hidden></p>
+        <div id="code-ask-out" class="code-ask-out md-view" hidden></div>
+      </div>
+    </div>
+  </section>
+
   <aside id="side-panel" class="side-panel" aria-label="Paramètres et état de l'ordinateur" hidden>
     <div class="side-head">
       <button type="button" id="side-close" class="side-close" title="Fermer le panneau" aria-label="Fermer le panneau">✕</button>
@@ -406,6 +451,20 @@
   </div>
 
   <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="app-model-editor"></div></div></div>
+
+  <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
+  <div id="code-settings" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="code-settings-title">
+      <button type="button" class="icon-btn modal-x" id="code-settings-x" aria-label="Fermer">×</button>
+      <h2 id="code-settings-title">Réglages de l'app Code</h2>
+      <p class="muted small">Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».</p>
+      <div id="code-harness-list" class="code-harness-list"></div>
+      <button type="button" id="code-harness-add" class="pill-btn">+ Ajouter un harnais</button>
+      <div id="code-presets" class="code-presets"></div>
+      <p class="muted small">Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).</p>
+      <button type="button" id="code-settings-save" class="pill-btn">Enregistrer</button>
+    </div>
+  </div>
 
   <div id="agents" class="modal" hidden>
     <div class="modal-box agents-box" role="dialog" aria-modal="true" aria-labelledby="agents-title">
@@ -929,6 +988,7 @@
   <script src="/attach-ui.js"></script>
   <script src="/notes.js"></script>
   <script src="/home.js"></script>
+  <script src="/code.js"></script>
   <script src="/focus-ui.js"></script>
   <script src="/templates-ui.js"></script>
   <script src="/shortcuts-ui.js"></script>

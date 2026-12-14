@@ -39,6 +39,7 @@ const learning = require("./learning");
 const agents = require("./agents");
 const casquettes = require("./casquettes");
 const clarify = require("./clarify");
+const appCode = require("./app-code");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -111,6 +112,8 @@ function readSettings() {
     // #221: ask before saving what Jarvis learns (on by default), end-of-session review (off by default)
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
+    // App Code (#344): the harnesses and the folder cards
+    appCode: appCode.settings(s),
     donationAskedAt: askedAt(s.donationAskedAt),   // #352: last showing of the donation banner (ms), 0 = never
     ...profileSourceSettings(s),
     ...aiSettings(s),
@@ -194,6 +197,17 @@ function chatHeadFrom(prev, patch, list) {
 const SEMVER_RE = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
 const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
+
+// The App Code part of reglages.json (#344): what the patch gives wins, otherwise what the file kept.
+function appCodeSave(raw, patch) {
+  const out = {};
+  out.codeHarnesses = appCode.normalizeHarnesses(patch.codeHarnesses !== undefined ? patch.codeHarnesses : raw.codeHarnesses);
+  out.codeFolders = appCode.normalizeFolders(patch.codeFolders !== undefined ? patch.codeFolders : raw.codeFolders);
+  const last = String(patch.codeLastHarness !== undefined ? patch.codeLastHarness : raw.codeLastHarness || "");
+  out.codeLastHarness = out.codeHarnesses.some((h) => h.id === last) ? last : (out.codeHarnesses[0] || {}).id || "";
+  return out;
+}
+
 function saveSettings(patch) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const raw = readRawSettings();
@@ -222,6 +236,8 @@ function saveSettings(patch) {
     memoryBudget: memory.budgetOf(s.memoryBudget),
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
+    // App Code (#344): the harnesses and the folder cards, re-normalized so an older or partial reglages.json heals
+    ...appCodeSave(raw, patch),
     donationAskedAt: askedAt(s.donationAskedAt),
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
@@ -1897,6 +1913,82 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && url === "/api/ai/plan") { const r = await checkPaidPlan(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     const ap = url.match(/^\/api\/ai\/providers\/([a-z]{2,20})$/);
     if (req.method === "DELETE" && ap) { const r = await removeProvider(ap[1], new URL(req.url, "http://x").searchParams.get("baseUrl") || ""); return sendJson(res, r.error ? 400 : 200, r); }
+
+    // ---- App Code (#344): harnesses, folder discussions, terminal launch, quick question ----
+    // These routes start programs on this computer, so only Jarvis's own page may call them
+    // (exact Origin plus the X-Jarvis header, which a foreign page cannot send without CORS).
+    if (url.startsWith("/api/code")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h);
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      const codeState = () => {
+        const st = readSettings().appCode;
+        return {
+          presets: appCode.PRESETS,
+          harnesses: st.harnesses.map((h) => ({ ...h, installed: appCode.detectInPath(h.command) })),
+          folders: st.folders,
+          lastHarness: st.lastHarness,
+        };
+      };
+      if (req.method === "GET" && url === "/api/code") return sendJson(res, 200, codeState());
+      if (req.method === "PUT" && url === "/api/code/harnesses") {
+        const b = await readBody(req).catch(() => ({}));
+        const r = appCode.normalizeHarnesses(b.harnesses);
+        if (b.harnesses && b.harnesses.length && !r.length) return sendJson(res, 400, { error: "Harnais refusé : nom ou commande invalide." });
+        saveSettings({ codeHarnesses: r });
+        return sendJson(res, 200, codeState());
+      }
+      if (req.method === "POST" && url === "/api/code/last-harness") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        if (!st.harnesses.some((h) => h.id === String(b.id || ""))) return sendJson(res, 400, { error: "Harnais inconnu." });
+        saveSettings({ codeLastHarness: String(b.id) });
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && url === "/api/code/folders") {
+        const b = await readBody(req).catch(() => ({}));
+        const f = appCode.checkFolder(b.path);
+        if (f.error) return sendJson(res, 400, { error: f.error });
+        const st = readSettings().appCode;
+        const folders = st.folders.some((x) => x.path.toLowerCase() === f.path.toLowerCase())
+          ? st.folders.map((x) => (x.path.toLowerCase() === f.path.toLowerCase() ? { ...x, harnessId: String(b.harnessId || x.harnessId || "").slice(0, 40) } : x))
+          : [...st.folders, { id: appCode.newId(), path: f.path, name: appCode.baseName(f.path), harnessId: String(b.harnessId || "").slice(0, 40), addedAt: Date.now() }].slice(0, appCode.MAX_FOLDERS);
+        saveSettings({ codeFolders: folders, codeLastHarness: String(b.harnessId || "") });
+        return sendJson(res, 200, codeState());
+      }
+      if (req.method === "POST" && url === "/api/code/folders/remove") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        saveSettings({ codeFolders: st.folders.filter((x) => x.id !== String(b.id || "")) });
+        return sendJson(res, 200, codeState());
+      }
+      if (req.method === "POST" && url === "/api/code/open") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        const h = st.harnesses.find((x) => x.id === String(b.harnessId || "")) || st.harnesses[0];
+        if (!h) return sendJson(res, 400, { error: "Configure d'abord un harnais (le crayon de la carte Code)." });
+        const folder = appCode.checkFolder(b.path || (st.folders.find((x) => x.id === String(b.id || "")) || {}).path);
+        if (folder.error) return sendJson(res, 400, { error: folder.error });
+        const r = await appCode.launchTerminal(h.command, folder.path);
+        // the log keeps the harness, the folder and the launcher: never what is said in the terminal (#344)
+        wakeLog(`App Code : terminal lancé — ${h.name}, ${folder.path}${r.ok ? `, via ${r.via}` : ", en échec"}`);
+        return sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : { ok: true, via: r.via });
+      }
+      if (req.method === "POST" && url === "/api/code/ask") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        const h = st.harnesses.find((x) => x.id === String(b.harnessId || "")) || st.harnesses[0];
+        if (!h) return sendJson(res, 400, { error: "Configure d'abord un harnais (le crayon de la carte Code)." });
+        const folder = appCode.checkFolder(b.path || (st.folders.find((x) => x.id === String(b.id || "")) || {}).path);
+        if (folder.error) return sendJson(res, 400, { error: folder.error });
+        const r = await appCode.quickAsk(h, folder.path, b.question);
+        // the log keeps the harness, the folder, the duration and the answer's size: never the question nor the answer (#344)
+        wakeLog(r.error
+          ? `App Code : question rapide en échec — ${h.name}, ${folder.path}`
+          : `App Code : question rapide — ${h.name}, ${folder.path}, ${Math.round((r.ms || 0) / 100) / 10} s, réponse de ${r.bytes} caractères`);
+        return sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : { text: r.text });
+      }
+      return sendJson(res, 404, { error: "Introuvable." });
+    }
 
     if (url === "/api/chain") {
       if (req.method === "GET") return sendJson(res, 200, chainState());

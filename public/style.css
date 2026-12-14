@@ -1750,6 +1750,45 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .ai-limit-actions { display: flex; align-items: center; gap: var(--espace-8); flex-wrap: wrap; }
 .ai-usage-text { font-size: .75rem; color: var(--couleur-gris-600); white-space: nowrap; }
 
+/* App Code (#344) */
+.code-view { position: relative; z-index: 1; height: calc(100% - 70px); max-width: 1040px; margin: 0 auto; padding: 0 var(--espace-20) 14px; display: flex; gap: var(--espace-16); }
+.code-view[hidden] { display: none; }
+.code-side { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: var(--espace-8); min-height: 0; }
+.code-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-8); margin: var(--espace-6) 0; }
+.code-side-head h2 { margin: 0; font-weight: 500; font-size: 1.4rem; color: var(--ink); font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+.code-new-form { display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-8); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); }
+.code-new-form[hidden] { display: none; }
+.code-new-form input, .code-new-form select { width: 100%; }
+.code-new-row { display: flex; align-items: center; gap: var(--espace-8); }
+.code-folders { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--espace-6); }
+.code-folder { text-align: left; display: flex; flex-direction: column; gap: var(--espace-2); cursor: pointer; background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); padding: 10px 14px; transition: border-color .2s; }
+.code-folder:hover { border-color: var(--accent); }
+.code-folder.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.15); }
+.code-folder-sub { color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-harness-bar { display: flex; align-items: center; gap: var(--espace-8); padding: var(--espace-8) 0 var(--espace-4); }
+.code-harness-bar[hidden] { display: none; }
+.code-harness-label { font-size: .8rem; color: var(--muted); }
+.code-harness-bar select { flex: 1; min-width: 0; }
+.code-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; padding-top: var(--espace-6); }
+.code-empty { margin: auto; text-align: center; max-width: 420px; }
+.code-detail { display: flex; flex-direction: column; gap: var(--espace-12); max-width: 720px; width: 100%; margin: 0 auto; }
+.code-detail[hidden] { display: none; }
+.code-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espace-8); }
+.code-detail-head h3 { margin: 0 0 var(--espace-2); overflow-wrap: anywhere; }
+.code-ask { display: flex; gap: var(--espace-8); align-items: flex-end; }
+.code-ask textarea { flex: 1; min-width: 0; resize: vertical; }
+.code-ask-out { background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); padding: var(--espace-12); white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-ask-out[hidden] { display: none; }
+.code-harness-list { display: flex; flex-direction: column; gap: var(--espace-8); margin: var(--espace-8) 0; }
+.code-harness-row { display: grid; grid-template-columns: 1fr 1.2fr .8fr auto; gap: var(--espace-8); align-items: center; }
+.code-harness-row input { width: 100%; }
+.code-presets { display: flex; flex-wrap: wrap; gap: var(--espace-8); margin: var(--espace-8) 0; }
+@media (max-width: 700px) {
+  .code-view { flex-direction: column; height: auto; }
+  .code-side { width: 100%; }
+  .code-folders { max-height: 40vh; }
+  .code-harness-row { grid-template-columns: 1fr 1fr; }
+}
 /* donation bar (#352): across the top of the window, above the top bar */
 .donate-bar { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 16px;
   background: var(--fond-surface-douce); border-bottom: 1px solid var(--bordure-accent); font-size: 14px; }

@@ -1620,6 +1620,41 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "s d'audio": "s of audio",
     "Secondes d'audio par heure": "Seconds of audio per hour",
     "Secondes d'audio par jour": "Seconds of audio per day",
+    // App Code (#344): the harnesses, the folder discussions, the terminal and the quick question
+    "+ Nouvelle discussion": "New discussion",
+    "Chemin du dossier sur cet ordinateur…": "Folder path on this computer…",
+    "Harnais": "Harness",
+    "Créer": "Create",
+    "Choisis une discussion à gauche, ou crée-en une : un dossier de cet ordinateur et un harnais (Claude Code, OpenCode…).": "Pick a discussion on the left, or create one: a folder of this computer and a harness (Claude Code, OpenCode…).",
+    "Jarvis ouvre le terminal de ton ordinateur dans le dossier ; les échanges restent dans les fichiers du harnais.": "Jarvis opens your computer's own terminal in the folder; the exchanges stay in the harness's files.",
+    "Ouvrir dans le terminal": "Open in the terminal",
+    "Question rapide : une question, une réponse, sans quitter Jarvis…": "Quick question: one question, one answer, without leaving Jarvis…",
+    "Demander": "Ask",
+    "Retirer cette discussion": "Remove this discussion",
+    "Réglages de l'app Code": "App Code settings",
+    "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "A harness is a command-line coding tool installed on this computer (Claude Code, OpenCode, Antigravity, Vibe CLI…). If it is in the PATH, Jarvis shows it as “installed”.",
+    "+ Ajouter un harnais": "Add a harness",
+    "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Sharing skills, agents and memory between Jarvis and the harnesses is studied separately (issue #372).",
+    "non trouvé": "not found",
+    "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "No discussion yet: create one with “+ New discussion”.",
+    "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "Terminal launched: the rest happens in your terminal window.",
+    "Le harnais réfléchit…": "The harness is thinking…",
+    "Nom affiché": "Displayed name",
+    "Commande de lancement (ex. claude)": "Launch command (e.g. claude)",
+    "Mode question (ex. -p)": "Question mode (e.g. -p)",
+    "Retirer ce harnais": "Remove this harness",
+    "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "Open your code folders with your harness (Claude Code, OpenCode…): Jarvis launches the terminal for you.",
+    "Configure d'abord un harnais (le crayon de la carte Code).": "Set a harness up first (the pencil of the Code card).",
+    "Dossier refusé : chemin invalide.": "Folder refused: invalid path.",
+    "Ce dossier n'existe pas sur cet ordinateur.": "This folder doesn't exist on this computer.",
+    "Ce chemin n'est pas un dossier.": "This path is not a folder.",
+    "Écris d'abord ta question.": "Write your question first.",
+    "Question refusée : caractères de contrôle interdits.": "Question refused: control characters are not allowed.",
+    "Harnais refusé : nom ou commande invalide.": "Harness refused: invalid name or command.",
+    "Harnais inconnu.": "Unknown harness.",
+    "Impossible de lancer le harnais.": "Couldn't start the harness.",
+    "Impossible d'ouvrir le terminal.": "Couldn't open the terminal.",
+    "Aucun terminal trouvé sur cet ordinateur.": "No terminal found on this computer.",
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
     "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler": "Click the sphere, or hold Ctrl + Space to talk",
     "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Espace": "Say “Jarvis” followed by your question, or hold Ctrl + Space",
@@ -1648,6 +1683,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
   };
   // sentences with a variable part
   const RULES = [
+    // App Code (#344): the quick question's guard and timeout
+    [/^Question trop longue \((\d+) caractères, (\d+) au plus\)\.$/, "Question too long ($1 characters, $2 at most)."],
+    [/^Le harnais n'a pas répondu en (\d+) s : question abandonnée\.$/, "The harness didn't answer within $1 s: question abandoned."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
     [/^✓ Écrit dans le champ : « (.+) »$/, "✓ Typed in the field: “$1”"],
     // « Un service manque » card for a service with no MCP server, and the retry (#345)
