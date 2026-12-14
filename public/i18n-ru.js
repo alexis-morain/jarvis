@@ -2,7 +2,6 @@
 I18N_PACKS.ru = {
   strings: {
     "Importer depuis Claude": "Импортировать из Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Выберите несколько файлов .md из Claude Code или projects.json из экспорта Claude. Документы будут добавлены как навыки агента.",
     "Import en cours…": "Импорт…",
     "Import terminé.": "Импорт завершён.",
     "Aucun agent importé.": "Агенты не импортированы.",
@@ -2155,4 +2154,19 @@ Object.assign(I18N_PACKS.ru.rules, {
 // tutorial without the Agenda window (#342)
 Object.assign(I18N_PACKS.ru.strings, {
   "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "После подключения в настройках календарь показывает ближайшие встречи во вкладке «Встреча», готовые для заметок. Вкладка «Фокус» разбивает задачу на шаги, чтобы не терять концентрацию.",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Projets de claude.ai": "Проекты claude.ai",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "Ваши агенты — это файлы .md в ~/.claude/agents и в папке .claude/agents каждого проекта. Jarvis читает их, не изменяя.",
+  "Chercher sur cet ordinateur": "Искать на этом компьютере",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "На claude.ai: Настройки > Конфиденциальность > Экспорт данных.",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Дождитесь письма от Anthropic (от нескольких минут до нескольких часов) и скачайте файл .zip.",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "Распакуйте .zip, затем выберите файл projects.json ниже.",
+  "Choisir des fichiers (.md ou projects.json)": "Выбрать файлы (.md или projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "Документы проекта становятся навыками импортированного агента.",
+  "Recherche en cours…": "Идёт поиск…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "На этом компьютере не найдено агентов Claude Code.",
+  "Déjà dans Jarvis": "Уже есть в Jarvis",
 });

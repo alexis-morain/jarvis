@@ -2,7 +2,6 @@
 I18N_PACKS.bn = {
   strings: {
     "Importer depuis Claude": "Claude থেকে আমদানি করুন",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code-এর একাধিক .md ফাইল অথবা Claude রপ্তানি থেকে projects.json বেছে নিন। প্রকল্পের নথি সংশ্লিষ্ট এজেন্টের skills-এ যোগ হবে।",
     "Import en cours…": "আমদানি হচ্ছে…",
     "Import terminé.": "আমদানি সম্পন্ন।",
     "Aucun agent importé.": "কোনো এজেন্ট আমদানি হয়নি।",
@@ -2155,4 +2154,19 @@ Object.assign(I18N_PACKS.bn.rules, {
 // tutorial without the Agenda window (#342)
 Object.assign(I18N_PACKS.bn.strings, {
   "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "সেটিংসে যুক্ত করার পর, আপনার ক্যালেন্ডার পরের অ্যাপয়েন্টমেন্টগুলো মিটিং-এ দেখায়, নোটের জন্য প্রস্তুত। ফোকাস ট্যাব একটি কাজকে ধাপে ভাগ করে যাতে আপনি মনোযোগ ধরে রাখতে পারেন।",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Projets de claude.ai": "claude.ai-এর প্রজেক্ট",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "আপনার এজেন্টগুলো ~/.claude/agents-এ এবং প্রতিটি প্রজেক্টের .claude/agents ফোল্ডারে থাকা .md ফাইল। Jarvis সেগুলো না বদলে পড়ে।",
+  "Chercher sur cet ordinateur": "এই কম্পিউটারে খুঁজুন",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "claude.ai-এ: সেটিংস > গোপনীয়তা > ডেটা এক্সপোর্ট।",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Anthropic-এর ই-মেইলের অপেক্ষা করুন (কয়েক মিনিট থেকে কয়েক ঘণ্টা) এবং .zip ফাইলটি ডাউনলোড করুন।",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": ".zip খুলুন, তারপর নিচে projects.json ফাইলটি বেছে নিন।",
+  "Choisir des fichiers (.md ou projects.json)": "ফাইল বেছে নিন (.md বা projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "একটি প্রজেক্টের নথিগুলো আমদানি করা এজেন্টের স্কিল হয়ে যায়।",
+  "Recherche en cours…": "খোঁজা হচ্ছে…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "এই কম্পিউটারে কোনো Claude Code এজেন্ট পাওয়া যায়নি।",
+  "Déjà dans Jarvis": "ইতিমধ্যে Jarvis-এ আছে",
 });

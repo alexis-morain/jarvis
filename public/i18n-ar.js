@@ -2,7 +2,6 @@
 I18N_PACKS.ar = {
   strings: {
     "Importer depuis Claude": "استيراد من Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "اختر عدة ملفات ‎.md‎ من Claude Code أو ملف projects.json من تصدير Claude. ستُضاف مستندات المشروع إلى مهارات الوكيل.",
     "Import en cours…": "جارٍ الاستيراد…",
     "Import terminé.": "اكتمل الاستيراد.",
     "Aucun agent importé.": "لم يتم استيراد أي وكيل.",
@@ -2155,4 +2154,19 @@ Object.assign(I18N_PACKS.ar.rules, {
 // tutorial without the Agenda window (#342)
 Object.assign(I18N_PACKS.ar.strings, {
   "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "بعد ربطه في الإعدادات، يضع تقويمك مواعيدك القادمة في الاجتماع، جاهزة لملاحظاتك. يقسّم تبويب التركيز المهمة إلى خطوات لتبقى مركّزًا.",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Projets de claude.ai": "مشاريع claude.ai",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "وكلاؤك ملفات .md في ~/.claude/agents وفي مجلد .claude/agents لكل مشروع. يقرؤها Jarvis دون تعديلها.",
+  "Chercher sur cet ordinateur": "البحث في هذا الحاسوب",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "على claude.ai: الإعدادات > الخصوصية > تصدير البيانات.",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "انتظر بريد Anthropic (من بضع دقائق إلى بضع ساعات) ونزّل ملف .zip.",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "فك ضغط ملف .zip، ثم اختر ملف projects.json أدناه.",
+  "Choisir des fichiers (.md ou projects.json)": "اختر ملفات (.md أو projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "تصبح مستندات المشروع مهارات للوكيل المستورد.",
+  "Recherche en cours…": "جارٍ البحث…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "لم يُعثر على أي وكيل Claude Code في هذا الحاسوب.",
+  "Déjà dans Jarvis": "موجود بالفعل في Jarvis",
 });

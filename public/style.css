@@ -1711,6 +1711,18 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .avatar-import { width: 46px; height: 46px; border: 1px dashed var(--line); color: var(--deep); font-size: 1.3rem; }
 .identity-box .field input[type="text"], .identity-box select { width: 100%; }
 .identity-foot { justify-content: space-between; gap: var(--espace-8); }
+/* Import from Claude (#353): Claude Code on the left, the claude.ai export steps on the right, then the agents found */
+.claude-import { margin-top: var(--espace-16); padding-top: var(--espace-12); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--espace-8); }
+.claude-import h3 { margin: 0; }
+.claude-import-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--espace-12); }
+.claude-import-col { display: flex; flex-direction: column; align-items: flex-start; gap: var(--espace-6); }
+.claude-import-col p, .claude-steps { margin: 0; }
+.claude-steps { padding-left: var(--espace-20); }
+.claude-found { display: flex; flex-direction: column; gap: var(--espace-6); max-height: 260px; overflow-y: auto; padding: var(--espace-8); border: 1px solid var(--line); border-radius: var(--arrondi-12); }
+.claude-found[hidden] { display: none; }
+.claude-found-item { display: flex; align-items: flex-start; gap: var(--espace-8); cursor: pointer; }
+.claude-found-item > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.claude-found .btn-primary { align-self: flex-end; }
 .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--espace-8); margin: var(--espace-8) 0; }
 .ex-card { display: flex; align-items: flex-start; gap: var(--espace-8); text-align: start; font: inherit; color: var(--ink); cursor: pointer; background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-16); padding: var(--espace-8) var(--espace-12); }
 .ex-card:hover, .ex-card:focus-visible { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }

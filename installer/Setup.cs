@@ -125,6 +125,7 @@ static class JarvisSetup
         { "shortcuts-ui.js", @"public\shortcuts-ui.js" },
         { "platform.js", @"public\platform.js" },
         { "open-url.js", "open-url.js" },
+        { "claude-agents.js", "claude-agents.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },
