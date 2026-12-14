@@ -2,7 +2,6 @@
 I18N_PACKS.ar = {
   strings: {
     "Importer depuis Claude": "استيراد من Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "اختر عدة ملفات ‎.md‎ من Claude Code أو ملف projects.json من تصدير Claude. ستُضاف مستندات المشروع إلى مهارات الوكيل.",
     "Import en cours…": "جارٍ الاستيراد…",
     "Import terminé.": "اكتمل الاستيراد.",
     "Aucun agent importé.": "لم يتم استيراد أي وكيل.",
@@ -422,7 +421,6 @@ I18N_PACKS.ar = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "الإعدادات > الذكاء الاصطناعي: مرّر المؤشر فوق ذكاء اصطناعي لترى ما يستطيع فعله (الصوت، الصور، التفكير)، وخطته المجانية وأسعاره. ويعرض كل نموذج في القائمة تكلفته أيضًا.",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "خطة مجانية لمعظم نماذج Flash، مع حدود في الدقيقة وفي اليوم خاصة بكل نموذج (تظهر في Google AI Studio)، تُصفَّر عند منتصف الليل بتوقيت المحيط الهادئ. قد تستخدم Google ما ترسله لتحسين منتجاتها.",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "بعد ذلك، أو بحساب مدفوع: من 0.10 $ إلى 4 $ لكل مليون رمز مُرسَل حسب النموذج. نماذج Pro وGemini 4 Carbon وNeon وArgon مخصصة للحسابات المدفوعة.",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "الخطة المجانية: لكل نموذج 30 طلبًا في الدقيقة و1000 في اليوم (8000 رمز في الدقيقة، 200000 في اليوم). Whisper: ‏20 طلبًا في الدقيقة، 2000 في اليوم، ساعتان من الصوت في الساعة و8 ساعات في اليوم.",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "بحساب مدفوع: من 0.17 $ إلى 0.80 $ لكل مليون رمز مُرسَل، وWhisper من 0.04 $ إلى 0.11 $ لكل ساعة صوت.",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "لا توجد خطة مجانية: يجب إضافة رصيد إلى حسابك.",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "من 0.05 $ إلى 10 $ لكل مليون رمز مُرسَل حسب النموذج؛ والتفريغ من 0.003 $ إلى 0.006 $ للدقيقة.",
@@ -890,7 +888,6 @@ I18N_PACKS.ar = {
     "Des notes de réunion toutes seules": "ملاحظات اجتماعات تُكتب وحدها",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "افتح «الملاحظات»: يفرّغ Jarvis اجتماعك مباشرةً، ويكتب ملخصًا ويستخرج المهام المطلوبة.",
     "Agenda et mode focus": "التقويم ووضع التركيز",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "يعرض التقويم اجتماعاتك القادمة ويحضّر ملاحظاتك. يقسّم تبويب «التركيز» المهمة إلى خطوات لتبقى مركّزًا.",
     "Branche tes outils": "اربط أدواتك",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "أرسل ملخصًا إلى Slack أو Teams، أو بالبريد الإلكتروني، أو إلى Notion… اربط أدواتك من الإعدادات: لا يُرسل شيء قبل أن تنقر.",
     "Précédent": "السابق",
@@ -1145,17 +1142,9 @@ I18N_PACKS.ar = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "التقويم",
     "Actualiser": "تحديث",
-    "Relire l'agenda": "إعادة تحميل التقويم",
-    "Toute la journée": "طوال اليوم",
-    "Pas d'autre détail.": "لا توجد تفاصيل أخرى.",
-    "Rejoindre la réunion ↗": "الانضمام إلى الاجتماع ↗",
     "Rejoindre": "انضمام",
-    "Ouvre la note, lance l'enregistrement et la visio": "يفتح الملاحظة ويبدأ التسجيل ومكالمة الفيديو",
-    "Ouvre la note pour préparer la réunion": "يفتح الملاحظة لتحضير الاجتماع",
     "Aucun agenda relié pour l'instant.": "لم يُربط أي تقويم بعد.",
     "Lecture de l'agenda…": "جارٍ قراءة التقويم…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "لا يوجد تقويم مربوط. أضف تقويم Google في الإعدادات (أيقونة الترس)، قسم «Google Calendar».",
-    "Aucun rendez-vous dans les 15 prochains jours.": "لا توجد مواعيد في الأيام الـ 15 القادمة.",
     "Mode focus": "وضع التركيز",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "أخبرني بما تريد العمل عليه ولكم من الوقت. سأقسّم مهمتك إلى خطوات صغيرة؛ وتبقى نافذة صغيرة فوق نوافذك فيها المؤقت والخطوة الحالية.",
     "Sur quoi veux-tu travailler ?": "على ماذا تريد أن تعمل؟",
@@ -2121,7 +2110,7 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "لا أكثر من $1 قبعة.",
 });
 
-Object.assign(I18N_PACKS.ar, {
+Object.assign(I18N_PACKS.ar.strings, {
   "Un service manque": "خدمة مفقودة",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "عندما يحتاج Jarvis إلى خدمة خادم MCP الخاص بها غير متصل، يعرض لك بطاقة «خدمة مفقودة»: يفتح الزر الإعدادات لتوصيله.",
 });
@@ -2133,4 +2122,75 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Importer des .md (Claude)": "استيراد ملفات .md (Claude)",
   "Aucun skill importé.": "لم يتم استيراد أي skill.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "تحت ردّ Jarvis، زر « → Skill » يحفظه كمهارة قابلة لإعادة الاستخدام ؛ في الصفحة الرئيسية، « استيراد ملفات .md (Claude) » يجلب ملفات .md الخاصة بك.",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Aucun résultat": "لا توجد نتائج",
+  "Recherche dans Notion…": "جارٍ البحث في Notion…",
+  "Propriété introuvable.": "الخاصية غير موجودة.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion والبريد وSlack وWebhook… في الإعدادات",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "قاعدة البيانات المرتبطة غير مشتركة مع تكاملك: افتحها في Notion، ⋯ > الاتصالات، وأضف تكاملك.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Rechercher dans « (.+) »…$": "ابحث في «$1»…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ar.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "الاجتماع > إرسال إلى > Notion: ابحث عن عميل أو مشروع أو أكثر واخترهم، فيُحفظ الاجتماع معهم.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Ajouter le service": "إضافة الخدمة",
+  "C'est branché : reprendre ma demande": "تم الربط: استئناف طلبي",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "لا يملك Jarvis وصولًا إلى «$1» بعد. أضف خادم MCP الخاص به في الإعدادات، ثم استأنف طلبك.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "بعد ربطه في الإعدادات، يضع تقويمك مواعيدك القادمة في الاجتماع، جاهزة لملاحظاتك. يقسّم تبويب التركيز المهمة إلى خطوات لتبقى مركّزًا.",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Projets de claude.ai": "مشاريع claude.ai",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "وكلاؤك ملفات .md في ~/.claude/agents وفي مجلد .claude/agents لكل مشروع. يقرؤها Jarvis دون تعديلها.",
+  "Chercher sur cet ordinateur": "البحث في هذا الحاسوب",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "على claude.ai: الإعدادات > الخصوصية > تصدير البيانات.",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "انتظر بريد Anthropic (من بضع دقائق إلى بضع ساعات) ونزّل ملف .zip.",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "فك ضغط ملف .zip، ثم اختر ملف projects.json أدناه.",
+  "Choisir des fichiers (.md ou projects.json)": "اختر ملفات (.md أو projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "تصبح مستندات المشروع مهارات للوكيل المستورد.",
+  "Recherche en cours…": "جارٍ البحث…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "لم يُعثر على أي وكيل Claude Code في هذا الحاسوب.",
+  "Déjà dans Jarvis": "موجود بالفعل في Jarvis",
+});
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Consigne de Focus": "تعليمات التركيز",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "تُرسل عندما يقسّم التركيز مهمتك إلى خطوات وعندما يراجع جلستك. يُضاف شكل الإجابة (قائمة خطوات) ولغتك تلقائيًا.",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "يستخدم المساعد تعليمات Jarvis في الحوار: تعديلها هنا يغيّرها في الحوار أيضًا. تُضاف النافذة الملتقطة تلقائيًا.",
+  "Ouvrir les modèles de synthèse": "فتح قوالب الملخص",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "تتبع الملاحظات المحسّنة للاجتماع قوالب الملخص (قالب لكل نوع اجتماع: تدريب، أول مكالمة…). تستخدم الأسئلة عن اجتماع تعليمات Jarvis في الحوار.",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.ar.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "الخطة المجانية: لكل نموذج 10 طلبات في الدقيقة و100 في اليوم (8 000 رمز في الدقيقة و200 000 في اليوم). Whisper: 10 طلبات في الدقيقة و100 في اليوم، و30 دقيقة صوت في الساعة وساعتان في اليوم، أي نحو 12 دقيقة اجتماع يوميًا لكل نموذج.",
+  "Reste d'après le service :": "المتبقي بحسب الخدمة:",
+  "remis à zéro à": "إعادة الضبط عند",
+  "Audio envoyé aujourd'hui :": "الصوت المرسل اليوم:",
+  "Audio envoyé cette heure :": "الصوت المرسل هذه الساعة:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "الطلبات من الخدمة نفسها؛ أما الصوت فيحسبه Jarvis وحده.",
+  "Audio de l'heure": "صوت هذه الساعة",
+  "Audio du jour": "صوت اليوم",
+  "s d'audio cette heure": "ث من الصوت هذه الساعة",
+  "s d'audio": "ث من الصوت",
+  "Secondes d'audio par heure": "ثوانٍ من الصوت في الساعة",
+  "Secondes d'audio par jour": "ثوانٍ من الصوت في اليوم",
 });

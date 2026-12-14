@@ -2,7 +2,6 @@
 I18N_PACKS.ru = {
   strings: {
     "Importer depuis Claude": "Импортировать из Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Выберите несколько файлов .md из Claude Code или projects.json из экспорта Claude. Документы будут добавлены как навыки агента.",
     "Import en cours…": "Импорт…",
     "Import terminé.": "Импорт завершён.",
     "Aucun agent importé.": "Агенты не импортированы.",
@@ -422,7 +421,6 @@ I18N_PACKS.ru = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "Настройки > Искусственный интеллект: наведи курсор на ИИ, чтобы увидеть, что он умеет (звук, изображения, рассуждение), его бесплатный тариф и цены. Каждая модель в списке тоже показывает свою стоимость.",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "Бесплатный тариф для большинства моделей Flash, с лимитами в минуту и в день для каждой модели (видны в Google AI Studio), которые сбрасываются в полночь по тихоокеанскому времени. Google может использовать то, что ты отправляешь, для улучшения своих продуктов.",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "Сверх лимита или с платным аккаунтом: от 0,10 $ до 4 $ за миллион отправленных токенов в зависимости от модели. Модели Pro и Gemini 4 Carbon, Neon и Argon доступны только платным аккаунтам.",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "Бесплатный тариф: для каждой модели 30 запросов в минуту и 1000 в день (8000 токенов в минуту, 200 000 в день). Whisper: 20 запросов в минуту, 2000 в день, 2 ч аудио в час и 8 ч в день.",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "С платным аккаунтом: от 0,17 $ до 0,80 $ за миллион отправленных токенов, Whisper от 0,04 $ до 0,11 $ за час аудио.",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "Бесплатного тарифа нет: нужно пополнить баланс аккаунта.",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "От 0,05 $ до 10 $ за миллион отправленных токенов в зависимости от модели; транскрипция от 0,003 $ до 0,006 $ за минуту.",
@@ -890,7 +888,6 @@ I18N_PACKS.ru = {
     "Des notes de réunion toutes seules": "Заметки о встречах пишутся сами",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Открой «Заметки»: Jarvis расшифровывает встречу в реальном времени, пишет резюме и выделяет задачи.",
     "Agenda et mode focus": "Календарь и режим фокуса",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Календарь показывает ближайшие встречи и готовит заметки. Вкладка «Фокус» делит задачу на шаги, чтобы легче сосредоточиться.",
     "Branche tes outils": "Подключи свои инструменты",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "Отправляй итоги в Slack или Teams, по e-mail, в Notion… Подключи инструменты в настройках: ничего не уходит без твоего нажатия.",
     "Précédent": "Назад",
@@ -1145,17 +1142,9 @@ I18N_PACKS.ru = {
     "adresse@exemple.fr": "adres@primer.ru",
     "Agenda": "Календарь",
     "Actualiser": "Обновить",
-    "Relire l'agenda": "Перезагрузить календарь",
-    "Toute la journée": "Весь день",
-    "Pas d'autre détail.": "Других подробностей нет.",
-    "Rejoindre la réunion ↗": "Присоединиться к встрече ↗",
     "Rejoindre": "Войти",
-    "Ouvre la note, lance l'enregistrement et la visio": "Открывает заметку, запускает запись и видеозвонок",
-    "Ouvre la note pour préparer la réunion": "Открывает заметку, чтобы подготовить встречу",
     "Aucun agenda relié pour l'instant.": "Календарь ещё не подключён.",
     "Lecture de l'agenda…": "Читаю календарь…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "Календарь не подключён. Добавьте Google Календарь в настройках (значок шестерёнки), раздел «Google Calendar».",
-    "Aucun rendez-vous dans les 15 prochains jours.": "Нет встреч в ближайшие 15 дней.",
     "Mode focus": "Режим фокуса",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Скажите, над чем хотите поработать и сколько времени. Я разобью задачу на маленькие шаги; маленькое окно останется поверх остальных с таймером и текущим шагом.",
     "Sur quoi veux-tu travailler ?": "Над чем вы хотите поработать?",
@@ -2121,7 +2110,7 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "Не больше $1 ролей.",
 });
 
-Object.assign(I18N_PACKS.ru, {
+Object.assign(I18N_PACKS.ru.strings, {
   "Un service manque": "Не хватает сервиса",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Когда Джарвису нужен сервис, сервер MCP которого не подключён, он показывает карточку «Не хватает сервиса»: кнопка открывает настройки, чтобы подключить его.",
 });
@@ -2133,4 +2122,75 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Importer des .md (Claude)": "Импортировать файлы .md (Claude)",
   "Aucun skill importé.": "Ни один skill не импортирован.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Под ответом Джарвиса кнопка « → Skill » сохраняет его как повторно используемый skill ; на главной « Импортировать файлы .md (Claude) » подхватывает ваши файлы .md.",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Aucun résultat": "Ничего не найдено",
+  "Recherche dans Notion…": "Поиск в Notion…",
+  "Propriété introuvable.": "Свойство не найдено.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, почта, Slack, вебхук… в настройках",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "Связанная база не открыта для вашей интеграции: откройте её в Notion, ⋯ > Подключения, и добавьте интеграцию.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Rechercher dans « (.+) »…$": "Искать в «$1»…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ru.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "Встреча > Отправить в > Notion: найдите и выберите одного или нескольких клиентов или проекты — встреча будет привязана к ним.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Ajouter le service": "Добавить сервис",
+  "C'est branché : reprendre ma demande": "Подключено: повторить мой запрос",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "У Jarvis пока нет доступа к «$1». Добавьте его MCP-сервер в настройках, затем повторите запрос.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "После подключения в настройках календарь показывает ближайшие встречи во вкладке «Встреча», готовые для заметок. Вкладка «Фокус» разбивает задачу на шаги, чтобы не терять концентрацию.",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Projets de claude.ai": "Проекты claude.ai",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "Ваши агенты — это файлы .md в ~/.claude/agents и в папке .claude/agents каждого проекта. Jarvis читает их, не изменяя.",
+  "Chercher sur cet ordinateur": "Искать на этом компьютере",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "На claude.ai: Настройки > Конфиденциальность > Экспорт данных.",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Дождитесь письма от Anthropic (от нескольких минут до нескольких часов) и скачайте файл .zip.",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "Распакуйте .zip, затем выберите файл projects.json ниже.",
+  "Choisir des fichiers (.md ou projects.json)": "Выбрать файлы (.md или projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "Документы проекта становятся навыками импортированного агента.",
+  "Recherche en cours…": "Идёт поиск…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "На этом компьютере не найдено агентов Claude Code.",
+  "Déjà dans Jarvis": "Уже есть в Jarvis",
+});
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Consigne de Focus": "Инструкция «Фокуса»",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Отправляется, когда «Фокус» разбивает задачу на шаги и подводит итоги сессии. Формат ответа (список шагов) и ваш язык добавляются автоматически.",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "Ассистент использует инструкцию Jarvis из «Диалога»: изменив её здесь, вы измените её и в «Диалоге». Захваченное окно добавляется автоматически.",
+  "Ouvrir les modèles de synthèse": "Открыть шаблоны резюме",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "Улучшенные заметки встречи следуют шаблонам резюме (по одному на тип встречи: коучинг, первый звонок…). Вопросы о встрече используют инструкцию Jarvis из «Диалога».",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.ru.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "Бесплатный план: на модель 10 запросов в минуту и 100 в день (8 000 токенов в минуту, 200 000 в день). Whisper: 10 запросов в минуту, 100 в день, 30 мин аудио в час и 2 ч в день — около 12 мин встречи в день на модель.",
+  "Reste d'après le service :": "Осталось, по данным сервиса:",
+  "remis à zéro à": "сброс в",
+  "Audio envoyé aujourd'hui :": "Аудио отправлено сегодня:",
+  "Audio envoyé cette heure :": "Аудио за этот час:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "Запросы — по данным самого сервиса; аудио считает только Джарвис.",
+  "Audio de l'heure": "Аудио за час",
+  "Audio du jour": "Аудио за день",
+  "s d'audio cette heure": "с аудио за час",
+  "s d'audio": "с аудио",
+  "Secondes d'audio par heure": "Секунд аудио в час",
+  "Secondes d'audio par jour": "Секунд аудио в день",
 });

@@ -2,7 +2,6 @@
 I18N_PACKS.ja = {
   strings: {
     "Importer depuis Claude": "Claude からインポート",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code の .md ファイルを複数選択するか、Claude のエクスポートから取り出した projects.json を選択してください。プロジェクト文書は各エージェントのスキルとして追加されます。",
     "Import en cours…": "インポート中…",
     "Import terminé.": "インポートが完了しました。",
     "Aucun agent importé.": "エージェントはインポートされませんでした。",
@@ -422,7 +421,6 @@ I18N_PACKS.ja = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "設定 > 人工知能：AI にカーソルを合わせると、できること（音声、画像、推論）、無料枠、料金が表示されます。リストの各モデルにも費用が表示されます。",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "ほとんどの Flash モデルに無料枠があり、モデルごとに 1 分あたり・1 日あたりの上限があります（Google AI Studio で確認できます）。上限は太平洋時間の午前 0 時にリセットされます。Google は送信内容を製品の改善に使うことがあります。",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "上限を超えた場合や有料アカウントでは、モデルにより送信 100 万トークンあたり 0.10〜4 ドル。Pro モデルと Gemini 4 Carbon・Neon・Argon は有料アカウント専用です。",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "無料枠：モデルごとに 1 分あたり 30 リクエスト、1 日 1,000 リクエスト（1 分あたり 8,000 トークン、1 日 200,000 トークン）。Whisper：1 分あたり 20 リクエスト、1 日 2,000 リクエスト、1 時間あたり 2 時間分、1 日 8 時間分の音声。",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "有料アカウント：送信 100 万トークンあたり 0.17〜0.80 ドル、Whisper は音声 1 時間あたり 0.04〜0.11 ドル。",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "無料枠はありません。アカウントにクレジットを追加する必要があります。",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "モデルにより送信 100 万トークンあたり 0.05〜10 ドル。文字起こしは 1 分あたり 0.003〜0.006 ドル。",
@@ -890,7 +888,6 @@ I18N_PACKS.ja = {
     "Des notes de réunion toutes seules": "会議ノートが自動で完成",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "「ノート」を開くと、Jarvis が会議をリアルタイムで文字起こしし、要約を書き、やるべきタスクを抜き出します。",
     "Agenda et mode focus": "予定とフォーカスモード",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "予定には今後の会議が表示され、ノートも準備されます。「集中」タブは、作業を小さなステップに分けて集中を助けます。",
     "Branche tes outils": "ツールをつなぐ",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "議事録を Slack や Teams、メール、Notion などに送れます。設定でツールをつないでください。クリックするまで何も送信されません。",
     "Précédent": "戻る",
@@ -1145,17 +1142,9 @@ I18N_PACKS.ja = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "カレンダー",
     "Actualiser": "更新",
-    "Relire l'agenda": "カレンダーを再読み込み",
-    "Toute la journée": "終日",
-    "Pas d'autre détail.": "その他の詳細はありません。",
-    "Rejoindre la réunion ↗": "会議に参加 ↗",
     "Rejoindre": "参加",
-    "Ouvre la note, lance l'enregistrement et la visio": "ノートを開き、録音とビデオ通話を開始します",
-    "Ouvre la note pour préparer la réunion": "ノートを開いて会議の準備をします",
     "Aucun agenda relié pour l'instant.": "カレンダーはまだ連携されていません。",
     "Lecture de l'agenda…": "カレンダーを読み込んでいます…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "カレンダーが連携されていません。設定（歯車アイコン）の「Google Calendar」セクションで Google カレンダーを追加してください。",
-    "Aucun rendez-vous dans les 15 prochains jours.": "今後 15 日間に予定はありません。",
     "Mode focus": "集中モード",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "何にどれくらい取り組みたいか教えてください。タスクを小さなステップに分けます。小さなウィンドウがタイマーと現在のステップを表示して、他のウィンドウの上に表示され続けます。",
     "Sur quoi veux-tu travailler ?": "何に取り組みますか？",
@@ -2121,7 +2110,7 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "ロールは最大 $1 個です。",
 });
 
-Object.assign(I18N_PACKS.ja, {
+Object.assign(I18N_PACKS.ja.strings, {
   "Un service manque": "サービスが見つかりません",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis が MCP サーバーが接続されていないサービスを必要とするとき、「サービスが見つかりません」カードを表示します：ボタンで設定を開いて接続できます。",
 });
@@ -2133,4 +2122,75 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Importer des .md (Claude)": ".md ファイルを読み込む（Claude）",
   "Aucun skill importé.": "インポートされた skill はありません。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis の返答の下にある「 → Skill 」で、その返答を再利用できる skill として保存できます。ホームの「 .md ファイルを読み込む（Claude）」で .md ファイルを取り込めます。",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Aucun résultat": "結果なし",
+  "Recherche dans Notion…": "Notion で検索中…",
+  "Propriété introuvable.": "プロパティが見つかりません。",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion、メール、Slack、Webhook…（設定で）",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "リンク先のデータベースがインテグレーションと共有されていません。Notion で開き、⋯ > コネクトからインテグレーションを追加してください。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Rechercher dans « (.+) »…$": "「$1」を検索…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.ja.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "会議 > 送信先 > Notion：顧客やプロジェクトを検索して 1 つ以上選ぶと、会議がそれらと一緒に整理されます。",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Ajouter le service": "サービスを追加",
+  "C'est branché : reprendre ma demande": "接続しました：依頼を再開",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis はまだ「$1」にアクセスできません。設定でその MCP サーバーを追加してから、依頼を再開してください。",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "設定で連携すると、次の予定が「会議」に表示され、すぐにメモを取れます。「集中」タブはタスクをステップに分けて集中を助けます。",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Projets de claude.ai": "claude.ai のプロジェクト",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "エージェントは ~/.claude/agents と各プロジェクトの .claude/agents フォルダにある .md ファイルです。Jarvis は変更せずに読み込みます。",
+  "Chercher sur cet ordinateur": "このコンピューターを検索",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "claude.ai で：設定 > プライバシー > データをエクスポート。",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Anthropic からのメール（数分〜数時間）を待ち、.zip ファイルをダウンロードします。",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": ".zip を展開し、下で projects.json ファイルを選びます。",
+  "Choisir des fichiers (.md ou projects.json)": "ファイルを選択（.md または projects.json）",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "プロジェクトのドキュメントは、インポートしたエージェントのスキルになります。",
+  "Recherche en cours…": "検索中…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "このコンピューターに Claude Code のエージェントは見つかりませんでした。",
+  "Déjà dans Jarvis": "Jarvis に追加済み",
+});
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Consigne de Focus": "集中の指示",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "「集中」がタスクをステップに分けるときと、セッションを振り返るときに送られます。回答の形式（ステップのリスト）と言語は自動で追加されます。",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "アシスタントは「対話」の Jarvis の指示を使います。ここで変更すると「対話」でも変わります。キャプチャしたウィンドウは自動で追加されます。",
+  "Ouvrir les modèles de synthèse": "要約テンプレートを開く",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会議の改善ノートは要約テンプレート（会議の種類ごとに 1 つ：コーチング、初回の通話…）に従います。会議についての質問は「対話」の Jarvis の指示を使います。",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.ja.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "無料枠：モデルごとに毎分10リクエスト、1日100リクエスト（毎分8,000トークン、1日200,000トークン）。Whisper：毎分10リクエスト、1日100リクエスト、1時間あたり音声30分、1日2時間。モデルごとに1日約12分の会議分です。",
+  "Reste d'après le service :": "サービスによる残り：",
+  "remis à zéro à": "リセット",
+  "Audio envoyé aujourd'hui :": "今日送信した音声：",
+  "Audio envoyé cette heure :": "この1時間に送信した音声：",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "リクエスト数はサービス自身の値です。音声は Jarvis だけが数えています。",
+  "Audio de l'heure": "この1時間の音声",
+  "Audio du jour": "今日の音声",
+  "s d'audio cette heure": "秒の音声（この1時間）",
+  "s d'audio": "秒の音声",
+  "Secondes d'audio par heure": "1時間あたりの音声秒数",
+  "Secondes d'audio par jour": "1日あたりの音声秒数",
 });

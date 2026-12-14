@@ -274,7 +274,9 @@
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(e.key === "ArrowUp"); }
     });
 
-    list.addEventListener("click", (e) => choose(e.target.closest(".rich-select-item")));
+    // The list sits in <body> while open and its items are re-rendered by the pick: "click outside" handlers of the popup
+    // holding the select would see a detached target and close it (#338). The pick is the click's only meaning.
+    list.addEventListener("click", (e) => { e.stopPropagation(); choose(e.target.closest(".rich-select-item")); });
     list.addEventListener("mousemove", (e) => {
       const it = e.target.closest(".rich-select-item");
       if (it && enabled(it)) { const i = items().indexOf(it); if (i !== active) setActive(i, false); }

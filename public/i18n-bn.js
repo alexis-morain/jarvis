@@ -2,7 +2,6 @@
 I18N_PACKS.bn = {
   strings: {
     "Importer depuis Claude": "Claude থেকে আমদানি করুন",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Claude Code-এর একাধিক .md ফাইল অথবা Claude রপ্তানি থেকে projects.json বেছে নিন। প্রকল্পের নথি সংশ্লিষ্ট এজেন্টের skills-এ যোগ হবে।",
     "Import en cours…": "আমদানি হচ্ছে…",
     "Import terminé.": "আমদানি সম্পন্ন।",
     "Aucun agent importé.": "কোনো এজেন্ট আমদানি হয়নি।",
@@ -422,7 +421,6 @@ I18N_PACKS.bn = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "সেটিংস > কৃত্রিম বুদ্ধিমত্তা: কোনো AI-এর ওপর মাউস রাখো, দেখবে সে কী পারে (শব্দ, ছবি, যুক্তি), তার ফ্রি প্ল্যান আর দাম। তালিকার প্রতিটি মডেলও তার খরচ দেখায়।",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "বেশিরভাগ Flash মডেলের ফ্রি প্ল্যান আছে, প্রতিটি মডেলের নিজস্ব মিনিট ও দিনভিত্তিক সীমা (Google AI Studio-তে দেখা যায়), প্রশান্ত মহাসাগরীয় সময় মধ্যরাতে রিসেট হয়। তুমি যা পাঠাও Google তা তাদের পণ্য উন্নত করতে ব্যবহার করতে পারে।",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "এর বেশি হলে, বা পেইড অ্যাকাউন্টে: মডেল অনুযায়ী পাঠানো প্রতি ১০ লক্ষ টোকেনে $0.10 থেকে $4। Pro মডেল এবং Gemini 4 Carbon, Neon ও Argon শুধু পেইড অ্যাকাউন্টের জন্য।",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "ফ্রি প্ল্যান: প্রতিটি মডেলে মিনিটে ৩০টি ও দিনে ১,০০০টি অনুরোধ (মিনিটে ৮,০০০ টোকেন, দিনে ২,০০,০০০)। Whisper: মিনিটে ২০টি অনুরোধ, দিনে ২,০০০টি, ঘণ্টায় ২ ঘণ্টা ও দিনে ৮ ঘণ্টা অডিও।",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "পেইড অ্যাকাউন্টে: পাঠানো প্রতি ১০ লক্ষ টোকেনে $0.17 থেকে $0.80, Whisper প্রতি ঘণ্টা অডিওতে $0.04 থেকে $0.11।",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "কোনো ফ্রি প্ল্যান নেই: তোমার অ্যাকাউন্টে ক্রেডিট যোগ করতে হবে।",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "মডেল অনুযায়ী পাঠানো প্রতি ১০ লক্ষ টোকেনে $0.05 থেকে $10; ট্রান্সক্রিপশন প্রতি মিনিটে $0.003 থেকে $0.006।",
@@ -890,7 +888,6 @@ I18N_PACKS.bn = {
     "Des notes de réunion toutes seules": "মিটিং নোট নিজে নিজেই লেখা হয়",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "নোটস খুলুন: Jarvis আপনার মিটিং সরাসরি ট্রান্সক্রাইব করে, সারাংশ লেখে এবং করণীয় কাজগুলো বের করে।",
     "Agenda et mode focus": "ক্যালেন্ডার ও ফোকাস মোড",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "ক্যালেন্ডার আপনার আসন্ন মিটিং দেখায় ও নোট প্রস্তুত করে। ফোকাস ট্যাব একটি কাজকে ধাপে ভাগ করে মনোযোগ ধরে রাখতে সাহায্য করে।",
     "Branche tes outils": "আপনার টুল যুক্ত করুন",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "সারাংশ Slack বা Teams, ইমেল, Notion-এ পাঠান… সেটিংসে আপনার টুল যুক্ত করুন: আপনি ক্লিক না করা পর্যন্ত কিছুই পাঠানো হয় না।",
     "Précédent": "আগের",
@@ -1145,17 +1142,9 @@ I18N_PACKS.bn = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "ক্যালেন্ডার",
     "Actualiser": "রিফ্রেশ করুন",
-    "Relire l'agenda": "ক্যালেন্ডার আবার লোড করুন",
-    "Toute la journée": "সারাদিন",
-    "Pas d'autre détail.": "আর কোনো বিবরণ নেই।",
-    "Rejoindre la réunion ↗": "মিটিংয়ে যোগ দিন ↗",
     "Rejoindre": "যোগ দিন",
-    "Ouvre la note, lance l'enregistrement et la visio": "নোট খোলে, রেকর্ডিং আর ভিডিও কল শুরু করে",
-    "Ouvre la note pour préparer la réunion": "মিটিংয়ের প্রস্তুতির জন্য নোট খোলে",
     "Aucun agenda relié pour l'instant.": "এখনও কোনো ক্যালেন্ডার যুক্ত নেই।",
     "Lecture de l'agenda…": "ক্যালেন্ডার পড়া হচ্ছে…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "কোনো ক্যালেন্ডার যুক্ত নেই। সেটিংসের (গিয়ার আইকন) “Google Calendar” অংশে আপনার Google Calendar যোগ করুন।",
-    "Aucun rendez-vous dans les 15 prochains jours.": "আগামী ১৫ দিনে কোনো অ্যাপয়েন্টমেন্ট নেই।",
     "Mode focus": "ফোকাস মোড",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "বলুন আপনি কী নিয়ে আর কতক্ষণ কাজ করতে চান। আমি আপনার কাজকে ছোট ছোট ধাপে ভাগ করব; একটি ছোট উইন্ডো টাইমার আর বর্তমান ধাপ নিয়ে অন্য সব উইন্ডোর ওপরে থাকবে।",
     "Sur quoi veux-tu travailler ?": "আপনি কী নিয়ে কাজ করতে চান?",
@@ -2121,7 +2110,7 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "$1টির বেশি ভূমিকা নয়।",
 });
 
-Object.assign(I18N_PACKS.bn, {
+Object.assign(I18N_PACKS.bn.strings, {
   "Un service manque": "একটি পরিষেবা নেই",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Jarvis যখন এমন একটি পরিষেবার প্রয়োজন যার MCP সার্ভার সংযুক্ত নয়, তখন সে «একটি পরিষেবা নেই» কার্ড দেখায়: বোতামটি সেটিংস খুলে এটি সংযোগ করতে দেয়।",
 });
@@ -2133,4 +2122,75 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Importer des .md (Claude)": ".md ফাইল আমদানি করুন (Claude)",
   "Aucun skill importé.": "কোনো skill আমদানি হয়নি।",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Jarvis-এর উত্তরের নিচে « → Skill » সেটিকে বারবার ব্যবহারযোগ্য skill হিসেবে সংরক্ষণ করে ; হোম পেজে « .md ফাইল আমদানি করুন (Claude) » আপনার .md ফাইলগুলো নিয়ে আসে।",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Aucun résultat": "কোনো ফলাফল নেই",
+  "Recherche dans Notion…": "Notion-এ খোঁজা হচ্ছে…",
+  "Propriété introuvable.": "প্রপার্টি পাওয়া যায়নি।",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, ই-মেইল, Slack, ওয়েবহুক… সেটিংসে",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "সংযুক্ত ডেটাবেস আপনার ইন্টিগ্রেশনের সাথে শেয়ার করা নেই: Notion-এ খুলুন, ⋯ > সংযোগ, এবং আপনার ইন্টিগ্রেশন যোগ করুন।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Rechercher dans « (.+) »…$": "“$1”-এ খুঁজুন…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.bn.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "মিটিং > পাঠান > Notion: এক বা একাধিক ক্লায়েন্ট বা প্রজেক্ট খুঁজে বেছে নিন, মিটিং তাদের সাথে রাখা হবে।",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Ajouter le service": "সার্ভিস যোগ করুন",
+  "C'est branché : reprendre ma demande": "যুক্ত হয়েছে: আমার অনুরোধ আবার চালান",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis-এর এখনও “$1”-এ অ্যাক্সেস নেই। সেটিংসে এর MCP সার্ভার যোগ করুন, তারপর আপনার অনুরোধ আবার করুন।",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "সেটিংসে যুক্ত করার পর, আপনার ক্যালেন্ডার পরের অ্যাপয়েন্টমেন্টগুলো মিটিং-এ দেখায়, নোটের জন্য প্রস্তুত। ফোকাস ট্যাব একটি কাজকে ধাপে ভাগ করে যাতে আপনি মনোযোগ ধরে রাখতে পারেন।",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Projets de claude.ai": "claude.ai-এর প্রজেক্ট",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "আপনার এজেন্টগুলো ~/.claude/agents-এ এবং প্রতিটি প্রজেক্টের .claude/agents ফোল্ডারে থাকা .md ফাইল। Jarvis সেগুলো না বদলে পড়ে।",
+  "Chercher sur cet ordinateur": "এই কম্পিউটারে খুঁজুন",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "claude.ai-এ: সেটিংস > গোপনীয়তা > ডেটা এক্সপোর্ট।",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Anthropic-এর ই-মেইলের অপেক্ষা করুন (কয়েক মিনিট থেকে কয়েক ঘণ্টা) এবং .zip ফাইলটি ডাউনলোড করুন।",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": ".zip খুলুন, তারপর নিচে projects.json ফাইলটি বেছে নিন।",
+  "Choisir des fichiers (.md ou projects.json)": "ফাইল বেছে নিন (.md বা projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "একটি প্রজেক্টের নথিগুলো আমদানি করা এজেন্টের স্কিল হয়ে যায়।",
+  "Recherche en cours…": "খোঁজা হচ্ছে…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "এই কম্পিউটারে কোনো Claude Code এজেন্ট পাওয়া যায়নি।",
+  "Déjà dans Jarvis": "ইতিমধ্যে Jarvis-এ আছে",
+});
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Consigne de Focus": "ফোকাসের নির্দেশনা",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "ফোকাস যখন আপনার কাজকে ধাপে ভাগ করে এবং আপনার সেশনের পর্যালোচনা করে, তখন পাঠানো হয়। উত্তরের রূপ (ধাপের তালিকা) ও আপনার ভাষা স্বয়ংক্রিয়ভাবে যোগ হয়।",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "অ্যাসিস্ট্যান্ট ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহার করে: এখানে বদলালে ডায়ালগেও বদলে যায়। ধরা উইন্ডোটি স্বয়ংক্রিয়ভাবে যোগ হয়।",
+  "Ouvrir les modèles de synthèse": "সারাংশের টেমপ্লেট খুলুন",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "মিটিংয়ের উন্নত নোট তার সারাংশ টেমপ্লেট অনুসরণ করে (প্রতি ধরনের মিটিংয়ের জন্য একটি: কোচিং, প্রথম কল…)। মিটিং নিয়ে প্রশ্নে ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহৃত হয়।",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.bn.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "বিনামূল্যের প্ল্যান: প্রতি মডেলে মিনিটে 10টি ও দিনে 100টি অনুরোধ (মিনিটে 8,000 টোকেন, দিনে 2,00,000)। Whisper: মিনিটে 10টি অনুরোধ, দিনে 100টি, ঘণ্টায় 30 মিনিট ও দিনে 2 ঘণ্টা অডিও, অর্থাৎ প্রতি মডেলে দিনে প্রায় 12 মিনিটের মিটিং।",
+  "Reste d'après le service :": "সেবা অনুযায়ী বাকি:",
+  "remis à zéro à": "রিসেট",
+  "Audio envoyé aujourd'hui :": "আজ পাঠানো অডিও:",
+  "Audio envoyé cette heure :": "এই ঘণ্টায় পাঠানো অডিও:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "অনুরোধের সংখ্যা সেবা নিজেই দেয়; অডিও শুধু Jarvis গোনে।",
+  "Audio de l'heure": "এই ঘণ্টার অডিও",
+  "Audio du jour": "আজকের অডিও",
+  "s d'audio cette heure": "সেকেন্ড অডিও এই ঘণ্টায়",
+  "s d'audio": "সেকেন্ড অডিও",
+  "Secondes d'audio par heure": "ঘণ্টায় অডিও সেকেন্ড",
+  "Secondes d'audio par jour": "দিনে অডিও সেকেন্ড",
 });

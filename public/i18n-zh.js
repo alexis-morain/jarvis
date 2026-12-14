@@ -2,7 +2,6 @@
 I18N_PACKS.zh = {
   strings: {
     "Importer depuis Claude": "从 Claude 导入",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "选择多个 Claude Code 的 .md 文件，或 Claude 导出中的 projects.json。项目文档将作为技能添加到对应智能体。",
     "Import en cours…": "正在导入…",
     "Import terminé.": "导入完成。",
     "Aucun agent importé.": "未导入智能体。",
@@ -422,7 +421,6 @@ I18N_PACKS.zh = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "设置 > 人工智能：将鼠标悬停在某个 AI 上，即可查看它能做什么（声音、图像、推理）、它的免费套餐和价格。列表中的每个模型也会显示其费用。",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "大多数 Flash 模型提供免费套餐，每个模型有各自的每分钟和每日限额（可在 Google AI Studio 中查看），在太平洋时间午夜重置。Google 可能会使用你发送的内容来改进其产品。",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "超出限额或使用付费账户：根据模型不同，每百万发送 token 0.10 至 4 美元。Pro 模型以及 Gemini 4 Carbon、Neon 和 Argon 仅限付费账户。",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "免费套餐：每个模型每分钟 30 次请求、每天 1,000 次（每分钟 8,000 token，每天 200,000 token）。Whisper：每分钟 20 次请求、每天 2,000 次，每小时 2 小时音频、每天 8 小时。",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "付费账户：每百万发送 token 0.17 至 0.80 美元，Whisper 每小时音频 0.04 至 0.11 美元。",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "没有免费套餐：需要为你的账户充值。",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "根据模型不同，每百万发送 token 0.05 至 10 美元；转写每分钟 0.003 至 0.006 美元。",
@@ -890,7 +888,6 @@ I18N_PACKS.zh = {
     "Des notes de réunion toutes seules": "会议记录自动完成",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "打开“笔记”：Jarvis 会实时转写会议，生成摘要并提取待办任务。",
     "Agenda et mode focus": "日程与专注模式",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "日程显示你接下来的会议并准备笔记。“专注”标签页把任务拆成几个步骤，帮你集中注意力。",
     "Branche tes outils": "连接你的工具",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "把会议纪要发送到 Slack 或 Teams、邮件、Notion……在设置中连接你的工具：点击之前不会发送任何内容。",
     "Précédent": "上一步",
@@ -1145,17 +1142,9 @@ I18N_PACKS.zh = {
     "adresse@exemple.fr": "address@example.com",
     "Agenda": "日历",
     "Actualiser": "刷新",
-    "Relire l'agenda": "重新加载日历",
-    "Toute la journée": "全天",
-    "Pas d'autre détail.": "没有其他详情。",
-    "Rejoindre la réunion ↗": "加入会议 ↗",
     "Rejoindre": "加入",
-    "Ouvre la note, lance l'enregistrement et la visio": "打开笔记，开始录音并加入视频通话",
-    "Ouvre la note pour préparer la réunion": "打开笔记以准备会议",
     "Aucun agenda relié pour l'instant.": "尚未关联日历。",
     "Lecture de l'agenda…": "正在读取日历…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "未关联日历。请在设置（齿轮图标）的“Google Calendar”部分添加你的 Google 日历。",
-    "Aucun rendez-vous dans les 15 prochains jours.": "未来 15 天内没有日程。",
     "Mode focus": "专注模式",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "告诉我你想做什么、做多久。我会把任务拆成小步骤；一个小窗口会停留在所有窗口上方，显示计时器和当前步骤。",
     "Sur quoi veux-tu travailler ?": "你想做什么？",
@@ -2121,7 +2110,7 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "角色最多 $1 个。",
 });
 
-Object.assign(I18N_PACKS.zh, {
+Object.assign(I18N_PACKS.zh.strings, {
   "Un service manque": "缺少一个服务",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "当 Jarvis 需要一个 MCP 服务器未连接的服务时，它会显示一张「缺少一个服务」卡片：按钮会打开设置来进行连接。",
 });
@@ -2133,4 +2122,75 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Importer des .md (Claude)": "导入 .md 文件（Claude）",
   "Aucun skill importé.": "未导入任何 skill。",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "在 Jarvis 的回答下方，「 → Skill 」可将其保存为可复用的 skill ；在首页，「 导入 .md 文件（Claude）」可导入你的 .md 文件。",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Aucun résultat": "没有结果",
+  "Recherche dans Notion…": "正在 Notion 中搜索…",
+  "Propriété introuvable.": "找不到该属性。",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion、电子邮件、Slack、Webhook…（在设置中）",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "关联的数据库未与你的集成共享：在 Notion 中打开它，⋯ > 连接，然后添加你的集成。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Rechercher dans « (.+) »…$": "在“$1”中搜索…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.zh.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "会议 > 发送到 > Notion：搜索并选择一个或多个客户或项目，会议会和它们归档在一起。",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Ajouter le service": "添加该服务",
+  "C'est branché : reprendre ma demande": "已接入：继续我的请求",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis 还无法访问“$1”。请在设置中添加它的 MCP 服务器，然后继续你的请求。",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "在设置中关联后，你的日历会把接下来的日程放进“会议”，方便你记笔记。“专注”标签会把任务拆成步骤，帮你保持专注。",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Projets de claude.ai": "claude.ai 项目",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "你的智能体是 ~/.claude/agents 以及每个项目的 .claude/agents 文件夹中的 .md 文件。Jarvis 只读取，不会修改。",
+  "Chercher sur cet ordinateur": "在这台电脑上查找",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "在 claude.ai：设置 > 隐私 > 导出数据。",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "等待 Anthropic 的邮件（几分钟到几小时），然后下载 .zip 文件。",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "解压 .zip，然后在下方选择 projects.json 文件。",
+  "Choisir des fichiers (.md ou projects.json)": "选择文件（.md 或 projects.json）",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "项目的文档会成为导入智能体的技能。",
+  "Recherche en cours…": "正在搜索…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "这台电脑上没有找到 Claude Code 智能体。",
+  "Déjà dans Jarvis": "已在 Jarvis 中",
+});
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Consigne de Focus": "专注的指令",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "在“专注”把任务拆成步骤以及总结你的专注时段时发送。回答的格式（步骤列表）和你的语言会自动加上。",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "助手使用“对话”中 Jarvis 的指令：在这里修改也会改动“对话”中的指令。截取的窗口会自动加上。",
+  "Ouvrir les modèles de synthèse": "打开总结模板",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会议的优化笔记遵循总结模板（每种会议一个：辅导、首次通话……）。关于会议的提问使用“对话”中 Jarvis 的指令。",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.zh.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "免费额度：每个模型每分钟 10 次请求、每天 100 次（每分钟 8 000 个令牌，每天 200 000 个）。Whisper：每分钟 10 次请求、每天 100 次，每小时 30 分钟音频、每天 2 小时，约合每个模型每天 12 分钟会议。",
+  "Reste d'après le service :": "服务显示剩余：",
+  "remis à zéro à": "重置于",
+  "Audio envoyé aujourd'hui :": "今天发送的音频：",
+  "Audio envoyé cette heure :": "本小时发送的音频：",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "请求数来自服务本身；音频仅由 Jarvis 统计。",
+  "Audio de l'heure": "本小时音频",
+  "Audio du jour": "今日音频",
+  "s d'audio cette heure": "秒音频（本小时）",
+  "s d'audio": "秒音频",
+  "Secondes d'audio par heure": "每小时音频秒数",
+  "Secondes d'audio par jour": "每天音频秒数",
 });

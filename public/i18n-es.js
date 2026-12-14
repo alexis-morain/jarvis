@@ -2,7 +2,6 @@
 I18N_PACKS.es = {
   strings: {
     "Importer depuis Claude": "Importar desde Claude",
-    "Choisis plusieurs fichiers .md de Claude Code, ou le fichier projects.json extrait de l’export Claude. Les documents seront ajoutés aux skills de chaque agent.": "Elige varios archivos .md de Claude Code o projects.json extraído de una exportación de Claude. Los documentos se añadirán como skills de cada agente.",
     "Import en cours…": "Importando…",
     "Import terminé.": "Importación completada.",
     "Aucun agent importé.": "No se importó ningún agente.",
@@ -422,7 +421,6 @@ I18N_PACKS.es = {
     "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût.": "Ajustes > Inteligencia artificial: pasa el ratón sobre una IA para ver lo que sabe hacer (sonido, imágenes, razonamiento), su plan gratuito y sus precios. Cada modelo de la lista muestra también su coste.",
     "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.": "Plan gratuito para la mayoría de los modelos Flash, con límites por minuto y por día propios de cada modelo (visibles en Google AI Studio), que se reinician a medianoche, hora del Pacífico. Google puede usar lo que envías para mejorar sus productos.",
     "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.": "Más allá, o con una cuenta de pago: de 0,10 $ a 4 $ por millón de tokens enviados según el modelo. Los modelos Pro y Gemini 4 Carbon, Neon y Argon están reservados a cuentas de pago.",
-    "Offre gratuite : par modèle, 30 requêtes par minute et 1 000 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 20 requêtes par minute, 2 000 par jour, 2 h d'audio par heure et 8 h par jour.": "Plan gratuito: por modelo, 30 solicitudes por minuto y 1000 por día (8000 tokens por minuto, 200 000 por día). Whisper: 20 solicitudes por minuto, 2000 por día, 2 h de audio por hora y 8 h por día.",
     "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.": "Con una cuenta de pago: de 0,17 $ a 0,80 $ por millón de tokens enviados, Whisper de 0,04 $ a 0,11 $ por hora de audio.",
     "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.": "Sin plan gratuito: hay que añadir crédito a tu cuenta.",
     "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.": "De 0,05 $ a 10 $ por millón de tokens enviados según el modelo; transcripción de 0,003 $ a 0,006 $ por minuto.",
@@ -890,7 +888,6 @@ I18N_PACKS.es = {
     "Des notes de réunion toutes seules": "Notas de reunión que se escriben solas",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Abre Notas: Jarvis transcribe tu reunión en directo, escribe un resumen y extrae las tareas pendientes.",
     "Agenda et mode focus": "Agenda y modo focus",
-    "L'agenda montre tes prochains rendez-vous et prépare tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "La agenda muestra tus próximas reuniones y prepara tus notas. La pestaña Enfoque divide una tarea en pasos para que te concentres.",
     "Branche tes outils": "Conecta tus herramientas",
     "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.": "Envía un resumen a Slack o Teams, por correo, a Notion… Conecta tus herramientas en los ajustes: nada se envía antes de que hagas clic.",
     "Précédent": "Anterior",
@@ -1145,17 +1142,9 @@ I18N_PACKS.es = {
     "adresse@exemple.fr": "direccion@ejemplo.com",
     "Agenda": "Agenda",
     "Actualiser": "Actualizar",
-    "Relire l'agenda": "Recargar la agenda",
-    "Toute la journée": "Todo el día",
-    "Pas d'autre détail.": "Sin más detalles.",
-    "Rejoindre la réunion ↗": "Unirse a la reunión ↗",
     "Rejoindre": "Unirse",
-    "Ouvre la note, lance l'enregistrement et la visio": "Abre la nota, inicia la grabación y la videollamada",
-    "Ouvre la note pour préparer la réunion": "Abre la nota para preparar la reunión",
     "Aucun agenda relié pour l'instant.": "Aún no hay ninguna agenda vinculada.",
     "Lecture de l'agenda…": "Leyendo la agenda…",
-    "Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».": "Ninguna agenda vinculada. Añade tu Google Calendar en los ajustes (icono del engranaje), sección «Google Calendar».",
-    "Aucun rendez-vous dans les 15 prochains jours.": "No hay citas en los próximos 15 días.",
     "Mode focus": "Modo concentración",
     "Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.": "Dime en qué quieres trabajar y durante cuánto tiempo. Divido tu tarea en pequeños pasos; una ventanita queda por encima de tus ventanas con el temporizador y el paso actual.",
     "Sur quoi veux-tu travailler ?": "¿En qué quieres trabajar?",
@@ -2121,7 +2110,7 @@ Object.assign(I18N_PACKS.es.rules, {
   "^Pas plus de (\\d+) casquettes\\.$": "No más de $1 gorras.",
 });
 
-Object.assign(I18N_PACKS.es, {
+Object.assign(I18N_PACKS.es.strings, {
   "Un service manque": "Falta un servicio",
   "Quand Jarvis a besoin d'un service dont le serveur MCP n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Cuando Jarvis necesita un servicio cuyo servidor MCP no está conectado, te muestra una tarjeta «Falta un servicio»: el botón abre los ajustes para conectarlo.",
 });
@@ -2133,4 +2122,75 @@ Object.assign(I18N_PACKS.es.strings, {
   "Importer des .md (Claude)": "Importar archivos .md (Claude)",
   "Aucun skill importé.": "Ningún skill importado.",
   "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md.": "Bajo una respuesta de Jarvis, « → Skill » la guarda como un skill reutilizable ; en el inicio, « Importar archivos .md (Claude) » recupera tus archivos .md.",
+});
+
+// meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)
+Object.assign(I18N_PACKS.es.strings, {
+  "Aucun résultat": "Sin resultados",
+  "Recherche dans Notion…": "Buscando en Notion…",
+  "Propriété introuvable.": "Propiedad no encontrada.",
+  "Notion, e-mail, Slack, webhook… dans les réglages": "Notion, correo, Slack, webhook… en los ajustes",
+  "Base liée non partagée avec ton intégration : ouvre-la dans Notion, ⋯ > Connexions, et ajoute ton intégration.": "Base vinculada no compartida con tu integración: ábrela en Notion, ⋯ > Conexiones, y añade tu integración.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Rechercher dans « (.+) »…$": "Buscar en «$1»…",
+});
+
+// tip of #339
+Object.assign(I18N_PACKS.es.strings, {
+  "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux.": "Reunión > Enviar a > Notion: busca y elige uno o varios clientes o proyectos, y la reunión se archiva con ellos.",
+});
+
+// « Un service manque » card for a service with no MCP server, and the retry (#345)
+Object.assign(I18N_PACKS.es.strings, {
+  "Ajouter le service": "Añadir el servicio",
+  "C'est branché : reprendre ma demande": "Ya está conectado: retomar mi petición",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Jarvis n'a pas encore accès à « (.+) »\\. Ajoute son serveur MCP dans les réglages, puis reprends ta demande\\.$": "Jarvis aún no tiene acceso a «$1». Añade su servidor MCP en los ajustes y luego retoma tu petición.",
+});
+
+// tutorial without the Agenda window (#342)
+Object.assign(I18N_PACKS.es.strings, {
+  "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.": "Una vez vinculado en los ajustes, tu calendario coloca tus próximas citas en Reunión, listas para tus notas. La pestaña Enfoque divide una tarea en pasos para que mantengas la concentración.",
+});
+
+// agents import from Claude, guided (#353)
+Object.assign(I18N_PACKS.es.strings, {
+  "Projets de claude.ai": "Proyectos de claude.ai",
+  "Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.": "Tus agentes son archivos .md en ~/.claude/agents y en la carpeta .claude/agents de cada proyecto. Jarvis los lee sin modificarlos.",
+  "Chercher sur cet ordinateur": "Buscar en este ordenador",
+  "Sur claude.ai : Réglages > Confidentialité > Exporter les données.": "En claude.ai: Ajustes > Privacidad > Exportar datos.",
+  "Attends le mail d'Anthropic (de quelques minutes à quelques heures) et télécharge le fichier .zip.": "Espera el correo de Anthropic (de unos minutos a unas horas) y descarga el archivo .zip.",
+  "Extrais le .zip, puis choisis le fichier projects.json ci-dessous.": "Extrae el .zip y elige el archivo projects.json abajo.",
+  "Choisir des fichiers (.md ou projects.json)": "Elegir archivos (.md o projects.json)",
+  "Les documents d'un projet deviennent des skills de l'agent importé.": "Los documentos de un proyecto se convierten en skills del agente importado.",
+  "Recherche en cours…": "Buscando…",
+  "Aucun agent Claude Code trouvé sur cet ordinateur.": "No se encontró ningún agente de Claude Code en este ordenador.",
+  "Déjà dans Jarvis": "Ya está en Jarvis",
+});
+
+// each app's prompt from its home card (#348)
+Object.assign(I18N_PACKS.es.strings, {
+  "Consigne de Focus": "Instrucción de Enfoque",
+  "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Se envía cuando Enfoque divide tu tarea en pasos y cuando hace el balance de tu sesión. La forma de la respuesta (lista de pasos) y tu idioma se añaden automáticamente.",
+  "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "El Asistente usa la instrucción de Jarvis del Diálogo: cambiarla aquí también la cambia en el Diálogo. La ventana capturada se añade automáticamente.",
+  "Ouvrir les modèles de synthèse": "Abrir las plantillas de resumen",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "Las notas mejoradas de una reunión siguen sus plantillas de resumen (una por tipo de reunión: coaching, primera llamada…). Las preguntas sobre una reunión usan la instrucción de Jarvis del Diálogo.",
+});
+
+// #365: Groq's free plan, seconds of audio, what the service says is left
+Object.assign(I18N_PACKS.es.strings, {
+  "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.": "Oferta gratuita: por modelo, 10 solicitudes por minuto y 100 al día (8 000 tokens por minuto, 200 000 al día). Whisper: 10 solicitudes por minuto, 100 al día, 30 min de audio por hora y 2 h al día, unos 12 min de reunión al día por modelo.",
+  "Reste d'après le service :": "Restante, según el servicio:",
+  "remis à zéro à": "se reinicia a las",
+  "Audio envoyé aujourd'hui :": "Audio enviado hoy:",
+  "Audio envoyé cette heure :": "Audio enviado en esta hora:",
+  "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement.": "Las solicitudes vienen del propio servicio; el audio solo lo cuenta Jarvis.",
+  "Audio de l'heure": "Audio de esta hora",
+  "Audio du jour": "Audio de hoy",
+  "s d'audio cette heure": "s de audio esta hora",
+  "s d'audio": "s de audio",
+  "Secondes d'audio par heure": "Segundos de audio por hora",
+  "Secondes d'audio par jour": "Segundos de audio por día",
 });

@@ -29,6 +29,7 @@ const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
 const openUrl = require("./open-url");
+const claudeAgents = require("./claude-agents");
 const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
@@ -42,7 +43,7 @@ const clarify = require("./clarify");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.47.0";
+const VERSION = "1.48.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -52,7 +53,7 @@ const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
 const usageLib = require("./usage-counter");
 const usageCount = usageLib.createUsage({ dataDir: DATA_DIR });
-chain.setUsageHook((item, tokens) => usageCount.record(item, tokens));   // bars of Settings > AI (#286)
+chain.setUsageHook((item, tokens, extra) => usageCount.record(item, tokens, extra));   // bars of Settings > AI (#286, #365)
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });
@@ -1021,7 +1022,9 @@ focus.init({
   complete: async (prompt, { agentId } = {}) => {
     let ag = agents.forApp(agentId, "focus", { trigger: "app" });
     if (ag.error) ag = agents.forApp(agents.JARVIS, "focus");
-    const system = "Tu aides l'utilisateur à travailler concentré : tu découpes une tâche en étapes et tu fais le bilan de sa session, en " + languages.languageName(readSettings().language) + "."
+    // the Focus prompt is editable from its home card (#348); the language stays Jarvis's
+    const st = readSettings();
+    const system = prompts.effective("focus", st.prompts) + "\nRéponds en " + languages.languageName(st.language) + "."
       + agents.identityPrompt(ag.agent.id, { name: "never", app: "focus" });
     const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 60000, maxTokens: 4096, app: "focus", chain: ag.chain });
     if (r.error) return { error: r.error };
@@ -2158,6 +2161,11 @@ const server = http.createServer(async (req, res) => {
     // Agents (agents.js, #161): Jarvis's own page only
     if (url.startsWith("/api/agents")) {
       const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      // Claude Code agents found on this computer (claude-agents.js, #353): read only, for the import list
+      if (url === "/api/agents/claude-local" && req.method === "GET") {
+        if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+        return sendJson(res, 200, { agents: claudeAgents.scan() });
+      }
       return agents.route(req, res, url, { readBody, sendJson, fromPage });
     }
     // Casquettes (casquettes.js, #302): Jarvis's own page only
@@ -2199,7 +2207,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, connectors: connectors.list() });
     }
     {
-      const mc = url.match(/^\/api\/connectors\/([a-z0-9]{6,20})(\/test|\/databases|\/options)?$/);
+      const mc = url.match(/^\/api\/connectors\/([a-z0-9]{6,20})(\/test|\/databases|\/options|\/search)?$/);
       if (mc) {
         const [, id, sub] = mc;
         const c = connectors.full(id);
@@ -2227,6 +2235,11 @@ const server = http.createServer(async (req, res) => {
           const r = await connector.databases(c.token);
           return sendJson(res, r.error ? 400 : 200, r);
         }
+        if (sub === "/search" && req.method === "GET" && c.type === "notion") {
+          const qs = new URL(req.url, "http://localhost").searchParams;
+          const r = await connector.searchRelation(c, qs.get("field"), qs.get("q"));
+          return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
+        }
         if (sub === "/options" && req.method === "GET" && c.type === "notion") {
           const r = await connector.options(c, /[?&]refresh=1/.test(req.url));
           return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
@@ -2248,7 +2261,7 @@ const server = http.createServer(async (req, res) => {
         if (fresh) {
           // values picked for one connector mean nothing to another one's bases
           const prev = fresh.exported && fresh.exported.connector === c.id ? fresh.exported.values || {} : {};
-          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, connector: c.id, values: { ...prev, ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => v)) } };
+          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, connector: c.id, values: { ...prev, ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => (Array.isArray(v) ? v.length : v))) } };
           meetings.write(fresh);
         }
         return sendJson(res, 200, { ok: true, url: r.url, updated: !!r.updated, exported: fresh && fresh.exported });
