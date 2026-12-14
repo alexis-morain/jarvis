@@ -1169,9 +1169,6 @@ function connectHotkeys() {
       case "pc-actions":
         if (window.onActionsState) window.onActionsState(msg.state);
         break;
-      case "schedule":
-        if (window.onScheduleEvent) window.onScheduleEvent(msg);
-        break;
       case "meeting":
         if (window.onMeetingState) window.onMeetingState(msg.state);
         break;
@@ -1187,6 +1184,11 @@ function connectHotkeys() {
         pttAssistant = listenMode === "ptt";
         if (pttAssistant) setMode("listening", "Je t'écoute, avec ta fenêtre sous les yeux… (relâche pour envoyer)");
         else dropAssistantShot();
+        break;
+      case "assistant-session":
+        // "Agrandir" (#340): the Assistant handed this conversation to the Dialogue; it is in localStorage.
+        if (window.showView) window.showView("dialog");
+        loadCurrentSession();
         break;
       case "dictate-field":
         // The next dictate-start / continuous-dictation-on writes into this page (#347): focused field, open note or Dialogue box.
@@ -1323,6 +1325,15 @@ $("new-session-btn").addEventListener("click", () => {
     busy = false;
     if (listenMode === "handsfree") listenHandsFree(); else idle();
   });
+});
+
+// "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue, same conversation.
+$("shrink-assistant").addEventListener("click", async () => {
+  try {
+    const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: "{}" })).json();
+    // no Jarvis.exe (macOS, Linux): the page opens the small window itself
+    if (r && r.popup) window.open("/assistant.html", "_blank", "width=440,height=640");
+  } catch (_) {}
 });
 
 const drawer = $("drawer"), scrim = $("scrim");

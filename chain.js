@@ -1,4 +1,4 @@
-// Ordered model lists: dictation (global), one per app (#309: dialogue, reunion, focus, assistant, planification) and the
+// Ordered model lists: dictation (global), one per app (#309: dialogue, reunion, focus, assistant; planification removed in #341) and the
 // meeting transcription (shown with the Réunion app), and the state of each model: paused after a quota error or an overload, blocked by a refused key or an unknown model.
 // Jarvis tries the first available model of a list; availability is inferred from the services' answers.
 const fs = require("fs");
@@ -15,7 +15,6 @@ const APPS = [
   { id: "reunion", name: "Réunion", transcription: true },
   { id: "focus", name: "Focus" },
   { id: "assistant", name: "Assistant", images: true },
-  { id: "planification", name: "Planification" },
 ];
 const APP_IDS = APPS.map((a) => a.id);
 const isApp = (id) => APP_IDS.includes(id);

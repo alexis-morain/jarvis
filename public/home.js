@@ -5,7 +5,7 @@
   const T = (s) => (window.tr ? window.tr(s) : s);
   const CARDS = [
     { id: "reunion", tab: "view-notes", name: "Réunion", text: "Enregistre tes réunions et retrouve la transcription et des notes claires." },
-    { id: "dialogue", tab: "view-dialog", name: "Dialogue", text: "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi." },
+    { id: "dialogue", tab: "view-dialog", name: "Dialogue", text: "Parle à Jarvis ou écris-lui : il répond et agit pour toi." },
     { id: "focus", tab: "focus-btn", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
     { id: "assistant", tab: "home-btn", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon." },
     { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes." },
@@ -117,8 +117,7 @@
   if (window.Identity) window.Identity.onChange(render);
   $("notes").parentNode.insertBefore(sec, $("notes"));
   const skills = $("home-skills");
-  if ($("casq-block")) skills.appendChild($("casq-block"));
-  if ($("casq-form")) skills.appendChild($("casq-form"));
+  if ($("casq-block")) skills.appendChild($("casq-block"));   // the form and the Claude scan move with it (#330)
   $("home-btn").addEventListener("click", () => { window.showView("home"); renderSkills(); });
   window.openAppSettings = async (id) => {
     const modal = $("app-settings"); modal.hidden = false;
