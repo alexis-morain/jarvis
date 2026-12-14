@@ -200,7 +200,7 @@
     scheduleSave();
   };
   window.canDictateIntoNote = () => !sec.hidden && !!cur;
-  // The launcher routes Ctrl + Windows by view: "notes" = dictate into the open note, "dialog" = talk to Jarvis.
+  // The view, still reported for an older Jarvis.exe that routes Ctrl + Windows by it (since #347 it sends dictate-field).
   window.reportView = () => {
     const view = ROOT.dataset.view === "perso" && cur ? "notes" : "dialog";
     fetch("/api/view", { method: "POST", headers: JSON_H, body: JSON.stringify({ view }), signal: AbortSignal.timeout(5000) }).catch(() => {});
