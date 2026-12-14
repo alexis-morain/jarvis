@@ -30,6 +30,8 @@
       <span id="session-label" class="session-label">Nouvelle session</span>
     </div>
     <div class="top-actions">
+      <!-- "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue; shown in the Dialogue view only -->
+      <button id="shrink-assistant" class="pill-btn" title="Revenir à l'Assistant de fenêtre (Ctrl + clic sur la sphère)">Réduire</button>
       <button id="new-session-btn" class="pill-btn" title="Nouvelle session (repartir de zéro)">+ Nouvelle session</button>
       <!-- a new version is out: a discreet chip, before the scripts so app.js wires it up as soon as it loads (#100) -->
       <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span><span class="update-chip-label">Mises à jour</span></button>
@@ -920,6 +922,7 @@
   <script src="/focus-ui.js"></script>
   <script src="/templates-ui.js"></script>
   <script src="/shortcuts-ui.js"></script>
+  <script src="/proposal-card.js"></script>
   <script src="/tools-ui.js"></script>
   <script src="/agents-ui.js"></script>
   <script src="/ask-card.js"></script>

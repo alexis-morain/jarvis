@@ -275,55 +275,21 @@
   const LABELS = { to: "À", cc: "Cc", subject: "Objet", text: "Message", email: "E-mail", firstName: "Prénom", lastName: "Nom", listId: "Liste", title: "Tâche", due: "Échéance", description: "Détail" };
   window.pendingToolConfirm = null;
 
+  // the card itself lives in proposal-card.js, shared with the Assistant (#340)
   window.showToolProposal = (p) => {
-    const log = $("log");
-    const card = document.createElement("div");
-    card.className = "msg tool-card";
-    const head = document.createElement("div");
-    head.className = "tool-head";
-    head.textContent = "Action proposée : " + p.name;
-    const dl = document.createElement("dl");
-    for (const [k, v] of Object.entries(p.args || {})) {
-      const dt = document.createElement("dt");
-      dt.textContent = LABELS[k] || k;
-      const dd = document.createElement("dd");
-      dd.textContent = typeof v === "string" ? v : JSON.stringify(v);
-      dl.append(dt, dd);
-    }
-    const actions = document.createElement("div");
-    actions.className = "tool-actions";
-    const no = document.createElement("button");
-    no.type = "button"; no.className = "link-btn"; no.textContent = "Annuler";
-    const ok = document.createElement("button");
-    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = "Confirmer";
-    const status = document.createElement("span");
-    status.className = "tool-status";
-    actions.append(status, no, ok);
-    card.append(head, dl, actions);
-    log.append(card);
-    log.scrollTop = log.scrollHeight;
-
-    // A card left alone for 5 minutes expires (#224).
-    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = window.tr ? window.tr("Proposition expirée : redemande à Jarvis.") : "Proposition expirée : redemande à Jarvis."; }, 5 * 60000);
-    const finish = () => { clearTimeout(expiry); ok.remove(); no.remove(); if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null; };
-    const confirm = async () => {
-      ok.disabled = no.disabled = true;
-      status.textContent = "En cours…";
-      const r = await api("POST", "/api/tools/run", { tool: p.tool, args: p.args });
-      finish();
-      card.classList.add(r.error ? "failed" : "done");
-      status.textContent = r.error ? "✗ " + r.error : "✓ " + (r.message || "C'est fait.");
-      // an MCP tool returns data: Jarvis answers with it right away (mcp.js gives it to the model as untrusted data)
-      if (p.kind === "mcp" && !r.error && typeof handleUserText === "function") {
+    const { confirm } = window.showProposal(p, {
+      log: $("log"),
+      labels: LABELS,
+      onFinish: () => { if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null; },
+      followUp: () => {
+        // an MCP tool returns data: Jarvis answers with it right away (mcp.js gives it to the model as untrusted data)
         const ask = (n) => {
           if (typeof busy !== "undefined" && busy && n < 50) return setTimeout(() => ask(n + 1), 200);
           handleUserText(window.tr ? window.tr("Réponds-moi avec le résultat de l'outil.") : "Réponds-moi avec le résultat de l'outil.");
         };
         ask(0);
-      }
-    };
-    ok.addEventListener("click", confirm);
-    no.addEventListener("click", () => { finish(); card.classList.add("cancelled"); status.textContent = "Annulé."; });
+      },
+    });
     window.pendingToolConfirm = confirm;
   };
 })();

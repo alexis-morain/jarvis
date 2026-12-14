@@ -2156,6 +2156,8 @@ static class RecorderLink
                                 ThreadPool.QueueUserWorkItem(_ => ScreenGrab.Capture(sid));
                             }
                             else if (cmd == "assistant") AssistantWindow.FromServer();   // home card or the Assistant's name (#251)
+                            else if (cmd == "assistant-dialogue") AssistantWindow.OpenDialogue();   // "Agrandir" (#340)
+                            else if (cmd == "assistant-restore") AssistantWindow.Reopen();   // "Réduire" (#340)
                             else if (cmd == "assistant-connectors") AssistantWindow.OpenConnectorsSettings();
                             else if (cmd == "open-ai-settings") AssistantWindow.OpenAiSettings();   // the Assistant's "Modèle hors limite" link (#304)
                             else if (cmd == "focus") FocusMode.Apply(msg.ContainsKey("state") ? msg["state"] as Dictionary<string, object> : null);
@@ -3047,6 +3049,7 @@ static class Win
     public static void Minimize(IntPtr h) { ShowWindow(h, 6 /*SW_MINIMIZE*/); }
     public static void ShowNoActivate(IntPtr h) { ShowWindow(h, 4 /*SW_SHOWNOACTIVATE*/); }
     public static void MinimizeNoActivate(IntPtr h) { ShowWindow(h, 7 /*SW_SHOWMINNOACTIVE*/); }
+    public static void Hide(IntPtr h) { ShowWindow(h, 0 /*SW_HIDE*/); }
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
 
     public static void Activate(IntPtr h)

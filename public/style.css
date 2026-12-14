@@ -258,6 +258,9 @@ a { color: var(--deep); }
 }
 .pill-btn.primary { background: var(--grad); color: var(--texte-sur-accent); border-color: transparent; }
 .pill-btn.danger { color: var(--danger); }
+/* "Réduire" (#340): only the Dialogue view hands the conversation back to the Assistant */
+#shrink-assistant { display: none; }
+[data-view="dialog"] #shrink-assistant { display: inline-flex; }
 .link-btn { background: none; border: none; color: var(--deep); cursor: pointer; padding: 0; font-size: 0.9rem; }
 
 .stage {

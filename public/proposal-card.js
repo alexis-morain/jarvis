@@ -1,0 +1,89 @@
+// The confirmation card for an action Jarvis proposes, shared by the Dialogue (tools-ui.js) and the
+// Assistant (assistant-ui.js, #340) instead of duplicated: a tool to run (/api/tools/run) or a local
+// action already prepared by the server (/api/actions). Same look, same expiry, same flow.
+(function () {
+  const T = (s) => (window.tr ? window.tr(s) : s);
+  const H = { "Content-Type": "application/json", "X-Jarvis": "1" };
+  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
+
+  // A refusal that points at Réglages > Contrôle de l'ordinateur gets a warning line above the buttons.
+  function warnLine(source) {
+    const w = document.createElement("p");
+    w.className = "pc-warn";
+    const a = document.createElement("span");
+    a.textContent = "⚠ ";
+    const b = document.createElement("span");
+    b.textContent = T("Proposé après la lecture d'un contenu non fiable : vérifie bien avant de confirmer.");
+    w.append(a, b);
+    if (source) { const c = document.createElement("span"); c.textContent = " (" + source + ")"; c.dataset.noi18n = ""; w.append(c); }
+    return w;
+  }
+
+  // p: { tool, args, name, kind, local, summary, untrusted, source, error, autoResult, expiresIn }
+  // opts: { log, followUp, labels }
+  window.showProposal = (p, opts = {}) => {
+    p = p || {};
+    const log = opts.log || document.getElementById("log");
+    const labels = opts.labels || {};
+    const card = document.createElement("div");
+    card.className = "msg tool-card";
+    const head = document.createElement("div");
+    head.className = "tool-head";
+    const status = document.createElement("span");
+    status.className = "tool-status";
+    const actions = document.createElement("div");
+    actions.className = "tool-actions";
+    actions.append(status);
+    if (p.local) {
+      head.textContent = T("Jarvis veut agir sur l'ordinateur");
+      card.append(head);
+      if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; card.append(d); }
+    } else {
+      head.textContent = T("Action proposée : " + (p.name || p.tool || ""));
+      card.append(head);
+      const dl = document.createElement("dl");
+      for (const [k, v] of Object.entries(p.args || {})) {
+        const dt = document.createElement("dt"); dt.textContent = labels[k] || k;
+        const dd = document.createElement("dd"); dd.textContent = typeof v === "string" ? v : JSON.stringify(v); dd.dataset.noi18n = "";
+        dl.append(dt, dd);
+      }
+      card.append(dl);
+    }
+    if (p.untrusted) card.append(warnLine(p.source));
+    card.append(actions);
+    log.append(card);
+    log.scrollTop = log.scrollHeight;
+
+    if (p.error) { card.classList.add("failed"); status.textContent = "✗ " + T(p.error); return; }
+    if (p.autoResult) {
+      card.classList.add(p.autoResult.error ? "failed" : "done");
+      status.textContent = (p.autoResult.error ? "✗ " : "✓ ") + T(p.autoResult.error || p.autoResult.message || "C'est fait.");
+      return;
+    }
+
+    const no = document.createElement("button");
+    no.type = "button"; no.className = "link-btn"; no.textContent = T("Annuler");
+    const ok = document.createElement("button");
+    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T("Confirmer");
+    actions.append(no, ok);
+    // A card left alone expires (#224): the Assistant can ask for a shorter life (p.expiresIn).
+    const finish = () => { clearTimeout(expiry); if (typeof opts.onFinish === "function") opts.onFinish(); };
+    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Jarvis."); }, p.expiresIn || 5 * 60000);
+    const run = () => (p.local ? post("/api/actions/confirm", { id: p.id, by: "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args }));
+    const stop = () => { if (p.local) post("/api/actions/cancel", { id: p.id }); };
+    // the caller may keep the confirmation for a later "oui" said by voice (app.js, pendingToolConfirm)
+    const confirm = async () => {
+      ok.disabled = no.disabled = true;
+      status.textContent = T("En cours…");
+      const r = await run();
+      finish();
+      card.classList.add(r.error ? "failed" : "done");
+      status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
+      // an MCP tool returns data: Jarvis answers with it right away (the caller sends the follow-up question)
+      if (p.kind === "mcp" && !r.error && typeof opts.followUp === "function") opts.followUp();
+    };
+    ok.addEventListener("click", confirm);
+    no.addEventListener("click", () => { finish(); stop(); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
+    return { confirm };
+  };
+})();
