@@ -30,20 +30,21 @@ const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
 const openUrl = require("./open-url");
 const claudeAgents = require("./claude-agents");
+const harnaisStore = require("./harnais-store");
 const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
 const historySummary = require("./history-summary");
-const planner = require("./planner");
 const skills = require("./skills-store");
 const learning = require("./learning");
 const agents = require("./agents");
 const casquettes = require("./casquettes");
 const clarify = require("./clarify");
+const appCode = require("./app-code");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.48.0";
+const VERSION = "1.49.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -64,6 +65,15 @@ tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (..
 mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
+// The common folder of the harnesses' skills, agents and memory (harnais-store.js, #372, study #389).
+// Nothing runs on its own: moves and redirections happen only on an explicit click in the settings.
+const harnais = harnaisStore.createHarnesses({
+  dataDir: DATA_DIR,
+  settingsFile: SETTINGS_FILE,
+  getSettings: () => readRawSettings().harnais,
+  save: (h) => saveSettings({ harnais: h }),
+  log: (m) => wakeLog(m),
+});
 const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
 memory.init({ file: MEMORY_FILE, budget: () => readRawSettings().memoryBudget });
 skills.init({ dataDir: DATA_DIR });
@@ -112,10 +122,16 @@ function readSettings() {
     // #221: ask before saving what Jarvis learns (on by default), end-of-session review (off by default)
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
+    // App Code (#344): the harnesses and the folder cards
+    appCode: appCode.settings(s),
+    donationAskedAt: askedAt(s.donationAskedAt),   // #352: last showing of the donation banner (ms), 0 = never
     ...profileSourceSettings(s),
     ...aiSettings(s),
+    harnais: harnaisStore.cleanSettings(s.harnais),   // common folder of the harnesses (#372)
   };
 }
+
+const askedAt = (v) => (Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0);
 
 // optional external profile (profile-source.js)
 function profileSourceSettings(s) {
@@ -192,6 +208,17 @@ function chatHeadFrom(prev, patch, list) {
 const SEMVER_RE = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
 const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
+
+// The App Code part of reglages.json (#344): what the patch gives wins, otherwise what the file kept.
+function appCodeSave(raw, patch) {
+  const out = {};
+  out.codeHarnesses = appCode.normalizeHarnesses(patch.codeHarnesses !== undefined ? patch.codeHarnesses : raw.codeHarnesses);
+  out.codeFolders = appCode.normalizeFolders(patch.codeFolders !== undefined ? patch.codeFolders : raw.codeFolders);
+  const last = String(patch.codeLastHarness !== undefined ? patch.codeLastHarness : raw.codeLastHarness || "");
+  out.codeLastHarness = out.codeHarnesses.some((h) => h.id === last) ? last : (out.codeHarnesses[0] || {}).id || "";
+  return out;
+}
+
 function saveSettings(patch) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const raw = readRawSettings();
@@ -220,12 +247,16 @@ function saveSettings(patch) {
     memoryBudget: memory.budgetOf(s.memoryBudget),
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
+    // App Code (#344): the harnesses and the folder cards, re-normalized so an older or partial reglages.json heals
+    ...appCodeSave(raw, patch),
+    donationAskedAt: askedAt(s.donationAskedAt),
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
     endpoints: endpointsOf({ endpoints: s.endpoints, providerUrls: s.providerUrls }),
     chains,
     aiLimits: usageLib.cleanAllLimits(s.aiLimits),
+    harnais: harnaisStore.cleanSettings(s.harnais),   // common folder of the harnesses (#372)
   };
   for (const k of LEGACY_FIELDS) if (k in raw) clean[k] = raw[k];
   if (raw.agentIdentities) clean.agentIdentities = raw.agentIdentities;   // written only by agents.js (#242)
@@ -240,9 +271,6 @@ function saveSettings(patch) {
 function parseAction(kind, arg) {
   const [first, ...rest] = arg.split("|").map((x) => x.trim());
   const num = (v, max) => { const n = parseFloat(String(v || "").replace(",", ".")); return n > 0 ? Math.min(n, max) : 0; };
-  if (kind === "RAPPEL") { const minutes = num(first, 24 * 60); return minutes ? { type: "reminder", minutes, text: rest.join(" | ").slice(0, 300) || "Rappel" } : null; }
-  // reminders at a time or recurring, and tasks Jarvis runs alone (#217): created by the page, a consigne after a confirmation
-  if (kind === "PLANIFIER" || kind === "CONSIGNE") return first && rest.length ? { type: "schedule", kind: kind === "CONSIGNE" ? "consigne" : "rappel", when: first.slice(0, 120), text: rest.join(" | ").slice(0, 1000) } : null;
   if (kind === "MINUTEUR") { const minutes = num(first, 24 * 60); return minutes ? { type: "timer", minutes, label: rest.join(" | ").slice(0, 100) || "Minuteur" } : null; }
   if (kind === "POMODORO") return { type: "pomodoro", cycles: Math.round(num(first, 12)) || 4, work: num(rest[0], 120) || 25, rest: num(rest[1], 60) || 5 };
   if (kind === "NOTE") return arg ? { type: "note", text: arg.slice(0, 1000) } : null;
@@ -255,6 +283,11 @@ function parseAction(kind, arg) {
     const m = (q && all.find((x) => n(x.title).includes(q) || q.includes(n(x.title)))) || all[0];
     return m ? { type: "tasks", noteId: m.id, title: m.title || "Réunion" } : null;
   }
+  // a new skill (casquette) born from the conversation (#330): the page shows a card, nothing is created before the click
+  if (kind === "CREER_SKILL") {
+    const name = first.slice(0, 40), about = (rest[0] || "").slice(0, 120), consigne = rest.slice(1).join(" | ").trim().slice(0, 4000);
+    return name && consigne ? { type: "casquette", name, about, consigne } : null;
+  }
   return null;
 }
 
@@ -264,8 +297,9 @@ function applyMemoryTags(raw, userText = "") {
   const ex = tools.extract(raw);
   const l = learning.apply(ex.text, { userText });
   const text = l.text
-    .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
-      const a = parseAction(kind.toUpperCase(), String(arg || "").trim());
+    // RAPPEL, PLANIFIER and CONSIGNE are gone (#341): a model that still writes them gets them removed, nothing else
+    .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES|CREER[_ -]?SKILL)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
+      const a = parseAction(kind.toUpperCase().replace(/[\s-]+/g, "_"), String(arg || "").trim());
       if (a) actions.push(a);
       return "";
     })
@@ -280,15 +314,13 @@ function systemParts() {
   const { profile, preferences, length } = st;
   let p = prompts.dialogText(st.prompts, { length: LENGTHS[length] });
   p += `\n\nPETITES ACTIONS (balises à mettre tout à la fin de ta réponse, jamais lues à voix haute ; dis juste en une phrase ce que tu as fait) :
-- Rappel (« rappelle-moi dans 20 minutes de … ») : [[RAPPEL: minutes | ce qu'il faut rappeler]]. Convertis l'heure demandée en minutes à partir de maintenant.
-- Rappel à une heure ou une date précise, ou qui revient (« rappelle-moi demain à 9 h… », « tous les lundis à 9 h… ») : [[PLANIFIER: quand | ce qu'il faut rappeler]], quand = « à 14:30 », « demain à 9:00 », « le 24/12 à 18:00 », « tous les jours à 8:00 », « tous les lundis à 9:00 », « en semaine à 18:00 », « toutes les 2 heures ».
-- Tâche que tu feras seul plus tard (« chaque matin à 8 h, résume mon agenda », « préviens-moi à 17 h si… ») : [[CONSIGNE: quand | la consigne, écrite pour toi]]. L'utilisateur la confirme d'abord ; tu la feras sans personne devant l'écran, sans aucune action sur l'ordinateur, et le résultat lui sera notifié.
 - Minuteur (« minuteur 10 minutes pour les pâtes ») : [[MINUTEUR: minutes | libellé court]].
 - Pomodoro : [[POMODORO: nombre de cycles | minutes de travail | minutes de pause]] (par défaut 4 | 25 | 5).
 - Note rapide (« note que… », « ajoute à mes notes… ») : [[NOTE: le texte à noter, reformulé proprement]]. Il s'ajoute à la note ouverte ou à la note « Notes rapides ».
 - Nouvelle note perso (« ouvre une nouvelle note perso », « je veux dicter une note ») : [[NOTEPERSO]], ou [[NOTEPERSO: texte de départ]] s'il dicte déjà le contenu. Jarvis ouvre l'onglet Notes avec une note vide et se met à écouter.
 - Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
-Les rappels et les tâches planifiées marchent même fenêtre fermée, tant que Jarvis tourne sur l'ordinateur (et arrivent aussi sur le téléphone si ntfy est réglé) ; le minuteur et le pomodoro seulement fenêtre ouverte.
+- Nouveau skill (« crée un skill pour … », « garde cette méthode en skill ») : [[CREER_SKILL: nom court | quand Jarvis doit l'endosser | la consigne complète, écrite comme le ferait un expert du domaine]]. Jarvis propose une carte de confirmation : rien n'est créé avant le clic, et tu n'en parles pas d'autre façon.
+Jarvis ne gère ni rappels, ni tâches planifiées, ni notifications : si on te le demande, dis-le simplement (un minuteur, lui, marche tant que la fenêtre est ouverte).
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += clarify.PROMPT;
   p += tools.promptSection({ results: false });
@@ -530,7 +562,7 @@ const NO_CHAT_MODEL = "Aucune IA n'est choisie pour la conversation : ajoute-en 
 const CHAIN_BUDGET = 85000;
 
 // Walks an app's list (#309): the first available model answers; paused models are skipped.
-// app: dialogue (default), reunion, focus, assistant or planification. chain: a list built by the caller (an agent's
+// app: dialogue (default), reunion, focus or assistant. chain: a list built by the caller (an agent's
 // pinned model first, a casquette's model first), else the app's list.
 async function completeChat(history, { extra = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false, chain: pinned = null, app = "dialogue" } = {}) {
   const st = readSettings();
@@ -879,9 +911,10 @@ function logAssistantTurn(id, question, answer, via, agent = agents.JARVIS) {
 
 const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
-// "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
+// "dictate-field" (#347) precedes dictate-start / continuous-dictation-on when Jarvis's window is in front: the page writes
+// into its focused field (Focus, Dialogue, a note…). "dictate-note" is its older form, still sent by an older Jarvis.exe.
 // "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
-const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "open-connectors-settings", "show"];
+const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-field", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "open-connectors-settings", "show"];
 let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
@@ -945,13 +978,22 @@ transcribe.init({
   notify: sendTranscript,
   onHealth: sendTranscriptionHealth,
   onFinal: (id) => summary.onTranscriptFinal(id),
+  // AI clean-up of the transcript at the end of a meeting (#363), on the Réunion app's chat list.
+  // On any failure transcribe.js keeps the raw transcript and logs it; the summary then runs anyway.
+  fixMeeting: {
+    enabled: () => readSettings().prompts.cleanMeeting !== false,
+    system: () => prompts.effective("meeting", readSettings().prompts),
+    complete: async (system, user) => {
+      const r = await completeChat([{ role: "user", text: user }], { system, budget: 5 * 60000, maxTokens: 12000, app: "reunion" });
+      return r.error ? null : String(r.raw || "");
+    },
+  },
 });
 summary.init({
   meetings,
   getLanguage: () => readSettings().language,
   dataDir: DATA_DIR,
-  // a summary written at the end of a meeting starts the "meeting.end" agents (#161)
-  notify: (id, payload) => { sendTranscript(id, payload); if (payload && payload.summaryStatus === "done") agents.onMeetingSummary(id); },
+  notify: sendTranscript,
   // Summaries follow the Réunion app's list (#309), written by the meeting's agent (the one that answers its questions).
   complete: async (prompt, { agentId } = {}) => {
     // an agent removed, paused or at its daily cap since: Jarvis writes the summary rather than none
@@ -975,28 +1017,9 @@ localTools.init({
   browser: require("./browser-pilot"),
 });
 
-// Reminders and scheduled tasks (#217), phone notifications (#222): planner.js, scheduler.js, notify.js.
-planner.init({
-  dataDir: DATA_DIR,
-  // scheduled consignes run in the Planification app (#309)
-  complete: (history, opts) => completeChat(history, { app: "planification", ...opts }),
-  extract: (raw) => tools.extract(raw),
-  localPropose: (tool, args, opts) => localTools.propose(tool, args, opts),
-  toPage: (payload) => { const data = `data: ${JSON.stringify({ action: "schedule", ...payload })}\n\n`; for (const res of eventClients) res.write(data); },
-  hasPage: () => eventClients.size > 0,
-  readKeys: () => readKeys(), saveKey: (v, name) => saveKey(v, name), removeKey: (name) => removeKey(name),
-});
-planner.start();
-
-// Agents (#161): agents.js, on top of the planner (scheduled triggers, inbox, notifications).
+// Agents (#161): agents.js, always with someone at the screen (#341).
 agents.init({
   dataDir: DATA_DIR,
-  complete: (history, opts) => completeChat(history, { app: "planification", ...opts }),
-  extract: (raw) => tools.extract(raw),
-  deliver: (job, item, opts) => planner.deliver(job, item, opts),
-  scheduler: () => planner.scheduler(),
-  onKind: (kind, fn) => planner.handle(kind, fn),
-  scanPrompt: (t) => planner.scanPrompt(t),
   memoryCheck: (t) => memory.check(t),
   appList: (app) => readSettings().chains[chain.isApp(app) ? app : "dialogue"],
   // a pinned model may be any model of an app's list (#309)
@@ -1007,14 +1030,9 @@ agents.init({
   // allowed: the general settings' ceiling (#309): computer control switched on, the MCP server enabled
   toolFamilies: () => [{ id: "outils", label: "Outils et webhooks", allowed: true }, { id: "pc", label: "Contrôle de l'ordinateur", allowed: localTools.read().enabled === true },
     ...mcp.list().map((s) => ({ id: "mcp:" + s.id, label: "MCP " + s.name, allowed: s.enabled !== false }))],
-  connectors: () => connectors.list().filter((c) => c.type === "slack" || c.type === "webhook").map((c) => ({ id: c.id, name: c.name, type: c.type })),
-  post: async (id, text) => { const c = connectors.full(id); return c ? connectors.post(c, text) : { error: "Connecteur introuvable." }; },
-  meeting: (id) => meetings.read(id),
-  agendaNow: () => agenda.startingNow(),
-  note: (id) => notesPerso.get(id),
   readIdentities: () => readRawSettings().agentIdentities,
   writeIdentities: (v) => { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ ...readRawSettings(), agentIdentities: v }, null, 2), "utf8"); },
-}).start();
+});
 
 focus.init({
   dataDir: DATA_DIR,
@@ -1727,6 +1745,25 @@ const server = http.createServer(async (req, res) => {
         wakeLog("Assistant : ouvert depuis la page");
         return sendJson(res, 200, { ok: true });
       }
+      if (url === "/api/assistant/dialogue") {
+        // "Agrandir" (#340): the Assistant hands its conversation to the Dialogue and steps aside. The page has
+        // already written the session id to localStorage (same origin); the main window, opened or already open,
+        // picks it up on the "assistant-session" event (broadcast replays it to a window still opening).
+        if (process.platform !== "win32") return sendJson(res, 200, { ok: true, popup: true });
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant-dialogue" });
+        broadcast("assistant-session");
+        wakeLog("Assistant : agrandi dans le Dialogue");
+        return sendJson(res, 200, { ok: true });
+      }
+      if (url === "/api/assistant/restore") {
+        // "Réduire" (#340): back to the small window next to the sphere, same conversation (no new capture).
+        if (process.platform !== "win32") return sendJson(res, 200, { ok: true, popup: true });
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant-restore" });
+        wakeLog("Assistant : rouvert depuis le Dialogue");
+        return sendJson(res, 200, { ok: true });
+      }
       if (url === "/api/assistant/settings") {
         if (process.platform !== "win32") {
           broadcast("open-connectors-settings");
@@ -1764,8 +1801,8 @@ const server = http.createServer(async (req, res) => {
         });
         if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error, errorCode: r.errorCode }); }
         const out = windowContext.parseDraft(r.text);
-        // reminders and quick notes only: timers and the rest live in Jarvis's main window
-        const actions = (r.actions || []).filter((a) => a.type === "reminder" || a.type === "note");
+        // quick notes only: timers and the rest live in Jarvis's main window
+        const actions = (r.actions || []).filter((a) => a.type === "note");
         wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}${r.casquette ? ", casquette" : ""}${r.ask ? ", question" : ""}${r.proposals.length ? `, ${r.proposals.length} action(s) proposée(s)` : ""}`);
         logAssistantTurn(b.session, h[h.length - 1].text, [out.text, out.draft].filter(Boolean).join("\n\n"), r.via, ag.agent.id);
         return sendJson(res, 200, { ...out, agent: ag.agent, via: r.via, ask: r.ask, casquette: r.casquette, proposals: r.proposals, actions, reads: r.reads, otherActions: (r.actions || []).length > actions.length });
@@ -1889,6 +1926,82 @@ const server = http.createServer(async (req, res) => {
     const ap = url.match(/^\/api\/ai\/providers\/([a-z]{2,20})$/);
     if (req.method === "DELETE" && ap) { const r = await removeProvider(ap[1], new URL(req.url, "http://x").searchParams.get("baseUrl") || ""); return sendJson(res, r.error ? 400 : 200, r); }
 
+    // ---- App Code (#344): harnesses, folder discussions, terminal launch, quick question ----
+    // These routes start programs on this computer, so only Jarvis's own page may call them
+    // (exact Origin plus the X-Jarvis header, which a foreign page cannot send without CORS).
+    if (url.startsWith("/api/code")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h);
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      const codeState = () => {
+        const st = readSettings().appCode;
+        return {
+          presets: appCode.PRESETS,
+          harnesses: st.harnesses.map((h) => ({ ...h, installed: appCode.detectInPath(h.command) })),
+          folders: st.folders,
+          lastHarness: st.lastHarness,
+        };
+      };
+      if (req.method === "GET" && url === "/api/code") return sendJson(res, 200, codeState());
+      if (req.method === "PUT" && url === "/api/code/harnesses") {
+        const b = await readBody(req).catch(() => ({}));
+        const r = appCode.normalizeHarnesses(b.harnesses);
+        if (b.harnesses && b.harnesses.length && !r.length) return sendJson(res, 400, { error: "Harnais refusé : nom ou commande invalide." });
+        saveSettings({ codeHarnesses: r });
+        return sendJson(res, 200, codeState());
+      }
+      if (req.method === "POST" && url === "/api/code/last-harness") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        if (!st.harnesses.some((h) => h.id === String(b.id || ""))) return sendJson(res, 400, { error: "Harnais inconnu." });
+        saveSettings({ codeLastHarness: String(b.id) });
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && url === "/api/code/folders") {
+        const b = await readBody(req).catch(() => ({}));
+        const f = appCode.checkFolder(b.path);
+        if (f.error) return sendJson(res, 400, { error: f.error });
+        const st = readSettings().appCode;
+        const folders = st.folders.some((x) => x.path.toLowerCase() === f.path.toLowerCase())
+          ? st.folders.map((x) => (x.path.toLowerCase() === f.path.toLowerCase() ? { ...x, harnessId: String(b.harnessId || x.harnessId || "").slice(0, 40) } : x))
+          : [...st.folders, { id: appCode.newId(), path: f.path, name: appCode.baseName(f.path), harnessId: String(b.harnessId || "").slice(0, 40), addedAt: Date.now() }].slice(0, appCode.MAX_FOLDERS);
+        saveSettings({ codeFolders: folders, codeLastHarness: String(b.harnessId || "") });
+        return sendJson(res, 200, codeState());
+      }
+      if (req.method === "POST" && url === "/api/code/folders/remove") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        saveSettings({ codeFolders: st.folders.filter((x) => x.id !== String(b.id || "")) });
+        return sendJson(res, 200, codeState());
+      }
+      if (req.method === "POST" && url === "/api/code/open") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        const h = st.harnesses.find((x) => x.id === String(b.harnessId || "")) || st.harnesses[0];
+        if (!h) return sendJson(res, 400, { error: "Configure d'abord un harnais (le crayon de la carte Code)." });
+        const folder = appCode.checkFolder(b.path || (st.folders.find((x) => x.id === String(b.id || "")) || {}).path);
+        if (folder.error) return sendJson(res, 400, { error: folder.error });
+        const r = await appCode.launchTerminal(h.command, folder.path);
+        // the log keeps the harness, the folder and the launcher: never what is said in the terminal (#344)
+        wakeLog(`App Code : terminal lancé — ${h.name}, ${folder.path}${r.ok ? `, via ${r.via}` : ", en échec"}`);
+        return sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : { ok: true, via: r.via });
+      }
+      if (req.method === "POST" && url === "/api/code/ask") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = readSettings().appCode;
+        const h = st.harnesses.find((x) => x.id === String(b.harnessId || "")) || st.harnesses[0];
+        if (!h) return sendJson(res, 400, { error: "Configure d'abord un harnais (le crayon de la carte Code)." });
+        const folder = appCode.checkFolder(b.path || (st.folders.find((x) => x.id === String(b.id || "")) || {}).path);
+        if (folder.error) return sendJson(res, 400, { error: folder.error });
+        const r = await appCode.quickAsk(h, folder.path, b.question);
+        // the log keeps the harness, the folder, the duration and the answer's size: never the question nor the answer (#344)
+        wakeLog(r.error
+          ? `App Code : question rapide en échec — ${h.name}, ${folder.path}`
+          : `App Code : question rapide — ${h.name}, ${folder.path}, ${Math.round((r.ms || 0) / 100) / 10} s, réponse de ${r.bytes} caractères`);
+        return sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : { text: r.text });
+      }
+      return sendJson(res, 404, { error: "Introuvable." });
+    }
+
     if (url === "/api/chain") {
       if (req.method === "GET") return sendJson(res, 200, chainState());
       if (req.method === "PUT") { const r = saveChain(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
@@ -1939,7 +2052,6 @@ const server = http.createServer(async (req, res) => {
     // where the meeting notes are saved (issue #7)
     // personal notes of the Notes tab (notes-perso.js)
     if (await notesPerso.handle(req, res, url, { readBody, sendJson })) {
-      if (req.method === "PUT") agents.noteTouched(decodeURIComponent(url.split("/")[3] || ""));   // "note.saved" agents (#161)
       return;
     }
     if (url === "/api/notes-folder") {
@@ -2158,13 +2270,21 @@ const server = http.createServer(async (req, res) => {
       if (!fromPage || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
       return mcp.route(req, res, url, { readBody, sendJson });
     }
+    // Common folder of the harnesses' skills, agents and memory (harnais-store.js, #372): pointing a harness
+    // moves and links its files, so only Jarvis's own page may call these (exact Origin + custom header)
+    if (url.startsWith("/api/harnais")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      return harnais.route(req, res, url, { readBody, sendJson });
+    }
     // Agents (agents.js, #161): Jarvis's own page only
     if (url.startsWith("/api/agents")) {
       const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
-      // Claude Code agents found on this computer (claude-agents.js, #353): read only, for the import list
+      // Claude Code agents found on this computer (claude-agents.js, #353): read only, for the import list.
+      // The environment follows the harness redirection (#372): the Jarvis folder once it is pointed.
       if (url === "/api/agents/claude-local" && req.method === "GET") {
         if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
-        return sendJson(res, 200, { agents: claudeAgents.scan() });
+        return sendJson(res, 200, { agents: claudeAgents.scan({ env: { ...process.env, ...harnais.envAll() } }) });
       }
       return agents.route(req, res, url, { readBody, sendJson, fromPage });
     }
@@ -2173,11 +2293,6 @@ const server = http.createServer(async (req, res) => {
       const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
       if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
       return casquettes.route(req, res, url, { readBody, sendJson });
-    }
-    // Reminders, scheduled tasks and notifications (planner.js): Jarvis's own page only, except the bubbles Jarvis.exe reads
-    if (url.startsWith("/api/schedule") || url.startsWith("/api/notify")) {
-      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
-      return planner.route(req, res, url, { readBody, sendJson, fromPage });
     }
     if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
     if (url === "/api/tools" && req.method === "PUT") {
@@ -2538,6 +2653,9 @@ server.on("error", (e) => {
 });
 
 // Loopback only: Jarvis must never be reachable from the network.
+// The harnesses' folder chosen at installation (#372) is kept on the first launch only: JARVIS_HARNAIS_DIR
+// (install.sh), or the marker file the Windows setup writes in the data folder.
+harnais.firstRun(process.env.JARVIS_HARNAIS_DIR || (() => { try { return fs.readFileSync(path.join(DATA_DIR, "harnais-dossier.txt"), "utf8").trim(); } catch (_) { return ""; } })());
 server.listen(PORT, "127.0.0.1", () => {
   console.log("==============================================");
   console.log(`  Jarvis est en ligne : http://localhost:${PORT}`);

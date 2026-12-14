@@ -19,6 +19,8 @@ assert.ok(make("en").isStopPhrase("That's all."));
 assert.ok(!make("en").isStopPhrase("stop the container"));
 assert.ok(make("ru").isStopPhrase("Стоп!"));
 assert.ok(make("ja").isStopPhrase("もういい"));
+assert.ok(make("de").isStopPhrase("Das war's!"));
+assert.ok(make("it").isStopPhrase("È tutto."));
 assert.ok(make("ar").isStopPhrase("توقف"));
 assert.ok(make("hi").isStopPhrase("रुको"));
 assert.ok(make("zh").isStopPhrase("停止。"));
@@ -26,7 +28,7 @@ assert.ok(make("es").isStopPhrase("Basta"));
 assert.ok(make("pt").isStopPhrase("É tudo"));
 assert.ok(make("bn").isStopPhrase("থামো"));
 assert.ok(make("de").isStopPhrase("stop"), "unknown language still knows stop");
-assert.deepStrictEqual(Object.keys(v.STOP_PHRASES).sort(), ["ar", "bn", "en", "es", "fr", "hi", "ja", "pt", "ru", "zh"]);
+assert.deepStrictEqual(Object.keys(v.STOP_PHRASES).sort(), ["ar", "bn", "de", "en", "es", "fr", "hi", "it", "ja", "pt", "ru", "zh"]);
 
 const { isHallucination } = require("../stt")._test;
 for (const t of ["Merci d'avoir regardé cette vidéo !", "Thank you for watching", "[Musique]", "*bruit*", "merci. merci. merci.", "Merci. Merci. Merci. Merci.", "Thank you. Thank you. Thank you.", "...", "- -", "♪"]) assert.ok(isHallucination(t), t);

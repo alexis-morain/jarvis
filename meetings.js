@@ -278,6 +278,8 @@ function chunk(c) {
     index: +c.index || 0,
     offset: +c.offset || 0,
     duration: +c.duration || 0,
+    // seconds of this chunk already heard by the previous one (#363), 0 for an older recorder
+    overlap: +c.overlap || 0,
     micPeak: +c.micPeak || 0,
     sysPeak: +c.sysPeak || 0,
     mic: inside(c.mic) ? rel(c.mic) : null,

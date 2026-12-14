@@ -5,6 +5,11 @@ const path = require("path");
 const { spawn } = require("child_process");
 
 const RATE = 16000;
+// The last seconds of a chunk are written again at the head of the next one (#363): a word cut at the
+// boundary is then heard whole by at least one of the two chunks. transcribe.js drops the repeated
+// segments at assembly (chunk.overlap says how much of the chunk was already in the previous one).
+const OVERLAP_SECONDS = 1.5;
+const TAIL_BYTES = Math.round(RATE * OVERLAP_SECONDS) * 2;
 
 let meetings = null;
 let chunkSeconds = 60;
@@ -92,6 +97,7 @@ class Track {
     this.proc = null;
     this.stopping = false;
     this.live = null;   // copy of the new audio for the live stream (#159), null when off
+    this.tail = null;   // end of the previous chunk, prepended to the next one (#363)
   }
 
   start() {
@@ -216,7 +222,13 @@ function sendStatus(s, recording) {
 }
 
 function flush(s, last) {
-  const a = s.mic.take(), b = s.sys.take();
+  const a0 = s.mic.take(), b0 = s.sys.take();
+  const a = s.mic.tail ? Buffer.concat([s.mic.tail, a0]) : a0;
+  const b = s.sys.tail ? Buffer.concat([s.sys.tail, b0]) : b0;
+  // How much of this chunk was already heard by the previous one (its tail), in seconds.
+  const overlap = Math.round((Math.max(s.mic.tail ? s.mic.tail.length : 0, s.sys.tail ? s.sys.tail.length : 0) / 2 / RATE) * 100) / 100;
+  s.mic.tail = null;
+  s.sys.tail = null;
   const len = Math.max(a.length, b.length) >> 1;
   if (!len && !last) return;
   const now = elapsed(s);
@@ -226,14 +238,21 @@ function flush(s, last) {
   // transcribe.js removes the audio folder once it has emptied it, possibly between two chunks.
   try { fs.mkdirSync(s.dir, { recursive: true }); writeWav(micFile, a, len); writeWav(sysFile, b, len); }
   catch (e) { console.error("Écriture audio :", e.message); return; }
+  // The file starts `overlap` before the logical boundary: the segments' absolute times stay right.
   const c = {
-    id: s.id, index: s.index, offset: Math.round(s.chunkStart * 100) / 100,
+    id: s.id, index: s.index, offset: Math.round((s.chunkStart - overlap) * 100) / 100,
     duration: Math.round((len / RATE) * 100) / 100,
+    ...(overlap > 0 ? { overlap } : {}),
     micPeak: Math.round(rms(a) * 10000) / 10000, sysPeak: Math.round(rms(b) * 10000) / 10000,
     mic: micFile, sys: sysFile, last,
   };
   s.index++;
   s.chunkStart = now;
+  // Keep the end of this chunk for the head of the next one (nothing kept on the very last chunk).
+  if (!last) {
+    if (a.length) s.mic.tail = a.subarray(Math.max(0, a.length - TAIL_BYTES));
+    if (b.length) s.sys.tail = b.subarray(Math.max(0, b.length - TAIL_BYTES));
+  }
   // Registered before the final status, so the end of the meeting already sees its last chunk.
   try { meetings.chunk(c); } catch (e) { console.error("Morceau audio :", e.message); }
 }
@@ -271,4 +290,4 @@ function init(opts = {}) {
   return true;
 }
 
-module.exports = { init, available, unavailableMessage, firstUseNotice, _test: { linuxCommand, errorMessage, writeWav, rms } };
+module.exports = { init, available, unavailableMessage, firstUseNotice, _test: { linuxCommand, errorMessage, writeWav, rms, flush, OVERLAP_SECONDS } };

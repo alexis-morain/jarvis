@@ -218,14 +218,15 @@ let recState = { active: false };
 window.isMeetingRecording = () => !!(recState.active && (recState.recording || recState.stopping));
 
 // Four views (#152, order #192): "notes" (Réunions tab, meetings, the default), "dialog", "perso" (Notes tab, personal notes),
-// "home" (cards of all tabs, #236: no tab lit, never remembered across launches).
+// "home" (cards of all tabs, #236: no tab lit, never remembered across launches), "code" (App Code, #344).
 function showView(v) {
-  const view = v === "notes" || v === "perso" || v === "home" ? v : "dialog";
+  const view = v === "notes" || v === "perso" || v === "home" || v === "code" ? v : "dialog";
   const notes = view === "notes";
   document.documentElement.dataset.view = view;
   $("notes").hidden = !notes;
   if ($("perso")) $("perso").hidden = view !== "perso";
   if ($("home")) $("home").hidden = view !== "home";
+  if ($("code")) { $("code").hidden = view !== "code"; if (view === "code" && window.CodeView) window.CodeView.refresh(); }
   $("view-notes").classList.toggle("on", notes);
   $("view-dialog").classList.toggle("on", view === "dialog");
   if ($("view-perso")) $("view-perso").classList.toggle("on", view === "perso");
@@ -539,7 +540,7 @@ function insertIntoMeetingNote(text) {
   const persoInsert = window.insertDictation, persoCan = window.canDictateIntoNote;
   window.insertDictation = (text) => (meetingNoteOpen() ? insertIntoMeetingNote(text) : persoInsert && persoInsert(text));
   window.canDictateIntoNote = () => meetingNoteOpen() || !!(persoCan && persoCan());
-  // The launcher routes Ctrl + Windows by view: "notes" = dictate into the open note, "dialog" = talk to Jarvis.
+  // The view, still reported for an older Jarvis.exe that routes Ctrl + Windows by it (since #347 it sends dictate-field).
   window.reportView = () => {
     const view = window.canDictateIntoNote() ? "notes" : "dialog";
     fetch("/api/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ view }), signal: AbortSignal.timeout(5000) }).catch(() => {});

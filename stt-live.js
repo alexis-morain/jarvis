@@ -12,7 +12,7 @@ const BUFFER_MAX = RATE * 2 * 10;      // audio kept while (re)connecting: 10 s,
 const STABLE_MS = 60000;               // a session that lived this long resets the failure count
 
 // BCP-47 hints for the app's languages (codes from the Live transcription docs); unknown = automatic detection.
-const LANG = { fr: "fr-FR", en: "en-US", es: "es-ES", pt: "pt-BR", ru: "ru-RU", zh: "cmn-Hans-CN", ja: "ja-JP", hi: "hi-IN", bn: "bn-IN", ar: "ar-EG" };
+const LANG = { fr: "fr-FR", en: "en-US", es: "es-ES", de: "de-DE", it: "it-IT", pt: "pt-BR", ru: "ru-RU", zh: "cmn-Hans-CN", ja: "ja-JP", hi: "hi-IN", bn: "bn-IN", ar: "ar-EG" };
 
 const available = (WS = globalThis.WebSocket) => typeof WS === "function";
 

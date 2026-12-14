@@ -50,16 +50,17 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 
 | To… | Do… |
 |---|---|
-| Talk once | **Hold Ctrl + Windows**, speak, then let go: Jarvis opens, listens, and answers when you let go. |
-| Continuous dictation | **Hold Ctrl and press Windows twice** in another app, or in Jarvis while it shows Notes: the text is written phrase by phrase, in the app or in the open note, until you press Ctrl + Windows again. It never opens Dialog. You can type or correct while it listens: only a new Ctrl + Windows press stops it. While it is on, the small sphere turns green with a pulsing ring. |
-| Turn on hands-free mode | **Hold Ctrl and press Windows twice** while Jarvis shows Dialog, or say "Jarvis" if you turned that on: Jarvis keeps listening. |
-| Turn off hands-free or continuous dictation | **Ctrl + Windows** (a single press). |
+| Talk once | **Hold Ctrl + Space**, speak, then let go: Jarvis opens Dialog, listens, and answers when you let go. |
+| Continuous dictation | **Hold Ctrl and press Windows twice**, in another app or in Jarvis: the text is written phrase by phrase into the field you are in (app, open note, Focus, Dialog…), until you press Ctrl + Windows again. It never opens Dialog. You can type or correct while it listens: only a new Ctrl + Windows press stops it. While it is on, the small sphere turns green with a pulsing ring. |
+| Turn on hands-free mode | **Hold Ctrl and press Space twice**, from any window, or say "Jarvis" if you turned that on: Dialog opens and Jarvis keeps listening. |
+| Turn off hands-free mode | **Ctrl + Space** (a single press). |
+| Turn off continuous dictation | **Ctrl + Windows** (a single press). |
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
-| Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Windows to answer it). |
+| Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Space to answer it). |
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
-| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
-| Dictate into a note | In Notes or Réunion, with a note open, **hold Ctrl + Windows**: the text is inserted where the cursor is (or over the selected text) when you let go, with no switch to Dialog. With no note open, Jarvis says so and does nothing. |
+| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
+| Dictate inside Jarvis | **Hold Ctrl + Windows** in a Jarvis field (Focus, Assistant, the Dialog bar…): the text is written there when you let go, without being sent. In Notes or Réunion, with a note open, it is inserted where the cursor is (or over the selected text). With no field to write in, Jarvis says so and does nothing. |
 | Ask about your window | **Hold Alt + Windows** in any app, ask your question, let go: Jarvis captures that window, opens and answers with what it sees in mind. |
 | Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
 | Answer length, AI model | **Sliders** button in the text bar. |
@@ -126,7 +127,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database of the chosen Notion connector, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
-- In Réunion and in Notes, hands-free mode turns off (otherwise Jarvis would answer the meeting or your dictation). Holding Ctrl + Windows in Notes or Réunion, with a note open, dictates into the note (at the cursor, or at the end if the cursor isn't in it) instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
+- In Réunion and in Notes, hands-free mode turns off (otherwise Jarvis would answer the meeting or your dictation). Holding Ctrl + Windows in Notes or Réunion, with a note open, dictates into the note (at the cursor, or at the end if the cursor isn't in it); Ctrl + Space opens Dialogue to talk to Jarvis.
 
 **Call Jarvis by name**: Réglages > **Voix** (Voice) > tick **Appeler Jarvis par son nom** (Call Jarvis by name). With the window open, say "Jarvis, …" followed by your question (or "Jarvis", then your question). A small **Dis « Jarvis »** (Say "Jarvis") pill shows it is listening. It pauses automatically while a meeting is being recorded.
 
@@ -143,7 +144,6 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 When you ask, Jarvis **proposes** the action in the chat with what it will send: nothing goes out until you click **Confirmer** (Confirm), or say "oui, confirme" (yes, confirm).
 
 **Small voice actions** (while the Jarvis window is open):
-- "Rappelle-moi dans 20 minutes d'appeler Paul" (remind me in 20 minutes to call Paul): a reminder at the right time (spoken aloud, with a small sound).
 - "Lance un minuteur de 10 minutes pour les pâtes" (start a 10-minute timer for the pasta), "lance un Pomodoro" (start a Pomodoro: 4 × 25 min with 5-minute breaks, adjustable): a pill at the top right shows the time left; × cancels it.
 - "Combien font 18 % de 2 450 ?" (what is 18% of 2,450?), "5 miles en kilomètres ?" (5 miles in kilometres?): Jarvis works it out and tells you.
 - "Jarvis, note que je dois rappeler le garage" (Jarvis, note that I must call the garage back): the line is added to the open note, otherwise to the **Notes rapides** (Quick notes) note.
@@ -160,7 +160,7 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
-**Change the shortcuts**: Settings > Voix (Voice) > Keyboard shortcuts. Click a shortcut, press the keys you want and let go; for a double press (like Ctrl + Windows + Windows), keep the other keys down and press the last one twice. Jarvis refuses a combination another shortcut already uses, or one that would get in the way of typing (Ctrl + C, a lone letter…). **Default** restores the original keys, **Turn off** disables hands-free or the assistant. The change works at once, without restarting. Shortcuts are kept in `raccourcis.json`. Jarvis's help texts still name the original shortcuts.
+**Change the shortcuts**: Settings > Voix (Voice) > Keyboard shortcuts. Click a shortcut, press the keys you want and let go; for a double press (like Ctrl + Windows + Windows), keep the other keys down and press the last one twice. Jarvis refuses a combination another shortcut already uses, or one that would get in the way of typing (Ctrl + C, a lone letter…). **Default** restores the original keys, **Turn off** disables the shortcut (except **Dicter**). The change works at once, without restarting. Shortcuts are kept in `raccourcis.json`. Jarvis's help texts still name the original shortcuts.
 
 **The assistant (Alt + Windows)**: the capture is only the window you are in (or, if that is Jarvis, the last one you used), taken when you press the keys. It goes with your question to the "Conversation and summaries" AI, which must read images (Gemini, Claude, GPT-4o…): otherwise Jarvis says so. It is never saved, and is forgotten if you say nothing. Jarvis refuses password managers (KeePass, Bitwarden, 1Password…) and private browsing, as for "Read the screen".
 

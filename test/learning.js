@@ -1,6 +1,6 @@
 // Plain node check, through server.js with a mocked Gemini (test/fixtures/fetch-mock-learning.js), of:
 // savoir-faire (#219: index in the prompt, read in the same turn, filter), what Jarvis learns (#221: proposals,
-// "ask before saving" off, corrections in 10 languages, undo, end-of-session review) and MCP tools described on demand (#223).
+// "ask before saving" off, corrections in 12 languages, undo, end-of-session review) and MCP tools described on demand (#223).
 // Run: node test/learning.js
 const assert = require("assert");
 const fs = require("fs");
