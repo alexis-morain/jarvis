@@ -325,28 +325,6 @@ class TrayContext : ApplicationContext
             }
         }) { IsBackground = true, Name = "rendez-vous" }.Start();
 
-        // Reminders and scheduled tasks of the server (#217): queued for us only while Jarvis's page is closed
-        new Thread(() =>
-        {
-            while (!quitting)
-            {
-                Thread.Sleep(15000);
-                try
-                {
-                    var items = Net.PendingNotifications();
-                    if (items.Count == 0) continue;
-                    string title = items.Count == 1 ? items[0][0] : "Jarvis";
-                    var lines = new System.Collections.Generic.List<string>();
-                    foreach (var it in items) lines.Add(items.Count == 1 ? it[1] : it[0] + " : " + it[1]);
-                    string text = string.Join("\n", lines.ToArray());
-                    if (text.Length > 250) text = text.Substring(0, 249) + "…";
-                    if (text.Length == 0) text = title;
-                    OnUi(() => tray.ShowBalloonTip(10000, title, text, ToolTipIcon.Info));
-                }
-                catch { }
-            }
-        }) { IsBackground = true, Name = "notifications" }.Start();
-
         new Thread(() =>
         {
             bool ok = JarvisLauncher.EnsureServer();
@@ -2828,29 +2806,6 @@ static class Net
         string start = Convert.ToString(ev["start"]);
         string time = DateTime.Parse(start, null, System.Globalization.DateTimeStyles.RoundtripKind).ToLocalTime().ToString("HH:mm");
         return new[] { Convert.ToString(ev["id"]), Convert.ToString(ev["title"]), time };
-    }
-
-    // Bubbles waiting on the server (planner.js / notify.js), read once: [title, text] each.
-    public static System.Collections.Generic.List<string[]> PendingNotifications()
-    {
-        var list = new System.Collections.Generic.List<string[]>();
-        var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + "/api/notify/pending");
-        req.Proxy = null;
-        req.Timeout = 5000;
-        string body;
-        using (var resp = req.GetResponse())
-        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) body = sr.ReadToEnd();
-        var json = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(body) as System.Collections.Generic.Dictionary<string, object>;
-        if (json == null || !json.ContainsKey("items")) return list;
-        var items = json["items"] as object[];
-        if (items == null) return list;
-        foreach (var o in items)
-        {
-            var d = o as System.Collections.Generic.Dictionary<string, object>;
-            if (d == null) continue;
-            list.Add(new[] { Convert.ToString(d.ContainsKey("title") ? d["title"] : "Jarvis"), Convert.ToString(d.ContainsKey("text") ? d["text"] : "") });
-        }
-        return list;
     }
 
     public static void PostJson(string path, Dictionary<string, object> d)

@@ -144,7 +144,6 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu'il va envoyer : rien ne part avant que tu cliques « Confirmer » (ou que tu dises « oui, confirme »).
 
 **Petites actions à la voix** (tant que la fenêtre de Jarvis est ouverte) :
-- « Rappelle-moi dans 20 minutes d'appeler Paul » : rappel à l'heure dite (dit à voix haute, avec un petit son).
 - « Lance un minuteur de 10 minutes pour les pâtes », « lance un Pomodoro » (4 × 25 min, 5 min de pause, modifiable) : une pastille en haut à droite montre le temps restant ; × pour annuler.
 - « Combien font 18 % de 2 450 ? », « 5 miles en kilomètres ? » : Jarvis calcule et te dit le résultat.
 - « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à la note ouverte, sinon à la note « Notes rapides ».

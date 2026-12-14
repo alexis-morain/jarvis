@@ -609,7 +609,7 @@
       const saved = await api("PUT", "/api/ai/chains", { dictation: bare(next.dictation) });
       if (saved.error || !saved.providers) return;
       ai = normalize(saved);
-      for (const appId of ["dialogue", "reunion", "focus", "assistant", "planification"]) {
+      for (const appId of ["dialogue", "reunion", "focus", "assistant"]) {
         const body = { models: bare(next.chat) };
         if (appId === "reunion") body.transcriptionModels = bare(next.transcription);
         const r = await api("PUT", "/api/apps/" + appId + "/models", body);
