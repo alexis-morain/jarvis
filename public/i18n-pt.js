@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.strings, {
   "Casquettes": "Chapéus",
   "Casquette": "Chapéu",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "Especialidades que seus agentes vestem quando precisam: SEO, gerente de marketing, revisor… Jarvis, Iris ou um dos seus agentes coloca o chapéu quando seu pedido pede.",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "Especialidades que os seus agentes assumem quando preciso: SEO, responsável de marketing, revisor… Jarvis ou um dos seus agentes usa o skill quando o seu pedido pede.",
   "+ Nouvelle casquette": "+ Novo chapéu",
   "Nom de la casquette (ex. : Expert SEO)": "Nome do chapéu (ex.: Especialista em SEO)",
   "En une ligne : quand la prendre": "Em uma linha: quando usá-lo",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Automatique": "Automático",
   "Au besoin": "Quando precisar",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "Para um timer ou um pomodoro, peça na janela principal do Jarvis.",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "Na janela Agentes, crie chapéus (Especialista em SEO, gerente de marketing…): Jarvis, Iris e seus agentes os usam quando seu pedido pede.",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "No topo do Assistente (Ctrl + clique na esfera), escolha o modelo de IA e o chapéu que ele usa.",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "Quando seu pedido é ambíguo, o Jarvis faz uma pergunta com respostas para clicar, em vez de adivinhar.",
 });

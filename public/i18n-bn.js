@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.strings, {
   "Casquettes": "ভূমিকা",
   "Casquette": "ভূমিকা",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "দক্ষতা যা তোমার এজেন্টরা দরকার হলে গ্রহণ করে: SEO, মার্কেটিং প্রধান, প্রুফরিডার… তোমার অনুরোধে দরকার হলে Jarvis, Iris বা তোমার কোনো এজেন্ট এই ভূমিকা নেয়।",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "যে দক্ষতাগুলো তোমার এজেন্টরা প্রয়োজনে নেয়: SEO, মার্কেটিং প্রধান, প্রুফরিডার… তোমার অনুরোধ উপযুক্ত হলে Jarvis বা তোমার কোনো এজেন্ট সেই skill ব্যবহার করে।",
   "+ Nouvelle casquette": "+ নতুন ভূমিকা",
   "Nom de la casquette (ex. : Expert SEO)": "ভূমিকার নাম (যেমন: SEO বিশেষজ্ঞ)",
   "En une ligne : quand la prendre": "এক লাইনে: কখন নেবে",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Automatique": "স্বয়ংক্রিয়",
   "Au besoin": "দরকার হলে",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "টাইমার বা পোমোডোরোর জন্য Jarvis-এর মূল উইন্ডোতে বলো।",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "এজেন্ট উইন্ডোতে ভূমিকা তৈরি করো (SEO বিশেষজ্ঞ, মার্কেটিং প্রধান…): তোমার অনুরোধে দরকার হলে Jarvis, Iris ও তোমার এজেন্টরা সেগুলো নেয়।",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "সহকারীর উপরে (গোলকে Ctrl + ক্লিক) এর AI মডেল ও ভূমিকা বেছে নাও।",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "তোমার অনুরোধ অস্পষ্ট হলে Jarvis অনুমান না করে ক্লিক করার মতো উত্তরসহ একটি প্রশ্ন করে।",
 });

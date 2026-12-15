@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.strings, {
   "Casquettes": "القبعات",
   "Casquette": "قبعة",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "خبرات يرتديها وكلاؤك عند الحاجة: تحسين محركات البحث، مسؤول التسويق، مدقق لغوي… يرتدي Jarvis أو Iris أو أحد وكلائك القبعة عندما يتطلب طلبك ذلك.",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "خبرات يتولاها وكلاؤك عند الحاجة: تحسين محركات البحث، مسؤول التسويق، مدقق لغوي… يستخدم Jarvis أو أحد وكلائك الـ skill عندما يتطلب طلبك ذلك.",
   "+ Nouvelle casquette": "+ قبعة جديدة",
   "Nom de la casquette (ex. : Expert SEO)": "اسم القبعة (مثلًا: خبير SEO)",
   "En une ligne : quand la prendre": "في سطر واحد: متى ترتديها",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Automatique": "تلقائي",
   "Au besoin": "عند الحاجة",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "للمؤقت أو البومودورو، اطلبه من نافذة Jarvis الرئيسية.",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "في نافذة الوكلاء، أنشئ قبعات (خبير SEO، مسؤول التسويق…): يرتديها Jarvis وIris ووكلاؤك عندما يتطلب طلبك ذلك.",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "في أعلى المساعد (Ctrl + نقرة على الكرة)، اختر نموذج الذكاء الاصطناعي والقبعة التي يرتديها.",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "عندما يكون طلبك غامضًا، يطرح Jarvis سؤالًا مع إجابات للنقر بدلًا من التخمين.",
 });

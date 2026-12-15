@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.strings, {
   "Casquettes": "ロール",
   "Casquette": "ロール",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "エージェントが必要に応じてかぶる専門性：SEO、マーケティング責任者、校正者…… リクエストに合うとき、Jarvis、Iris、またはあなたのエージェントがその帽子をかぶります。",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "必要に応じてエージェントが担う専門分野：SEO、マーケティング責任者、校正者…。依頼に合うとき、Jarvis またはいずれかのエージェントがその skill を使います。",
   "+ Nouvelle casquette": "+ 新しいロール",
   "Nom de la casquette (ex. : Expert SEO)": "ロール名（例：SEO エキスパート）",
   "En une ligne : quand la prendre": "一行で：いつ使うか",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Automatique": "自動",
   "Au besoin": "必要に応じて",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "タイマーやポモドーロは Jarvis のメインウィンドウで頼んでください。",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "「エージェント」ウィンドウでロール（SEO エキスパート、マーケティング責任者…）を作成しましょう。リクエストに合うとき、Jarvis、Iris、エージェントが使います。",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "アシスタント（球を Ctrl + クリック）の上部で、AI モデルと使うロールを選べます。",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "リクエストがあいまいなとき、Jarvis は推測せずに、クリックで答えられる質問をします。",
 });

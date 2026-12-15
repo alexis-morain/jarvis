@@ -1,4 +1,4 @@
-// Agent identities: the name, avatar, personality and voice of every agent, built-in (Jarvis, Notes, Nora, Timo)
+// Agent identities: the name, avatar, personality and voice of every agent, built-in (Jarvis)
 // or added (agents.json). One store fed by GET /api/agents, read by the home page, the Dialogue bubbles,
 // the agents window and the voice. The built-in ones are saved through PUT /api/agents/<id>/identity.
 (() => {

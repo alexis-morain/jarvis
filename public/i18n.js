@@ -1534,7 +1534,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // casquettes and clarifying questions (#302: casquettes-ui.js, ask-card.js, assistant-ui.js, tips.js)
     "Casquettes": "Hats",
     "Casquette": "Hat",
-    "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "Areas of expertise your agents put on when needed: SEO, marketing lead, proofreader… Jarvis, Iris or one of your agents wears the hat when your request calls for it.",
+    "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "Areas of expertise your agents take on when needed: SEO, marketing lead, proofreader… Jarvis or one of your agents uses the skill when your request calls for it.",
     "+ Nouvelle casquette": "+ New hat",
     "Nom de la casquette (ex. : Expert SEO)": "Hat name (e.g. SEO expert)",
     "En une ligne : quand la prendre": "In one line: when to wear it",
@@ -1561,7 +1561,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Automatique": "Automatic",
     "Au besoin": "When needed",
     "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "For a timer or a pomodoro, ask in Jarvis's main window.",
-    "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "In the Agents window, create hats (SEO expert, marketing lead…): Jarvis, Iris and your agents put them on when your request calls for it.",
     "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "At the top of the Assistant (Ctrl + click on the sphere), pick its AI model and the hat it wears.",
     "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "When your request is unclear, Jarvis asks you a question with answers to click instead of guessing.",
     // meeting « Envoyer vers » Notion: relations with search, more connectors (#337, #339)

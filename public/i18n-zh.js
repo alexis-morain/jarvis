@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.strings, {
   "Casquettes": "角色",
   "Casquette": "角色",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "你的智能体在需要时戴上的专业身份：SEO、市场负责人、校对……当你的请求需要时，Jarvis、Iris 或你的某个智能体会戴上这顶帽子。",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "你的智能体在需要时承担的专长：SEO、市场负责人、校对……当你的请求适合时，Jarvis 或你的某个智能体会使用该 skill。",
   "+ Nouvelle casquette": "+ 新建角色",
   "Nom de la casquette (ex. : Expert SEO)": "角色名称（例如：SEO 专家）",
   "En une ligne : quand la prendre": "一句话说明：何时使用",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Automatique": "自动",
   "Au besoin": "按需",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "计时器或番茄钟请在 Jarvis 主窗口中提出。",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "在“智能体”窗口中创建角色（SEO 专家、市场负责人……）：当你的请求需要时，Jarvis、Iris 和你的智能体会使用它们。",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "在助手顶部（按住 Ctrl 点击小球），选择它的 AI 模型和所用角色。",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "当你的请求不明确时，Jarvis 会提出一个带可点击答案的问题，而不是瞎猜。",
 });
