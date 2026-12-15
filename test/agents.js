@@ -31,9 +31,20 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
 
 (async () => {
   // older agents: only the triggers with someone at the screen remain, a button when none is left
-  assert.deepStrictEqual(agents.state().agents.map((a) => a.triggers), [[{ type: "manual" }], [{ type: "voice", keyword: "ancien mot" }]]);
-  assert.strictEqual(agents.state().agents[0].delivery, undefined, "no delivery any more");
+  const olds = () => agents.state().agents.filter((a) => a.id.startsWith("old"));
+  assert.deepStrictEqual(olds().map((a) => a.triggers), [[{ type: "manual" }], [{ type: "voice", keyword: "ancien mot" }]]);
+  assert.strictEqual(olds()[0].delivery, undefined, "no delivery any more");
   assert.ok(agents.remove("old01").ok && agents.remove("old02").ok);
+
+  // #478: three agents set up once beside Jarvis, after the user's own; deletable, and never back once deleted
+  assert.deepStrictEqual(agents.state().agents.map((a) => a.id), ["recherche-web", "redaction", "bidouille"]);
+  const bid = agents.state().agents.find((a) => a.id === "bidouille");
+  assert.deepStrictEqual(bid.capabilities.tools, ["outils", "pc"], "Bidouille has every permission");
+  assert.deepStrictEqual(agents.state().agents.find((a) => a.id === "redaction").capabilities.tools, []);
+  for (const id of ["recherche-web", "redaction", "bidouille"]) assert.ok(agents.remove(id).ok, id + " can be deleted");
+  assert.ok(agents.remove("jarvis").error, "Jarvis cannot");
+  agents.init(agents._test.deps());   // read again from the disk
+  assert.deepStrictEqual(agents.state().agents.map((a) => a.id), [], "a deleted default agent does not come back");
   assert.ok(!/"seen"|meeting\.end|"phone"/.test(fs.readFileSync(path.join(dataDir, "agents.json"), "utf8")), "saved without the old fields");
 
   // App > Agent > Skills (#309): Jarvis is the only agent shipped with the app; the apps are not agents

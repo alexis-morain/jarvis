@@ -49,6 +49,14 @@
     ["sequence", "Séquences d'actions validées en une fois", false],
     ["browser", "Navigateur piloté (profil Chrome séparé)", false],
     ["files", "Gérer les fichiers : lister, chercher, renommer, ranger", false],
+    ["shell", "Lancer des commandes en arrière-plan (convertir, compresser…), sans fenêtre", false],
+  ];
+  // the approval mode (#478): one for Jarvis and every agent
+  const MODES = [
+    ["ask", "Demander à chaque fois", "Chaque action t'est proposée avant de partir (les lectures et recherches exceptées)."],
+    ["edits", "Accepter les modifications de fichiers", "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé."],
+    ["smart", "Intelligent : demander pour les actions risquées", "Tout part tout de suite, sauf ce qui supprime, va sur internet, installe, touche au système ou sort des dossiers autorisés."],
+    ["auto", "Autonome : tout autoriser", "Rien n'est demandé. À réserver aux tâches que tu surveilles."],
   ];
   const KNOWN = { downloads: "Téléchargements", desktop: "Bureau", pictures: "Images", screenshots: "Captures d'écran", documents: "Documents" };
   let state = null;
@@ -111,6 +119,21 @@
       fams.append(row);
     }
     sec.append(fams);
+
+    sec.append(el("h3", "", "Autorisations"));
+    sec.append(el("p", "muted small", "Pour Jarvis et tous les agents. Une action proposée après la lecture d'une page web ou d'une fenêtre est toujours redemandée, quel que soit le mode."));
+    const modes = el("div", "pc-modes");
+    for (const [id, label, help] of MODES) {
+      const row = el("label", "check-row");
+      const r = el("input"); r.type = "radio"; r.name = "pc-approval"; r.value = id; r.checked = state.approval === id;
+      r.addEventListener("change", () => { if (r.checked) save({ approval: id }); });
+      const txt = el("span", "");
+      txt.append(el("span", "", label), el("br"), el("span", "muted small", help));
+      row.append(r, txt);
+      modes.append(row);
+    }
+    sec.append(modes);
+    if (state.approval === "auto") sec.append(el("p", "warn small", "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour."));
 
     if (state.families.web) {
       sec.append(el("h3", "", "Moteur de recherche"));

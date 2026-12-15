@@ -195,7 +195,8 @@
     busy = false;
     if (r.error) { history.pop(); return r.errorCode === "outOfLimits" ? sayOutOfLimits(r.error) : say("error", T(r.error)); }
     if (r.casquette) note(T("Casquette : " + r.casquette.name));
-    for (const x of r.reads || []) note(T("Lu : " + x.label));
+    for (const d of r.delegations || []) note(T(d.error ? "Agent indisponible : " + d.name : "Confié à l'agent : " + d.name));
+    for (const x of r.reads || []) note(T((x.kind === "commande" ? "Lancé : " : "Lu : ") + x.label));
     const shown = r.text || (r.draft ? "" : "…");
     if (shown) say("assistant", shown);
     if (r.draft) draftBox(r.draft);

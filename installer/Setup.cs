@@ -56,6 +56,7 @@ static class JarvisSetup
         { "dictionary-store.js", "dictionary-store.js" },
         { "local-tools.js", "local-tools.js" },
         { "local-files.js", "local-files.js" },
+        { "local-shell.js", "local-shell.js" },
         { "browser-pilot.js", "browser-pilot.js" },
         { "mcp.js", "mcp.js" },
         { "mcp-client.js", "mcp-client.js" },
