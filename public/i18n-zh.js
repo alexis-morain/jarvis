@@ -104,8 +104,7 @@ I18N_PACKS.zh = {
     "Agent appelé": "已呼叫智能体",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "少于 3 个字母：在免提模式下无法用名字呼叫它。",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "常用词：在免提模式下，只有在名字前说“hey”或“ok”时它才会响应，以免误触发。",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "每个智能体也会响应自己的名字（放在句首），在这里和免提模式下都可以：“Nora，总结一下会议”、“Timo，25 分钟写报告”、“Hey Notes，买面包”，或你添加的智能体的名字。在卡片中修改的名字会立即生效。",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "在免提模式下，每个智能体都会响应自己的名字：“Nora，总结一下会议”、“Timo，25 分钟”、“Hey Notes，买面包”，或你添加的智能体的名字。",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "每个智能体在句首被叫到名字时也会回应，这里和免提模式都一样：「Jarvis，现在几点？」，或者对你以 Léa 为名添加的智能体说「嘿 Léa，校对一下这封邮件」。在资料中修改的名字会立即被识别。",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "选择一个助手开始。",
     "Personnaliser l'agent": "自定义助手",
