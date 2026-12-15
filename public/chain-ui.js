@@ -983,7 +983,7 @@
       // the meeting summary follows the templates (Settings > Modèles de synthèse), one per kind of meeting
       const go = el("button", { type: "button", className: "pill-btn", textContent: "Ouvrir les modèles de synthèse" });
       go.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
-      holder.append(el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue." }), go);
+      holder.append(el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." }), go);
       root.append(holder);
       // #363: the transcript clean-up, its editable instruction and its on/off switch
       const state = await loadPromptState(["meeting"], appId);

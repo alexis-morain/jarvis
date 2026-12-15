@@ -308,7 +308,6 @@ body.mode-thinking .status { color: var(--amber); }
 .send-btn { width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer; color: var(--texte-sur-accent); background: var(--accent); box-shadow: 0 6px 16px var(--couleur-violet-500-ombre); transition: transform .15s; }
 .send-btn:hover { transform: scale(1.05); }
 
-.shortcuts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espace-6) 18px; margin-top: 10px; color: var(--muted); font-size: 0.78rem; }
 kbd { font-family: inherit; font-size: 0.74rem; padding: 1px var(--espace-6); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--fond-surface); color: var(--deep); }
 
 .drawer {
@@ -658,7 +657,6 @@ html.recording .note-avatar { animation: spin 14s linear infinite; }
 .composer.bar-pill input:focus { box-shadow: none; border: none; }
 .composer.bar-pill input::placeholder { color: var(--texte-discret); }
 body.mode-listening #composer-mic { background: linear-gradient(135deg, var(--action-principale), var(--action-principale-survol)); color: var(--texte-sur-accent); border-color: transparent; }
-.shortcuts { margin-top: var(--espace-12); font-size: 0.76rem; color: var(--texte-discret); }
 kbd { border-color: var(--line); color: var(--texte-accent); }
 .meeting-banner { border-radius: 18px; border-color: #ffe0d1; box-shadow: 0 8px 28px rgba(31, 24, 53, 0.05); padding: var(--espace-12) 18px; }
 
@@ -707,10 +705,8 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .stage, .notes { flex: 1 1 auto; min-height: 0; height: auto; width: 100%; }
 .stage { padding-bottom: 10px; }
 .orb-wrap { --orb: min(42vh, 360px, calc(100vh - 360px)); min-width: 120px; }
-@media (max-height: 620px) { .shortcuts { display: none; } }
 .orb-wrap { --orb: min(42vh, 360px, calc(100vh - 420px)); }
 .log { min-height: 0; }
-@media (max-height: 700px) { .shortcuts { display: none; } }
 
 /* Idle, a spinning ring looks like an endless loader. */
 .hud { animation: none; }
@@ -732,7 +728,7 @@ body.mode-speaking .hud { animation: none; }
     max-width: 1280px;
     display: grid;
     grid-template-columns: minmax(300px, 1fr) minmax(0, 1.6fr);
-    grid-template-rows: auto 1fr auto auto auto 1fr auto auto;
+    grid-template-rows: auto 1fr auto auto auto 1fr auto;
     grid-template-areas:
       "banner banner"
       ". log"
@@ -740,8 +736,7 @@ body.mode-speaking .hud { animation: none; }
       "status log"
       "interim log"
       ". log"
-      ". composer"
-      ". shortcuts";
+      ". composer";
     column-gap: var(--espace-40);
     align-items: start;
   }
@@ -751,7 +746,6 @@ body.mode-speaking .hud { animation: none; }
   .stage.has-conv .interim { grid-area: interim; justify-self: center; max-width: 34ch; }
   .stage.has-conv .log { grid-area: log; height: 100%; min-height: 0; align-self: stretch; }
   .stage.has-conv .composer { grid-area: composer; }
-  .stage.has-conv .shortcuts { grid-area: shortcuts; }
 }
 
 
@@ -963,6 +957,9 @@ body.focus-on .focus-dot { display: block; }
 .focus-box { max-width: 520px; }
 .f-label { display: block; font-size: .88rem; font-weight: 600; color: var(--ink); margin: 14px 0 var(--espace-6); }
 #focus-task, #focus-distractions { width: 100%; }
+#focus-task { resize: vertical; min-height: 3.2em; max-height: 240px; overflow-y: auto; }
+/* a task written on several lines keeps them (#410) */
+#focus-live-task, #focus-done-task, #focus-history .fh-top b { white-space: pre-line; overflow-wrap: anywhere; }
 .f-durations { display: flex; flex-wrap: wrap; gap: var(--espace-8); align-items: center; }
 .f-durations button { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--fond-surface); border-radius: var(--arrondi-pilule); padding: var(--espace-8) 14px; cursor: pointer; color: var(--ink); }
 .f-durations button.on { background: var(--lav); border-color: var(--couleur-violet-400); color: var(--texte-accent-sombre); font-weight: 600; }
@@ -1595,8 +1592,13 @@ html[data-view="perso"] #history-btn { display: none; }
 .orb-tool[aria-pressed="true"] .ic-muted { display: block; }
 .orb-tool[aria-pressed="true"] { color: var(--deep); }
 /* The help is always a popover behind "?" (#343): shown permanently under the sphere it cluttered wide windows. */
-.orb-help { display: none; position: absolute; top: calc(34px + var(--espace-8)); right: 0; width: 220px; margin: 0; padding: var(--espace-8) var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); color: var(--deep); font-size: 0.85rem; line-height: 1.25; text-align: left; box-shadow: 0 8px 24px rgba(90, 47, 214, 0.14); z-index: 3; }
-.orb-help.open:not(:empty) { display: block; }
+.orb-help { display: none; position: absolute; top: calc(34px + var(--espace-8)); right: 0; width: 290px; margin: 0; padding: var(--espace-8) var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); color: var(--deep); font-size: 0.85rem; line-height: 1.25; text-align: left; box-shadow: 0 8px 24px rgba(90, 47, 214, 0.14); z-index: 3; }
+.orb-help.open { display: block; }
+.orb-help p { margin: 0; }
+.orb-help-keys { margin: var(--espace-6) 0; padding: 0; list-style: none; display: grid; gap: var(--espace-4); }
+.orb-help-keys li { display: flex; justify-content: space-between; gap: var(--espace-8); }
+.orb-help-keys kbd { font-size: 0.78rem; }
+.orb-help-more { margin-top: var(--espace-4) !important; font-size: 0.8rem; }
 .orb-wrap { margin-bottom: calc(var(--orb) * 0.12); }
 .stage.has-conv .orb-wrap { margin-bottom: var(--espace-4); }
 /* Four figures in a 2 x 2 grid, each number above its label (#189); column-reverse keeps dt before dd in the markup. */
@@ -1801,3 +1803,9 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .donate-bar[hidden] { display: none; }
 .donate-bar .donate-text { flex: 1; min-width: 0; }
 .donate-bar .tip-x { position: static; }
+
+/* Settings > General > Disk space (#409) */
+.disk-usage { width: 100%; border-collapse: collapse; margin: var(--espace-8) 0; font-size: 0.88rem; }
+.disk-usage td { padding: var(--espace-4) var(--espace-6); border-bottom: 1px solid var(--line); }
+.disk-usage td:last-child { text-align: right; white-space: nowrap; }
+.disk-usage tr.total td { font-weight: 700; border-bottom: none; }

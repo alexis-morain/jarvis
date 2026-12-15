@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.50.0.0")]
+[assembly: AssemblyVersion("1.51.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.50.0";
+    public const string Version = "1.51.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -39,6 +39,7 @@ static class JarvisSetup
         { "transcribe.js", "transcribe.js" },
         { "stt-live.js", "stt-live.js" },
         { "updater.js", "updater.js" },
+        { "disk-usage.js", "disk-usage.js" },
         { "recorder.js", "recorder.js" },
         { "stt.js", "stt.js" },
         { "summary.js", "summary.js" },
@@ -200,11 +201,18 @@ static class JarvisSetup
             File.WriteAllText(Path.Combine(data, "harnais-dossier.txt"), harnessFolder.Trim());
         }
 
+        RemoveStaleFiles();
+
         string exe = Path.Combine(Dest, "Jarvis.exe");
-        CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Jarvis.lnk"), exe);
+        // A shortcut an antivirus refuses must not stop the install before the version is registered (#406).
+        try { CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Jarvis.lnk"), exe); } catch { }
         string desktopLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Jarvis.lnk");
-        if (desktopShortcut) CreateShortcut(desktopLnk, exe);
-        else if (File.Exists(desktopLnk)) File.Delete(desktopLnk);
+        try
+        {
+            if (desktopShortcut) CreateShortcut(desktopLnk, exe);
+            else if (File.Exists(desktopLnk)) File.Delete(desktopLnk);
+        }
+        catch { }
 
         using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
@@ -224,6 +232,54 @@ static class JarvisSetup
             run.SetValue("Jarvis", "\"" + exe + "\" --tray");
     }
 
+    // Code files of older versions (planner.js, public/schedule-ui.js...) stay behind otherwise (#406).
+    // Only .js/.html/.css directly in the app folder or in public\ are considered; logos, node and data are never touched.
+    static void RemoveStaleFiles()
+    {
+        var keep = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < Files.GetLength(0); i++) keep.Add(Path.Combine(Dest, Files[i, 1]));
+        foreach (string dir in new[] { Dest, Path.Combine(Dest, "public") })
+        {
+            try
+            {
+                foreach (string f in Directory.GetFiles(dir))
+                {
+                    string ext = Path.GetExtension(f).ToLowerInvariant();
+                    if (ext != ".js" && ext != ".html" && ext != ".css") continue;
+                    if (keep.Contains(f)) continue;
+                    try { File.Delete(f); } catch { }
+                }
+            }
+            catch { }
+        }
+    }
+
+    // Opens Jarvis, retrying for a while: an antivirus may hold the brand-new Jarvis.exe while it scans it
+    // ("Access denied"), although the install itself has worked (#406).
+    public static bool StartJarvis(string args)
+    {
+        string exe = Path.Combine(Dest, "Jarvis.exe");
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true, WorkingDirectory = Dest });
+                return true;
+            }
+            catch (Exception)
+            {
+                if (attempt >= 15) return false;
+                Thread.Sleep(2000);
+            }
+        }
+    }
+
+    public static string BlockedMessage()
+    {
+        return L("Jarvis est bien installé, mais Windows ou votre antivirus en bloque l'ouverture pour l'instant (analyse en cours).\n\nAttendez une à deux minutes, puis ouvrez Jarvis depuis le menu Démarrer. Si votre antivirus l'a mis en quarantaine, restaurez-le et ajoutez une exception pour le dossier :\n" + Dest,
+                 "Jarvis is installed, but Windows or your antivirus is blocking it from opening for now (scan in progress).\n\nWait a minute or two, then open Jarvis from the Start menu. If your antivirus quarantined it, restore it and add an exception for the folder:\n" + Dest);
+    }
+
     static void Extract(string resource, string target, bool gzip)
     {
         using (var res = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
@@ -241,10 +297,12 @@ static class JarvisSetup
                     }
                     break;
                 }
-                catch (IOException)
+                catch (Exception e)
                 {
-                    if (attempt >= 10) throw;
-                    Thread.Sleep(300);
+                    // a file still in use, or held by an antivirus scan ("Access denied", #406)
+                    if (!(e is IOException) && !(e is UnauthorizedAccessException)) throw;
+                    if (attempt >= 20) throw;
+                    Thread.Sleep(500);
                 }
             }
         }
@@ -375,7 +433,17 @@ class SetupForm : JarvisForm
             action.Text = JarvisSetup.L("Terminer", "Finish");
             action.Enabled = true;
             if (launch.Checked)
-                Process.Start(Path.Combine(JarvisSetup.Dest, "Jarvis.exe"));
+            {
+                info.Text = JarvisSetup.L("Jarvis est installé, ouverture…", "Jarvis is installed, opening…");
+                Refresh();
+                Cursor = Cursors.WaitCursor;
+                bool started = JarvisSetup.StartJarvis("");
+                Cursor = Cursors.Default;
+                if (!started) JarvisBox.Show(this, JarvisSetup.BlockedMessage(), JarvisBoxKind.Error, false, false);
+                else info.Text = desktop.Checked
+                    ? JarvisSetup.L("Jarvis est installé !\nVous le trouverez dans le menu Démarrer et sur le Bureau.", "Jarvis is installed!\nYou'll find it in the Start menu and on the desktop.")
+                    : JarvisSetup.L("Jarvis est installé !\nVous le trouverez dans le menu Démarrer.", "Jarvis is installed!\nYou'll find it in the Start menu.");
+            }
         }
         catch (Exception ex)
         {
@@ -423,7 +491,7 @@ class UpdateForm : JarvisForm
             {
                 JarvisSetup.Install(desktop, "");
                 // no --tray: the Jarvis window opens again
-                Process.Start(Path.Combine(JarvisSetup.Dest, "Jarvis.exe"));
+                if (!JarvisSetup.StartJarvis("")) error = JarvisSetup.BlockedMessage();
             }
             catch (Exception ex) { error = ex.Message; }
             try

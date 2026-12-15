@@ -491,8 +491,6 @@ I18N_PACKS.bn = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "বার্তা পাঠানো যায়নি: আপনার সংযোগ দেখে আবার চেষ্টা করুন।",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "কোনো সমস্যা বা পরামর্শ? ডান প্যানেলের «কোনো সমস্যা বা পরামর্শ?» আপনার বার্তা ইমেইলে আমার কাছে পাঠায়।",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "চেপে রাখুন: কথা বলুন",
-    "(dans une autre fenêtre : dictée)": "(অন্য উইন্ডোতে: ডিক্টেশন)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "এই কম্পিউটারে এই শর্টকাটগুলো তখনই কাজ করে যখন Jarvis-এর উইন্ডো সামনে থাকে। অন্য অ্যাপ থেকে এগুলো আপাতত শুধু Windows-এ কাজ করে।",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "যেকোনো জায়গা থেকে হ্যান্ডস-ফ্রি মোড চালু করতে: Shortcuts অ্যাপ খুলুন, “Run Shell Script” অ্যাকশন আর নিচের কমান্ড দিয়ে একটি শর্টকাট তৈরি করুন, তারপর সেটিকে একটি কিবোর্ড শর্টকাট দিন।",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "যেকোনো জায়গা থেকে হ্যান্ডস-ফ্রি মোড চালু করতে: কিবোর্ড সেটিংসে নিচের কমান্ড দিয়ে একটি কাস্টম শর্টকাট তৈরি করুন।",
@@ -896,9 +894,6 @@ I18N_PACKS.bn = {
     "Détaillé": "বিস্তারিত",
     "Modèle": "মডেল",
     "Automatique (recommandé)": "স্বয়ংক্রিয় (প্রস্তাবিত)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "চেপে ধরে রাখুন: কথা বলুন (অন্য উইন্ডোতে: ডিক্টেশন)",
-    ": mains libres ·": ": হ্যান্ডস-ফ্রি ·",
-    ": arrêter": ": থামান",
     "« nouvelle session » : repartir de zéro": "“নতুন সেশন”: আবার শুরু থেকে",
     "Toutes les notes": "সব নোট",
     "Historique des sessions": "সেশনের ইতিহাস",
@@ -1662,6 +1657,22 @@ I18N_PACKS.bn = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "এখন যাচাই করা গেল না। পরে আবার চেষ্টা করুন।",
     "Ajoute d'abord la clé de ce service.": "আগে এই সেবার কী যোগ করুন।",
     "Aucun modèle payant à essayer pour ce service.": "এই সেবায় পরীক্ষা করার মতো কোনো পেইড মডেল নেই।",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: নতুন লাইন · Ctrl + Enter: ফোকাস শুরু করুন",
+    "Espace disque": "ডিস্কের জায়গা",
+    "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Jarvis আপনার কম্পিউটারে কী সংরক্ষণ করে, বিভাগ অনুযায়ী। পুরোনো আপডেট ইনস্টলার প্রতিবার চালুর সময় মুছে ফেলা হয়।",
+    "Calculer l'espace utilisé": "ব্যবহৃত জায়গা হিসাব করুন",
+    "Supprimer les anciens installeurs": "পুরোনো ইনস্টলার মুছুন",
+    "L'application": "অ্যাপ",
+    "Transcription locale (modèle Whisper)": "লোকাল ট্রান্সক্রিপশন (Whisper মডেল)",
+    "Tes notes de réunion": "আপনার মিটিং নোট",
+    "Profil du navigateur de la fenêtre Jarvis": "Jarvis উইন্ডোর ব্রাউজার প্রোফাইল",
+    "Réglages, historique et journaux": "সেটিংস, ইতিহাস ও লগ",
+    "Anciens installeurs de mise à jour": "পুরোনো আপডেট ইনস্টলার",
+    "Total": "মোট",
+    "Calcul en cours…": "হিসাব চলছে…",
+    "✓ Anciens installeurs supprimés.": "✓ পুরোনো ইনস্টলার মুছে ফেলা হয়েছে।",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "একই কী একবার চাপলে হ্যান্ডস-ফ্রি ও একটানা ডিক্টেশন থেমে যায়।",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "এই কীগুলো বদলাতে: সেটিংস > ভয়েস > কীবোর্ড শর্টকাট।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2120,7 +2131,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "ফোকাস যখন আপনার কাজকে ধাপে ভাগ করে এবং আপনার সেশনের পর্যালোচনা করে, তখন পাঠানো হয়। উত্তরের রূপ (ধাপের তালিকা) ও আপনার ভাষা স্বয়ংক্রিয়ভাবে যোগ হয়।",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "অ্যাসিস্ট্যান্ট ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহার করে: এখানে বদলালে ডায়ালগেও বদলে যায়। ধরা উইন্ডোটি স্বয়ংক্রিয়ভাবে যোগ হয়।",
   "Ouvrir les modèles de synthèse": "সারাংশের টেমপ্লেট খুলুন",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "মিটিংয়ের উন্নত নোট তার সারাংশ টেমপ্লেট অনুসরণ করে (প্রতি ধরনের মিটিংয়ের জন্য একটি: কোচিং, প্রথম কল…)। মিটিং নিয়ে প্রশ্নে ডায়ালগের Jarvis-এর নির্দেশনা ব্যবহৃত হয়।",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "মিটিংয়ের উন্নত নোট তার সারাংশ টেমপ্লেট অনুসরণ করে (প্রতিটি ধরনের মিটিংয়ের জন্য একটি: কোচিং, প্রথম কল…)। মিটিং নিয়ে প্রশ্নে ডায়ালগের Jarvis নির্দেশনা ব্যবহৃত হয়। মিটিং শেষে ট্রান্সক্রিপ্ট সংশোধন নিচের নির্দেশনা এবং ডিক্টেশন অ্যাপের নির্দেশনাও অনুসরণ করে (দ্বিধা ও মুদ্রাদোষ বাদ দেওয়া হয়); মূল ট্রান্সক্রিপ্ট পাওয়া যায়।",
 });
 
 // #341: home tip without Planification

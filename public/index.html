@@ -89,7 +89,7 @@
         <button type="button" id="help-btn" class="orb-tool orb-help-btn" title="Comment parler à Jarvis" aria-label="Comment parler à Jarvis" aria-expanded="false" aria-controls="hotkey-help">?</button>
         <button type="button" id="mute-btn" class="orb-tool" title="Couper la voix de Jarvis" aria-label="Couper la voix de Jarvis" aria-pressed="false"><svg class="ic-sound" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="ic-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
       </div>
-      <p id="hotkey-help" class="orb-help"></p>
+      <div id="hotkey-help" class="orb-help" role="note"><p class="orb-help-now"></p><ul class="orb-help-keys"></ul><p class="orb-help-more">« nouvelle session » : repartir de zéro</p><p class="orb-help-more muted">Pour changer ces touches : Réglages &gt; Voix &gt; Raccourcis clavier.</p></div>
     </div>
 
     <p id="status" class="status"></p>
@@ -126,11 +126,6 @@
     </div>
     </div>
 
-    <footer class="shortcuts">
-      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> maintenus : parler<span class="win-only"> (dans une autre fenêtre : dictée)</span></span>
-      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
-      <span>« nouvelle session » : repartir de zéro</span>
-    </footer>
   </main>
 
   <section id="notes" class="notes">
@@ -569,7 +564,8 @@
       <form id="focus-setup" autocomplete="off">
         <p class="muted">Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.</p>
         <label class="f-label" for="focus-task">Sur quoi veux-tu travailler ?</label>
-        <textarea id="focus-task" rows="2" maxlength="500" placeholder="Par exemple : préparer la proposition pour l'atelier de jeudi"></textarea>
+        <textarea id="focus-task" rows="2" maxlength="500" placeholder="Par exemple : préparer la proposition pour l'atelier de jeudi" aria-describedby="focus-task-hint"></textarea>
+        <span id="focus-task-hint" class="muted small">Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus</span>
         <span class="f-label">Pendant combien de temps ?</span>
         <div class="f-durations" id="focus-durations">
           <button type="button" data-min="25">25 min</button>
@@ -921,6 +917,15 @@
         <button type="button" id="notes-dir-reset" class="pill-btn" hidden>Revenir au dossier par défaut</button>
       </div>
       <p id="notes-dir-msg" class="ok-msg"></p>
+
+      <h3>Espace disque</h3>
+      <p class="muted">Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.</p>
+      <div class="row">
+        <button type="button" id="disk-usage-btn" class="pill-btn">Calculer l'espace utilisé</button>
+        <button type="button" id="disk-clean-btn" class="pill-btn" hidden>Supprimer les anciens installeurs</button>
+      </div>
+      <table id="disk-usage-table" class="disk-usage" hidden></table>
+      <p id="disk-usage-msg" class="ok-msg"></p>
 
       <h3>Astuces</h3>
       <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>

@@ -491,8 +491,6 @@ I18N_PACKS.ru = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Не удалось отправить сообщение: проверьте подключение и повторите.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "Проблема или идея? На правой панели «Проблема или идея?» отправит мне ваше сообщение по e-mail.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "удерживать: говорить",
-    "(dans une autre fenêtre : dictée)": "(в другом окне: диктовка)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "На этом компьютере эти сочетания работают, когда окно Jarvis на переднем плане. Из другого приложения они пока работают только в Windows.",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "Чтобы включать режим «без рук» откуда угодно: открой приложение «Быстрые команды», создай команду с действием «Запустить shell-скрипт» и командой ниже, затем назначь ей сочетание клавиш.",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Чтобы включать режим «без рук» откуда угодно: в настройках клавиатуры создай своё сочетание клавиш с командой ниже.",
@@ -896,9 +894,6 @@ I18N_PACKS.ru = {
     "Détaillé": "Подробные",
     "Modèle": "Модель",
     "Automatique (recommandé)": "Автоматически (рекомендуется)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "удерживать: говорить (в другом окне: диктовка)",
-    ": mains libres ·": ": свободные руки ·",
-    ": arrêter": ": остановить",
     "« nouvelle session » : repartir de zéro": "«новый сеанс»: начать заново",
     "Toutes les notes": "Все заметки",
     "Historique des sessions": "История сеансов",
@@ -1662,6 +1657,22 @@ I18N_PACKS.ru = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "Не удалось проверить сейчас. Попробуйте позже.",
     "Ajoute d'abord la clé de ce service.": "Сначала добавьте ключ этого сервиса.",
     "Aucun modèle payant à essayer pour ce service.": "Для этого сервиса нет платной модели для проверки.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: новая строка · Ctrl + Enter: начать фокус",
+    "Espace disque": "Место на диске",
+    "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Что Jarvis хранит на твоём компьютере, по категориям. Старые установщики обновлений удаляются при каждом запуске.",
+    "Calculer l'espace utilisé": "Посчитать занятое место",
+    "Supprimer les anciens installeurs": "Удалить старые установщики",
+    "L'application": "Приложение",
+    "Transcription locale (modèle Whisper)": "Локальная расшифровка (модель Whisper)",
+    "Tes notes de réunion": "Твои заметки встреч",
+    "Profil du navigateur de la fenêtre Jarvis": "Профиль браузера окна Jarvis",
+    "Réglages, historique et journaux": "Настройки, история и журналы",
+    "Anciens installeurs de mise à jour": "Старые установщики обновлений",
+    "Total": "Всего",
+    "Calcul en cours…": "Подсчёт…",
+    "✓ Anciens installeurs supprimés.": "✓ Старые установщики удалены.",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Одно нажатие тех же клавиш останавливает режим без рук и непрерывную диктовку.",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Чтобы изменить эти клавиши: Настройки > Голос > Сочетания клавиш.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2120,7 +2131,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Отправляется, когда «Фокус» разбивает задачу на шаги и подводит итоги сессии. Формат ответа (список шагов) и ваш язык добавляются автоматически.",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "Ассистент использует инструкцию Jarvis из «Диалога»: изменив её здесь, вы измените её и в «Диалоге». Захваченное окно добавляется автоматически.",
   "Ouvrir les modèles de synthèse": "Открыть шаблоны резюме",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "Улучшенные заметки встречи следуют шаблонам резюме (по одному на тип встречи: коучинг, первый звонок…). Вопросы о встрече используют инструкцию Jarvis из «Диалога».",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "Улучшенные заметки встречи следуют её шаблонам итогов (по одному на тип встречи: коучинг, первый звонок…). Вопросы о встрече используют инструкцию Jarvis из Диалога. Исправление расшифровки в конце встречи следует инструкции ниже, а также инструкции приложения «Диктовка» (запинки и слова-паразиты удаляются); исходная расшифровка остаётся доступной.",
 });
 
 // #341: home tip without Planification

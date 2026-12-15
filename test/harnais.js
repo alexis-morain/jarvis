@@ -12,6 +12,8 @@ const { spawn } = require("child_process");
 const store = require("../harnais-store");
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-harnais-"));
+
+process.on("exit", () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} });   // no jarvis-* folder left in %TEMP% (#409)
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const write = (f, c = "x") => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); };
 const listFiles = (root) => {

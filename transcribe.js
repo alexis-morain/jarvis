@@ -493,14 +493,25 @@ function parseFixes(raw) {
   } catch (_) { return null; }
 }
 
-// Replaces the text of the segments the AI corrected. An empty or runaway answer is not a correction.
+// A segment made only of hesitations ("euh…", "hum, ben"): the one case where an empty correction is trusted (#407).
+const FILLER = /^(?:euh+|heu+|hum+|hm+|mm+h*|ben|bah|ah+|oh+|eh+|uh+|um+|erm+|hmm+)$/i;
+const fillerOnly = (text) => {
+  const words = String(text || "").toLowerCase().replace(/[.,;:!?…«»"'’()\-–—]/g, " ").split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  return words.every((w) => FILLER.test(w));
+};
+
+// Replaces the text of the segments the AI corrected. A runaway answer is not a correction, and neither is an
+// empty one, unless the segment held nothing but hesitations: that segment is then dropped (transcriptRaw keeps it).
 function applyFixes(transcript, fixes) {
   let n = 0;
-  for (const s of transcript) {
+  for (let k = transcript.length - 1; k >= 0; k--) {
+    const s = transcript[k];
     const t = fixes.get(String(s.id));
     if (t === undefined) continue;
     const v = t.trim();
-    if (v && v.length <= s.text.length * 3 + 200) { if (v !== s.text) n++; s.text = v; }
+    if (!v) { if (fillerOnly(s.text)) { transcript.splice(k, 1); n++; } continue; }
+    if (v.length <= s.text.length * 3 + 200) { if (v !== s.text) n++; s.text = v; }
   }
   return n;
 }
@@ -554,5 +565,5 @@ function onRecordingEnded(id) {
 module.exports = {
   init, enqueue, pendingCount, onRecordingEnded, resumePending, retry, health: healthList,
   streamReady: () => stt.liveReady(), onStream, livePcm, liveView,
-  _test: { finalPass, stitchSegments, dropOverlapped, fixBatches, fixUserPrompt, parseFixes, applyFixes, fixMeetingPass, setFixBatchChars: (n) => { fixBatchChars = n; }, queue, health, coveredUntil },
+  _test: { finalPass, stitchSegments, dropOverlapped, fixBatches, fixUserPrompt, parseFixes, applyFixes, fillerOnly, fixMeetingPass, setFixBatchChars: (n) => { fixBatchChars = n; }, queue, health, coveredUntil },
 };

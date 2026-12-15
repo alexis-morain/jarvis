@@ -154,7 +154,11 @@
     touchedMin = true;
     for (const x of $("focus-durations").querySelectorAll("[data-min]")) x.classList.toggle("on", x.dataset.min === $("focus-min").value);
   });
-  $("focus-task").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("focus-setup").requestSubmit(); } });
+  // #410: Enter goes to the next line (the field holds several); Ctrl + Enter (Cmd + Enter on a Mac) starts the focus
+  $("focus-task").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("focus-setup").requestSubmit(); } });
+  // the field grows with the text, up to about ten lines, then scrolls
+  const fitTask = () => { const ta = $("focus-task"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 240) + "px"; };
+  $("focus-task").addEventListener("input", fitTask);
 
   // The focus agent (#311): who cuts up the task and writes the wrap-up, remembered between sessions
   const agentPicker = window.AgentPicker && $("focus-agent") ? window.AgentPicker({ app: "focus" }) : null;
@@ -171,6 +175,7 @@
     btn.textContent = "Démarrer le focus";
     if (r.error) { $("focus-msg").textContent = r.error; return; }
     $("focus-task").value = "";
+    fitTask();
   });
   $("focus-stop").addEventListener("click", () => post("/api/focus/stop"));
   $("focus-again").addEventListener("click", () => { dismissed = state.id || ""; localStorage.setItem("jarvis.focusDismissed", dismissed); render(); $("focus-task").focus(); });

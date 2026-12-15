@@ -96,5 +96,25 @@ function make(fetchImpl, cache = {}) {
   await Promise.all([t.c.check(false, 0), t.c.check(false)]);
   assert.strictEqual(calls, 1);
 
+  // #406: GitHub may answer with the repository's old address (vianmora) or its new one: both keep the one-click update
+  const { isSetupUrl } = require("../updater");
+  for (const owner of ["vianmora", "jarvis-la-suite"]) {
+    const rel = release("v1.60.0");
+    rel.html_url = "https://github.com/" + owner + "/jarvis/releases/tag/v1.60.0";
+    rel.assets[0].browser_download_url = "https://github.com/" + owner + "/jarvis/releases/download/v1.60.0/Jarvis-Setup.exe";
+    t = make(async () => ok(rel));
+    r = await t.c.check(true);
+    assert.strictEqual(r.latest.setupUrl, rel.assets[0].browser_download_url, owner + ": setupUrl kept");
+    assert.strictEqual(r.latest.url, rel.html_url, owner + ": release page kept");
+    assert.ok(isSetupUrl(rel.assets[0].browser_download_url));
+  }
+  // any other address stays refused
+  const evil = release("v1.60.0");
+  evil.assets[0].browser_download_url = "https://github.com/someone/jarvis/releases/download/v1.60.0/Jarvis-Setup.exe";
+  t = make(async () => ok(evil));
+  r = await t.c.check(true);
+  assert.strictEqual(r.latest.setupUrl, "");
+  assert.ok(!isSetupUrl("https://evil.example/jarvis/releases/download/x.exe"));
+
   console.log("update-check: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

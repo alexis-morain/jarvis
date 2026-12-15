@@ -3,6 +3,11 @@
 const RELEASES_API = "https://api.github.com/repos/jarvis-la-suite/jarvis/releases/latest";
 const RELEASES_PAGE = "https://github.com/jarvis-la-suite/jarvis/releases/";
 const ASSET_PREFIX = "https://github.com/jarvis-la-suite/jarvis/releases/download/";
+// Every address the repository has had (#406): GitHub may answer with any of them after a transfer, and a
+// link refused here silently turns the "Update" button into "Open the download page".
+const ASSET_PREFIXES = [ASSET_PREFIX, "https://github.com/vianmora/jarvis/releases/download/"];
+const PAGE_PREFIXES = [RELEASES_PAGE, "https://github.com/vianmora/jarvis/releases/"];
+const isSetupUrl = (u) => ASSET_PREFIXES.some((p) => String(u || "").startsWith(p)) && !String(u).includes("..");
 const UPDATE_EVERY = 6 * 60 * 60 * 1000;   // a release published this morning must show up the same day
 const UA = { "User-Agent": "Jarvis-update-check" };
 
@@ -39,13 +44,13 @@ function createUpdateChecker(deps) {
     const r = await res.json();
     const version = parseVersion(r.tag_name) ? r.tag_name.replace(/^v/, "") : "";
     if (!version || r.draft || r.prerelease) throw Object.assign(new Error("no usable release"), { invalid: true });
-    const asset = (r.assets || []).find((a) => a && a.name === "Jarvis-Setup.exe" && String(a.browser_download_url || "").startsWith(ASSET_PREFIX));
+    const asset = (r.assets || []).find((a) => a && a.name === "Jarvis-Setup.exe" && isSetupUrl(a.browser_download_url));
     const page = String(r.html_url || "");
     return {
       version,
       name: String(r.name || "").slice(0, 200),
       notes: String(r.body || "").slice(0, 6000),
-      url: page.startsWith(RELEASES_PAGE) ? page : RELEASES_PAGE + "latest",
+      url: PAGE_PREFIXES.some((p) => page.startsWith(p)) ? page : RELEASES_PAGE + "latest",
       setupUrl: asset ? asset.browser_download_url : "",
       publishedAt: String(r.published_at || ""),
     };
@@ -116,4 +121,4 @@ function createWhatsNew(deps) {
   };
 }
 
-module.exports = { createWhatsNew, createUpdateChecker, parseVersion, newerThan, reasonOf, RELEASES_API, RELEASES_PAGE, ASSET_PREFIX, UPDATE_EVERY };
+module.exports = { createWhatsNew, createUpdateChecker, parseVersion, newerThan, reasonOf, RELEASES_API, RELEASES_PAGE, ASSET_PREFIX, ASSET_PREFIXES, isSetupUrl, UPDATE_EVERY };

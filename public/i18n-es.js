@@ -491,8 +491,6 @@ I18N_PACKS.es = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "No se pudo enviar el mensaje: revisa tu conexión e inténtalo de nuevo.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "¿Un problema o una idea? En el panel de la derecha, «¿Un problema, una idea?» me envía tu mensaje por correo.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "mantenidas: hablar",
-    "(dans une autre fenêtre : dictée)": "(en otra ventana: dictado)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "En este ordenador, estos atajos funcionan cuando la ventana de Jarvis está en primer plano. Desde otra app, por ahora solo funcionan en Windows.",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "Para activar el modo manos libres desde cualquier sitio: abre la app Atajos, crea un atajo con la acción «Ejecutar script de shell» y el comando de abajo, y asígnale una combinación de teclas.",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Para activar el modo manos libres desde cualquier sitio: en los ajustes del teclado, crea un atajo personalizado con el comando de abajo.",
@@ -896,9 +894,6 @@ I18N_PACKS.es = {
     "Détaillé": "Detallada",
     "Modèle": "Modelo",
     "Automatique (recommandé)": "Automático (recomendado)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "mantenidas: hablar (en otra ventana: dictado)",
-    ": mains libres ·": ": manos libres ·",
-    ": arrêter": ": detener",
     "« nouvelle session » : repartir de zéro": "«nueva sesión»: empezar de cero",
     "Toutes les notes": "Todas las notas",
     "Historique des sessions": "Historial de sesiones",
@@ -1662,6 +1657,22 @@ I18N_PACKS.es = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "No he podido comprobarlo por ahora. Inténtalo más tarde.",
     "Ajoute d'abord la clé de ce service.": "Añade primero la clave de este servicio.",
     "Aucun modèle payant à essayer pour ce service.": "No hay ningún modelo de pago que probar para este servicio.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Intro: nueva línea · Ctrl + Intro: empezar el focus",
+    "Espace disque": "Espacio en disco",
+    "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Lo que Jarvis guarda en tu ordenador, por categoría. Los instaladores de actualizaciones antiguos se borran en cada inicio.",
+    "Calculer l'espace utilisé": "Calcular el espacio usado",
+    "Supprimer les anciens installeurs": "Borrar los instaladores antiguos",
+    "L'application": "La aplicación",
+    "Transcription locale (modèle Whisper)": "Transcripción local (modelo Whisper)",
+    "Tes notes de réunion": "Tus notas de reunión",
+    "Profil du navigateur de la fenêtre Jarvis": "Perfil del navegador de la ventana de Jarvis",
+    "Réglages, historique et journaux": "Ajustes, historial y registros",
+    "Anciens installeurs de mise à jour": "Instaladores de actualizaciones antiguos",
+    "Total": "Total",
+    "Calcul en cours…": "Calculando…",
+    "✓ Anciens installeurs supprimés.": "✓ Instaladores antiguos borrados.",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Una sola pulsación de las mismas teclas detiene el modo manos libres y el dictado continuo.",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Para cambiar estas teclas: Ajustes > Voz > Atajos de teclado.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2120,7 +2131,7 @@ Object.assign(I18N_PACKS.es.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Se envía cuando Enfoque divide tu tarea en pasos y cuando hace el balance de tu sesión. La forma de la respuesta (lista de pasos) y tu idioma se añaden automáticamente.",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "El Asistente usa la instrucción de Jarvis del Diálogo: cambiarla aquí también la cambia en el Diálogo. La ventana capturada se añade automáticamente.",
   "Ouvrir les modèles de synthèse": "Abrir las plantillas de resumen",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "Las notas mejoradas de una reunión siguen sus plantillas de resumen (una por tipo de reunión: coaching, primera llamada…). Las preguntas sobre una reunión usan la instrucción de Jarvis del Diálogo.",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "Las notas mejoradas de una reunión siguen sus plantillas de resumen (una por tipo de reunión: coaching, primera llamada…). Las preguntas sobre una reunión usan la instrucción de Jarvis del Diálogo. La corrección de la transcripción, al final de la reunión, sigue la instrucción de abajo y también la de la app Dictado (se quitan las vacilaciones y muletillas); la transcripción bruta sigue disponible.",
 });
 
 // #341: home tip without Planification

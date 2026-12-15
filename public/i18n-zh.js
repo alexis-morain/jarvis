@@ -491,8 +491,6 @@ I18N_PACKS.zh = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "无法发送消息：请检查网络后再试。",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "遇到问题或有想法？在右侧面板点“遇到问题，或有想法？”，消息会通过邮件发给我。",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "按住：说话",
-    "(dans une autre fenêtre : dictée)": "（在其他窗口中：听写）",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "在这台电脑上，这些快捷键只在 Jarvis 窗口位于最前面时有效。在其他应用中，目前只有 Windows 支持。",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "要从任何地方开启免提模式：打开“快捷指令”应用，新建一个使用“运行 Shell 脚本”操作和下方命令的快捷指令，然后为它设置键盘快捷键。",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "要从任何地方开启免提模式：在键盘设置中，用下方命令创建一个自定义快捷键。",
@@ -896,9 +894,6 @@ I18N_PACKS.zh = {
     "Détaillé": "详细",
     "Modèle": "模型",
     "Automatique (recommandé)": "自动（推荐）",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "按住：说话（在其他窗口中：听写）",
-    ": mains libres ·": "：免提 ·",
-    ": arrêter": "：停止",
     "« nouvelle session » : repartir de zéro": "“新会话”：从头开始",
     "Toutes les notes": "所有笔记",
     "Historique des sessions": "会话历史",
@@ -1662,6 +1657,22 @@ I18N_PACKS.zh = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "暂时无法检查，请稍后再试。",
     "Ajoute d'abord la clé de ce service.": "请先添加此服务的密钥。",
     "Aucun modèle payant à essayer pour ce service.": "此服务没有可测试的付费模型。",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter：换行 · Ctrl + Enter：开始专注",
+    "Espace disque": "磁盘空间",
+    "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Jarvis 在你电脑上保存的内容，按类别列出。旧的更新安装程序会在每次启动时删除。",
+    "Calculer l'espace utilisé": "计算已用空间",
+    "Supprimer les anciens installeurs": "删除旧安装程序",
+    "L'application": "应用程序",
+    "Transcription locale (modèle Whisper)": "本地转写（Whisper 模型）",
+    "Tes notes de réunion": "你的会议笔记",
+    "Profil du navigateur de la fenêtre Jarvis": "Jarvis 窗口的浏览器配置文件",
+    "Réglages, historique et journaux": "设置、历史记录和日志",
+    "Anciens installeurs de mise à jour": "旧的更新安装程序",
+    "Total": "合计",
+    "Calcul en cours…": "正在计算…",
+    "✓ Anciens installeurs supprimés.": "✓ 已删除旧安装程序。",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "再按一次相同的按键即可停止免提和连续听写。",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "更改这些按键：设置 > 语音 > 键盘快捷键。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2120,7 +2131,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "在“专注”把任务拆成步骤以及总结你的专注时段时发送。回答的格式（步骤列表）和你的语言会自动加上。",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "助手使用“对话”中 Jarvis 的指令：在这里修改也会改动“对话”中的指令。截取的窗口会自动加上。",
   "Ouvrir les modèles de synthèse": "打开总结模板",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会议的优化笔记遵循总结模板（每种会议一个：辅导、首次通话……）。关于会议的提问使用“对话”中 Jarvis 的指令。",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "会议的增强笔记遵循其摘要模板（每种会议一个：辅导、首次通话…）。关于会议的提问使用对话中 Jarvis 的指令。会议结束时的转写校正遵循下方指令，也遵循“听写”应用的指令（删除犹豫和口头禅）；原始转写仍可查看。",
 });
 
 // #341: home tip without Planification

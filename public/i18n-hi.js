@@ -491,8 +491,6 @@ I18N_PACKS.hi = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "संदेश नहीं भेजा जा सका: अपना कनेक्शन जाँचें और फिर कोशिश करें।",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "कोई समस्या या सुझाव? दाएँ पैनल में «कोई समस्या या सुझाव?» आपका संदेश मुझे ईमेल से भेज देता है।",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "दबाए रखें: बात करें",
-    "(dans une autre fenêtre : dictée)": "(किसी दूसरी विंडो में: डिक्टेशन)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "इस कंप्यूटर पर ये शॉर्टकट तभी काम करते हैं जब Jarvis की विंडो सामने हो। किसी दूसरे ऐप से, ये अभी केवल Windows पर काम करते हैं।",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "कहीं से भी हैंड्स-फ़्री मोड चालू करने के लिए: Shortcuts ऐप खोलें, “Run Shell Script” ऐक्शन और नीचे दिए कमांड के साथ एक शॉर्टकट बनाएँ, फिर उसे कोई कीबोर्ड शॉर्टकट दें।",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "कहीं से भी हैंड्स-फ़्री मोड चालू करने के लिए: कीबोर्ड सेटिंग्स में नीचे दिए कमांड के साथ एक कस्टम शॉर्टकट बनाएँ।",
@@ -896,9 +894,6 @@ I18N_PACKS.hi = {
     "Détaillé": "विस्तृत",
     "Modèle": "मॉडल",
     "Automatique (recommandé)": "स्वचालित (अनुशंसित)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "दबाए रखें: बोलें (दूसरी विंडो में: डिक्टेशन)",
-    ": mains libres ·": ": हैंड्स-फ़्री ·",
-    ": arrêter": ": रोकें",
     "« nouvelle session » : repartir de zéro": "“नया सत्र”: शुरू से शुरू करें",
     "Toutes les notes": "सभी नोट्स",
     "Historique des sessions": "सत्रों का इतिहास",
@@ -1662,6 +1657,22 @@ I18N_PACKS.hi = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "अभी जाँच नहीं हो सकी। बाद में फिर कोशिश करें।",
     "Ajoute d'abord la clé de ce service.": "पहले इस सेवा की कुंजी जोड़ें।",
     "Aucun modèle payant à essayer pour ce service.": "इस सेवा के लिए आज़माने को कोई पेड मॉडल नहीं है।",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: नई पंक्ति · Ctrl + Enter: फ़ोकस शुरू करें",
+    "Espace disque": "डिस्क स्थान",
+    "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Jarvis आपके कंप्यूटर पर क्या सहेजता है, श्रेणी के अनुसार। पुराने अपडेट इंस्टॉलर हर शुरुआत पर हटा दिए जाते हैं।",
+    "Calculer l'espace utilisé": "उपयोग किया गया स्थान गिनें",
+    "Supprimer les anciens installeurs": "पुराने इंस्टॉलर हटाएँ",
+    "L'application": "ऐप",
+    "Transcription locale (modèle Whisper)": "लोकल ट्रांसक्रिप्शन (Whisper मॉडल)",
+    "Tes notes de réunion": "आपके मीटिंग नोट्स",
+    "Profil du navigateur de la fenêtre Jarvis": "Jarvis विंडो की ब्राउज़र प्रोफ़ाइल",
+    "Réglages, historique et journaux": "सेटिंग्स, इतिहास और लॉग",
+    "Anciens installeurs de mise à jour": "पुराने अपडेट इंस्टॉलर",
+    "Total": "कुल",
+    "Calcul en cours…": "गणना हो रही है…",
+    "✓ Anciens installeurs supprimés.": "✓ पुराने इंस्टॉलर हटा दिए गए।",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "उन्हीं कुंजियों को एक बार दबाने से हैंड्स-फ़्री और लगातार डिक्टेशन रुक जाते हैं।",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "ये कुंजियाँ बदलने के लिए: सेटिंग्स > आवाज़ > कीबोर्ड शॉर्टकट।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2120,7 +2131,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "जब फ़ोकस आपके काम को चरणों में बाँटता है और जब आपके सत्र की समीक्षा करता है, तब भेजा जाता है। उत्तर का रूप (चरणों की सूची) और आपकी भाषा अपने-आप जुड़ जाती है।",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "असिस्टेंट डायलॉग के Jarvis वाले निर्देश का उपयोग करता है: इसे यहाँ बदलने से यह डायलॉग में भी बदल जाता है। कैप्चर की गई विंडो अपने-आप जुड़ जाती है।",
   "Ouvrir les modèles de synthèse": "सारांश टेम्पलेट खोलें",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "मीटिंग के बेहतर नोट्स उसके सारांश टेम्पलेट के अनुसार बनते हैं (हर प्रकार की मीटिंग के लिए एक: कोचिंग, पहली कॉल…)। मीटिंग पर पूछे गए सवाल डायलॉग के Jarvis वाले निर्देश का उपयोग करते हैं।",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "मीटिंग के बेहतर नोट्स उसके सारांश टेम्पलेट का पालन करते हैं (हर तरह की मीटिंग के लिए एक: कोचिंग, पहली कॉल…)। मीटिंग के बारे में पूछे गए सवाल डायलॉग में Jarvis के निर्देश का उपयोग करते हैं। मीटिंग के अंत में ट्रांसक्रिप्ट का सुधार नीचे दिए निर्देश और डिक्टेशन ऐप के निर्देश, दोनों का पालन करता है (हिचकिचाहट और तकिया-कलाम हटाए जाते हैं); मूल ट्रांसक्रिप्ट उपलब्ध रहता है।",
 });
 
 // #341: home tip without Planification

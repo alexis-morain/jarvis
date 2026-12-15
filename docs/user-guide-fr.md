@@ -13,6 +13,7 @@ Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent s
 1. Télécharge **[`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe)**, puis double-clique dessus.
    - Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires** > **Exécuter quand même**.
    - Si ton antivirus (Avast…) réagit : c'est parce que le programme est fait maison et non signé. Autorise-le.
+   - Si l'installeur affiche « Accès refusé » ou que ton antivirus met Jarvis en analyse ou en quarantaine (Avast : CyberCapture, `IDP.ALEXA.54`) : c'est un faux positif. L'installation a en général abouti ; attends la fin de l'analyse (une à deux minutes), puis ouvre Jarvis depuis le menu Démarrer. S'il est en quarantaine, restaure-le depuis l'antivirus, ajoute une exception pour `%LOCALAPPDATA%\Programs\Jarvis`, puis relance `Jarvis-Setup.exe`.
 2. Clique sur **Installer**. Jarvis s'installe pour toi seul, sans droits administrateur.
 3. Jarvis apparaît sur le **Bureau** et dans le **menu Démarrer**.
 
@@ -152,7 +153,7 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 
 **Mode focus** (onglet **Focus**, le dernier des onglets en haut) : dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
 - Une petite fenêtre liée à la petite sphère (elle la suit quand tu la déplaces, et tu peux la déplacer elle aussi) avec le chrono et l'étape en cours : ✓ pour la cocher, ■ deux fois pour terminer, › pour la réduire en pastille (le + la rouvre), survole le texte pour lire l'étape en entier, clic sur le texte pour ouvrir Jarvis.
-- Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit la fenêtre qui distrait (rien n'est fermé).
+- Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit l'appli qui distrait (rien n'est fermé). Dans un navigateur, il ferme seulement le rappel : tu as 20 secondes pour changer d'onglet, et tes autres onglets restent accessibles. « J'en ai besoin 5 minutes » autorise ce site ou cette appli pendant 5 minutes. Un décrochage n'est compté qu'une fois tant que tu restes sur le même onglet.
 - À la fin (temps écoulé, toutes les étapes cochées ou arrêt), Jarvis fait un petit bilan : ce que tu as fini, combien de fois tu as décroché. L'historique de tes sessions est en bas du panneau.
 
 **Réduction automatique** : quand une autre fenêtre passe par-dessus Jarvis, il se réduit tout seul et la petite sphère prend le relais. S'il est en train d'écouter, de réfléchir ou de parler, il attend d'avoir fini (en mode mains libres, il reste donc ouvert : coupe le mode mains libres avec Ctrl + Windows).
@@ -214,6 +215,7 @@ Sous les statistiques, **Un problème, une envie ?** déplie un petit formulaire
 ## Mises à jour
 Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Notes, Dialogue, Réunion) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
 - **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Jarvis… » se ferme toute seule) ; Jarvis redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Jarvis est déjà installé fait pareil.
+- **Versions 1.48 et 1.49** : le bouton « Mettre à jour » ne peut plus installer (le dépôt a changé d'adresse) et ouvre la page de téléchargement. Télécharge [`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe) et lance-le une fois : à partir de la 1.50, le bouton fonctionne de nouveau.
 - **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.
@@ -238,6 +240,10 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 | Tes serveurs MCP (plugins) | `%APPDATA%\Jarvis\mcp.json` (leurs variables d'environnement et en-têtes sont dans `MES_CLES.txt`) |
+| La transcription locale (whisper.cpp et son modèle) | `%APPDATA%\Jarvis\whisper` (de 75 Mo à 1,5 Go selon le modèle choisi) |
+| Le profil du navigateur de la fenêtre Jarvis | `%LOCALAPPDATA%\Jarvis\Navigateur` (quelques centaines de Mo : surtout des composants que Chrome ou Edge téléchargent eux-mêmes) |
+
+**Espace disque** : **Réglages > Général > Espace disque > Calculer l'espace utilisé** montre la place prise par chaque catégorie ci-dessus. L'audio des réunions est supprimé une fois transcrit, et `jarvis.log` est vidé au-delà de 500 Ko. Chaque mise à jour en un clic télécharge un installeur d'environ 40 Mo dans le dossier temporaire de Windows : Jarvis supprime les anciens à chaque démarrage (et le bouton **Supprimer les anciens installeurs** le fait tout de suite).
 
 ## En cas de souci
 | Message | Solution |

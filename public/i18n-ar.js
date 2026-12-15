@@ -491,8 +491,6 @@ I18N_PACKS.ar = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "تعذّر إرسال الرسالة: تحقق من اتصالك ثم حاول مجددًا.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "مشكلة أو فكرة؟ في اللوحة اليمنى، «مشكلة أو فكرة؟» ترسل لي رسالتك بالبريد الإلكتروني.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "مع الضغط المستمر: تحدّث",
-    "(dans une autre fenêtre : dictée)": "(في نافذة أخرى: إملاء)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "على هذا الحاسوب، تعمل هذه الاختصارات عندما تكون نافذة Jarvis في المقدمة. من تطبيق آخر، لا تعمل حاليًا إلا على Windows.",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "لتشغيل وضع التحدث الحر من أي مكان: افتح تطبيق الاختصارات، وأنشئ اختصارًا بالإجراء «تشغيل نص Shell» والأمر أدناه، ثم خصّص له اختصارًا من لوحة المفاتيح.",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "لتشغيل وضع التحدث الحر من أي مكان: في إعدادات لوحة المفاتيح، أنشئ اختصارًا مخصصًا بالأمر أدناه.",
@@ -896,9 +894,6 @@ I18N_PACKS.ar = {
     "Détaillé": "مفصّلة",
     "Modèle": "النموذج",
     "Automatique (recommandé)": "تلقائي (موصى به)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "مع الضغط المطوّل: تحدّث (في نافذة أخرى: إملاء)",
-    ": mains libres ·": ": بدون استخدام اليدين ·",
-    ": arrêter": ": إيقاف",
     "« nouvelle session » : repartir de zéro": "«جلسة جديدة»: البدء من جديد",
     "Toutes les notes": "كل الملاحظات",
     "Historique des sessions": "سجل الجلسات",
@@ -1662,6 +1657,22 @@ I18N_PACKS.ar = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "تعذّر التحقق الآن. أعد المحاولة لاحقًا.",
     "Ajoute d'abord la clé de ce service.": "أضف أولًا مفتاح هذه الخدمة.",
     "Aucun modèle payant à essayer pour ce service.": "لا يوجد نموذج مدفوع لتجربته في هذه الخدمة.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: سطر جديد · Ctrl + Enter: ابدأ التركيز",
+    "Espace disque": "مساحة القرص",
+    "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "ما يحفظه Jarvis على حاسوبك، حسب الفئة. تُحذف مثبّتات التحديث القديمة عند كل تشغيل.",
+    "Calculer l'espace utilisé": "احسب المساحة المستخدمة",
+    "Supprimer les anciens installeurs": "احذف المثبّتات القديمة",
+    "L'application": "التطبيق",
+    "Transcription locale (modèle Whisper)": "النسخ المحلي (نموذج Whisper)",
+    "Tes notes de réunion": "ملاحظات اجتماعاتك",
+    "Profil du navigateur de la fenêtre Jarvis": "ملف المتصفح لنافذة Jarvis",
+    "Réglages, historique et journaux": "الإعدادات والسجل والسجلات",
+    "Anciens installeurs de mise à jour": "مثبّتات التحديث القديمة",
+    "Total": "المجموع",
+    "Calcul en cours…": "جارٍ الحساب…",
+    "✓ Anciens installeurs supprimés.": "✓ حُذفت المثبّتات القديمة.",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "ضغطة واحدة على المفاتيح نفسها توقف وضع التحدث الحر والإملاء المتواصل.",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "لتغيير هذه المفاتيح: الإعدادات > الصوت > اختصارات لوحة المفاتيح.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2120,7 +2131,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "تُرسل عندما يقسّم التركيز مهمتك إلى خطوات وعندما يراجع جلستك. يُضاف شكل الإجابة (قائمة خطوات) ولغتك تلقائيًا.",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "يستخدم المساعد تعليمات Jarvis في الحوار: تعديلها هنا يغيّرها في الحوار أيضًا. تُضاف النافذة الملتقطة تلقائيًا.",
   "Ouvrir les modèles de synthèse": "فتح قوالب الملخص",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "تتبع الملاحظات المحسّنة للاجتماع قوالب الملخص (قالب لكل نوع اجتماع: تدريب، أول مكالمة…). تستخدم الأسئلة عن اجتماع تعليمات Jarvis في الحوار.",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "تتبع الملاحظات المحسّنة للاجتماع قوالب الملخص الخاصة به (قالب لكل نوع اجتماع: تدريب، أول مكالمة…). تستخدم الأسئلة المطروحة حول اجتماع تعليمات Jarvis في الحوار. يتبع تصحيح النص المكتوب في نهاية الاجتماع التعليمات أدناه وتعليمات تطبيق الإملاء أيضًا (تُحذف التردّدات وكلمات الحشو)؛ ويبقى النص الخام متاحًا.",
 });
 
 // #341: home tip without Planification

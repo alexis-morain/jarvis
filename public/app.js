@@ -132,8 +132,32 @@ function newId() {
 
 const STATUS_IDLE = "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler";
 const helpEl = $("hotkey-help");
-// The static how-to lives next to the sphere (a popover on narrow screens); #status keeps only the live states.
-function setHelp(text) { helpEl.textContent = text; }
+// The how-to lives in the "?" bubble next to the sphere (#408): the live hint, then the current shortcuts;
+// #status keeps only the live states. No permanent note under the composer any more (#154, #343, #408).
+function setHelp(text) { helpEl.querySelector(".orb-help-now").textContent = text; }
+const HELP_ROWS = [["dialog", "Parler à Jarvis"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"]];
+const HELP_KEY_NAMES = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
+async function renderHelpKeys() {
+  let keys = { dialog: "Ctrl+Space", dialogfree: "Ctrl+Space+Space", talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win" };
+  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = r.shortcuts; } catch (_) {}
+  const list = helpEl.querySelector(".orb-help-keys");
+  list.replaceChildren();
+  for (const [field, name] of HELP_ROWS) {
+    if (!keys[field]) continue;   // a shortcut turned off
+    const li = document.createElement("li");
+    const combo = document.createElement("span");
+    // "Ctrl+Space+Space": hold Ctrl, press Space twice
+    keys[field].split("+").forEach((k, i, all) => {
+      if (i) combo.append(all[i - 1] === k ? " " : " + ");
+      combo.append(Object.assign(document.createElement("kbd"), { textContent: HELP_KEY_NAMES[k] || k }));
+    });
+    li.append(Object.assign(document.createElement("span"), { textContent: name }), combo);
+    list.append(li);
+  }
+  const stop = document.createElement("li");
+  stop.append(Object.assign(document.createElement("span"), { textContent: "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue." }));
+  list.append(stop);
+}
 setHelp(STATUS_IDLE);
 
 // The launcher reads the window title to know whether Jarvis is busy.
@@ -1972,6 +1996,43 @@ $("notes-dir-save").addEventListener("click", () => {
   saveNotesFolder(dir);
 });
 $("notes-dir-reset").addEventListener("click", () => saveNotesFolder(""));
+// Settings > General > Disk space (#409): what Jarvis keeps on the computer, per category
+const DISK_LABELS = {
+  app: "L'application", whisper: "Transcription locale (modèle Whisper)", notes: "Tes notes de réunion",
+  browser: "Profil du navigateur de la fenêtre Jarvis", data: "Réglages, historique et journaux", installers: "Anciens installeurs de mise à jour",
+};
+function fmtBytes(n) {
+  const [v, unit] = n >= 1e9 ? [n / 1e9, "gigabyte"] : n >= 1e6 ? [n / 1e6, "megabyte"] : [Math.max(n, 0) / 1e3, "kilobyte"];
+  try { return new Intl.NumberFormat(document.documentElement.lang || "fr", { style: "unit", unit, maximumFractionDigits: v < 10 ? 1 : 0 }).format(v); } catch (_) { return Math.round(v) + " " + unit; }
+}
+function showDiskUsage(r) {
+  const table = $("disk-usage-table");
+  table.replaceChildren();
+  const row = (label, bytes, title, cls) => {
+    const line = table.insertRow();
+    if (cls) line.className = cls;
+    const a = line.insertCell(); a.textContent = label; if (title) a.title = title;
+    const b = line.insertCell(); b.textContent = fmtBytes(bytes); b.dataset.noi18n = "";
+  };
+  for (const x of r.rows || []) row(DISK_LABELS[x.id] || x.id, x.bytes, x.dir, "");
+  row("Total", r.total || 0, "", "total");
+  table.hidden = false;
+  $("disk-clean-btn").hidden = !(r.rows || []).some((x) => x.id === "installers");
+}
+$("disk-usage-btn").addEventListener("click", async () => {
+  const msg = $("disk-usage-msg");
+  msg.className = "ok-msg"; msg.textContent = "Calcul en cours…";
+  try { showDiskUsage(await (await fetch("/api/disk-usage", { signal: AbortSignal.timeout(60000) })).json()); msg.textContent = ""; }
+  catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
+$("disk-clean-btn").addEventListener("click", async () => {
+  const msg = $("disk-usage-msg");
+  try {
+    const r = await (await fetch("/api/disk-usage/clean", { method: "POST", signal: AbortSignal.timeout(60000) })).json();
+    showDiskUsage(r);
+    msg.className = "ok-msg"; msg.textContent = "✓ Anciens installeurs supprimés.";
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
 $("notes-dir-open").addEventListener("click", () => { fetch("/api/notes-folder/open", { method: "POST" }).catch(() => {}); });
 $("notes-dir-pick").addEventListener("click", async () => {
   const msg = $("notes-dir-msg");
@@ -2103,9 +2164,9 @@ $("voice-test").addEventListener("click", () => speak("Salut ! C'est Jarvis. Je 
 $("mute-btn").addEventListener("click", () => setSpeakOn(!speakOn));
 $("speak-toggle").addEventListener("change", (e) => setSpeakOn(e.target.checked));
 setSpeakOn(speakOn);
-// Narrow screens: a "?" button opens the hotkey help as a popover.
+// The "?" button opens the hotkey help as a popover, with the shortcuts as set in Settings > Voix.
 const closeHelp = () => { helpEl.classList.remove("open"); $("help-btn").setAttribute("aria-expanded", "false"); };
-$("help-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = helpEl.classList.toggle("open"); $("help-btn").setAttribute("aria-expanded", String(open)); });
+$("help-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = helpEl.classList.toggle("open"); $("help-btn").setAttribute("aria-expanded", String(open)); if (open) renderHelpKeys(); });
 document.addEventListener("click", (e) => { if (!helpEl.contains(e.target)) closeHelp(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelp(); });
 loadCurrentSession();

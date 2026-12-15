@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.50.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.51.0.0")]
 
 static class JarvisLauncher
 {
@@ -144,7 +144,11 @@ static class JarvisLauncher
                 Fail(JarvisLauncher.L("Il manque un fichier de Jarvis (node.exe).\n\nRetéléchargez Jarvis-Setup.exe et réinstallez-le : vos notes et votre clé sont conservées.", "A Jarvis file is missing (node.exe).\n\nDownload Jarvis-Setup.exe again and reinstall it: your notes and key are kept."), "https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe");
                 return false;
             }
-            var psi = new ProcessStartInfo(node, "\"" + Path.Combine(AppDir, "server.js") + "\"")
+            // The bundled Node trusts Windows' certificate store too (#406): an antivirus that inspects HTTPS (Avast...)
+            // otherwise makes every call fail with UNABLE_TO_VERIFY_LEAF_SIGNATURE. Not for an older Node found on
+            // the PATH, which would refuse the unknown option and not start at all.
+            bool bundled = string.Equals(node, Path.Combine(AppDir, "node", "node.exe"), StringComparison.OrdinalIgnoreCase);
+            var psi = new ProcessStartInfo(node, (bundled ? "--use-system-ca " : "") + "\"" + Path.Combine(AppDir, "server.js") + "\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -2405,6 +2409,25 @@ static class FocusMode
     public static int Distractions;
     static string[] patterns = new string[0];
     static DateTime graceUntil = DateTime.MinValue;
+    // #411: a distracting site in a browser tab. Minimising the browser hid every other tab and the reminder came back
+    // as soon as it was reopened: now the reminder only closes, and leaves time to change tab.
+    static IntPtr pardonWindow = IntPtr.Zero;        // the browser window the user went back from, with that title
+    static string pardonTitle = "";
+    static DateTime pardonUntil = DateTime.MinValue;
+    static string countedTitle = null;               // the distraction already counted, until the tab or window changes
+    static IntPtr countedWindow = IntPtr.Zero;
+    static string snoozePattern = null;              // "I need it for 5 minutes"
+    static DateTime snoozeUntil = DateTime.MinValue;
+    const int PardonSeconds = 20, SnoozeMinutes = 5;
+    static readonly HashSet<string> Browsers = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "chrome", "msedge", "firefox", "brave", "opera", "opera_gx", "vivaldi", "chromium", "iexplore", "dia", "arc",
+        "thebrowser", "librewolf", "waterfox", "floorp", "zen", "yandex", "browser", "whale", "thorium", "duckduckgo", "sidekick", "maxthon",
+    };
+    public static bool IsBrowser(IntPtr h)
+    {
+        try { return Browsers.Contains(Process.GetProcessById((int)Win.WindowPid(h)).ProcessName); } catch { return false; }
+    }
     static readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
 
     public static void Init(Bubble sphereControl, Action open) { sphere = sphereControl; openJarvis = open; }
@@ -2474,20 +2497,46 @@ static class FocusMode
         {
             bool hit = p.StartsWith(" / ") ? title.Contains(p) : title.IndexOf(p, StringComparison.OrdinalIgnoreCase) >= 0;
             if (!hit) continue;
-            string t = title;
-            ThreadPool.QueueUserWorkItem(_ => Net.PostJson("/api/focus/distracted", new Dictionary<string, object> { { "title", t } }));
-            overlay = new FocusOverlay(fg);
+            if (p == snoozePattern && DateTime.Now < snoozeUntil) return;   // allowed for a few minutes
+            // back from the reminder on this very tab: time to change tab before it comes again
+            if (fg == pardonWindow && title == pardonTitle && DateTime.Now < pardonUntil) return;
+            // one distraction per stay on the tab or window, however many reminders it takes
+            if (!(fg == countedWindow && title == countedTitle))
+            {
+                countedWindow = fg; countedTitle = title;
+                string t = title;
+                ThreadPool.QueueUserWorkItem(_ => Net.PostJson("/api/focus/distracted", new Dictionary<string, object> { { "title", t } }));
+            }
+            overlay = new FocusOverlay(fg, title, p, IsBrowser(fg));
             overlay.Show();
             Win.Activate(overlay.Handle);
             return;
         }
+        // nothing distracting in front any more: the next visit counts again and gets its reminder at once
+        countedWindow = IntPtr.Zero; countedTitle = null;
+        pardonWindow = IntPtr.Zero; pardonTitle = "";
     }
 
-    public static void Back(IntPtr distracting)
+    // "Back to my task": an app is minimised (nothing is closed); a browser stays as it is, so its other tabs stay at hand.
+    public static void Back(IntPtr distracting, string title, bool browser)
     {
         if (overlay != null) { overlay.Release(); overlay = null; }
+        if (browser)
+        {
+            pardonWindow = distracting; pardonTitle = title ?? "";
+            pardonUntil = DateTime.Now.AddSeconds(PardonSeconds);
+            return;
+        }
         try { if (Win.IsWindow(distracting)) Win.Minimize(distracting); } catch { }
         graceUntil = DateTime.Now.AddSeconds(4);
+    }
+
+    // "I need it for 5 minutes": this site or app is allowed for a while, the focus goes on.
+    public static void Snooze(string pattern)
+    {
+        if (overlay != null) { overlay.Release(); overlay = null; }
+        snoozePattern = pattern;
+        snoozeUntil = DateTime.Now.AddMinutes(SnoozeMinutes);
     }
 
     public static GraphicsPath Round(RectangleF r, float rad)
@@ -2729,13 +2778,16 @@ class FocusWidget : Form
 class FocusOverlay : Form
 {
     readonly IntPtr distracting;
-    readonly Button back;
+    readonly string title, pattern;
+    readonly bool browser;
+    readonly Button back, need;
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 1000 };
     bool released;
 
-    public FocusOverlay(IntPtr distractingWindow)
+    public FocusOverlay(IntPtr distractingWindow, string windowTitle, string matched, bool isBrowser)
     {
         distracting = distractingWindow;
+        title = windowTitle; pattern = matched; browser = isBrowser;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         TopMost = true;
@@ -2760,9 +2812,27 @@ class FocusOverlay : Form
         };
         back.FlatAppearance.BorderSize = 0;
         back.FlatAppearance.MouseOverBackColor = Color.FromArgb(140, 98, 255);
-        back.Click += (s, e) => FocusMode.Back(distracting);
+        back.Click += (s, e) => FocusMode.Back(distracting, title, browser);
+        need = new Button
+        {
+            Text = JarvisLauncher.L("J'en ai besoin 5 minutes", "I need it for 5 minutes"),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(24, 20, 42),
+            ForeColor = Color.FromArgb(214, 205, 246),
+            Font = new Font("Segoe UI", 11f),
+            Size = new Size((int)(300 * k), (int)(40 * k)),
+            Cursor = Cursors.Hand,
+        };
+        need.FlatAppearance.BorderColor = Color.FromArgb(90, 80, 130);
+        need.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 34, 66);
+        need.Click += (s, e) => FocusMode.Snooze(pattern);
         Controls.Add(back);
-        Layout += (s, e) => back.Location = new Point((Width - back.Width) / 2, (int)(Height * 0.66));
+        Controls.Add(need);
+        Layout += (s, e) =>
+        {
+            back.Location = new Point((Width - back.Width) / 2, (int)(Height * 0.66));
+            need.Location = new Point((Width - need.Width) / 2, back.Bottom + (int)(12 * k));
+        };
         timer.Tick += (s, e) => Invalidate();
         timer.Start();
         Shown += (s, e) => back.Focus();
@@ -2771,7 +2841,7 @@ class FocusOverlay : Form
     public void Release() { released = true; Close(); }
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!released && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; FocusMode.Back(distracting); return; }
+        if (!released && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; FocusMode.Back(distracting, title, browser); return; }
         timer.Dispose();
         base.OnFormClosing(e);
     }
@@ -2792,13 +2862,17 @@ class FocusOverlay : Form
         using (var f = new Font("Segoe UI", 14f)) using (var b = new SolidBrush(Color.FromArgb(185, 176, 214)))
             g.DrawString(JarvisLauncher.L("Petite pause dans ta distraction. Tu avais décidé de travailler sur :", "A short break from your distraction. You decided to work on:"), f, b, new RectangleF(x, H * .22f, colW, 40), center);
         using (var f = new Font("Segoe UI Semibold", 30f)) using (var b = new SolidBrush(Color.White))
-            g.DrawString(FocusMode.Task, f, b, new RectangleF(x, H * .28f, colW, H * .18f), center);
+            // a task typed on several lines (#410) stays on one, so the big font does not push it past its box
+            g.DrawString(System.Text.RegularExpressions.Regex.Replace(FocusMode.Task, @"\s*[\r\n]+\s*", " · "), f, b, new RectangleF(x, H * .28f, colW, H * .18f), center);
         using (var f = new Font("Segoe UI", 15f)) using (var b = new SolidBrush(Color.FromArgb(214, 205, 246)))
             g.DrawString(JarvisLauncher.L("Étape en cours : ", "Current step: ") + FocusMode.CurrentStep, f, b, new RectangleF(x, H * .48f, colW, 60), center);
         using (var f = new Font("Segoe UI Light", 26f)) using (var b = new SolidBrush(Color.FromArgb(255, 160, 130)))
             g.DrawString(FocusMode.Clock(FocusMode.Left) + JarvisLauncher.L(" restantes", " left"), f, b, new RectangleF(x, H * .555f, colW, 60), center);
         using (var f = new Font("Segoe UI", 10.5f)) using (var b = new SolidBrush(Color.FromArgb(130, 122, 160)))
-            g.DrawString(JarvisLauncher.L("Cette fenêtre sera réduite, rien n'est fermé.", "This window will be minimised, nothing is closed."), f, b, new RectangleF(x, H * .66f + back.Height + 18, colW, 30), center);
+            g.DrawString(browser
+                ? JarvisLauncher.L("Le navigateur reste ouvert : change d'onglet pour reprendre.", "The browser stays open: switch tabs to get back to work.")
+                : JarvisLauncher.L("Cette fenêtre sera réduite, rien n'est fermé.", "This window will be minimised, nothing is closed."),
+                f, b, new RectangleF(x, need.Bottom + 18, colW, 30), center);
     }
 }
 
