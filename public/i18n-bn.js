@@ -491,8 +491,6 @@ I18N_PACKS.bn = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "বার্তা পাঠানো যায়নি: আপনার সংযোগ দেখে আবার চেষ্টা করুন।",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "কোনো সমস্যা বা পরামর্শ? ডান প্যানেলের «কোনো সমস্যা বা পরামর্শ?» আপনার বার্তা ইমেইলে আমার কাছে পাঠায়।",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "চেপে রাখুন: কথা বলুন",
-    "(dans une autre fenêtre : dictée)": "(অন্য উইন্ডোতে: ডিক্টেশন)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "এই কম্পিউটারে এই শর্টকাটগুলো তখনই কাজ করে যখন Jarvis-এর উইন্ডো সামনে থাকে। অন্য অ্যাপ থেকে এগুলো আপাতত শুধু Windows-এ কাজ করে।",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "যেকোনো জায়গা থেকে হ্যান্ডস-ফ্রি মোড চালু করতে: Shortcuts অ্যাপ খুলুন, “Run Shell Script” অ্যাকশন আর নিচের কমান্ড দিয়ে একটি শর্টকাট তৈরি করুন, তারপর সেটিকে একটি কিবোর্ড শর্টকাট দিন।",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "যেকোনো জায়গা থেকে হ্যান্ডস-ফ্রি মোড চালু করতে: কিবোর্ড সেটিংসে নিচের কমান্ড দিয়ে একটি কাস্টম শর্টকাট তৈরি করুন।",
@@ -896,9 +894,6 @@ I18N_PACKS.bn = {
     "Détaillé": "বিস্তারিত",
     "Modèle": "মডেল",
     "Automatique (recommandé)": "স্বয়ংক্রিয় (প্রস্তাবিত)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "চেপে ধরে রাখুন: কথা বলুন (অন্য উইন্ডোতে: ডিক্টেশন)",
-    ": mains libres ·": ": হ্যান্ডস-ফ্রি ·",
-    ": arrêter": ": থামান",
     "« nouvelle session » : repartir de zéro": "“নতুন সেশন”: আবার শুরু থেকে",
     "Toutes les notes": "সব নোট",
     "Historique des sessions": "সেশনের ইতিহাস",
@@ -1662,6 +1657,8 @@ I18N_PACKS.bn = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "এখন যাচাই করা গেল না। পরে আবার চেষ্টা করুন।",
     "Ajoute d'abord la clé de ce service.": "আগে এই সেবার কী যোগ করুন।",
     "Aucun modèle payant à essayer pour ce service.": "এই সেবায় পরীক্ষা করার মতো কোনো পেইড মডেল নেই।",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "একই কী একবার চাপলে হ্যান্ডস-ফ্রি ও একটানা ডিক্টেশন থেমে যায়।",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "এই কীগুলো বদলাতে: সেটিংস > ভয়েস > কীবোর্ড শর্টকাট।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

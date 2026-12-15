@@ -491,8 +491,6 @@ I18N_PACKS.pt = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Não foi possível enviar a mensagem: verifique sua conexão e tente de novo.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "Um problema ou uma ideia? No painel da direita, «Um problema, uma ideia?» me envia sua mensagem por e-mail.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "mantidas: falar",
-    "(dans une autre fenêtre : dictée)": "(em outra janela: ditado)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "Neste computador, esses atalhos funcionam quando a janela do Jarvis está em primeiro plano. Em outro app, por enquanto só funcionam no Windows.",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "Para ativar o modo mãos livres de qualquer lugar: abra o app Atalhos, crie um atalho com a ação “Executar Script de Shell” e o comando abaixo, e atribua a ele um atalho de teclado.",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Para ativar o modo mãos livres de qualquer lugar: nas configurações do teclado, crie um atalho personalizado com o comando abaixo.",
@@ -896,9 +894,6 @@ I18N_PACKS.pt = {
     "Détaillé": "Detalhada",
     "Modèle": "Modelo",
     "Automatique (recommandé)": "Automático (recomendado)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "pressionadas: falar (em outra janela: ditado)",
-    ": mains libres ·": ": mãos livres ·",
-    ": arrêter": ": parar",
     "« nouvelle session » : repartir de zéro": "“nova sessão”: recomeçar do zero",
     "Toutes les notes": "Todas as notas",
     "Historique des sessions": "Histórico de sessões",
@@ -1662,6 +1657,8 @@ I18N_PACKS.pt = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "Não consegui verificar agora. Tente mais tarde.",
     "Ajoute d'abord la clé de ce service.": "Adicione primeiro a chave deste serviço.",
     "Aucun modèle payant à essayer pour ce service.": "Nenhum modelo pago para testar neste serviço.",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Um único toque nas mesmas teclas para o modo mãos livres e o ditado contínuo.",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Para mudar estas teclas: Definições > Voz > Atalhos de teclado.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
