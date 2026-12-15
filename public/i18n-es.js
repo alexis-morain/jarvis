@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.es.strings, {
   "Réglages de l'app Code": "Ajustes de la app Código",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "Un harness es una herramienta de código de línea de comandos instalada en este ordenador (Claude Code, OpenCode, Antigravity, Vibe CLI…). Si está en el PATH, Jarvis lo muestra como «instalado».",
   "+ Ajouter un harnais": "Añadir un harness",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Compartir skills, agentes y memoria entre Jarvis y los harnesses se estudia aparte (issue #372).",
   "non trouvé": "no encontrado",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "Ninguna conversación: crea una con «+ Nueva conversación».",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "Terminal abierto: lo demás ocurre en tu ventana de terminal.",
   "Le harnais réfléchit…": "El harness está pensando…",
-  "Commande de lancement (ex. claude)": "Comando de lanzamiento (p. ej. claude)",
-  "Mode question (ex. -p)": "Modo pregunta (p. ej. -p)",
   "Retirer ce harnais": "Quitar este harness",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "Abre tus carpetas de código con tu harness (Claude Code, OpenCode…): Jarvis abre el terminal por ti.",
   "Configure d'abord un harnais (le crayon de la carte Code).": "Configura primero un harness (el lápiz de la tarjeta Código).",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.strings, {
   "Impossible de lire le dossier des harnais : {e}": "No se puede leer la carpeta de los harness: {e}",
   "réponse inattendue": "respuesta inesperada",
+});
+Object.assign(I18N_PACKS.es.strings, {
+  "Mode question": "Modo pregunta",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Para que tus harnesses compartan sus skills, sus agentes y su memoria, elige su carpeta común:",
+  "Réglages > Dossier des harnais": "Ajustes > Carpeta de los harnesses",
 });

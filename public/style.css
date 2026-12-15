@@ -1676,6 +1676,8 @@ html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:n
 
 /* Home page (#236): one card per tab, in a grid that falls back to one column in a narrow window */
 html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[data-view="home"] #session-label, html[data-view="home"] #history-btn { display: none; }
+/* The Code app takes the whole page, like home: no Dialogue sphere, field or session buttons beside it (#429) */
+html[data-view="code"] .stage, html[data-view="code"] #new-session-btn, html[data-view="code"] #session-label, html[data-view="code"] #history-btn { display: none; }
 .home { flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%; max-width: 860px; margin: 0 auto; padding: var(--espace-8) var(--espace-20) var(--espace-20); position: relative; z-index: 1; }
 .home[hidden] { display: none; }
 .home h2 { margin: 14px 0 var(--espace-4); font-size: 2.15rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
@@ -1776,7 +1778,7 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .ai-usage-text { font-size: .75rem; color: var(--couleur-gris-600); white-space: nowrap; }
 
 /* App Code (#344) */
-.code-view { position: relative; z-index: 1; height: calc(100% - 70px); max-width: 1040px; margin: 0 auto; padding: 0 var(--espace-20) 14px; display: flex; gap: var(--espace-16); }
+.code-view { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 var(--espace-20) 14px; display: flex; gap: var(--espace-16); }
 .code-view[hidden] { display: none; }
 .code-side { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: var(--espace-8); min-height: 0; }
 .code-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-8); margin: var(--espace-6) 0; }
@@ -1803,18 +1805,26 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .code-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espace-8); }
 .code-detail-head h3 { margin: 0 0 var(--espace-2); overflow-wrap: anywhere; }
 .code-ask { display: flex; gap: var(--espace-8); align-items: flex-end; }
-.code-ask textarea { flex: 1; min-width: 0; resize: vertical; }
+.code-ask textarea { flex: 1; min-width: 0; resize: vertical; font: inherit; font-size: .95rem; color: var(--ink); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); padding: var(--espace-8) var(--espace-12); }
+.code-ask textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
 .code-ask-out { background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); padding: var(--espace-12); white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-ask-out[hidden] { display: none; }
 .code-harness-list { display: flex; flex-direction: column; gap: var(--espace-8); margin: var(--espace-8) 0; }
-.code-harness-row { display: grid; grid-template-columns: 1fr 1.2fr .8fr auto; gap: var(--espace-8); align-items: center; }
-.code-harness-row input { width: 100%; }
+/* one card per harness, fields titled like the other settings (#435) */
+.code-harness-row { display: grid; grid-template-columns: 1fr 1fr .8fr auto; gap: var(--espace-8); align-items: end; padding: var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); }
+.code-harness-field { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; }
+.code-harness-field .field-label { font-size: .8rem; }
+.code-harness-field input { width: 100%; min-width: 0; font: inherit; font-size: .92rem; color: var(--ink); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); padding: var(--espace-8) var(--espace-12); }
+.code-harness-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
+.code-settings-link .link-btn { padding: 0; font-size: inherit; }
+.code-settings-actions { display: flex; justify-content: flex-end; margin-top: var(--espace-12); }
 .code-presets { display: flex; flex-wrap: wrap; gap: var(--espace-8); margin: var(--espace-8) 0; }
 @media (max-width: 700px) {
   .code-view { flex-direction: column; height: auto; }
   .code-side { width: 100%; }
   .code-folders { max-height: 40vh; }
-  .code-harness-row { grid-template-columns: 1fr 1fr; }
+  .code-harness-row { grid-template-columns: 1fr 1fr auto; }
+  .code-harness-row .code-harness-field:nth-child(3) { grid-column: 1 / 3; }
 }
 /* donation bar (#352): across the top of the window, above the top bar */
 .donate-bar { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 16px;

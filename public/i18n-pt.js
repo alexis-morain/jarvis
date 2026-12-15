@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Réglages de l'app Code": "Definições da app Código",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "Um harness é uma ferramenta de código de linha de comandos instalada neste computador (Claude Code, OpenCode, Antigravity, Vibe CLI…). Se estiver no PATH, o Jarvis mostra-o como «instalado».",
   "+ Ajouter un harnais": "Adicionar um harness",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "A partilha de skills, agentes e memória entre o Jarvis e os harnesses é estudada à parte (issue #372).",
   "non trouvé": "não encontrado",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "Nenhuma conversa: cria uma com «+ Nova conversa».",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "Terminal aberto: o resto passa-se na tua janela de terminal.",
   "Le harnais réfléchit…": "O harness está a pensar…",
-  "Commande de lancement (ex. claude)": "Comando de arranque (ex. claude)",
-  "Mode question (ex. -p)": "Modo pergunta (ex. -p)",
   "Retirer ce harnais": "Retirar este harness",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "Abre as tuas pastas de código com o teu harness (Claude Code, OpenCode…): o Jarvis abre o terminal por ti.",
   "Configure d'abord un harnais (le crayon de la carte Code).": "Configura primeiro um harness (o lápis do cartão Código).",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.strings, {
   "Impossible de lire le dossier des harnais : {e}": "Não foi possível ler a pasta dos harnesses: {e}",
   "réponse inattendue": "resposta inesperada",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Mode question": "Modo pergunta",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Para que seus harnesses compartilhem skills, agentes e memória, escolha a pasta comum deles:",
+  "Réglages > Dossier des harnais": "Configurações > Pasta dos harnesses",
 });

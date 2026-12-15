@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Réglages de l'app Code": "إعدادات تطبيق البرمجة",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "أداة البرمجة (harness) هي أداة برمجة بسطر الأوامر مثبّتة على هذا الحاسوب (Claude Code، OpenCode، Antigravity، Vibe CLI…). إذا كانت في PATH، يعرضها Jarvis على أنها «مثبّتة».",
   "+ Ajouter un harnais": "إضافة أداة برمجة",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "مشاركة الـskills والوكلاء والذاكرة بين Jarvis وأدوات البرمجة قيد الدراسة على حدة (issue #372).",
   "non trouvé": "غير موجودة",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "لا توجد نقاشات: أنشئ واحدًا عبر «+ نقاش جديد».",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "تم تشغيل الطرفية: يجري الباقي في نافذة الطرفية.",
   "Le harnais réfléchit…": "أداة البرمجة تفكّر…",
-  "Commande de lancement (ex. claude)": "أمر التشغيل (مثل claude)",
-  "Mode question (ex. -p)": "وضع السؤال (مثل -p)",
   "Retirer ce harnais": "إزالة أداة البرمجة هذه",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "افتح مجلدات الشيفرة بأداة البرمجة الخاصة بك (Claude Code، OpenCode…): يشغّل Jarvis الطرفية نيابة عنك.",
   "Configure d'abord un harnais (le crayon de la carte Code).": "اضبط أداة برمجة أولًا (القلم في بطاقة البرمجة).",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.strings, {
   "Impossible de lire le dossier des harnais : {e}": "تعذّرت قراءة مجلد الأدوات: {e}",
   "réponse inattendue": "استجابة غير متوقعة",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Mode question": "وضع السؤال",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "لكي تتشارك أدوات البرمجة لديك الـ skills والوكلاء والذاكرة، اختر مجلدها المشترك:",
+  "Réglages > Dossier des harnais": "الإعدادات > مجلد أدوات البرمجة",
 });
