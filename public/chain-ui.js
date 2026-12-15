@@ -268,7 +268,7 @@
   function mount(root, { welcome = false, onChange, settingsOnly = false } = {}) {
     settingsOnly = settingsOnly || root.id === "set-ai";
     const uses = settingsOnly ? ["dictation"] : USES;
-    let ai = null, editingLimits = "", editingModel = "", tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, trMode = "chunks";
+    let ai = null, editingLimits = "", editingModel = "", tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, trMode = "chunks", meetingLang = "auto";
     let saving = Promise.resolve();
     const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
     const live = el("p", { className: "sr-only", "aria-live": "polite" });
@@ -281,7 +281,7 @@
       if (r.error || !r.providers) { box.textContent = ""; box.append(el("p", { className: "warn", textContent: r.error || NO_SERVER })); return; }
       ai = normalize(r);
       const cur = await api("GET", "/api/meeting/current");
-      if (!cur.error) trMode = cur.liveMode ? "live" : "chunks";
+      if (!cur.error) { trMode = cur.liveMode ? "live" : "chunks"; meetingLang = cur.meetingLanguage || "auto"; }
       render();
       if (onChange) onChange({ ready: chatReady() });
     }
@@ -792,10 +792,30 @@
       foot.append(el("span", { className: "ai-saved ok-msg", dataset: { use } }));
       panel.append(foot, el("p", { className: "muted small ai-why", textContent: WHY[use] }));
       if (use === "transcription" && !welcome && list[0] && list[0].provider === "gemini" && list[0].ready) panel.append(renderTrMode());
+      if (use === "transcription" && !welcome) panel.append(renderMeetingLang());
       const paidBy = [...new Set(ai.compatible[use].filter((c) => c.paid).map((c) => c.provider))];
       if (paidBy.length) panel.append(renderPaidNote(paidBy));
       return panel;
     }
+    // #412: the language spoken in meetings, apart from Jarvis's own (the summary stays in Jarvis's language)
+    function renderMeetingLang() {
+      const wrap = el("div", { className: "ai-trmode" });
+      const select = el("select", { "aria-label": "Langue de la réunion", dataset: { focus: "meeting-lang" } });
+      select.append(el("option", { value: "auto", textContent: "Détection automatique (recommandé)" }));
+      // the language names as written in the interface's own list, in their language
+      for (const o of document.querySelectorAll("#set-language option")) select.append(el("option", { value: o.value, textContent: o.textContent, dataset: { noi18n: "" } }));
+      select.value = meetingLang;
+      select.addEventListener("change", async () => {
+        const r = await api("PUT", "/api/settings", { meetingLanguage: select.value });
+        if (r.error) return say(r.error);
+        meetingLang = r.meetingLanguage || "auto";
+        flash("transcription");
+      });
+      wrap.append(el("label", { className: "small" }, el("span", { textContent: "Langue de la réunion" }), " ", select),
+        el("p", { className: "muted small", textContent: "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis." }));
+      return wrap;
+    }
+
     // "Par morceaux" / "En direct" (#159): only when Gemini heads the meeting list, the one service with a live stream here.
     function renderTrMode() {
       const wrap = el("div", { className: "ai-trmode" });

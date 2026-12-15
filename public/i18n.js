@@ -1700,6 +1700,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ce raccourci est déjà pris par « Parler à Jarvis ».": "This shortcut is already used by “Talk to Jarvis”.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "A single press on the same keys stops hands-free and continuous dictation.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "To change these keys: Settings > Voice > Keyboard shortcuts.",
+    "Langue de la réunion": "Meeting language",
+    "Détection automatique (recommandé)": "Automatic detection (recommended)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automatic: the spoken language is recognised in each chunk, and the one that dominates the meeting is used for quiet or noisy passages. Choose a language only if detection gets it wrong. The summary stays in Jarvis's language.",
   };
   // sentences with a variable part
   const RULES = [

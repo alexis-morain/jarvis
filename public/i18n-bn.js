@@ -1659,6 +1659,9 @@ I18N_PACKS.bn = {
     "Aucun modèle payant à essayer pour ce service.": "এই সেবায় পরীক্ষা করার মতো কোনো পেইড মডেল নেই।",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "একই কী একবার চাপলে হ্যান্ডস-ফ্রি ও একটানা ডিক্টেশন থেমে যায়।",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "এই কীগুলো বদলাতে: সেটিংস > ভয়েস > কীবোর্ড শর্টকাট।",
+    "Langue de la réunion": "মিটিংয়ের ভাষা",
+    "Détection automatique (recommandé)": "স্বয়ংক্রিয় শনাক্তকরণ (প্রস্তাবিত)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "স্বয়ংক্রিয়: প্রতিটি অংশে বলা ভাষা চেনা হয়, আর মিটিংয়ে প্রধান ভাষাটি দুর্বল বা কোলাহলপূর্ণ অংশে ব্যবহৃত হয়। শনাক্তকরণ ভুল করলেই শুধু ভাষা বেছে নিন। সারাংশ Jarvis-এর ভাষাতেই থাকে।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

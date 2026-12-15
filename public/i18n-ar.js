@@ -1659,6 +1659,9 @@ I18N_PACKS.ar = {
     "Aucun modèle payant à essayer pour ce service.": "لا يوجد نموذج مدفوع لتجربته في هذه الخدمة.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "ضغطة واحدة على المفاتيح نفسها توقف وضع التحدث الحر والإملاء المتواصل.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "لتغيير هذه المفاتيح: الإعدادات > الصوت > اختصارات لوحة المفاتيح.",
+    "Langue de la réunion": "لغة الاجتماع",
+    "Détection automatique (recommandé)": "اكتشاف تلقائي (موصى به)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "تلقائي: تُكتشف اللغة المنطوقة في كل مقطع، وتُستخدم اللغة الغالبة في الاجتماع للمقاطع الضعيفة أو المشوشة. اختر لغة فقط إذا أخطأ الاكتشاف. يبقى المحضر بلغة Jarvis.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

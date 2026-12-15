@@ -1659,6 +1659,9 @@ I18N_PACKS.zh = {
     "Aucun modèle payant à essayer pour ce service.": "此服务没有可测试的付费模型。",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "再按一次相同的按键即可停止免提和连续听写。",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "更改这些按键：设置 > 语音 > 键盘快捷键。",
+    "Langue de la réunion": "会议语言",
+    "Détection automatique (recommandé)": "自动检测（推荐）",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "自动：每个片段都会识别所说的语言，会议中占主导的语言用于声音较弱或嘈杂的片段。只有在检测出错时才选择语言。会议纪要仍使用 Jarvis 的语言。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
