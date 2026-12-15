@@ -2274,3 +2274,6 @@ Object.assign(I18N_PACKS.ru.rules, {
 Object.assign(I18N_PACKS.ru.strings, {
   "Impossible de lire les discussions et les harnais de l'app Code.": "Не удалось прочитать обсуждения и харнессы приложения Code.",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Не удалось прочитать сохранённые харнессы: сохранение заблокировано, чтобы их не стереть.",
+});

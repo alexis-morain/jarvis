@@ -2274,3 +2274,6 @@ Object.assign(I18N_PACKS.es.rules, {
 Object.assign(I18N_PACKS.es.strings, {
   "Impossible de lire les discussions et les harnais de l'app Code.": "No se pueden leer las conversaciones ni los harness de la app Code.",
 });
+Object.assign(I18N_PACKS.es.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "No se pueden leer los harness guardados: se bloquea el guardado para no borrarlos.",
+});

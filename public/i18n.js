@@ -1673,6 +1673,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Impossible de lancer le harnais.": "Couldn't start the harness.",
     "Impossible d'ouvrir le terminal.": "Couldn't open the terminal.",
     "Aucun terminal trouvé sur cet ordinateur.": "No terminal found on this computer.",
+    "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Can't read the saved harnesses: saving is blocked so they aren't erased.",
     "Impossible de lire les discussions et les harnais de l'app Code.": "Can't read the Code app's discussions and harnesses.",
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
     "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler": "Click the sphere, or hold Ctrl + Space to talk",
