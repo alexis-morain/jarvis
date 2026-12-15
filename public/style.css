@@ -848,8 +848,10 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .ai-tab:hover { color: var(--deep); }
 .ai-tab.on { color: var(--deep); font-weight: var(--graisse-semi-gras); border-bottom-color: var(--accent); }
 .ai-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--anneau-focus); border-radius: var(--arrondi-8); }
-.ai-flow .ai-rows { list-style: none; margin: var(--espace-8) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--espace-6); }
+.ai-flow .ai-rows, .app-model-list .ai-rows { list-style: none; margin: var(--espace-8) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--espace-6); }
 .ai-row { display: flex; align-items: center; gap: var(--espace-8); padding: var(--espace-8); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); }
+/* the model name takes the room left, so the row buttons line up at the right (#454) */
+.ai-row-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ai-row.dragging { border-color: var(--accent); box-shadow: 0 6px 20px var(--couleur-encre-ombre); background: var(--fond-surface-douce); }
 .ai-handle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 32px; border: none; border-radius: var(--arrondi-8); background: none; color: var(--icone-discret); cursor: grab; touch-action: none; }
 .ai-handle:hover { color: var(--icone-accent); background: var(--fond-lavande); }
