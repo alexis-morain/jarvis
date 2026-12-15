@@ -128,7 +128,6 @@ I18N_PACKS.hi = {
     "Page blanche": "खाली पेज",
     "Partir d'une page blanche": "खाली पेज से शुरू करें",
     "Image invalide ou trop lourde.": "छवि अमान्य है या बहुत बड़ी है।",
-    "Personnalité trop longue (1000 caractères au plus).": "व्यक्तित्व बहुत लंबा है (अधिकतम 1000 अक्षर)।",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "किसी काम को चरणों में बाँटना, टाइमर और फ़ोकस मोड का सारांश।",
     "Explique ma fenêtre": "मेरी विंडो समझाओ",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "जिस विंडो में आप काम कर रहे हैं उसे पढ़कर बताता है कि उसमें क्या है: त्रुटि, फ़ॉर्म, तालिका।",
@@ -2280,4 +2279,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Mode question": "प्रश्न मोड",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "तुम्हारे हार्नेस अपने skills, एजेंट और मेमोरी साझा करें, इसके लिए उनका साझा फ़ोल्डर चुनो:",
   "Réglages > Dossier des harnais": "सेटिंग्स > हार्नेस फ़ोल्डर",
+});
+Object.assign(I18N_PACKS.hi.strings, {
+  "consigne coupée à 12 000 caractères": "निर्देश 12,000 अक्षरों पर काटा गया",
 });

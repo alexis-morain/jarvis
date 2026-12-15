@@ -128,7 +128,6 @@ I18N_PACKS.es = {
     "Page blanche": "Página en blanco",
     "Partir d'une page blanche": "Empezar con una página en blanco",
     "Image invalide ou trop lourde.": "Imagen no válida o demasiado pesada.",
-    "Personnalité trop longue (1000 caractères au plus).": "Personalidad demasiado larga (1000 caracteres como máximo).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "La división de una tarea en pasos, el temporizador y el balance del modo concentración.",
     "Explique ma fenêtre": "Explica mi ventana",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "Lee la ventana en la que trabajas y te explica lo que muestra: error, formulario, tabla.",
@@ -2280,4 +2279,7 @@ Object.assign(I18N_PACKS.es.strings, {
   "Mode question": "Modo pregunta",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Para que tus harnesses compartan sus skills, sus agentes y su memoria, elige su carpeta común:",
   "Réglages > Dossier des harnais": "Ajustes > Carpeta de los harnesses",
+});
+Object.assign(I18N_PACKS.es.strings, {
+  "consigne coupée à 12 000 caractères": "instrucción cortada a 12 000 caracteres",
 });

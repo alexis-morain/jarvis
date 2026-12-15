@@ -4,6 +4,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const frontmatter = require("./public/frontmatter");
 
 const MAX_FILES = 100, MAX_SIZE = 200 * 1024, MAX_PROJECTS = 200;
 
@@ -17,17 +18,8 @@ function dirs({ home = os.homedir(), env = process.env } = {}) {
   return out;
 }
 
-function parse(text) {
-  const clean = String(text || "").replace(/^﻿/, "").replace(/\r\n/g, "\n");
-  const m = clean.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
-  const meta = {};
-  if (!m) return { meta, body: clean.trim() };
-  for (const line of m[1].split("\n")) {
-    const f = line.match(/^([\w-]+):\s*(.*?)\s*$/);
-    if (f) meta[f[1].toLowerCase()] = f[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a ?? b ?? "");
-  }
-  return { meta, body: m[2].trim() };
-}
+// the header reader shared with the skills import and the page (public/frontmatter.js, #446): "description: >" is read whole
+const parse = (text) => frontmatter.parse(text);
 
 // [{ file (shown with ~), scope ("" = the user's own, else the project folder's name), name, description, persona }]
 function scan(o = {}) {

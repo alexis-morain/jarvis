@@ -109,7 +109,8 @@ const find = (id) => read().agents.find((a) => a.id === id);
 // ---- identity: one shape { name, avatar, personality, voice } for built-in and added agents ----
 // avatar: "g:<id>" (gallery of public/identity.js) or a small data: image; voice: a speechSynthesis voice name.
 // For an added agent, its persona is its personality.
-const PERSONALITY_MAX = 1000, VOICE_MAX = 120, AVATAR_MAX = 60000;
+// the consigne of Jarvis has the limit and the name of every agent's (#449): the form takes 2000 characters
+const PERSONALITY_MAX = PERSONA_MAX, VOICE_MAX = 120, AVATAR_MAX = 60000;
 const AVATAR_RE = /^(?:g:[a-z]{2,20}|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/;
 const cleanAvatar = (v) => { const s = String(v || "").trim(); return s.length <= AVATAR_MAX && AVATAR_RE.test(s) ? s : ""; };
 const cleanVoice = (v) => String(v || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, VOICE_MAX);
@@ -170,7 +171,7 @@ function setIdentity(id, body = {}) {
   if (body.avatar && !cleanAvatar(body.avatar)) return { error: "Image invalide ou trop lourde." };
   const personality = String(body.personality || "").trim();
   if (personality) {
-    if (personality.length > PERSONALITY_MAX) return { error: `Personnalité trop longue (${PERSONALITY_MAX} caractères au plus).` };
+    if (personality.length > PERSONALITY_MAX) return { error: `Consigne trop longue (${PERSONALITY_MAX} caractères au plus).` };
     const e = checkPersona(personality);
     if (e) return { error: e };
   }

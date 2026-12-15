@@ -136,6 +136,11 @@
     test.type = "button";
     test.addEventListener("click", () => { if (typeof speak === "function") speak((typeof name === "function" ? name() : name) + ". " + T("Je suis là si tu as besoin de moi."), true, sel.value); });
     row.append(sel, test);
+    // the app's own dropdown, like "Modèle" below it (#450): this select is built after rich-select.js enhanced the page.
+    // Voice names stay as they are (the default entry is translated when it is created).
+    sel.dataset.noi18n = "";
+    row.classList.add("voice-row");
+    if (window.richSelect) window.richSelect(sel);
     return { el: row, value: () => sel.value };
   }
 

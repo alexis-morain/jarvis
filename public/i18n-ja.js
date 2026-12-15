@@ -128,7 +128,6 @@ I18N_PACKS.ja = {
     "Page blanche": "白紙",
     "Partir d'une page blanche": "白紙から始める",
     "Image invalide ou trop lourde.": "画像が無効か、大きすぎます。",
-    "Personnalité trop longue (1000 caractères au plus).": "性格が長すぎます（1000 文字まで）。",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "タスクのステップ分け、タイマー、フォーカスモードの振り返り。",
     "Explique ma fenêtre": "ウィンドウを説明",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "作業中のウィンドウを読み、表示内容（エラー、フォーム、表）を説明します。",
@@ -2280,4 +2279,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Mode question": "質問モード",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "ハーネス同士で skill、エージェント、メモリーを共有するには、共通フォルダーを選んでください：",
   "Réglages > Dossier des harnais": "設定 > ハーネスのフォルダー",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "consigne coupée à 12 000 caractères": "指示は 12,000 文字で切り詰められました",
 });
