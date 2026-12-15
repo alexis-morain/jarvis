@@ -240,6 +240,10 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 | Tes serveurs MCP (plugins) | `%APPDATA%\Jarvis\mcp.json` (leurs variables d'environnement et en-têtes sont dans `MES_CLES.txt`) |
+| La transcription locale (whisper.cpp et son modèle) | `%APPDATA%\Jarvis\whisper` (de 75 Mo à 1,5 Go selon le modèle choisi) |
+| Le profil du navigateur de la fenêtre Jarvis | `%LOCALAPPDATA%\Jarvis\Navigateur` (quelques centaines de Mo : surtout des composants que Chrome ou Edge téléchargent eux-mêmes) |
+
+**Espace disque** : **Réglages > Général > Espace disque > Calculer l'espace utilisé** montre la place prise par chaque catégorie ci-dessus. L'audio des réunions est supprimé une fois transcrit, et `jarvis.log` est vidé au-delà de 500 Ko. Chaque mise à jour en un clic télécharge un installeur d'environ 40 Mo dans le dossier temporaire de Windows : Jarvis supprime les anciens à chaque démarrage (et le bouton **Supprimer les anciens installeurs** le fait tout de suite).
 
 ## En cas de souci
 | Message | Solution |

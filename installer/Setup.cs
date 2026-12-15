@@ -39,6 +39,7 @@ static class JarvisSetup
         { "transcribe.js", "transcribe.js" },
         { "stt-live.js", "stt-live.js" },
         { "updater.js", "updater.js" },
+        { "disk-usage.js", "disk-usage.js" },
         { "recorder.js", "recorder.js" },
         { "stt.js", "stt.js" },
         { "summary.js", "summary.js" },
