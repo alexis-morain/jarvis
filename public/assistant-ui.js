@@ -163,13 +163,13 @@
     try { o = await (await fetch("/api/assistant/options" + q, H_GET)).json(); } catch (_) { return; }
     const ms = $("asst-model");
     ms.innerHTML = "";
-    ms.add(new Option(T("Automatique"), ""));
+    // the list of Réglages > IA, its head selected: that is the model answering (no "Automatique", #445)
     for (const m of o.models || []) ms.add(new Option(m.label, m.provider + "|" + m.model));
-    ms.value = o.model ? o.model.provider + "|" + o.model.model : "";
+    if (o.model) ms.value = o.model.provider + "|" + o.model.model;
   }
   $("asst-model").addEventListener("change", async (e) => {
-    const [provider, model] = e.target.value ? e.target.value.split("|") : ["", ""];
-    const r = await post("/api/assistant/model", { model: provider ? { provider, model } : null });
+    const [provider, model] = e.target.value.split("|");
+    const r = await post("/api/assistant/model", { model: { provider, model } });
     if (r.error) say("error", T(r.error));
   });
 
@@ -195,7 +195,8 @@
     busy = false;
     if (r.error) { history.pop(); return r.errorCode === "outOfLimits" ? sayOutOfLimits(r.error) : say("error", T(r.error)); }
     if (r.casquette) note(T("Casquette : " + r.casquette.name));
-    for (const x of r.reads || []) note(T("Lu : " + x.label));
+    for (const d of r.delegations || []) note(T(d.error ? "Agent indisponible : " + d.name : "Confié à l'agent : " + d.name));
+    for (const x of r.reads || []) note(T((x.kind === "commande" ? "Lancé : " : "Lu : ") + x.label));
     const shown = r.text || (r.draft ? "" : "…");
     if (shown) say("assistant", shown);
     if (r.draft) draftBox(r.draft);
@@ -266,13 +267,31 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const z = document.querySelector(".asst-zoom"); if (z) z.remove(); else if (pendingCard) $("asst-cancel").click(); } });
 
-  // Ctrl + click again brings this window back: read the new capture
-  window.addEventListener("focus", () => { refresh(); loadOptions(); });
+  // "Réduire" in the Dialogue (#442): the conversation shown there, with what was written meanwhile, comes back here —
+  // even another session the user opened in the Dialogue: the small window is the same Jarvis, reduced.
+  async function takeHandoff() {
+    let id = "";
+    try { id = localStorage.getItem("jarvis.assistantHandoff") || ""; localStorage.removeItem("jarvis.assistantHandoff"); } catch (_) {}
+    if (!id) return;
+    let messages = [];
+    try {
+      const r = await fetch("/api/sessions/" + encodeURIComponent(id));
+      if (r.ok) messages = ((await r.json()).messages || []).filter((m) => (m.role === "user" || m.role === "assistant") && m.text);
+    } catch (_) { return; }
+    session = id;
+    history = messages.map((m) => ({ role: m.role, text: m.text }));
+    log.innerHTML = "";
+    hideCard();
+    for (const m of history) say(m.role, m.text);
+  }
+
+  // Ctrl + click again, or "Réduire", brings this window back: the conversation handed over, then the new capture
+  window.addEventListener("focus", async () => { await takeHandoff(); refresh(); loadOptions(); });
 
   // "Agrandir" (#340): the Dialogue takes over this conversation, the small window steps aside.
   // The session id in localStorage is all the main window needs: it loads the same conversation.
   $("asst-expand").addEventListener("click", async () => {
-    try { localStorage.setItem("jarvis.currentId", session.id); } catch (_) {}
+    try { localStorage.setItem("jarvis.currentId", session); } catch (_) {}   // session is the id itself (#442)
     const r = await post("/api/assistant/dialogue", { session });
     if (r.error) return note(T(r.error));
     // no Jarvis.exe (macOS, Linux): the page opens the Dialogue itself
@@ -281,6 +300,6 @@
 
   identity();
   loadOptions();
-  refresh();
+  takeHandoff().then(refresh);
   input.focus();
 })();

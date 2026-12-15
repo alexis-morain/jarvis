@@ -1094,7 +1094,9 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
       if (reply.openApp && window.AppLaunch) window.AppLaunch.handle(reply.openApp);   // Jarvis opened an app (#313)
       if (reply.casquette) addMsg("memo", "Casquette : " + reply.casquette.name);
-      for (const r of reply.reads || []) addMsg("memo", "Lu : " + r.label);
+      // a task handed to an agent (#479), then what was read or run (a command runs, #478)
+      for (const d of reply.delegations || []) addMsg("memo", d.error ? "Agent indisponible : " + d.name : "Confié à l'agent : " + d.name);
+      for (const r of reply.reads || []) addMsg("memo", (r.kind === "commande" ? "Lancé : " : "Lu : ") + r.label);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
@@ -1355,6 +1357,12 @@ $("new-session-btn").addEventListener("click", () => {
 
 // "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue, same conversation.
 $("shrink-assistant").addEventListener("click", async () => {
+  // the small window takes the conversation shown here, written now rather than after persist()'s delay (#442)
+  try { localStorage.setItem("jarvis.assistantHandoff", session.id); } catch (_) {}
+  clearTimeout(saveTimer);
+  if (session.messages.length) {
+    await fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }) }).catch(() => {});
+  }
   try {
     const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: "{}" })).json();
     // no Jarvis.exe (macOS, Linux): the page opens the small window itself

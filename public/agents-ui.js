@@ -91,15 +91,21 @@
   });
 
   // ---- Agents window: list ----
-  function openWindow() { $("agents").hidden = false; showList(); load(); }
-  function showList() { editing = null; editingBuiltin = false; $("agents-title").textContent = "Agents"; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
+  let fromHome = false;   // the form was opened from a card of the Home (its pencil): closing it goes back there (#448)
+  function openWindow() { fromHome = false; $("agents").hidden = false; showList(); load(); }
+  // "Retour" and after "Enregistrer": the Home when the form came from it, otherwise the list of this window
+  function leaveForm() { if (fromHome) { fromHome = false; $("agents").hidden = true; } else showList(); }
+  // the sheet of an agent is wide (#478); the list and the examples keep the narrower box
+  const wide = (on) => { const b = document.querySelector("#agents .agents-box"); if (b) b.classList.toggle("editing", on); };
+  function showList() { wide(false); editing = null; editingBuiltin = false; $("agents-title").textContent = "Agents"; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
   window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
-  window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) showForm(a); else showList(); };
-  window.openAgentExamples = () => { $("agents").hidden = false; showExamples(); };
+  window.openAgentForm = (id) => { fromHome = true; $("agents").hidden = false; const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) showForm(a); else showList(); };
+  window.openAgentExamples = () => { fromHome = true; $("agents").hidden = false; showExamples(); };   // "+ Ajouter un agent" of the Home
   window.openSkills = () => { window.showView("home"); if (window.refreshCasquettes) window.refreshCasquettes(); };
 
   // ---- Agents window: start from an example or a blank page ----
   function showExamples() {
+    wide(false);
     editing = null;
     $("agents-list-view").hidden = true;
     $("agents-form").hidden = true;
@@ -127,16 +133,8 @@
   const importMsg = $("agents-import-msg");
   const importFiles = $("agents-claude-files");
   $("agents-import-claude").addEventListener("click", () => { importMsg.textContent = ""; importFiles.click(); });
-  const frontmatter = (text) => {
-    const m = String(text).replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
-    if (!m) return { meta: {}, body: String(text).trim() };
-    const meta = {};
-    for (const line of m[1].split(/\r?\n/)) {
-      const field = line.match(/^([\w-]+):\s*(.*?)\s*$/);
-      if (field) meta[field[1]] = field[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
-    }
-    return { meta, body: m[2].trim() };
-  };
+  // the same header reader as the skills import and the server (public/frontmatter.js, #446): a description on several lines is read whole
+  const frontmatter = (text) => window.Frontmatter.parse(text);
   const projectDocs = (p) => {
     const docs = p.documents || p.knowledgeDocuments || p.knowledge || [];
     return (Array.isArray(docs) ? docs : Object.values(docs || {})).map((d, i) => typeof d === "string"
@@ -335,14 +333,23 @@
     h.hidden = !t;
   }
   $("ag-name").addEventListener("input", nameHint);
+  // characters left in the consigne, amber near the limit
+  function personaCount() {
+    const t = $("ag-persona"), max = +t.maxLength || 2000, n = t.value.length;
+    $("ag-persona-count").textContent = n + " / " + max;
+    $("ag-persona-count").classList.toggle("ag-count-full", n > max * 0.9);
+  }
+  $("ag-persona").addEventListener("input", personaCount);
   function showForm(a) {
     editing = a || {};
     editingBuiltin = !!(a && a.id === "jarvis");
     $("agents-list-view").hidden = true;
     $("agents-examples-view").hidden = true;
     $("agents-form").hidden = false;
+    wide(true);
     $("ag-msg").textContent = "";
-    $("agent-icon-name").hidden = editingBuiltin;
+    // Jarvis has an avatar, not an icon: hide that field only, its name stays editable (#451)
+    $("ag-icon").hidden = editingBuiltin;
     $("agent-triggers").hidden = editingBuiltin;
     $("agent-limits").hidden = editingBuiltin;
     $("agents-title").textContent = editingBuiltin ? "Agent · Jarvis" : "Agent";
@@ -350,6 +357,7 @@
     $("ag-name").value = (a && a.name) || "";
     nameHint();
     $("ag-persona").value = (a && (a.personality || a.persona)) || "";
+    personaCount();
     if (window.Identity) {
       avatarPick = window.Identity.avatarPicker((a && a.avatar) || "", a || {});
       voicePick = window.Identity.voicePicker((a && a.voice) || "", () => $("ag-name").value);
@@ -371,9 +379,11 @@
       const ceiling = new Set(data.ceiling || []);
       if (editingBuiltin || !ceiling.has(f.id)) { c.disabled = true; l.classList.add("muted"); }
       l.append(c, " ", f.id.startsWith("mcp:") ? own("span", "", f.label) : el("span", "", f.label));
+      // greyed: say why, so the user knows where to turn it on (#478)
+      if (!editingBuiltin && !ceiling.has(f.id)) l.append(el("span", "muted small ag-tool-off", "désactivé dans les Réglages"));
       tools.append(l);
     }
-    tools.append(el("p", "muted small", "Chaque action reste à confirmer, comme dans le Dialogue."));
+    tools.append(el("p", "muted small", editingBuiltin ? "Jarvis a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations."));
     loadAgentSkills(a && a.id);
     const sel = $("ag-model");
     sel.innerHTML = "";
@@ -389,7 +399,7 @@
   async function loadAgentSkills(agentId) {
     const root = $("ag-skills"); root.replaceChildren(); skillSnapshot = [];
     skillAgentId = agentId || "";
-    if (!agentId) return;
+    if (!agentId) { root.append(el("p", "muted small", "Enregistre l'agent pour lui choisir des skills.")); return; }
     const r = await api("GET", "/api/casquettes");
     if (r.error) { root.textContent = r.error; return; }
     const wearers = ["jarvis", ...data.agents.map(x => x.id)];
@@ -400,6 +410,7 @@
       cb.checked = !skill.agents || !skill.agents.length || skill.agents.includes(agentId);
       label.append(cb, " ", own("span", "", (skill.icon ? skill.icon + " " : "") + skill.name)); root.append(label);
     }
+    if (!skillSnapshot.length) root.append(el("p", "muted small", "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills."));
     root.dataset.agentId = agentId; root.dataset.wearers = JSON.stringify(wearers);
   }
   for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.addEventListener("change", syncSubs);
@@ -410,7 +421,7 @@
     const c = comboOf(e);
     if (c) e.target.value = c;
   });
-  $("ag-cancel").addEventListener("click", showList);
+  $("ag-cancel").addEventListener("click", leaveForm);
   $("agents-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const triggers = [];
@@ -450,7 +461,7 @@
       }
     }
     apply(r);
-    showList();
+    leaveForm();
   });
 
   load();

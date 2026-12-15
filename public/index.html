@@ -255,6 +255,7 @@
       </div>
       <p id="rec-msg" class="rec-msg"></p>
       <p id="rec-warn" class="rec-msg" role="status"></p>
+      <div id="rec-idle" class="rec-idle" role="alert" hidden><span id="rec-idle-text"></span> <button type="button" id="rec-idle-keep" class="btn-ghost small">Continuer</button></div>
       <a id="join-pill" class="join-pill" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg><span>Rejoindre la visio</span></a>
       <div id="synth-pill" class="synth-pill" hidden>
         <button type="button" id="summary-run" class="synth-main"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg><span>Améliorer mes notes</span></button>
@@ -283,8 +284,6 @@
       </div>
     </div>
   </section>
-  </div>
-
   <!-- App Code (#344): the discussions (one real folder + one harness) on the left, the chosen one on the right -->
   <section id="code" class="code-view" hidden>
     <aside class="code-side">
@@ -329,6 +328,8 @@
       </div>
     </div>
   </section>
+  </div>
+
 
   <aside id="side-panel" class="side-panel" aria-label="Paramètres et état de l'ordinateur" hidden>
     <div class="side-head">
@@ -457,8 +458,8 @@
       <div id="code-harness-list" class="code-harness-list"></div>
       <button type="button" id="code-harness-add" class="pill-btn">+ Ajouter un harnais</button>
       <div id="code-presets" class="code-presets"></div>
-      <p class="muted small">Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).</p>
-      <button type="button" id="code-settings-save" class="pill-btn">Enregistrer</button>
+      <p class="muted small code-settings-link"><span>Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :</span> <button type="button" id="code-settings-harnais" class="link-btn">Réglages &gt; Dossier des harnais</button></p>
+      <div class="code-settings-actions"><button type="button" id="code-settings-save" class="pill-btn primary">Enregistrer</button></div>
     </div>
   </div>
 
@@ -493,7 +494,7 @@
         <div class="field"><span class="field-label">En une ligne : quand la prendre</span>
           <div class="row"><input id="cq-about" type="text" maxlength="120" placeholder="Référencement d'un site, mots-clés, titres et descriptions" /></div></div>
         <div class="field"><span class="field-label">Consigne : son expertise et sa façon de travailler</span>
-          <textarea id="cq-consigne" rows="6" maxlength="4000" placeholder="Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…"></textarea></div>
+          <textarea id="cq-consigne" rows="6" maxlength="12000" placeholder="Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…"></textarea></div>
         <div class="field"><span class="field-label">Modèle</span><select id="cq-model"></select></div>
         <div class="field"><span class="field-label">Qui peut la porter</span>
           <p class="muted small">Rien de coché : tous les agents.</p>
@@ -533,26 +534,35 @@
         </div>
         <div class="ex-blank-bar"><button type="button" id="agents-blank" class="btn-primary">Partir d'une page blanche</button></div>
       </div>
-      <form id="agents-form" hidden autocomplete="off">
-        <div id="agent-icon-name" class="row field-row"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
+      <form id="agents-form" class="ag-form" hidden autocomplete="off">
+        <!-- two columns on a wide screen (#478): what the agent is on the left, how it is reached and what it may do on the right -->
+        <div id="agent-icon-name" class="row field-row ag-identity"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
         <p id="ag-name-hint" class="muted small" hidden></p>
-        <div class="field"><span class="field-label">Consigne : qui il est, ce qu'il fait</span>
-          <textarea id="ag-persona" rows="5" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea></div>
-        <div class="field"><span class="field-label">Image</span><div id="ag-avatar"></div></div>
-        <div class="field"><span class="field-label">Voix</span><div id="ag-voice"></div></div>
-        <div class="field" id="agent-triggers"><span class="field-label">Déclencheurs</span>
-          <label class="check-row"><input type="checkbox" data-trig="manual" /> <span>Bouton dans le Dialogue</span></label>
-          <label class="check-row"><input type="checkbox" data-trig="voice" /> <span>Mot-clé en début de phrase</span></label>
-          <div class="row ag-sub" data-for="voice"><input id="ag-keyword" type="text" maxlength="40" placeholder="mode compta" /></div>
-          <label class="check-row"><input type="checkbox" data-trig="shortcut" /> <span>Raccourci clavier (fenêtre de Jarvis au premier plan)</span></label>
-          <div class="row ag-sub" data-for="shortcut"><input id="ag-keys" type="text" maxlength="30" readonly placeholder="Appuie sur les touches (ex. : Ctrl+Alt+K)" /></div>
+        <div class="ag-grid">
+          <div class="ag-main">
+            <section class="ag-card ag-card-persona">
+              <div class="ag-card-head"><label class="field-label" for="ag-persona">Consigne : qui il est, ce qu'il fait</label><span id="ag-persona-count" class="muted small" data-noi18n></span></div>
+              <textarea id="ag-persona" rows="14" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea>
+              <p class="muted small">Écris-la comme pour un collègue : son rôle, sa façon de travailler, ce qu'il ne fait jamais.</p>
+            </section>
+            <section class="ag-card"><span class="field-label">Skills</span><p class="muted small">Les expertises qu'il peut endosser quand la demande s'y prête.</p><div id="ag-skills" class="ag-skills"></div></section>
+          </div>
+          <div class="ag-side">
+            <section class="ag-card"><span class="field-label">Image</span><div id="ag-avatar"></div><span class="field-label ag-sub-label">Voix</span><div id="ag-voice"></div></section>
+            <section class="ag-card" id="agent-triggers"><span class="field-label">Déclencheurs</span>
+              <label class="check-row"><input type="checkbox" data-trig="manual" /> <span>Bouton dans le Dialogue</span></label>
+              <label class="check-row"><input type="checkbox" data-trig="voice" /> <span>Mot-clé en début de phrase</span></label>
+              <div class="row ag-sub" data-for="voice"><input id="ag-keyword" type="text" maxlength="40" placeholder="mode compta" /></div>
+              <label class="check-row"><input type="checkbox" data-trig="shortcut" /> <span>Raccourci clavier (fenêtre de Jarvis au premier plan)</span></label>
+              <div class="row ag-sub" data-for="shortcut"><input id="ag-keys" type="text" maxlength="30" readonly placeholder="Appuie sur les touches (ex. : Ctrl+Alt+K)" /></div>
+            </section>
+            <section class="ag-card"><span class="field-label">Autorisations</span><div id="ag-tools"></div></section>
+            <section class="ag-card"><label class="field-label" for="ag-model">Modèle</label><select id="ag-model"></select>
+              <div class="row ag-inline" id="agent-limits"><label for="ag-calls">Appels à l'IA par jour, au plus</label><input id="ag-calls" type="number" min="1" max="200" value="20" /></div>
+            </section>
+          </div>
         </div>
-        <div class="field"><span class="field-label">Autorisations</span><div id="ag-tools"></div></div>
-        <div class="field"><span class="field-label">Skills</span><div id="ag-skills"></div></div>
-        <div class="field"><span class="field-label">Modèle</span><select id="ag-model"></select></div>
-        <div class="field" id="agent-limits"><span class="field-label">Appels à l'IA par jour, au plus</span><div class="row"><input id="ag-calls" type="number" min="1" max="200" value="20" /></div></div>
-        <div class="row"><span id="ag-msg" class="warn"></span></div>
-        <div class="modal-foot"><button type="button" id="ag-cancel" class="btn-ghost">Retour</button><button type="submit" id="ag-save" class="btn-primary">Enregistrer</button></div>
+        <div class="modal-foot ag-foot"><span id="ag-msg" class="warn" role="status"></span><button type="button" id="ag-cancel" class="btn-ghost">Retour</button><button type="submit" id="ag-save" class="btn-primary">Enregistrer</button></div>
       </form>
     </div>
   </div>
@@ -1014,6 +1024,7 @@
   <script src="/shortcuts-ui.js"></script>
   <script src="/proposal-card.js"></script>
   <script src="/tools-ui.js"></script>
+  <script src="/frontmatter.js"></script>
   <script src="/agents-ui.js"></script>
   <script src="/ask-card.js"></script>
   <script src="/connect-card.js"></script>

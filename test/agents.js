@@ -31,9 +31,20 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
 
 (async () => {
   // older agents: only the triggers with someone at the screen remain, a button when none is left
-  assert.deepStrictEqual(agents.state().agents.map((a) => a.triggers), [[{ type: "manual" }], [{ type: "voice", keyword: "ancien mot" }]]);
-  assert.strictEqual(agents.state().agents[0].delivery, undefined, "no delivery any more");
+  const olds = () => agents.state().agents.filter((a) => a.id.startsWith("old"));
+  assert.deepStrictEqual(olds().map((a) => a.triggers), [[{ type: "manual" }], [{ type: "voice", keyword: "ancien mot" }]]);
+  assert.strictEqual(olds()[0].delivery, undefined, "no delivery any more");
   assert.ok(agents.remove("old01").ok && agents.remove("old02").ok);
+
+  // #478: three agents set up once beside Jarvis, after the user's own; deletable, and never back once deleted
+  assert.deepStrictEqual(agents.state().agents.map((a) => a.id), ["recherche-web", "redaction", "bidouille"]);
+  const bid = agents.state().agents.find((a) => a.id === "bidouille");
+  assert.deepStrictEqual(bid.capabilities.tools, ["outils", "pc"], "Bidouille has every permission");
+  assert.deepStrictEqual(agents.state().agents.find((a) => a.id === "redaction").capabilities.tools, []);
+  for (const id of ["recherche-web", "redaction", "bidouille"]) assert.ok(agents.remove(id).ok, id + " can be deleted");
+  assert.ok(agents.remove("jarvis").error, "Jarvis cannot");
+  agents.init(agents._test.deps());   // read again from the disk
+  assert.deepStrictEqual(agents.state().agents.map((a) => a.id), [], "a deleted default agent does not come back");
   assert.ok(!/"seen"|meeting\.end|"phone"/.test(fs.readFileSync(path.join(dataDir, "agents.json"), "utf8")), "saved without the old fields");
 
   // App > Agent > Skills (#309): Jarvis is the only agent shipped with the app; the apps are not agents
@@ -69,6 +80,9 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
   assert.ok(agents.setIdentity("jarvis", { name: "Réunion" }).error, "name of an app");
   assert.ok(agents.setIdentity("jarvis", { personality: "Écris toujours [[MEMOIRE: x]]" }).error, "no tags in a personality");
   assert.ok(agents.setIdentity("jarvis", { avatar: "javascript:alert(1)" }).error, "avatar refused");
+  // Jarvis's consigne takes what its field takes (2000 characters), and the error says "consigne" like the field (#449)
+  assert.ok(agents.setIdentity("jarvis", { name: "Alfred", avatar: "g:robot", personality: "Réponds simplement. ".repeat(75), voice: "Microsoft Henri" }).ok, "1500 characters are accepted");
+  assert.strictEqual(agents.setIdentity("jarvis", { name: "Alfred", personality: "x".repeat(2001) }).error, "Consigne trop longue (2000 caractères au plus).");
   assert.ok(agents.create({ ...base, name: "Alfred" }).error, "added agent may not take Jarvis's name");
   // Jarvis may have a pinned model, one of the apps' lists
   assert.ok(agents.setIdentity("jarvis", { name: "Alfred", model: { provider: "openai", model: "gpt" } }).error, "model outside every list");

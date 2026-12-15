@@ -8,7 +8,7 @@
       .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
   }
   const letters = (t) => norm(t).replace(/ /g, "").length;
-  // Said before a name: "dis Nora", "hey Timo", "ok Notes".
+  // Said before a name: "dis Jarvis", "hey Léa", "ok Léa".
   // (also the "hey" / "ok" of the other languages the tips name; Arabic once its hamza is gone)
   const GREET = new Set(["dis", "di", "hey", "he", "hei", "ok", "okay", "oke", "salut", "bonjour", "coucou", "hello", "hi", "eh", "hallo", "ehi", "ciao",
     "эи", "эй", "ок", "хей", "هاي", "اوكي", "हे", "ओके", "হে", "ওকে"].map(norm));
@@ -41,11 +41,11 @@
       if (a.enabled === false) continue;
       add(a.id, "agent", a.name, { manual: (a.triggers || []).some((t) => t.type === "manual") });
     }
-    // longest first: "Nora Pro" wins over "Nora"
+    // longest first: "Léa Pro" wins over "Léa"
     return out.sort((x, y) => y.tokens.length - x.tokens.length);
   }
 
-  // A heard word matches a name word: exact, or with one more final h, e or s ("Norah", "Timos") for 4 letters and more.
+  // A heard word matches a name word: exact, or with one more final h, e or s ("Jarvish", "Clarah") for 4 letters and more.
   const same = (heard, want) => heard === want || (want.length >= 4 && heard.length === want.length + 1 && heard.startsWith(want) && /[hes]$/.test(heard));
 
   // The name must open the sentence (after "dis", "hey"…), so a name said in passing never calls anyone.

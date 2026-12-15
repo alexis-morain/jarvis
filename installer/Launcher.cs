@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.51.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.52.0.0")]
 
 static class JarvisLauncher
 {
@@ -263,7 +263,9 @@ class TrayContext : ApplicationContext
         bubble.QuitRequested += Quit;
         // Ctrl + click: the Assistant on the window in front (#251, Assistant.cs); the sphere never takes the focus
         bubble.AssistantRequested += () => AssistantWindow.Start(ScreenGrab.TargetFor(Win.GetForegroundWindow()));
-        AssistantWindow.Init(browser, OnUi, () => bubble.Visible ? new Point(bubble.Left, bubble.Top + bubble.Height / 2) : Point.Empty);
+        // the sphere's place even while it is hidden (the big window open): the Assistant must not open where the
+        // sphere reappears once that window is reduced (#443)
+        AssistantWindow.Init(browser, OnUi, () => bubble.AssistantAnchor(), UpdateBubble);
         var h = bubble.Handle;
         FocusMode.Init(bubble, OpenWindow);
 
@@ -310,6 +312,7 @@ class TrayContext : ApplicationContext
         };
         tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) OpenWindow(); };
         tray.BalloonTipClicked += (s, e) => OpenWindow();
+        RecorderLink.Balloon = (title, text) => OnUi(() => tray.ShowBalloonTip(10000, title, text, ToolTipIcon.Info));
 
         new Thread(() =>
         {
@@ -500,6 +503,13 @@ class Bubble : Form
     public new void Hide()
     {
         base.Hide();
+    }
+
+    // The point the Assistant opens next to: the sphere's current place, or the saved one while it is hidden (#443).
+    public Point AssistantAnchor()
+    {
+        Point p = Visible ? Location : LoadPosition();
+        return new Point(p.X, p.Y + Height / 2);
     }
 
     public bool Spinning
@@ -1731,7 +1741,40 @@ class AudioTrack
         if (hr < 0) throw new Exception(what + " (code 0x" + hr.ToString("X8") + ")");
     }
 
+    // One capture session after another until the recording stops (#477): when the default device changes or
+    // disappears mid-meeting (0x88890004, AUDCLNT_E_DEVICE_INVALIDATED: headset, Bluetooth, HDMI screen), the track
+    // used to die for the rest of the meeting. It now reopens the default device every second, filling the gap
+    // with silence so both tracks stay in step with the meeting clock.
     void Run()
+    {
+        string last = null;
+        while (!stopping)
+        {
+            try { Capture(); return; }
+            catch (Exception e)
+            {
+                if (stopping) return;
+                // logged once per kind of failure, not every second
+                if (e.Message != last) JarvisLauncher.Log("Audio " + Name + " : " + e.Message + ", nouvel essai chaque seconde");
+                last = e.Message;
+                Error = e.Message;
+                Level = 0;
+                for (int k = 0; k < 10 && !stopping; k++) { Thread.Sleep(100); FillSilence(); }
+            }
+        }
+    }
+
+    // Silence up to the meeting clock (minus 100 ms of slack), for the time no device gave any sound.
+    void FillSilence()
+    {
+        long missing = (long)(clock.Elapsed.TotalSeconds * Rate) - produced - Rate / 10;
+        if (missing <= 0) return;
+        lock (lk) buf.AddRange(new short[missing]);
+        produced += missing;
+    }
+
+    // One session on the current default device; throws when it fails, returns when the recording stops.
+    void Capture()
     {
         IntPtr fmt = IntPtr.Zero;
         IAudioClient ac = null;
@@ -1766,6 +1809,8 @@ class AudioTrack
             Check(ac.GetService(ref iidCapture, out co), "capture audio");
             var cc = (IAudioCaptureClient)co;
             Check(ac.Start(), "démarrage audio");
+            if (Error != "") { JarvisLauncher.Log("Audio " + Name + " : reprise sur le périphérique par défaut"); Error = ""; }
+            FillSilence();
 
             double ratio = rate / (double)Rate, nextOut = ratio, srcIndex = 0, acc = 0;
             int accN = 0;
@@ -1839,16 +1884,12 @@ class AudioTrack
                 float rms = outCount > 0 ? (float)Math.Sqrt(sumSq / outCount) : 0;
                 Level = Math.Max(Level * 0.8f, Math.Min(1f, rms * 5f));
             }
-            ac.Stop();
-        }
-        catch (Exception e)
-        {
-            Error = e.Message;
-            JarvisLauncher.Log("Audio " + Name + " : " + e.Message);
         }
         finally
         {
             if (fmt != IntPtr.Zero) Marshal.FreeCoTaskMem(fmt);
+            // a dead session must not hold the device: released before the next one opens
+            if (ac != null) { try { ac.Stop(); } catch (Exception) { } try { Marshal.ReleaseComObject(ac); } catch (Exception) { } }
         }
     }
 }
@@ -2122,6 +2163,8 @@ class MeetingRecorder
 
 static class RecorderLink
 {
+    // Set by the tray: a Windows notification asked by the server ("Toujours là ?" of a silent meeting, #477).
+    public static Action<string, string> Balloon;
     public static readonly MeetingRecorder Recorder = new MeetingRecorder();
 
     public static void Start()
@@ -2159,6 +2202,8 @@ static class RecorderLink
                                 string sid = msg.ContainsKey("id") ? Convert.ToString(msg["id"]) : "";
                                 ThreadPool.QueueUserWorkItem(_ => ScreenGrab.Capture(sid));
                             }
+                            else if (cmd == "notify" && Balloon != null)
+                                Balloon(Convert.ToString(msg.ContainsKey(JarvisLauncher.English && msg.ContainsKey("titleEn") ? "titleEn" : "title") ? msg[JarvisLauncher.English && msg.ContainsKey("titleEn") ? "titleEn" : "title"] : ""), Convert.ToString(msg.ContainsKey(JarvisLauncher.English && msg.ContainsKey("textEn") ? "textEn" : "text") ? msg[JarvisLauncher.English && msg.ContainsKey("textEn") ? "textEn" : "text"] : ""));
                             else if (cmd == "assistant") AssistantWindow.FromServer();   // home card or the Assistant's name (#251)
                             else if (cmd == "assistant-dialogue") AssistantWindow.OpenDialogue();   // "Agrandir" (#340)
                             else if (cmd == "assistant-restore") AssistantWindow.Reopen();   // "Réduire" (#340)

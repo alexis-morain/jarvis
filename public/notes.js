@@ -604,6 +604,7 @@ async function startRecording() {
 }
 $("rec-start").addEventListener("click", startRecording);
 $("rec-stop").addEventListener("click", () => fetch("/api/meeting/stop", { method: "POST" }).catch(() => {}));
+$("rec-idle-keep").addEventListener("click", () => fetch("/api/meeting/keep", { method: "POST" }).catch(() => {}));
 let panelClosedByUser = false;
 function openPanel() {
   if (panelClosedByUser || !$("rec-panel").hidden) return;
@@ -631,6 +632,8 @@ function renderMicWarn(st, mine) {
   $("rec-warn").textContent = micLowSince && Date.now() - micLowSince >= MIC_LOW_MS ? "Micro très faible : vérifie le niveau d'entrée dans Windows." : "";
 }
 
+// the last recording of the open note ended on its own, after a long silence (#477)
+const stoppedBySilence = () => { const r = (openNote && openNote.recordings) || []; return !!r.length && r[r.length - 1].stoppedBy === "silence"; };
 function renderRecBar() {
   const st = recState;
   const anyRec = st.active && (st.recording || st.stopping);
@@ -659,8 +662,13 @@ function renderRecBar() {
   $("meter-mic").style.width = Math.round(a * 100) + "%";
   $("meter-sys").style.width = Math.round(b * 100) + "%";
   renderMicWarn(st, mine);
+  // nothing heard for 5 min (#477): asked once more before the recording stops by itself at 15 min
+  const idle = !!(mine && st.idleWarn);
+  $("rec-idle").hidden = !idle;
+  if (idle) $("rec-idle-text").textContent = tr("Toujours là ? Rien n'est entendu depuis") + " " + Math.floor(st.idleSeconds / 60) + " min : " + tr("l'écoute s'arrêtera seule à") + " " + Math.round(st.idleStopAt / 60) + " min.";
   $("rec-detail").textContent = errs.length ? errs.join(" · ")
     : mine ? "Enregistrement en cours : " + mmss(st.elapsed) + ". L'audio est découpé aux pauses de la conversation."
+    : stoppedBySilence() ? "L'écoute s'est arrêtée seule après 15 min sans aucun son."
     : nSeg || openNote.pending ? "" : "Clique sur le micro pour enregistrer la réunion.";
   renderTranscriptStatus();
   updateSynthPill();
@@ -982,7 +990,7 @@ $("note-ask").addEventListener("submit", async (e) => {
   renderAnswers();
 });
 
-// "Nora, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
+// "Jarvis, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
 // agentId (#313): the agent called by its name answers here; empty means the meeting's own choice.
 window.askMeeting = async (q, agentId = "") => {
   if (!openNote) {

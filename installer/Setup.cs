@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.51.1.0")]
+[assembly: AssemblyVersion("1.52.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.51.1";
+    public const string Version = "1.52.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -56,6 +56,7 @@ static class JarvisSetup
         { "dictionary-store.js", "dictionary-store.js" },
         { "local-tools.js", "local-tools.js" },
         { "local-files.js", "local-files.js" },
+        { "local-shell.js", "local-shell.js" },
         { "browser-pilot.js", "browser-pilot.js" },
         { "mcp.js", "mcp.js" },
         { "mcp-client.js", "mcp-client.js" },
@@ -80,6 +81,7 @@ static class JarvisSetup
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
         { "agents-ui.js", @"public\agents-ui.js" },
+        { "frontmatter.js", @"public\frontmatter.js" },
         { "ask-card.js", @"public\ask-card.js" },
         { "harnais-ui.js", @"public\harnais-ui.js" },
         { "code.js", @"public\code.js" },

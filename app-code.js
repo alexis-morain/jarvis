@@ -24,6 +24,8 @@ const MAX_ANSWER = 20000;
 const ASK_TIMEOUT_MS = 120000;   // one question, one answer: past two minutes Jarvis gives up
 // No control character ever reaches a command line or an argument (spawn with an array of args, never a shell).
 const CONTROL_RE = /[\u0000-\u001f\u007f]/;
+// A question may hold line breaks and tabs (Maj + Entrée, #432); every other control character stays refused.
+const QUESTION_CONTROL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 const newId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 12);
 const baseName = (p) => String(p || "").replace(/[\\/]+$/, "").split(/[\\/]/).pop() || String(p || "");
@@ -99,30 +101,68 @@ function settings(s) {
   };
 }
 
-// Is the command installed? A plain walk of PATH (+ PATHEXT on Windows), no `where`, no shell, no exec.
-function detectInPath(command, platform = process.platform, env = process.env) {
-  const c = cleanCommand(command);
-  if (!c) return false;
-  const dirs = String(env.PATH || env.Path || "").split(platform === "win32" ? ";" : ":").filter(Boolean);
+// The full path of the command: a plain walk of PATH (+ PATHEXT on Windows), no `where`, no shell, no exec.
+// A command given as a full path is kept when the file exists. "" when not found.
+function resolveInPath(command, platform = process.platform, env = process.env) {
+  const p = platform === "win32" ? path.win32 : path.posix;
+  const raw = String(command || "").trim();
+  // a full path may hold spaces (C:\Program Files\…); a bare name must stay a clean program name
+  const c = p.isAbsolute(raw) && !CONTROL_RE.test(raw) && !raw.includes('"') ? raw : cleanCommand(raw);
+  if (!c) return "";
+  const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch (_) { return false; } };
   const exts = platform === "win32"
     ? String(env.PATHEXT || ".COM;.EXE;.BAT;.CMD").split(";").filter((x) => x && x.startsWith("."))
     : [""];
+  if (p.isAbsolute(c)) {
+    if (isFile(c)) return c;
+    for (const ext of exts) if (ext && isFile(c + ext.toLowerCase())) return c + ext.toLowerCase();
+    return "";
+  }
+  const dirs = String(env.PATH || env.Path || "").split(platform === "win32" ? ";" : ":").filter(Boolean);
   for (const dir of dirs) {
     for (const ext of exts) {
-      try { if (fs.existsSync(path.join(dir, c + ext.toLowerCase()))) return true; } catch (_) {}
+      const f = path.join(dir, c + ext.toLowerCase());   // the native join: the tests read a Windows PATH on Linux too
+      if (isFile(f)) return f;
     }
   }
-  return false;
+  return "";
 }
+const detectInPath = (command, platform, env) => !!resolveInPath(command, platform, env);
 
-// The quick question: what the user asked must be plain text, no control character at all — it goes as
-// one argument of a spawn (never through a shell), but a control character has no business in a question.
+// The quick question: plain text — line breaks and tabs allowed, no other control character (#432).
+// It goes as one argument of a spawn, never interpreted by a shell (see spawnSpec for .cmd and .bat).
 function checkQuestion(raw) {
   const s = String(raw || "").trim();
   if (!s) return { error: "Écris d'abord ta question." };
   if (s.length > MAX_QUESTION) return { error: `Question trop longue (${s.length} caractères, ${MAX_QUESTION} au plus).` };
-  if (CONTROL_RE.test(s)) return { error: "Question refusée : caractères de contrôle interdits." };
+  if (QUESTION_CONTROL_RE.test(s)) return { error: "Question refusée : caractères de contrôle interdits." };
   return { text: s };
+}
+
+// cmd.exe's own characters, escaped with ^ (the scheme of the cross-spawn package, rewritten here: no npm dependency).
+const CMD_META_RE = /([()\][%!^"`<>&|;, *?])/g;
+// One argument for a cmd.exe line: quoted the way the C runtime reads it, then every cmd character escaped twice,
+// because an npm shim (.cmd) passes %* on to node, and that second line is read by cmd.exe again.
+function cmdArg(arg) {
+  let a = String(arg);
+  a = a.replace(/(\\*)"/g, '$1$1\\"');   // backslashes before a quote are doubled, the quote escaped
+  a = a.replace(/(\\*)$/, "$1$1");       // trailing backslashes doubled: the closing quote must stay a quote
+  return `"${a}"`.replace(CMD_META_RE, "^$1").replace(CMD_META_RE, "^$1");
+}
+
+// How to start the harness (#433): its full path, never a lookup in the discussion's folder. A .cmd or .bat
+// (what npm installs on Windows) cannot be spawned without cmd.exe: the line is built with every argument
+// escaped, so nothing in the question (& | % " …) is ever read as a command. cmd.exe cannot carry a line
+// break inside an argument: there, line breaks become spaces.
+function spawnSpec(harness, question, platform = process.platform, env = process.env) {
+  const file = resolveInPath(harness && harness.command, platform, env);
+  if (!file) return { error: "Impossible de lancer le harnais : commande introuvable." };
+  const args = [...askArgsOf(harness), question];
+  if (platform === "win32" && /\.(cmd|bat)$/i.test(file)) {
+    const line = [file.replace(CMD_META_RE, "^$1"), ...args.map((a) => cmdArg(String(a).replace(/\r?\n|\r/g, " ")))].join(" ");
+    return { cmd: env.ComSpec || env.COMSPEC || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true };
+  }
+  return { cmd: file, args, verbatim: false };
 }
 
 // The question goes as the last argument, after the harness's own non-interactive arguments.
@@ -141,9 +181,12 @@ function quickAsk(harness, folder, question, opts = {}) {
     const end = (r) => { if (!done) { done = true; resolve(r); } };
     const t0 = Date.now();
     let out = "", err = "";
+    const spec = spawnSpec(harness, q.text);
+    if (spec.error) return end({ error: spec.error });
     let child;
     try {
-      child = spawn(harness.command, [...askArgsOf(harness), q.text], { cwd: folder, windowsHide: true });
+      // stdin closed (#434): a harness that reads its input to the end gets it at once instead of waiting 2 min
+      child = spawn(spec.cmd, spec.args, { cwd: folder, windowsHide: true, windowsVerbatimArguments: spec.verbatim, stdio: ["ignore", "pipe", "pipe"] });
     } catch (e) {
       return end({ error: "Impossible de lancer le harnais." });
     }
@@ -223,4 +266,4 @@ function launchTerminal(command, folder, opts = {}) {
   });
 }
 
-module.exports = { PRESETS, MAX_HARNESSES, MAX_FOLDERS, MAX_QUESTION, MAX_ANSWER, newId, baseName, cleanCommand, cleanAskArgs, normalizeHarnesses, normalizeFolders, settings, detectInPath, checkQuestion, checkFolder, quickAsk, terminalCommand, launchTerminal };
+module.exports = { PRESETS, MAX_HARNESSES, MAX_FOLDERS, MAX_QUESTION, MAX_ANSWER, newId, baseName, cleanCommand, cleanAskArgs, normalizeHarnesses, normalizeFolders, settings, detectInPath, resolveInPath, spawnSpec, checkQuestion, checkFolder, quickAsk, terminalCommand, launchTerminal };

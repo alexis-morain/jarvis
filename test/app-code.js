@@ -92,7 +92,24 @@ if (process.platform !== "win32") {   // Linux PATHs (":") again
 // ---- app-code.js: the quick question (voice C) ----
 assert.strictEqual(appCode.checkQuestion("  bonjour  ").text, "bonjour");
 assert.ok(appCode.checkQuestion("").error);
-assert.ok(appCode.checkQuestion("deux\nlignes").error, "no control character, not even a newline");
+// line breaks and tabs are part of a question (#432); the other control characters are not
+assert.strictEqual(appCode.checkQuestion("deux\nlignes\r\net\tune tabulation").text, "deux\nlignes\r\net\tune tabulation");
+assert.ok(appCode.checkQuestion("cloche\u0007").error, "no other control character");
+assert.ok(appCode.checkQuestion("nul\u0000").error);
+// the full path of the program (#433): found in PATH, never in the discussion's folder
+assert.strictEqual(appCode.resolveInPath("fakebin", "win32", { PATH: fakeBin, PATHEXT: ".CMD" }), path.join(fakeBin, "fakebin.cmd"));
+assert.strictEqual(appCode.resolveInPath("jarvis-inconnu-xyz", "win32", { PATH: fakeBin }), "");
+// a .cmd goes through cmd.exe with every argument escaped: nothing of the question is a command
+let spec = appCode.spawnSpec({ command: "fakebin", askArgs: ["-p"] }, "a & calc | \"b\" %PATH% ^ <c>\nd", "win32", { PATH: fakeBin, PATHEXT: ".CMD", ComSpec: "C:\\Windows\\system32\\cmd.exe" });
+assert.strictEqual(spec.cmd, "C:\\Windows\\system32\\cmd.exe");
+assert.deepStrictEqual(spec.args.slice(0, 3), ["/d", "/s", "/c"]);
+assert.strictEqual(spec.verbatim, true);
+assert.ok(!/[^^]&|[^^]\||[^^]%|[^^]</.test(spec.args[3].slice(1, -1)), "every cmd character is escaped: " + spec.args[3]);
+assert.ok(!spec.args[3].includes("\n"), "no line break on a cmd.exe line");
+// an .exe is started directly, the question as one argument
+spec = appCode.spawnSpec({ command: "fakebin", askArgs: ["-p"] }, "a & b", "win32", { PATH: fakeBin });
+assert.deepStrictEqual(spec, { cmd: path.join(fakeBin, "fakebin.exe"), args: ["-p", "a & b"], verbatim: false });
+assert.ok(appCode.spawnSpec({ command: "jarvis-inconnu-xyz" }, "a", "win32", { PATH: fakeBin }).error);
 assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
 
 // ---- through server.js ----
@@ -106,7 +123,30 @@ assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
     assert.strictEqual(r.text, "REP:salut", JSON.stringify(r));
     assert.ok(r.bytes > 0 && r.ms >= 0);
   });
-  await wait(appCode.quickAsk(nodeHarness, tmp, "salut\nrm -rf /")).then((r) => assert.ok(r.error, "refused before any spawn"));
+  await wait(appCode.quickAsk(nodeHarness, tmp, "salut\u0000rm -rf /")).then((r) => assert.ok(r.error, "refused before any spawn"));
+  await wait(appCode.quickAsk(nodeHarness, tmp, "deux\nlignes")).then((r) => assert.strictEqual(r.text, "REP:deux\nlignes", "a line break reaches the harness (#432)"));
+  // a harness that reads its input to the end answers at once (#434): stdin is closed, not left open
+  const readsStdin = { command: process.execPath, askArgs: ["-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write('FIN:'+s.length))"] };
+  await wait(appCode.quickAsk(readsStdin, tmp, "salut", { timeoutMs: 5000 })).then((r) => assert.strictEqual(r.text, "FIN:0", JSON.stringify(r)));
+  // a real .cmd on Windows (what npm installs, #433): it runs, and the question arrives as it was typed
+  if (process.platform === "win32") {
+    const cmdDir = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-code-cmd-"));
+    fs.writeFileSync(path.join(cmdDir, "echo-args.js"), "process.stdout.write(JSON.stringify(process.argv.slice(2)))");
+    // the same shape as npm's shims: node, the script next to the .cmd, then %*
+    fs.writeFileSync(path.join(cmdDir, "fauxharnais.cmd"), `@ECHO off\r\n"${process.execPath}" "%~dp0\\echo-args.js" %*\r\n`);
+    const env = { ...process.env, PATH: cmdDir + ";" + process.env.PATH };
+    const saved = process.env.PATH;
+    process.env.PATH = env.PATH;
+    const tricky = 'a & echo PIRATE | "guillemets" %PATH% ^caret <x> !bang! 50% C:\\dossier\\ fin\\';
+    await wait(appCode.quickAsk({ command: "fauxharnais", askArgs: ["-p"] }, tmp, tricky, { timeoutMs: 20000 })).then((r) => {
+      assert.ok(r.text, JSON.stringify(r));
+      assert.deepStrictEqual(JSON.parse(r.text), ["-p", tricky], "the question arrives untouched: " + r.text);
+    });
+    await wait(appCode.quickAsk({ command: "fauxharnais", askArgs: [] }, tmp, "ligne 1\nligne 2", { timeoutMs: 20000 })).then((r) => {
+      assert.deepStrictEqual(JSON.parse(r.text), ["ligne 1 ligne 2"], "line breaks become spaces for cmd.exe");
+    });
+    process.env.PATH = saved;
+  }
   await wait(appCode.quickAsk({ command: "jarvis-inconnu-xyz" }, tmp, "salut")).then((r) => assert.ok(r.error, "unknown command"));
   await wait(appCode.quickAsk({ command: process.execPath, askArgs: ["-e", "setTimeout(() => {}, 30000)"] }, tmp, "salut", { timeoutMs: 5000 }))
     .then((r) => assert.match(r.error, /n'a pas répondu en 5 s/, "the timeout kills the child"));
@@ -199,7 +239,9 @@ assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
     assert.strictEqual(x.status, 200, JSON.stringify(x.body));
     assert.strictEqual(x.body.text, "REP:salut", "the question went as the last argument");
     x = await call("POST", "/api/code/ask", { id: folder.id, question: "deux\nlignes" });
-    assert.strictEqual(x.status, 400, "no control character in a question");
+    assert.strictEqual(x.body.text, "REP:deux\nlignes", "a question on several lines is accepted (#432)");
+    x = await call("POST", "/api/code/ask", { id: folder.id, question: "nul\u0000" });
+    assert.strictEqual(x.status, 400, "no other control character in a question");
     x = await call("POST", "/api/code/ask", { id: folder.id, question: "" });
     assert.strictEqual(x.status, 400);
 

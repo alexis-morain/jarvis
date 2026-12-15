@@ -310,6 +310,10 @@ function pruneAudioDirs(m) {
 // Language detection goes wrong on a quiet or very short chunk (Whisper then translates, #412): once the meeting has a
 // clear dominant language (2 chunks at least, two thirds of them), such a chunk is sent with it.
 const QUIET_PEAK = 0.05, SHORT_CHUNK = 8;
+// What Whisper writes on a near-silent chunk (#477: 11 min of a forgotten recording gave "Merci beaucoup." and
+// "partager cette vidéo avec vos amis !"). Dropped only when the chunk is that quiet: a real "Merci." stays.
+const SILENT_PHRASES = /^(merci( beaucoup| à (tous|vous))?|au revoir|bonne (journée|soirée)|à bientôt|n'hésitez pas à .*|.*(partager cette vidéo|abonnez-vous|vos amis).*|thank you( very much)?|bye)[\s.!…]*$/i;
+const quietChunk = (c) => Math.max(c.micPeak || 0, c.sysPeak || 0) < ((meetings && meetings.IDLE_PEAK) || 0.003);
 function dominantLanguage(m) {
   const count = {};
   let n = 0;
@@ -361,8 +365,9 @@ async function handle(j) {
   if (!fc || fc.transcribed) return;
   const recInfo = (fresh.recordings || []).find((r) => r.rec === j.rec);
   const base = recInfo ? Date.parse(recInfo.startedAt) : Date.parse(fresh.startedAt || fresh.createdAt);
+  const hush = quietChunk(fc);
   const added = segments
-    .filter((s) => s && String(s.text || "").trim())
+    .filter((s) => s && String(s.text || "").trim() && !(hush && SILENT_PHRASES.test(String(s.text).trim())))
     .map((s, i) => {
       const me = s.track === "mic";
       const start = Math.max(0, Math.min(+s.start_time || 0, fc.duration || 30));
@@ -583,6 +588,7 @@ function onRecordingEnded(id) {
 }
 
 module.exports = {
+  _silentPhrase: (t, c) => quietChunk(c) && SILENT_PHRASES.test(String(t).trim()),
   init, enqueue, pendingCount, onRecordingEnded, resumePending, retry, health: healthList,
   streamReady: () => stt.liveReady(), onStream, livePcm, liveView,
   _test: { finalPass, chunkLanguage, dominantLanguage, stitchSegments, dropOverlapped, fixBatches, fixUserPrompt, parseFixes, applyFixes, fillerOnly, fixMeetingPass, setFixBatchChars: (n) => { fixBatchChars = n; }, queue, health, coveredUntil },
