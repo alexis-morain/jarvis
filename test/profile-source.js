@@ -7,6 +7,9 @@ const path = require("path");
 const { createProfileSource, htmlToText } = require("../profile-source");
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-profile-"));
+// every folder of this test goes inside dir, removed at the end (#409)
+process.on("exit", () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} });
+const subDir = () => fs.mkdtempSync(path.join(dir, "sub-"));
 const res = (body, type = "text/plain", status = 200) => ({ ok: status < 400, status, headers: { get: (k) => (k.toLowerCase() === "content-type" ? type : null) }, text: async () => body });
 
 (async () => {
@@ -68,7 +71,7 @@ const res = (body, type = "text/plain", status = 200) => ({ ok: status < 400, st
   assert.strictEqual(web2.promptText({ ...cfg, profileUrl: "https://example.org/other" }), "", "cache belongs to one address");
 
   // url errors without any cached copy, bad schemes
-  const bare = createProfileSource({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-profile-")), fetch: async () => res("", "text/html", 404), now: () => t });
+  const bare = createProfileSource({ dataDir: subDir(), fetch: async () => res("", "text/html", 404), now: () => t });
   assert.strictEqual((await bare.read({ profileSource: "url", profileUrl: "https://example.org/x" })).error, "Erreur HTTP 404");
   assert.ok(/http et https/.test((await bare.read({ profileSource: "url", profileUrl: "file:///etc/passwd" })).error));
   assert.ok(/http et https/.test((await bare.read({ profileSource: "url", profileUrl: "ftp://example.org/x" })).error));
@@ -77,7 +80,7 @@ const res = (body, type = "text/plain", status = 200) => ({ ok: status < 400, st
   // html becomes plain text; truncation applies to web pages too
   const html = "<html><head><title>T</title><style>a{}</style></head><body><script>evil()</script><h1>Alex</h1><p>Coach &amp; papa&nbsp;!</p><ul><li>Vélo</li></ul></body></html>";
   assert.strictEqual(htmlToText(html), "Alex\nCoach & papa !\nVélo");
-  const h = createProfileSource({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-profile-")), fetch: async () => res(html + "<p>" + "y".repeat(100) + "</p>", "text/html; charset=utf-8"), now: () => t, maxChars: 30 });
+  const h = createProfileSource({ dataDir: subDir(), fetch: async () => res(html + "<p>" + "y".repeat(100) + "</p>", "text/html; charset=utf-8"), now: () => t, maxChars: 30 });
   r = await h.read({ profileSource: "url", profileUrl: "https://example.org/page" });
   assert.ok(r.ok && r.truncated && r.size === 30 && r.text.startsWith("Alex\nCoach & papa !") && !/script|evil/.test(r.text));
 

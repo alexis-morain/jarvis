@@ -121,6 +121,7 @@ const meetings = require("../meetings");
 const stt = require("../stt");
 const transcribe = require("../transcribe");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-test-stream-"));
+process.on("exit", () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} });   // no jarvis-* folder left in %TEMP% (#409)
 const cmds = [];
 let ready = true;
 const streamCalls = [], pcmCalls = [];
