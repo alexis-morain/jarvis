@@ -104,8 +104,7 @@ I18N_PACKS.ja = {
     "Agent appelé": "エージェントを呼び出しました",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "3 文字未満：ハンズフリーでは名前で呼び出せません。",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "よく使う語：誤作動を防ぐため、ハンズフリーでは名前の前に「ヘイ」か「OK」と言ったときだけ応答します。",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "各エージェントは文の最初に名前を呼ぶと応答します（ここでもハンズフリーでも）：「Nora、会議を要約して」「Timo、レポートに 25 分」「ヘイ Notes、パンを買う」、または追加したエージェントの名前。カードで変えた名前はすぐに認識されます。",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "ハンズフリーでは、各エージェントが自分の名前に応答します：「Nora、会議を要約して」「Timo、25 分」「ヘイ Notes、パンを買う」、または追加したエージェントの名前。",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "各エージェントは文の最初に名前を呼ばれると応答します（ここでもハンズフリーモードでも）：「Jarvis、今何時？」、または Léa という名前で追加したエージェントなら「ねえ Léa、このメールを校正して」。プロフィールで変更した名前はすぐに認識されます。",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "エージェントを選んで始めましょう。",
     "Personnaliser l'agent": "エージェントをカスタマイズ",

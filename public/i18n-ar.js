@@ -104,8 +104,7 @@ I18N_PACKS.ar = {
     "Agent appelé": "تم استدعاء الوكيل",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "أقل من 3 أحرف: لن يمكن مناداته باسمه في وضع التحدث الحر.",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "كلمة شائعة: في وضع التحدث الحر، لا يستجيب إلا إذا سبق اسمَه «هاي» أو «أوكي»، لتجنب التشغيل الخاطئ.",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "يستجيب كل وكيل أيضًا لاسمه في بداية الجملة، هنا وفي وضع التحدث الحر: «Nora، لخّصي الاجتماع»، «Timo، 25 دقيقة على التقرير»، «هاي Notes، شراء خبز»، أو اسم وكيل أضفته. الاسم الذي تغيّره في بطاقته يُتعرَّف عليه فورًا.",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "في وضع التحدث الحر، يستجيب كل وكيل لاسمه: «Nora، لخّصي الاجتماع»، «Timo، 25 دقيقة»، «هاي Notes، شراء خبز»، أو اسم وكيل أضفته.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "يستجيب كل وكيل أيضًا لاسمه في بداية الجملة، هنا كما في وضع التحدث الحر: «Jarvis، كم الساعة؟»، أو «هاي Léa، راجعي هذا البريد» لوكيل أضفته باسم Léa. يُتعرَّف على الاسم المُغيَّر في بطاقته فورًا.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "اختر وكيلًا للبدء.",
     "Personnaliser l'agent": "تخصيص الوكيل",
