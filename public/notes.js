@@ -982,7 +982,7 @@ $("note-ask").addEventListener("submit", async (e) => {
   renderAnswers();
 });
 
-// "Nora, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
+// "Jarvis, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
 // agentId (#313): the agent called by its name answers here; empty means the meeting's own choice.
 window.askMeeting = async (q, agentId = "") => {
   if (!openNote) {

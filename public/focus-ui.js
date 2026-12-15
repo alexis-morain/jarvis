@@ -131,7 +131,7 @@
   }
 
   window.openFocus = () => { $("focus").hidden = false; $("focus-msg").textContent = ""; load(); if (!state.active) setTimeout(() => $("focus-task").focus(), 50); };
-  // "Timo, 25 minutes sur le rapport" (#247): fills the form; starts when a task was said and no focus runs.
+  // "Jarvis, 25 minutes sur le rapport" (#247): fills the form; starts when a task was said and no focus runs.
   window.prefillFocus = ({ minutes = 0, task = "" } = {}) => {
     if (state.active) return;
     if (minutes) {

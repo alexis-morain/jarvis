@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.strings, {
   "Casquettes": "Роли",
   "Casquette": "Роль",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "Экспертизы, которые твои агенты берут на себя по необходимости: SEO, руководитель маркетинга, корректор… Jarvis, Iris или один из твоих агентов берёт роль, когда этого требует запрос.",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "Области знаний, которые твои агенты берут на себя при необходимости: SEO, руководитель маркетинга, корректор… Jarvis или один из твоих агентов применяет skill, когда этого требует запрос.",
   "+ Nouvelle casquette": "+ Новая роль",
   "Nom de la casquette (ex. : Expert SEO)": "Название роли (напр.: Эксперт по SEO)",
   "En une ligne : quand la prendre": "Одной строкой: когда её брать",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Automatique": "Автоматически",
   "Au besoin": "По необходимости",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "Таймер или помидоро попроси в главном окне Jarvis.",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "В окне «Агенты» создай роли (Эксперт по SEO, руководитель маркетинга…): Jarvis, Iris и твои агенты берут их, когда этого требует запрос.",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "Вверху Ассистента (Ctrl + клик по сфере) выбери его модель ИИ и роль.",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "Если запрос неоднозначен, Jarvis задаёт вопрос с вариантами ответа вместо того, чтобы угадывать.",
 });

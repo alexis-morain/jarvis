@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Casquettes": "भूमिकाएँ",
   "Casquette": "भूमिका",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "विशेषज्ञताएँ जिन्हें तुम्हारे एजेंट ज़रूरत पड़ने पर अपनाते हैं: SEO, मार्केटिंग प्रमुख, प्रूफ़रीडर… जब तुम्हारा अनुरोध माँगे, Jarvis, Iris या तुम्हारा कोई एजेंट यह भूमिका अपनाता है।",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "विशेषज्ञताएँ जिन्हें तुम्हारे एजेंट ज़रूरत पड़ने पर अपनाते हैं: SEO, मार्केटिंग प्रमुख, प्रूफ़रीडर… जब तुम्हारा अनुरोध उपयुक्त हो, Jarvis या तुम्हारा कोई एजेंट उस skill का उपयोग करता है।",
   "+ Nouvelle casquette": "+ नई भूमिका",
   "Nom de la casquette (ex. : Expert SEO)": "भूमिका का नाम (जैसे: SEO विशेषज्ञ)",
   "En une ligne : quand la prendre": "एक पंक्ति में: इसे कब अपनाएँ",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Automatique": "स्वचालित",
   "Au besoin": "ज़रूरत पड़ने पर",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "टाइमर या पोमोडोरो के लिए Jarvis की मुख्य विंडो में कहो।",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "एजेंट विंडो में भूमिकाएँ बनाओ (SEO विशेषज्ञ, मार्केटिंग प्रमुख…): जब तुम्हारा अनुरोध माँगे, Jarvis, Iris और तुम्हारे एजेंट उन्हें अपनाते हैं।",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "सहायक के ऊपर (गोले पर Ctrl + क्लिक) उसका AI मॉडल और भूमिका चुनो।",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "जब तुम्हारा अनुरोध अस्पष्ट हो, Jarvis अनुमान लगाने की जगह क्लिक करने योग्य उत्तरों के साथ एक सवाल पूछता है।",
 });

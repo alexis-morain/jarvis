@@ -2024,7 +2024,7 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.strings, {
   "Casquettes": "Gorras",
   "Casquette": "Gorra",
-  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "Especialidades que tus agentes se ponen cuando hace falta: SEO, responsable de marketing, corrector… Jarvis, Iris o uno de tus agentes se pone la gorra cuando tu petición lo pide.",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.": "Especialidades que tus agentes asumen cuando hace falta: SEO, responsable de marketing, corrector… Jarvis o uno de tus agentes usa el skill cuando tu petición lo requiere.",
   "+ Nouvelle casquette": "+ Nueva gorra",
   "Nom de la casquette (ex. : Expert SEO)": "Nombre de la gorra (p. ej.: Experto SEO)",
   "En une ligne : quand la prendre": "En una línea: cuándo ponérsela",
@@ -2051,7 +2051,6 @@ Object.assign(I18N_PACKS.es.strings, {
   "Automatique": "Automático",
   "Au besoin": "Cuando haga falta",
   "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "Para un temporizador o un pomodoro, pídelo en la ventana principal de Jarvis.",
-  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "En la ventana Agentes, crea gorras (Experto SEO, responsable de marketing…): Jarvis, Iris y tus agentes se las ponen cuando tu petición lo pide.",
   "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "Arriba en el Asistente (Ctrl + clic en la esfera), elige su modelo de IA y la gorra que lleva.",
   "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "Cuando tu petición es ambigua, Jarvis te hace una pregunta con respuestas para pulsar, en lugar de adivinar.",
 });

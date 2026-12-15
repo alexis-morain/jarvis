@@ -604,6 +604,10 @@ html.recording .note-avatar { animation: spin 14s linear infinite; }
 .bar-pill .note-ask input::placeholder { color: var(--texte-discret); }
 .ask-btn { width: 48px; height: 48px; background: linear-gradient(135deg, var(--action-principale), var(--action-principale-survol)); box-shadow: 0 6px 16px var(--couleur-violet-500-ombre); }
 .bar-pill:focus-within { border-color: #d9cffc; }
+/* Narrow windows: the question field shrinks instead of pushing the bar past the edge */
+.bar-pill, .bar-pill .note-ask, .bar-pill .note-ask input { min-width: 0; }
+@media (max-width: 560px) { .bar-trans #rec-label { display: none; } .bar-trans { padding: var(--espace-8) var(--espace-6); } .bar-sep { margin: 0; } }
+@media (max-width: 480px) { .note-agent .rich-select-label-text { display: none; } }
 
 @media (max-width: 720px) {
   .note-avatar { width: 64px; height: 64px; }
