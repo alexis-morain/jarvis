@@ -1662,6 +1662,7 @@ I18N_PACKS.hi = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "अभी जाँच नहीं हो सकी। बाद में फिर कोशिश करें।",
     "Ajoute d'abord la clé de ce service.": "पहले इस सेवा की कुंजी जोड़ें।",
     "Aucun modèle payant à essayer pour ce service.": "इस सेवा के लिए आज़माने को कोई पेड मॉडल नहीं है।",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: नई पंक्ति · Ctrl + Enter: फ़ोकस शुरू करें",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

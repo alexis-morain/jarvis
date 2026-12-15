@@ -1662,6 +1662,7 @@ I18N_PACKS.ru = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "Не удалось проверить сейчас. Попробуйте позже.",
     "Ajoute d'abord la clé de ce service.": "Сначала добавьте ключ этого сервиса.",
     "Aucun modèle payant à essayer pour ce service.": "Для этого сервиса нет платной модели для проверки.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: новая строка · Ctrl + Enter: начать фокус",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

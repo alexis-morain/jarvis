@@ -1662,6 +1662,7 @@ I18N_PACKS.bn = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "এখন যাচাই করা গেল না। পরে আবার চেষ্টা করুন।",
     "Ajoute d'abord la clé de ce service.": "আগে এই সেবার কী যোগ করুন।",
     "Aucun modèle payant à essayer pour ce service.": "এই সেবায় পরীক্ষা করার মতো কোনো পেইড মডেল নেই।",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: নতুন লাইন · Ctrl + Enter: ফোকাস শুরু করুন",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

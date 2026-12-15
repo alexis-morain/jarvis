@@ -1662,6 +1662,7 @@ I18N_PACKS.es = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "No he podido comprobarlo por ahora. Inténtalo más tarde.",
     "Ajoute d'abord la clé de ce service.": "Añade primero la clave de este servicio.",
     "Aucun modèle payant à essayer pour ce service.": "No hay ningún modelo de pago que probar para este servicio.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Intro: nueva línea · Ctrl + Intro: empezar el focus",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

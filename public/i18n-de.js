@@ -1929,6 +1929,7 @@ I18N_PACKS.de = {
     "Ce raccourci est déjà pris par « Dicter ».": "Dieses Tastenkürzel wird bereits von „Diktieren“ verwendet.",
     "Ce raccourci est déjà pris par « Dictée continue ».": "Dieses Tastenkürzel wird bereits von „Durchgehendes Diktat“ verwendet.",
     "Ce raccourci est déjà pris par « Parler à Jarvis ».": "Dieses Tastenkürzel wird bereits von „Mit Jarvis sprechen“ verwendet.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Eingabe: neue Zeile · Strg + Eingabe: Fokus starten",
   },
   rules: {
     "^Ranger dans (.+) \\((\\d+) opérations?\\) :$": "Aufräumen in $1 ($2 Operation(en)):",

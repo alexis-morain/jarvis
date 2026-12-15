@@ -1701,6 +1701,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ce raccourci est déjà pris par « Dicter ».": "This shortcut is already used by “Dictate”.",
     "Ce raccourci est déjà pris par « Dictée continue ».": "This shortcut is already used by “Continuous dictation”.",
     "Ce raccourci est déjà pris par « Parler à Jarvis ».": "This shortcut is already used by “Talk to Jarvis”.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: new line · Ctrl + Enter: start the focus",
   };
   // sentences with a variable part
   const RULES = [

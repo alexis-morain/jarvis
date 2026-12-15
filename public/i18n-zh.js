@@ -1662,6 +1662,7 @@ I18N_PACKS.zh = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "暂时无法检查，请稍后再试。",
     "Ajoute d'abord la clé de ce service.": "请先添加此服务的密钥。",
     "Aucun modèle payant à essayer pour ce service.": "此服务没有可测试的付费模型。",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter：换行 · Ctrl + Enter：开始专注",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

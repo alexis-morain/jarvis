@@ -1929,6 +1929,7 @@ I18N_PACKS.it = {
     "Ce raccourci est déjà pris par « Dicter ».": "Questa scorciatoia è già usata da «Detta».",
     "Ce raccourci est déjà pris par « Dictée continue ».": "Questa scorciatoia è già usata da «Dettatura continua».",
     "Ce raccourci est déjà pris par « Parler à Jarvis ».": "Questa scorciatoia è già usata da «Parla a Jarvis».",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Invio: a capo · Ctrl + Invio: avvia il focus",
   },
   rules: {
     "^Ranger dans (.+) \\((\\d+) opérations?\\) :$": "Riordina in $1 (operazioni: $2):",

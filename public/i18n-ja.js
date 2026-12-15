@@ -1662,6 +1662,7 @@ I18N_PACKS.ja = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "今は確認できませんでした。後でもう一度お試しください。",
     "Ajoute d'abord la clé de ce service.": "先にこのサービスのキーを追加してください。",
     "Aucun modèle payant à essayer pour ce service.": "このサービスで試せる有料モデルはありません。",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter：改行 · Ctrl + Enter：集中を開始",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

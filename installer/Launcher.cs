@@ -2796,7 +2796,8 @@ class FocusOverlay : Form
         using (var f = new Font("Segoe UI", 14f)) using (var b = new SolidBrush(Color.FromArgb(185, 176, 214)))
             g.DrawString(JarvisLauncher.L("Petite pause dans ta distraction. Tu avais décidé de travailler sur :", "A short break from your distraction. You decided to work on:"), f, b, new RectangleF(x, H * .22f, colW, 40), center);
         using (var f = new Font("Segoe UI Semibold", 30f)) using (var b = new SolidBrush(Color.White))
-            g.DrawString(FocusMode.Task, f, b, new RectangleF(x, H * .28f, colW, H * .18f), center);
+            // a task typed on several lines (#410) stays on one, so the big font does not push it past its box
+            g.DrawString(System.Text.RegularExpressions.Regex.Replace(FocusMode.Task, @"\s*[\r\n]+\s*", " · "), f, b, new RectangleF(x, H * .28f, colW, H * .18f), center);
         using (var f = new Font("Segoe UI", 15f)) using (var b = new SolidBrush(Color.FromArgb(214, 205, 246)))
             g.DrawString(JarvisLauncher.L("Étape en cours : ", "Current step: ") + FocusMode.CurrentStep, f, b, new RectangleF(x, H * .48f, colW, 60), center);
         using (var f = new Font("Segoe UI Light", 26f)) using (var b = new SolidBrush(Color.FromArgb(255, 160, 130)))
