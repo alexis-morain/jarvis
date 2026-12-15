@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "कंप्यूटर पर इसकी कार्रवाइयाँ सेटिंग्स > कंप्यूटर नियंत्रण > अनुमतियाँ में चुने मोड के अनुसार होती हैं।",
   "Enregistre l'agent pour lui choisir des skills.": "स्किल चुनने के लिए एजेंट सहेजें।",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "अभी कोई स्किल नहीं: होम के स्किल सेक्शन से बनाएँ।",
+  "Toujours là ? Rien n'est entendu depuis": "क्या आप अब भी हैं? इतने समय से कुछ सुनाई नहीं दिया:",
+  "l'écoute s'arrêtera seule à": "सुनना अपने आप रुकेगा:",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "15 मिनट तक कोई आवाज़ न होने पर सुनना अपने आप रुक गया।",
 });

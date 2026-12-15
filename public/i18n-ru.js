@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "Его действия на компьютере следуют режиму из Настройки > Управление компьютером > Разрешения.",
   "Enregistre l'agent pour lui choisir des skills.": "Сохрани агента, чтобы выбрать ему навыки.",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "Навыков пока нет: создай их на главной, в разделе Навыки.",
+  "Toujours là ? Rien n'est entendu depuis": "Вы ещё здесь? Ничего не слышно уже",
+  "l'écoute s'arrêtera seule à": "запись остановится сама на отметке",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "Запись остановилась сама после 15 минут тишины.",
 });

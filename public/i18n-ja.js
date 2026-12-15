@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "コンピューター上の操作は、設定 > コンピューター操作 > 権限 で選んだモードに従います。",
   "Enregistre l'agent pour lui choisir des skills.": "スキルを選ぶにはエージェントを保存してください。",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "スキルはまだありません：ホームの「スキル」から作成できます。",
+  "Toujours là ? Rien n'est entendu depuis": "まだいますか？無音が続いています：",
+  "l'écoute s'arrêtera seule à": "自動で停止するまで：",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "15 分間まったく音がなかったため、自動で停止しました。",
 });

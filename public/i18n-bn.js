@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "কম্পিউটারে এর কাজ সেটিংস > কম্পিউটার নিয়ন্ত্রণ > অনুমতি-তে বেছে নেওয়া মোড মেনে চলে।",
   "Enregistre l'agent pour lui choisir des skills.": "স্কিল বেছে নিতে এজেন্ট সংরক্ষণ করুন।",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "এখনও কোনো স্কিল নেই: হোমের স্কিল অংশ থেকে তৈরি করুন।",
+  "Toujours là ? Rien n'est entendu depuis": "এখনও আছেন? কিছু শোনা যাচ্ছে না",
+  "l'écoute s'arrêtera seule à": "শোনা নিজে থেকেই থামবে:",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "১৫ মিনিট কোনো শব্দ না থাকায় শোনা নিজে থেকেই থেমে গেছে।",
 });

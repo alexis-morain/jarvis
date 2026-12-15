@@ -500,6 +500,9 @@ html[data-view="notes"] #history-btn { visibility: hidden; display: inline-flex;
 .ask-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--accent); color: var(--texte-sur-accent); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .rec-msg { margin: var(--espace-6) var(--espace-4) 0; color: var(--amber); font-size: 0.85rem; min-height: 0; }
 .rec-msg:empty { display: none; }
+/* "Toujours là ?" of a silent recording (#477) */
+.rec-idle { margin: var(--espace-6) var(--espace-4) 0; color: var(--amber); font-size: 0.85rem; display: flex; align-items: center; gap: var(--espace-8); flex-wrap: wrap; }
+.rec-idle[hidden] { display: none; }
 
 .rec-panel, .note-answers { background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-16); box-shadow: 0 12px 40px rgba(90, 47, 214, 0.14); padding: var(--espace-12) 14px; margin-top: var(--espace-8); }
 .rec-panel[hidden], .note-answers[hidden] { display: none; }

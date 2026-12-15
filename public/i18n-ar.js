@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "تتبع إجراءاته على الكمبيوتر الوضع المختار في الإعدادات > التحكم في الكمبيوتر > الأذونات.",
   "Enregistre l'agent pour lui choisir des skills.": "احفظ الوكيل لتختار له المهارات.",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "لا توجد مهارات بعد: أنشئها من الصفحة الرئيسية، قسم المهارات.",
+  "Toujours là ? Rien n'est entendu depuis": "هل ما زلت هنا؟ لا يُسمع شيء منذ",
+  "l'écoute s'arrêtera seule à": "سيتوقف الاستماع تلقائيًا عند",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "توقف الاستماع تلقائيًا بعد 15 دقيقة دون أي صوت.",
 });

@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "它在电脑上的操作遵循 设置 > 电脑控制 > 权限 中选择的模式。",
   "Enregistre l'agent pour lui choisir des skills.": "保存智能体后即可为它选择技能。",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "还没有技能：可在主页的“技能”部分创建。",
+  "Toujours là ? Rien n'est entendu depuis": "还在吗？已经没有声音",
+  "l'écoute s'arrêtera seule à": "将在以下时间自动停止收听：",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "15 分钟没有任何声音，已自动停止收听。",
 });

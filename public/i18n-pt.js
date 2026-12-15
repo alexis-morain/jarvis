@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "As ações dele no computador seguem o modo escolhido em Configurações > Controle do computador > Permissões.",
   "Enregistre l'agent pour lui choisir des skills.": "Salve o agente para escolher as skills dele.",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "Nenhuma skill ainda: crie na tela inicial, seção Skills.",
+  "Toujours là ? Rien n'est entendu depuis": "Ainda aí? Nada se ouve há",
+  "l'écoute s'arrêtera seule à": "a escuta vai parar sozinha aos",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "A escuta parou sozinha após 15 min sem nenhum som.",
 });

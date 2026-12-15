@@ -2320,4 +2320,7 @@ Object.assign(I18N_PACKS.es.strings, {
   "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations.": "Sus acciones en el ordenador siguen el modo elegido en Ajustes > Control del ordenador > Permisos.",
   "Enregistre l'agent pour lui choisir des skills.": "Guarda el agente para elegir sus skills.",
   "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills.": "Aún no hay skills: créalos desde el Inicio, sección Skills.",
+  "Toujours là ? Rien n'est entendu depuis": "¿Sigues ahí? No se oye nada desde hace",
+  "l'écoute s'arrêtera seule à": "la escucha se detendrá sola a los",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "La escucha se detuvo sola tras 15 min sin ningún sonido.",
 });
