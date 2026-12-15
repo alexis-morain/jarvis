@@ -119,7 +119,9 @@ jobs:
             sleep 3
           done
           [[ -n "${run_id:-}" ]] || { echo "Could not find CI run for $BRANCH at $RELEASE_SHA"; exit 1; }
-          gh run watch "$run_id" --exit-status
+          # a macOS job GitHub found no machine for is abandoned with a warning; any other failure stops here
+          gh run watch "$run_id" >/dev/null || true
+          node .github/scripts/ci-verdict.js "$run_id"
 
       - name: Merge version pull request into dev
         env:
@@ -149,7 +151,8 @@ jobs:
             sleep 3
           done
           [[ -n "${run_id:-}" ]] || { echo "Could not find CI run for dev at $DEV_SHA"; exit 1; }
-          gh run watch "$run_id" --exit-status
+          gh run watch "$run_id" >/dev/null || true
+          node .github/scripts/ci-verdict.js "$run_id"
 
       - name: Open and merge dev to main
         id: main_pr
@@ -205,4 +208,6 @@ jobs:
             sleep 3
           done
           [[ -n "${run_id:-}" ]] || { echo "Could not find release run for v$VERSION"; exit 1; }
-          gh run watch "$run_id" --exit-status
+          # macOS stays required to publish: without a machine, say how to resume instead of a bare failure
+          gh run watch "$run_id" >/dev/null || true
+          node .github/scripts/ci-verdict.js "$run_id" --release
