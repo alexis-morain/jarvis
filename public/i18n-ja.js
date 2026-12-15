@@ -2120,7 +2120,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "「集中」がタスクをステップに分けるときと、セッションを振り返るときに送られます。回答の形式（ステップのリスト）と言語は自動で追加されます。",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "アシスタントは「対話」の Jarvis の指示を使います。ここで変更すると「対話」でも変わります。キャプチャしたウィンドウは自動で追加されます。",
   "Ouvrir les modèles de synthèse": "要約テンプレートを開く",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会議の改善ノートは要約テンプレート（会議の種類ごとに 1 つ：コーチング、初回の通話…）に従います。会議についての質問は「対話」の Jarvis の指示を使います。",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "会議の改善ノートは、その要約テンプレート（会議の種類ごとに1つ：コーチング、初回の電話…）に従います。会議についての質問には、ダイアログの Jarvis の指示が使われます。会議の最後に行う文字起こしの修正は、下の指示に加えて「ディクテーション」アプリの指示にも従います（言いよどみや口癖は削除）。元の文字起こしは引き続き見られます。",
 });
 
 // #341: home tip without Planification

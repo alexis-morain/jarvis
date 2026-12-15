@@ -2120,7 +2120,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "تُرسل عندما يقسّم التركيز مهمتك إلى خطوات وعندما يراجع جلستك. يُضاف شكل الإجابة (قائمة خطوات) ولغتك تلقائيًا.",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "يستخدم المساعد تعليمات Jarvis في الحوار: تعديلها هنا يغيّرها في الحوار أيضًا. تُضاف النافذة الملتقطة تلقائيًا.",
   "Ouvrir les modèles de synthèse": "فتح قوالب الملخص",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "تتبع الملاحظات المحسّنة للاجتماع قوالب الملخص (قالب لكل نوع اجتماع: تدريب، أول مكالمة…). تستخدم الأسئلة عن اجتماع تعليمات Jarvis في الحوار.",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "تتبع الملاحظات المحسّنة للاجتماع قوالب الملخص الخاصة به (قالب لكل نوع اجتماع: تدريب، أول مكالمة…). تستخدم الأسئلة المطروحة حول اجتماع تعليمات Jarvis في الحوار. يتبع تصحيح النص المكتوب في نهاية الاجتماع التعليمات أدناه وتعليمات تطبيق الإملاء أيضًا (تُحذف التردّدات وكلمات الحشو)؛ ويبقى النص الخام متاحًا.",
 });
 
 // #341: home tip without Planification
