@@ -21,7 +21,6 @@ I18N_PACKS.it = {
     "Capturer l'écran": "Cattura lo schermo",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "Non viene inviato nulla: rileggi, poi invii tu stesso. Arresto di emergenza: Ctrl + Alt + Esc.",
     "Écrire": "Scrivi",
-    "Demande-moi quelque chose sur cette fenêtre…": "Chiedimi qualcosa su questa finestra…",
     "Envoyer la question": "Invia la domanda",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis non risponde: riavvialo dal menu Start.",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "Clicca su «Cattura lo schermo», poi mostra la finestra che vuoi farmi vedere: la cattura avviene 3 secondi dopo.",
@@ -2154,4 +2153,8 @@ Object.assign(I18N_PACKS.it.strings, {
   "Mode question": "Modalità domanda",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Perché i tuoi harness condividano skill, agenti e memoria, scegli la loro cartella comune:",
   "Réglages > Dossier des harnais": "Impostazioni > Cartella degli harness",
+});
+Object.assign(I18N_PACKS.it.strings, {
+  "Ta question sur cette fenêtre…": "La tua domanda su questa finestra…",
+  "Choisis un modèle de la liste.": "Scegli un modello dall'elenco.",
 });

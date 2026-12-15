@@ -1834,7 +1834,9 @@ const server = http.createServer(async (req, res) => {
         // the model chosen in the Assistant's window goes to the head of its app list (#309)
         const m = b.model && typeof b.model === "object" && /^[a-z]{2,20}$/.test(String(b.model.provider || ""))
           ? { provider: String(b.model.provider), model: String(b.model.model || "").slice(0, 120) } : null;
-        if (m) saveSettings({ chains: { assistant: chain.pinnedFirst(readSettings().chains.assistant, m) } });
+        // no "automatic" choice (#445): picking a model reorders the Settings list itself, so there is no other order to go back to
+        if (!m) return sendJson(res, 400, { error: "Choisis un modèle de la liste." });
+        saveSettings({ chains: { assistant: chain.pinnedFirst(readSettings().chains.assistant, m) } });
         return sendJson(res, 200, assistantOptions(b.agentId));
       }
       if (url === "/api/assistant/type") {

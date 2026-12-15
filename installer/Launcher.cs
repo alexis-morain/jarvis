@@ -263,7 +263,9 @@ class TrayContext : ApplicationContext
         bubble.QuitRequested += Quit;
         // Ctrl + click: the Assistant on the window in front (#251, Assistant.cs); the sphere never takes the focus
         bubble.AssistantRequested += () => AssistantWindow.Start(ScreenGrab.TargetFor(Win.GetForegroundWindow()));
-        AssistantWindow.Init(browser, OnUi, () => bubble.Visible ? new Point(bubble.Left, bubble.Top + bubble.Height / 2) : Point.Empty);
+        // the sphere's place even while it is hidden (the big window open): the Assistant must not open where the
+        // sphere reappears once that window is reduced (#443)
+        AssistantWindow.Init(browser, OnUi, () => bubble.AssistantAnchor(), UpdateBubble);
         var h = bubble.Handle;
         FocusMode.Init(bubble, OpenWindow);
 
@@ -500,6 +502,13 @@ class Bubble : Form
     public new void Hide()
     {
         base.Hide();
+    }
+
+    // The point the Assistant opens next to: the sphere's current place, or the saved one while it is hidden (#443).
+    public Point AssistantAnchor()
+    {
+        Point p = Visible ? Location : LoadPosition();
+        return new Point(p.X, p.Y + Height / 2);
     }
 
     public bool Spinning

@@ -28,7 +28,6 @@ I18N_PACKS.bn = {
     "Capturer l'écran": "স্ক্রিন ক্যাপচার করুন",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "কিছুই পাঠানো হয় না: আপনি পড়ে নিজে পাঠান। জরুরি থামা: Ctrl + Alt + Esc।",
     "Écrire": "লিখুন",
-    "Demande-moi quelque chose sur cette fenêtre…": "এই উইন্ডো সম্পর্কে আমাকে কিছু জিজ্ঞেস করুন…",
     "Envoyer la question": "প্রশ্ন পাঠান",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis সাড়া দিচ্ছে না: স্টার্ট মেনু থেকে আবার চালু করুন।",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "“স্ক্রিন ক্যাপচার করুন”-এ ক্লিক করুন, তারপর যে উইন্ডো দেখাতে চান সেটি সামনে আনুন: ৩ সেকেন্ড পরে ক্যাপচার হবে।",
@@ -2280,4 +2279,8 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Mode question": "প্রশ্ন মোড",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "তোমার হার্নেসগুলো যাতে নিজেদের skills, এজেন্ট আর মেমোরি ভাগ করে নেয়, তাদের সাধারণ ফোল্ডার বেছে নাও:",
   "Réglages > Dossier des harnais": "সেটিংস > হার্নেস ফোল্ডার",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Ta question sur cette fenêtre…": "এই উইন্ডো নিয়ে তোমার প্রশ্ন…",
+  "Choisis un modèle de la liste.": "তালিকা থেকে একটি মডেল বেছে নাও।",
 });
