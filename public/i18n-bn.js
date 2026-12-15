@@ -2284,3 +2284,8 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Ta question sur cette fenêtre…": "এই উইন্ডো নিয়ে তোমার প্রশ্ন…",
   "Choisis un modèle de la liste.": "তালিকা থেকে একটি মডেল বেছে নাও।",
 });
+Object.assign(I18N_PACKS.bn.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "এখনও আছেন? কিছু শোনা যাচ্ছে না",
+  "l'écoute s'arrêtera seule à": "শোনা নিজে থেকেই থামবে:",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "১৫ মিনিট কোনো শব্দ না থাকায় শোনা নিজে থেকেই থেমে গেছে।",
+});

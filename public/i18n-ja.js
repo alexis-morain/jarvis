@@ -2284,3 +2284,8 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Ta question sur cette fenêtre…": "このウィンドウについての質問…",
   "Choisis un modèle de la liste.": "リストからモデルを選んでください。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "まだいますか？無音が続いています：",
+  "l'écoute s'arrêtera seule à": "自動で停止するまで：",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "15 分間まったく音がなかったため、自動で停止しました。",
+});

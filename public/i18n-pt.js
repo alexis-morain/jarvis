@@ -2284,3 +2284,8 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Ta question sur cette fenêtre…": "Sua pergunta sobre esta janela…",
   "Choisis un modèle de la liste.": "Escolha um modelo da lista.",
 });
+Object.assign(I18N_PACKS.pt.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "Ainda aí? Nada se ouve há",
+  "l'écoute s'arrêtera seule à": "a escuta vai parar sozinha aos",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "A escuta parou sozinha após 15 min sem nenhum som.",
+});

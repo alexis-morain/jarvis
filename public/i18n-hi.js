@@ -2284,3 +2284,8 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Ta question sur cette fenêtre…": "इस विंडो के बारे में तुम्हारा सवाल…",
   "Choisis un modèle de la liste.": "सूची में से एक मॉडल चुनो।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "क्या आप अब भी हैं? इतने समय से कुछ सुनाई नहीं दिया:",
+  "l'écoute s'arrêtera seule à": "सुनना अपने आप रुकेगा:",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "15 मिनट तक कोई आवाज़ न होने पर सुनना अपने आप रुक गया।",
+});

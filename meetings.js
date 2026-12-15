@@ -18,6 +18,11 @@ let onPcm = () => {};
 
 let current = null;
 
+// Listening left on for nothing (#477): a chunk whose loudest 100 ms frame stays under IDLE_PEAK on both tracks counts as
+// silence (speech measures 0.01 to 0.1, a quiet room 0.0001 to 0.002). After IDLE_WARN seconds of it in a row the page
+// asks "Toujours là ?", after IDLE_STOP the recording stops by itself. Any sound, or "Continuer", starts the count again.
+const IDLE_PEAK = 0.003, IDLE_WARN = 5 * 60, IDLE_STOP = 15 * 60;
+
 function init(dataDir, hooks = {}) {
   DEFAULT_DIR = path.join(dataDir, "reunions");
   CONF_FILE = path.join(dataDir, "dossier-notes.json");
@@ -117,8 +122,9 @@ function newId() {
 function publicState() {
   const mode = { liveMode: !!liveMode(), streamReady: !!streamReady(), recorderReady: recorderClients.size > 0 };
   if (!current) return { active: false, ...mode };
-  const { id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live, stream, liveFallback } = current;
-  return { active: true, id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live: !!live, stream: !!stream, liveFallback: liveFallback || "", ...mode };
+  const { id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live, stream, liveFallback, idleSeconds, idleStopped } = current;
+  return { active: true, id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live: !!live, stream: !!stream, liveFallback: liveFallback || "",
+    idleSeconds: Math.round(idleSeconds || 0), idleWarn: recording && !stopping && (idleSeconds || 0) >= IDLE_WARN, idleStopAt: IDLE_STOP, idleStopped: !!idleStopped, ...mode };
 }
 const push = () => notifyPage(publicState());
 
@@ -238,6 +244,7 @@ function finish() {
     if (r && !r.endedAt) r.endedAt = now;
     m.endedAt = now;
     m.status = "enregistrée";
+    if (current.idleStopped && r) r.stoppedBy = "silence";
     write(m);
   }
   current.recording = false;
@@ -292,7 +299,38 @@ function chunk(c) {
     .concat(entry)
     .sort((a, b) => (a.rec || 1) - (b.rec || 1) || a.index - b.index);
   write(m);
+  if (current && current.id === m.id && current.recording && !current.stopping) idle(entry);
   try { onChunk(m, entry); } catch (_) {}
+  return { ok: true };
+}
+
+// Counts the silence of the current recording, chunk by chunk (#477). Returns what happened, for the tests.
+function idle(entry) {
+  const quiet = Math.max(entry.micPeak, entry.sysPeak) < IDLE_PEAK;
+  const before = current.idleSeconds || 0;
+  current.idleSeconds = quiet ? before + Math.max(0, entry.duration - entry.overlap) : 0;
+  if (current.idleSeconds >= IDLE_STOP) {
+    current.idleStopped = true;
+    stop();
+    return "stop";
+  }
+  // the page shows or hides "Toujours là ?" when the count crosses the threshold, either way
+  if ((before >= IDLE_WARN) !== (current.idleSeconds >= IDLE_WARN)) push();
+  // the user may be away from the page: a Windows notification too, once per stretch of silence
+  if (before < IDLE_WARN && current.idleSeconds >= IDLE_WARN) {
+    const left = Math.max(1, Math.round((IDLE_STOP - current.idleSeconds) / 60));
+    sendRecorder({ cmd: "notify", title: "Toujours là ?", titleEn: "Still there?",
+      text: `La réunion n'entend plus rien depuis ${Math.round(current.idleSeconds / 60)} min : l'écoute s'arrête dans ${left} min. Clique pour ouvrir Jarvis et continuer.`,
+      textEn: `The meeting has heard nothing for ${Math.round(current.idleSeconds / 60)} min: listening stops in ${left} min. Click to open Jarvis and keep going.` });
+  }
+  return current.idleSeconds >= IDLE_WARN ? "warn" : quiet ? "quiet" : "sound";
+}
+
+// "Continuer" under "Toujours là ?": the user is there, the count starts again.
+function keepListening() {
+  if (!current || !current.recording) return { error: "Aucun enregistrement en cours." };
+  current.idleSeconds = 0;
+  push();
   return { ok: true };
 }
 
@@ -359,6 +397,7 @@ function addRecorderClient(res) { recorderClients.add(res); push(); }
 function removeRecorderClient(res) { recorderClients.delete(res); push(); }
 
 module.exports = {
+  keepListening, IDLE_PEAK, IDLE_WARN, IDLE_STOP, _idle: idle,
   init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState, setLive, isLive, streamFailed, pcm,
   addRecorderClient, removeRecorderClient, sendRecorder, ID_RE,
 };

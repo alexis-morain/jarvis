@@ -2284,3 +2284,8 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Ta question sur cette fenêtre…": "Твой вопрос об этом окне…",
   "Choisis un modèle de la liste.": "Выбери модель из списка.",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "Вы ещё здесь? Ничего не слышно уже",
+  "l'écoute s'arrêtera seule à": "запись остановится сама на отметке",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "Запись остановилась сама после 15 минут тишины.",
+});

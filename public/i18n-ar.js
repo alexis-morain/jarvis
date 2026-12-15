@@ -2284,3 +2284,8 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Ta question sur cette fenêtre…": "سؤالك عن هذه النافذة…",
   "Choisis un modèle de la liste.": "اختر نموذجًا من القائمة.",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "هل ما زلت هنا؟ لا يُسمع شيء منذ",
+  "l'écoute s'arrêtera seule à": "سيتوقف الاستماع تلقائيًا عند",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "توقف الاستماع تلقائيًا بعد 15 دقيقة دون أي صوت.",
+});

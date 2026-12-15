@@ -2158,3 +2158,8 @@ Object.assign(I18N_PACKS.de.strings, {
   "Ta question sur cette fenêtre…": "Deine Frage zu diesem Fenster…",
   "Choisis un modèle de la liste.": "Wähle ein Modell aus der Liste.",
 });
+Object.assign(I18N_PACKS.de.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "Noch da? Seit",
+  "l'écoute s'arrêtera seule à": "die Aufnahme stoppt von selbst bei",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "Die Aufnahme hat nach 15 Min. ohne Ton von selbst gestoppt.",
+});
