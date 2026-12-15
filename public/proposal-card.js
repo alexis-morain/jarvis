@@ -37,7 +37,9 @@
     if (p.local) {
       head.textContent = T("Jarvis veut agir sur l'ordinateur");
       card.append(head);
-      if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; card.append(d); }
+      if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; if (p.kind === "commande") d.dataset.noi18n = ""; card.append(d); }
+      // a command classified risky (#478): why it asks even in the smart mode
+      if (p.kind === "commande" && p.cls === "risky" && p.why) { const w = document.createElement("div"); w.className = "pc-summary warn small"; w.textContent = T("À vérifier") + " : " + T(p.why); card.append(w); }
     } else {
       head.textContent = T("Action proposée : " + (p.name || p.tool || ""));
       card.append(head);
@@ -80,7 +82,8 @@
       card.classList.add(r.error ? "failed" : "done");
       status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
       // an MCP tool returns data: Jarvis answers with it right away (the caller sends the follow-up question)
-      if (p.kind === "mcp" && !r.error && typeof opts.followUp === "function") opts.followUp();
+      // a command's output too (#478): Jarvis checks it and goes on, even when it failed
+      if (((p.kind === "mcp" && !r.error) || p.kind === "commande") && typeof opts.followUp === "function") opts.followUp();
     };
     ok.addEventListener("click", confirm);
     no.addEventListener("click", () => { finish(); stop(); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
