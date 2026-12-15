@@ -174,9 +174,9 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | Bouton / Lien | Défaut, Survol | `.link-btn` | `public/index.html` (« Actualiser ») |
 | Onglet / Vue | | `.view-switch button` | `public/index.html` |
 | Onglet / Affichage | | `.tseg` (bascule d'affichage) | `public/notes.js` |
-| Navigation / Sélecteur de vue | Vue : Notes, Dialogue | `.view-switch` | `public/index.html` |
+| Navigation / Sélecteur de vue | Vue : Réunions, Dialogue, Accueil | `.view-switch` | `public/index.html` |
 | Navigation / Bascule d'affichage | | bascule Notes améliorées / Transcription | `public/notes.js` |
-| Navigation / Barre du haut | Vue : Notes, Dialogue | `.topbar` ; « + Nouvelle session » et la dernière question sous le sélecteur (`.brand`) ; « Mises à jour » (`#update-chip`) avant Focus. Fenêtre étroite : la pastille passe à gauche de ☰, puis se réduit au rond (`placeUpdateChip`, classes `chip-left` / `chip-dot`) | `public/index.html`, `public/app.js` |
+| Navigation / Barre du haut | Vue : Réunions, Dialogue, Accueil | `.topbar` ; Accueil (`#home-btn`) et Historique à gauche ; Réduire (Dialogue) et réglages à droite ; « + Nouvelle session » et la dernière question sous le sélecteur (`.brand`) ; « Mises à jour » (`#update-chip`), masquée par défaut. Fenêtre étroite : la pastille passe à gauche de ☰, puis se réduit au rond (`placeUpdateChip`, classes `chip-left` / `chip-dot`) | `public/index.html`, `public/app.js` |
 | Contenu / Chip | | `.chip` | `public/app.js`, `public/notes.js` |
 | Contenu / Touche | | `kbd` | `public/index.html` |
 | Contenu / Raccourcis | | aide aux raccourcis sous la barre | `public/index.html` |
@@ -187,8 +187,12 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | Note / Carte synthèse | | `.summary-card` | `public/notes.js` |
 | Note / En-tête | | en-tête de `.note-view` | `public/index.html`, `public/notes.js` |
 | Saisie / Menu transcription | Défaut, Survol, Ouvert | menu « Transcription » | `public/notes.js` |
-| Saisie / Barre de question | | barre « Pose une question sur cette note » | `public/notes.js` |
-| Saisie / Barre de dialogue | | `.composer` | `public/index.html`, `public/app.js` |
+| Saisie / Barre de question | | barre « Pose une question sur cette réunion » (`#note-ask`), avec le choix de l'agent | `public/notes.js` |
+| Saisie / Barre de dialogue | | `.composer` (micro, trombone, photo, écran, réglages, envoyer) | `public/index.html`, `public/app.js` |
+| Contenu / Choix d'agent | | `.agent-picker` (`#agent-picker-bar`) | `public/agent-picker.js` |
+| Accueil / Carte d'app | | `.home-card` | `card()` dans `public/home.js` |
+| Accueil / Skill | | liste des skills de l'Accueil | `public/casquettes-ui.js` (`refreshCasquettes`) |
+| Orbe / Commandes | | `.orb-tool` (aide, `#mute-btn`) | `public/index.html` |
 | Saisie / Recherche | | recherche dans la transcription | `public/notes.js` |
 | Champ / Zone de texte | Défaut, Focus | `.modal-box textarea` | `public/index.html` |
 | Champ / Texte | Pilule, Compact | `input[type=text]` | `public/index.html`, `public/ai-setup.js` |
@@ -220,27 +224,70 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 
 ## 3. Écrans
 
-Page « 03 · Écrans », tableaux de 1280 × 800.
+Page « 03 · Écrans », à jour de la version 1.51.0. Il y a deux sortes de planches :
+
+- les **écrans** (1280 de large), seuls visibles en mode Visualisation ;
+- les **superpositions** (panneaux, menus, modales), dessinées une seule fois et ouvertes
+  par-dessus n'importe quel écran par le prototype.
+
+Les noms, réunions et clients affichés sont fictifs.
+
+### 3.1 Écrans
 
 | Écran Penpot | Vue dans l'application | Où dans le code |
 |---|---|---|
+| Accueil | cartes Apps, Agents et Skills | `public/home.js`, `public/casquettes-ui.js` |
 | Dialogue / Vide | vue Dialogue au démarrage | `<main class="stage">`, `public/app.js` |
 | Dialogue / Conversation | vue Dialogue avec messages | `<main class="stage">`, `public/app.js` |
-| Notes / Liste | vue Notes, accueil | `#notes-home`, `public/notes.js` |
-| Note / Notes améliorées | une note, onglet Notes améliorées | `#note-view`, `public/notes.js` |
-| Note / Transcription | une note, onglet Transcription | `#note-view`, `public/notes.js` |
-| Note / Mes notes | une note, onglet Mes notes | `#note-view`, `public/notes.js` |
-| Dialogue / Mon ordinateur | vue Dialogue avec le panneau latéral ouvert sur toute la hauteur : en fenêtre large il pousse le contenu et la barre du haut, sous 860 px il passe par-dessus ; la roue dentée se cache, la croix est seule en haut, « Paramètres » est en bas | `#side-panel`, `setSidePanel` dans `public/app.js` |
-| Agenda / Ouvert | tiroir Agenda ouvert | `#agenda` (`.drawer-right`), `public/app.js` |
-| Historique / Ouvert | tiroir Historique ouvert | `#drawer`, `public/app.js` |
-| Focus / Configuration | modale Mode focus | `#focus`, `public/focus-ui.js` |
-| Réglages / IA · Parcours | modale Réglages, section IA : 1. Ajoute tes IA, 2. Choisis leurs actions, 3. Où vont tes données | `#set-ai` (`.ai-flow`), `ChainUi.mount` dans `public/chain-ui.js`, appelé par `loadProvider` (`public/app.js`) |
-| Réglages / IA · Ajouter une IA | menu « + Ajouter une IA » ouvert, puis formulaire de clé | `.ai-menu`, `.ai-add`, `public/chain-ui.js` |
-| Réglages / IA · Dictée | étape 2, onglet Dictée | `.ai-tabs`, `.ai-rows`, `public/chain-ui.js` |
-| Réglages / IA · Transcription de réunion | étape 2, onglet Transcription de réunion | `.ai-tabs`, `.ai-rows`, `public/chain-ui.js` |
-| Réglages / Connecteurs et outils | modale Réglages, section Connecteurs et outils | `section[data-sec="connecteurs"]`, `public/tools-ui.js`, `public/mail-ui.js` |
-| Bienvenue / IA | modale de premier lancement, étape 2 : même parcours en plus court | `#wel-ai`, `ChainUi.mount(…, { welcome: true })` dans `public/welcome.js` |
-| Bienvenue / Langue | modale de premier lancement, étape 1 | `#welcome` (`.wel-box`), `public/welcome.js` |
+| Assistant / Réduit | la fenêtre Jarvis réduite en bas à droite ; elle remplace la grande fenêtre (Agrandir / Réduire) | `public/assistant.html`, `public/assistant-ui.js`, `installer/Assistant.cs` |
+| Réunions / Liste | vue Réunions, à venir et passées | `#notes-home`, `public/notes.js` |
+| Réunion / Notes améliorées | une réunion, onglet Améliorées | `#note-view`, `public/notes.js` |
+| Réunion / Mes notes | une réunion, onglet Mes notes | `#note-view`, `public/notes.js` |
+| Code / Nouvelle session | **proposition** : premier message, choix du dossier, du harnais, de l'agent et du modèle | à développer ; aujourd'hui `#code`, `public/code.js`, `app-code.js` |
+| Code / Session | **proposition** : discussion avec le harnais, sessions groupées par dossier à gauche | à développer ; aujourd'hui `#code`, `public/code.js`, `app-code.js` |
+
+### 3.2 Superpositions
+
+| Planche Penpot | Dans l'application | Où dans le code |
+|---|---|---|
+| Panneau / Historique | tiroir Historique, glisse depuis la gauche | `#drawer`, `public/app.js` |
+| Panneau / Mon ordinateur | panneau latéral ; en fenêtre large l'application pousse le contenu, le prototype le recouvre | `#side-panel`, `setSidePanel` dans `public/app.js` |
+| Panneau / Mon ordinateur · Retour | le même, formulaire « Un problème, une envie ? » ouvert | `#feedback-form` |
+| Panneau / Transcription | transcription au-dessus de la barre de question | `#tr-q`, `#tr-copy`, `#tr-close`, `public/notes.js` |
+| Panneau / Réponse de Jarvis | réponse à une question sur la réunion | `#note-ask`, `public/notes.js` |
+| Menu / Copier | bouton Copier d'une réunion | `#copy-pop`, `public/notes.js` |
+| Menu / Envoyer vers | bouton Envoyer d'une réunion | `public/notes.js` |
+| Modale / Focus | Mode focus | `#focus`, `public/focus-ui.js` |
+| Modale / Dictionnaire | mots à reconnaître et raccourcis texte | `#dictionary` |
+| Modale / Bienvenue | premier lancement, étape 1 | `#welcome`, `public/welcome.js` |
+| Modale / Réglages IA · Réunion, Dialogue, Focus, Assistant, Dictée | crayon d'une carte de l'Accueil | `#app-settings`, `openAppSettings` dans `public/home.js` |
+| Modale / Réglages IA · Code | crayon de la carte Code | `#code-settings`, `openCodeSettings` |
+| Modale / Réglages · Profil et mémoire, Général | modale Réglages | `#setup`, `section[data-sec="profil"]`, `section[data-sec="general"]` |
+| Modale / Réglages · IA · Parcours, Ajouter une IA, Dictée, Transcription de réunion | modale Réglages, section IA | `#set-ai`, `public/chain-ui.js` |
+| Modale / Réglages · Connecteurs et outils | modale Réglages, section Connecteurs et outils | `section[data-sec="connecteurs"]`, `public/connectors.js`, `public/tools-ui.js` |
+| Modale / Réglages · Voix | modale Réglages, section Voix | `section[data-sec="voix"]`, `public/shortcuts-ui.js` |
+| Modale / Réglages · Mode focus, Agenda | modale Réglages, sections du même nom | `section[data-sec="focus"]`, `section[data-sec="agenda"]` |
+| Modale / Réglages · Dossier des harnais | modale Réglages, section Dossier des harnais | `section[data-sec="harnais"]`, `public/harnais-ui.js` |
+| Modale / Réglages · Contrôle de l'ordinateur | modale Réglages, section Contrôle de l'ordinateur | `section[data-sec="pc"]`, `public/actions.js` |
+| Modale / Réglages · Modèles de synthèse | modale Réglages, section Modèles de synthèse | `section[data-sec="syntheses"]`, `public/templates-ui.js` |
+| Modale / Agent · Jarvis | crayon d'une carte Agent de l'Accueil | `#agents-form`, `public/agents-ui.js` |
+| Menu / Code · Dossier, Harnais, Agent, Modèle | **proposition** : menus de l'écran Code | à développer |
+| Modale / Choisir un dossier (Windows) | **proposition** : fenêtre de Windows, ouverte par « Choisir un autre dossier… » | à développer ; sélecteur existant : `POST /api/actions/pick-folder` |
+
+Les planches marquées « proposition » montrent l'app Code voulue, pas celle de la 1.51.0 :
+l'application n'enregistre pas encore de sessions et ouvre le harnais dans un terminal.
+
+### 3.3 Prototype
+
+Flux unique « Jarvis 1.51 », qui part de l'Accueil. Pour ajouter une superposition :
+
+- mettre la fenêtre dans une planche transparente, contenu rogné, avec 48 px de marge pour
+  l'ombre (sinon elle se décale dès que l'aperçu n'est pas à 100 %) ;
+- pour une modale, intégrer la marge du haut à cette planche et l'ouvrir en « haut centré » ;
+- une position manuelle se compte depuis la planche du bouton cliqué, pas depuis l'écran ;
+- donner au bouton de fermeture la superposition comme destination.
+
+L'aperçu ne fait pas défiler une superposition : le bas d'une modale plus haute que l'écran est coupé.
 
 L'application n'a pas de routes : chaque « écran » est une vue ou un panneau
 affiché par JavaScript dans la même page (`public/index.html`).
