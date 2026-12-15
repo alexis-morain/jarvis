@@ -982,7 +982,7 @@ transcribe.init({
   // On any failure transcribe.js keeps the raw transcript and logs it; the summary then runs anyway.
   fixMeeting: {
     enabled: () => readSettings().prompts.cleanMeeting !== false,
-    system: () => prompts.effective("meeting", readSettings().prompts),
+    system: () => prompts.meetingText(readSettings().prompts),   // + the Dictée app's rules (#407)
     complete: async (system, user) => {
       const r = await completeChat([{ role: "user", text: user }], { system, budget: 5 * 60000, maxTokens: 12000, app: "reunion" });
       return r.error ? null : String(r.raw || "");

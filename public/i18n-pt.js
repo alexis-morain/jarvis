@@ -491,8 +491,6 @@ I18N_PACKS.pt = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Não foi possível enviar a mensagem: verifique sua conexão e tente de novo.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "Um problema ou uma ideia? No painel da direita, «Um problema, uma ideia?» me envia sua mensagem por e-mail.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "mantidas: falar",
-    "(dans une autre fenêtre : dictée)": "(em outra janela: ditado)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "Neste computador, esses atalhos funcionam quando a janela do Jarvis está em primeiro plano. Em outro app, por enquanto só funcionam no Windows.",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "Para ativar o modo mãos livres de qualquer lugar: abra o app Atalhos, crie um atalho com a ação “Executar Script de Shell” e o comando abaixo, e atribua a ele um atalho de teclado.",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Para ativar o modo mãos livres de qualquer lugar: nas configurações do teclado, crie um atalho personalizado com o comando abaixo.",
@@ -896,9 +894,6 @@ I18N_PACKS.pt = {
     "Détaillé": "Detalhada",
     "Modèle": "Modelo",
     "Automatique (recommandé)": "Automático (recomendado)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "pressionadas: falar (em outra janela: ditado)",
-    ": mains libres ·": ": mãos livres ·",
-    ": arrêter": ": parar",
     "« nouvelle session » : repartir de zéro": "“nova sessão”: recomeçar do zero",
     "Toutes les notes": "Todas as notas",
     "Historique des sessions": "Histórico de sessões",
@@ -1675,6 +1670,8 @@ I18N_PACKS.pt = {
     "Total": "Total",
     "Calcul en cours…": "A calcular…",
     "✓ Anciens installeurs supprimés.": "✓ Instaladores antigos apagados.",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Um único toque nas mesmas teclas para o modo mãos livres e o ditado contínuo.",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Para mudar estas teclas: Definições > Voz > Atalhos de teclado.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2133,7 +2130,7 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "Enviada quando o Foco divide sua tarefa em etapas e quando faz o balanço da sua sessão. O formato da resposta (lista de etapas) e seu idioma são adicionados automaticamente.",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "O Assistente usa a instrução do Jarvis do Diálogo: alterá-la aqui também a altera no Diálogo. A janela capturada é adicionada automaticamente.",
   "Ouvrir les modèles de synthèse": "Abrir os modelos de síntese",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "As notas aprimoradas de uma reunião seguem seus modelos de síntese (um por tipo de reunião: coaching, primeira chamada…). As perguntas sobre uma reunião usam a instrução do Jarvis do Diálogo.",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "As notas melhoradas de uma reunião seguem os seus modelos de síntese (um por tipo de reunião: coaching, primeira chamada…). As perguntas sobre uma reunião usam a instrução do Jarvis do Diálogo. A correção da transcrição, no fim da reunião, segue a instrução abaixo e também a da app Ditado (hesitações e bordões removidos); a transcrição bruta continua disponível.",
 });
 
 // #341: home tip without Planification

@@ -41,4 +41,13 @@ assert.strictEqual(prompts.dateLine("lundi 7 décembre 2026 à 10:00"), "DATE ET
 assert.strictEqual(prompts.normalize({ dialog: "x".repeat(prompts.MAX + 500) }).dialog.length, prompts.MAX);
 assert.deepStrictEqual(prompts.normalize("nope"), { dictation: "", dialog: "", focus: "", meeting: "", cleanDictation: false, cleanMeeting: true });
 assert.strictEqual(prompts.normalize({ cleanDictation: "true" }).cleanDictation, false);
+// #407: the meeting clean-up also follows the Dictée app's rules, removes hesitations, and still answers in JSON
+const meet = prompts.meetingText(prompts.normalize({}));
+assert.ok(meet.startsWith(prompts.DEFAULTS.meeting), "the meeting prompt comes first");
+assert.ok(/RÈGLES DE L'APP DICTÉE/.test(meet) && /tics de langage/.test(meet));
+assert.ok(!/Ne supprime pas les hésitations/.test(prompts.DEFAULTS.meeting), "hesitations are no longer kept");
+assert.ok(/texte vide/.test(prompts.DEFAULTS.meeting), "a filler-only segment comes back empty");
+assert.ok(!/Ponctuation dictée/.test(meet) && !/Retourne UNIQUEMENT le texte final/.test(meet), "no plain-text output rule nor dictated punctuation");
+const custom = prompts.meetingText(prompts.normalize({ dictation: "Écris tout en minuscules.", cleanDictation: false }));
+assert.ok(custom.includes("Écris tout en minuscules.") && /personnalisée/.test(custom) && /JSON/.test(custom), "a custom dictation prompt is passed, even with the dictation clean-up off");
 console.log("prompts: ok");

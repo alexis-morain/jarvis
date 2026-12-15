@@ -56,6 +56,16 @@ assert.strictEqual(list[0].text, "un, deux, trois");
 assert.strictEqual(list[1].text, "quatre", "an empty answer is not a correction");
 assert.strictEqual(transcribe._test.applyFixes(list, new Map([["b", "x".repeat(5000)]])), 0, "a runaway answer is not a correction");
 assert.strictEqual(list[1].text, "quatre");
+// #407: a segment of hesitations only may come back empty, and is then dropped; ids, speakers and the
+// number of the other segments are untouched
+const f = transcribe._test.fillerOnly;
+assert.ok(f("Euh…") && f("hum, ben, euh") && f("Heuu. Mmh.") && !f("euh oui") && !f("bon") && !f("OK"));
+const withFiller = [seg("p", "Moi", 0, 2, "euh bonjour à tous"), seg("q", "Jean Dupont", 3, 4, "Euh… hum."), seg("r", "Jean Dupont", 5, 7, "ben on commence")];
+assert.strictEqual(transcribe._test.applyFixes(withFiller, new Map([["p", "Bonjour à tous"], ["q", ""], ["r", "On commence."]])), 3);
+assert.deepStrictEqual(withFiller.map((s) => [s.id, s.speaker, s.text]), [["p", "Moi", "Bonjour à tous"], ["r", "Jean Dupont", "On commence."]]);
+const kept = [seg("s", "Moi", 0, 2, "euh d'accord"), seg("t", "Moi", 3, 4, "oui")];
+transcribe._test.applyFixes(kept, new Map([["s", ""], ["t", "Oui."]]));
+assert.deepStrictEqual(kept.map((s) => [s.id, s.speaker, s.text]), [["s", "Moi", "euh d'accord"], ["t", "Moi", "Oui."]], "an empty answer for a real sentence is ignored: same ids, speakers and count");
 
 // ---- the pass itself: success ----
 mkMeeting("fix-ok-0001", [

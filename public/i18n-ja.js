@@ -491,8 +491,6 @@ I18N_PACKS.ja = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "メッセージを送信できませんでした。接続を確認してもう一度お試しください。",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "問題や要望は？右パネルの「問題や要望はありますか？」からメールで届きます。",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "押したまま：話す",
-    "(dans une autre fenêtre : dictée)": "（別のウィンドウでは：音声入力）",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "このコンピュータでは、これらのショートカットは Jarvis のウィンドウが前面にあるときに使えます。ほかのアプリからは、今のところ Windows でのみ使えます。",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "どこからでもハンズフリーモードを起動するには：ショートカット App を開き、「シェルスクリプトを実行」アクションと下のコマンドでショートカットを作成し、キーボードショートカットを割り当ててください。",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "どこからでもハンズフリーモードを起動するには：キーボード設定で、下のコマンドを使ったカスタムショートカットを作成してください。",
@@ -896,9 +894,6 @@ I18N_PACKS.ja = {
     "Détaillé": "詳しく",
     "Modèle": "モデル",
     "Automatique (recommandé)": "自動（推奨）",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "押したまま：話す（別のウィンドウでは：音声入力）",
-    ": mains libres ·": "：ハンズフリー ·",
-    ": arrêter": "：停止",
     "« nouvelle session » : repartir de zéro": "「新しいセッション」：最初からやり直す",
     "Toutes les notes": "すべてのノート",
     "Historique des sessions": "セッション履歴",
@@ -1675,6 +1670,8 @@ I18N_PACKS.ja = {
     "Total": "合計",
     "Calcul en cours…": "計算中…",
     "✓ Anciens installeurs supprimés.": "✓ 古いインストーラーを削除しました。",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "同じキーを1回押すと、ハンズフリーと連続ディクテーションが止まります。",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "これらのキーを変更するには：設定 > 音声 > キーボードショートカット。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2133,7 +2130,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement.": "「集中」がタスクをステップに分けるときと、セッションを振り返るときに送られます。回答の形式（ステップのリスト）と言語は自動で追加されます。",
   "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.": "アシスタントは「対話」の Jarvis の指示を使います。ここで変更すると「対話」でも変わります。キャプチャしたウィンドウは自動で追加されます。",
   "Ouvrir les modèles de synthèse": "要約テンプレートを開く",
-  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue.": "会議の改善ノートは要約テンプレート（会議の種類ごとに 1 つ：コーチング、初回の通話…）に従います。会議についての質問は「対話」の Jarvis の指示を使います。",
+  "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible.": "会議の改善ノートは、その要約テンプレート（会議の種類ごとに1つ：コーチング、初回の電話…）に従います。会議についての質問には、ダイアログの Jarvis の指示が使われます。会議の最後に行う文字起こしの修正は、下の指示に加えて「ディクテーション」アプリの指示にも従います（言いよどみや口癖は削除）。元の文字起こしは引き続き見られます。",
 });
 
 // #341: home tip without Planification
