@@ -2189,6 +2189,11 @@ const server = http.createServer(async (req, res) => {
       if (!r.error) r.notice = recorder.firstUseNotice();
       return sendJson(res, r.error ? 409 : 200, r);
     }
+    // "Continuer" under "Toujours là ?" (#477)
+    if (req.method === "POST" && url === "/api/meeting/keep") {
+      const r = meetings.keepListening();
+      return sendJson(res, r.error ? 409 : 200, r);
+    }
     if (req.method === "POST" && url === "/api/meeting/stop") {
       const r = meetings.stop();
       return sendJson(res, r.error ? 409 : 200, r);

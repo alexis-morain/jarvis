@@ -2284,3 +2284,8 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Ta question sur cette fenêtre…": "关于这个窗口的问题…",
   "Choisis un modèle de la liste.": "请从列表中选择一个模型。",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "还在吗？已经没有声音",
+  "l'écoute s'arrêtera seule à": "将在以下时间自动停止收听：",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "15 分钟没有任何声音，已自动停止收听。",
+});

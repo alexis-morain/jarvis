@@ -2158,3 +2158,8 @@ Object.assign(I18N_PACKS.it.strings, {
   "Ta question sur cette fenêtre…": "La tua domanda su questa finestra…",
   "Choisis un modèle de la liste.": "Scegli un modello dall'elenco.",
 });
+Object.assign(I18N_PACKS.it.strings, {
+  "Toujours là ? Rien n'est entendu depuis": "Ci sei ancora? Non si sente nulla da",
+  "l'écoute s'arrêtera seule à": "l'ascolto si fermerà da solo a",
+  "L'écoute s'est arrêtée seule après 15 min sans aucun son.": "L'ascolto si è fermato da solo dopo 15 min senza alcun suono.",
+});
