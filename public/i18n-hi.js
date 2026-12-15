@@ -2274,3 +2274,6 @@ Object.assign(I18N_PACKS.hi.rules, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Impossible de lire les discussions et les harnais de l'app Code.": "Code ऐप की बातचीत और हार्नेस पढ़े नहीं जा सके।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "सहेजे गए हार्नेस पढ़े नहीं जा सके: उन्हें मिटने से बचाने के लिए सहेजना रोका गया है।",
+});

@@ -2274,3 +2274,6 @@ Object.assign(I18N_PACKS.ja.rules, {
 Object.assign(I18N_PACKS.ja.strings, {
   "Impossible de lire les discussions et les harnais de l'app Code.": "Code アプリの会話とハーネスを読み込めませんでした。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "保存済みのハーネスを読み込めませんでした：消さないよう、保存をブロックしています。",
+});
