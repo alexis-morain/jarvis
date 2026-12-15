@@ -144,7 +144,11 @@ static class JarvisLauncher
                 Fail(JarvisLauncher.L("Il manque un fichier de Jarvis (node.exe).\n\nRetéléchargez Jarvis-Setup.exe et réinstallez-le : vos notes et votre clé sont conservées.", "A Jarvis file is missing (node.exe).\n\nDownload Jarvis-Setup.exe again and reinstall it: your notes and key are kept."), "https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe");
                 return false;
             }
-            var psi = new ProcessStartInfo(node, "\"" + Path.Combine(AppDir, "server.js") + "\"")
+            // The bundled Node trusts Windows' certificate store too (#406): an antivirus that inspects HTTPS (Avast...)
+            // otherwise makes every call fail with UNABLE_TO_VERIFY_LEAF_SIGNATURE. Not for an older Node found on
+            // the PATH, which would refuse the unknown option and not start at all.
+            bool bundled = string.Equals(node, Path.Combine(AppDir, "node", "node.exe"), StringComparison.OrdinalIgnoreCase);
+            var psi = new ProcessStartInfo(node, (bundled ? "--use-system-ca " : "") + "\"" + Path.Combine(AppDir, "server.js") + "\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

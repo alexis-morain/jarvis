@@ -13,6 +13,7 @@ Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent s
 1. Télécharge **[`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe)**, puis double-clique dessus.
    - Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires** > **Exécuter quand même**.
    - Si ton antivirus (Avast…) réagit : c'est parce que le programme est fait maison et non signé. Autorise-le.
+   - Si l'installeur affiche « Accès refusé » ou que ton antivirus met Jarvis en analyse ou en quarantaine (Avast : CyberCapture, `IDP.ALEXA.54`) : c'est un faux positif. L'installation a en général abouti ; attends la fin de l'analyse (une à deux minutes), puis ouvre Jarvis depuis le menu Démarrer. S'il est en quarantaine, restaure-le depuis l'antivirus, ajoute une exception pour `%LOCALAPPDATA%\Programs\Jarvis`, puis relance `Jarvis-Setup.exe`.
 2. Clique sur **Installer**. Jarvis s'installe pour toi seul, sans droits administrateur.
 3. Jarvis apparaît sur le **Bureau** et dans le **menu Démarrer**.
 
@@ -214,6 +215,7 @@ Sous les statistiques, **Un problème, une envie ?** déplie un petit formulaire
 ## Mises à jour
 Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Notes, Dialogue, Réunion) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
 - **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Jarvis… » se ferme toute seule) ; Jarvis redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Jarvis est déjà installé fait pareil.
+- **Versions 1.48 et 1.49** : le bouton « Mettre à jour » ne peut plus installer (le dépôt a changé d'adresse) et ouvre la page de téléchargement. Télécharge [`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe) et lance-le une fois : à partir de la 1.50, le bouton fonctionne de nouveau.
 - **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.
