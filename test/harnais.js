@@ -183,6 +183,8 @@ let srv = null;
 
   // Jarvis's own page only: a foreign call is refused, whatever the method
   assert.strictEqual((await call("GET", "/api/harnais", null, {})).status, 403);
+  // what the settings page sends (#440): X-Jarvis, and no Origin on a same-origin GET
+  assert.strictEqual((await call("GET", "/api/harnais", null, { "X-Jarvis": "1" })).status, 200, "the page's read is accepted");
   assert.strictEqual((await call("POST", "/api/harnais/dir", { dir: "/x" }, { Origin: "http://evil.example", "X-Jarvis": "1" })).status, 403);
   assert.strictEqual((await call("POST", "/api/harnais/redirect", { id: "claude-code" }, { "X-Jarvis": "1" })).status, 403, "no Origin, no redirect");
   assert.strictEqual((await call("GET", "/api/harnais/other")).status, 404);

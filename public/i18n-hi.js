@@ -2271,3 +2271,7 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "सवाल बहुत लंबा है ($1 अक्षर, अधिकतम $2)।",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "हार्नेस ने $1 सेकंड में जवाब नहीं दिया: सवाल छोड़ दिया गया।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "हार्नेस फ़ोल्डर पढ़ा नहीं जा सका: {e}",
+  "réponse inattendue": "अप्रत्याशित जवाब",
+});

@@ -2271,3 +2271,7 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "问题太长（$1 个字符，最多 $2 个）。",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Harness 在 $1 秒内没有回答：问题已放弃。",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "无法读取 harness 文件夹：{e}",
+  "réponse inattendue": "意外的响应",
+});

@@ -2271,3 +2271,7 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "質問が長すぎます（$1 文字、最大 $2 文字）。",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "ハーネスが $1 秒以内に答えませんでした：質問を中止しました。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "ハーネスのフォルダーを読み込めませんでした：{e}",
+  "réponse inattendue": "予期しない応答",
+});

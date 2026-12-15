@@ -2271,3 +2271,7 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "السؤال طويل جدًا ($1 حرفًا، و$2 كحد أقصى).",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "لم تُجب أداة البرمجة خلال $1 ث: أُلغي السؤال.",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "تعذّرت قراءة مجلد الأدوات: {e}",
+  "réponse inattendue": "استجابة غير متوقعة",
+});

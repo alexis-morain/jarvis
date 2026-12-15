@@ -2271,3 +2271,7 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Слишком длинный вопрос ($1 символов, максимум $2).",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Харнесс не ответил за $1 с: вопрос отменён.",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "Не удалось прочитать папку харнессов: {e}",
+  "réponse inattendue": "неожиданный ответ",
+});

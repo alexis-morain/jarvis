@@ -1673,6 +1673,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Impossible de lancer le harnais.": "Couldn't start the harness.",
     "Impossible d'ouvrir le terminal.": "Couldn't open the terminal.",
     "Aucun terminal trouvé sur cet ordinateur.": "No terminal found on this computer.",
+    "Impossible de lire le dossier des harnais : {e}": "Can't read the harnesses folder: {e}",
+    "réponse inattendue": "unexpected response",
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
     "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler": "Click the sphere, or hold Ctrl + Space to talk",
     "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Espace": "Say “Jarvis” followed by your question, or hold Ctrl + Space",

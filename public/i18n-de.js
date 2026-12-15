@@ -2145,3 +2145,7 @@ I18N_PACKS.de = {
     "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Das Harness hat nicht innerhalb von $1 s geantwortet: Frage abgebrochen.",
   },
 };
+Object.assign(I18N_PACKS.de.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "Der Harness-Ordner kann nicht gelesen werden: {e}",
+  "réponse inattendue": "unerwartete Antwort",
+});
