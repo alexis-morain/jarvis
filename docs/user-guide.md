@@ -153,7 +153,7 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 **Focus mode** (the **Focus** tab, last of the tabs at the top): say what you want to work on and for how long. Jarvis splits the task into 3 to 5 steps. The suggested durations (add or remove some, ★ = default) and the list of distracting sites are set in Réglages > **Mode focus**.
 - A small window linked to the small sphere (it follows it when you move it, and you can move it too) with the timer and the current step: ✓ checks it, ■ twice ends the session, › collapses it into a pill (the + brings it back), hover the text to read the whole step, a click on the text opens Jarvis.
-- If a distracting site or app comes to the front (YouTube, Instagram, X, TikTok… the list is editable), a large reminder shows your task: **Retourner à ma tâche** (Back to my task) minimises the distracting window (nothing is closed).
+- If a distracting site or app comes to the front (YouTube, Instagram, X, TikTok… the list is editable), a large reminder shows your task: **Retourner à ma tâche** (Back to my task) minimises the distracting app (nothing is closed). In a browser, it only closes the reminder: you have 20 seconds to switch tabs, and your other tabs stay at hand. **J'en ai besoin 5 minutes** (I need it for 5 minutes) allows that site or app for 5 minutes. A drift is counted once as long as you stay on the same tab.
 - At the end (time is up, all steps checked, or stopped), Jarvis gives a short review: what you finished, how many times you drifted. Your session history is at the bottom of the panel.
 
 **Auto-minimise**: when another window comes over Jarvis, it minimises itself and the small sphere takes over. If it is listening, thinking or speaking, it waits until it is done (so in hands-free mode it stays open: turn hands-free off with Ctrl + Windows).
@@ -240,6 +240,10 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | Your dictionary (words and text shortcuts) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Your summary templates, tools and connectors | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
 | Your MCP servers (plugins) | `%APPDATA%\Jarvis\mcp.json` (their environment variables and headers are in `MES_CLES.txt`) |
+| Local transcription (whisper.cpp and its model) | `%APPDATA%\Jarvis\whisper` (75 MB to 1.5 GB depending on the model chosen) |
+| The browser profile of the Jarvis window | `%LOCALAPPDATA%\Jarvis\Navigateur` (a few hundred MB: mostly components Chrome or Edge download by themselves) |
+
+**Disk space**: **Settings > General > Disk space > Calculate the space used** shows the room taken by each category above. Meeting audio is deleted once transcribed, and `jarvis.log` is emptied past 500 KB. Each one-click update downloads an installer of about 40 MB into Windows' temporary folder: Jarvis deletes the old ones at every start (and the **Delete the old installers** button does it right away).
 
 ## Troubleshooting
 | Message | Solution |

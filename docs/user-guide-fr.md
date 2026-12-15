@@ -154,7 +154,7 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 
 **Mode focus** (onglet **Focus**, le dernier des onglets en haut) : dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
 - Une petite fenêtre liée à la petite sphère (elle la suit quand tu la déplaces, et tu peux la déplacer elle aussi) avec le chrono et l'étape en cours : ✓ pour la cocher, ■ deux fois pour terminer, › pour la réduire en pastille (le + la rouvre), survole le texte pour lire l'étape en entier, clic sur le texte pour ouvrir Jarvis.
-- Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit la fenêtre qui distrait (rien n'est fermé).
+- Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit l'appli qui distrait (rien n'est fermé). Dans un navigateur, il ferme seulement le rappel : tu as 20 secondes pour changer d'onglet, et tes autres onglets restent accessibles. « J'en ai besoin 5 minutes » autorise ce site ou cette appli pendant 5 minutes. Un décrochage n'est compté qu'une fois tant que tu restes sur le même onglet.
 - À la fin (temps écoulé, toutes les étapes cochées ou arrêt), Jarvis fait un petit bilan : ce que tu as fini, combien de fois tu as décroché. L'historique de tes sessions est en bas du panneau.
 
 **Réduction automatique** : quand une autre fenêtre passe par-dessus Jarvis, il se réduit tout seul et la petite sphère prend le relais. S'il est en train d'écouter, de réfléchir ou de parler, il attend d'avoir fini (en mode mains libres, il reste donc ouvert : coupe le mode mains libres avec Ctrl + Windows).
@@ -241,6 +241,10 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 | Tes serveurs MCP (plugins) | `%APPDATA%\Jarvis\mcp.json` (leurs variables d'environnement et en-têtes sont dans `MES_CLES.txt`) |
+| La transcription locale (whisper.cpp et son modèle) | `%APPDATA%\Jarvis\whisper` (de 75 Mo à 1,5 Go selon le modèle choisi) |
+| Le profil du navigateur de la fenêtre Jarvis | `%LOCALAPPDATA%\Jarvis\Navigateur` (quelques centaines de Mo : surtout des composants que Chrome ou Edge téléchargent eux-mêmes) |
+
+**Espace disque** : **Réglages > Général > Espace disque > Calculer l'espace utilisé** montre la place prise par chaque catégorie ci-dessus. L'audio des réunions est supprimé une fois transcrit, et `jarvis.log` est vidé au-delà de 500 Ko. Chaque mise à jour en un clic télécharge un installeur d'environ 40 Mo dans le dossier temporaire de Windows : Jarvis supprime les anciens à chaque démarrage (et le bouton **Supprimer les anciens installeurs** le fait tout de suite).
 
 ## En cas de souci
 | Message | Solution |

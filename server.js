@@ -44,7 +44,7 @@ const appCode = require("./app-code");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.50.0";
+const VERSION = "1.51.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -1081,6 +1081,24 @@ function openFolder(dir) {
   const cmd = process.platform === "win32" ? "explorer.exe" : process.platform === "darwin" ? "open" : "xdg-open";
   execFile(cmd, [dir], { windowsHide: true }, () => {});   // explorer.exe exits with code 1 even when it worked
 }
+// ---- what Jarvis keeps on the disk (#409) ----
+// Every one-click update used to leave its installer (~40 MB) in the temporary folder: cleaned at each start.
+const diskUsage = require("./disk-usage");
+setTimeout(() => {
+  const r = diskUsage.cleanInstallers({ dir: require("os").tmpdir() });
+  if (r.removed) console.error(`[jarvis] ${r.removed} old installer(s) removed from the temporary folder (${Math.round(r.bytes / 1048576)} MB)`);
+}, 10000).unref();
+function diskPlaces() {
+  const home = require("os").homedir();
+  const state = process.env.JARVIS_STATE || (process.platform === "win32" ? path.join(process.env.LOCALAPPDATA || path.join(home, "AppData", "Local"), "Jarvis")
+    : process.platform === "darwin" ? path.join(home, "Library", "Application Support", "Jarvis")
+    : path.join(process.env.XDG_STATE_HOME || path.join(home, ".local", "state"), "jarvis"));
+  return {
+    app: ROOT, data: DATA_DIR, notes: meetings.folderInfo().dir, whisper: path.join(DATA_DIR, "whisper"),
+    browser: path.join(state, process.platform === "win32" ? "Navigateur" : "browser"), temp: require("os").tmpdir(),
+  };
+}
+
 // ---- new version available? (issue #20) ----
 // Asks GitHub for the latest release at startup, then every 6 hours at most. Nothing about the user is sent
 // (a plain anonymous request), the answer is cached in mise-a-jour.json, and any failure (offline…) is silent.
@@ -1135,6 +1153,7 @@ async function installUpdate() {
   if (buf.length < 100 * 1024 || buf[0] !== 0x4d || buf[1] !== 0x5a) return { error: "Le fichier téléchargé n'est pas valide." };   // "MZ": a Windows program
   const file = path.join(require("os").tmpdir(), `Jarvis-Setup-${latest.version}.exe`);
   fs.writeFileSync(file, buf);
+  diskUsage.cleanInstallers({ dir: path.dirname(file), keep: path.basename(file) });   // the ones of earlier updates (#409)
   // the installer stops this Jarvis, replaces the files and starts the new one: it must outlive us
   const { spawn } = require("child_process");
   spawn(file, ["/update"], { detached: true, stdio: "ignore", windowsHide: false }).unref();
@@ -2061,6 +2080,11 @@ const server = http.createServer(async (req, res) => {
     if (url === "/api/notes-folder") {
       if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
       if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    if (req.method === "GET" && url === "/api/disk-usage") return sendJson(res, 200, await diskUsage.usage(diskPlaces()));
+    if (req.method === "POST" && url === "/api/disk-usage/clean") {
+      const r = diskUsage.cleanInstallers({ dir: require("os").tmpdir(), keepRecentMs: 0 });
+      return sendJson(res, 200, { ok: true, ...r, ...(await diskUsage.usage(diskPlaces())) });
     }
     if (req.method === "POST" && url === "/api/notes-folder/open") {
       const dir = meetings.folderInfo().dir;

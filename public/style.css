@@ -957,6 +957,9 @@ body.focus-on .focus-dot { display: block; }
 .focus-box { max-width: 520px; }
 .f-label { display: block; font-size: .88rem; font-weight: 600; color: var(--ink); margin: 14px 0 var(--espace-6); }
 #focus-task, #focus-distractions { width: 100%; }
+#focus-task { resize: vertical; min-height: 3.2em; max-height: 240px; overflow-y: auto; }
+/* a task written on several lines keeps them (#410) */
+#focus-live-task, #focus-done-task, #focus-history .fh-top b { white-space: pre-line; overflow-wrap: anywhere; }
 .f-durations { display: flex; flex-wrap: wrap; gap: var(--espace-8); align-items: center; }
 .f-durations button { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--fond-surface); border-radius: var(--arrondi-pilule); padding: var(--espace-8) 14px; cursor: pointer; color: var(--ink); }
 .f-durations button.on { background: var(--lav); border-color: var(--couleur-violet-400); color: var(--texte-accent-sombre); font-weight: 600; }
@@ -1800,3 +1803,9 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .donate-bar[hidden] { display: none; }
 .donate-bar .donate-text { flex: 1; min-width: 0; }
 .donate-bar .tip-x { position: static; }
+
+/* Settings > General > Disk space (#409) */
+.disk-usage { width: 100%; border-collapse: collapse; margin: var(--espace-8) 0; font-size: 0.88rem; }
+.disk-usage td { padding: var(--espace-4) var(--espace-6); border-bottom: 1px solid var(--line); }
+.disk-usage td:last-child { text-align: right; white-space: nowrap; }
+.disk-usage tr.total td { font-weight: 700; border-bottom: none; }

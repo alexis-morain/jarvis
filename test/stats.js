@@ -6,6 +6,8 @@ const path = require("path");
 const { createStats } = require("../stats");
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-stats-"));
+
+process.on("exit", () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} });   // no jarvis-* folder left in %TEMP% (#409)
 let seeded = 0;
 const seed = () => { seeded++; return { since: "2026-10-01T08:00:00.000Z", meetings: { a1: 600, b2: 1800 }, dialogues: 7 }; };
 const now = new Date("2026-12-07T10:00:00.000Z");

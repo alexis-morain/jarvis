@@ -66,6 +66,7 @@ $res = @(
   "/resource:$root\transcribe.js,transcribe.js",
   "/resource:$root\stt-live.js,stt-live.js",
   "/resource:$root\updater.js,updater.js",
+  "/resource:$root\disk-usage.js,disk-usage.js",
   "/resource:$root\recorder.js,recorder.js",
   "/resource:$root\stt.js,stt.js",
   "/resource:$root\summary.js,summary.js",
