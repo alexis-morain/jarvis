@@ -127,7 +127,6 @@ I18N_PACKS.bn = {
     "Page blanche": "ফাঁকা পাতা",
     "Partir d'une page blanche": "ফাঁকা পাতা থেকে শুরু করুন",
     "Image invalide ou trop lourde.": "ছবিটি অবৈধ বা খুব বড়।",
-    "Personnalité trop longue (1000 caractères au plus).": "ব্যক্তিত্ব খুব দীর্ঘ (সর্বোচ্চ ১০০০ অক্ষর)।",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "কাজকে ধাপে ভাগ করা, টাইমার এবং ফোকাস মোডের সারসংক্ষেপ।",
     "Explique ma fenêtre": "আমার উইন্ডো বোঝাও",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "আপনি যে উইন্ডোতে কাজ করছেন তা পড়ে বুঝিয়ে দেয় কী দেখাচ্ছে: ত্রুটি, ফর্ম, টেবিল।",
@@ -2281,6 +2280,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Réglages > Dossier des harnais": "সেটিংস > হার্নেস ফোল্ডার",
 });
 Object.assign(I18N_PACKS.bn.strings, {
+  "consigne coupée à 12 000 caractères": "নির্দেশনা ১২,০০০ অক্ষরে কাটা হয়েছে",
   "Ta question sur cette fenêtre…": "এই উইন্ডো নিয়ে তোমার প্রশ্ন…",
   "Choisis un modèle de la liste.": "তালিকা থেকে একটি মডেল বেছে নাও।",
 });

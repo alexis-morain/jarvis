@@ -127,7 +127,6 @@ I18N_PACKS.ru = {
     "Page blanche": "Чистый лист",
     "Partir d'une page blanche": "Начать с чистого листа",
     "Image invalide ou trop lourde.": "Недопустимое или слишком большое изображение.",
-    "Personnalité trop longue (1000 caractères au plus).": "Слишком длинное описание характера (не более 1000 символов).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "Разбиение задачи на шаги, таймер и итоги режима фокуса.",
     "Explique ma fenêtre": "Объясни моё окно",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "Читает окно, в котором вы работаете, и объясняет, что в нём: ошибка, форма, таблица.",
@@ -2281,6 +2280,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Réglages > Dossier des harnais": "Настройки > Папка харнессов",
 });
 Object.assign(I18N_PACKS.ru.strings, {
+  "consigne coupée à 12 000 caractères": "инструкция обрезана до 12 000 символов",
   "Ta question sur cette fenêtre…": "Твой вопрос об этом окне…",
   "Choisis un modèle de la liste.": "Выбери модель из списка.",
 });

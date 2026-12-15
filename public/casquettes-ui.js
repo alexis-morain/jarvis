@@ -113,29 +113,17 @@
   // ---- import of local .md files from Claude (SKILL.md or plain notes): one file, one skill ----
   const importFiles = $("casq-import-files");
   $("casq-import").addEventListener("click", () => { $("casq-msg").textContent = ""; importFiles.click(); });
-  // same format as the agent import (agents-ui.js): frontmatter name/description, body = the consigne
-  const frontmatter = (text) => {
-    const m = String(text).replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
-    if (!m) return { meta: {}, body: String(text).trim() };
-    const meta = {};
-    for (const line of m[1].split(/\r?\n/)) {
-      const field = line.match(/^([\w-]+):\s*(.*?)\s*$/);
-      if (field) meta[field[1]] = field[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
-    }
-    return { meta, body: m[2].trim() };
-  };
-  // one skill, cut into 3500-character parts like the knowledge documents of the agent import (agents-ui.js)
+  // the header read by frontmatter.js, shared with the agent import and the server's scan (#446): name and
+  // description (also on several lines, with > or |); the body is the consigne
+  const frontmatter = (text) => window.Frontmatter.parse(text);
+  // one file = one skill (#447): never cut into "suite n" skills, Jarvis wears one skill per answer. A skill of the
+  // same name is updated (its agents, icon and model kept): importing again repairs a description read as ">" (#446).
   const importOne = async (name, about, body) => {
-    const parts = [];
-    for (let i = 0; i < body.length; i += 3500) parts.push(body.slice(i, i + 3500));
-    for (let i = 0; i < parts.length; i++) {
-      const r = await api("POST", "/api/casquettes", {
-        name: (i ? name.slice(0, 30) + " · suite " + (i + 1) : name).slice(0, 40),
-        about: i ? "" : about, consigne: parts[i], icon: "", agents: [], model: null,
-      });
-      if (r.error) throw new Error(T(r.error));
-    }
+    const r = await api("POST", "/api/casquettes", { name: name.slice(0, 40), about, consigne: body, icon: "", agents: [], model: null, reimport: true });
+    if (r.error) throw new Error(T(r.error));
+    return r;
   };
+  const cutNote = (r, name) => (r && r.truncated ? [name + " : " + T("consigne coupée à 12 000 caractères")] : []);
   importFiles.addEventListener("change", async () => {
     const files = [...importFiles.files || []];
     importFiles.value = "";
@@ -147,9 +135,9 @@
       try {
         const parsed = frontmatter(await file.text());
         const name = (parsed.meta.name || file.name.replace(/\.(md|markdown)$/i, "")).trim();
-        const about = String(parsed.meta.description || "").replace(/\s+/g, " ").trim();
+        const about = window.Frontmatter.oneLine(parsed.meta.description, 120);
         if (!name || !parsed.body) throw new Error(T("Impossible de lire le fichier."));
-        await importOne(name, about, parsed.body);
+        failed.push(...cutNote(await importOne(name, about, parsed.body), name));
         imported++;
       } catch (e) { failed.push(file.name + " : " + e.message); }
     }
@@ -193,7 +181,7 @@
     let imported = 0;
     const failed = [];
     for (const it of chosen) {
-      try { await importOne(it.name, it.about, it.body); imported++; }
+      try { failed.push(...cutNote(await importOne(it.name, it.about, it.body), it.name)); imported++; }
       catch (e) { failed.push(it.name + " : " + e.message); }
     }
     $("casq-claude-msg").textContent = [imported ? T("Import terminé.") + " " + imported : "", ...failed].filter(Boolean).join(" · ") || T("Aucun skill importé.");

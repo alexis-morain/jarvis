@@ -1655,6 +1655,11 @@ html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:n
 .agents-box input[type="text"], .agents-box input[type="number"], .agents-box select { width: 100%; }
 .agents-box input.ag-icon { width: 3.2em; flex: none; text-align: center; }
 .agents-box .field-row input:not(.ag-icon) { flex: 1; min-width: 0; }
+.agents-box input.ag-icon[hidden] { display: none; }
+/* the voice list takes the width, "Écouter" stays beside it (#450) */
+.voice-row { align-items: center; }
+.voice-row .rich-select-container { flex: 1; min-width: 0; margin-top: 0; }
+.voice-row > .btn-ghost { flex: none; margin: 0; }
 .agents-box .ag-sub { margin: 0 0 var(--espace-6) 28px; }
 .agents-box .ag-sub[hidden] { display: none; }
 .agents-box .ag-persona { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

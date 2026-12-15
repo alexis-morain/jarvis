@@ -7,7 +7,12 @@ const fs = require("fs");
 const path = require("path");
 const memory = require("./memory");
 
-const MAX = 30, NAME_MAX = 40, ABOUT_MAX = 120, CONSIGNE_MAX = 4000, ICON_MAX = 4;
+const frontmatter = require("./public/frontmatter");
+
+// CONSIGNE_MAX (#447): one imported file is one skill, so the limit fits a whole SKILL.md (the scan reads 12 000
+// characters). It costs nothing until worn: the index sent with every request holds only names and descriptions
+// (INDEX_MAX), and a worn consigne goes once into that turn (≈ 3 000 tokens at most, against ≈ 1 000 before).
+const MAX = 30, NAME_MAX = 40, ABOUT_MAX = 120, CONSIGNE_MAX = 12000, ICON_MAX = 4;
 const INDEX_MAX = 2000;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 // agent ids a casquette may be limited to: "jarvis" (agents.js) and added agents
@@ -31,7 +36,41 @@ function read() {
   try { data = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (_) { data = null; }
   if (!data || !Array.isArray(data.items)) data = { items: [] };
   for (const c of data.items) if (c && c.agents) c.agents = agentIds(c.agents);
+  if (repair(data.items)) write();
   return data;
+}
+
+// Skills imported before #446 and #447, repaired once when read:
+// - a description read as the YAML marker of a multi-line value (">", "|-"…) says nothing: emptied, so the next import
+//   of the same file (which now updates it) or the user can fill it;
+// - "<name> · suite n" skills, the parts of one file cut every 3 500 characters, go back into the skill they continue,
+//   in order, when the whole fits CONSIGNE_MAX; otherwise they stay as they are, so nothing is ever lost.
+function repair(items) {
+  let changed = false;
+  for (const c of items) if (c && c.about && frontmatter.BLOCK_RE.test(String(c.about).trim())) { c.about = ""; changed = true; }
+  const SUITE_RE = /^(.*) · suite (\d+)$/;
+  const groups = new Map();
+  for (const c of items) {
+    const m = c && String(c.name || "").match(SUITE_RE);
+    if (!m) continue;
+    const head = items.find((x) => x !== c && !SUITE_RE.test(x.name) && x.name.slice(0, 30) === m[1]);
+    if (!head) continue;
+    if (!groups.has(head)) groups.set(head, []);
+    groups.get(head).push({ c, n: +m[2] });
+  }
+  for (const [head, parts] of groups) {
+    parts.sort((a, b) => a.n - b.n);
+    // the parts were cut every 3 500 characters, then trimmed: a part shorter than that lost a space or a line break
+    // at its end, put back as a line break; a full one was cut mid-text and joins with nothing
+    let whole = head.consigne, prev = head.consigne.length;
+    for (const p of parts) { whole += (prev < 3500 ? "\n" : "") + p.c.consigne; prev = p.c.consigne.length; }
+    if (whole.length > CONSIGNE_MAX) continue;
+    head.consigne = whole;
+    head.updatedAt = new Date().toISOString();
+    for (const p of parts) items.splice(items.indexOf(p.c), 1);
+    changed = true;
+  }
+  return changed;
 }
 function write() {
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
@@ -56,7 +95,8 @@ const REFUSED = {
 function check(b = {}) {
   const name = oneLine(b.name, NAME_MAX);
   const about = oneLine(b.about, ABOUT_MAX);
-  const consigne = String(b.consigne || "").replace(/\r\n/g, "\n").trim().slice(0, CONSIGNE_MAX);
+  const full = String(b.consigne || "").replace(/\r\n/g, "\n").trim();
+  const consigne = full.slice(0, CONSIGNE_MAX);
   const icon = oneLine(b.icon, ICON_MAX);
   if (!name) return { error: "Donne un nom au skill." };
   if (!consigne) return { error: "Écris la consigne du skill : son expertise et sa façon de travailler." };
@@ -65,20 +105,28 @@ function check(b = {}) {
   const m = b.model && typeof b.model === "object" && typeof b.model.provider === "string" && /^[a-z]{2,20}$/.test(b.model.provider)
     ? { provider: b.model.provider, model: oneLine(b.model.model, 120) } : null;
   const agents = agentIds(b.agents);
-  return { out: { name, about, consigne, icon, model: m, agents } };
+  return { out: { name, about, consigne, icon, model: m, agents }, truncated: full.length > CONSIGNE_MAX };
 }
 
+// b.reimport (#446): the import of a file whose skill already exists updates its name, description and consigne,
+// keeping what the user set (icon, model, agents) — importing again repairs a description read as ">".
 function create(b) {
   const d = read();
-  if (d.items.length >= MAX) return { error: `Pas plus de ${MAX} skills.` };
   const c = check(b);
   if (c.error) return c;
   const id = slug(c.out.name) || "casquette";
-  if (get(id)) return { error: "Un skill porte déjà ce nom." };
+  const old = get(id);
+  if (old && b.reimport) {
+    Object.assign(old, { name: c.out.name, about: c.out.about || old.about, consigne: c.out.consigne, updatedAt: new Date().toISOString() });
+    write();
+    return { casquette: old, updated: true, truncated: c.truncated };
+  }
+  if (d.items.length >= MAX) return { error: `Pas plus de ${MAX} skills.` };
+  if (old) return { error: "Un skill porte déjà ce nom." };
   const item = { id, ...c.out, createdAt: new Date().toISOString() };
   d.items.push(item);
   write();
-  return { casquette: item };
+  return { casquette: item, truncated: c.truncated };
 }
 function edit(id, b) {
   const old = get(id);
@@ -152,7 +200,8 @@ const badge = (c) => ({ id: c.id, name: c.name, icon: c.icon || "" });
 
 // The skills Claude Code already wrote on this computer (#330): a read-only scan of ~/.claude — skills/<name>/SKILL.md,
 // commands/**/*.md, and each project's .claude folder of ~/.claude.json — for the import checklist. Nothing is written.
-const SCAN_MAX_FILES = 60, SCAN_FILE_MAX = 2e5, SCAN_BODY_MAX = 12000;
+// a little more than CONSIGNE_MAX, so the import can say a longer file was cut
+const SCAN_MAX_FILES = 60, SCAN_FILE_MAX = 2e5, SCAN_BODY_MAX = CONSIGNE_MAX + 1000;
 function scanClaude() {
   const os = require("os");
   const root = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
@@ -176,23 +225,14 @@ function scanClaude() {
     let text = null;
     try { const st = fs.statSync(f); if (st.isFile() && st.size <= SCAN_FILE_MAX) text = fs.readFileSync(f, "utf8"); } catch (_) { continue; }
     if (text == null) continue;
-    // same frontmatter format as the .md import: name/description in the header, the body becomes the consigne
-    const m = text.replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
-    const meta = {};
-    let body = text.trim();
-    if (m) {
-      for (const line of m[1].split(/\r?\n/)) {
-        const fl = line.match(/^([\w-]+):\s*(.*?)\s*$/);
-        if (fl) meta[fl[1]] = fl[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
-      }
-      body = m[2].trim();
-    }
+    // the same reader as the .md import (public/frontmatter.js, #446): a description on several lines is read whole
+    const { meta, body } = frontmatter.parse(text);
     if (!body) continue;
     const name = String(meta.name || path.basename(f).replace(/\.(md|markdown)$/i, "")).replace(/\s+/g, " ").trim().slice(0, 40);
     if (!name) continue;
     items.push({
       file: f, kind: /[\\/]skills[\\/]/.test(f) ? "skill" : "command", name,
-      about: String(meta.description || "").replace(/\s+/g, " ").trim().slice(0, 120),
+      about: frontmatter.oneLine(meta.description, ABOUT_MAX),
       body: body.slice(0, SCAN_BODY_MAX),
     });
   }

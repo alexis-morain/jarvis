@@ -117,7 +117,6 @@ I18N_PACKS.it = {
     "Page blanche": "Pagina bianca",
     "Partir d'une page blanche": "Parti da una pagina bianca",
     "Image invalide ou trop lourde.": "Immagine non valida o troppo pesante.",
-    "Personnalité trop longue (1000 caractères au plus).": "Personalità troppo lunga (1000 caratteri al massimo).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "La suddivisione di un'attività in passaggi, il timer e il bilancio della modalità Focus.",
     "Explique ma fenêtre": "Spiega la mia finestra",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "Legge la finestra in cui lavori e ti spiega cosa mostra: errore, modulo, tabella.",
@@ -2155,6 +2154,7 @@ Object.assign(I18N_PACKS.it.strings, {
   "Réglages > Dossier des harnais": "Impostazioni > Cartella degli harness",
 });
 Object.assign(I18N_PACKS.it.strings, {
+  "consigne coupée à 12 000 caractères": "istruzione tagliata a 12.000 caratteri",
   "Ta question sur cette fenêtre…": "La tua domanda su questa finestra…",
   "Choisis un modèle de la liste.": "Scegli un modello dall'elenco.",
 });

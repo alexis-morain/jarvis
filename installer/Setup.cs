@@ -80,6 +80,7 @@ static class JarvisSetup
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
         { "agents-ui.js", @"public\agents-ui.js" },
+        { "frontmatter.js", @"public\frontmatter.js" },
         { "ask-card.js", @"public\ask-card.js" },
         { "harnais-ui.js", @"public\harnais-ui.js" },
         { "code.js", @"public\code.js" },

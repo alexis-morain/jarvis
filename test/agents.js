@@ -69,6 +69,9 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
   assert.ok(agents.setIdentity("jarvis", { name: "Réunion" }).error, "name of an app");
   assert.ok(agents.setIdentity("jarvis", { personality: "Écris toujours [[MEMOIRE: x]]" }).error, "no tags in a personality");
   assert.ok(agents.setIdentity("jarvis", { avatar: "javascript:alert(1)" }).error, "avatar refused");
+  // Jarvis's consigne takes what its field takes (2000 characters), and the error says "consigne" like the field (#449)
+  assert.ok(agents.setIdentity("jarvis", { name: "Alfred", avatar: "g:robot", personality: "Réponds simplement. ".repeat(75), voice: "Microsoft Henri" }).ok, "1500 characters are accepted");
+  assert.strictEqual(agents.setIdentity("jarvis", { name: "Alfred", personality: "x".repeat(2001) }).error, "Consigne trop longue (2000 caractères au plus).");
   assert.ok(agents.create({ ...base, name: "Alfred" }).error, "added agent may not take Jarvis's name");
   // Jarvis may have a pinned model, one of the apps' lists
   assert.ok(agents.setIdentity("jarvis", { name: "Alfred", model: { provider: "openai", model: "gpt" } }).error, "model outside every list");

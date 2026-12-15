@@ -127,7 +127,6 @@ I18N_PACKS.zh = {
     "Page blanche": "空白页",
     "Partir d'une page blanche": "从空白页开始",
     "Image invalide ou trop lourde.": "图片无效或太大。",
-    "Personnalité trop longue (1000 caractères au plus).": "个性描述太长（最多 1000 个字符）。",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "把任务拆成步骤、计时器和专注模式的总结。",
     "Explique ma fenêtre": "解释我的窗口",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "读取你正在使用的窗口，并解释其中的内容：错误、表单、表格。",
@@ -2281,6 +2280,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Réglages > Dossier des harnais": "设置 > Harness 文件夹",
 });
 Object.assign(I18N_PACKS.zh.strings, {
+  "consigne coupée à 12 000 caractères": "指令已截断为 12,000 个字符",
   "Ta question sur cette fenêtre…": "关于这个窗口的问题…",
   "Choisis un modèle de la liste.": "请从列表中选择一个模型。",
 });

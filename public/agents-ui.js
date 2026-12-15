@@ -91,11 +91,14 @@
   });
 
   // ---- Agents window: list ----
-  function openWindow() { $("agents").hidden = false; showList(); load(); }
+  let fromHome = false;   // the form was opened from a card of the Home (its pencil): closing it goes back there (#448)
+  function openWindow() { fromHome = false; $("agents").hidden = false; showList(); load(); }
+  // "Retour" and after "Enregistrer": the Home when the form came from it, otherwise the list of this window
+  function leaveForm() { if (fromHome) { fromHome = false; $("agents").hidden = true; } else showList(); }
   function showList() { editing = null; editingBuiltin = false; $("agents-title").textContent = "Agents"; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
   window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
-  window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) showForm(a); else showList(); };
-  window.openAgentExamples = () => { $("agents").hidden = false; showExamples(); };
+  window.openAgentForm = (id) => { fromHome = true; $("agents").hidden = false; const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) showForm(a); else showList(); };
+  window.openAgentExamples = () => { fromHome = true; $("agents").hidden = false; showExamples(); };   // "+ Ajouter un agent" of the Home
   window.openSkills = () => { window.showView("home"); if (window.refreshCasquettes) window.refreshCasquettes(); };
 
   // ---- Agents window: start from an example or a blank page ----
@@ -127,16 +130,8 @@
   const importMsg = $("agents-import-msg");
   const importFiles = $("agents-claude-files");
   $("agents-import-claude").addEventListener("click", () => { importMsg.textContent = ""; importFiles.click(); });
-  const frontmatter = (text) => {
-    const m = String(text).replace(/^\uFEFF/, "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
-    if (!m) return { meta: {}, body: String(text).trim() };
-    const meta = {};
-    for (const line of m[1].split(/\r?\n/)) {
-      const field = line.match(/^([\w-]+):\s*(.*?)\s*$/);
-      if (field) meta[field[1]] = field[2].replace(/^(?:"(.*)"|'(.*)')$/, (_, a, b) => a || b || "");
-    }
-    return { meta, body: m[2].trim() };
-  };
+  // the same header reader as the skills import and the server (public/frontmatter.js, #446): a description on several lines is read whole
+  const frontmatter = (text) => window.Frontmatter.parse(text);
   const projectDocs = (p) => {
     const docs = p.documents || p.knowledgeDocuments || p.knowledge || [];
     return (Array.isArray(docs) ? docs : Object.values(docs || {})).map((d, i) => typeof d === "string"
@@ -342,7 +337,8 @@
     $("agents-examples-view").hidden = true;
     $("agents-form").hidden = false;
     $("ag-msg").textContent = "";
-    $("agent-icon-name").hidden = editingBuiltin;
+    // Jarvis has an avatar, not an icon: hide that field only, its name stays editable (#451)
+    $("ag-icon").hidden = editingBuiltin;
     $("agent-triggers").hidden = editingBuiltin;
     $("agent-limits").hidden = editingBuiltin;
     $("agents-title").textContent = editingBuiltin ? "Agent · Jarvis" : "Agent";
@@ -410,7 +406,7 @@
     const c = comboOf(e);
     if (c) e.target.value = c;
   });
-  $("ag-cancel").addEventListener("click", showList);
+  $("ag-cancel").addEventListener("click", leaveForm);
   $("agents-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const triggers = [];
@@ -450,7 +446,7 @@
       }
     }
     apply(r);
-    showList();
+    leaveForm();
   });
 
   load();

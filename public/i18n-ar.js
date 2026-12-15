@@ -127,7 +127,6 @@ I18N_PACKS.ar = {
     "Page blanche": "صفحة فارغة",
     "Partir d'une page blanche": "ابدأ من صفحة فارغة",
     "Image invalide ou trop lourde.": "الصورة غير صالحة أو كبيرة جدًا.",
-    "Personnalité trop longue (1000 caractères au plus).": "الشخصية طويلة جدًا (1000 حرف على الأكثر).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "تقسيم المهمة إلى خطوات، والمؤقت، وحصيلة وضع التركيز.",
     "Explique ma fenêtre": "اشرح نافذتي",
     "Lit la fenêtre où tu travailles et t'explique ce qu'elle affiche : erreur, formulaire, tableau.": "يقرأ النافذة التي تعمل فيها ويشرح ما تعرضه: خطأ، نموذج، جدول.",
@@ -2281,6 +2280,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Réglages > Dossier des harnais": "الإعدادات > مجلد أدوات البرمجة",
 });
 Object.assign(I18N_PACKS.ar.strings, {
+  "consigne coupée à 12 000 caractères": "قُصّت التعليمات عند 12 000 حرف",
   "Ta question sur cette fenêtre…": "سؤالك عن هذه النافذة…",
   "Choisis un modèle de la liste.": "اختر نموذجًا من القائمة.",
 });
