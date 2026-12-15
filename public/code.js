@@ -25,7 +25,15 @@
 
   async function refresh(keep) {
     const d = await api("GET", "/api/code");
-    if (d.error) return;
+    if (d.error) {
+      // say it instead of an empty list that looks like "no discussion yet" (#427)
+      const box = $("code-folders");
+      box.innerHTML = "";
+      const p = el("p", "code-load-error small");
+      p.append(el("span", "", "Impossible de lire les discussions et les harnais de l'app Code."), " ", el("span", "", d.error));
+      box.append(p);
+      return;
+    }
     state = d;
     if (keep !== false && chosen && !state.folders.some((f) => f.id === chosen)) chosen = "";
     render();
@@ -156,10 +164,29 @@
 
   // ---- the settings modal (the pencil of the home card) ----
   let edit = [];   // the harnesses being edited in the modal
-  function openSettings() {
-    edit = state.harnesses.map((h) => ({ ...h }));
+  let editLoaded = false;   // the saved list was read: saving replaces the whole list, so never from an unread one (#428)
+  async function openSettings() {
+    editLoaded = false;
+    edit = [];
+    const err = $("code-settings-error"), save = $("code-settings-save"), add = $("code-harness-add");
+    err.hidden = true;
+    save.disabled = add.disabled = true;
     renderSettings();
     $("code-settings").hidden = false;
+    // a fresh read each time: the list in memory may never have been read (#428)
+    const d = await api("GET", "/api/code");
+    if (d.error) {
+      err.textContent = "";
+      err.append(el("span", "", "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer."), " ", el("span", "", d.error));
+      err.hidden = false;
+      return;
+    }
+    state = d;
+    render();
+    edit = state.harnesses.map((h) => ({ ...h }));
+    editLoaded = true;
+    save.disabled = add.disabled = false;
+    renderSettings();
   }
   function renderSettings() {
     const list = $("code-harness-list");
@@ -185,6 +212,7 @@
     });
     const presets = $("code-presets");
     presets.innerHTML = "";
+    if (!editLoaded) return;
     for (const p of state.presets) {
       if (edit.some((h) => h.command.toLowerCase() === p.command.toLowerCase())) continue;
       const b = el("button", "pill-btn code-preset", "+ " + p.name);
@@ -194,6 +222,7 @@
     }
   }
   async function saveSettings() {
+    if (!editLoaded) return;
     const d = await api("PUT", "/api/code/harnesses", { harnesses: edit });
     if (d.error) { alert(d.error); return; }
     state = d;

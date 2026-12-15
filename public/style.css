@@ -1779,6 +1779,8 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .code-harness-bar select { flex: 1; min-width: 0; }
 .code-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; padding-top: var(--espace-6); }
 .code-empty { margin: auto; text-align: center; max-width: 420px; }
+.code-load-error { color: var(--etat-erreur-texte); }
+#code-settings .pill-btn:disabled { opacity: .5; cursor: default; }
 .code-detail { display: flex; flex-direction: column; gap: var(--espace-12); max-width: 720px; width: 100%; margin: 0 auto; }
 .code-detail[hidden] { display: none; }
 .code-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espace-8); }

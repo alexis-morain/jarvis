@@ -2272,6 +2272,12 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Harness 在 $1 秒内没有回答：问题已放弃。",
 });
 Object.assign(I18N_PACKS.zh.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "无法读取 Code 应用的对话和 harness。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "无法读取已保存的 harness：为避免将其清除，已阻止保存。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
   "Impossible de lire le dossier des harnais : {e}": "无法读取 harness 文件夹：{e}",
   "réponse inattendue": "意外的响应",
 });

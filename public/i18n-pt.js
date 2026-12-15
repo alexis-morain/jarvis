@@ -2272,6 +2272,12 @@ Object.assign(I18N_PACKS.pt.rules, {
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "O harness não respondeu em $1 s: pergunta abandonada.",
 });
 Object.assign(I18N_PACKS.pt.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Não foi possível ler as conversas e os harnesses do app Code.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Não foi possível ler os harnesses salvos: salvar está bloqueado para não apagá-los.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
   "Impossible de lire le dossier des harnais : {e}": "Não foi possível ler a pasta dos harnesses: {e}",
   "réponse inattendue": "resposta inesperada",
 });

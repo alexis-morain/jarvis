@@ -2272,6 +2272,12 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "হার্নেস $1 সেকেন্ডে উত্তর দেয়নি: প্রশ্ন বাতিল।",
 });
 Object.assign(I18N_PACKS.bn.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Code অ্যাপের আলোচনা ও হারনেস পড়া যায়নি।",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "সংরক্ষিত হারনেস পড়া যায়নি: সেগুলো মুছে না যাওয়ার জন্য সংরক্ষণ বন্ধ রাখা হয়েছে।",
+});
+Object.assign(I18N_PACKS.bn.strings, {
   "Impossible de lire le dossier des harnais : {e}": "হারনেস ফোল্ডার পড়া যায়নি: {e}",
   "réponse inattendue": "অপ্রত্যাশিত উত্তর",
 });

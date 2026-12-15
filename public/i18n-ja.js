@@ -2272,6 +2272,12 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "ハーネスが $1 秒以内に答えませんでした：質問を中止しました。",
 });
 Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Code アプリの会話とハーネスを読み込めませんでした。",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "保存済みのハーネスを読み込めませんでした：消さないよう、保存をブロックしています。",
+});
+Object.assign(I18N_PACKS.ja.strings, {
   "Impossible de lire le dossier des harnais : {e}": "ハーネスのフォルダーを読み込めませんでした：{e}",
   "réponse inattendue": "予期しない応答",
 });
