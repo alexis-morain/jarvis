@@ -1032,8 +1032,19 @@ body.focus-on .focus-dot { display: block; }
 
 
 .note-toolbar { display: none; }
-.note-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: var(--espace-4); }
-.note-meta .note-chips { margin: 0; }
+/* the icons stay on the first line, at the right: the chips wrap and shorten in their own column (#453) */
+.note-meta { display: flex; align-items: flex-start; gap: 10px; margin-top: var(--espace-4); }
+.note-meta .note-chips { margin: 0; flex: 1 1 auto; min-width: 0; }
+.note-meta .note-actions { flex: none; }
+.note-meta .chip { max-width: 100%; min-width: 0; }
+.note-meta .chip svg { flex: none; }
+.note-meta .chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#chip-people { max-width: min(100%, 340px); }
+/* too narrow to share the line: the icons get the first line to themselves, the chips keep their width */
+@media (max-width: 560px) {
+  .note-meta { flex-wrap: wrap; }
+  .note-meta .note-actions { order: -1; flex-basis: 100%; justify-content: flex-end; }
+}
 .note-actions { margin-left: auto; display: flex; align-items: center; gap: var(--espace-4); }
 .note-actions .note-saved { flex: 0 1 auto; margin-right: var(--espace-6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .note-actions .copy-menu, .note-actions .notion-menu, .del-menu { position: relative; margin: 0; }
