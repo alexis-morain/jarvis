@@ -2145,3 +2145,6 @@ I18N_PACKS.it = {
     "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "L'harness non ha risposto entro $1 s: domanda abbandonata.",
   },
 };
+Object.assign(I18N_PACKS.it.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Impossibile leggere le discussioni e gli harness dell'app Code.",
+});

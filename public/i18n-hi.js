@@ -2271,3 +2271,6 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "सवाल बहुत लंबा है ($1 अक्षर, अधिकतम $2)।",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "हार्नेस ने $1 सेकंड में जवाब नहीं दिया: सवाल छोड़ दिया गया।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Code ऐप की बातचीत और हार्नेस पढ़े नहीं जा सके।",
+});

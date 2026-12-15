@@ -238,6 +238,16 @@ assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
     assert.strictEqual(x.status, 403, "no Origin: refused");
     x = await raw("POST", "/api/code/ask", { id: folder.id, question: "salut" }, { Origin: "http://evil.example" });
     assert.strictEqual(x.status, 403, "a foreign Origin: refused");
+    // the browser sends no Origin on a same-origin GET (#427): the read is accepted with X-Jarvis alone
+    x = await raw("GET", "/api/code", null, { "X-Jarvis": "1" });
+    assert.strictEqual(x.status, 200, "same-origin read without Origin: accepted");
+    assert.ok(Array.isArray(JSON.parse(x.body).harnesses), "the read returns the harnesses");
+    x = await raw("GET", "/api/code", null, { "X-Jarvis": "1", Origin: "http://evil.example" });
+    assert.strictEqual(x.status, 403, "a read from a foreign Origin: refused");
+    x = await raw("GET", "/api/code", null, {});
+    assert.strictEqual(x.status, 403, "a read without X-Jarvis: refused");
+    x = await raw("PUT", "/api/code/harnesses", { harnesses: [] }, { "X-Jarvis": "1" });
+    assert.strictEqual(x.status, 403, "a write without Origin: still refused");
 
     console.log("app-code: ok");
   } catch (e) {
