@@ -208,6 +208,10 @@ jobs:
             sleep 3
           done
           [[ -n "${run_id:-}" ]] || { echo "Could not find release run for v$VERSION"; exit 1; }
-          # macOS stays required to publish: without a machine, say how to resume instead of a bare failure
-          gh run watch "$run_id" >/dev/null || true
+          # Windows and Linux are published without macOS: once they are, a macOS job still without a machine is not waited for
+          while :; do
+            state=$(gh run view "$run_id" --json status,jobs --jq '[.status, (.jobs[] | select(.name == "publish") | .conclusion), (.jobs[] | select(.name == "macos") | .status)] | join(" ")') || { sleep 30; continue; }
+            case "$state" in completed*|*" success queued") break ;; esac
+            sleep 30
+          done
           node .github/scripts/ci-verdict.js "$run_id" --release

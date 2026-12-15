@@ -19,6 +19,13 @@ function newerThan(a, b) {   // is version a strictly above version b?
   return false;
 }
 
+// What this computer can install. A release published without a macOS machine holds the .dmg of an earlier version:
+// on a Mac, that version is the latest one (macVersion "" = not known, so nothing is offered until the next check).
+function latestFor(latest, platform) {
+  if (!latest || platform !== "darwin" || latest.macVersion === undefined || latest.macVersion === latest.version) return latest;
+  return { ...latest, version: latest.macVersion, name: "", notes: "" };
+}
+
 // Why did the request fail? "timeout", "offline: ENOTFOUND", "HTTP 403"...
 function reasonOf(e) {
   if (e && e.httpStatus) return "HTTP " + e.httpStatus;
@@ -45,6 +52,8 @@ function createUpdateChecker(deps) {
     const version = parseVersion(r.tag_name) ? r.tag_name.replace(/^v/, "") : "";
     if (!version || r.draft || r.prerelease) throw Object.assign(new Error("no usable release"), { invalid: true });
     const asset = (r.assets || []).find((a) => a && a.name === "Jarvis-Setup.exe" && isSetupUrl(a.browser_download_url));
+    const dmg = (r.assets || []).find((a) => a && a.name === "Jarvis-macOS.dmg");
+    const reused = dmg && String(dmg.label || "").match(/\((\d{1,5}\.\d{1,5}\.\d{1,5})\)/);   // label written by publish-release.sh
     const page = String(r.html_url || "");
     return {
       version,
@@ -52,6 +61,7 @@ function createUpdateChecker(deps) {
       notes: String(r.body || "").slice(0, 6000),
       url: PAGE_PREFIXES.some((p) => page.startsWith(p)) ? page : RELEASES_PAGE + "latest",
       setupUrl: asset ? asset.browser_download_url : "",
+      macVersion: !dmg ? "" : reused ? reused[1] : version,
       publishedAt: String(r.published_at || ""),
     };
   }
@@ -61,7 +71,7 @@ function createUpdateChecker(deps) {
     const res = await doFetch(RELEASES_PAGE + "latest", { headers: UA, redirect: "manual", signal: AbortSignal.timeout(timeoutMs) });
     const m = String((res.headers && res.headers.get && res.headers.get("location")) || "").match(/\/releases\/tag\/v?(\d{1,5}\.\d{1,5}\.\d{1,5})$/);
     if (!m) throw Object.assign(new Error("no usable release"), { invalid: true });
-    return { version: m[1], name: "", notes: "", url: RELEASES_PAGE + "tag/v" + m[1], setupUrl: ASSET_PREFIX + "v" + m[1] + "/Jarvis-Setup.exe", publishedAt: "" };
+    return { version: m[1], name: "", notes: "", url: RELEASES_PAGE + "tag/v" + m[1], setupUrl: ASSET_PREFIX + "v" + m[1] + "/Jarvis-Setup.exe", macVersion: "", publishedAt: "" };
   }
 
   // maxAgeMs: how old a cached answer may be (0 = always ask, still honouring the setting unless forced)
@@ -121,4 +131,4 @@ function createWhatsNew(deps) {
   };
 }
 
-module.exports = { createWhatsNew, createUpdateChecker, parseVersion, newerThan, reasonOf, RELEASES_API, RELEASES_PAGE, ASSET_PREFIX, ASSET_PREFIXES, isSetupUrl, UPDATE_EVERY };
+module.exports = { createWhatsNew, createUpdateChecker, parseVersion, newerThan, latestFor, reasonOf, RELEASES_API, RELEASES_PAGE, ASSET_PREFIX, ASSET_PREFIXES, isSetupUrl, UPDATE_EVERY };
