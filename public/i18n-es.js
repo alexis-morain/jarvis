@@ -2271,3 +2271,6 @@ Object.assign(I18N_PACKS.es.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Pregunta demasiado larga ($1 caracteres, $2 como máximo).",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "El harness no respondió en $1 s: pregunta abandonada.",
 });
+Object.assign(I18N_PACKS.es.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "No se pueden leer las conversaciones ni los harness de la app Code.",
+});

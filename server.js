@@ -1951,9 +1951,10 @@ const server = http.createServer(async (req, res) => {
 
     // ---- App Code (#344): harnesses, folder discussions, terminal launch, quick question ----
     // These routes start programs on this computer, so only Jarvis's own page may call them
-    // (exact Origin plus the X-Jarvis header, which a foreign page cannot send without CORS).
+    // (X-Jarvis header, which a foreign page cannot send without CORS, plus the exact Origin). A same-origin
+    // GET carries no Origin in the browser (#427), so a read is accepted without one, like /api/harnais.
     if (url.startsWith("/api/code")) {
-      const fromPage = req.headers["x-jarvis"] === "1" && req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h);
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
       if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
       const codeState = () => {
         const st = readSettings().appCode;

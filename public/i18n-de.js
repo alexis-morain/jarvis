@@ -2145,3 +2145,6 @@ I18N_PACKS.de = {
     "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Das Harness hat nicht innerhalb von $1 s geantwortet: Frage abgebrochen.",
   },
 };
+Object.assign(I18N_PACKS.de.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Die Unterhaltungen und Harnesses der Code-App können nicht gelesen werden.",
+});

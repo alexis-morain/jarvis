@@ -25,7 +25,15 @@
 
   async function refresh(keep) {
     const d = await api("GET", "/api/code");
-    if (d.error) return;
+    if (d.error) {
+      // say it instead of an empty list that looks like "no discussion yet" (#427)
+      const box = $("code-folders");
+      box.innerHTML = "";
+      const p = el("p", "code-load-error small");
+      p.append(el("span", "", "Impossible de lire les discussions et les harnais de l'app Code."), " ", el("span", "", d.error));
+      box.append(p);
+      return;
+    }
     state = d;
     if (keep !== false && chosen && !state.folders.some((f) => f.id === chosen)) chosen = "";
     render();
