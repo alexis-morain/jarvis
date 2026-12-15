@@ -130,8 +130,9 @@ jobs:
           name: release-linux
           path: dist/*.deb
 
+  # Does not wait for macOS, which GitHub sometimes has no machine for: the .dmg of the latest release is attached meanwhile.
   publish:
-    needs: [windows, macos, linux]
+    needs: [windows, linux]
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
     runs-on: ubuntu-latest
     steps:
@@ -146,7 +147,23 @@ jobs:
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/Jarvis-Setup.exe dist/Jarvis-macOS.dmg dist/Jarvis-Linux-x64.deb dist/Jarvis-Linux-arm64.deb --generate-notes
+        run: sh .github/scripts/publish-release.sh create "${{ github.ref_name }}"
+
+  # Also runs after "Re-run failed jobs" on a macOS job that had no machine the first time.
+  publish-macos:
+    needs: [publish, macos]
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-macos
+          path: dist
+      - name: Put this version's .dmg in the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .github/scripts/publish-release.sh macos "${{ github.ref_name }}"
 
   # Points the Microsoft Store listing at this release's installer. The product must already exist in Partner Center.
   store:

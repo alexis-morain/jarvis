@@ -1148,7 +1148,7 @@ function diskPlaces() {
 // Asks GitHub for the latest release at startup, then every 6 hours at most. Nothing about the user is sent
 // (a plain anonymous request), the answer is cached in mise-a-jour.json, and any failure (offline…) is silent.
 const updater = require("./updater");
-const { RELEASES_PAGE, isSetupUrl, parseVersion, newerThan } = updater;
+const { RELEASES_PAGE, isSetupUrl, parseVersion, newerThan, latestFor } = updater;
 const UPDATE_FILE = path.join(DATA_DIR, "mise-a-jour.json");
 function readUpdateCache() {
   try { const c = JSON.parse(fs.readFileSync(UPDATE_FILE, "utf8")); return c && typeof c === "object" ? c : {}; } catch (_) { return {}; }
@@ -1170,7 +1170,8 @@ const checkForUpdate = (force, maxAgeMs) => updateChecker.check(force, maxAgeMs)
 const canSelfUpdate = () => process.platform === "win32" && fs.existsSync(EXE);
 function updateState(cache) {
   const st = readSettings();
-  const latest = cache.latest && parseVersion(cache.latest.version) ? cache.latest : null;
+  const found = latestFor(cache.latest, process.platform);
+  const latest = found && parseVersion(found.version) ? found : null;
   const available = !!latest && newerThan(latest.version, VERSION);
   return {
     current: VERSION,

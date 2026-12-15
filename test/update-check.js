@@ -1,7 +1,7 @@
 // Plain node check of the update check (issue #84), with a fake fetch: newer / same version, HTTP 403, timeout, offline.
 // Run: node test/update-check.js
 const assert = require("assert");
-const { createUpdateChecker, newerThan } = require("../updater");
+const { createUpdateChecker, newerThan, latestFor } = require("../updater");
 
 const release = (tag) => ({
   tag_name: tag, name: "Jarvis " + tag, body: "notes", html_url: "https://github.com/jarvis-la-suite/jarvis/releases/tag/" + tag, published_at: "2026-01-01T00:00:00Z",
@@ -30,6 +30,16 @@ function make(fetchImpl, cache = {}) {
   assert.ok(r.latest.setupUrl.endsWith("/v1.20.0/Jarvis-Setup.exe"));
   assert.strictEqual(t.c.lastError(), "");
   assert.strictEqual(t.stored().latest.version, "1.20.0");
+
+  // a Mac is only offered the version of the .dmg in the release: its own, or an earlier one named by the label
+  const dmg = (label) => { const x = release("v1.20.0"); x.assets.push({ name: "Jarvis-macOS.dmg", label }); return x; };
+  const onMac = async (rel) => { const u = make(async () => ok(rel)); return latestFor((await u.c.check(true)).latest, "darwin").version; };
+  assert.strictEqual(await onMac(dmg("")), "1.20.0");
+  assert.strictEqual(await onMac(dmg("Jarvis-macOS.dmg (1.19.0)")), "1.19.0");
+  assert.ok(!newerThan(await onMac(release("v1.20.0")), "1.19.0"), "no .dmg: nothing to offer");
+  assert.strictEqual(latestFor({ version: "1.20.0", macVersion: "1.19.0" }, "win32").version, "1.20.0");
+  assert.strictEqual(latestFor({ version: "1.20.0" }, "darwin").version, "1.20.0", "cache written before macVersion");
+  assert.strictEqual(latestFor(undefined, "darwin"), undefined);
 
   // same version: found, but not newer
   t = make(async () => ok(release("v1.19.0")));

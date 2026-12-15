@@ -1,5 +1,5 @@
-// Plain node check of #416: "Release dev to main" lets through a macOS job GitHub never found a machine for, in the
-// test CI only; a real failure, a run cancelled by hand, or the same shortage in the release build still stop it.
+// Plain node check of #416 and #484: "Release dev to main" lets through a macOS job GitHub never found a machine for,
+// in the test CI and in the release build; a real failure or a run cancelled by hand still stop it.
 // The jobs below copy the API answers of the runs seen on 14/12/2026. Run: node test/ci-verdict.js
 const assert = require("assert");
 const { verdict } = require("../.github/scripts/ci-verdict");
@@ -37,8 +37,18 @@ assert.strictEqual(verdict(done("success"), [...ci(ok("macos")), watch("success"
 assert.strictEqual(verdict(done("failure"), [{ ...ok("check"), conclusion: "failure" }, noMachine]).ok, false);
 // not finished
 assert.strictEqual(verdict({ status: "in_progress", conclusion: null }, ci(ok("macos"))).ok, false);
-// the release build: macOS stays required, a shortage stops it with its own reason (for the clear message)
-const r = verdict(done("failure"), [ok("windows"), ok("linux"), noMachine, { name: "publish", conclusion: "skipped", runner_id: 0, steps: [] }], { release: true });
-assert.deepStrictEqual(r, { ok: false, abandoned: ["macos"], failed: [], reason: "macos shortage" });
+// the release build: Windows and Linux are published without macOS, a shortage is only a warning
+const skipped = { name: "publish-macos", conclusion: "skipped", runner_id: 0, steps: [] };
+const noMac = { ok: true, abandoned: ["macos"], failed: [], reason: "macos abandoned" };
+assert.deepStrictEqual(verdict(done("failure"), [ok("windows"), ok("linux"), ok("publish"), noMachine, skipped], { release: true }), noMac);
+// published, macOS still waiting for a machine: no need to wait with it, in the release build only
+const queued = { name: "macos", status: "queued", conclusion: null, runner_id: 0, steps: [] };
+const going = { status: "queued", conclusion: null };
+assert.deepStrictEqual(verdict(going, [ok("windows"), ok("linux"), ok("publish"), queued], { release: true }), noMac);
+assert.strictEqual(verdict(going, [ok("windows"), ok("linux"), ok("publish"), queued]).ok, false);
+assert.strictEqual(verdict(going, [ok("windows"), queued], { release: true }).ok, false);
+// a real macOS failure, or a failed publication, is still an error
+assert.deepStrictEqual(verdict(done("failure"), [ok("windows"), ok("linux"), ok("publish"), macFailed, skipped], { release: true }).failed, ["macos"]);
+assert.strictEqual(verdict(done("failure"), [ok("windows"), ok("linux"), { ...ok("publish"), conclusion: "failure" }, noMachine], { release: true }).ok, false);
 assert.strictEqual(verdict(done("success"), [ok("windows"), ok("macos"), ok("linux"), ok("publish")], { release: true }).ok, true);
 console.log("ci-verdict: ok");

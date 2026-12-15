@@ -345,7 +345,7 @@ The README's download buttons always point to the latest one (the file names nev
 
 Usually, run **Actions > Release dev to main** (type `release`): it bumps the version, runs the CI on the version branch and on `dev`, merges `dev` into `main`, tags it and waits for the installers.
 When GitHub has no macOS machine (the `watch-macos` job of `ci.yml` cancels the run once macOS has waited 8 minutes and the other jobs are done; otherwise GitHub cancels the job after 15 minutes, with no runner and no step), the **test** CI goes on without macOS and the run shows a warning; a real macOS failure, any other failure, or a run cancelled by hand still stops the release (`.github/scripts/ci-verdict.js`, tested by `test/ci-verdict.js`).
-The **release build** (`release.yml`) still needs macOS to publish: if it has no machine, the run says so with a link; open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
+The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). The release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Jarvis-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
 
 ## Code style
 

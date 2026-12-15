@@ -22,7 +22,7 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 - Depuis le CLI : `gh workflow run release-dev.yml --ref main -f confirm=release`. Pour choisir la version : ajouter `-f release_version=2.3.4` (le préfixe `v` est accepté).
 - Patch = corrections seules, mineure = nouveautés.
 - En CI, un job `macos` « annulé » est souvent un doublon (push + pull_request) : vérifie l'autre exécution avant de croire à un échec.
-- Pénurie de machines macOS (job `macos` annulé après 15 min, sans runner ni étape) : « Release dev to main » l'ignore pour les CI de test, avec un avertissement (`.github/scripts/ci-verdict.js`). La construction de la release exige macOS : si elle en manque, rouvrir le run « Release » et cliquer **Re-run failed jobs**, sans relancer « Release dev to main ». La 1re release après ce changement se lance avec `--ref dev`.
+- Pénurie de machines macOS (job `macos` annulé après 15 min, sans runner ni étape) : « Release dev to main » l'ignore pour les CI de test, avec un avertissement (`.github/scripts/ci-verdict.js`). La release publie Windows et Linux sans attendre macOS : elle porte d'abord le `.dmg` de la version d'avant, puis `publish-macos` le remplace (`.github/scripts/publish-release.sh`). Si la machine a manqué, rouvrir le run « Release » et cliquer **Re-run failed jobs**, sans relancer « Release dev to main ».
 
 ## Vérifier
 
