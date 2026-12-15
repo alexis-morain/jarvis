@@ -242,6 +242,8 @@ Les noms, réunions et clients affichés sont fictifs.
 | Réunions / Liste | vue Réunions, à venir et passées | `#notes-home`, `public/notes.js` |
 | Réunion / Notes améliorées | une réunion, onglet Améliorées | `#note-view`, `public/notes.js` |
 | Réunion / Mes notes | une réunion, onglet Mes notes | `#note-view`, `public/notes.js` |
+| Code / Nouvelle session | **proposition** : premier message, choix du dossier, du harnais, de l'agent et du modèle | à développer ; aujourd'hui `#code`, `public/code.js`, `app-code.js` |
+| Code / Session | **proposition** : discussion avec le harnais, sessions groupées par dossier à gauche | à développer ; aujourd'hui `#code`, `public/code.js`, `app-code.js` |
 
 ### 3.2 Superpositions
 
@@ -262,9 +264,17 @@ Les noms, réunions et clients affichés sont fictifs.
 | Modale / Réglages · Profil et mémoire, Général | modale Réglages | `#setup`, `section[data-sec="profil"]`, `section[data-sec="general"]` |
 | Modale / Réglages · IA · Parcours, Ajouter une IA, Dictée, Transcription de réunion | modale Réglages, section IA | `#set-ai`, `public/chain-ui.js` |
 | Modale / Réglages · Connecteurs et outils | modale Réglages, section Connecteurs et outils | `section[data-sec="connecteurs"]`, `public/connectors.js`, `public/tools-ui.js` |
+| Modale / Réglages · Voix | modale Réglages, section Voix | `section[data-sec="voix"]`, `public/shortcuts-ui.js` |
+| Modale / Réglages · Mode focus, Agenda | modale Réglages, sections du même nom | `section[data-sec="focus"]`, `section[data-sec="agenda"]` |
+| Modale / Réglages · Dossier des harnais | modale Réglages, section Dossier des harnais | `section[data-sec="harnais"]`, `public/harnais-ui.js` |
+| Modale / Réglages · Contrôle de l'ordinateur | modale Réglages, section Contrôle de l'ordinateur | `section[data-sec="pc"]`, `public/actions.js` |
+| Modale / Réglages · Modèles de synthèse | modale Réglages, section Modèles de synthèse | `section[data-sec="syntheses"]`, `public/templates-ui.js` |
+| Modale / Agent · Jarvis | crayon d'une carte Agent de l'Accueil | `#agents-form`, `public/agents-ui.js` |
+| Menu / Code · Dossier, Harnais, Agent, Modèle | **proposition** : menus de l'écran Code | à développer |
+| Modale / Choisir un dossier (Windows) | **proposition** : fenêtre de Windows, ouverte par « Choisir un autre dossier… » | à développer ; sélecteur existant : `POST /api/actions/pick-folder` |
 
-Pas encore dessinées : les sections Voix, Mode focus, Agenda, Dossier des harnais, Contrôle de
-l'ordinateur et Modèles de synthèse des Réglages. Leur entrée de menu n'ouvre rien.
+Les planches marquées « proposition » montrent l'app Code voulue, pas celle de la 1.51.0 :
+l'application n'enregistre pas encore de sessions et ouvre le harnais dans un terminal.
 
 ### 3.3 Prototype
 
