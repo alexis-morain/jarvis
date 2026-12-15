@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.49.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.50.0.0")]
 
 static class JarvisLauncher
 {
@@ -141,7 +141,7 @@ static class JarvisLauncher
             string node = Win.FindNode();
             if (node == null)
             {
-                Fail(JarvisLauncher.L("Il manque un fichier de Jarvis (node.exe).\n\nRetéléchargez Jarvis-Setup.exe et réinstallez-le : vos notes et votre clé sont conservées.", "A Jarvis file is missing (node.exe).\n\nDownload Jarvis-Setup.exe again and reinstall it: your notes and key are kept."), "https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe");
+                Fail(JarvisLauncher.L("Il manque un fichier de Jarvis (node.exe).\n\nRetéléchargez Jarvis-Setup.exe et réinstallez-le : vos notes et votre clé sont conservées.", "A Jarvis file is missing (node.exe).\n\nDownload Jarvis-Setup.exe again and reinstall it: your notes and key are kept."), "https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe");
                 return false;
             }
             var psi = new ProcessStartInfo(node, "\"" + Path.Combine(AppDir, "server.js") + "\"")

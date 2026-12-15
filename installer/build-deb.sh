@@ -60,11 +60,11 @@ cat >"$PKG/DEBIAN/control" <<EOF
 Package: jarvis
 Version: $VERSION
 Architecture: $DEB_ARCH
-Maintainer: Jarvis <https://github.com/vianmora/jarvis/issues>
+Maintainer: Jarvis <https://github.com/jarvis-la-suite/jarvis/issues>
 Installed-Size: $SIZE
 Section: utils
 Priority: optional
-Homepage: https://github.com/vianmora/jarvis
+Homepage: https://github.com/jarvis-la-suite/jarvis
 Recommends: pulseaudio-utils
 Suggests: google-chrome-stable
 Description: Free voice assistant

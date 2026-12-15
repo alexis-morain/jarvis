@@ -8,7 +8,7 @@
 
 Jarvis listens to the meeting from your computer, writes down who said what, and offers a clear summary at the end
 
-<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux (Ubuntu, Debian, Mint)" height="44"></a>
+<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
 Jarvis is completely free, and meant as a digital commons. I build it in my spare time, for my own use, and I'm sharing it with everyone.
 
@@ -144,7 +144,7 @@ Jarvis speaks **10 languages**: English, French, Spanish, Portuguese, Russian, M
    - **Mac**: drag **Jarvis** into **Applications**, then open it. The first time, macOS says it can't check Jarvis, because Jarvis is not signed by Apple:
      click **Done**, open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Jarvis (on macOS 14 or older: right-click Jarvis > **Open**).
    - **Linux** (Ubuntu, Debian, Mint…): double-click the file and click **Install** (or type `sudo apt install ./Jarvis-Linux-x64.deb`).
-     For a Raspberry Pi or an ARM laptop, take the [arm64 package](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
+     For a Raspberry Pi or an ARM laptop, take the [arm64 package](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
 2. **Open Jarvis**. A short guide takes you through everything: your language, your first AI (Gemini, free with your Google account, or another one: Ollama on your computer, Mistral, OpenAI…),
    your microphone, and a voice test.
 3. **Take your first note**: switch to **Notes** mode and click **+ New note** at your next meeting.
@@ -159,7 +159,7 @@ Everything Jarvis can do, step by step, is in the [user guide](docs/user-guide.m
 have Jarvis clean them up, share them, and use the voice assistant (click the sphere or say "Jarvis"), the calendar and focus mode.
 Not there yet either: the **Ctrl + Windows** shortcut, dictating into other apps and showing your screen. Details in the [user guide](docs/user-guide.md#macos-and-linux).
 
-**Other Linux distributions** (Fedora, Arch…): [download the zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
+**Other Linux distributions** (Fedora, Arch…): [download the zip](https://github.com/jarvis-la-suite/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
 It downloads its own copy of Node.js if your computer has none, and checks it. Add `--autostart` to start Jarvis when you log in;
 `sh install.sh --uninstall` removes it (your notes are kept).
 
@@ -192,7 +192,7 @@ In **Settings > AI**, you order their models for dictation, transcription and ch
 No. If you are curious about how Jarvis works inside, or want to help, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Something does not work?**
-[Open an issue](https://github.com/vianmora/jarvis/issues/new/choose) and describe what happened.
+[Open an issue](https://github.com/jarvis-la-suite/jarvis/issues/new/choose) and describe what happened.
 
 ## Support Jarvis
 

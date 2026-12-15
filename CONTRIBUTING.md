@@ -305,7 +305,7 @@ runs on `127.0.0.1` only while it is used. To move to a newer whisper.cpp, chang
 You need Windows 10 or 11, macOS or Linux, Chrome and [Node.js](https://nodejs.org) 18 or later.
 
 ```powershell
-git clone https://github.com/vianmora/jarvis.git
+git clone https://github.com/jarvis-la-suite/jarvis.git
 cd jarvis
 npm start
 ```
