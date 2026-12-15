@@ -516,8 +516,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Couldn't send the message: check your connection, then try again.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "A problem or an idea? In the right-hand panel, “Got a problem or an idea?” sends me your message by e-mail.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "held: talk",
-    "(dans une autre fenêtre : dictée)": "(in another window: dictation)",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "On this computer, these shortcuts work while Jarvis's window is in front. From another app, they only work on Windows for now.",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "To start hands-free mode from anywhere: open the Shortcuts app, create a shortcut with the “Run Shell Script” action and the command below, then give it a keyboard shortcut.",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "To start hands-free mode from anywhere: in the keyboard settings, create a custom shortcut with the command below.",
@@ -929,8 +927,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Prendre des notes": "Take notes", "Ignorer": "Dismiss",
     "Dis « Jarvis »": "Say “Jarvis”", "Longueur des réponses": "Answer length", "Court": "Short", "Normal": "Normal", "Détaillé": "Detailed",
     "Modèle": "Model", "Automatique (recommandé)": "Automatic (recommended)",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "held: talk (in another window: dictation)",
-    ": mains libres ·": ": hands-free ·", ": arrêter": ": stop", "« nouvelle session » : repartir de zéro": "“new session”: start over",
+    "« nouvelle session » : repartir de zéro": "“new session”: start over",
     "Toutes les notes": "All notes", "Historique des sessions": "Session history", "Mode de Jarvis": "Jarvis mode",
     "Enregistrement en cours": "Recording", "Nouvelle session (repartir de zéro)": "New session (start over)",
     "Activer le mode mains libres": "Turn on hands-free mode", "Jarvis écoute son nom. Désactivable dans Réglages > Voix.": "Jarvis is listening for its name. You can turn this off in Settings > Voice.",
@@ -1701,6 +1698,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ce raccourci est déjà pris par « Dicter ».": "This shortcut is already used by “Dictate”.",
     "Ce raccourci est déjà pris par « Dictée continue ».": "This shortcut is already used by “Continuous dictation”.",
     "Ce raccourci est déjà pris par « Parler à Jarvis ».": "This shortcut is already used by “Talk to Jarvis”.",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "A single press on the same keys stops hands-free and continuous dictation.",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "To change these keys: Settings > Voice > Keyboard shortcuts.",
   };
   // sentences with a variable part
   const RULES = [

@@ -491,8 +491,6 @@ I18N_PACKS.ja = {
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "メッセージを送信できませんでした。接続を確認してもう一度お試しください。",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "問題や要望は？右パネルの「問題や要望はありますか？」からメールで届きます。",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "maintenus : parler": "押したまま：話す",
-    "(dans une autre fenêtre : dictée)": "（別のウィンドウでは：音声入力）",
     "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "このコンピュータでは、これらのショートカットは Jarvis のウィンドウが前面にあるときに使えます。ほかのアプリからは、今のところ Windows でのみ使えます。",
     "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "どこからでもハンズフリーモードを起動するには：ショートカット App を開き、「シェルスクリプトを実行」アクションと下のコマンドでショートカットを作成し、キーボードショートカットを割り当ててください。",
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "どこからでもハンズフリーモードを起動するには：キーボード設定で、下のコマンドを使ったカスタムショートカットを作成してください。",
@@ -896,9 +894,6 @@ I18N_PACKS.ja = {
     "Détaillé": "詳しく",
     "Modèle": "モデル",
     "Automatique (recommandé)": "自動（推奨）",
-    "maintenus : parler (dans une autre fenêtre : dictée)": "押したまま：話す（別のウィンドウでは：音声入力）",
-    ": mains libres ·": "：ハンズフリー ·",
-    ": arrêter": "：停止",
     "« nouvelle session » : repartir de zéro": "「新しいセッション」：最初からやり直す",
     "Toutes les notes": "すべてのノート",
     "Historique des sessions": "セッション履歴",
@@ -1662,6 +1657,8 @@ I18N_PACKS.ja = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "今は確認できませんでした。後でもう一度お試しください。",
     "Ajoute d'abord la clé de ce service.": "先にこのサービスのキーを追加してください。",
     "Aucun modèle payant à essayer pour ce service.": "このサービスで試せる有料モデルはありません。",
+    "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "同じキーを1回押すと、ハンズフリーと連続ディクテーションが止まります。",
+    "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "これらのキーを変更するには：設定 > 音声 > キーボードショートカット。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

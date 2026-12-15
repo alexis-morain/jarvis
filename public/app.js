@@ -132,8 +132,32 @@ function newId() {
 
 const STATUS_IDLE = "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler";
 const helpEl = $("hotkey-help");
-// The static how-to lives next to the sphere (a popover on narrow screens); #status keeps only the live states.
-function setHelp(text) { helpEl.textContent = text; }
+// The how-to lives in the "?" bubble next to the sphere (#408): the live hint, then the current shortcuts;
+// #status keeps only the live states. No permanent note under the composer any more (#154, #343, #408).
+function setHelp(text) { helpEl.querySelector(".orb-help-now").textContent = text; }
+const HELP_ROWS = [["dialog", "Parler à Jarvis"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"]];
+const HELP_KEY_NAMES = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
+async function renderHelpKeys() {
+  let keys = { dialog: "Ctrl+Space", dialogfree: "Ctrl+Space+Space", talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win" };
+  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = r.shortcuts; } catch (_) {}
+  const list = helpEl.querySelector(".orb-help-keys");
+  list.replaceChildren();
+  for (const [field, name] of HELP_ROWS) {
+    if (!keys[field]) continue;   // a shortcut turned off
+    const li = document.createElement("li");
+    const combo = document.createElement("span");
+    // "Ctrl+Space+Space": hold Ctrl, press Space twice
+    keys[field].split("+").forEach((k, i, all) => {
+      if (i) combo.append(all[i - 1] === k ? " " : " + ");
+      combo.append(Object.assign(document.createElement("kbd"), { textContent: HELP_KEY_NAMES[k] || k }));
+    });
+    li.append(Object.assign(document.createElement("span"), { textContent: name }), combo);
+    list.append(li);
+  }
+  const stop = document.createElement("li");
+  stop.append(Object.assign(document.createElement("span"), { textContent: "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue." }));
+  list.append(stop);
+}
 setHelp(STATUS_IDLE);
 
 // The launcher reads the window title to know whether Jarvis is busy.
@@ -2103,9 +2127,9 @@ $("voice-test").addEventListener("click", () => speak("Salut ! C'est Jarvis. Je 
 $("mute-btn").addEventListener("click", () => setSpeakOn(!speakOn));
 $("speak-toggle").addEventListener("change", (e) => setSpeakOn(e.target.checked));
 setSpeakOn(speakOn);
-// Narrow screens: a "?" button opens the hotkey help as a popover.
+// The "?" button opens the hotkey help as a popover, with the shortcuts as set in Settings > Voix.
 const closeHelp = () => { helpEl.classList.remove("open"); $("help-btn").setAttribute("aria-expanded", "false"); };
-$("help-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = helpEl.classList.toggle("open"); $("help-btn").setAttribute("aria-expanded", String(open)); });
+$("help-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = helpEl.classList.toggle("open"); $("help-btn").setAttribute("aria-expanded", String(open)); if (open) renderHelpKeys(); });
 document.addEventListener("click", (e) => { if (!helpEl.contains(e.target)) closeHelp(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelp(); });
 loadCurrentSession();
