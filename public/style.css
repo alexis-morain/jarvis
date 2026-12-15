@@ -1800,3 +1800,9 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .donate-bar[hidden] { display: none; }
 .donate-bar .donate-text { flex: 1; min-width: 0; }
 .donate-bar .tip-x { position: static; }
+
+/* Settings > General > Disk space (#409) */
+.disk-usage { width: 100%; border-collapse: collapse; margin: var(--espace-8) 0; font-size: 0.88rem; }
+.disk-usage td { padding: var(--espace-4) var(--espace-6); border-bottom: 1px solid var(--line); }
+.disk-usage td:last-child { text-align: right; white-space: nowrap; }
+.disk-usage tr.total td { font-weight: 700; border-bottom: none; }

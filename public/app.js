@@ -1996,6 +1996,43 @@ $("notes-dir-save").addEventListener("click", () => {
   saveNotesFolder(dir);
 });
 $("notes-dir-reset").addEventListener("click", () => saveNotesFolder(""));
+// Settings > General > Disk space (#409): what Jarvis keeps on the computer, per category
+const DISK_LABELS = {
+  app: "L'application", whisper: "Transcription locale (modèle Whisper)", notes: "Tes notes de réunion",
+  browser: "Profil du navigateur de la fenêtre Jarvis", data: "Réglages, historique et journaux", installers: "Anciens installeurs de mise à jour",
+};
+function fmtBytes(n) {
+  const [v, unit] = n >= 1e9 ? [n / 1e9, "gigabyte"] : n >= 1e6 ? [n / 1e6, "megabyte"] : [Math.max(n, 0) / 1e3, "kilobyte"];
+  try { return new Intl.NumberFormat(document.documentElement.lang || "fr", { style: "unit", unit, maximumFractionDigits: v < 10 ? 1 : 0 }).format(v); } catch (_) { return Math.round(v) + " " + unit; }
+}
+function showDiskUsage(r) {
+  const table = $("disk-usage-table");
+  table.replaceChildren();
+  const row = (label, bytes, title, cls) => {
+    const line = table.insertRow();
+    if (cls) line.className = cls;
+    const a = line.insertCell(); a.textContent = label; if (title) a.title = title;
+    const b = line.insertCell(); b.textContent = fmtBytes(bytes); b.dataset.noi18n = "";
+  };
+  for (const x of r.rows || []) row(DISK_LABELS[x.id] || x.id, x.bytes, x.dir, "");
+  row("Total", r.total || 0, "", "total");
+  table.hidden = false;
+  $("disk-clean-btn").hidden = !(r.rows || []).some((x) => x.id === "installers");
+}
+$("disk-usage-btn").addEventListener("click", async () => {
+  const msg = $("disk-usage-msg");
+  msg.className = "ok-msg"; msg.textContent = "Calcul en cours…";
+  try { showDiskUsage(await (await fetch("/api/disk-usage", { signal: AbortSignal.timeout(60000) })).json()); msg.textContent = ""; }
+  catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
+$("disk-clean-btn").addEventListener("click", async () => {
+  const msg = $("disk-usage-msg");
+  try {
+    const r = await (await fetch("/api/disk-usage/clean", { method: "POST", signal: AbortSignal.timeout(60000) })).json();
+    showDiskUsage(r);
+    msg.className = "ok-msg"; msg.textContent = "✓ Anciens installeurs supprimés.";
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
 $("notes-dir-open").addEventListener("click", () => { fetch("/api/notes-folder/open", { method: "POST" }).catch(() => {}); });
 $("notes-dir-pick").addEventListener("click", async () => {
   const msg = $("notes-dir-msg");

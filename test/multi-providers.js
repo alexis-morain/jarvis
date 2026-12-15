@@ -13,6 +13,7 @@ const { createUsage, cleanLimits, limitKey, modelLimits } = require("./../usage-
 // counters: per model, per day, reset at midnight UTC
 {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-usage-"));
+  process.on("exit", () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} });   // #409
   let t = Date.parse("2026-12-09T10:00:30Z");
   const u = createUsage({ dataDir: dir, now: () => t });
   u.record({ provider: "groq", model: "m1" }, 100);
@@ -79,6 +80,7 @@ function fake(name, log) {
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-multi-"));
+  process.on("exit", () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} });   // #409
   const data = path.join(tmp, "data");
   fs.mkdirSync(data);
   fs.writeFileSync(path.join(data, "MES_CLES.txt"), "GEMINI_API_KEY=fake-gemini-key-000000000\n");

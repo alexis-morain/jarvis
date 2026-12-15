@@ -917,6 +917,15 @@
       </div>
       <p id="notes-dir-msg" class="ok-msg"></p>
 
+      <h3>Espace disque</h3>
+      <p class="muted">Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.</p>
+      <div class="row">
+        <button type="button" id="disk-usage-btn" class="pill-btn">Calculer l'espace utilisé</button>
+        <button type="button" id="disk-clean-btn" class="pill-btn" hidden>Supprimer les anciens installeurs</button>
+      </div>
+      <table id="disk-usage-table" class="disk-usage" hidden></table>
+      <p id="disk-usage-msg" class="ok-msg"></p>
+
       <h3>Astuces</h3>
       <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>
       <button type="button" id="tips-reset" class="link-btn">Réinitialiser mes notes d'astuces</button>

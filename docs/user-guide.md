@@ -239,6 +239,10 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | Your dictionary (words and text shortcuts) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Your summary templates, tools and connectors | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
 | Your MCP servers (plugins) | `%APPDATA%\Jarvis\mcp.json` (their environment variables and headers are in `MES_CLES.txt`) |
+| Local transcription (whisper.cpp and its model) | `%APPDATA%\Jarvis\whisper` (75 MB to 1.5 GB depending on the model chosen) |
+| The browser profile of the Jarvis window | `%LOCALAPPDATA%\Jarvis\Navigateur` (a few hundred MB: mostly components Chrome or Edge download by themselves) |
+
+**Disk space**: **Settings > General > Disk space > Calculate the space used** shows the room taken by each category above. Meeting audio is deleted once transcribed, and `jarvis.log` is emptied past 500 KB. Each one-click update downloads an installer of about 40 MB into Windows' temporary folder: Jarvis deletes the old ones at every start (and the **Delete the old installers** button does it right away).
 
 ## Troubleshooting
 | Message | Solution |

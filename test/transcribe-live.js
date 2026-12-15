@@ -10,6 +10,8 @@ const stt = require("../stt");
 const transcribe = require("../transcribe");
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-test-live-"));
+
+process.on("exit", () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} });   // no jarvis-* folder left in %TEMP% (#409)
 fs.mkdirSync(path.join(tmp, "audio", "r1"), { recursive: true });
 
 let fail = false;
