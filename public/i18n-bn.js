@@ -1657,6 +1657,7 @@ I18N_PACKS.bn = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "এখন যাচাই করা গেল না। পরে আবার চেষ্টা করুন।",
     "Ajoute d'abord la clé de ce service.": "আগে এই সেবার কী যোগ করুন।",
     "Aucun modèle payant à essayer pour ce service.": "এই সেবায় পরীক্ষা করার মতো কোনো পেইড মডেল নেই।",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: নতুন লাইন · Ctrl + Enter: ফোকাস শুরু করুন",
     "Espace disque": "ডিস্কের জায়গা",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Jarvis আপনার কম্পিউটারে কী সংরক্ষণ করে, বিভাগ অনুযায়ী। পুরোনো আপডেট ইনস্টলার প্রতিবার চালুর সময় মুছে ফেলা হয়।",
     "Calculer l'espace utilisé": "ব্যবহৃত জায়গা হিসাব করুন",

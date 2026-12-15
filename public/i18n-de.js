@@ -1924,6 +1924,7 @@ I18N_PACKS.de = {
     "Ce raccourci est déjà pris par « Dicter ».": "Dieses Tastenkürzel wird bereits von „Diktieren“ verwendet.",
     "Ce raccourci est déjà pris par « Dictée continue ».": "Dieses Tastenkürzel wird bereits von „Durchgehendes Diktat“ verwendet.",
     "Ce raccourci est déjà pris par « Parler à Jarvis ».": "Dieses Tastenkürzel wird bereits von „Mit Jarvis sprechen“ verwendet.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Eingabe: neue Zeile · Strg + Eingabe: Fokus starten",
     "Espace disque": "Speicherplatz",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Was Jarvis auf deinem Computer speichert, nach Kategorie. Alte Update-Installer werden bei jedem Start gelöscht.",
     "Calculer l'espace utilisé": "Belegten Speicher berechnen",

@@ -1657,6 +1657,7 @@ I18N_PACKS.zh = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "暂时无法检查，请稍后再试。",
     "Ajoute d'abord la clé de ce service.": "请先添加此服务的密钥。",
     "Aucun modèle payant à essayer pour ce service.": "此服务没有可测试的付费模型。",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter：换行 · Ctrl + Enter：开始专注",
     "Espace disque": "磁盘空间",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Jarvis 在你电脑上保存的内容，按类别列出。旧的更新安装程序会在每次启动时删除。",
     "Calculer l'espace utilisé": "计算已用空间",

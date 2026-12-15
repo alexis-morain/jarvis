@@ -1657,6 +1657,7 @@ I18N_PACKS.ja = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "今は確認できませんでした。後でもう一度お試しください。",
     "Ajoute d'abord la clé de ce service.": "先にこのサービスのキーを追加してください。",
     "Aucun modèle payant à essayer pour ce service.": "このサービスで試せる有料モデルはありません。",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter：改行 · Ctrl + Enter：集中を開始",
     "Espace disque": "ディスク容量",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Jarvis がパソコンに保存しているもの（カテゴリ別）。古い更新用インストーラーは起動のたびに削除されます。",
     "Calculer l'espace utilisé": "使用容量を計算",

@@ -1924,6 +1924,7 @@ I18N_PACKS.it = {
     "Ce raccourci est déjà pris par « Dicter ».": "Questa scorciatoia è già usata da «Detta».",
     "Ce raccourci est déjà pris par « Dictée continue ».": "Questa scorciatoia è già usata da «Dettatura continua».",
     "Ce raccourci est déjà pris par « Parler à Jarvis ».": "Questa scorciatoia è già usata da «Parla a Jarvis».",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Invio: a capo · Ctrl + Invio: avvia il focus",
     "Espace disque": "Spazio su disco",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Ciò che Jarvis salva sul tuo computer, per categoria. I vecchi installer degli aggiornamenti vengono eliminati a ogni avvio.",
     "Calculer l'espace utilisé": "Calcola lo spazio usato",

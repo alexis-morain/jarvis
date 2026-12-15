@@ -1657,6 +1657,7 @@ I18N_PACKS.ar = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "تعذّر التحقق الآن. أعد المحاولة لاحقًا.",
     "Ajoute d'abord la clé de ce service.": "أضف أولًا مفتاح هذه الخدمة.",
     "Aucun modèle payant à essayer pour ce service.": "لا يوجد نموذج مدفوع لتجربته في هذه الخدمة.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: سطر جديد · Ctrl + Enter: ابدأ التركيز",
     "Espace disque": "مساحة القرص",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "ما يحفظه Jarvis على حاسوبك، حسب الفئة. تُحذف مثبّتات التحديث القديمة عند كل تشغيل.",
     "Calculer l'espace utilisé": "احسب المساحة المستخدمة",

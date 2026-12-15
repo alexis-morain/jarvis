@@ -1657,6 +1657,7 @@ I18N_PACKS.pt = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "Não consegui verificar agora. Tente mais tarde.",
     "Ajoute d'abord la clé de ce service.": "Adicione primeiro a chave deste serviço.",
     "Aucun modèle payant à essayer pour ce service.": "Nenhum modelo pago para testar neste serviço.",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: mudar de linha · Ctrl + Enter: iniciar o foco",
     "Espace disque": "Espaço em disco",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "O que o Jarvis guarda no teu computador, por categoria. Os instaladores de atualizações antigos são apagados a cada arranque.",
     "Calculer l'espace utilisé": "Calcular o espaço usado",

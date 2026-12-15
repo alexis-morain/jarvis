@@ -1657,6 +1657,7 @@ I18N_PACKS.hi = {
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "अभी जाँच नहीं हो सकी। बाद में फिर कोशिश करें।",
     "Ajoute d'abord la clé de ce service.": "पहले इस सेवा की कुंजी जोड़ें।",
     "Aucun modèle payant à essayer pour ce service.": "इस सेवा के लिए आज़माने को कोई पेड मॉडल नहीं है।",
+    "Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus": "Enter: नई पंक्ति · Ctrl + Enter: फ़ोकस शुरू करें",
     "Espace disque": "डिस्क स्थान",
     "Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.": "Jarvis आपके कंप्यूटर पर क्या सहेजता है, श्रेणी के अनुसार। पुराने अपडेट इंस्टॉलर हर शुरुआत पर हटा दिए जाते हैं।",
     "Calculer l'espace utilisé": "उपयोग किया गया स्थान गिनें",

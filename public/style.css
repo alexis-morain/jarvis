@@ -957,6 +957,9 @@ body.focus-on .focus-dot { display: block; }
 .focus-box { max-width: 520px; }
 .f-label { display: block; font-size: .88rem; font-weight: 600; color: var(--ink); margin: 14px 0 var(--espace-6); }
 #focus-task, #focus-distractions { width: 100%; }
+#focus-task { resize: vertical; min-height: 3.2em; max-height: 240px; overflow-y: auto; }
+/* a task written on several lines keeps them (#410) */
+#focus-live-task, #focus-done-task, #focus-history .fh-top b { white-space: pre-line; overflow-wrap: anywhere; }
 .f-durations { display: flex; flex-wrap: wrap; gap: var(--espace-8); align-items: center; }
 .f-durations button { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--fond-surface); border-radius: var(--arrondi-pilule); padding: var(--espace-8) 14px; cursor: pointer; color: var(--ink); }
 .f-durations button.on { background: var(--lav); border-color: var(--couleur-violet-400); color: var(--texte-accent-sombre); font-weight: 600; }
