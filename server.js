@@ -2152,7 +2152,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url === "/api/agenda") {
       const force = /[?&]refresh=1/.test(req.url);
       const c = await agenda.refresh(force);
-      return sendJson(res, 200, { configured: Boolean(agenda.getUrl()), error: c.error, updatedAt: c.updatedAt, events: c.events });
+      return sendJson(res, 200, { configured: Boolean(agenda.getUrl()), error: c.error, updatedAt: c.updatedAt, events: c.events, me: c.me || [] });
     }
     if (req.method === "GET" && url === "/api/agenda/now") {
       await agenda.refresh();
