@@ -129,7 +129,10 @@ async function callGemini(apiKey, model, parts, generationConfig, timeout = 1200
 function geminiPrompt({ language, attendees = [], hasMic, hasPc, words }) {
   const who = attendees.map((a) => (typeof a === "string" ? a : a.name || a.email)).filter(Boolean);
   return [
-    `Tu transcris un extrait d'une réunion (le plus souvent en ${languageName(language || "fr")} ; transcris chaque phrase dans la langue où elle est dite).`,
+    // #412: "auto" = no expected language, the meeting may be in any of them
+    language === "auto"
+      ? "Tu transcris un extrait d'une réunion. Transcris chaque phrase dans la langue où elle est dite."
+      : `Tu transcris un extrait d'une réunion (le plus souvent en ${languageName(language || "fr")} ; transcris chaque phrase dans la langue où elle est dite).`,
     hasMic && hasPc
       ? "Tu reçois deux pistes audio du même extrait, synchronisées : la piste 1 « micro » est le micro de l'utilisateur (c'est lui, « Moi ») ; la piste 2 « pc » est le son de son ordinateur (les autres participants de la visio)."
       : hasMic
@@ -180,7 +183,11 @@ async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav
   const type = String(mime).split(";")[0];
   form.append("file", new Blob([buf], { type }), "audio." + (EXT[type] || "wav"));
   form.append("model", model || "whisper-1");
-  if (language) form.append("language", String(language).slice(0, 2));
+  // #412: forcing a language makes Whisper translate a quiet or noisy chunk spoken in another one. "auto" lets it
+  // detect the language: whisper-server needs the word (its own default is English), online services the field left out.
+  if (language === "auto") { if (isLocal) form.append("language", "auto"); }
+  else if (language) form.append("language", String(language).slice(0, 2));
+  else if (isLocal) form.append("language", "auto");
   form.append("temperature", "0");
   // Whisper-style models take the vocabulary as a prompt.
   const hint = dictionary.wordsHint();
@@ -205,6 +212,14 @@ async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav
   if (res.status === 401 || res.status === 403) return fail("badKey", `${base} ${res.status} ${msg}`, info);
   if (res.status === 429) return fail("quota", `${base} ${res.status} ${msg}`, info);
   return fail(res.status >= 500 ? (isLocal ? "localDown" : "down") : "refused", `${base} ${res.status} ${typeof msg === "string" ? msg : JSON.stringify(msg)}`, info);
+}
+
+// The language Whisper detected, as a 2-letter code: OpenAI and Groq answer "english", whisper-server "en".
+const LANG_NAMES = { english: "en", french: "fr", spanish: "es", german: "de", italian: "it", portuguese: "pt", russian: "ru", chinese: "zh", japanese: "ja", hindi: "hi", bengali: "bn", arabic: "ar", dutch: "nl", polish: "pl", turkish: "tr", ukrainian: "uk", korean: "ko", catalan: "ca", swedish: "sv" };
+function langCode(v) {
+  const t = String(v || "").trim().toLowerCase();
+  if (/^[a-z]{2}$/.test(t)) return t;
+  return LANG_NAMES[t] || "";
 }
 
 function segmentsFrom(data, duration) {
@@ -246,7 +261,7 @@ function wavSeconds(buf) {
 // One request per track: both are counted, with their seconds of audio (#365).
 async function perTrack(tracks, run) {
   const out = {};
-  let headers, requests = 0, audioSeconds = 0;
+  let headers, requests = 0, audioSeconds = 0, language = "";
   for (const track of ["mic", "pc"]) {
     if (!tracks[track]) continue;
     const r = await run(tracks[track], track);
@@ -255,10 +270,11 @@ async function perTrack(tracks, run) {
     if (r.retry) return { ...r, requests, audioSeconds };
     out[track] = r.segments;
     headers = r.headers;
+    if (!language && r.language && r.segments.length) language = r.language;
   }
   const pc = (out.pc || []).map((s) => ({ ...s, track: "pc", speaker: "Les autres" }));
   const mic = dropEcho(out.mic || [], pc).map((s) => ({ ...s, track: "mic", speaker: "Moi" }));
-  return { headers, requests, audioSeconds, segments: mic.concat(pc).sort((a, b) => a.start_time - b.start_time) };
+  return { headers, requests, audioSeconds, language, segments: mic.concat(pc).sort((a, b) => a.start_time - b.start_time) };
 }
 
 
@@ -300,9 +316,9 @@ async function chunkWith(item, tracks, { settings, keys, language, opts }) {
   }
   const r = await perTrack(tracks, async (buf) => {
     const x = await run(buf);
-    return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration), headers: x.headers };
+    return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration), headers: x.headers, language: langCode(x.data && x.data.language) };
   });
-  return r.retry ? asStep(r) : { ok: true, segments: r.segments, headers: r.headers, requests: r.requests, audioSeconds: r.audioSeconds };
+  return r.retry ? asStep(r) : { ok: true, segments: r.segments, headers: r.headers, requests: r.requests, audioSeconds: r.audioSeconds, language: r.language };
 }
 
 function usedBy(item) {
@@ -323,7 +339,7 @@ async function transcribeChunk(input, opts = {}) {
   if (!tracks.mic && !tracks.pc) return { segments: [] };
   const r = await chain.run(listOf("transcription", settings), (item) => chunkWith(item, tracks, { settings, keys, language, opts }),
     { states: cfg.states, keyPrint: keyPrint("transcription", settings, keys), switchAll: true, ...(opts.onFailure ? { onFailure: opts.onFailure } : {}) });
-  if (r.ok) return { segments: r.segments, used: usedBy(r.item), via: chain.labelOf(r.item) };
+  if (r.ok) return { segments: r.segments, used: usedBy(r.item), via: chain.labelOf(r.item), language: r.language || "" };
   if (r.empty) return fail("noModel");
   if (r.paused) return fail("allPaused");
   return { retry: true, error: r.error, code: r.code };
@@ -395,7 +411,7 @@ function liveReady(settings = cfg.getSettings(), keys = cfg.getKeys()) {
 // handlers: onText, onInterim, onState, onEnd (see stt-live.js). The dictionary words bias the recognition.
 function openLive(handlers = {}) {
   const settings = cfg.getSettings();
-  return liveStt.createStream({ apiKey: cfg.getKeys().GEMINI_API_KEY, language: settings.language || "fr", words: dictionary.read().words, ...handlers });
+  return liveStt.createStream({ apiKey: cfg.getKeys().GEMINI_API_KEY, language: (settings.meetingLanguage && settings.meetingLanguage !== "auto" ? settings.meetingLanguage : settings.language) || "fr", words: dictionary.read().words, ...handlers });
 }
 
 // Local engine: whisper.cpp's whisper-server, downloaded on first use and run on 127.0.0.1 only.
@@ -606,8 +622,9 @@ const local = (() => {
 })();
 
 module.exports = {
+  langCode,
   configure, transcribeChunk, transcribeClip, isReady, usable, currentEngine, transcriptionHost, local, liveReady, openLive,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
   LOCAL_MODELS, MSG,
-  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep, clipTimeout, wavSeconds, perTrack },
+  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep, clipTimeout, wavSeconds, perTrack, openaiTranscribe },
 };

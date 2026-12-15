@@ -1940,6 +1940,9 @@ I18N_PACKS.it = {
     "✓ Anciens installeurs supprimés.": "✓ Vecchi installer eliminati.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Una sola pressione degli stessi tasti ferma il vivavoce e la dettatura continua.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Per cambiare questi tasti: Impostazioni > Voce > Scorciatoie da tastiera.",
+    "Langue de la réunion": "Lingua della riunione",
+    "Détection automatique (recommandé)": "Rilevamento automatico (consigliato)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automatico: la lingua parlata viene riconosciuta in ogni segmento, e quella prevalente nella riunione serve per i passaggi deboli o rumorosi. Scegli una lingua solo se il rilevamento sbaglia. Il resoconto resta nella lingua di Jarvis.",
   },
   rules: {
     "^Ranger dans (.+) \\((\\d+) opérations?\\) :$": "Riordina in $1 (operazioni: $2):",

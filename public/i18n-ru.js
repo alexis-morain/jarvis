@@ -1673,6 +1673,9 @@ I18N_PACKS.ru = {
     "✓ Anciens installeurs supprimés.": "✓ Старые установщики удалены.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Одно нажатие тех же клавиш останавливает режим без рук и непрерывную диктовку.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Чтобы изменить эти клавиши: Настройки > Голос > Сочетания клавиш.",
+    "Langue de la réunion": "Язык встречи",
+    "Détection automatique (recommandé)": "Автоопределение (рекомендуется)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Автоматически: язык речи определяется в каждом фрагменте, а преобладающий на встрече используется для тихих или шумных отрывков. Выбирай язык, только если определение ошибается. Итог остаётся на языке Jarvis.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

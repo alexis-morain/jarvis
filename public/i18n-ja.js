@@ -1673,6 +1673,9 @@ I18N_PACKS.ja = {
     "✓ Anciens installeurs supprimés.": "✓ 古いインストーラーを削除しました。",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "同じキーを1回押すと、ハンズフリーと連続ディクテーションが止まります。",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "これらのキーを変更するには：設定 > 音声 > キーボードショートカット。",
+    "Langue de la réunion": "会議の言語",
+    "Détection automatique (recommandé)": "自動検出（推奨）",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "自動：各区間で話されている言語を認識し、会議で主に使われている言語を小さな声や雑音の多い部分に使います。検出が間違う場合だけ言語を選んでください。議事録は Jarvis の言語のままです。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

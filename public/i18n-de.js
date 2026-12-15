@@ -1940,6 +1940,9 @@ I18N_PACKS.de = {
     "✓ Anciens installeurs supprimés.": "✓ Alte Installer gelöscht.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Ein einfacher Druck auf dieselben Tasten beendet Freisprechen und Dauerdiktat.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Um diese Tasten zu ändern: Einstellungen > Stimme > Tastenkürzel.",
+    "Langue de la réunion": "Sprache des Meetings",
+    "Détection automatique (recommandé)": "Automatische Erkennung (empfohlen)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automatisch: Die gesprochene Sprache wird in jedem Abschnitt erkannt, und die im Meeting vorherrschende dient für leise oder verrauschte Passagen. Wähle eine Sprache nur, wenn die Erkennung sich irrt. Die Zusammenfassung bleibt in der Sprache von Jarvis.",
   },
   rules: {
     "^Ranger dans (.+) \\((\\d+) opérations?\\) :$": "Aufräumen in $1 ($2 Operation(en)):",

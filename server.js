@@ -118,6 +118,8 @@ function readSettings() {
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
+    // #412: the language spoken in meetings ("auto" = detected), apart from the interface's
+    meetingLanguage: languages.isLanguage(s.meetingLanguage) ? s.meetingLanguage : "auto",
     memoryBudget: memory.budgetOf(s.memoryBudget),
     // #221: ask before saving what Jarvis learns (on by default), end-of-session review (off by default)
     learnAsk: s.learnAsk !== false,
@@ -244,6 +246,8 @@ function saveSettings(patch) {
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
+    // #412: the language spoken in meetings ("auto" = detected), apart from the interface's
+    meetingLanguage: languages.isLanguage(s.meetingLanguage) ? s.meetingLanguage : "auto",
     memoryBudget: memory.budgetOf(s.memoryBudget),
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
@@ -974,7 +978,7 @@ stt.configure({
 transcribe.init({
   meetings,
   dataDir: DATA_DIR,
-  getLanguage: () => readSettings().language,
+  getMeetingLanguage: () => readSettings().meetingLanguage,   // #412: never the interface's language
   notify: sendTranscript,
   onHealth: sendTranscriptionHealth,
   onFinal: (id) => summary.onTranscriptFinal(id),
@@ -2174,7 +2178,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (req.method === "GET" && url === "/api/meeting/current") { const st = meetings.publicState(); return sendJson(res, 200, { ...st, transcription: transcribe.health(), liveText: st.id ? transcribe.liveView(st.id) : null }); }
+    if (req.method === "GET" && url === "/api/meeting/current") { const st = meetings.publicState(); return sendJson(res, 200, { ...st, transcription: transcribe.health(), liveText: st.id ? transcribe.liveView(st.id) : null, meetingLanguage: readSettings().meetingLanguage }); }
     if (req.method === "POST" && url === "/api/meeting/start") {
       const body = await readBody(req);
       const unavailable = windowsOnly("meeting");

@@ -1673,6 +1673,9 @@ I18N_PACKS.pt = {
     "✓ Anciens installeurs supprimés.": "✓ Instaladores antigos apagados.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Um único toque nas mesmas teclas para o modo mãos livres e o ditado contínuo.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Para mudar estas teclas: Definições > Voz > Atalhos de teclado.",
+    "Langue de la réunion": "Língua da reunião",
+    "Détection automatique (recommandé)": "Deteção automática (recomendado)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automático: a língua falada é reconhecida em cada trecho, e a que domina a reunião é usada nas passagens fracas ou com ruído. Escolhe uma língua só se a deteção errar. A ata fica na língua do Jarvis.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
