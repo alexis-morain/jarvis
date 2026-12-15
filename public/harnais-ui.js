@@ -8,6 +8,7 @@
   const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
 
   let state = null;
+  let loadFailed = false;
 
   // the label of one harness is inserted into a translated template ({h} keeps its place)
   const fmt = (s, vars) => T(s).replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] !== undefined ? vars[k] : "{" + k + "}"));
@@ -50,16 +51,32 @@
   function msg(t) { $("harnais-msg").textContent = t || ""; }
 
   function render() {
-    if (!state) return;
-    if (!$("harnais-dir").value) $("harnais-dir").value = state.dir || state.effectiveDir;
     const list = $("harnais-list");
     list.innerHTML = "";
+    $("harnais-migrate").disabled = !state;
+    if (!state) return;
+    if (!$("harnais-dir").value) $("harnais-dir").value = state.dir || state.effectiveDir || "";
     for (const h of state.harnesses) list.append(row(h));
   }
 
+  // the server refuses a read without X-Jarvis (#440): a refusal is said, never shown as an empty state
   async function load() {
-    try { state = await (await fetch("/api/harnais")).json(); } catch (_) { state = null; return; }
+    let d;
+    try {
+      const r = await fetch("/api/harnais", { headers: { "X-Jarvis": "1" } });
+      d = await r.json();
+    } catch (_) { d = { error: T("Impossible de joindre le moteur de Jarvis.") }; }
+    if (!d || d.error || !Array.isArray(d.harnesses)) {
+      state = null;
+      render();
+      msg(fmt("Impossible de lire le dossier des harnais : {e}", { e: T((d && d.error) || "réponse inattendue") }));
+      loadFailed = true;
+      return;
+    }
+    state = d;
     render();
+    if (loadFailed) msg("");   // clear only the read error, not a migration result
+    loadFailed = false;
   }
 
   $("harnais-migrate").addEventListener("click", async () => {

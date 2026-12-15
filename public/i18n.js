@@ -127,8 +127,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Agent appelé": "Agent called",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Fewer than 3 letters: it can't be called by its name in hands-free mode.",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Common word: in hands-free mode, it only answers when its name follows “hey” or “ok”, to avoid false triggers.",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Every agent also answers to its name, at the start of a sentence, here as in hands-free mode: “Nora, summarise the meeting”, “Timo, 25 minutes on the report”, “Hey Notes, buy bread”, or the name of an agent you added. A name changed on its card is recognised straight away.",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "In hands-free mode, every agent answers to its name: “Nora, summarise the meeting”, “Timo, 25 minutes”, “Hey Notes, buy bread”, or the name of an agent you added.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "Every agent also answers to its name, at the start of a sentence, here as in hands-free mode: “Jarvis, what time is it?”, or “Hey Léa, proofread this email” for an agent you added under the name Léa. A name changed in its profile is recognised right away.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "Pick an agent to get started.",
     "Personnaliser l'agent": "Customise the agent",
@@ -1673,6 +1672,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Impossible de lancer le harnais.": "Couldn't start the harness.",
     "Impossible d'ouvrir le terminal.": "Couldn't open the terminal.",
     "Aucun terminal trouvé sur cet ordinateur.": "No terminal found on this computer.",
+    "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Can't read the saved harnesses: saving is blocked so they aren't erased.",
+    "Impossible de lire les discussions et les harnais de l'app Code.": "Can't read the Code app's discussions and harnesses.",
+    "Impossible de lire le dossier des harnais : {e}": "Can't read the harnesses folder: {e}",
+    "réponse inattendue": "unexpected response",
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
     "Clique sur la sphère, ou maintiens Ctrl + Espace pour parler": "Click the sphere, or hold Ctrl + Space to talk",
     "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Espace": "Say “Jarvis” followed by your question, or hold Ctrl + Space",
@@ -1714,6 +1717,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "✓ Anciens installeurs supprimés.": "✓ Old installers deleted.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "A single press on the same keys stops hands-free and continuous dictation.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "To change these keys: Settings > Voice > Keyboard shortcuts.",
+    "Langue de la réunion": "Meeting language",
+    "Détection automatique (recommandé)": "Automatic detection (recommended)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automatic: the spoken language is recognised in each chunk, and the one that dominates the meeting is used for quiet or noisy passages. Choose a language only if detection gets it wrong. The summary stays in Jarvis's language.",
   };
   // sentences with a variable part
   const RULES = [

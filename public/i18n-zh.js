@@ -104,8 +104,7 @@ I18N_PACKS.zh = {
     "Agent appelé": "已呼叫智能体",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "少于 3 个字母：在免提模式下无法用名字呼叫它。",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "常用词：在免提模式下，只有在名字前说“hey”或“ok”时它才会响应，以免误触发。",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "每个智能体也会响应自己的名字（放在句首），在这里和免提模式下都可以：“Nora，总结一下会议”、“Timo，25 分钟写报告”、“Hey Notes，买面包”，或你添加的智能体的名字。在卡片中修改的名字会立即生效。",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "在免提模式下，每个智能体都会响应自己的名字：“Nora，总结一下会议”、“Timo，25 分钟”、“Hey Notes，买面包”，或你添加的智能体的名字。",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "每个智能体在句首被叫到名字时也会回应，这里和免提模式都一样：「Jarvis，现在几点？」，或者对你以 Léa 为名添加的智能体说「嘿 Léa，校对一下这封邮件」。在资料中修改的名字会立即被识别。",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "选择一个助手开始。",
     "Personnaliser l'agent": "自定义助手",
@@ -1673,6 +1672,9 @@ I18N_PACKS.zh = {
     "✓ Anciens installeurs supprimés.": "✓ 已删除旧安装程序。",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "再按一次相同的按键即可停止免提和连续听写。",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "更改这些按键：设置 > 语音 > 键盘快捷键。",
+    "Langue de la réunion": "会议语言",
+    "Détection automatique (recommandé)": "自动检测（推荐）",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "自动：每个片段都会识别所说的语言，会议中占主导的语言用于声音较弱或嘈杂的片段。只有在检测出错时才选择语言。会议纪要仍使用 Jarvis 的语言。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2267,4 +2269,14 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "问题太长（$1 个字符，最多 $2 个）。",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Harness 在 $1 秒内没有回答：问题已放弃。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "无法读取 Code 应用的对话和 harness。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "无法读取已保存的 harness：为避免将其清除，已阻止保存。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "无法读取 harness 文件夹：{e}",
+  "réponse inattendue": "意外的响应",
 });

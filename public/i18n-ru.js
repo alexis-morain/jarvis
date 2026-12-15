@@ -104,8 +104,7 @@ I18N_PACKS.ru = {
     "Agent appelé": "Вызван агент",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Меньше 3 букв: агента нельзя будет позвать по имени в режиме «без рук».",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Обычное слово: в режиме «без рук» агент откликается, только если перед именем сказать «эй» или «ок», чтобы избежать ложных срабатываний.",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Каждый агент также откликается на своё имя в начале фразы — здесь и в режиме «без рук»: «Нора, подведи итоги встречи», «Тимо, 25 минут на отчёт», «Эй, Notes, купить хлеб» или имя добавленного тобой агента. Имя, изменённое в карточке, распознаётся сразу.",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "В режиме «без рук» каждый агент откликается на своё имя: «Нора, подведи итоги встречи», «Тимо, 25 минут», «Эй, Notes, купить хлеб» или имя добавленного тобой агента.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "Каждый агент также отзывается на своё имя в начале фразы — здесь и в режиме без рук: «Jarvis, который час?» или «Эй, Léa, проверь это письмо» для агента, которого ты добавил под именем Léa. Имя, изменённое в его карточке, распознаётся сразу.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "Выберите агента, чтобы начать.",
     "Personnaliser l'agent": "Настроить агента",
@@ -1673,6 +1672,9 @@ I18N_PACKS.ru = {
     "✓ Anciens installeurs supprimés.": "✓ Старые установщики удалены.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Одно нажатие тех же клавиш останавливает режим без рук и непрерывную диктовку.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Чтобы изменить эти клавиши: Настройки > Голос > Сочетания клавиш.",
+    "Langue de la réunion": "Язык встречи",
+    "Détection automatique (recommandé)": "Автоопределение (рекомендуется)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Автоматически: язык речи определяется в каждом фрагменте, а преобладающий на встрече используется для тихих или шумных отрывков. Выбирай язык, только если определение ошибается. Итог остаётся на языке Jarvis.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2267,4 +2269,14 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Слишком длинный вопрос ($1 символов, максимум $2).",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Харнесс не ответил за $1 с: вопрос отменён.",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Не удалось прочитать обсуждения и харнессы приложения Code.",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Не удалось прочитать сохранённые харнессы: сохранение заблокировано, чтобы их не стереть.",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "Не удалось прочитать папку харнессов: {e}",
+  "réponse inattendue": "неожиданный ответ",
 });

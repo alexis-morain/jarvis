@@ -104,8 +104,7 @@ I18N_PACKS.ja = {
     "Agent appelé": "エージェントを呼び出しました",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "3 文字未満：ハンズフリーでは名前で呼び出せません。",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "よく使う語：誤作動を防ぐため、ハンズフリーでは名前の前に「ヘイ」か「OK」と言ったときだけ応答します。",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "各エージェントは文の最初に名前を呼ぶと応答します（ここでもハンズフリーでも）：「Nora、会議を要約して」「Timo、レポートに 25 分」「ヘイ Notes、パンを買う」、または追加したエージェントの名前。カードで変えた名前はすぐに認識されます。",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "ハンズフリーでは、各エージェントが自分の名前に応答します：「Nora、会議を要約して」「Timo、25 分」「ヘイ Notes、パンを買う」、または追加したエージェントの名前。",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "各エージェントは文の最初に名前を呼ばれると応答します（ここでもハンズフリーモードでも）：「Jarvis、今何時？」、または Léa という名前で追加したエージェントなら「ねえ Léa、このメールを校正して」。プロフィールで変更した名前はすぐに認識されます。",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "エージェントを選んで始めましょう。",
     "Personnaliser l'agent": "エージェントをカスタマイズ",
@@ -1673,6 +1672,9 @@ I18N_PACKS.ja = {
     "✓ Anciens installeurs supprimés.": "✓ 古いインストーラーを削除しました。",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "同じキーを1回押すと、ハンズフリーと連続ディクテーションが止まります。",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "これらのキーを変更するには：設定 > 音声 > キーボードショートカット。",
+    "Langue de la réunion": "会議の言語",
+    "Détection automatique (recommandé)": "自動検出（推奨）",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "自動：各区間で話されている言語を認識し、会議で主に使われている言語を小さな声や雑音の多い部分に使います。検出が間違う場合だけ言語を選んでください。議事録は Jarvis の言語のままです。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2267,4 +2269,14 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "質問が長すぎます（$1 文字、最大 $2 文字）。",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "ハーネスが $1 秒以内に答えませんでした：質問を中止しました。",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Code アプリの会話とハーネスを読み込めませんでした。",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "保存済みのハーネスを読み込めませんでした：消さないよう、保存をブロックしています。",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "ハーネスのフォルダーを読み込めませんでした：{e}",
+  "réponse inattendue": "予期しない応答",
 });

@@ -104,8 +104,7 @@ I18N_PACKS.ar = {
     "Agent appelé": "تم استدعاء الوكيل",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "أقل من 3 أحرف: لن يمكن مناداته باسمه في وضع التحدث الحر.",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "كلمة شائعة: في وضع التحدث الحر، لا يستجيب إلا إذا سبق اسمَه «هاي» أو «أوكي»، لتجنب التشغيل الخاطئ.",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "يستجيب كل وكيل أيضًا لاسمه في بداية الجملة، هنا وفي وضع التحدث الحر: «Nora، لخّصي الاجتماع»، «Timo، 25 دقيقة على التقرير»، «هاي Notes، شراء خبز»، أو اسم وكيل أضفته. الاسم الذي تغيّره في بطاقته يُتعرَّف عليه فورًا.",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "في وضع التحدث الحر، يستجيب كل وكيل لاسمه: «Nora، لخّصي الاجتماع»، «Timo، 25 دقيقة»، «هاي Notes، شراء خبز»، أو اسم وكيل أضفته.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "يستجيب كل وكيل أيضًا لاسمه في بداية الجملة، هنا كما في وضع التحدث الحر: «Jarvis، كم الساعة؟»، أو «هاي Léa، راجعي هذا البريد» لوكيل أضفته باسم Léa. يُتعرَّف على الاسم المُغيَّر في بطاقته فورًا.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "اختر وكيلًا للبدء.",
     "Personnaliser l'agent": "تخصيص الوكيل",
@@ -1673,6 +1672,9 @@ I18N_PACKS.ar = {
     "✓ Anciens installeurs supprimés.": "✓ حُذفت المثبّتات القديمة.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "ضغطة واحدة على المفاتيح نفسها توقف وضع التحدث الحر والإملاء المتواصل.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "لتغيير هذه المفاتيح: الإعدادات > الصوت > اختصارات لوحة المفاتيح.",
+    "Langue de la réunion": "لغة الاجتماع",
+    "Détection automatique (recommandé)": "اكتشاف تلقائي (موصى به)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "تلقائي: تُكتشف اللغة المنطوقة في كل مقطع، وتُستخدم اللغة الغالبة في الاجتماع للمقاطع الضعيفة أو المشوشة. اختر لغة فقط إذا أخطأ الاكتشاف. يبقى المحضر بلغة Jarvis.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2267,4 +2269,14 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "السؤال طويل جدًا ($1 حرفًا، و$2 كحد أقصى).",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "لم تُجب أداة البرمجة خلال $1 ث: أُلغي السؤال.",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "تعذّرت قراءة محادثات تطبيق Code وأدواته.",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "تعذّرت قراءة الأدوات المحفوظة: الحفظ موقوف كي لا تُمحى.",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "تعذّرت قراءة مجلد الأدوات: {e}",
+  "réponse inattendue": "استجابة غير متوقعة",
 });

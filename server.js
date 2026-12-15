@@ -44,7 +44,7 @@ const appCode = require("./app-code");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.51.0";
+const VERSION = "1.51.1";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -118,6 +118,8 @@ function readSettings() {
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
+    // #412: the language spoken in meetings ("auto" = detected), apart from the interface's
+    meetingLanguage: languages.isLanguage(s.meetingLanguage) ? s.meetingLanguage : "auto",
     memoryBudget: memory.budgetOf(s.memoryBudget),
     // #221: ask before saving what Jarvis learns (on by default), end-of-session review (off by default)
     learnAsk: s.learnAsk !== false,
@@ -244,6 +246,8 @@ function saveSettings(patch) {
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
+    // #412: the language spoken in meetings ("auto" = detected), apart from the interface's
+    meetingLanguage: languages.isLanguage(s.meetingLanguage) ? s.meetingLanguage : "auto",
     memoryBudget: memory.budgetOf(s.memoryBudget),
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
@@ -974,7 +978,7 @@ stt.configure({
 transcribe.init({
   meetings,
   dataDir: DATA_DIR,
-  getLanguage: () => readSettings().language,
+  getMeetingLanguage: () => readSettings().meetingLanguage,   // #412: never the interface's language
   notify: sendTranscript,
   onHealth: sendTranscriptionHealth,
   onFinal: (id) => summary.onTranscriptFinal(id),
@@ -1947,9 +1951,10 @@ const server = http.createServer(async (req, res) => {
 
     // ---- App Code (#344): harnesses, folder discussions, terminal launch, quick question ----
     // These routes start programs on this computer, so only Jarvis's own page may call them
-    // (exact Origin plus the X-Jarvis header, which a foreign page cannot send without CORS).
+    // (X-Jarvis header, which a foreign page cannot send without CORS, plus the exact Origin). A same-origin
+    // GET carries no Origin in the browser (#427), so a read is accepted without one, like /api/harnais.
     if (url.startsWith("/api/code")) {
-      const fromPage = req.headers["x-jarvis"] === "1" && req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h);
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
       if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
       const codeState = () => {
         const st = readSettings().appCode;
@@ -2147,7 +2152,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url === "/api/agenda") {
       const force = /[?&]refresh=1/.test(req.url);
       const c = await agenda.refresh(force);
-      return sendJson(res, 200, { configured: Boolean(agenda.getUrl()), error: c.error, updatedAt: c.updatedAt, events: c.events });
+      return sendJson(res, 200, { configured: Boolean(agenda.getUrl()), error: c.error, updatedAt: c.updatedAt, events: c.events, me: c.me || [] });
     }
     if (req.method === "GET" && url === "/api/agenda/now") {
       await agenda.refresh();
@@ -2174,7 +2179,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (req.method === "GET" && url === "/api/meeting/current") { const st = meetings.publicState(); return sendJson(res, 200, { ...st, transcription: transcribe.health(), liveText: st.id ? transcribe.liveView(st.id) : null }); }
+    if (req.method === "GET" && url === "/api/meeting/current") { const st = meetings.publicState(); return sendJson(res, 200, { ...st, transcription: transcribe.health(), liveText: st.id ? transcribe.liveView(st.id) : null, meetingLanguage: readSettings().meetingLanguage }); }
     if (req.method === "POST" && url === "/api/meeting/start") {
       const body = await readBody(req);
       const unavailable = windowsOnly("meeting");

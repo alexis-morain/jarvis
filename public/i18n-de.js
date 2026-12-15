@@ -95,8 +95,7 @@ I18N_PACKS.de = {
     "Agent appelé": "Aufgerufener Agent",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Weniger als 3 Buchstaben: Er kann im Freisprechen nicht mit seinem Namen aufgerufen werden.",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Gebräuchliches Wort: Im Freisprechen antwortet er nur, wenn seinem Namen „sag“ oder „ok“ vorausgeht, um Fehlauslösungen zu vermeiden.",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Jeder Agent antwortet auch auf seinen Namen, am Satzanfang, hier wie im Freisprechen: „Nora, fass die Besprechung zusammen“, „Timo, 25 Minuten für den Bericht“, „Sag Notizen, Brot kaufen“ oder der Name eines Agenten, den du hinzugefügt hast. Ein in seiner Karte geänderter Name wird sofort erkannt.",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "Im Freisprechen antwortet jeder Agent auf seinen Namen: „Nora, fass die Besprechung zusammen“, „Timo, 25 Minuten“, „Sag Notizen, Brot kaufen“ oder der Name eines Agenten, den du hinzugefügt hast.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "Jeder Agent antwortet auch auf seinen Namen, am Satzanfang, hier wie im Freisprechmodus: „Jarvis, wie spät ist es?“ oder „Hey Léa, lies diese Mail Korrektur“ für einen Agenten, den du unter dem Namen Léa hinzugefügt hast. Ein in seinem Profil geänderter Name wird sofort erkannt.",
     "Choisis un agent pour commencer.": "Wähle einen Agenten, um zu beginnen.",
     "Personnaliser l'agent": "Agent anpassen",
     "Personnaliser": "Anpassen",
@@ -1940,6 +1939,9 @@ I18N_PACKS.de = {
     "✓ Anciens installeurs supprimés.": "✓ Alte Installer gelöscht.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Ein einfacher Druck auf dieselben Tasten beendet Freisprechen und Dauerdiktat.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Um diese Tasten zu ändern: Einstellungen > Stimme > Tastenkürzel.",
+    "Langue de la réunion": "Sprache des Meetings",
+    "Détection automatique (recommandé)": "Automatische Erkennung (empfohlen)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automatisch: Die gesprochene Sprache wird in jedem Abschnitt erkannt, und die im Meeting vorherrschende dient für leise oder verrauschte Passagen. Wähle eine Sprache nur, wenn die Erkennung sich irrt. Die Zusammenfassung bleibt in der Sprache von Jarvis.",
   },
   rules: {
     "^Ranger dans (.+) \\((\\d+) opérations?\\) :$": "Aufräumen in $1 ($2 Operation(en)):",
@@ -2142,3 +2144,13 @@ I18N_PACKS.de = {
     "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "Das Harness hat nicht innerhalb von $1 s geantwortet: Frage abgebrochen.",
   },
 };
+Object.assign(I18N_PACKS.de.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Die Unterhaltungen und Harnesses der Code-App können nicht gelesen werden.",
+});
+Object.assign(I18N_PACKS.de.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Die gespeicherten Harnesses können nicht gelesen werden: Speichern ist gesperrt, damit sie nicht gelöscht werden.",
+});
+Object.assign(I18N_PACKS.de.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "Der Harness-Ordner kann nicht gelesen werden: {e}",
+  "réponse inattendue": "unerwartete Antwort",
+});

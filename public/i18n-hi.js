@@ -104,8 +104,7 @@ I18N_PACKS.hi = {
     "Agent appelé": "एजेंट बुलाया गया",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "3 अक्षरों से कम: हैंड्स-फ़्री में इसे नाम से नहीं बुलाया जा सकेगा।",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "आम शब्द: ग़लत ट्रिगर से बचने के लिए, हैंड्स-फ़्री में यह तभी जवाब देता है जब नाम से पहले “हे” या “ओके” कहा जाए।",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "हर एजेंट वाक्य की शुरुआत में अपना नाम सुनकर भी जवाब देता है, यहाँ भी और हैंड्स-फ़्री में भी: “Nora, मीटिंग का सार बताओ”, “Timo, रिपोर्ट पर 25 मिनट”, “हे Notes, ब्रेड ख़रीदनी है”, या आपके जोड़े गए एजेंट का नाम। कार्ड में बदला गया नाम तुरंत पहचाना जाता है।",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "हैंड्स-फ़्री में हर एजेंट अपने नाम पर जवाब देता है: “Nora, मीटिंग का सार बताओ”, “Timo, 25 मिनट”, “हे Notes, ब्रेड ख़रीदनी है”, या आपके जोड़े गए एजेंट का नाम।",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "हर एजेंट वाक्य की शुरुआत में अपना नाम सुनकर भी जवाब देता है, यहाँ भी और हैंड्स-फ़्री मोड में भी: “Jarvis, कितने बजे हैं?”, या Léa नाम से जोड़े गए एजेंट के लिए “हे Léa, यह मेल जाँच दो”। उसके प्रोफ़ाइल में बदला गया नाम तुरंत पहचाना जाता है।",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "शुरू करने के लिए एक एजेंट चुनें।",
     "Personnaliser l'agent": "एजेंट को अनुकूलित करें",
@@ -1673,6 +1672,9 @@ I18N_PACKS.hi = {
     "✓ Anciens installeurs supprimés.": "✓ पुराने इंस्टॉलर हटा दिए गए।",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "उन्हीं कुंजियों को एक बार दबाने से हैंड्स-फ़्री और लगातार डिक्टेशन रुक जाते हैं।",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "ये कुंजियाँ बदलने के लिए: सेटिंग्स > आवाज़ > कीबोर्ड शॉर्टकट।",
+    "Langue de la réunion": "मीटिंग की भाषा",
+    "Détection automatique (recommandé)": "स्वचालित पहचान (अनुशंसित)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "स्वचालित: हर हिस्से में बोली गई भाषा पहचानी जाती है, और मीटिंग में प्रमुख भाषा धीमे या शोर वाले हिस्सों के लिए इस्तेमाल होती है। भाषा तभी चुनें जब पहचान गलत हो। सारांश Jarvis की भाषा में ही रहता है।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2267,4 +2269,14 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "सवाल बहुत लंबा है ($1 अक्षर, अधिकतम $2)।",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "हार्नेस ने $1 सेकंड में जवाब नहीं दिया: सवाल छोड़ दिया गया।",
+});
+Object.assign(I18N_PACKS.hi.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Code ऐप की बातचीत और हार्नेस पढ़े नहीं जा सके।",
+});
+Object.assign(I18N_PACKS.hi.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "सहेजे गए हार्नेस पढ़े नहीं जा सके: उन्हें मिटने से बचाने के लिए सहेजना रोका गया है।",
+});
+Object.assign(I18N_PACKS.hi.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "हार्नेस फ़ोल्डर पढ़ा नहीं जा सका: {e}",
+  "réponse inattendue": "अप्रत्याशित जवाब",
 });

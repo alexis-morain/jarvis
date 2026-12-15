@@ -95,8 +95,7 @@ I18N_PACKS.it = {
     "Agent appelé": "Agente chiamato",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Meno di 3 lettere: non potrà essere chiamato per nome in vivavoce.",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Parola comune: in vivavoce risponde solo se il suo nome è preceduto da «ehi» o «ok», per evitare attivazioni involontarie.",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Ogni agente risponde anche al suo nome, a inizio frase, qui come in modalità vivavoce: «Nora, riassumi la riunione», «Timo, 25 minuti sul rapporto», «Ehi Notes, comprare il pane», o il nome di un agente che hai aggiunto. Un nome cambiato nella sua scheda viene riconosciuto subito.",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "In vivavoce, ogni agente risponde al suo nome: «Nora, riassumi la riunione», «Timo, 25 minuti», «Ehi Notes, comprare il pane», o il nome di un agente che hai aggiunto.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "Ogni agente risponde anche al suo nome, a inizio frase, qui come in modalità vivavoce: «Jarvis, che ore sono?», oppure «Ehi Léa, rileggi questa mail» per un agente che hai aggiunto con il nome Léa. Un nome cambiato nella sua scheda viene riconosciuto subito.",
     "Choisis un agent pour commencer.": "Scegli un agente per iniziare.",
     "Personnaliser l'agent": "Personalizza l'agente",
     "Personnaliser": "Personalizza",
@@ -1940,6 +1939,9 @@ I18N_PACKS.it = {
     "✓ Anciens installeurs supprimés.": "✓ Vecchi installer eliminati.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Una sola pressione degli stessi tasti ferma il vivavoce e la dettatura continua.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Per cambiare questi tasti: Impostazioni > Voce > Scorciatoie da tastiera.",
+    "Langue de la réunion": "Lingua della riunione",
+    "Détection automatique (recommandé)": "Rilevamento automatico (consigliato)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automatico: la lingua parlata viene riconosciuta in ogni segmento, e quella prevalente nella riunione serve per i passaggi deboli o rumorosi. Scegli una lingua solo se il rilevamento sbaglia. Il resoconto resta nella lingua di Jarvis.",
   },
   rules: {
     "^Ranger dans (.+) \\((\\d+) opérations?\\) :$": "Riordina in $1 (operazioni: $2):",
@@ -2142,3 +2144,13 @@ I18N_PACKS.it = {
     "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "L'harness non ha risposto entro $1 s: domanda abbandonata.",
   },
 };
+Object.assign(I18N_PACKS.it.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Impossibile leggere le discussioni e gli harness dell'app Code.",
+});
+Object.assign(I18N_PACKS.it.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Impossibile leggere gli harness salvati: il salvataggio è bloccato per non cancellarli.",
+});
+Object.assign(I18N_PACKS.it.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "Impossibile leggere la cartella degli harness: {e}",
+  "réponse inattendue": "risposta inattesa",
+});

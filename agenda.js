@@ -8,7 +8,7 @@ const REFRESH_MS = 5 * 60 * 1000;
 const DAY = 86400000;
 
 let file = null;
-let cache = { events: [], updatedAt: 0, error: "" };
+let cache = { events: [], updatedAt: 0, error: "", me: [] };
 let loading = null;
 
 function init(dataDir) { file = path.join(dataDir, "agenda.json"); }
@@ -20,11 +20,11 @@ function getUrl() { return String(readConfig().icalUrl || ""); }
 function saveUrl(url) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify({ icalUrl: url }, null, 2), "utf8");
-  cache = { events: [], updatedAt: 0, error: "" };
+  cache = { events: [], updatedAt: 0, error: "", me: [] };
 }
 function clearUrl() {
   try { fs.unlinkSync(file); } catch (_) {}
-  cache = { events: [], updatedAt: 0, error: "" };
+  cache = { events: [], updatedAt: 0, error: "", me: [] };
 }
 
 function unescapeText(v) {
@@ -82,6 +82,22 @@ function parseIcs(text) {
     }
   }
   return events;
+}
+
+// The calendar owner's address (#452), so the user is not listed among their own guests: Google names the
+// primary calendar after it (X-WR-CALNAME) and puts it in the iCal URL (/calendar/ical/<address>/private-…).
+function ownerEmails(text, url) {
+  const out = new Set();
+  const isMail = (s) => /^[^s@/]+@[^s@/]+.[^s@/]+$/.test(s);
+  const name = parseLines(text).find((l) => l.name === "X-WR-CALNAME");
+  if (name && isMail(name.value.trim())) out.add(name.value.trim().toLowerCase());
+  try {
+    for (const seg of new URL(url).pathname.split("/")) {
+      const d = decodeURIComponent(seg);
+      if (isMail(d)) out.add(d.toLowerCase());
+    }
+  } catch (_) {}
+  return [...out];
 }
 
 function person(l) {
@@ -200,7 +216,7 @@ function expand(startWall, rule, untilWall) {
   return out;
 }
 
-function buildEvents(raw, fromMs, toMs) {
+function buildEvents(raw, fromMs, toMs, me = []) {
   const overrides = new Map();
   for (const e of raw) {
     if (e.uid && e.recurrenceId) {
@@ -224,7 +240,7 @@ function buildEvents(raw, fromMs, toMs) {
       location: e.location || "",
       description: (e.description || "").slice(0, 2000),
       organizer: e.organizer || null,
-      attendees: e.attendees.slice(0, 50),
+      attendees: e.attendees.filter((a) => !me.includes(String(a.email || "").toLowerCase())).slice(0, 50),
       link: meet ? meet[0].replace(/[>)\]]+$/, "") : "",
     });
   };
@@ -282,13 +298,15 @@ function windowNow() {
 
 async function refresh(force = false) {
   const url = getUrl();
-  if (!url) { cache = { events: [], updatedAt: 0, error: "" }; return cache; }
+  if (!url) { cache = { events: [], updatedAt: 0, error: "", me: [] }; return cache; }
   if (!force && Date.now() - cache.updatedAt < REFRESH_MS) return cache;
   if (loading) return loading;
   loading = (async () => {
     try {
       const { from, to } = windowNow();
-      cache = { events: buildEvents(parseIcs(await download(url)), from, to), updatedAt: Date.now(), error: "" };
+      const text = await download(url);
+      const me = ownerEmails(text, url);
+      cache = { events: buildEvents(parseIcs(text), from, to, me), updatedAt: Date.now(), error: "", me };
     } catch (e) {
       cache = { ...cache, updatedAt: Date.now(), error: e.message || "Agenda illisible." };
     } finally {
@@ -323,4 +341,4 @@ function summaryForPrompt() {
 }
 
 module.exports = { init, getUrl, saveUrl, clearUrl, refresh, testUrl, startingNow, summaryForPrompt, get cache() { return cache; },
-  _test: { parseIcs, buildEvents } };
+  _test: { parseIcs, buildEvents, ownerEmails } };

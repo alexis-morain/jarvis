@@ -104,8 +104,7 @@ I18N_PACKS.pt = {
     "Agent appelé": "Agente chamado",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Menos de 3 letras: não poderá ser chamado pelo nome no modo mãos livres.",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Palavra comum: no modo mãos livres, só responde se o nome vier depois de “hey” ou “ok”, para evitar acionamentos por engano.",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Cada agente também responde ao seu nome, no início da frase, aqui e no modo mãos livres: “Nora, resuma a reunião”, “Timo, 25 minutos no relatório”, “Hey Notes, comprar pão”, ou o nome de um agente que você adicionou. Um nome alterado na ficha é reconhecido na hora.",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "No modo mãos livres, cada agente responde ao seu nome: “Nora, resuma a reunião”, “Timo, 25 minutos”, “Hey Notes, comprar pão”, ou o nome de um agente que você adicionou.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "Cada agente também responde ao seu nome, no início da frase, aqui como no modo mãos livres: «Jarvis, que horas são?», ou «Ei Léa, revisa este e-mail» para um agente que você adicionou com o nome Léa. Um nome alterado na ficha é reconhecido na hora.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "Escolha um agente para começar.",
     "Personnaliser l'agent": "Personalizar o agente",
@@ -1673,6 +1672,9 @@ I18N_PACKS.pt = {
     "✓ Anciens installeurs supprimés.": "✓ Instaladores antigos apagados.",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "Um único toque nas mesmas teclas para o modo mãos livres e o ditado contínuo.",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "Para mudar estas teclas: Definições > Voz > Atalhos de teclado.",
+    "Langue de la réunion": "Língua da reunião",
+    "Détection automatique (recommandé)": "Deteção automática (recomendado)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "Automático: a língua falada é reconhecida em cada trecho, e a que domina a reunião é usada nas passagens fracas ou com ruído. Escolhe uma língua só se a deteção errar. A ata fica na língua do Jarvis.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2267,4 +2269,14 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Pergunta demasiado longa ($1 caracteres, $2 no máximo).",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "O harness não respondeu em $1 s: pergunta abandonada.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Não foi possível ler as conversas e os harnesses do app Code.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Não foi possível ler os harnesses salvos: salvar está bloqueado para não apagá-los.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "Não foi possível ler a pasta dos harnesses: {e}",
+  "réponse inattendue": "resposta inesperada",
 });

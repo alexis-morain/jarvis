@@ -104,8 +104,7 @@ I18N_PACKS.bn = {
     "Agent appelé": "এজেন্টকে ডাকা হয়েছে",
     "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "৩টির কম অক্ষর: হ্যান্ডস-ফ্রিতে একে নাম ধরে ডাকা যাবে না।",
     "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "সাধারণ শব্দ: ভুল চালু হওয়া এড়াতে, হ্যান্ডস-ফ্রিতে নামের আগে “হে” বা “ওকে” বললে তবেই এটি সাড়া দেয়।",
-    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "প্রতিটি এজেন্ট বাক্যের শুরুতে নিজের নাম শুনেও সাড়া দেয়, এখানে এবং হ্যান্ডস-ফ্রি মোডে: “Nora, মিটিংয়ের সারাংশ দাও”, “Timo, রিপোর্টে ২৫ মিনিট”, “হে Notes, রুটি কিনতে হবে”, অথবা তোমার যোগ করা এজেন্টের নাম। কার্ডে বদলানো নাম সঙ্গে সঙ্গে চেনা যায়।",
-    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "হ্যান্ডস-ফ্রিতে প্রতিটি এজেন্ট নিজের নামে সাড়া দেয়: “Nora, মিটিংয়ের সারাংশ দাও”, “Timo, ২৫ মিনিট”, “হে Notes, রুটি কিনতে হবে”, অথবা তোমার যোগ করা এজেন্টের নাম।",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.": "প্রতিটি এজেন্ট বাক্যের শুরুতে নিজের নাম শুনেও সাড়া দেয়, এখানে যেমন, হ্যান্ডস-ফ্রি মোডেও তেমন: “Jarvis, কটা বাজে?”, অথবা Léa নামে যোগ করা এজেন্টের জন্য “হে Léa, এই মেইলটা দেখে দাও”। প্রোফাইলে বদলানো নাম সঙ্গে সঙ্গে চেনা হয়।",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "শুরু করতে একটি এজেন্ট বেছে নিন।",
     "Personnaliser l'agent": "এজেন্ট কাস্টমাইজ করুন",
@@ -1673,6 +1672,9 @@ I18N_PACKS.bn = {
     "✓ Anciens installeurs supprimés.": "✓ পুরোনো ইনস্টলার মুছে ফেলা হয়েছে।",
     "Un simple appui sur les mêmes touches arrête les mains libres et la dictée continue.": "একই কী একবার চাপলে হ্যান্ডস-ফ্রি ও একটানা ডিক্টেশন থেমে যায়।",
     "Pour changer ces touches : Réglages > Voix > Raccourcis clavier.": "এই কীগুলো বদলাতে: সেটিংস > ভয়েস > কীবোর্ড শর্টকাট।",
+    "Langue de la réunion": "মিটিংয়ের ভাষা",
+    "Détection automatique (recommandé)": "স্বয়ংক্রিয় শনাক্তকরণ (প্রস্তাবিত)",
+    "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis.": "স্বয়ংক্রিয়: প্রতিটি অংশে বলা ভাষা চেনা হয়, আর মিটিংয়ে প্রধান ভাষাটি দুর্বল বা কোলাহলপূর্ণ অংশে ব্যবহৃত হয়। শনাক্তকরণ ভুল করলেই শুধু ভাষা বেছে নিন। সারাংশ Jarvis-এর ভাষাতেই থাকে।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
@@ -2267,4 +2269,14 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.rules, {
   "^Question trop longue \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "প্রশ্নটি খুব লম্বা ($1 অক্ষর, সর্বোচ্চ $2)।",
   "^Le harnais n'a pas répondu en (\\d+) s : question abandonnée\\.$": "হার্নেস $1 সেকেন্ডে উত্তর দেয়নি: প্রশ্ন বাতিল।",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Impossible de lire les discussions et les harnais de l'app Code.": "Code অ্যাপের আলোচনা ও হারনেস পড়া যায়নি।",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "সংরক্ষিত হারনেস পড়া যায়নি: সেগুলো মুছে না যাওয়ার জন্য সংরক্ষণ বন্ধ রাখা হয়েছে।",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "হারনেস ফোল্ডার পড়া যায়নি: {e}",
+  "réponse inattendue": "অপ্রত্যাশিত উত্তর",
 });

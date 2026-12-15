@@ -2081,6 +2081,7 @@ async function loadAgenda(force = false) {
     agendaData = await (await fetch("/api/agenda" + (force ? "?refresh=1" : ""), { signal: AbortSignal.timeout(20000) })).json();
   } catch (_) {}
   refreshAgendaState();
+  if (window.renderNotePeople) window.renderNotePeople();
   checkMeetingStart();
 }
 

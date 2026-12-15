@@ -301,6 +301,13 @@ function homeRow({ time, sub, title, meta, live, tag }) {
   return row;
 }
 
+// The guests' names, without the user: "Moi" already stands for them (#452). The server leaves them out of new
+// events; this also covers notes made before, which still hold the user's own address.
+function othersOf(attendees) {
+  const me = (agendaData && agendaData.me) || [];
+  return (attendees || []).filter((a) => !me.includes(String(a.email || "").toLowerCase())).map((a) => a.name || a.email).filter(Boolean);
+}
+
 function renderUpcoming() {
   const box = $("notes-upcoming");
   box.innerHTML = "";
@@ -316,7 +323,7 @@ function renderUpcoming() {
     const live = isLive(e);
     const started = now >= Date.parse(e.start);
     const existing = notesCache.find((n) => n.eventId === e.id);
-    const who = e.attendees.map((a) => a.name || a.email).filter(Boolean);
+    const who = othersOf(e.attendees);
     const row = homeRow({
       time: tFmt(e.start), sub: tFmt(e.end), title: e.title, live,
       tag: live ? (started ? "En cours" : "Bientôt") : "",
@@ -437,14 +444,20 @@ function showNote(note) {
   $("note-saved").textContent = "";
   const when = note.eventStart || note.createdAt;
   $("chip-date").lastElementChild.textContent = `${agendaDay(when)} · ${tFmt(when)}`;
-  const who = (note.attendees || []).map((a) => a.name || a.email).filter(Boolean);
-  const chip = $("chip-people");
-  chip.lastElementChild.textContent = who.length ? "Moi, " + who.slice(0, 2).join(", ") + (who.length > 2 ? ` +${who.length - 2}` : "") : "Moi";
-  chip.title = who.length ? "Participants : Moi, " + who.join(", ") : "";
+  renderPeople(note);
   renderAiBadge(note);
   renderRecBar();
   window.reportView();
 }
+
+function renderPeople(note) {
+  const who = othersOf(note.attendees);
+  const chip = $("chip-people");
+  chip.lastElementChild.textContent = who.length ? "Moi, " + who.slice(0, 2).join(", ") + (who.length > 2 ? ` +${who.length - 2}` : "") : "Moi";
+  chip.title = who.length ? "Participants : Moi, " + who.join(", ") : "";
+}
+// the agenda may answer after the note opened: the owner's address is known only then (#452)
+window.renderNotePeople = () => { if (openNote) renderPeople(openNote); };
 
 function aiBadge(note) {
   const b = window.AiSetup && window.AiSetup.noteBadge(note);

@@ -11,7 +11,8 @@ const SILENCE = 0.0005;
 let meetings = null;
 let notify = () => {};
 let onFinal = () => {};
-let getLanguage = () => "fr";
+// #412: the language spoken in the meeting, never the interface's: "auto" (detected per chunk) or a code chosen in the settings
+let getMeetingLanguage = () => "auto";
 // End-of-meeting AI clean-up (#363), wired by server.js: { enabled(), system(), complete(system, user) }.
 let fix = null;
 const queue = [];
@@ -60,7 +61,7 @@ const rateLine = (headers) => !headers ? "" : RATE_FIELDS
 function init(opts) {
   meetings = opts.meetings;
   if (opts.notify) notify = opts.notify;
-  if (opts.getLanguage) getLanguage = opts.getLanguage;
+  if (opts.getMeetingLanguage) getMeetingLanguage = opts.getMeetingLanguage;
   if (opts.onFinal) onFinal = opts.onFinal;
   if (opts.onHealth) notifyHealth = opts.onHealth;
   if (opts.fixMeeting) fix = opts.fixMeeting;
@@ -306,6 +307,23 @@ function pruneAudioDirs(m) {
   } catch (_) {}
 }
 
+// Language detection goes wrong on a quiet or very short chunk (Whisper then translates, #412): once the meeting has a
+// clear dominant language (2 chunks at least, two thirds of them), such a chunk is sent with it.
+const QUIET_PEAK = 0.05, SHORT_CHUNK = 8;
+function dominantLanguage(m) {
+  const count = {};
+  let n = 0;
+  for (const c of m.chunks || []) if (c.lang) { count[c.lang] = (count[c.lang] || 0) + 1; n++; }
+  const [best, k] = Object.entries(count).sort((a, b) => b[1] - a[1])[0] || [];
+  return n >= 2 && k * 3 >= n * 2 ? best : "";
+}
+function chunkLanguage(m, c) {
+  const set = String(getMeetingLanguage() || "auto");
+  if (set !== "auto") return set;
+  const weak = Math.max(c.micPeak || 0, c.sysPeak || 0) < QUIET_PEAK || (c.duration || 30) < SHORT_CHUNK;
+  return (weak && dominantLanguage(m)) || "auto";
+}
+
 async function handle(j) {
   const m = meetings.read(j.id);
   if (!m) return;
@@ -316,13 +334,13 @@ async function handle(j) {
   const mic = hasMic ? wav(dir, c.mic) : null;
   const pc = hasPc ? wav(dir, c.sys) : null;
   let segments = [];
-  let used = null;
+  let used = null, detected = "";
   let ms = 0;
   if (mic || pc) {
     log("start", j, { tracks: [mic && "mic", pc && "pc"].filter(Boolean).join("+"), bytes: (mic ? mic.length : 0) + (pc ? pc.length : 0) });
     const t0 = Date.now();
     const r = await stt.transcribeChunk({ mic, pc }, {
-      language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 30,
+      language: chunkLanguage(m, c), attendees: m.attendees || [], duration: c.duration || 30,
       // #363: each model left behind during the chain is written to the log, with its reason and headers.
       onFailure: (item, f, kind) => log("switch", j, { model: chain.labelOf(item), code: f.status || (f.timedOut ? "timeout" : 0), reason: kind, rate: rateLine(f.headers) }),
     })
@@ -331,6 +349,7 @@ async function handle(j) {
     if (r.retry) return { ...r, ms };
     segments = r.segments || [];
     used = r.used;
+    detected = r.language || "";
   }
   // A backup service of the chain may have answered: the privacy badge must name it.
   const engine = (used && used.engine) || stt.currentEngine();
@@ -367,6 +386,7 @@ async function handle(j) {
   fc.transcribed = true;
   fc.transcribedAt = new Date().toISOString();
   if (mic || pc) fc.transcribeMs = ms;
+  if (detected && added.length) fc.lang = detected;   // what Whisper heard (#412), for the meeting's dominant language
   // Both tracks under the threshold: nothing was sent (kept in reunion.json for diagnosis, never shown).
   if (!hasMic && !hasPc) fc.silent = true;
   fc.engine = engine;
@@ -565,5 +585,5 @@ function onRecordingEnded(id) {
 module.exports = {
   init, enqueue, pendingCount, onRecordingEnded, resumePending, retry, health: healthList,
   streamReady: () => stt.liveReady(), onStream, livePcm, liveView,
-  _test: { finalPass, stitchSegments, dropOverlapped, fixBatches, fixUserPrompt, parseFixes, applyFixes, fillerOnly, fixMeetingPass, setFixBatchChars: (n) => { fixBatchChars = n; }, queue, health, coveredUntil },
+  _test: { finalPass, chunkLanguage, dominantLanguage, stitchSegments, dropOverlapped, fixBatches, fixUserPrompt, parseFixes, applyFixes, fillerOnly, fixMeetingPass, setFixBatchChars: (n) => { fixBatchChars = n; }, queue, health, coveredUntil },
 };

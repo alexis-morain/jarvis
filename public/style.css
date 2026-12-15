@@ -848,8 +848,10 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .ai-tab:hover { color: var(--deep); }
 .ai-tab.on { color: var(--deep); font-weight: var(--graisse-semi-gras); border-bottom-color: var(--accent); }
 .ai-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--anneau-focus); border-radius: var(--arrondi-8); }
-.ai-flow .ai-rows { list-style: none; margin: var(--espace-8) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--espace-6); }
+.ai-flow .ai-rows, .app-model-list .ai-rows { list-style: none; margin: var(--espace-8) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--espace-6); }
 .ai-row { display: flex; align-items: center; gap: var(--espace-8); padding: var(--espace-8); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); }
+/* the model name takes the room left, so the row buttons line up at the right (#454) */
+.ai-row-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ai-row.dragging { border-color: var(--accent); box-shadow: 0 6px 20px var(--couleur-encre-ombre); background: var(--fond-surface-douce); }
 .ai-handle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 32px; border: none; border-radius: var(--arrondi-8); background: none; color: var(--icone-discret); cursor: grab; touch-action: none; }
 .ai-handle:hover { color: var(--icone-accent); background: var(--fond-lavande); }
@@ -1032,8 +1034,19 @@ body.focus-on .focus-dot { display: block; }
 
 
 .note-toolbar { display: none; }
-.note-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: var(--espace-4); }
-.note-meta .note-chips { margin: 0; }
+/* the icons stay on the first line, at the right: the chips wrap and shorten in their own column (#453) */
+.note-meta { display: flex; align-items: flex-start; gap: 10px; margin-top: var(--espace-4); }
+.note-meta .note-chips { margin: 0; flex: 1 1 auto; min-width: 0; }
+.note-meta .note-actions { flex: none; }
+.note-meta .chip { max-width: 100%; min-width: 0; }
+.note-meta .chip svg { flex: none; }
+.note-meta .chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#chip-people { max-width: min(100%, 340px); }
+/* too narrow to share the line: the icons get the first line to themselves, the chips keep their width */
+@media (max-width: 560px) {
+  .note-meta { flex-wrap: wrap; }
+  .note-meta .note-actions { order: -1; flex-basis: 100%; justify-content: flex-end; }
+}
 .note-actions { margin-left: auto; display: flex; align-items: center; gap: var(--espace-4); }
 .note-actions .note-saved { flex: 0 1 auto; margin-right: var(--espace-6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .note-actions .copy-menu, .note-actions .notion-menu, .del-menu { position: relative; margin: 0; }
@@ -1779,6 +1792,8 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .code-harness-bar select { flex: 1; min-width: 0; }
 .code-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; padding-top: var(--espace-6); }
 .code-empty { margin: auto; text-align: center; max-width: 420px; }
+.code-load-error { color: var(--etat-erreur-texte); }
+#code-settings .pill-btn:disabled { opacity: .5; cursor: default; }
 .code-detail { display: flex; flex-direction: column; gap: var(--espace-12); max-width: 720px; width: 100%; margin: 0 auto; }
 .code-detail[hidden] { display: none; }
 .code-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espace-8); }
