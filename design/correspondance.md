@@ -239,6 +239,7 @@ Les noms, réunions et clients affichés sont fictifs.
 | Accueil | cartes Apps, Agents et Skills | `public/home.js`, `public/casquettes-ui.js` |
 | Dialogue / Vide | vue Dialogue au démarrage | `<main class="stage">`, `public/app.js` |
 | Dialogue / Conversation | vue Dialogue avec messages | `<main class="stage">`, `public/app.js` |
+| Assistant / Réduit | la fenêtre Jarvis réduite en bas à droite ; elle remplace la grande fenêtre (Agrandir / Réduire) | `public/assistant.html`, `public/assistant-ui.js`, `installer/Assistant.cs` |
 | Réunions / Liste | vue Réunions, à venir et passées | `#notes-home`, `public/notes.js` |
 | Réunion / Notes améliorées | une réunion, onglet Améliorées | `#note-view`, `public/notes.js` |
 | Réunion / Mes notes | une réunion, onglet Mes notes | `#note-view`, `public/notes.js` |
@@ -270,7 +271,6 @@ Les noms, réunions et clients affichés sont fictifs.
 | Modale / Réglages · Contrôle de l'ordinateur | modale Réglages, section Contrôle de l'ordinateur | `section[data-sec="pc"]`, `public/actions.js` |
 | Modale / Réglages · Modèles de synthèse | modale Réglages, section Modèles de synthèse | `section[data-sec="syntheses"]`, `public/templates-ui.js` |
 | Modale / Agent · Jarvis | crayon d'une carte Agent de l'Accueil | `#agents-form`, `public/agents-ui.js` |
-| Fenêtre / Assistant | fenêtre séparée (Ctrl + clic sur la sphère, ou carte Assistant de l'Accueil) | `public/assistant.html`, `public/assistant-ui.js`, `installer/Assistant.cs` |
 | Menu / Code · Dossier, Harnais, Agent, Modèle | **proposition** : menus de l'écran Code | à développer |
 | Modale / Choisir un dossier (Windows) | **proposition** : fenêtre de Windows, ouverte par « Choisir un autre dossier… » | à développer ; sélecteur existant : `POST /api/actions/pick-folder` |
 
