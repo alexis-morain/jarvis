@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Réglages de l'app Code": "Настройки приложения «Код»",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "Харнесс — это инструмент для кода с командной строкой, установленный на этом компьютере (Claude Code, OpenCode, Antigravity, Vibe CLI…). Если он есть в PATH, Джарвис показывает его как «установлен».",
   "+ Ajouter un harnais": "Добавить харнесс",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Общие skills, агенты и память для Джарвиса и харнессов изучаются отдельно (issue #372).",
   "non trouvé": "не найден",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "Обсуждений нет: создайте его кнопкой «+ Новое обсуждение».",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "Терминал запущен: дальше всё происходит в окне терминала.",
   "Le harnais réfléchit…": "Харнесс думает…",
-  "Commande de lancement (ex. claude)": "Команда запуска (напр. claude)",
-  "Mode question (ex. -p)": "Режим вопроса (напр. -p)",
   "Retirer ce harnais": "Убрать этот харнесс",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "Открывайте папки с кодом в своём харнессе (Claude Code, OpenCode…): Джарвис сам запустит терминал.",
   "Configure d'abord un harnais (le crayon de la carte Code).": "Сначала настройте харнесс (карандаш на карточке «Код»).",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.strings, {
   "Impossible de lire le dossier des harnais : {e}": "Не удалось прочитать папку харнессов: {e}",
   "réponse inattendue": "неожиданный ответ",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Mode question": "Режим вопроса",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Чтобы твои харнессы делились skills, агентами и памятью, выбери их общую папку:",
+  "Réglages > Dossier des harnais": "Настройки > Папка харнессов",
 });

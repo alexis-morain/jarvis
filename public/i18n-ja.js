@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Réglages de l'app Code": "コードアプリの設定",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "ハーネスとは、このコンピューターにインストールされたコマンドラインのコーディングツール（Claude Code、OpenCode、Antigravity、Vibe CLI…）です。PATH にあれば、Jarvis は「インストール済み」と表示します。",
   "+ Ajouter un harnais": "ハーネスを追加",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Jarvis とハーネスの間での skills・エージェント・メモリーの共有は別途検討中です（issue #372）。",
   "non trouvé": "見つかりません",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "ディスカッションがありません：「+ 新しいディスカッション」で作成してください。",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "ターミナルを起動しました。続きはターミナルのウィンドウで行います。",
   "Le harnais réfléchit…": "ハーネスが考えています…",
-  "Commande de lancement (ex. claude)": "起動コマンド（例：claude）",
-  "Mode question (ex. -p)": "質問モード（例：-p）",
   "Retirer ce harnais": "このハーネスを削除",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "コードのフォルダーをハーネス（Claude Code、OpenCode…）で開きましょう。ターミナルは Jarvis が代わりに起動します。",
   "Configure d'abord un harnais (le crayon de la carte Code).": "まずハーネスを設定してください（コードカードの鉛筆）。",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.strings, {
   "Impossible de lire le dossier des harnais : {e}": "ハーネスのフォルダーを読み込めませんでした：{e}",
   "réponse inattendue": "予期しない応答",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Mode question": "質問モード",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "ハーネス同士で skill、エージェント、メモリーを共有するには、共通フォルダーを選んでください：",
+  "Réglages > Dossier des harnais": "設定 > ハーネスのフォルダー",
 });

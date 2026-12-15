@@ -71,21 +71,44 @@
       o.textContent = h.name + (h.installed ? "" : " — " + T("non trouvé"));
       sel.append(o);
     }
-    sel.value = (harnessOf(state.lastHarness) || {}).id || "";
+    // the open discussion's own harness first, the last one used otherwise (#430)
+    sel.value = pickHarness();
   }
 
+  // The harness a discussion runs with: its own (#430), then the last one used, then the first.
   function pickHarness() {
-    const fromBar = $("code-harness-select").value;
-    if (fromBar) return fromBar;
     const f = state.folders.find((x) => x.id === chosen);
-    return (f && f.harnessId) || state.lastHarness || (state.harnesses[0] || {}).id || "";
+    const own = f && state.harnesses.find((h) => h.id === f.harnessId);
+    if (own) return own.id;
+    return (harnessOf(state.lastHarness) || {}).id || "";
+  }
+
+  // The selector changed: with a discussion open, the choice is saved on it (and becomes the last one used).
+  async function chooseHarness() {
+    const id = $("code-harness-select").value;
+    const f = state.folders.find((x) => x.id === chosen);
+    if (!f) { await api("POST", "/api/code/last-harness", { id }); state.lastHarness = id; return; }
+    const d = await api("POST", "/api/code/folders", { path: f.path, harnessId: id });
+    if (d.error) { flashState(d.error); renderSelector(); return; }
+    state = d;
+    render();
   }
 
   // ---- the right side: the chosen discussion ----
+  let shown = "";   // the discussion whose answer, state and question are on screen
   function renderDetail() {
     const f = state.folders.find((x) => x.id === chosen);
     $("code-empty").hidden = !!f;
     $("code-detail").hidden = !f;
+    // another discussion: nothing of the previous one stays on screen (#431)
+    if ((f ? f.id : "") !== shown) {
+      shown = f ? f.id : "";
+      $("code-ask-out").hidden = true;
+      $("code-ask-out").textContent = "";
+      $("code-ask-input").value = "";
+      $("code-ask-btn").disabled = false;
+      flashState("");
+    }
     if (!f) return;
     $("code-folder-name").textContent = f.name || f.path;
     $("code-folder-path").textContent = f.path;
@@ -151,10 +174,12 @@
     const input = $("code-ask-input"), out = $("code-ask-out"), btn = $("code-ask-btn");
     const q = input.value.trim();
     if (!q || !chosen) return;
+    const asked = chosen;
     btn.disabled = true;
     out.hidden = true;
     flashState(T("Le harnais réfléchit…"));
-    const d = await api("POST", "/api/code/ask", { id: chosen, harnessId: pickHarness(), question: q });
+    const d = await api("POST", "/api/code/ask", { id: asked, harnessId: pickHarness(), question: q });
+    if (chosen !== asked) return;   // the user moved to another discussion meanwhile: this answer is not its (#431)
     btn.disabled = false;
     if (d.error) { flashState(d.error); return; }
     flashState("");
@@ -192,13 +217,20 @@
     const list = $("code-harness-list");
     list.innerHTML = "";
     edit.forEach((h, i) => {
+      // one card per harness: three titled fields, short examples as placeholders (#435)
       const row = el("div", "code-harness-row");
-      const name = document.createElement("input");
-      name.type = "text"; name.value = h.name; name.placeholder = T("Nom affiché"); name.spellcheck = false;
-      const command = document.createElement("input");
-      command.type = "text"; command.value = h.command; command.placeholder = T("Commande de lancement (ex. claude)"); command.spellcheck = false;
-      const ask = document.createElement("input");
-      ask.type = "text"; ask.value = (h.askArgs || []).join(" "); ask.placeholder = T("Mode question (ex. -p)"); ask.spellcheck = false;
+      const field = (label, value, example) => {
+        const wrap = el("label", "code-harness-field");
+        const input = document.createElement("input");
+        input.type = "text"; input.value = value; input.placeholder = example; input.spellcheck = false;
+        input.dataset.noi18n = "";
+        wrap.append(el("span", "field-label", label), input);
+        return { wrap, input };
+      };
+      const nameF = field("Nom affiché", h.name, "Claude Code");
+      const commandF = field("Commande", h.command, "claude");
+      const askF = field("Mode question", (h.askArgs || []).join(" "), "-p");
+      const name = nameF.input, command = commandF.input, ask = askF.input;
       const del = el("button", "icon-btn", "✕");
       del.type = "button";
       del.title = T("Retirer ce harnais");
@@ -207,7 +239,7 @@
       command.addEventListener("input", () => { edit[i].command = command.value; });
       ask.addEventListener("input", () => { edit[i].askArgs = ask.value.trim().split(/\s+/).filter(Boolean); });
       del.addEventListener("click", () => { edit.splice(i, 1); renderSettings(); });
-      row.append(name, command, ask, del);
+      row.append(nameF.wrap, commandF.wrap, askF.wrap, del);
       list.append(row);
     });
     const presets = $("code-presets");
@@ -239,11 +271,13 @@
   $("code-open").addEventListener("click", openTerminal);
   $("code-ask-btn").addEventListener("click", askQuestion);
   $("code-ask-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askQuestion(); } });
-  $("code-harness-select").addEventListener("change", async () => { await api("POST", "/api/code/last-harness", { id: $("code-harness-select").value }); });
+  $("code-harness-select").addEventListener("change", chooseHarness);
   $("code-settings-x").addEventListener("click", () => { $("code-settings").hidden = true; });
   $("code-settings").addEventListener("click", (e) => { if (e.target === $("code-settings")) $("code-settings").hidden = true; });
   $("code-harness-add").addEventListener("click", () => { edit.push({ name: "", command: "", askArgs: [] }); renderSettings(); });
   $("code-settings-save").addEventListener("click", saveSettings);
+  // the harnesses' common folder lives in the Settings (#372): one click there instead of a reference to an issue (#435)
+  $("code-settings-harnais").addEventListener("click", () => { $("code-settings").hidden = true; if (window.openSetup) window.openSetup("", "harnais"); });
 
   window.openCodeSettings = openSettings;
   window.CodeView = { refresh };

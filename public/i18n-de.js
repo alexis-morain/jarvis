@@ -1878,13 +1878,10 @@ I18N_PACKS.de = {
     "Réglages de l'app Code": "Einstellungen der App Code",
     "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "Ein Harness ist ein Code-Werkzeug für die Kommandozeile, das auf diesem Computer installiert ist (Claude Code, OpenCode, Antigravity, Vibe CLI…). Wenn es im PATH liegt, zeigt Jarvis es als „installiert“ an.",
     "+ Ajouter un harnais": "+ Harness hinzufügen",
-    "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Das Teilen von Skills, Agenten und Gedächtnis zwischen Jarvis und den Harnesses wird separat untersucht (Issue #372).",
     "non trouvé": "nicht gefunden",
     "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "Keine Unterhaltung: Erstelle eine mit „+ Neue Unterhaltung“.",
     "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "Terminal gestartet: Der Rest läuft in deinem Terminalfenster.",
     "Le harnais réfléchit…": "Das Harness denkt nach…",
-    "Commande de lancement (ex. claude)": "Startbefehl (z. B. claude)",
-    "Mode question (ex. -p)": "Fragemodus (z. B. -p)",
     "Retirer ce harnais": "Dieses Harness entfernen",
     "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "Öffne deine Code-Ordner mit deinem Harness (Claude Code, OpenCode…): Jarvis startet das Terminal für dich.",
     "Configure d'abord un harnais (le crayon de la carte Code).": "Richte zuerst ein Harness ein (der Stift der Karte Code).",
@@ -2152,4 +2149,9 @@ Object.assign(I18N_PACKS.de.strings, {
 Object.assign(I18N_PACKS.de.strings, {
   "Impossible de lire le dossier des harnais : {e}": "Der Harness-Ordner kann nicht gelesen werden: {e}",
   "réponse inattendue": "unerwartete Antwort",
+});
+Object.assign(I18N_PACKS.de.strings, {
+  "Mode question": "Fragemodus",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Damit deine Harnesses ihre Skills, Agenten und ihr Gedächtnis teilen, wähle ihren gemeinsamen Ordner:",
+  "Réglages > Dossier des harnais": "Einstellungen > Harness-Ordner",
 });

@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Réglages de l'app Code": "代码应用设置",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "Harness 是安装在此电脑上的命令行编程工具（Claude Code、OpenCode、Antigravity、Vibe CLI…）。如果它在 PATH 中，Jarvis 会显示为“已安装”。",
   "+ Ajouter un harnais": "添加 harness",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Jarvis 与各 harness 之间共享 skills、智能体和记忆的问题另行研究（issue #372）。",
   "non trouvé": "未找到",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "还没有讨论：用“+ 新建讨论”创建一个。",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "终端已启动：接下来在你的终端窗口中进行。",
   "Le harnais réfléchit…": "Harness 正在思考…",
-  "Commande de lancement (ex. claude)": "启动命令（例如 claude）",
-  "Mode question (ex. -p)": "提问模式（例如 -p）",
   "Retirer ce harnais": "移除此 harness",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "用你的 harness（Claude Code、OpenCode…）打开代码文件夹：Jarvis 替你启动终端。",
   "Configure d'abord un harnais (le crayon de la carte Code).": "请先配置一个 harness（代码卡片上的铅笔）。",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.strings, {
   "Impossible de lire le dossier des harnais : {e}": "无法读取 harness 文件夹：{e}",
   "réponse inattendue": "意外的响应",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Mode question": "提问模式",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "要让你的 Harness 共享 skill、智能体和记忆，请选择它们的公共文件夹：",
+  "Réglages > Dossier des harnais": "设置 > Harness 文件夹",
 });

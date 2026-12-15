@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Réglages de l'app Code": "কোড অ্যাপের সেটিংস",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "হার্নেস হলো এই কম্পিউটারে ইনস্টল করা কমান্ড-লাইনের কোডিং টুল (Claude Code, OpenCode, Antigravity, Vibe CLI…)। এটি PATH-এ থাকলে Jarvis একে «ইনস্টল করা» দেখায়।",
   "+ Ajouter un harnais": "হার্নেস যোগ করুন",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Jarvis ও হার্নেসের মধ্যে skills, এজেন্ট ও মেমরি ভাগাভাগি আলাদাভাবে দেখা হচ্ছে (issue #372)।",
   "non trouvé": "পাওয়া যায়নি",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "কোনো আলোচনা নেই: «+ নতুন আলোচনা» দিয়ে একটি তৈরি করুন।",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "টার্মিনাল চালু হয়েছে: বাকিটা আপনার টার্মিনাল উইন্ডোতে হবে।",
   "Le harnais réfléchit…": "হার্নেস ভাবছে…",
-  "Commande de lancement (ex. claude)": "চালুর কমান্ড (যেমন claude)",
-  "Mode question (ex. -p)": "প্রশ্ন মোড (যেমন -p)",
   "Retirer ce harnais": "এই হার্নেস সরান",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "আপনার কোড ফোল্ডার আপনার হার্নেস (Claude Code, OpenCode…) দিয়ে খুলুন: Jarvis আপনার হয়ে টার্মিনাল চালু করে।",
   "Configure d'abord un harnais (le crayon de la carte Code).": "আগে একটি হার্নেস সেট করুন (কোড কার্ডের পেনসিল)।",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.strings, {
   "Impossible de lire le dossier des harnais : {e}": "হারনেস ফোল্ডার পড়া যায়নি: {e}",
   "réponse inattendue": "অপ্রত্যাশিত উত্তর",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Mode question": "প্রশ্ন মোড",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "তোমার হার্নেসগুলো যাতে নিজেদের skills, এজেন্ট আর মেমোরি ভাগ করে নেয়, তাদের সাধারণ ফোল্ডার বেছে নাও:",
+  "Réglages > Dossier des harnais": "সেটিংস > হার্নেস ফোল্ডার",
 });

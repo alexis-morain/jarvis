@@ -2244,13 +2244,10 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Réglages de l'app Code": "कोड ऐप की सेटिंग्स",
   "Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».": "हार्नेस इस कंप्यूटर पर इंस्टॉल किया गया कमांड-लाइन कोडिंग टूल है (Claude Code, OpenCode, Antigravity, Vibe CLI…)। अगर यह PATH में है, तो Jarvis इसे «इंस्टॉल» दिखाता है।",
   "+ Ajouter un harnais": "हार्नेस जोड़ें",
-  "Le partage de skills, d'agents et de mémoire entre Jarvis et les harnais est étudié à part (issue #372).": "Jarvis और हार्नेस के बीच skills, एजेंट और मेमोरी साझा करने पर अलग से विचार हो रहा है (issue #372)।",
   "non trouvé": "नहीं मिला",
   "Aucune discussion : crée-en une avec « + Nouvelle discussion ».": "कोई चर्चा नहीं: «+ नई चर्चा» से एक बनाएँ।",
   "Terminal lancé : la suite se passe dans ta fenêtre de terminal.": "टर्मिनल खुल गया: आगे का काम आपकी टर्मिनल विंडो में होगा।",
   "Le harnais réfléchit…": "हार्नेस सोच रहा है…",
-  "Commande de lancement (ex. claude)": "लॉन्च कमांड (जैसे claude)",
-  "Mode question (ex. -p)": "सवाल मोड (जैसे -p)",
   "Retirer ce harnais": "यह हार्नेस हटाएँ",
   "Ouvre tes dossiers de code avec ton harnais (Claude Code, OpenCode…) : Jarvis lance le terminal à ta place.": "अपने कोड फ़ोल्डर अपने हार्नेस (Claude Code, OpenCode…) से खोलें: Jarvis आपके लिए टर्मिनल चलाता है।",
   "Configure d'abord un harnais (le crayon de la carte Code).": "पहले कोई हार्नेस सेट करें (कोड कार्ड की पेंसिल)।",
@@ -2278,4 +2275,9 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Impossible de lire le dossier des harnais : {e}": "हार्नेस फ़ोल्डर पढ़ा नहीं जा सका: {e}",
   "réponse inattendue": "अप्रत्याशित जवाब",
+});
+Object.assign(I18N_PACKS.hi.strings, {
+  "Mode question": "प्रश्न मोड",
+  "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "तुम्हारे हार्नेस अपने skills, एजेंट और मेमोरी साझा करें, इसके लिए उनका साझा फ़ोल्डर चुनो:",
+  "Réglages > Dossier des harnais": "सेटिंग्स > हार्नेस फ़ोल्डर",
 });
