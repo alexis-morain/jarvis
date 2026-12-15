@@ -2277,3 +2277,7 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "सहेजे गए हार्नेस पढ़े नहीं जा सके: उन्हें मिटने से बचाने के लिए सहेजना रोका गया है।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "हार्नेस फ़ोल्डर पढ़ा नहीं जा सका: {e}",
+  "réponse inattendue": "अप्रत्याशित जवाब",
+});

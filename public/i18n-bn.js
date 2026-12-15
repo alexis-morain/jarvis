@@ -2277,3 +2277,7 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.strings, {
   "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "সংরক্ষিত হারনেস পড়া যায়নি: সেগুলো মুছে না যাওয়ার জন্য সংরক্ষণ বন্ধ রাখা হয়েছে।",
 });
+Object.assign(I18N_PACKS.bn.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "হারনেস ফোল্ডার পড়া যায়নি: {e}",
+  "réponse inattendue": "অপ্রত্যাশিত উত্তর",
+});

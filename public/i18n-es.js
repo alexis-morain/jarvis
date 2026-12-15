@@ -2277,3 +2277,7 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.strings, {
   "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "No se pueden leer los harness guardados: se bloquea el guardado para no borrarlos.",
 });
+Object.assign(I18N_PACKS.es.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "No se puede leer la carpeta de los harness: {e}",
+  "réponse inattendue": "respuesta inesperada",
+});

@@ -2277,3 +2277,7 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.strings, {
   "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "保存済みのハーネスを読み込めませんでした：消さないよう、保存をブロックしています。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "ハーネスのフォルダーを読み込めませんでした：{e}",
+  "réponse inattendue": "予期しない応答",
+});

@@ -2277,3 +2277,7 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.strings, {
   "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "无法读取已保存的 harness：为避免将其清除，已阻止保存。",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "无法读取 harness 文件夹：{e}",
+  "réponse inattendue": "意外的响应",
+});

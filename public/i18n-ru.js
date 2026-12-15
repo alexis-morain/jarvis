@@ -2277,3 +2277,7 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.strings, {
   "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer.": "Не удалось прочитать сохранённые харнессы: сохранение заблокировано, чтобы их не стереть.",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Impossible de lire le dossier des harnais : {e}": "Не удалось прочитать папку харнессов: {e}",
+  "réponse inattendue": "неожиданный ответ",
+});
