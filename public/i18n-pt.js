@@ -28,7 +28,6 @@ I18N_PACKS.pt = {
     "Capturer l'écran": "Capturar a tela",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "Nada é enviado: você revisa e depois envia você mesmo. Parada de emergência: Ctrl + Alt + Esc.",
     "Écrire": "Escrever",
-    "Demande-moi quelque chose sur cette fenêtre…": "Pergunte algo sobre esta janela…",
     "Envoyer la question": "Enviar a pergunta",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "O Jarvis não responde: reinicie-o pelo menu Iniciar.",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "Clique em “Capturar a tela” e mostre a janela que quer me mostrar: a captura acontece 3 segundos depois.",
@@ -2282,4 +2281,6 @@ Object.assign(I18N_PACKS.pt.strings, {
 });
 Object.assign(I18N_PACKS.pt.strings, {
   "consigne coupée à 12 000 caractères": "instrução cortada em 12 000 caracteres",
+  "Ta question sur cette fenêtre…": "Sua pergunta sobre esta janela…",
+  "Choisis un modèle de la liste.": "Escolha um modelo da lista.",
 });

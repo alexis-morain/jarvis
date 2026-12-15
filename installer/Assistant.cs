@@ -30,8 +30,20 @@ static class AssistantWindow
     static string browser;
     static Action<Action> onUi;
     static Func<Point> anchor;
+    static Action afterReduce;
 
-    public static void Init(string browserPath, Action<Action> ui, Func<Point> anchorPoint) { browser = browserPath; onUi = ui; anchor = anchorPoint; }
+    public static void Init(string browserPath, Action<Action> ui, Func<Point> anchorPoint, Action reduced = null) { browser = browserPath; onUi = ui; anchor = anchorPoint; afterReduce = reduced; }
+
+    // The Assistant is Jarvis reduced (#441): the big window steps aside whenever the small one opens, so the two
+    // are never on screen together. Minimized, not closed: a meeting keeps recording (Jarvis.exe records it, and
+    // the page runs with background throttling off), and the taskbar button brings it back.
+    static void ReduceMain()
+    {
+        IntPtr main = Win.FindShownJarvisWindow();
+        if (main == IntPtr.Zero || Win.IsIconic(main)) return;
+        Win.MinimizeNoActivate(main);
+        if (afterReduce != null) afterReduce();
+    }
 
     public static IntPtr Find() { return FindWindow("Chrome_WidgetWin_1", Title); }
     public static bool IsAssistant(IntPtr h) { return h != IntPtr.Zero && Win.WindowTitle(h) == Title && Win.WindowClass(h) == "Chrome_WidgetWin_1"; }
@@ -75,6 +87,7 @@ static class AssistantWindow
         {
             IntPtr h = Find();
             if (h == IntPtr.Zero) { Open(); return; }
+            ReduceMain();
             Rectangle r = Spot(Dpi());
             Win.SetWindowPos(h, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004 /*NOZORDER*/);
             Win.ShowNoActivate(h);
@@ -345,6 +358,7 @@ static class AssistantWindow
 
     static void Open()
     {
+        ReduceMain();
         float k = Dpi();
         Rectangle r = Spot(k);
 

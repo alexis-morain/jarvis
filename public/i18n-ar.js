@@ -28,7 +28,6 @@ I18N_PACKS.ar = {
     "Capturer l'écran": "التقاط الشاشة",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "لا يُرسَل شيء: تراجع النص ثم ترسله بنفسك. إيقاف طارئ: Ctrl + Alt + Esc.",
     "Écrire": "اكتب",
-    "Demande-moi quelque chose sur cette fenêtre…": "اسألني شيئًا عن هذه النافذة…",
     "Envoyer la question": "أرسل السؤال",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis لا يستجيب: أعد تشغيله من قائمة ابدأ.",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "انقر «التقاط الشاشة» ثم اعرض النافذة التي تريد أن تريني إياها: يتم الالتقاط بعد 3 ثوانٍ.",
@@ -2282,4 +2281,6 @@ Object.assign(I18N_PACKS.ar.strings, {
 });
 Object.assign(I18N_PACKS.ar.strings, {
   "consigne coupée à 12 000 caractères": "قُصّت التعليمات عند 12 000 حرف",
+  "Ta question sur cette fenêtre…": "سؤالك عن هذه النافذة…",
+  "Choisis un modèle de la liste.": "اختر نموذجًا من القائمة.",
 });

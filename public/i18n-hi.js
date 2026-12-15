@@ -28,7 +28,6 @@ I18N_PACKS.hi = {
     "Capturer l'écran": "स्क्रीन कैप्चर करें",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "कुछ भी भेजा नहीं जाता: आप पढ़ें, फिर खुद भेजें। आपातकालीन रोक: Ctrl + Alt + Esc।",
     "Écrire": "लिखें",
-    "Demande-moi quelque chose sur cette fenêtre…": "इस विंडो के बारे में मुझसे कुछ पूछें…",
     "Envoyer la question": "सवाल भेजें",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis जवाब नहीं दे रहा: इसे स्टार्ट मेन्यू से फिर से चालू करें।",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "“स्क्रीन कैप्चर करें” पर क्लिक करें, फिर जो विंडो दिखानी है उसे सामने लाएँ: कैप्चर 3 सेकंड बाद होगा।",
@@ -2282,4 +2281,6 @@ Object.assign(I18N_PACKS.hi.strings, {
 });
 Object.assign(I18N_PACKS.hi.strings, {
   "consigne coupée à 12 000 caractères": "निर्देश 12,000 अक्षरों पर काटा गया",
+  "Ta question sur cette fenêtre…": "इस विंडो के बारे में तुम्हारा सवाल…",
+  "Choisis un modèle de la liste.": "सूची में से एक मॉडल चुनो।",
 });

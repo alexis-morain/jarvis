@@ -152,6 +152,11 @@ assert.strictEqual(clarify.parse("[[QUESTION: | a]]").ask, null, "no question, n
     assert.strictEqual(saved.chains.assistant[0].model, last.model, "kept by other saves");
     assert.ok(!saved.assistantModel, "assistantModel became the Assistant's list");
     assert.notStrictEqual(saved.chains.dialogue[0].model, last.model, "the Dialogue's list is not touched");
+    // no model: refused out loud, the list stays as it is (#445: no silent "Automatique")
+    x = await call("POST", "/api/assistant/model", { model: null }, true);
+    assert.strictEqual(x.status, 400);
+    assert.strictEqual(x.body.error, "Choisis un modèle de la liste.");
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(data, "reglages.json"), "utf8")).chains.assistant[0].model, last.model);
 
     // a skill born from the conversation (#330): the tag becomes a confirmation card, the text stays clean
     x = await ask("relis ce texte");

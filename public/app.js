@@ -1355,6 +1355,12 @@ $("new-session-btn").addEventListener("click", () => {
 
 // "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue, same conversation.
 $("shrink-assistant").addEventListener("click", async () => {
+  // the small window takes the conversation shown here, written now rather than after persist()'s delay (#442)
+  try { localStorage.setItem("jarvis.assistantHandoff", session.id); } catch (_) {}
+  clearTimeout(saveTimer);
+  if (session.messages.length) {
+    await fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }) }).catch(() => {});
+  }
   try {
     const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: "{}" })).json();
     // no Jarvis.exe (macOS, Linux): the page opens the small window itself

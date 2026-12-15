@@ -28,7 +28,6 @@ I18N_PACKS.ja = {
     "Capturer l'écran": "画面をキャプチャ",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "何も送信されません。確認してからご自身で送信してください。緊急停止：Ctrl + Alt + Esc。",
     "Écrire": "入力",
-    "Demande-moi quelque chose sur cette fenêtre…": "このウィンドウについて質問してください…",
     "Envoyer la question": "質問を送信",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis が応答しません。スタートメニューから再起動してください。",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "「画面をキャプチャ」をクリックし、見せたいウィンドウを表示してください。3 秒後にキャプチャします。",
@@ -2282,4 +2281,6 @@ Object.assign(I18N_PACKS.ja.strings, {
 });
 Object.assign(I18N_PACKS.ja.strings, {
   "consigne coupée à 12 000 caractères": "指示は 12,000 文字で切り詰められました",
+  "Ta question sur cette fenêtre…": "このウィンドウについての質問…",
+  "Choisis un modèle de la liste.": "リストからモデルを選んでください。",
 });
