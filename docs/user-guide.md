@@ -15,6 +15,7 @@ For voice it uses **Google Chrome** (or Microsoft Edge, already on every Windows
 1. Download **[`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe)**, then double-click it.
    - If Windows says "Windows protected your PC": **More info** > **Run anyway**.
    - If your antivirus (Avast…) complains: the program is home-made and not signed. Allow it.
+   - If the installer says "Access denied" or your antivirus scans or quarantines Jarvis (Avast: CyberCapture, `IDP.ALEXA.54`): it's a false positive. The install has usually worked; wait for the scan to end (a minute or two), then open Jarvis from the Start menu. If it was quarantined, restore it from the antivirus, add an exception for `%LOCALAPPDATA%\Programs\Jarvis`, then run `Jarvis-Setup.exe` again.
 2. Click **Install**. Jarvis installs for you only, without administrator rights.
 3. Jarvis appears on the **desktop** and in the **Start menu**.
 
@@ -213,6 +214,7 @@ Under the statistics, **Got a problem or an idea?** unfolds a small form: pick *
 ## Updates
 When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Notes, Dialog, Réunion); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
 - **Windows** (installed app): **Update** downloads the new installer, which runs without asking anything (a small "Updating Jarvis…" window closes by itself); Jarvis restarts on its own, with your key, settings, notes and desktop shortcut choice kept. Running the installer by hand on a PC where Jarvis is already installed does the same.
+- **Versions 1.48 and 1.49**: the **Update** button can no longer install (the repository moved) and opens the download page instead. Download [`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe) and run it once: from 1.50 on, the button works again.
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 
 The **×** (or a click elsewhere, or Esc) just closes the panel; **Skip this version** hides the button until an even newer version comes out.

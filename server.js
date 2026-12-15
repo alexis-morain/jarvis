@@ -1081,7 +1081,7 @@ function openFolder(dir) {
 // Asks GitHub for the latest release at startup, then every 6 hours at most. Nothing about the user is sent
 // (a plain anonymous request), the answer is cached in mise-a-jour.json, and any failure (offline…) is silent.
 const updater = require("./updater");
-const { RELEASES_PAGE, ASSET_PREFIX, parseVersion, newerThan } = updater;
+const { RELEASES_PAGE, isSetupUrl, parseVersion, newerThan } = updater;
 const UPDATE_FILE = path.join(DATA_DIR, "mise-a-jour.json");
 function readUpdateCache() {
   try { const c = JSON.parse(fs.readFileSync(UPDATE_FILE, "utf8")); return c && typeof c === "object" ? c : {}; } catch (_) { return {}; }
@@ -1121,7 +1121,7 @@ async function installUpdate() {
   const cache = readUpdateCache();
   const latest = cache.latest;
   if (!canSelfUpdate()) return { error: "La mise à jour en un clic n'est disponible que dans l'application Windows installée." };
-  if (!latest || !newerThan(latest.version, VERSION) || !String(latest.setupUrl || "").startsWith(ASSET_PREFIX))
+  if (!latest || !newerThan(latest.version, VERSION) || !isSetupUrl(latest.setupUrl))
     return { error: "Aucune mise à jour à installer." };
   const res = await fetch(latest.setupUrl, { headers: { "User-Agent": "Jarvis-update-check" }, signal: AbortSignal.timeout(5 * 60 * 1000) }).catch(() => null);
   // GitHub sends the file from its own download servers
