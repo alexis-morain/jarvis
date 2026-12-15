@@ -208,6 +208,39 @@ jobs:
           path: dist/Jarvis-macOS.dmg
           retention-days: 14
 
+  watch-macos:
+    # GitHub sometimes finds no macOS machine and only gives up after 15 min: stop waiting after 8 (#416).
+    # Once the other jobs are done, the run is cancelled; ci-verdict.js counts that macOS job as abandoned.
+    # The name must not start with "macos": ci-verdict.js would take it for the macOS job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100
+    steps:
+      - name: Abandon macOS after 8 min without a machine
+        shell: bash
+        run: |
+          set -uo pipefail
+          mac() { gh api "$JOBS" --jq "[.jobs[] | select(.name == \"macos\")][0] | .$1 // empty"; }
+          while :; do
+            status=$(mac status) || { sleep 15; continue; }
+            [ "$status" = queued ] || { echo "macOS job: ${status:-absent}"; exit 0; }
+            waited=$(( $(date +%s) - $(date -d "$(mac created_at)" +%s) ))
+            [ "$waited" -ge 480 ] && break
+            sleep 15
+          done
+          # wait for the other jobs so the cancel only stops the macOS wait
+          while [ "$(gh api "$JOBS" --jq '[.jobs[] | select(.name != "macos" and .name != "watch-macos" and .status != "completed")] | length')" != 0 ]; do
+            sleep 10
+          done
+          [ "$(mac status)" = queued ] || exit 0
+          echo "::warning title=macOS abandoned::No macOS machine after 8 min: CI goes on without macOS."
+          gh api -X POST "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/cancel" >/dev/null || { echo "Could not cancel the run (read-only token?)"; exit 0; }
+          sleep 60
+
   linux-deb:
     # Jarvis-Linux-x64.deb and Jarvis-Linux-arm64.deb, Node.js included.
     runs-on: ubuntu-latest

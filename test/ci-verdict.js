@@ -22,6 +22,17 @@ assert.strictEqual(verdict(done("failure"), [ok("check"), { ...noMachine, name: 
 // a run cancelled by hand stops it, even with the same job shape
 assert.deepStrictEqual(verdict(done("cancelled"), ci(noMachine)).reason, "cancelled");
 assert.strictEqual(verdict(done("cancelled"), ci(noMachine)).ok, false);
+// watch-macos gave up on macOS after 8 min and cancelled the run: abandoned, like GitHub's own 15 min shortage
+const watch = (conclusion) => ({ name: "watch-macos", conclusion, runner_id: 13, steps: [{ name: "Set up job" }] });
+assert.deepStrictEqual(verdict(done("cancelled"), [...ci(noMachine), watch("cancelled")]), { ok: true, abandoned: ["macos"], failed: [], reason: "macos abandoned" });
+// with the watcher, a run cancelled by hand while another job ran still stops it
+assert.strictEqual(verdict(done("cancelled"), [ok("check"), { ...noMachine, name: "unix" }, noMachine, watch("cancelled")]).ok, false);
+// with the watcher, a cancel after macOS had started stops it
+assert.strictEqual(verdict(done("cancelled"), [...ci({ ...macFailed, conclusion: "cancelled" }), watch("cancelled")]).ok, false);
+// with the watcher and every job done: cancelled by hand with nothing left waiting
+assert.strictEqual(verdict(done("cancelled"), [...ci(ok("macos")), watch("success")]).reason, "cancelled");
+// the watcher is never taken for the macOS job
+assert.strictEqual(verdict(done("success"), [...ci(ok("macos")), watch("success")]).ok, true);
 // a shortage plus a real failure elsewhere: stopped
 assert.strictEqual(verdict(done("failure"), [{ ...ok("check"), conclusion: "failure" }, noMachine]).ok, false);
 // not finished
