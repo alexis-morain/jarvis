@@ -28,7 +28,6 @@ I18N_PACKS.ar = {
     "Capturer l'écran": "التقاط الشاشة",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "لا يُرسَل شيء: تراجع النص ثم ترسله بنفسك. إيقاف طارئ: Ctrl + Alt + Esc.",
     "Écrire": "اكتب",
-    "Demande-moi quelque chose sur cette fenêtre…": "اسألني شيئًا عن هذه النافذة…",
     "Envoyer la question": "أرسل السؤال",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis لا يستجيب: أعد تشغيله من قائمة ابدأ.",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "انقر «التقاط الشاشة» ثم اعرض النافذة التي تريد أن تريني إياها: يتم الالتقاط بعد 3 ثوانٍ.",
@@ -2280,4 +2279,8 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Mode question": "وضع السؤال",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "لكي تتشارك أدوات البرمجة لديك الـ skills والوكلاء والذاكرة، اختر مجلدها المشترك:",
   "Réglages > Dossier des harnais": "الإعدادات > مجلد أدوات البرمجة",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Ta question sur cette fenêtre…": "سؤالك عن هذه النافذة…",
+  "Choisis un modèle de la liste.": "اختر نموذجًا من القائمة.",
 });

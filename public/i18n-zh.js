@@ -28,7 +28,6 @@ I18N_PACKS.zh = {
     "Capturer l'écran": "截取屏幕",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "不会发送任何内容：你检查后自己发送。紧急停止：Ctrl + Alt + Esc。",
     "Écrire": "输入",
-    "Demande-moi quelque chose sur cette fenêtre…": "关于这个窗口，问我点什么…",
     "Envoyer la question": "发送问题",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis 没有响应：请从开始菜单重新启动它。",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "点击“截取屏幕”，然后显示要给我看的窗口：3 秒后截图。",
@@ -2280,4 +2279,8 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Mode question": "提问模式",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "要让你的 Harness 共享 skill、智能体和记忆，请选择它们的公共文件夹：",
   "Réglages > Dossier des harnais": "设置 > Harness 文件夹",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Ta question sur cette fenêtre…": "关于这个窗口的问题…",
+  "Choisis un modèle de la liste.": "请从列表中选择一个模型。",
 });

@@ -28,7 +28,6 @@ I18N_PACKS.ru = {
     "Capturer l'écran": "Снять экран",
     "Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.": "Ничего не отправляется: вы проверяете и отправляете сами. Экстренная остановка: Ctrl + Alt + Esc.",
     "Écrire": "Напечатать",
-    "Demande-moi quelque chose sur cette fenêtre…": "Спросите меня что-нибудь об этом окне…",
     "Envoyer la question": "Отправить вопрос",
     "Jarvis ne répond pas : relance-le depuis le menu Démarrer.": "Jarvis не отвечает: перезапустите его из меню «Пуск».",
     "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.": "Нажмите «Снять экран», затем откройте окно, которое хотите показать: снимок будет сделан через 3 секунды.",
@@ -2280,4 +2279,8 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Mode question": "Режим вопроса",
   "Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Чтобы твои харнессы делились skills, агентами и памятью, выбери их общую папку:",
   "Réglages > Dossier des harnais": "Настройки > Папка харнессов",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Ta question sur cette fenêtre…": "Твой вопрос об этом окне…",
+  "Choisis un modèle de la liste.": "Выбери модель из списка.",
 });
