@@ -23,22 +23,22 @@ let hs = appCode.normalizeHarnesses([
   { command: "claude", name: "doublon" },                       // same command: dropped
   { command: "node test" },                                     // invalid: dropped
   { command: "grok", name: "Grok libre" },                      // free command: kept, no preset for it
-  { command: "node", askArgs: null },                           // unknown command: no askArgs of its own
+  { command: "node", args: ["deux mots", "nul\u0000"] },         // a refused option: none is kept
   null, "x",
 ]);
 assert.strictEqual(hs.length, 3, JSON.stringify(hs));
 assert.strictEqual(hs[0].id, "keep1", "a valid id is kept");
-assert.strictEqual(hs[0].askArgs.join(" "), "-p", "claude answers with -p");
 assert.strictEqual(hs[1].name, "Grok libre", "a free command is kept");
-assert.deepStrictEqual(hs[2].askArgs, [], "node is unknown: no askArgs");
+assert.deepStrictEqual(hs[2].args, []);
 let st = appCode.settings({ codeHarnesses: hs, codeLastHarness: "fold1" });
 assert.strictEqual(st.lastHarness, hs[0].id, "a folder id is not a harness id: fallback");
 st = appCode.settings({ codeHarnesses: hs, codeLastHarness: "keep1" });
 assert.strictEqual(st.lastHarness, "keep1", "the last chosen harness is kept");
 assert.deepStrictEqual(appCode.settings({ codeHarnesses: [] }).harnesses.map((h) => h.id), appCode.PRESETS.map((p) => p.id), "nothing chosen yet: every known harness");
 assert.strictEqual(appCode.settings({ codeHarnesses: hs }).lastHarness, hs[0].id, "one harness: it is the last one");
-hs = appCode.normalizeHarnesses([{ command: "node", askArgs: ["-e", "script"] }]);
-assert.deepStrictEqual(hs[0].askArgs, ["-e", "script"], "the user's askArgs win");
+// saved before the terminal (#549): the words of the question mode leave, the user's own options stay
+hs = appCode.normalizeHarnesses([{ command: "claude", askArgs: ["-p", "--permission-mode", "plan"] }, { command: "node", askArgs: ["-e", "script"] }, { command: "codex", args: ["exec"] }]);
+assert.deepStrictEqual(hs.map((h) => h.args), [["--permission-mode", "plan"], [], ["exec"]]);
 
 let cards = appCode.normalizeFolders([
   { id: "fold1", path: "C:\\projets\\jarvis", harnessId: "keep1" },
@@ -58,7 +58,7 @@ let sess = appCode.normalizeSessions([
   { path: 'a"b' }, null,
 ]);
 assert.strictEqual(sess.length, 2, JSON.stringify(sess));
-assert.deepStrictEqual(sess[0], { id: "s1", path: "/p", title: "Un titre", harnessId: "keep1", agentId: "jarvis", model: "opus[1m]", sid: "abcd-1234", state: "waiting", createdAt: 5, updatedAt: 9 });
+assert.deepStrictEqual(sess[0], { id: "s1", path: "/p", title: "Un titre", harnessId: "keep1", agentId: "jarvis", model: "opus[1m]", sid: "abcd-1234", state: "done", createdAt: 5, updatedAt: 9 });
 assert.ok(sess[1].id !== "s1" && sess[1].model === "" && sess[1].sid === "" && sess[1].state === "idle", "what could become an argument is checked");
 st = appCode.settings({ codeHarnesses: hs, codeFolders: [{ id: "fold1", path: "/p", harnessId: "keep1", addedAt: 7 }] });
 assert.deepStrictEqual(st.sessions.map((x) => [x.id, x.path, x.harnessId, x.state, x.createdAt]), [["fold1", "/p", "keep1", "idle", 7]], "an older card is kept");
@@ -130,7 +130,8 @@ assert.ok(appCode.checkQuestion("x".repeat(20001)).error);
 // ---- through server.js ----
 (async () => {
   const wait = (p) => p.catch((e) => { console.error(e); process.exit(1); });
-  const script = "process.stdout.write('REP:' + process.argv[process.argv.length - 1])";
+  // a harness that says what it was given, then waits
+  const script = "console.log('REP:' + process.argv[process.argv.length - 1]); process.stdin.on('data', (d) => console.log('LU:' + String(d).trim()))";
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-code-"));
   const fichier = path.join(tmp, "fichier.txt");
   fs.writeFileSync(fichier, "");
@@ -181,7 +182,7 @@ assert.ok(appCode.checkQuestion("x".repeat(20001)).error);
 
     // PUT /api/code/harnesses: normalized, the invalid ones dropped, "installed" from the real PATH
     x = await call("PUT", "/api/code/harnesses", { harnesses: [
-      { name: "Node test", command: "node", askArgs: ["-e", script] },
+      { name: "Node test", command: "node", args: ["-e", script] },
       { name: "Nul", command: "deux mots" },
       { name: "Absent", command: "jarvis-absent-xyz" },
     ] });
@@ -194,7 +195,6 @@ assert.ok(appCode.checkQuestion("x".repeat(20001)).error);
 
     // POST /api/code/sessions: a real folder, a known harness, a message (#436, #439)
     const hid = x.body.harnesses[0].id;
-    const until = async (id) => { for (let i = 0; i < 100; i++) { const r = await call("GET", "/api/code/session?id=" + id); if (!r.body.running) return r.body; await new Promise((ok) => setTimeout(ok, 100)); } throw new Error("still running"); };
     x = await call("POST", "/api/code/sessions", { path: path.join(tmp, "rien-ici"), harnessId: hid, text: "salut" });
     assert.strictEqual(x.status, 400, "a folder that does not exist is refused");
     x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: "autre", text: "salut" });
@@ -205,24 +205,37 @@ assert.ok(appCode.checkQuestion("x".repeat(20001)).error);
     assert.strictEqual(x.status, 200, JSON.stringify(x.body));
     const id = x.body.id;
     assert.strictEqual(x.body.sessions[0].model, "", "a model is never an option");
-    let d = await until(id);
-    assert.strictEqual(d.state, "done", JSON.stringify(d));
-    assert.deepStrictEqual(d.items.map((i) => [i.role, i.text]), [["user", "salut toi"], ["assistant", "REP:salut toi"]], "a free command: its last exchange, from memory");
-    x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: hid, text: "deux\nlignes" });
+    x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: hid, text: "" });
+    assert.strictEqual(x.status, 200, "the first message is optional (#549)");
     assert.strictEqual(x.body.sessions.length, 2, "two sessions in the same folder");
     assert.strictEqual(x.body.folders.length, 1, "one known folder");
-    d = await until(x.body.id);
-    assert.strictEqual(d.items[1].text, "REP:deux\nlignes", "a message on several lines (#432)");
     const second = x.body.id;
+    const terminal = x.body.terminal;   // no helper on the Windows and macOS runs of this test
+    if (terminal) {
+      assert.deepStrictEqual(x.body.sessions.map((s) => [s.state, s.live]), [["open", true], ["open", true]]);
+      // the display comes as a stream; what is typed and the size go the other way
+      let shown = "";
+      const stream = http.get({ host: "127.0.0.1", port, path: "/api/code/terminal?id=" + id, headers: { Host: `127.0.0.1:${port}`, "X-Jarvis": "1" } }, (res) => res.on("data", (d) => { shown += d; }));
+      stream.on("error", () => {});
+      const seen = async (re) => { for (let i = 0; i < 100; i++) { if (re.test(shown)) return; await new Promise((ok) => setTimeout(ok, 100)); } throw new Error("never shown: " + re + "\n" + shown); };
+      await seen(/REP:salut toi/);
+      x = await call("POST", "/api/code/terminal/input", { id, data: "deux\r" });
+      assert.strictEqual(x.status, 200, JSON.stringify(x.body));
+      await seen(/LU:deux/);
+      assert.strictEqual((await call("POST", "/api/code/terminal/size", { id, cols: 70, rows: 20 })).status, 200);
+      x = await call("POST", "/api/code/sessions/stop", { id });
+      assert.deepStrictEqual(x.body.sessions.filter((s) => s.id === id).map((s) => [s.state, s.live]), [["done", false]]);
+      assert.strictEqual((await call("POST", "/api/code/terminal/input", { id, data: "x" })).status, 400, "stopped: nothing to type in");
+      x = await call("POST", "/api/code/terminal/open", { id, cols: 80, rows: 24 });
+      assert.strictEqual(x.body.sessions.find((s) => s.id === id).live, true, "and opened again");
+    }
     // a harness that is not there: no card is left behind
     x = await call("GET", "/api/code");
     x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: x.body.harnesses[1].id, text: "salut" });
     assert.strictEqual(x.status, 400);
     assert.match(x.body.error, /introuvable/);
     assert.strictEqual(settings().codeSessions.length, 2);
-    x = await call("POST", "/api/code/sessions/send", { id, text: "" });
-    assert.strictEqual(x.status, 400, "an empty message is refused");
-    x = await call("POST", "/api/code/sessions/send", { id: "inconnu999", text: "salut" });
+    x = await call("POST", "/api/code/terminal/open", { id: "inconnu999" });
     assert.strictEqual(x.status, 400, "an unknown session is refused");
 
     // POST /api/code/open: the fake wt.exe cannot run, so the route answers an error and
@@ -230,13 +243,13 @@ assert.ok(appCode.checkQuestion("x".repeat(20001)).error);
     x = await call("POST", "/api/code/open", { id });
     assert.strictEqual(x.status, 400, JSON.stringify(x.body));
     assert.ok(x.body.error, "the fake terminal cannot start: a clear error");
-    assert.match(log(), /App Code : terminal lancé — .*, en échec/);
+    assert.match(log(), /App Code : terminal à part lancé — .*, en échec/);
     x = await call("POST", "/api/code/open", { id: "inconnu999" });
     assert.strictEqual(x.status, 400, "an unknown card is refused");
 
     // the log and the settings: the harness, the folder, the duration — never what is said (the title is the card's)
-    assert.match(log(), /App Code : réponse — Node test, /);
-    assert.ok(!/salut|REP:|deux/.test(log()), "the log never keeps the messages: " + log());
+    if (terminal) assert.match(log(), /App Code : terminal ouvert — Node test, /);
+    assert.ok(!/salut|REP:|LU:|deux/.test(log()), "the log never keeps the messages: " + log());
     assert.ok(!/REP:/.test(JSON.stringify(settings().codeSessions)), "nor does reglages.json");
 
     // a settings save from elsewhere: the cards stay
@@ -259,7 +272,13 @@ assert.ok(appCode.checkQuestion("x".repeat(20001)).error);
     });
     x = await raw("POST", "/api/code/open", { id: second });
     assert.strictEqual(x.status, 403, "no Origin: refused");
-    x = await raw("POST", "/api/code/sessions/send", { id: second, text: "salut" }, { Origin: "http://evil.example" });
+    x = await raw("GET", "/api/code/terminal?id=" + second, null, {});
+    assert.strictEqual(x.status, 403, "the display of a terminal: refused too");
+    x = await raw("POST", "/api/code/hook?e=Stop", {}, { "X-Jarvis-Session": "faux" });
+    assert.strictEqual(x.status, 403, "a signal without the token of a terminal: refused");
+    x = await raw("POST", "/api/code/hook?e=Stop", {}, { Origin: `http://127.0.0.1:${port}` });
+    assert.strictEqual(x.status, 403, "a signal never comes from a page");
+    x = await raw("POST", "/api/code/terminal/input", { id: second, data: "salut" }, { Origin: "http://evil.example" });
     assert.strictEqual(x.status, 403, "a foreign Origin: refused");
     // the browser sends no Origin on a same-origin GET (#427): the read is accepted with X-Jarvis alone
     x = await raw("GET", "/api/code", null, { "X-Jarvis": "1" });

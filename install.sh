@@ -90,6 +90,8 @@ if [ "$OS" = mac ]; then
   echo "Building the meeting recorder…"
   sh "$SRC/installer/macos/build-audio.sh" "$APP_DIR/jarvis-audio" >/dev/null 2>&1 ||
     echo "(Meeting recording needs Apple's command line tools: run xcode-select --install, then this installer again. Or install Jarvis-macOS.dmg instead.)"
+  # the terminals of the App Code; without it, its sessions open in the Terminal app
+  sh "$SRC/installer/macos/build-pty.sh" "$APP_DIR/jarvis-pty" >/dev/null 2>&1 || true
 elif ! command -v parec >/dev/null 2>&1 && ! command -v pw-record >/dev/null 2>&1; then
   echo "(To record the computer sound in meetings, install pulseaudio-utils, e.g. sudo apt install pulseaudio-utils.)"
 fi
