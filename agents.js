@@ -393,6 +393,7 @@ function remove(id) {
   d.agents = d.agents.filter((x) => x !== a);
   write();
   log(a, "-", "removed");
+  if (deps.onRemove) deps.onRemove(id);
   return { ok: true };
 }
 function record(a, patch) { a.state = { ...(a.state || {}), ...patch }; write(); }
@@ -424,13 +425,16 @@ function overlay(a, trigger, app = "") {
   const where = (APPS.find((x) => x.id === app) || {}).name;
   let p = `\n\nAGENT « ${clip(a.name, NAME_MAX)} » (déclencheur : ${trigger}${where ? `, app ${where}` : ""}). Pour cette réponse, tu joues cet agent, défini par l'utilisateur :\n"""\n${a.persona}\n"""\n`;
   p += fams.length ? `Outils que cet agent peut proposer : ${fams.join(", ")}. N'en propose aucun autre : il serait ignoré.` : "Cet agent ne peut proposer aucun outil : n'utilise pas la balise [[OUTIL]].";
-  p += "\nCet agent ne modifie pas la mémoire, ne crée pas d'agent et ne confie pas de tâche à un autre : n'utilise pas [[MEMOIRE]], [[OUBLIER]], [[SAVOIRFAIRE]] ni [[DELEGUER]].";
+  p += "\nCet agent ne crée pas d'agent et ne confie pas de tâche à un autre : n'utilise pas [[SAVOIRFAIRE]] ni [[DELEGUER]].";
+  // the user decides on a card whether it is for this agent or for all (learning.js, #499)
+  p += trigger === ATTENDED_LABEL.delegation || app === "focus" ? " Il ne modifie pas la mémoire : n'utilise pas [[MEMOIRE]] ni [[OUBLIER]]."
+    : " N'utilise [[MEMOIRE]] ou [[OUBLIER]] que s'il te demande clairement de retenir, de noter ou d'oublier quelque chose ; ici, tu peux retenir une consigne durable pour toi (« Réponds en anglais »). Jarvis lui demande de valider à l'écran.";
   return p;
 }
-// Drops what an agent may not do: memory writes, tools outside its list (and the old schedule tags, #341).
+// Drops what an agent may not do: savoir-faire, tools outside its list (and the old schedule tags, #341).
 function stripper(a) {
   return (raw) => String(raw || "")
-    .replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE|RAPPEL|PLANIFIER|CONSIGNE)\s*(?::[\s\S]*?)?\]\]/gi, "")
+    .replace(/\[\[\s*(SAVOIR[_ -]?FAIRE|RAPPEL|PLANIFIER|CONSIGNE)\s*(?::[\s\S]*?)?\]\]/gi, "")
     .replace(/\[\[\s*OUTIL\s*:\s*([a-z0-9-]+)\s*\|?\s*[\s\S]*?\]\]/gi, (all, id) => (allowed(a, id.toLowerCase()) ? all : ""));
 }
 // The app's list with the agent's pinned model first (#309), so a paused pinned model is never a dead end.

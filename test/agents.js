@@ -177,7 +177,7 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
   assert.ok(/AGENT « Compta »/.test(byVoice.extra) && /assistant comptable/.test(byVoice.extra));
   assert.deepStrictEqual(byVoice.chain, lists.dialogue, "pinned model first, then the Dialogue's list");
   const stripped = byVoice.strip("Ok [[MEMOIRE: a]] [[SAVOIRFAIRE: n | d | e]] [[PLANIFIER: demain | x]] [[CONSIGNE: x | y]] [[OUTIL: brevo | {}]] [[OUTIL: pc-open | {}]]");
-  assert.ok(!/MEMOIRE|SAVOIRFAIRE|PLANIFIER|CONSIGNE|pc-open/.test(stripped), "no memory, no old schedule tag, no tool outside the list");
+  assert.ok(/MEMOIRE/.test(stripped) && !/SAVOIRFAIRE|PLANIFIER|CONSIGNE|pc-open/.test(stripped), "a memory goes to its card (learning.js, #499); no savoir-faire, no old schedule tag, no tool outside the list");
   assert.ok(/OUTIL: brevo/.test(stripped));
   assert.strictEqual(agents.forChat(a.id, "Bonjour").agent.id, a.id, "button");
   assert.ok(!agents.forChat(a.id, "Encore").error, "third call of the day");

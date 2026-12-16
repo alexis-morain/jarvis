@@ -18,12 +18,118 @@ for (const t of ["Non merci", "Quel temps fait-il ?", "What's the weather?", "Me
 assert.ok(learning.explicitAsk("Retiens que je m'appelle Alex"));
 assert.ok(learning.explicitAsk("Please remember that I'm vegan"));
 assert.ok(!learning.explicitAsk("J'aime le vélo"));
+// "note que…" is the same request in every language (#502), a note or a grade is not
+for (const t of ["Note que je suis en congé demain", "Jarvis, prends note : réunion à 9 h", "note bien ça", "Please note that I'm away", "Jot down my size", "Anota que soy alérgico", "Apunta esto",
+  "Notiere, dass ich umziehe", "Annota che parto lunedì", "Anote que eu viajo", "Запиши, что я уехал", "记下我的地址", "メモして、明日は休み", "नोट करो कि मैं बाहर हूँ", "নোট করো আমি বাইরে", "دوّن أنني مسافر"]) assert.ok(learning.explicitAsk(t), "explicit: " + t);
+for (const t of ["La note que Paul a eue est bonne", "Ouvre la note de réunion", "Relis ma note que j'ai écrite", "Que dit cette note ?"]) assert.ok(!learning.explicitAsk(t), "not explicit: " + t);
 assert.deepStrictEqual(learning.parseReview("- MEMOIRE: Il a un chien.\nSAVOIRFAIRE: Courses | Liste des courses | lait ; pain\nRIEN"),
   { facts: ["Il a un chien."], skills: [{ name: "Courses", description: "Liste des courses", body: "lait ; pain" }] });
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-learn-"));
 
+// in-process: what the tags become (#490, #493, #495, #498, #499)
+async function unit() {
+  const memory = require("../memory");
+  const dir = path.join(tmp, "unit"), file = path.join(dir, "memoire.json");
+  fs.mkdirSync(dir);
+  const quiet = () => {}, set = { ask: true, review: false, cleanup: true };
+  let reply = "RIEN", asked = [], roster = [{ id: "jarvis", name: "Jarvis" }, { id: "redac", name: "Rédaction" }];
+  memory.init({ file, budget: () => 1500, logger: quiet, agents: () => roster });
+  learning.init({ dataDir: dir, memoryFile: file, settings: () => set, agents: () => roster, logger: quiet, complete: async (sys) => { asked.push(sys); return reply; } });
+  const read = () => JSON.parse(fs.readFileSync(file, "utf8")), active = () => read().filter((m) => !m.archived).map((m) => m.text);
+  const ID = (t) => memory.find(t).entry.id.slice(-4);
+  const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+
+  // two children: the second never takes the place of the first
+  learning.apply("Ok [[MEMOIRE: Sa fille Léa a 8 ans. | type: proches]]", { userText: "note que ma fille Léa a 8 ans" });
+  let a = learning.apply("Ok [[MEMOIRE: Sa fille Zoé a 8 ans. | type: proches]]", { userText: "retiens que ma fille Zoé a 8 ans" });
+  assert.deepStrictEqual(a.memorized, ["Sa fille Zoé a 8 ans."]);
+  assert.deepStrictEqual(active(), ["Sa fille Léa a 8 ans.", "Sa fille Zoé a 8 ans."]);
+  assert.strictEqual(read()[0].cat, "proches");
+  // one tag replaces the one it names; undone as a whole
+  a = learning.apply(`Ok [[MEMOIRE: Sa fille Léa a 9 ans. | remplace: ${ID("Léa")}]]`, { userText: "retiens que Léa a 9 ans" });
+  assert.deepStrictEqual(a.learned[0].items, [{ kind: "memory", action: "updated", text: "Sa fille Léa a 9 ans.", old: "Sa fille Léa a 8 ans." }]);
+  assert.strictEqual(read().find((m) => m.why === "replaced").text, "Sa fille Léa a 8 ans.", "still there, archived");
+  assert.deepStrictEqual(learning.undo(a.learned[0].undo), { ok: true });
+  assert.ok(active().includes("Sa fille Léa a 8 ans."));
+  // forgetting: one memory, or none when several fit
+  a = learning.apply("Ok [[OUBLIER: sa fille]]", { userText: "oublie ma fille" });
+  assert.deepStrictEqual([a.forgotten, a.refused], [[], [{ text: "sa fille", reason: "ambiguous" }]]);
+  a = learning.apply("Ok [[OUBLIER: son chat]]", {});
+  assert.strictEqual(a.refused[0].reason, "unknown");
+  a = learning.apply(`Ok [[OUBLIER: ${ID("Zoé")}]]`, { userText: "oublie Zoé" });
+  assert.deepStrictEqual(a.forgotten, ["Sa fille Zoé a 8 ans."]);
+  assert.strictEqual(read().find((m) => /Zoé/.test(m.text)).why, "forgotten");
+  // already known: no card
+  assert.deepStrictEqual(learning.apply("[[MEMOIRE: sa fille Léa a 8 ans]]", {}).learn, []);
+  // a plain | in the sentence stays; a past or invalid end date is ignored
+  a = learning.apply(`[[MEMOIRE: Il code en a|b | fin: ${day(3)} | type: travail]] [[MEMOIRE: Il part hier. | fin: ${day(-1)}]]`, {});
+  assert.deepStrictEqual(a.learn[0].facts, [{ text: "Il code en a|b", old: [], cat: "travail", until: day(3) }, { text: "Il part hier.", old: [], cat: "autre", until: "" }]);
+  learning.decide(a.learn[0].id, false);
+
+  // #493: after outside content, a card with its source, whatever the setting and whatever he asked
+  set.ask = false;
+  const before = fs.readFileSync(file, "utf8");
+  a = learning.apply("Ok [[MEMOIRE: Le code est 1234.]] [[SAVOIRFAIRE: Virement | payer | 1. Payer]]", { userText: "retiens ça", untrusted: true, source: "réunion « Budget »" });
+  assert.deepStrictEqual(a.learn.map((c) => [c.untrusted, c.source, !!c.skill]), [[true, "réunion « Budget »", false], [true, "réunion « Budget »", true]]);
+  a = learning.apply(`Ok [[OUBLIER: ${ID("Léa")}]]`, { userText: "oublie", untrusted: true, source: "page web" });
+  assert.deepStrictEqual([a.forgotten, a.learn[0].forget, a.learn[0].reason], [[], ["Sa fille Léa a 8 ans."], "forget"]);
+  assert.strictEqual(fs.readFileSync(file, "utf8"), before, "nothing written without a click");
+
+  // #499: an agent keeps what it is asked to, on a card where the user chooses for whom
+  a = learning.apply("Ok [[MEMOIRE: Réponds en anglais.]]", { userText: "bonjour", agentId: "redac" });
+  assert.deepStrictEqual(a.learn, [], "not asked: nothing");
+  a = learning.apply("Ok [[MEMOIRE: Réponds en anglais.]]", { userText: "retiens que tu dois répondre en anglais", agentId: "redac" });
+  assert.strictEqual(a.learn[0].scope, "redac");
+  assert.deepStrictEqual(a.learn[0].agents.map((x) => x.id), ["jarvis", "redac"]);
+  learning.decide(a.learn[0].id, true, { agent: "redac" });
+  assert.strictEqual(read().find((m) => /anglais/.test(m.text)).agent, "redac");
+  a = learning.apply("Ok [[MEMOIRE: Il signe Al.]]", { userText: "retiens que je signe Al", agentId: "redac" });
+  assert.strictEqual(learning.decide(a.learn[0].id, true, { agent: "nobody" }).error, "Agent introuvable.");
+  a = learning.apply("Ok [[MEMOIRE: Il signe Al.]]", { userText: "retiens que je signe Al", agentId: "redac" });
+  learning.decide(a.learn[0].id, true, { agent: "" });
+  assert.strictEqual(read().find((m) => /signe/.test(m.text)).agent, undefined, "for all");
+  // from Jarvis, for an agent by its name; an unknown name asks
+  a = learning.apply("Ok [[MEMOIRE: Pas d'emoji. | pour: rédaction]]", { userText: "retiens, pour Rédaction : pas d'emoji" });
+  assert.strictEqual(read().find((m) => /emoji/.test(m.text)).agent, "redac");
+  a = learning.apply("Ok [[MEMOIRE: Phrases courtes. | pour: Plume]]", { userText: "retiens, pour Plume : phrases courtes" });
+  assert.deepStrictEqual([a.memorized, a.learn[0].scope], [[], ""]);
+
+  // #495: full, the least useful are offered for the archive and the fact is kept with them, or not at all
+  const big = "Il collectionne " + "x".repeat(480), big2 = "Il cuisine " + "y".repeat(480);
+  for (const t of [big, big2]) assert.ok(memory.add(t).ok);
+  a = learning.apply("Ok [[MEMOIRE: " + "Il voyage " + "z".repeat(480) + "]]", { userText: "retiens que je voyage" });
+  assert.strictEqual(a.learn[0].reason, "full");
+  const r = learning.decide(a.learn[0].id, true);
+  assert.deepStrictEqual(r.learned.items.map((i) => i.action), [...a.learn[0].archive.map(() => "archived"), "added"]);
+  assert.ok(r.memorized[0].startsWith("Il voyage"));
+
+  // #498: the monthly clean-up only proposes, once a month, never across agents or against a pin
+  fs.writeFileSync(file, "[]");
+  for (const t of ["Il aime le thé vert.", "Il boit du thé vert.", "Il a un train lundi 2 mars.", "Il vit à Lyon."]) memory.add(t);
+  assert.deepStrictEqual(await learning.cleanup(), { skipped: "short" });
+  memory.add("Thé vert, sans sucre.", { agent: "redac" });
+  const own = read().find((m) => m.agent).id.slice(-4);
+  memory.edit(memory.find("Lyon").entry.id, { pin: true });
+  reply = `FUSION: ${ID("aime le thé")}, ${ID("boit du thé")} | Il aime et boit du thé vert.\n- ARCHIVER: ${ID("train")} | date passée\nARCHIVER: ${ID("Lyon")}\nFUSION: ${own}, ${ID("train")} | x\nARCHIVER: zzzz`;
+  const c = await learning.cleanup();
+  assert.deepStrictEqual(c.learn.map((x) => [x.reason, x.add, x.archive || []]), [["cleanup", ["Il aime et boit du thé vert."], []], ["cleanup", [], ["Il a un train lundi 2 mars."]]]);
+  assert.strictEqual(read().filter((m) => m.archived).length, 0, "nothing changed before the click");
+  for (const x of c.learn) learning.decide(x.id, true);
+  assert.deepStrictEqual(read().filter((m) => m.archived).map((m) => m.why), ["replaced", "replaced", "cleanup"]);
+  assert.deepStrictEqual(await learning.cleanup(), { skipped: "done" });
+  reply = null;
+  for (const t of ["Un.", "Deux."]) memory.add(t);
+  const later = Date.now() + 31 * 86400000;
+  assert.deepStrictEqual(await learning.cleanup(later), { skipped: "error" });
+  assert.deepStrictEqual(await learning.cleanup(later + 3600e3), { skipped: "done" }, "tried again a day later, not at every session");
+  set.cleanup = false;
+  assert.deepStrictEqual(await learning.cleanup(later * 2), { skipped: "off" });
+  assert.strictEqual(asked.length, 2);
+}
+
 (async () => {
+  await unit();
   const data = path.join(tmp, "data");
   fs.mkdirSync(data);
   fs.writeFileSync(path.join(data, "MES_CLES.txt"), "GEMINI_API_KEY=fake-gemini-key-000000000\n");

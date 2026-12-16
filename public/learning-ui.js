@@ -1,6 +1,5 @@
-// What Jarvis learns (#219, #221): "Jarvis propose de retenir…" cards (Garder / Ignorer), a small notice for each change
-// of the memory or the savoir-faire (Voir / Annuler), the end-of-session review, and Settings > Profil et mémoire
-// (the two learning boxes and the savoir-faire list). Server side: learning.js and skills-store.js.
+// What Jarvis learns (#219, #221) in the main window: the end-of-session review, the monthly clean-up of the memory (#498), and Settings > Profil et mémoire
+// (the learning boxes and the savoir-faire list). The cards and notices: learn-card.js. Server side: learning.js and skills-store.js.
 (() => {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
@@ -12,120 +11,13 @@
   };
   const post = (url, body) => api("POST", url, body);
 
-  // ---- notices: one per change, with "Voir" and "Annuler" ----
-  const ACTIONS = {
-    memory: { added: "Ajouté : ", updated: "Modifié : ", merged: "Fusionné : ", forgotten: "Oublié : " },
-    skill: { added: "Savoir-faire ajouté : ", updated: "Savoir-faire modifié : " },
-  };
-  function box() {
-    let el = $("learn-notices");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "learn-notices";
-      el.setAttribute("role", "status");
-      document.body.appendChild(el);
-    }
-    return el;
-  }
-  window.notifyLearned = (learned) => {
-    if (!learned || !Array.isArray(learned.items) || !learned.items.length) return;
-    const n = document.createElement("div");
-    n.className = "learn-notice";
-    const skill = learned.items.find((i) => i.kind === "skill");
-    const head = document.createElement("strong");
-    head.textContent = learned.items.every((i) => i.kind === "skill") ? "Savoir-faire mis à jour" : "Mémoire mise à jour";
-    const ul = document.createElement("ul");
-    for (const i of learned.items.slice(0, 4)) {
-      const li = document.createElement("li");
-      li.textContent = T((ACTIONS[i.kind] || ACTIONS.memory)[i.action] + i.text);
-      ul.appendChild(li);
-    }
-    const row = document.createElement("div");
-    row.className = "learn-notice-actions";
-    const see = document.createElement("button");
-    see.type = "button"; see.className = "link-btn"; see.textContent = "Voir";
-    see.addEventListener("click", () => { close(); show(skill && skill.id); });
-    const undo = document.createElement("button");
-    undo.type = "button"; undo.className = "link-btn"; undo.textContent = "Annuler";
-    undo.addEventListener("click", async () => {
-      undo.disabled = true;
-      const r = await post("/api/learning/undo", { token: learned.undo });
-      row.textContent = r.error ? T(r.error) : T("Annulé.");
-      reloadAll();
-      clearTimeout(timer); timer = setTimeout(close, 4000);
-    });
-    row.append(see, undo);
-    n.append(head, ul, row);
-    box().appendChild(n);
-    const close = () => n.remove();
-    let timer = setTimeout(close, 12000);
-    n.addEventListener("mouseenter", () => clearTimeout(timer));
-    n.addEventListener("mouseleave", () => { clearTimeout(timer); timer = setTimeout(close, 6000); });
-  };
-
   // Opens Settings > Profil et mémoire on the memory, or on one savoir-faire.
-  function show(skillId) {
+  window.showLearned = function show(skillId) {
     if (window.openSetup) window.openSetup("", "profil");
     setTimeout(() => {
       if (skillId) { const s = skills.find((x) => x.id === skillId); if (s) edit(s); else $("skill-list").scrollIntoView({ block: "center" }); }
       else $("memory-list").scrollIntoView({ block: "center" });
     }, 150);
-  }
-
-  // ---- proposal cards ----
-  const HEADS = { correction: "Jarvis propose de retenir ta correction", review: "Jarvis propose de retenir, après relecture de la conversation" };
-  window.showLearnProposal = (p) => {
-    const log = $("log");
-    if (!log || !p || !p.id) return;
-    const card = document.createElement("div");
-    card.className = "msg tool-card learn-card";
-    const head = document.createElement("div");
-    head.className = "tool-head";
-    head.textContent = HEADS[p.reason] || "Jarvis propose de retenir";
-    const dl = document.createElement("dl");
-    const line = (k, v, own = true) => {
-      const dt = document.createElement("dt"); dt.textContent = k;
-      const dd = document.createElement("dd"); dd.textContent = v;
-      if (own) dd.dataset.noi18n = "";
-      dl.append(dt, dd);
-    };
-    for (const a of p.add || []) line("Souvenir", a);
-    for (const f of p.forget || []) line("Remplace", f);
-    if (p.skill) {
-      line(p.skill.update ? "Mise à jour du savoir-faire" : "Savoir-faire", p.skill.name + (p.skill.description ? " : " + p.skill.description : ""));
-      line("Étapes", p.skill.body);
-    }
-    const actions = document.createElement("div");
-    actions.className = "tool-actions";
-    const status = document.createElement("span");
-    status.className = "tool-status";
-    const no = document.createElement("button");
-    no.type = "button"; no.className = "link-btn"; no.textContent = "Ignorer";
-    const ok = document.createElement("button");
-    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = "Garder";
-    actions.append(status, no, ok);
-    card.append(head, dl, actions);
-    log.append(card);
-    log.scrollTop = log.scrollHeight;
-    const decide = async (accept) => {
-      ok.disabled = no.disabled = true;
-      const r = await post("/api/learning/decide", { id: p.id, accept });
-      ok.remove(); no.remove();
-      if (r.error) { card.classList.add("failed"); status.textContent = "✗ " + T(r.error); return; }
-      if (!accept) { card.classList.add("cancelled"); status.textContent = T("Ignoré."); return; }
-      const why = (r.refused || [])[0];
-      if (why && !r.learned) {
-        card.classList.add("failed");
-        status.textContent = "✗ " + T(why.reason === "full" ? "Mémoire pleine : oublie un souvenir avant d'en ajouter un." : "Refusé : ressemble à une consigne pour l'IA.");
-        return;
-      }
-      card.classList.add("done");
-      status.textContent = T("✓ Retenu.");
-      window.notifyLearned(r.learned);
-      reloadAll();
-    };
-    ok.addEventListener("click", () => decide(true));
-    no.addEventListener("click", () => decide(false));
   };
 
   // ---- end of session: a new session, or 30 minutes without an exchange ----
@@ -134,14 +26,14 @@
   async function review(sessionId) {
     if (!sessionId) return;
     const r = await post("/api/learning/review", { sessionId });
-    for (const p of r.learn || []) window.showLearnProposal(p);
-    for (const l of r.learned || []) window.notifyLearned(l);
+    window.showLearning(r);
+    // once a month, the server decides (#498): nothing is changed without a click on a card
+    window.showLearning(await post("/api/learning/cleanup", {}));
   }
   // the page saves the session 300 ms after a change: wait a little before the server reads it
   window.reviewSession = (sessionId) => { clearTimeout(idleTimer); setTimeout(() => review(sessionId), 1500); };
   window.onLearning = (reply, sessionId) => {
-    for (const p of (reply && reply.learn) || []) window.showLearnProposal(p);
-    for (const l of (reply && reply.learned) || []) window.notifyLearned(l);
+    window.showLearning(reply);
     if (sessionId) {
       idleSession = sessionId;
       clearTimeout(idleTimer);
@@ -149,14 +41,15 @@
     }
   };
 
-  // ---- Settings: the two boxes ----
+  // ---- Settings: the boxes ----
   window.loadLearning = (s) => {
     $("learn-ask").checked = s.learnAsk !== false;
     $("learn-review").checked = s.learnReview === true;
+    $("learn-cleanup").checked = s.learnCleanup !== false;
     loadSkills();
   };
-  for (const id of ["learn-ask", "learn-review"]) {
-    $(id).addEventListener("change", () => api("PUT", "/api/settings", { learnAsk: $("learn-ask").checked, learnReview: $("learn-review").checked }));
+  for (const id of ["learn-ask", "learn-review", "learn-cleanup"]) {
+    $(id).addEventListener("change", () => api("PUT", "/api/settings", { learnAsk: $("learn-ask").checked, learnReview: $("learn-review").checked, learnCleanup: $("learn-cleanup").checked }));
   }
 
   // ---- Settings: the savoir-faire list ----
@@ -170,6 +63,7 @@
     loadSkills();
     if (!$("setup").hidden && window.reloadMemories) window.reloadMemories();
   }
+  window.onLearnChange = reloadAll;
   function render() {
     const ul = $("skill-list");
     ul.innerHTML = "";

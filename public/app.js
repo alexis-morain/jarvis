@@ -27,7 +27,7 @@ function pickDictTarget() {
   dictField = null;
   const el = document.activeElement;
   // the meeting and personal notes keep their own insertion (caret, capital letters, save)
-  if (window.canDictateIntoNote && window.canDictateIntoNote() && (!isTextField(el) || el.id === "note-editor" || el.id === "perso-text" || !!el.closest("#note-editor"))) return "note";
+  if (window.canDictateIntoNote && window.canDictateIntoNote() && (!isTextField(el) || el.id === "note-editor" || !!el.closest("#note-editor"))) return "note";
   if (isTextField(el)) { dictField = el; return "field"; }
   const modalOpen = [...document.querySelectorAll(".modal")].some((m) => !m.hidden);
   if (!modalOpen && document.documentElement.dataset.view === "dialog" && $("text-input")) { dictField = $("text-input"); return "field"; }
@@ -1045,13 +1045,6 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       await newSession();
       return;
     }
-    // "nouvelle note perso": handled by the page (perso-notes.js), no AI call (#152).
-    if (window.isPersoNoteCommand && window.isPersoNoteCommand(text)) {
-      addMsg("user", text);
-      // not awaited: listening starts once busy is false again
-      window.newPersoNote({ listen: true }).then((ok) => { if (ok) addMsg("memo", "Nouvelle note perso ouverte : je t'écoute."); });
-      return;
-    }
     pushMsg("user", atts.length ? `${text}\n${window.attachmentsMention(atts)}` : text);
     setMode("thinking", withScreen ? "Je regarde ton écran…" : atts.length ? "Je regarde ce que tu as joint…" : "Je réfléchis…");
 
@@ -1101,7 +1094,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
-      for (const m of reply.memoryRefused || []) addMsg("memo", (MEMORY_REFUSED[m.reason] || MEMORY_REFUSED.injection) + m.text);
+      for (const m of reply.memoryRefused || []) addMsg("memo", window.memoryRefusedText(m));
       // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
       if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
       const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id);
@@ -1786,91 +1779,6 @@ async function refreshKeyState() {
   } catch (_) { return true; }
 }
 
-// Bounded memory (#216): why a fact was not kept, why a saved one is not sent to the AI.
-const MEMORY_REFUSED = {
-  full: "Pas retenu, mémoire pleine : ",
-  injection: "Pas retenu, ressemble à une consigne : ",
-  link: "Pas retenu, adresse web suspecte : ",
-  invisible: "Pas retenu, caractères invisibles : ",
-};
-const MEMORY_BLOCKED = {
-  injection: "Ignoré : ressemble à une consigne pour l'IA",
-  link: "Ignoré : adresse web suspecte",
-  invisible: "Ignoré : caractères invisibles",
-};
-
-function renderMemoryInfo(info) {
-  if (!info) return;
-  const g = $("memory-gauge");
-  g.textContent = `Mémoire remplie à ${info.percent} % (${info.used} sur ${info.budget} caractères)`;
-  g.classList.toggle("full", info.percent >= 90);
-  $("memory-budget").value = String(info.budget);
-}
-
-async function reloadMemories() {
-  try {
-    const v = await (await fetch("/api/memories")).json();
-    renderMemories(v.items || [], v.info);
-  } catch (_) {}
-}
-
-window.reloadMemories = reloadMemories;
-function renderMemories(list, info) {
-  renderMemoryInfo(info);
-  $("memory-msg").hidden = true;
-  const ul = $("memory-list");
-  ul.innerHTML = "";
-  if (!list.length) {
-    const li = document.createElement("li");
-    li.className = "empty";
-    li.textContent = "Rien pour l'instant.";
-    ul.appendChild(li);
-    $("memory-clear").hidden = true;
-    return;
-  }
-  $("memory-clear").hidden = false;
-  // used memories first, then archived ones, most recent first
-  const order = list.slice().reverse().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
-  for (const m of order) {
-    const li = document.createElement("li");
-    const span = document.createElement("span");
-    span.textContent = m.text;
-    const tag = m.blocked ? MEMORY_BLOCKED[m.blocked] || MEMORY_BLOCKED.injection : m.archived ? "Archivé" : "";
-    if (m.blocked) li.className = "blocked";
-    else if (m.archived) li.className = "archived";
-    if (tag) {
-      const t = document.createElement("small");
-      t.className = "memory-tag";
-      t.textContent = tr(tag);   // #memory-list is skipped by i18n.js: interface words are translated here
-      span.appendChild(t);
-    }
-    if (m.archived && !m.blocked) {
-      const back = document.createElement("button");
-      back.className = "memory-restore";
-      back.textContent = tr("Remettre");
-      back.title = tr("Remettre ce souvenir dans ce que Jarvis utilise");
-      back.addEventListener("click", async () => {
-        let v = null;
-        try { v = await (await fetch("/api/memories/" + encodeURIComponent(m.id) + "/restore", { method: "POST" })).json(); } catch (_) {}
-        if (!v) return;
-        renderMemories(v.items || [], v.info);
-        if (v.error === "full") { $("memory-msg").textContent = "Mémoire pleine : oublie un souvenir avant d'en remettre un."; $("memory-msg").hidden = false; }
-      });
-      li.append(span, back);
-    } else li.append(span);
-    const del = document.createElement("button");
-    del.textContent = "✕";
-    del.title = "Oublier";
-    del.setAttribute("aria-label", "Oublier ce souvenir");
-    del.addEventListener("click", async () => {
-      await fetch("/api/memories/" + encodeURIComponent(m.id), { method: "DELETE" }).catch(() => {});
-      reloadMemories();
-    });
-    li.append(del);
-    ul.appendChild(li);
-  }
-}
-
 async function loadSettings() {
   try {
     const s = await (await fetch("/api/settings")).json();
@@ -1880,7 +1788,7 @@ async function loadSettings() {
     $("profile-file").value = s.profileFile || "";
     $("profile-url").value = s.profileUrl || "";
     showProfileSource();
-    renderMemories(s.memories || [], s.memoryInfo);
+    if (window.reloadMemories) window.reloadMemories();
     if (window.loadLearning) window.loadLearning(s);
   } catch (_) {}
 }
@@ -1929,16 +1837,6 @@ $("settings-save").addEventListener("click", async () => {
   } catch (_) {
     $("settings-msg").textContent = "Impossible d'enregistrer.";
   }
-});
-
-$("memory-budget").addEventListener("change", async () => {
-  await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memoryBudget: Number($("memory-budget").value) }) }).catch(() => {});
-  reloadMemories();
-});
-$("memory-clear").addEventListener("click", async () => {
-  if (!confirm("Effacer tout ce que Jarvis a retenu ?")) return;
-  await fetch("/api/memories", { method: "DELETE" }).catch(() => {});
-  renderMemories([]);
 });
 
 // The gear toggles a side panel docked in the main layout; "Paramètres" there opens the full settings as the gear used to.

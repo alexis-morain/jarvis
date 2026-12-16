@@ -148,10 +148,9 @@ N'invente jamais d'adresse e-mail.\nOutils disponibles :`;
 function extract(raw) {
   const d = read();
   const proposals = [];
-  // after an MCP result (untrusted data) everything proposed is flagged, and the model cannot write Jarvis's memory
+  // after an MCP result (untrusted data) everything proposed is flagged; what it wants to remember becomes a card (#493)
   const afterMcp = mcp.hasResults(), source = afterMcp ? mcp.resultsSource() : "";
   let text = String(raw || "");
-  if (afterMcp) text = text.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "");
   text = text.replace(/\[\[\s*OUTIL\s*:\s*([a-z0-9-]+)\s*\|?\s*([\s\S]*?)\]\]/gi, (_, id, json) => {
     const t = d.tools.find((x) => x.id === id.toLowerCase());
     const isLocal = !t && local.isLocal(id);
@@ -169,7 +168,7 @@ function extract(raw) {
     else proposals.push({ tool: t.id, name: t.name, kind: t.kind, args: clean, ...flag });
     return "";
   }).trim();
-  return { text, proposals };
+  return { text, proposals, mcpSource: afterMcp ? source || "MCP" : "" };
 }
 
 async function run(id, args) {

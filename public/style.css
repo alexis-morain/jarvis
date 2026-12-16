@@ -380,7 +380,7 @@ code { background: #f3eefe; padding: 1px 5px; border-radius: 5px; }
 .gauge-sub { font-size: 0.75rem; color: var(--muted); }
 .warn-box { background: var(--etat-erreur-fond); border: 1px solid #ffdcc4; border-radius: var(--arrondi-8); padding: 10px var(--espace-12); margin: 10px 0; color: var(--etat-memo-texte); font-size: 0.9rem; }
 .warn-box strong { display: block; margin-bottom: var(--espace-6); font-weight: 600; }
-.memory-list { list-style: none; padding: 0; margin: var(--espace-8) 0; max-height: 200px; overflow-y: auto; }
+.memory-list { list-style: none; padding: 0; margin: var(--espace-8) 0; max-height: 360px; overflow-y: auto; }
 .memory-list li { display: flex; align-items: flex-start; gap: var(--espace-8); padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 5px; font-size: 0.9rem; background: var(--fond-surface-douce); }
 .memory-list li span { flex: 1; }
 .memory-list li button { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 0.95rem; padding: 0 var(--espace-2); }
@@ -394,6 +394,13 @@ code { background: #f3eefe; padding: 1px 5px; border-radius: 5px; }
 .memory-list li .memory-tag { display: block; flex: none; font-size: 0.75rem; color: var(--muted); }
 .memory-list li.blocked .memory-tag { color: var(--danger); }
 .memory-list li button.memory-restore { font-size: 0.8rem; color: var(--accent); }
+/* a memory: its text, then its category, agent, pin, archive and delete (memory-ui.js, #495) */
+#memory-list li { flex-wrap: wrap; }
+#memory-list li > span { flex: 1 1 240px; overflow-wrap: anywhere; }
+#memory-list li.memory-cat { border: none; background: none; padding: var(--espace-6) 0 0; color: var(--muted); font-weight: var(--graisse-semi-gras); font-size: var(--taille-12); }
+.memory-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-6); }
+.memory-tools select, .learn-scope select { font: inherit; font-size: var(--taille-12); color: var(--ink); max-width: 150px; padding: var(--espace-2) var(--espace-4); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); background: var(--fond-surface); }
+.learn-scope { display: flex; align-items: center; gap: var(--espace-8); margin-bottom: var(--espace-8); font-size: var(--taille-14); }
 /* search in past conversations (#218) */
 /* .tr-search (later in the file) has flex: 1: in the drawer column it would swell into a big circle */
 .drawer .history-search { flex: none; margin-bottom: var(--espace-8); }
@@ -536,8 +543,6 @@ body {
 .icon-btn { width: 46px; height: 46px; box-shadow: 0 4px 16px rgba(31, 24, 53, 0.06); }
 #note-back { display: none; }
 html[data-view="notes"] #note-back { display: inline-flex; }
-#perso-back { display: none; }
-html[data-view="perso"] #perso-back { display: inline-flex; }
 html[data-view="notes"] #history-btn { display: none; visibility: visible; }
 
 .view-switch { padding: var(--espace-4); gap: var(--espace-2); border-color: var(--line); box-shadow: 0 6px 22px rgba(31, 24, 53, 0.06); }
@@ -1589,20 +1594,6 @@ html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding-right: 0; padding-
 .set-sec #profile-preview[hidden] { display: none; }
 
 
-/* Notes tab: personal notes (perso-notes.js, #152) */
-html[data-view="perso"] .stage, html[data-view="perso"] #new-session-btn, html[data-view="perso"] #session-label { display: none; }
-html[data-view="perso"] #history-btn { display: none; }
-.perso-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--espace-8); max-width: 860px; width: 100%; margin: 0 auto; padding: var(--espace-8) var(--espace-6) var(--espace-20); }
-.perso-view[hidden] { display: none; }
-.perso-bar { display: flex; align-items: center; gap: var(--espace-8); }
-.perso-bar .note-saved { flex: 1; text-align: end; }
-.perso-mic.on { background: var(--grad); color: var(--texte-sur-accent); border-color: transparent; animation: blink 1.4s ease-in-out infinite; }
-.perso-title { border: none; background: none; outline: none; font: inherit; font-size: 1.8rem; font-weight: 600; color: var(--ink); padding: 0; }
-.perso-date { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.perso-text { flex: 1; min-height: 40vh; resize: none; border: 1px solid var(--line); border-radius: 18px; background: var(--fond-surface); padding: var(--espace-16) var(--espace-20); font: inherit; font-size: 1.04rem; line-height: 1.7; color: var(--ink); caret-color: var(--accent); outline: none; }
-.perso-text:focus { border-color: var(--accent); }
-.perso-hint { margin: 0; font-size: 0.85rem; }
-.perso-hint[hidden] { display: none; }
 /* Sphere area: mute button, hotkey help (a popover behind "?"), and the side panel's statistics. */
 .orb-tools { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: var(--espace-6); z-index: 2; }
 .orb-tool { width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--fond-surface); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
