@@ -382,21 +382,6 @@
     if (a.type === "casquette") { if (window.proposeCasquette) window.proposeCasquette(a); }   // a new skill to confirm (#330)
     else if (a.type === "timer") { items.push({ id: uid(), type: "timer", at: now + a.minutes * 60000, label: a.label }); memo("Minuteur lancé : " + a.label + ", " + a.minutes + " min"); }
     else if (a.type === "pomodoro") { items.push({ id: uid(), type: "pomodoro", at: now + a.work * 60000, phase: "work", cycle: 1, cycles: a.cycles, work: a.work, rest: a.rest }); memo("Pomodoro lancé : " + a.cycles + " × " + a.work + " min de travail, " + a.rest + " min de pause"); }
-    else if (a.type === "note") {
-      const inOpen = window.appendToOpenNote && window.appendToOpenNote(a.text);
-      if (inOpen) memo("Noté dans « " + inOpen + " » : " + a.text);
-      else {
-        try {
-          const r = await (await fetch("/api/quicknote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: a.text }) })).json();
-          memo(r.error ? "Note non enregistrée : " + r.error : "Noté dans « " + r.title + " » : " + a.text);
-          if (!r.error && window.refreshNotesList) window.refreshNotesList();
-        } catch (_) { memo("Note non enregistrée (moteur injoignable)."); }
-      }
-    }
-    else if (a.type === "perso-note") {
-      // Notes tab (#152): new personal note, then listening starts
-      if (window.newPersoNote && await window.newPersoNote({ listen: true, text: a.text })) memo("Nouvelle note perso ouverte : je t'écoute.");
-    }
     else if (a.type === "tasks") {
       const card = document.createElement("div");
       card.className = "msg tool-card";

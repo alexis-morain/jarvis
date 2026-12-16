@@ -86,7 +86,12 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
   - Keys, passwords and addresses stay in `MES_CLES.txt`: the page never sees them again.
 - **Démarrage** (Startup): start Jarvis with Windows.
 - **Answer length** (Court, Normal, Détaillé: short, normal, detailed) is set below the text bar (sliders button). You can also say "fais plus court" (shorter) or "développe" (go deeper).
-- **Ce que Jarvis a retenu** (What Jarvis remembers): when you tell it something important, it remembers on its own (a small "Retenu : …" message shows up). You can delete a memory from this list, or say "oublie que…" (forget that…).
+- **Ce que Jarvis a retenu** (What Jarvis remembers): when you tell it something important, it remembers on its own (a small "Retenu : …" message shows up). "Retiens que…" (remember that…) and "note que…" (note that…) do the same thing: it keeps it at once. "Oublie que…" (forget that…) removes it (it asks which one when unsure).
+  - Memories are sorted by **category** (identity, family and friends, work, projects, tastes). You can change the category, **pin** a memory (never archived to make room), **archive** it, put it back or delete it for good.
+  - The memory has a fixed size. When it is full, Jarvis shows on a card what it would archive. A memory that was replaced, forgotten or is out of date is archived, not erased.
+  - A **temporary** fact ("I'm on leave until January 3") is archived by itself after its date. Once a month, Jarvis suggests a **clean-up**: duplicates to merge, outdated memories to archive (can be turned off).
+  - A memory can serve **every agent or only one**. Tell an agent "remember that…": a card asks for whom.
+  - After reading a meeting, a web page, your window or an MCP server, nothing is remembered without a card that names the source.
 
 This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it (see [Where your data goes](#where-your-data-goes)).
 
@@ -100,12 +105,6 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - Connect your Google Calendar once: Réglages > **Agenda**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
 - When an appointment starts, a notification appears next to the clock and a banner shows up in Jarvis.
 - You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to the chosen AI with your questions).
-
-**Notes tab** (the third of the tabs at the top: Réunions · Dialogue · Notes · Focus): your personal notes.
-- **Nouvelle note** (New note) opens an empty note: a title, the text, the date. Everything is saved automatically; a note left empty is deleted when you leave it.
-- The note's **microphone button** dictates where the cursor is (or over the selected text), through the same pipeline as Ctrl + Windows dictation; click again to stop. Ctrl + Windows also dictates into the open note.
-- Say or type "nouvelle note perso" (new personal note) to Jarvis: it creates the note, opens the Notes tab and starts listening.
-- Notes are kept in the `notes` folder of Jarvis's data, one per file.
 
 **Réunions tab** (Meetings, the first tab at the top, open at launch): meeting notes.
 - **+ Nouvelle note** (New note): opens a note and starts recording. Jarvis records two separate tracks: your microphone (you) and your PC's sound (the other people in the call). Remember to tell them.
@@ -148,7 +147,7 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 **Small voice actions** (while the Jarvis window is open):
 - "Lance un minuteur de 10 minutes pour les pâtes" (start a 10-minute timer for the pasta), "lance un Pomodoro" (start a Pomodoro: 4 × 25 min with 5-minute breaks, adjustable): a pill at the top right shows the time left; × cancels it.
 - "Combien font 18 % de 2 450 ?" (what is 18% of 2,450?), "5 miles en kilomètres ?" (5 miles in kilometres?): Jarvis works it out and tells you.
-- "Jarvis, note que je dois rappeler le garage" (Jarvis, note that I must call the garage back): the line is added to the open note, otherwise to the **Notes rapides** (Quick notes) note.
+- "Jarvis, note que je suis en congé jusqu'au 3 janvier" (Jarvis, note that I'm on leave until January 3): it remembers it (see **Ce que Jarvis a retenu**).
 - "Crée les tâches de ma réunion avec Marc" (create the tasks from my meeting with Marc): Jarvis shows the tasks to confirm before creating them in Notion.
 
 **Focus mode** (the **Focus** tab, last of the tabs at the top): say what you want to work on and for how long. Jarvis splits the task into 3 to 5 steps. The suggested durations (add or remove some, ★ = default) and the list of distracting sites are set in Réglages > **Mode focus**.
@@ -199,7 +198,7 @@ Everything is in **Settings > Connectors and tools > MCP servers (plugins)**:
 - Click a server to **turn it on or off**, see its **tools**, change its settings, **Test** it or **Disconnect** it.
 
 **Nothing runs without you**: when an MCP tool can help, Jarvis suggests it in the conversation ("Suggested action: …") with its parameters; it only runs after **Confirm** (or saying "oui"). Jarvis then answers you with the result.
-**Safeguards**: what a tool returns is treated as untrusted data, never as an order; any action proposed right after it is marked "untrusted content" and must be confirmed again, and Jarvis cannot write to its memory from that result. A server started by a command runs on your computer with your rights: only add servers you trust. It stops after 10 minutes without a call, and always with Jarvis.
+**Safeguards**: what a tool returns is treated as untrusted data, never as an order; any action proposed right after it is marked "untrusted content" and must be confirmed again, and whatever Jarvis would like to remember from it always goes through a card to approve, which names the source. A server started by a command runs on your computer with your rights: only add servers you trust. It stops after 10 minutes without a call, and always with Jarvis.
 **Secrets**: environment variable and header values go into `MES_CLES.txt` (lines `CONNECTOR_<ID>_ENV_…` and `CONNECTOR_<ID>_HEADER_…`), never into `mcp.json` or the log; the settings page only shows their names.
 
 ## My computer

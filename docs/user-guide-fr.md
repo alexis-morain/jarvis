@@ -86,7 +86,12 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 - **Langue** (Réglages > Général) : français, English, español, português, русский, 中文, 日本語, हिन्दी, বাংলা ou العربية (l'arabe s'affiche de droite à gauche). Ça change l'interface, la voix de Jarvis, la reconnaissance vocale, ses réponses et les notes améliorées. Pour une voix naturelle, installe la voix de la langue dans Windows (Paramètres > Heure et langue > Voix). Le menu de l'icône près de l'horloge et la petite fenêtre du mode focus existent en français et en anglais : pour les autres langues ils s'affichent en anglais, au prochain lancement de Jarvis.
 - **Démarrage** : lancer Jarvis au démarrage de Windows.
 - La **longueur des réponses** (Court, Normal, Détaillé) se règle désormais sous la barre de texte (bouton curseurs). Tu peux aussi lui dire « fais plus court » ou « développe ».
-- **Ce que Jarvis a retenu** : quand tu lui confies quelque chose d'important, il s'en souvient tout seul (un petit message « Retenu : … » s'affiche). Tu peux effacer un souvenir dans cette liste, ou lui dire « oublie que… ».
+- **Ce que Jarvis a retenu** : quand tu lui confies quelque chose d'important, il s'en souvient tout seul (un petit message « Retenu : … » s'affiche). « Retiens que… » et « note que… » font la même chose : il le garde aussitôt. « Oublie que… » le retire (il te demande lequel s'il hésite).
+  - Les souvenirs sont rangés par **catégorie** (identité, proches, travail, projets, goûts). Tu peux changer la catégorie, **épingler** un souvenir (jamais archivé pour faire de la place), l'**archiver**, le remettre ou le supprimer pour de bon.
+  - Sa mémoire a une taille fixe. Quand elle est pleine, Jarvis propose sur une carte ce qu'il archiverait. Un souvenir remplacé, oublié ou périmé est archivé, pas effacé.
+  - Un fait **temporaire** (« je suis en congé jusqu'au 3 janvier ») est archivé tout seul après sa date. Une fois par mois, Jarvis propose un **ménage** : doublons à fusionner, souvenirs périmés à archiver (réglable).
+  - Un souvenir peut servir à **tous les agents ou à un seul**. Dis à un agent « retiens que… » : une carte te demande pour qui.
+  - Après la lecture d'une réunion, d'une page web, de ta fenêtre ou d'un serveur MCP, rien n'est retenu sans une carte qui cite la source.
 
 Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoyées à l'IA choisie (Gemini par défaut) avec chaque question pour qu'il puisse s'en servir (voir [Où vont tes données](#où-vont-tes-données)).
 
@@ -100,12 +105,6 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - Relie ton agenda Google une fois : réglages > « Agenda », colle l'**adresse secrète au format iCal** (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda »). Ce lien est privé : ne le partage pas.
 - Quand un rendez-vous commence, une notification s'affiche près de l'horloge et un bandeau apparaît dans Jarvis.
 - Tu peux demander à Jarvis « qu'est-ce que j'ai demain ? » : il connaît tes rendez-vous des 7 prochains jours (ils sont envoyés à l'IA choisie avec tes questions).
-
-**Onglet Notes** (le troisième des onglets en haut : Réunions · Dialogue · Notes · Focus) : tes notes personnelles.
-- **Nouvelle note** ouvre une note vide : un titre, le texte, la date. Tout est enregistré automatiquement ; une note laissée vide est supprimée en la quittant.
-- Le **bouton micro** de la note dicte à l'endroit du curseur (ou à la place du texte sélectionné), avec la même chaîne que la dictée Ctrl + Windows ; clique à nouveau pour arrêter. Ctrl + Windows dicte aussi dans la note ouverte.
-- Dis ou écris à Jarvis « nouvelle note perso » : il crée la note, ouvre l'onglet Notes et se met à t'écouter.
-- Les notes sont gardées dans le dossier `notes` des données de Jarvis, une par fichier.
 
 **Onglet Réunions** (le premier en haut, ouvert au lancement) : la prise de notes de réunion.
 - **+ Nouvelle note** : ouvre une note et lance l'enregistrement. Jarvis enregistre deux pistes séparées : ton micro (toi) et le son de ton PC (les autres participants de la visio). Pense à les prévenir.
@@ -149,7 +148,7 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 **Petites actions à la voix** (tant que la fenêtre de Jarvis est ouverte) :
 - « Lance un minuteur de 10 minutes pour les pâtes », « lance un Pomodoro » (4 × 25 min, 5 min de pause, modifiable) : une pastille en haut à droite montre le temps restant ; × pour annuler.
 - « Combien font 18 % de 2 450 ? », « 5 miles en kilomètres ? » : Jarvis calcule et te dit le résultat.
-- « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à la note ouverte, sinon à la note « Notes rapides ».
+- « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient (voir « Ce que Jarvis a retenu »).
 - « Crée les tâches de ma réunion avec Marc » : Jarvis affiche les tâches à confirmer avant de les créer dans Notion.
 
 **Mode focus** (onglet **Focus**, le dernier des onglets en haut) : dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
@@ -200,7 +199,7 @@ Tout se règle dans **Réglages > Connecteurs et outils > Serveurs MCP (plugins)
 - Clique sur un serveur pour l'**activer ou le désactiver**, voir ses **outils**, modifier ses réglages, le **Tester** ou le **Débrancher**.
 
 **Rien ne part sans toi** : quand un outil MCP peut t'aider, Jarvis te le propose dans la discussion (« Action proposée : … ») avec ses paramètres ; il ne s'exécute qu'après **Confirmer** (ou « oui » à la voix). Jarvis te répond ensuite avec le résultat.
-**Garde-fous** : ce qu'un outil renvoie est traité comme une donnée non fiable, jamais comme un ordre ; toute action proposée juste après est marquée « contenu non fiable » et doit être reconfirmée, et Jarvis ne peut pas écrire dans sa mémoire à partir de ce résultat. Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance. Il s'arrête après 10 minutes sans appel, et toujours avec Jarvis.
+**Garde-fous** : ce qu'un outil renvoie est traité comme une donnée non fiable, jamais comme un ordre ; toute action proposée juste après est marquée « contenu non fiable » et doit être reconfirmée, et ce que Jarvis voudrait en retenir passe toujours par une carte à valider, qui cite la source. Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance. Il s'arrête après 10 minutes sans appel, et toujours avec Jarvis.
 **Secrets** : les valeurs des variables d'environnement et des en-têtes vont dans `MES_CLES.txt` (lignes `CONNECTOR_<ID>_ENV_…` et `CONNECTOR_<ID>_HEADER_…`), jamais dans `mcp.json` ni dans le journal ; la page des réglages n'affiche que leur nom.
 
 ## Mon ordinateur

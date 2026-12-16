@@ -173,15 +173,8 @@
     if (r.error) say("error", T(r.error));
   });
 
-  // ---- what the answer brings: casquette worn, reads, tools to confirm, notes ----
+  // ---- what the answer brings: casquette worn, reads, tools to confirm, memories ----
   // the confirmation cards are drawn by proposal-card.js, shared with the Dialogue (#340)
-  async function runAction(a) {
-    if (a.type === "note") {
-      const r = await post("/api/quicknote", { text: a.text });
-      note(T(r.error ? "Note non enregistrée : " + r.error : "Noté dans « " + r.title + " » : " + a.text));
-    }
-  }
-
   // ---- questions ----
   async function ask(text) {
     text = String(text || "").trim();
@@ -201,7 +194,11 @@
     if (shown) say("assistant", shown);
     if (r.draft) draftBox(r.draft);
     for (const p of r.proposals || []) window.showProposal(p, { log, followUp: () => ask(T("Réponds-moi avec le résultat de l'outil.")) });
-    for (const a of r.actions || []) runAction(a);
+    // what it keeps (#493): the window is outside content, so a memory is always a card
+    for (const m of r.memorized || []) note(T("Retenu : " + m));
+    for (const m of r.forgotten || []) note(T("Oublié : " + m));
+    for (const m of r.memoryRefused || []) note(T(window.memoryRefusedText(m)));
+    window.showLearning(r, log);
     if (r.otherActions) note(T("Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis."));
     // The main window owns connector settings, so the button brings it forward.
     if (r.connect && window.ConnectCard) log.append(window.ConnectCard.build(r.connect, async () => {

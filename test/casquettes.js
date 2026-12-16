@@ -136,6 +136,7 @@ assert.strictEqual(clarify.parse("[[QUESTION: | a]]").ask, null, "no question, n
     x = await call("POST", "/api/assistant/chat", { history: [{ role: "user", text: "retiens ça" }] }, true);
     assert.strictEqual(x.body.text, "C'est noté.");
     assert.ok(!fs.existsSync(path.join(data, "memoire.json")) || !/rouge/.test(fs.readFileSync(path.join(data, "memoire.json"), "utf8")), "nothing written from the window");
+    assert.deepStrictEqual([x.body.memorized, x.body.learn[0].add, x.body.learn[0].untrusted, x.body.learn[0].source], [[], ["Il aime le rouge."], true, "fenêtre « Page web »"], "a card with the source (#493)");
     // without a window, the Dialogue still learns
     x = await ask("retiens que j'aime le rouge");
     assert.deepStrictEqual(x.body.memorized, ["Il aime le rouge."]);
