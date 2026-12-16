@@ -21,18 +21,18 @@
   css.textContent = `
 /* In the page flow under the top bar, so it never covers the tabs (#188). z-index stays below the top bar (2): even if it overlaps, the round buttons win (#206). */
 .pc-banner { position: relative; z-index: 1; flex: 0 0 auto; align-self: center; margin: 0 auto 8px; display: flex; align-items: center; gap: 10px; max-width: min(640px, 92vw);
-  background: var(--couleur-orange-50); color: var(--couleur-orange-600); border: 1px solid currentColor; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 0.9rem; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  background: var(--couleur-orange-50); color: var(--etat-reflexion); border: 1px solid currentColor; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: var(--taille-14); box-shadow: 0 4px 16px rgba(0,0,0,.12); }
 .pc-banner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-banner button { flex: none; }
 /* display: flex above would otherwise beat the hidden attribute and keep the banner on screen (#188). */
 .pc-banner[hidden] { display: none; }
 .tool-card .pc-summary { white-space: pre-wrap; word-break: break-word; margin: 0 0 8px; }
-.tool-card .pc-warn { color: var(--couleur-orange-600); font-size: 0.88rem; margin: 0 0 8px; }
-.tool-card .pc-always { display: flex; gap: 6px; align-items: center; font-size: 0.88rem; margin: 0 0 8px; }
-.tool-card .pc-hint { font-size: 0.82rem; opacity: 0.75; margin: 0 0 6px; }
+.tool-card .pc-warn { color: var(--etat-reflexion); font-size: var(--taille-14); margin: 0 0 8px; }
+.tool-card .pc-always { display: flex; gap: 6px; align-items: center; font-size: var(--taille-14); margin: 0 0 8px; }
+.tool-card .pc-hint { font-size: var(--taille-14); color: var(--muted); margin: 0 0 6px; }
 .pc-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
-.pc-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 0.9rem; word-break: break-all; }
-.pc-log { max-height: 260px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; background: rgba(0,0,0,.04); padding: 8px; border-radius: 8px; }
+.pc-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: var(--taille-14); word-break: break-all; }
+.pc-log { max-height: 260px; overflow: auto; font-size: var(--taille-12); white-space: pre-wrap; background: rgba(0,0,0,.04); padding: 8px; border-radius: 8px; }
 .pc-fams label.disabled { opacity: 0.55; }
 `;
   document.head.append(css);
@@ -93,35 +93,24 @@
     if (m) { m.textContent = "✓ Enregistré"; setTimeout(() => { if (m.isConnected) m.textContent = ""; }, 2500); }
   }
 
+  let out = null, advOpen = false;   // where render() adds; whether the advanced part is open, kept across the renders
+  const moreOf = (text) => { const d = el("details", "more"); d.append(el("summary", "", "En savoir plus"), el("p", "muted small", text)); return d; };
   function render() {
     if (!sec || !state) return;
     sec.innerHTML = "";
-    sec.append(el("h3", "", "Contrôle de l'ordinateur"));
-    sec.append(el("p", "muted", "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
-    sec.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin."));
+    out = sec;
+    out.append(el("h3", "", "Contrôle de l'ordinateur"));
+    out.append(el("p", "muted", "Jarvis peut ouvrir, chercher, télécharger ou ranger à ta place sur cet ordinateur."), moreOf("Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
+    out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin."));
     const on = el("label", "check-row");
     const onBox = el("input"); onBox.type = "checkbox"; onBox.checked = state.enabled;
     onBox.addEventListener("change", () => save({ enabled: onBox.checked }));
     on.append(onBox, el("span", "", "Activer le contrôle de l'ordinateur"));
-    sec.append(on, el("span", "ok-msg pc-saved"));
+    out.append(on, el("span", "ok-msg pc-saved"));
     if (!state.enabled) return;
 
-    sec.append(el("h3", "", "Ce que Jarvis peut faire"));
-    const fams = el("div", "pc-fams");
-    for (const [id, label, winOnly] of FAMS) {
-      const row = el("label", "check-row");
-      const box = el("input"); box.type = "checkbox"; box.checked = !!state.families[id];
-      const na = winOnly && !state.windows;
-      if (na) { box.disabled = true; box.checked = false; row.classList.add("disabled"); }
-      box.addEventListener("change", () => save({ families: { [id]: box.checked } }));
-      row.append(box, el("span", "", label));
-      if (na) row.append(el("span", "muted small", " · " + T("Pas encore disponible sur ce système.")));
-      fams.append(row);
-    }
-    sec.append(fams);
-
-    sec.append(el("h3", "", "Autorisations"));
-    sec.append(el("p", "muted small", "Pour Jarvis et tous les agents. Une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée, quel que soit le mode. Les clics et les touches dans la fenêtre où Jarvis agit suivent le mode choisi."));
+    out.append(el("h3", "", "Autorisations"));
+    out.append(moreOf("Pour Jarvis et tous les agents. Une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée, quel que soit le mode. Les clics et les touches dans la fenêtre où Jarvis agit suivent le mode choisi."));
     const modes = el("div", "pc-modes");
     for (const [id, label, help] of MODES) {
       const row = el("label", "check-row");
@@ -132,23 +121,52 @@
       row.append(r, txt);
       modes.append(row);
     }
-    sec.append(modes);
-    if (state.approval === "auto") sec.append(el("p", "warn small", "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour."));
+    out.append(modes);
+    if (state.approval === "auto") out.append(el("p", "warn small", "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour."));
+
+    // emergency stop
+    out.append(el("h3", "", "Arrêt d'urgence"));
+    out.append(el("p", "muted small", state.windows ? "Ctrl + Alt + Échap, le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours." : "Le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours."));
+    const stopB = el("button", "pill-btn", "Tout arrêter maintenant"); stopB.type = "button";
+    stopB.addEventListener("click", () => stopAll("page"));
+    out.append(inRow(stopB));
+
+    out.append(el("h3", "", "Ce que Jarvis peut faire"));
+    const fams = el("div", "pc-fams");
+    for (const [id, label, winOnly] of FAMS) {
+      const row = el("label", "check-row");
+      const box = el("input"); box.type = "checkbox"; box.checked = !!state.families[id];
+      const na = winOnly && !state.windows;
+      if (na) { box.disabled = true; box.checked = false; row.classList.add("disabled"); }
+      box.addEventListener("change", () => { if (id === "files" && box.checked && !(state.fileFolders || []).length) advOpen = true; save({ families: { [id]: box.checked } }); });
+      row.append(box, el("span", "", label));
+      if (na) row.append(el("span", "muted small", " · " + T("Pas encore disponible sur ce système.")));
+      fams.append(row);
+    }
+    out.append(fams);
+
+    // the lists of sites, folders and apps: folded (#554), opened by ticking the files, which need a folder
+    const adv = el("details", "more more-block");
+    adv.open = advOpen;
+    adv.append(el("summary", "", "Avancé : sites, dossiers et applis"));
+    adv.firstChild.addEventListener("click", () => { advOpen = !adv.open; });
+    sec.append(adv);
+    out = adv;
 
     if (state.families.web) {
-      sec.append(el("h3", "", "Moteur de recherche"));
+      out.append(el("h3", "", "Moteur de recherche"));
       const sel = el("select");
       for (const [v, l] of [["google", "Google (par Gemini)"], ["duckduckgo", "DuckDuckGo"], ["brave", "Brave Search (clé BRAVE_API_KEY)"]]) { const o = el("option", "", l); o.value = v; sel.append(o); }
       sel.value = state.engine;
       sel.addEventListener("change", () => save({ engine: sel.value }));
-      sec.append(inRow(sel));
-      if (state.engine === "brave" && !state.hasBrave) sec.append(el("p", "warn small", "Ajoute la ligne BRAVE_API_KEY=… dans MES_CLES.txt pour utiliser Brave Search."));
+      out.append(inRow(sel));
+      if (state.engine === "brave" && !state.hasBrave) out.append(el("p", "warn small", "Ajoute la ligne BRAVE_API_KEY=… dans MES_CLES.txt pour utiliser Brave Search."));
     }
 
     // allowed folders
-    sec.append(el("h3", "", "Dossiers autorisés"));
-    sec.append(el("p", "muted small", "Jarvis n'ouvre et n'imprime que les fichiers de ces dossiers. Les téléchargements vont toujours dans :"));
-    const dl = el("p", "small", state.downloadsDir); dl.dataset.noi18n = ""; sec.append(dl);
+    out.append(el("h3", "", "Dossiers autorisés"));
+    out.append(el("p", "muted small", "Jarvis n'ouvre et n'imprime que les fichiers de ces dossiers. Les téléchargements vont toujours dans :"));
+    const dl = el("p", "small", state.downloadsDir); dl.dataset.noi18n = ""; out.append(dl);
     const fl = el("ul", "pc-list");
     for (const f of state.folders) {
       const li = el("li"); const s = el("span", "", f); s.dataset.noi18n = "";
@@ -156,7 +174,7 @@
       x.addEventListener("click", () => save({ folders: state.folders.filter((y) => y !== f) }));
       li.append(s, x); fl.append(li);
     }
-    sec.append(fl);
+    out.append(fl);
     const frow = el("div", "row");
     const fin = el("input"); fin.type = "text"; fin.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents"; fin.style.flex = "1"; fin.dataset.noi18n = "";
     const fadd = el("button", "pill-btn", "Ajouter"); fadd.type = "button";
@@ -168,14 +186,14 @@
       pick.addEventListener("click", async () => { const r = await api("POST", "/api/actions/pick-folder", {}); if (r.dir) save({ folders: [...state.folders, r.dir] }, fmsg); });
       frow.append(pick);
     }
-    sec.append(frow, fmsg);
+    out.append(frow, fmsg);
 
     if (state.families.files) filesBlock();
 
     // allowed apps
     if (state.families.open || state.families.input) {
-      sec.append(el("h3", "", "Applis autorisées"));
-      sec.append(el("p", "muted small", "Le nom que tu diras (« ouvre le tableur ») et le programme à lancer. Jarvis ne tape et ne clique que dans ces applis."));
+      out.append(el("h3", "", "Applis autorisées"));
+      out.append(el("p", "muted small", "Le nom que tu diras (« ouvre le tableur ») et le programme à lancer. Jarvis ne tape et ne clique que dans ces applis."));
       const al = el("ul", "pc-list");
       for (const a of state.apps) {
         const li = el("li"); const s = el("span", "", a.name + " — " + a.exe); s.dataset.noi18n = "";
@@ -183,7 +201,7 @@
         x.addEventListener("click", () => save({ apps: state.apps.filter((y) => y.name !== a.name) }));
         li.append(s, x); al.append(li);
       }
-      sec.append(al);
+      out.append(al);
       const arow = el("div", "row");
       const an = el("input"); an.type = "text"; an.placeholder = "Nom (ex. : Tableur)"; an.style.flex = "1";
       const ae = el("input"); ae.type = "text"; ae.placeholder = state.windows ? "Programme (ex. : excel.exe)" : "Programme (ex. : libreoffice)"; ae.style.flex = "1"; ae.dataset.noi18n = "";
@@ -195,29 +213,29 @@
         save({ apps: [...state.apps, { name: an.value.trim(), exe: ae.value.trim() }] }, amsg).then(() => { if (state.apps.length === before) amsg.textContent = T("Ce programme est refusé (shell, script ou installeur)."); });
       });
       arow.append(an, ae, aadd);
-      sec.append(arow, amsg);
+      out.append(arow, amsg);
     }
 
     // allowed sites
     const domains = (key, title) => {
-      sec.append(el("h3", "", title));
-      sec.append(el("p", "muted small", "Un site par ligne ou séparés par des virgules (ex. : service-public.fr). Vide : tous les sites publics, toujours avec confirmation."));
+      out.append(el("h3", "", title));
+      out.append(el("p", "muted small", "Un site par ligne ou séparés par des virgules (ex. : service-public.fr). Vide : tous les sites publics, toujours avec confirmation."));
       const ta = el("textarea"); ta.rows = 2; ta.value = state[key].join(", "); ta.dataset.noi18n = "";
       ta.addEventListener("change", () => save({ [key]: ta.value }));
-      sec.append(ta);
+      out.append(ta);
     };
     if (state.families.download) domains("downloadDomains", "Sites autorisés pour les téléchargements");
     if (state.families.browser) domains("browserDomains", "Sites autorisés pour le navigateur piloté");
 
     // "never" list (#224): wins over "always allow"
-    sec.append(el("h3", "", "Jamais autorisé"));
-    sec.append(el("p", "muted small", "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier)."));
+    out.append(el("h3", "", "Jamais autorisé"));
+    out.append(el("p", "muted small", "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier)."));
     const nta = el("textarea"); nta.rows = 2; nta.value = (state.never || []).join(", "); nta.dataset.noi18n = "";
     nta.addEventListener("change", () => save({ never: nta.value }));
-    sec.append(nta);
+    out.append(nta);
 
     // always allowed
-    sec.append(el("h3", "", "Toujours autorisé"));
+    out.append(el("h3", "", "Toujours autorisé"));
     // kinds of action confirmed by hand again and again, counted from actions.log by the server
     if ((state.suggestions || []).length) {
       const sl = el("ul", "pc-list");
@@ -232,9 +250,9 @@
         no.addEventListener("click", () => save({ dismissSuggestion: x.key }));
         li.append(t, yes, no); sl.append(li);
       }
-      sec.append(sl);
+      adv.before(sl);   // an offer to answer stays in sight
     }
-    if (!state.always.length) sec.append(el("p", "muted small", "Rien pour l'instant. Coche « Toujours autoriser » sur une proposition pour ne plus avoir à la confirmer (jamais pour le clavier, l'impression, les séquences ou ce qui vient d'une page web)."));
+    if (!state.always.length) out.append(el("p", "muted small", "Rien pour l'instant. Coche « Toujours autoriser » sur une proposition pour ne plus avoir à la confirmer (jamais pour le clavier, l'impression, les séquences ou ce qui vient d'une page web)."));
     else {
       const ul = el("ul", "pc-list");
       for (const a of state.always) {
@@ -243,21 +261,14 @@
         x.addEventListener("click", async () => { const r = await api("DELETE", "/api/actions/always", { key: a.key }); if (!r.error) { state = r; render(); } });
         li.append(s, x); ul.append(li);
       }
-      sec.append(ul);
+      out.append(ul);
       const all = el("button", "link-btn", "Tout retirer"); all.type = "button";
       all.addEventListener("click", async () => { const r = await api("DELETE", "/api/actions/always", { key: "*" }); if (!r.error) { state = r; render(); } });
-      sec.append(all);
+      out.append(all);
     }
 
-    // emergency stop and journal
-    sec.append(el("h3", "", "Arrêt d'urgence"));
-    sec.append(el("p", "muted small", state.windows ? "Ctrl + Alt + Échap, le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours." : "Le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours."));
-    const stopB = el("button", "pill-btn", "Tout arrêter maintenant"); stopB.type = "button";
-    stopB.addEventListener("click", () => stopAll("page"));
-    sec.append(inRow(stopB));
-
-    sec.append(el("h3", "", "Journal des actions"));
-    sec.append(el("p", "muted small", "Chaque action (proposée, confirmée, refusée ou arrêtée) est notée dans le fichier actions.log du dossier de données de Jarvis."));
+    out.append(el("h3", "", "Journal des actions"));
+    out.append(el("p", "muted small", "Chaque action (proposée, confirmée, refusée ou arrêtée) est notée dans le fichier actions.log du dossier de données de Jarvis."));
     const logB = el("button", "pill-btn", "Afficher le journal"); logB.type = "button";
     const pre = el("pre", "pc-log"); pre.hidden = true; pre.dataset.noi18n = "";
     logB.addEventListener("click", async () => {
@@ -266,14 +277,14 @@
       pre.textContent = (r.lines || []).join("\n") || T("Journal vide.");
       pre.hidden = false;
     });
-    sec.append(inRow(logB));
-    sec.append(pre);
+    out.append(inRow(logB));
+    out.append(pre);
   }
 
   // Folders of the file tools: the known ones of this system offered unticked, plus any other one.
   function filesBlock() {
-    sec.append(el("h3", "", "Dossiers où Jarvis gère les fichiers"));
-    sec.append(el("p", "muted small", "Jarvis peut y lister, chercher, lire un petit fichier texte, renommer et déplacer. Il ne supprime jamais rien (« à supprimer » va dans un dossier « _A trier ») et n'écrase jamais un fichier. Les fichiers cachés, les dossiers du système et ses propres données restent hors de portée."));
+    out.append(el("h3", "", "Dossiers où Jarvis gère les fichiers"));
+    out.append(moreOf("Jarvis peut y lister, chercher, lire un petit fichier texte, renommer et déplacer. Il ne supprime jamais rien (« à supprimer » va dans un dossier « _A trier ») et n'écrase jamais un fichier. Les fichiers cachés, les dossiers du système et ses propres données restent hors de portée."));
     const chosen = state.fileFolders || [];
     const same = (a, b) => (state.windows || state.platform === "darwin" ? a.toLowerCase() === b.toLowerCase() : a === b);
     const setList = async (list) => {
@@ -291,7 +302,7 @@
       row.append(c, el("span", "", KNOWN[k.id] || k.id), p);
       box.append(row);
     }
-    sec.append(box);
+    out.append(box);
     const others = chosen.filter((f) => !(state.fileSuggest || []).some((k) => same(f, k.path)));
     if (others.length) {
       const ul = el("ul", "pc-list");
@@ -301,7 +312,7 @@
         x.addEventListener("click", () => setList(chosen.filter((y) => y !== f)));
         li.append(t, x); ul.append(li);
       }
-      sec.append(ul);
+      out.append(ul);
     }
     const row = el("div", "row");
     const inp = el("input"); inp.type = "text"; inp.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents/Factures"; inp.style.flex = "1"; inp.dataset.noi18n = "";
@@ -313,14 +324,14 @@
       pick.addEventListener("click", async () => { const r = await api("POST", "/api/actions/pick-folder", { kind: "files" }); if (r.dir) setList([...chosen, r.dir]); });
       row.append(pick);
     }
-    sec.append(row, el("p", "warn small pc-files-msg"));
+    out.append(row, el("p", "warn small pc-files-msg"));
     if (state.filesUndo) {
       const u = el("div", "row");
       const b = el("button", "pill-btn", "Annuler le dernier rangement"); b.type = "button";
       const m = el("span", "muted small");
       b.addEventListener("click", async () => { b.disabled = true; const r = await undoFiles(); m.textContent = T(r.error || r.message || "C'est fait."); if (!r.error) load(); else b.disabled = false; });
       u.append(b, m);
-      sec.append(u);
+      out.append(u);
     }
   }
   const undoFiles = () => api("POST", "/api/actions/files-undo", {});

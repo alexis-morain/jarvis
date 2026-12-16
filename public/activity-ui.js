@@ -6,7 +6,7 @@
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };
-  const TYPES = { ordinateur: "Ordinateur", fichiers: "Fichiers", commande: "Commandes", web: "Web et navigateur", mcp: "Outils MCP", envoi: "Envois", agent: "Agents" };
+  const TYPES = { ordinateur: "Ordinateur", fichiers: "Fichiers", commande: "Commandes", web: "Web et navigateur", mcp: "Outils externes", envoi: "Envois", agent: "Agents" };
   const STATUS = { ok: "Fait", error: "Échec", refused: "Refusé", cancelled: "Annulé" };
   const SHOWN = 300;
   let items = [];

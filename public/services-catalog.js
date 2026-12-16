@@ -19,7 +19,7 @@ window.SERVICE_CATALOG = {
     ["Recrutement", [["greenhouse", "Greenhouse", "Candidats et étapes", "login"]]],
     ["Automatisation", [["zapier", "Zapier", "Des milliers d'applis", "login"]]],
   ],
-  custom: [["webhook", "Webhook", "n8n, Make ou ton propre outil", "hook"], ["mcp", "Serveur MCP", "Adresse web ou commande", "mcp"], ["import", "Récupérer d'une autre appli", "Claude, ChatGPT ou Vibe", "import"]],
+  custom: [["webhook", "Webhook", "n8n, Make ou ton propre outil", "hook"], ["mcp", "Outil externe", "Adresse web ou commande (serveur MCP)", "mcp"], ["import", "Récupérer d'une autre appli", "Claude, ChatGPT ou Vibe", "import"]],
   // the MCP form, already filled; Authorization is the only thing to paste
   keys: { github: "https://api.githubcopilot.com/mcp/", stripe: "https://mcp.stripe.com" },
 };

@@ -226,6 +226,7 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
     sk.textContent = T("→ Skill");
     sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: text }); });
     acts.append(sk);
+    if (div.querySelector(".msg-via")) acts.append(div.querySelector(".msg-via"));
     if (m && sentOf.get(m)) acts.append(window.TurnUI.sentLink(sentOf.get(m)));
     div.appendChild(acts);
   }
@@ -268,7 +269,7 @@ function dropExchange(q) {
     node.remove();
   }
   session.messages.splice(i);
-  if (!session.messages.length) $("session-label").textContent = "";
+  if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
   if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "DELETE" }).catch(() => {}); }
   stopEdit();
@@ -288,7 +289,7 @@ async function chooseModel(b, q) {
   const sel = document.createElement("select");
   sel.className = "turn-act turn-model"; sel.dataset.noi18n = ""; sel.setAttribute("aria-label", tr("Refaire avec…"));
   sel.add(new Option(tr("Choisis un modèle"), ""));
-  models.forEach((m, i) => sel.add(new Option(m.label, String(i))));
+  models.forEach((m, i) => sel.add(new Option(window.AiSetup.optionText(m), String(i))));
   sel.addEventListener("change", () => { if (sel.value) redo(q, models[Number(sel.value)]); });
   b.replaceWith(sel);
   sel.focus();
@@ -322,6 +323,14 @@ function retryBtn(q, node) {
   node.append(" ", b);
 }
 
+// The conversation's title (#554): its first sentence, cut after a whole word; the full question stays in the tooltip.
+function setTitle(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  let short = t.split(/(?<=[.?!…])\s/)[0];
+  if (short.length > 48) short = short.slice(0, 48).replace(/\s+\S*$/, "").replace(/[\s,;:]+$/, "") + "…";
+  $("session-label").textContent = short;
+  $("session-label").title = short === t ? "" : t;
+}
 function renderSession() {
   logEl.innerHTML = "";
   for (const m of session.messages) addMsg(m.role, m.text, logEl, m.via, m.agent, m);
@@ -331,7 +340,7 @@ function renderSession() {
   window.TurnUI.follow(logEl, true);
   markLast();
   const first = session.messages.find((m) => m.role === "user");
-  $("session-label").textContent = first ? first.text : "";
+  setTitle(first ? first.text : "");
 }
 // The identities arrive after the first paint: draw the bubbles again once, with the right avatars.
 if (window.Identity) {
@@ -361,7 +370,7 @@ function pushMsg(role, text, via, agent, extra) {
   persist();
   addMsg(role, text, logEl, via, agent, m);
   if (role === "user" && session.messages.filter((m) => m.role === "user").length === 1)
-    $("session-label").textContent = text;
+    setTitle(text);
   return m;
 }
 
@@ -1798,7 +1807,7 @@ $("detail-delete").addEventListener("click", async () => {
   showList();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { closeDrawer(); $("setup").hidden = true; $("focus").hidden = true; }
+  if (e.key === "Escape") closeDrawer();   // the windows: modals.js
 });
 
 // "My computer": measured only while the side panel is open and the page is visible.
@@ -1906,7 +1915,9 @@ $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[dat
 function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
-  if (section === "ia") loadProvider();
+  // every section: the menu leads from one to the other, whatever the one it was opened on
+  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder();
+  if (window.loadConnectors) window.loadConnectors();
   showSetupSection(section || localStorage.getItem("jarvis.setupSection") || "profil");
   refreshVoices();
   loadSettings();
@@ -1965,22 +1976,31 @@ $("profile-test").addEventListener("click", async () => {
   }
 });
 
-$("settings-save").addEventListener("click", async () => {
+// Saved as you type (#554), a moment after the last key and when leaving the field
+let settingsTimer = 0;
+async function saveProfile() {
+  clearTimeout(settingsTimer); settingsTimer = 0;
   try {
     await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ profile: $("profile-input").value, preferences: $("prefs-input").value, ...profileSourceFields() }),
+      keepalive: true,
     });
     $("settings-msg").textContent = "✓ Enregistré";
     setTimeout(() => { $("settings-msg").textContent = ""; }, 2500);
   } catch (_) {
     $("settings-msg").textContent = "Impossible d'enregistrer.";
   }
-});
+}
+for (const id of ["profile-input", "prefs-input", "profile-file", "profile-url", "profile-source"]) {
+  $(id).addEventListener("input", () => { clearTimeout(settingsTimer); settingsTimer = setTimeout(saveProfile, 1000); });
+  $(id).addEventListener("change", saveProfile);
+}
+window.addEventListener("pagehide", () => { if (settingsTimer) saveProfile(); });
 
 // The gear toggles a side panel docked in the main layout; "Paramètres" there opens the full settings as the gear used to.
-function openSettings() { refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); if (window.loadConnectors) window.loadConnectors(); openSetup(); }
+function openSettings() { openSetup(); }
 function setSidePanel(open, { focus = false } = {}) {
   $("side-panel").hidden = !open;
   $("settings-btn").setAttribute("aria-expanded", String(open));
@@ -2237,7 +2257,7 @@ function renderFocusChips() {
     pick.type = "button"; pick.className = "dur-pick";
     pick.textContent = (m === focusDefault ? "★ " : "") + window.fmtMinutes(m);
     pick.title = m === focusDefault ? "Durée par défaut" : "En faire la durée par défaut";
-    pick.addEventListener("click", () => { focusDefault = m; renderFocusChips(); });
+    pick.addEventListener("click", () => { focusDefault = m; renderFocusChips(); saveFocusSettings(); });
     const x = document.createElement("button");
     x.type = "button"; x.className = "dur-x"; x.textContent = "×"; x.title = "Retirer"; x.setAttribute("aria-label", "Retirer " + window.fmtMinutes(m));
     x.addEventListener("click", () => {
@@ -2245,6 +2265,7 @@ function renderFocusChips() {
       focusDurations = focusDurations.filter((v) => v !== m);
       if (focusDefault === m) focusDefault = focusDurations[0];
       renderFocusChips();
+      saveFocusSettings();
     });
     chip.append(pick, x);
     box.append(chip);
@@ -2255,8 +2276,8 @@ function addFocusDuration() {
   if (!(m >= 5 && m <= 240)) { $("set-focus-msg").className = "warn"; $("set-focus-msg").textContent = "Choisis une durée entre 5 et 240 minutes."; return; }
   if (!focusDurations.includes(m)) focusDurations = [...focusDurations, m].sort((a, b) => a - b).slice(0, 8);
   $("set-focus-add").value = "";
-  $("set-focus-msg").textContent = "";
   renderFocusChips();
+  saveFocusSettings();
 }
 $("set-focus-add-btn").addEventListener("click", addFocusDuration);
 $("set-focus-add").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addFocusDuration(); } });
@@ -2270,15 +2291,17 @@ async function loadFocusSettings() {
     $("set-focus-distract").value = d.distractions || "";
   } catch (_) {}
 }
-$("set-focus-save").addEventListener("click", async () => {
+async function saveFocusSettings() {
   const r = await fetch("/api/focus/settings", {
     method: "PUT", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ defaultMinutes: focusDefault, durations: focusDurations, distractions: $("set-focus-distract").value }),
   }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
   $("set-focus-msg").className = r.error ? "warn" : "ok-msg";
   $("set-focus-msg").textContent = r.error || "✓ Enregistré";
+  if (!r.error) setTimeout(() => { $("set-focus-msg").textContent = ""; }, 2500);
   if (!r.error && window.reloadFocusDefaults) window.reloadFocusDefaults();
-});
+}
+$("set-focus-distract").addEventListener("change", saveFocusSettings);
 loadFocusSettings();
 
 // ---- a new version of Jarvis is out (issue #20) ----

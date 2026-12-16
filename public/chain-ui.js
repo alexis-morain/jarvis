@@ -75,8 +75,8 @@
   };
   // The on/off switch that goes with a prompt (its key in the settings, and the label shown).
   const CLEAN = {
-    dictation: { key: "cleanDictation", label: "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)" },
-    meeting: { key: "cleanMeeting", label: "Corriger la transcription à la fin de la réunion avec l'IA (mots mal entendus, phrases coupées, doublons ; la transcription brute reste disponible, et c'est elle qui est gardée si l'IA échoue)" },
+    dictation: { key: "cleanDictation", label: "Nettoyer le texte dicté avec l'IA", help: "Dans les autres applis : un peu plus lent, et le texte brut est écrit si l'IA ne répond pas." },
+    meeting: { key: "cleanMeeting", label: "Corriger la transcription à la fin de la réunion", help: "L'IA répare les mots mal entendus, les phrases coupées et les doublons. La transcription brute reste disponible, et c'est elle qui est gardée si l'IA échoue." },
   };
   // One editable prompt (title, hint, textarea, save/reset). `pr` holds { defaults, max, saved, draft, flags, scope }.
   function promptBlock(p, pr, saveBody) {
@@ -88,14 +88,16 @@
     const note = el("span", { className: "ok-msg", "aria-live": "polite" });
     const same = () => ta.value.trim() === pr.defaults[p.key].trim();
     const upd = () => { count.textContent = ta.value.length + " / " + pr.max; reset.disabled = same() && !pr.saved[p.key]; };
-    const save = el("button", { type: "button", className: "pill-btn primary", textContent: "Enregistrer" });
     const reset = el("button", { type: "button", className: "pill-btn", textContent: "Revenir au texte par défaut" });
-    ta.addEventListener("input", () => { pr.draft[p.key] = ta.value; upd(); });
-    save.addEventListener("click", async () => { if (await saveBody({ [p.key]: same() ? "" : ta.value }, note)) { pr.saved[p.key] = same() ? "" : ta.value.trim(); upd(); } });
-    reset.addEventListener("click", async () => { ta.value = pr.defaults[p.key]; pr.draft[p.key] = ta.value; if (await saveBody({ [p.key]: "" }, note)) pr.saved[p.key] = ""; upd(); });
+    let timer = 0;
+    ta.addEventListener("input", () => { pr.draft[p.key] = ta.value; upd(); clearTimeout(timer); timer = setTimeout(save, 1000); });
+    ta.addEventListener("change", () => { clearTimeout(timer); save(); });
+    const save = async () => { if (await saveBody({ [p.key]: same() ? "" : ta.value }, note)) { pr.saved[p.key] = same() ? "" : ta.value.trim(); upd(); } };
+    reset.addEventListener("click", async () => { clearTimeout(timer); ta.value = pr.defaults[p.key]; pr.draft[p.key] = ta.value; if (await saveBody({ [p.key]: "" }, note)) pr.saved[p.key] = ""; upd(); });
     upd();
-    block.append(el("h5", { textContent: p.title }), el("p", { className: "muted small", textContent: p.hint }), ta,
-      el("div", { className: "row save-row" }, count, note, reset, save));
+    block.append(el("details", { className: "more more-block" }, el("summary", { textContent: "Modifier la consigne" }),
+      el("h5", { textContent: p.title }), el("p", { className: "muted small", textContent: p.hint }), ta,
+      el("div", { className: "row save-row" }, count, note, reset)));
     const clean = p.key === "dictation" || p.key === "meeting" ? CLEAN[p.key] : null;
     if (clean) {
       const cleanId = "ai-clean-" + clean.key + (pr.scope || "");
@@ -105,7 +107,8 @@
         pr.flags[clean.key] = box.checked;
         if (!(await saveBody({ [clean.key]: box.checked }, cleanNote))) { pr.flags[clean.key] = !box.checked; box.checked = pr.flags[clean.key]; }
       });
-      block.prepend(el("div", { className: "row" }, box, el("label", { htmlFor: cleanId, textContent: clean.label }), cleanNote));
+      block.prepend(el("div", { className: "check-row" }, box, el("label", { htmlFor: cleanId, textContent: clean.label }), cleanNote),
+        el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: clean.help })));
     }
     return block;
   }
@@ -248,12 +251,12 @@
     return paid ? { price: AiCatalog.priceText(p), free: false, info: paid + "." + more } : null;
   }
 
+  const friendlyOf = AiSetup.friendly;
+  const modelName = (e) => [el("strong", { textContent: friendlyOf(e) }), ...(e.model ? [" ", el("small", { className: "muted", textContent: e.model, dataset: { noi18n: "" } })] : [])];
   function modelLabel(e) {
-    if (e.label && e.provider !== "chrome" && e.provider !== "local") return e.label;
     if (e.provider === "chrome") return "Chrome (reconnaissance vocale de la page)";
     if (e.provider === "local") return "Ce PC (whisper.cpp)";
-    const p = AiSetup.placeOf(e);
-    return (p.name || AiSetup.metaOf(e.provider).short) + (e.model ? " · " + e.model : "");
+    return AiSetup.optionText(e);
   }
   function untilText(ms) {
     const d = new Date(ms), now = new Date();
@@ -268,7 +271,7 @@
   function mount(root, { welcome = false, onChange, settingsOnly = false } = {}) {
     settingsOnly = settingsOnly || root.id === "set-ai";
     const uses = settingsOnly ? ["dictation"] : USES;
-    let ai = null, editingLimits = "", editingModel = "", tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, trMode = "chunks", meetingLang = "auto";
+    let ai = null, editingLimits = "", editingModel = "", tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, advanced = false, trMode = "chunks", meetingLang = "auto";
     let saving = Promise.resolve();
     const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
     const live = el("p", { className: "sr-only", "aria-live": "polite" });
@@ -340,7 +343,12 @@
         // The IA settings keep only the providers (#…): each app's models and prompts are edited from its home card.
         const s2 = el("section", { className: "ai-step" }, el("h4", { textContent: "Choisis leurs actions" }), renderTabs(), renderHow());
         const s3 = el("section", { className: "ai-step" });
-        if (settingsOnly) box.append(s1);
+        if (settingsOnly) {
+          const adv = el("button", { type: "button", className: "link-btn", textContent: advanced ? "Masquer les options avancées" : "Options avancées", "aria-expanded": String(advanced), dataset: { focus: "advanced" } });
+          adv.addEventListener("click", () => { advanced = !advanced; render(); });
+          box.append(s1);
+          if (ai.providers.some((p) => p.added && !["ollama", "chrome", "local"].includes(p.id))) box.append(adv);
+        }
         else { AiSetup.renderRecap(s3, ai.chains); s3.className = "ai-step ai-summary"; box.append(s1, s2, s3, renderPrompts()); }
       }
       if (focus) { const f = box.querySelector(`[data-focus="${focus}"]`); if (f) f.focus(); }
@@ -459,6 +467,7 @@
         ...(scope ? [scope] : []),
         el("div", { className: "ai-limit-fields" }, ...inputs), el("div", { className: "ai-limit-actions" }, save, reset));
     }
+    const hasLimits = (h) => !!(h.limits || Object.keys(h.modelLimits || {}).length);
     function renderCard(p, inst) {
       const meta = AiSetup.metaOf(p.id);
       const url = inst ? inst.baseUrl : p.baseUrl;
@@ -485,7 +494,7 @@
       if (until) text.append(el("span", { className: "ai-card-state wait" }, el("span", { textContent: "Quota atteint : Jarvis passe aux autres IA jusqu'à" }), " ", el("span", { textContent: untilText(until), dataset: { noi18n: "" } })));
       const usageBar = usageEl(p, inst);
       if (usageBar) text.append(usageBar);
-      const limitBox = limitsEl(p, inst);
+      const limitBox = welcome || (settingsOnly && !advanced && !hasLimits(inst || p)) ? null : limitsEl(p, inst);
       if (limitBox) text.append(limitBox);
       const card = withInfo(el("div", { className: "ai-card" }, logo(p.id), text), p.id);
       if (keyState === "refused" || keyBlocked) {
@@ -976,17 +985,30 @@
     return { refresh, stop: () => clearTimeout(localTimer), pickLocalModel };
   }
 
-  // One ordered model list with its "+ Ajouter un modèle" and "Enregistrer" buttons, shared by the apps' settings
-  // and the Dictée card's. save(list, note) persists it; `items` is the live array draw() renders.
+  // An app's ordered model list, saved at each change (#554): the model used is shown, the others are the fallbacks,
+  // folded. Shared by the apps' settings and the Dictée card's. save(list, note); `items` is the live array draw() renders.
   function modelListSection({ title, items, compatible, save }) {
-    const section = document.createElement("section"); section.className = "app-model-list";
-    const h = document.createElement("h3"); h.textContent = title; section.append(h);
-    const rows = document.createElement("ol"); rows.className = "ai-rows"; section.append(rows);
-    const note = document.createElement("span"); note.className = "ok-msg";
-    const draw = () => { rows.replaceChildren(); items.forEach((m, i) => { const li = document.createElement("li"); li.className = "ai-row"; const label = document.createElement("span"); label.className = "ai-row-label"; label.textContent = m.label || [m.provider,m.model].filter(Boolean).join(" · "); li.append(label); for (const [txt, delta] of [["↑",-1],["↓",1],["×",0]]) { const b=document.createElement("button"); b.type="button"; b.className="link-btn"; b.textContent=txt; b.onclick=()=>{ if(delta===0) items.splice(i,1); else if(items[i+delta]) [items[i],items[i+delta]]=[items[i+delta],items[i]]; draw(); }; li.append(b); } rows.append(li); }); };
-    const add = document.createElement("button"); add.type="button"; add.className="pill-btn"; add.textContent="+ Ajouter un modèle"; add.onclick=()=>{ const m=compatible.find(x=>!items.some(y=>y.provider===x.provider&&y.model===x.model&&y.baseUrl===x.baseUrl)); if(m){items.push(m);draw();} };
-    const saveBtn = document.createElement("button"); saveBtn.type="button"; saveBtn.className="pill-btn primary"; saveBtn.textContent="Enregistrer"; saveBtn.onclick=()=>save(items, note);
-    section.append(add, saveBtn, note); draw();
+    const section = el("section", { className: "app-model-list" }, el("h3", { textContent: title }));
+    const rows = el("ol", { className: "ai-rows" }), note = el("span", { className: "ok-msg", role: "status" }), first = el("p", { className: "app-model-first" });
+    let saving = Promise.resolve();
+    const done = () => { draw(); saving = saving.then(() => save(items, note)).then(() => setTimeout(() => { note.textContent = ""; }, 2500)); };
+    const tool = (text, label, off, fn) => { const b = el("button", { type: "button", className: "link-btn", textContent: text, title: label, "aria-label": label, disabled: off }); b.addEventListener("click", () => { fn(); done(); }); return b; };
+    const draw = () => {
+      first.replaceChildren(...(items.length ? modelName(items[0]) : []));
+      rows.replaceChildren(...items.map((m, i) => el("li", { className: "ai-row" }, el("span", { className: "ai-row-label" }, ...modelName(m)),
+        tool("↑", "Monter", !i, () => items.splice(i - 1, 0, ...items.splice(i, 1))),
+        tool("↓", "Descendre", i === items.length - 1, () => items.splice(i + 1, 0, ...items.splice(i, 1))),
+        // the server keeps at least one model in each list
+        tool("×", items.length === 1 ? "Garde au moins un modèle dans chaque liste." : "Retirer ce modèle de la liste", items.length === 1, () => items.splice(i, 1)))));
+      const free = compatible.filter((x) => !items.some((y) => y.provider === x.provider && y.model === x.model && y.baseUrl === x.baseUrl));
+      pick.replaceChildren(new Option(t("+ Ajouter un modèle"), ""), ...free.map((m, k) => new Option(AiSetup.optionText(m), String(k))));
+      pick.hidden = !free.length;
+      pick.onchange = () => { const m = free[Number(pick.value)]; if (pick.value === "" || !m) return; items.push(m); done(); };
+    };
+    const pick = el("select", { "aria-label": "Ajouter un modèle", dataset: { noi18n: "" } });
+    section.append(first, note, el("details", { className: "more more-block" }, el("summary", { textContent: "Changer de modèle, ajouter un secours" }),
+      el("p", { className: "muted small", textContent: "Jarvis se sert du premier ; s'il est en pause ou surchargé, il passe au suivant." }), rows, pick));
+    draw();
     return section;
   }
 
@@ -1003,7 +1025,7 @@
       // the meeting summary follows the templates (Settings > Modèles de synthèse), one per kind of meeting
       const go = el("button", { type: "button", className: "pill-btn", textContent: "Ouvrir les modèles de synthèse" });
       go.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
-      holder.append(el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." }), go);
+      holder.append(el("p", { className: "muted", textContent: "Les notes améliorées suivent tes modèles de synthèse." }), el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." })), go);
       root.append(holder);
       // #363: the transcript clean-up, its editable instruction and its on/off switch
       const state = await loadPromptState(["meeting"], appId);

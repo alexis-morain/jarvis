@@ -137,7 +137,7 @@
       if (!q) box.append(el("p", "muted small", "Ton service n'est pas dans la liste ? Connecte-le avec son adresse."));
       if (f.length) { shown += f.length; box.append(cards(f)); }
     }
-    if (!shown) box.append(el("p", "muted", "Aucun autre service à ce nom. Tu peux le connecter par son serveur MCP ou un webhook."), cards(custom.slice(0, 2)));
+    if (!shown) box.append(el("p", "muted", "Aucun autre service à ce nom. Tu peux le connecter comme outil externe (serveur MCP) ou par un webhook."), cards(custom.slice(0, 2)));
   }
 
   // ---- connecting ----

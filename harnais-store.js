@@ -226,7 +226,7 @@ function createHarnesses({ dataDir, settingsFile, getSettings, save, log = () =>
   // copy → verify → switch → archive. When a step fails, everything stays as before.
   function redirect(id) {
     const h = harness(id);
-    if (!h) return { error: "Harnais inconnu." };
+    if (!h) return { error: "Outil de code inconnu." };
     const dir = dirOf() || path.join(dataDir, "harnais");
     const target = path.join(dir, h.id);
     const r = record(h.id);
@@ -295,8 +295,8 @@ function createHarnesses({ dataDir, settingsFile, getSettings, save, log = () =>
   // Same order as on the way there: copy → verify → switch → archive. Nothing is deleted.
   function restore(id) {
     const h = harness(id), r = h && record(h.id);
-    if (!h) return { error: "Harnais inconnu." };
-    if (!r || !r.source) return { error: "Ce harnais est déjà à son emplacement d'origine." };
+    if (!h) return { error: "Outil de code inconnu." };
+    if (!r || !r.source) return { error: "Cet outil de code est déjà à son emplacement d'origine." };
     const link = isLink(r.source);
     if (!link && existsDir(r.source) && fs.readdirSync(r.source).length) return { error: "Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : " + r.source };
     mergeClaudeJson(h, r);

@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.57.0.0")]
+[assembly: AssemblyVersion("1.58.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.57.0";
+    public const string Version = "1.58.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -98,6 +98,7 @@ static class JarvisSetup
         { "ask-card.js", @"public\ask-card.js" },
         { "harnais-ui.js", @"public\harnais-ui.js" },
         { "code.js", @"public\code.js" },
+        { "modals.js", @"public\modals.js" },
         { "xterm.js", @"public\xterm.js" },
         { "xterm-fit.js", @"public\xterm-fit.js" },
         { "xterm.css", @"public\xterm.css" },

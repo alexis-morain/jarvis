@@ -17,12 +17,15 @@ Quand une maquette change, il dit quoi modifier dans le code.
 > (`padding`, `margin`, `gap`) et les arrondis de l'échelle. Les anciennes variables
 > (`--ink`, `--accent`, `--line`…) restent et pointent vers les tokens.
 > Ce qui reste en dur : les couleurs proches de la palette sans y être exactement
-> (par exemple `#8a83a3` au lieu de `#8b84a0`), les tailles de texte en `rem`, les
+> (par exemple `#4b2fc9`), les
 > espacements hors échelle (10px, 14px…). `test/style-tokens.js` liste ces couleurs
 > et échoue si une nouvelle couleur brute apparaît.
 >
 > La colonne « CSS actuel » dit où la valeur était avant la tokenisation. La
 > colonne « Variable CSS proposée » est la variable qui porte le token.
+>
+> Le texte n'a que six tailles : `--taille-12`, `-14` (aides), `-16`, `-18`, `-24`, `-34` (#554).
+> Les couleurs de texte donnent au moins 4,5:1 sur leur fond.
 >
 > **Quand un token change dans Penpot**, on change sa ligne dans le bloc de tokens
 > de `style.css`. Toutes les règles qui l'utilisent suivent.
@@ -31,7 +34,7 @@ Quand une maquette change, il dit quoi modifier dans le code.
 
 Il y a deux niveaux de tokens dans Penpot (onglet « Tokens ») :
 
-- **Primitifs** : la palette brute (`couleur.violet.500`, `espace.16`, `taille.15`…).
+- **Primitifs** : la palette brute (`couleur.violet.500`, `espace.16`, `taille.14`…).
   Les maquettes ne s'en servent jamais directement.
 - **Semantiques** : le rôle de chaque valeur (`texte.principal`, `fond.surface`…).
   Toutes les maquettes utilisent uniquement ces tokens-là.
@@ -56,8 +59,8 @@ La variable CSS proposée remplace les points par des tirets.
 | `fond.voile-modale` | encre-voile-25 | rgba(42,33,64,.25) | `.modal` (voile derrière les modales) | `--fond-voile-modale` |
 | `fond.navigation` | violet.50 | #FAF8FF | `.set-nav` | `--fond-navigation` |
 | `texte.principal` | gris.900 | #1F1835 | `--ink` | `--texte-principal` |
-| `texte.secondaire` | gris.500 | #8B84A0 | `--muted` | `--texte-secondaire` |
-| `texte.discret` | gris.400 | #A39DB5 | textes d'aide, placeholders | `--texte-discret` |
+| `texte.secondaire` | gris.600 | #6B6585 | `--muted` | `--texte-secondaire` |
+| `texte.discret` | gris.600 | #6B6585 | textes d'aide, placeholders | `--texte-discret` |
 | `texte.attenue` | gris.600 | #6B6585 | `#6b6585`, `#5d5775` | `--texte-attenue` |
 | `texte.desactive` | gris.300 | #C9C1D9 | états désactivés | `--texte-desactive` |
 | `texte.accent` | violet.600 | #6C3FE8 | `#6c3fe8` (liens, boutons secondaires) | `--texte-accent` |
@@ -80,16 +83,17 @@ La variable CSS proposée remplace les points par des tirets.
 | `action.principale-survol` | violet.600 | #6C3FE8 | | `--action-principale-survol` |
 | `action.secondaire` | orange.500 | #FF9240 | `--accent-2` | `--action-secondaire` |
 | `anneau.focus` | violet.500-voile | rgba(124,77,255,.14) | anneau de focus | `--anneau-focus` |
-| `etat.danger` / `-fond` / `-vif` | rouge.600 / 50 / 500 | #D0445A… | `--danger` | `--etat-danger…` |
-| `etat.succes` / `-fond` / `-vif` | vert.700 / 50 / 500 | #1D8A5A… | `#1d8a5a`, `#2fb36d` | `--etat-succes…` |
+| `etat.danger` / `-fond` / `-vif` | rouge.700 / 50 / 500 | #B93549… | `--danger` | `--etat-danger…` |
+| `etat.succes` / `-fond` / `-vif` | vert.800 / 50 / 500 | #17734B… | `#1d8a5a`, `#2fb36d` | `--etat-succes…` |
 | `etat.avertissement` / `-fond` | ambre.900 / 50 | | `--amber` | `--etat-avertissement…` |
 | `etat.erreur-texte` / `-fond` / `-bordure` | orange.800 / 50 / 200 | | bulle d'erreur | `--etat-erreur…` |
 | `etat.memo-texte` / `-fond` / `-bordure` | orange.700 / 50 / 200 | | bulle mémo | `--etat-memo…` |
 | `etat.info` / `-fond` | bleu.700 / 50 | | | `--etat-info…` |
-| `etat.reflexion` | orange.600 | #E5782A | statut « je réfléchis » | `--etat-reflexion` |
+| `etat.reflexion` | orange.700 | #B0541C | statut « je réfléchis » | `--etat-reflexion` |
 | `etat.en-cours` | orange.400 | #FF8A5C | `--coral` | `--etat-en-cours` |
 | `etat.surlignage` | ambre.300 | #FDE68A | `.tseg-text mark` | `--etat-surlignage` |
 | `degrade.debut` → `degrade.fin` | violet.500, magenta.500, rose.500, orange.500 | | `--grad` | `--degrade` |
+| `degrade.texte` (à créer dans Penpot) | violet.500, magenta.600, rose.700, orange.650 | | fond des boutons à texte blanc, 4,5:1 partout (#554) | `--degrade-texte` |
 
 Le dégradé (`--grad`) ne peut pas être un token Penpot : les quatre couleurs le sont,
 mais le dégradé lui-même est posé à la main sur les boutons principaux.

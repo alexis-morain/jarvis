@@ -16,6 +16,8 @@
 
   let items = [];
   let agents = { builtin: [], agents: [], models: [] };
+  const FEW = 3;          // shown before "Voir tout" (#554)
+  let showAll = false;
   let editing = null;   // the casquette being edited, or {} for a new one
 
   // the agents that talk with someone: Jarvis, the Assistant and the added ones
@@ -37,7 +39,7 @@
     const ul = $("casq-list");
     ul.innerHTML = "";
     if (!items.length) { ul.append(el("li", "muted small", "Aucun skill pour l'instant.")); return; }
-    for (const c of items) {
+    for (const c of showAll ? items : items.slice(0, FEW)) {
       const li = el("li", "tool-item");
       const info = el("div");
       info.style.minWidth = "0";
@@ -45,40 +47,43 @@
       if (c.icon) name.append(own("span", "", c.icon + " "));
       name.append(own("span", "", c.name));
       info.append(name);
-      if (c.about) info.append(own("div", "muted small", c.about));
+      // descriptions imported before #554 stop at 120 characters, often inside a word
+      if (c.about) info.append(own("div", "muted small", c.about.length === 120 && !/[.!?…]$/.test(c.about) ? window.Frontmatter.oneLine(c.about + "x", 120) : c.about));
+      // said only when it is not the rule: worn by every agent, with the usual model
       const meta = el("div", "muted small");
-      meta.append(el("span", "", "Portée par"), " : ");
-      if (c.agents && c.agents.length) meta.append(own("span", "", c.agents.map(nameOf).join(", ")));
-      else meta.append(el("span", "", "tous les agents"));
-      if (c.model) { meta.append(" · "); meta.append(own("span", "", c.model.model || c.model.provider)); }
-      info.append(meta);
-      const btns = el("div", "row");
-      btns.style.flexWrap = "wrap";
-      btns.style.justifyContent = "flex-end";
-      const edit = btn("link-btn", "Modifier");
-      edit.addEventListener("click", () => showForm(c));
-      const del = btn("link-btn", "Supprimer");
-      del.addEventListener("click", async () => {
+      if (c.agents && c.agents.length) meta.append(el("span", "", "Portée par"), " : ", own("span", "", c.agents.map(nameOf).join(", ")));
+      if (c.model) meta.append(meta.childNodes.length ? " · " : "", own("span", "", c.model.model || c.model.provider));
+      if (meta.childNodes.length) info.append(meta);
+      const menu = el("details", "menu"), list = el("div", "menu-list"), dots = el("summary", "icon-btn", "⋯");
+      dots.title = T("Autres actions"); dots.setAttribute("aria-label", T("Autres actions") + " : " + c.name); dots.dataset.noi18n = "";
+      const act = (label, fn) => { const b = btn("", label); b.addEventListener("click", () => { menu.open = false; fn(); }); list.append(b); };
+      act("Modifier", () => showForm(c));
+      // the text before its last change, whoever made it (#513); the current one is kept, so this goes back and forth
+      if (c.previous) act("Version précédente", async () => {
+        if (!confirm(T("Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon."))) return;
+        const r = await api("POST", "/api/casquettes/" + encodeURIComponent(c.id) + "/restore", {});
+        if (r.error) $("casq-msg").textContent = T(r.error); else { items = r.items; render(); }
+      });
+      act("Supprimer", async () => {
         if (!confirm(T("Supprimer ce skill ?"))) return;
         const r = await api("DELETE", "/api/casquettes/" + encodeURIComponent(c.id));
         if (r.error) $("casq-msg").textContent = T(r.error); else { items = r.items; render(); }
       });
-      btns.append(edit);
-      if (c.previous) {
-        // the text before its last change, whoever made it (#513); the current one is kept, so this goes back and forth
-        const back = btn("link-btn", "Version précédente");
-        back.addEventListener("click", async () => {
-          if (!confirm(T("Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon."))) return;
-          const r = await api("POST", "/api/casquettes/" + encodeURIComponent(c.id) + "/restore", {});
-          if (r.error) $("casq-msg").textContent = T(r.error); else { items = r.items; render(); }
-        });
-        btns.append(back);
-      }
-      btns.append(del);
-      li.append(info, btns);
+      menu.append(dots, list);
+      menu.addEventListener("toggle", () => { if (menu.open) for (const o of ul.querySelectorAll("details.menu[open]")) if (o !== menu) o.open = false; });
+      menu.addEventListener("focusout", (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false; });
+      menu.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { e.preventDefault(); e.stopPropagation(); menu.open = false; dots.focus(); } });
+      li.append(info, menu);
       ul.append(li);
     }
+    if (items.length > FEW) {
+      const li = el("li", "casq-all"), b = btn("link-btn", showAll ? "Voir moins" : "Voir tout"), n = own("span", "muted", showAll ? "" : " (" + items.length + ")");
+      b.setAttribute("aria-expanded", String(showAll));
+      b.addEventListener("click", () => { showAll = !showAll; render(); ul.querySelector(".casq-all button").focus(); });
+      li.append(b, n); ul.append(li);
+    }
   }
+  document.addEventListener("click", (e) => { for (const o of document.querySelectorAll("#casq-list details.menu[open]")) if (!o.contains(e.target)) o.open = false; });
 
   // Three views inside the block (#330): the list (shown on the home too), the Claude Code scan, the form.
   // In the Agents modal, the agent-only parts above (#agents-own) hide while the scan or the form shows.
@@ -101,7 +106,7 @@
     const sel = $("cq-model");
     sel.innerHTML = "";
     sel.append(new Option(T("Le modèle de l'agent qui la porte"), ""));
-    for (const m of agents.models || []) { const o = new Option(m.label, m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
+    for (const m of agents.models || []) { const o = new Option(window.AiSetup.optionText(m), m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
     sel.value = editing.model ? editing.model.provider + "|" + (editing.model.model || "") : "";
     const box = $("cq-agents");
     box.innerHTML = "";
