@@ -21,6 +21,8 @@ const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0
 const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const fileOf = (id) => path.join(DIR, id, "SKILL.md");
+// The steps as they were before the last change (#513), next to the current ones: one version back, and forth.
+const prevOf = (id) => path.join(DIR, id, "avant.md");
 const oneLine = (s, max) => String(s || "").replace(/\s+/g, " ").trim().slice(0, max);
 
 // A tiny frontmatter reader: "key: value" lines between two "---" lines, values maybe quoted.
@@ -45,7 +47,7 @@ function readOne(id) {
     const name = oneLine(meta.name || id, NAME_MAX);
     const description = oneLine(meta.description, DESC_MAX);
     const blocked = memory.check(name) || memory.check(description) || memory.check(body);
-    return { id, name, description, body: body.slice(0, BODY_MAX), blocked, updatedAt: fs.statSync(fileOf(id)).mtime.toISOString() };
+    return { id, name, description, body: body.slice(0, BODY_MAX), blocked, updatedAt: fs.statSync(fileOf(id)).mtime.toISOString(), previous: fs.existsSync(prevOf(id)) };
   } catch (_) {
     return null;
   }
@@ -58,7 +60,7 @@ function all() {
 }
 
 // For Settings: no content, blocked set when the filter keeps it out of the prompt.
-const list = () => all().map(({ id, name, description, blocked, updatedAt, body }) => ({ id, name, description, blocked, updatedAt, size: body.length }));
+const list = () => all().map(({ id, name, description, blocked, updatedAt, previous, body }) => ({ id, name, description, blocked, updatedAt, previous, size: body.length }));
 const get = (id) => (ID_RE.test(String(id || "")) ? readOne(id) : null);
 
 // By id or name, as the model writes it.
@@ -90,12 +92,23 @@ function save(input, { id: oldId = "" } = {}) {
   const created = !fs.existsSync(fileOf(id));
   if (created && (!oldId || oldId === id) && all().length >= COUNT_MAX) return { error: `Pas plus de ${COUNT_MAX} savoir-faire.`, reason: "count" };
   fs.mkdirSync(path.dirname(fileOf(id)), { recursive: true });
+  const from = oldId && oldId !== id && ID_RE.test(oldId) ? oldId : id, before = readOne(from);
+  if (before && before.body !== body) fs.copyFileSync(fileOf(from), prevOf(id));
+  else if (before && before.previous && from !== id) fs.copyFileSync(prevOf(from), prevOf(id));
   const tmp = fileOf(id) + ".tmp";
   fs.writeFileSync(tmp, render({ name, description, body }), "utf8");
   fs.renameSync(tmp, fileOf(id));
   // renamed: the old folder goes
   if (oldId && oldId !== id && ID_RE.test(oldId)) remove(oldId);
   return { ok: true, created: created && (!oldId || oldId === id), skill: readOne(id) };
+}
+
+// Back to the version before the last change; the current one becomes the previous one. The name stays.
+function restore(id) {
+  const now = get(id);
+  if (!now || !now.previous) return { error: "Pas de version précédente." };
+  const r = save({ name: now.name, description: now.description, body: parse(fs.readFileSync(prevOf(id), "utf8")).body });
+  return r.error ? r : { ok: true, skill: r.skill };
 }
 
 function remove(id) {
@@ -151,6 +164,8 @@ async function handle(req, res, url, { readBody, sendJson }) {
       return true;
     }
   }
+  const back = url.match(/^\/api\/skills\/([a-z0-9-]{1,40})\/restore$/);
+  if (back && req.method === "POST") { const r = restore(back[1]); sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : { ...r, items: list() }); return true; }
   const m = url.match(/^\/api\/skills\/([a-z0-9-]{1,40})$/);
   if (!m) return false;
   if (req.method === "GET") { const s = get(m[1]); sendJson(res, s ? 200 : 404, s || { error: "Introuvable." }); return true; }
@@ -163,4 +178,4 @@ async function handle(req, res, url, { readBody, sendJson }) {
   return false;
 }
 
-module.exports = { init, list, get, resolve, save, remove, fileOf, slug, parse, promptSection, parseReadTags, context, handle, INDEX_MAX, BODY_MAX };
+module.exports = { init, list, get, resolve, save, restore, remove, fileOf, slug, parse, promptSection, parseReadTags, context, handle, INDEX_MAX, BODY_MAX };

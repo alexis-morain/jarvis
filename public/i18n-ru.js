@@ -2453,3 +2453,20 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Souvenirs": "Воспоминания",
   "Choisis un modèle": "Выбери модель",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Jarvis propose de corriger le skill qu'il suivait": "Jarvis предлагает исправить навык, которому следовал",
+  "Skill corrigé": "Навык исправлен",
+  "Avant": "До",
+  "Après": "После",
+  "Version précédente": "Предыдущая версия",
+  "Pas de version précédente.": "Нет предыдущей версии.",
+  "Le skill n'a pas pu être modifié.": "Не удалось изменить навык.",
+  "Le skill a changé depuis : modifie-le dans les réglages.": "Навык с тех пор изменился: измени его в настройках.",
+  "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "Вернуться к предыдущей версии? Текущая сохранится: к ней можно вернуться так же.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Skill corrigé : (.+)$": "Навык исправлен: $1",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Skill": "Навык",
+});

@@ -28,6 +28,7 @@
   const ACTIONS = {
     memory: { added: "Ajouté : ", updated: "Modifié : ", merged: "Fusionné : ", forgotten: "Oublié : ", archived: "Archivé : " },
     skill: { added: "Savoir-faire ajouté : ", updated: "Savoir-faire modifié : " },
+    casquette: { updated: "Skill corrigé : " },
   };
   function box() {
     let b = document.getElementById("learn-notices");
@@ -61,7 +62,7 @@
       clearTimeout(timer); timer = setTimeout(close, 4000);
     });
     row.append(undo);
-    n.append(el("strong", "", T(learned.items.every((i) => i.kind === "skill") ? "Savoir-faire mis à jour" : "Mémoire mise à jour")), ul, row);
+    n.append(el("strong", "", T(learned.items.every((i) => i.kind === "casquette") ? "Skill corrigé" : learned.items.every((i) => i.kind === "skill") ? "Savoir-faire mis à jour" : "Mémoire mise à jour")), ul, row);
     box().appendChild(n);
     const close = () => n.remove();
     let timer = setTimeout(close, 12000);
@@ -76,6 +77,7 @@
     full: "Mémoire pleine : Jarvis propose de faire de la place",
     forget: "Jarvis propose d'oublier",
     cleanup: "Jarvis propose de faire le ménage dans sa mémoire",
+    fix: "Jarvis propose de corriger le skill qu'il suivait",
   };
   // The card, not attached: the caller chooses where it goes.
   window.learnCard = (p) => {
@@ -94,6 +96,13 @@
     if (p.skill) {
       line(p.skill.update ? "Mise à jour du savoir-faire" : "Savoir-faire", p.skill.name + (p.skill.description ? " : " + p.skill.description : ""));
       line("Étapes", p.skill.body);
+    }
+    if (p.fix) {
+      // the steps before and after, what changed marked line by line (#513)
+      const lines = (t) => String(t || "").split(/\r?\n/), old = new Set(lines(p.fix.before).map((l) => l.trim())), now = new Set(lines(p.fix.after).map((l) => l.trim()));
+      const steps = (text, other, tag) => { const d = el("dd", "learn-steps"); for (const l of lines(text)) d.append(el(l.trim() && !other.has(l.trim()) ? tag : "span", "", l || " ")); return d; };
+      line("Skill", p.fix.name);
+      dl.append(el("dt", "", T("Avant")), steps(p.fix.before, now, "del"), el("dt", "", T("Après")), steps(p.fix.after, old, "ins"));
     }
     card.append(el("div", "tool-head", T(HEADS[p.reason] || "Jarvis propose de retenir")), dl);
     // for one agent, or for all (#499)
@@ -125,7 +134,7 @@
       const why = (r.refused || [])[0];
       if (why && !r.learned) {
         card.classList.add("failed");
-        status.textContent = "✗ " + T(why.reason === "full" ? "Mémoire pleine : oublie un souvenir avant d'en ajouter un." : "Refusé : ressemble à une consigne pour l'IA.");
+        status.textContent = "✗ " + T(why.reason === "full" ? "Mémoire pleine : oublie un souvenir avant d'en ajouter un." : why.reason === "skill" ? "Le skill n'a pas pu être modifié." : "Refusé : ressemble à une consigne pour l'IA.");
         return;
       }
       card.classList.add("done");

@@ -95,6 +95,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
   - The memory has a fixed size. When it is full, Jarvis shows on a card what it would archive. A memory that was replaced, forgotten or is out of date is archived, not erased.
   - A **temporary** fact ("I'm on leave until January 3") is archived by itself after its date. Once a month, Jarvis suggests a **clean-up**: duplicates to merge, outdated memories to archive (can be turned off).
   - A memory can serve **every agent or only one**. Tell an agent "remember that…": a card asks for whom.
+  - **Correcting a skill**: if Jarvis was following a skill or a know-how and you tell it that it is wrong, it suggests correcting its text, with before and after on the card. **Previous version**, in the list of skills or know-how, goes back to the text as it was (and the other way round).
   - After reading a meeting, a web page, your window or an MCP server, nothing is remembered without a card that names the source.
 
 This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it (see [Where your data goes](#where-your-data-goes)).

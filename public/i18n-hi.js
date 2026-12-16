@@ -2453,3 +2453,20 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Souvenirs": "यादें",
   "Choisis un modèle": "मॉडल चुनो",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Jarvis propose de corriger le skill qu'il suivait": "Jarvis जिस स्किल पर चल रहा था उसे सुधारने का सुझाव देता है",
+  "Skill corrigé": "स्किल सुधारी गई",
+  "Avant": "पहले",
+  "Après": "बाद में",
+  "Version précédente": "पिछला संस्करण",
+  "Pas de version précédente.": "कोई पिछला संस्करण नहीं।",
+  "Le skill n'a pas pu être modifié.": "स्किल बदली नहीं जा सकी।",
+  "Le skill a changé depuis : modifie-le dans les réglages.": "स्किल तब से बदल चुकी है: सेटिंग्स में बदलो।",
+  "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "पिछले संस्करण पर लौटें? मौजूदा संस्करण रखा जाएगा: उसी तरह उस पर लौट सकते हो।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Skill corrigé : (.+)$": "स्किल सुधारी गई: $1",
+});
+Object.assign(I18N_PACKS.hi.strings, {
+  "Skill": "स्किल",
+});

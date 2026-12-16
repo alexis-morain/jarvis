@@ -63,7 +63,18 @@
         const r = await api("DELETE", "/api/casquettes/" + encodeURIComponent(c.id));
         if (r.error) $("casq-msg").textContent = T(r.error); else { items = r.items; render(); }
       });
-      btns.append(edit, del);
+      btns.append(edit);
+      if (c.previous) {
+        // the text before its last change, whoever made it (#513); the current one is kept, so this goes back and forth
+        const back = btn("link-btn", "Version précédente");
+        back.addEventListener("click", async () => {
+          if (!confirm(T("Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon."))) return;
+          const r = await api("POST", "/api/casquettes/" + encodeURIComponent(c.id) + "/restore", {});
+          if (r.error) $("casq-msg").textContent = T(r.error); else { items = r.items; render(); }
+        });
+        btns.append(back);
+      }
+      btns.append(del);
       li.append(info, btns);
       ul.append(li);
     }

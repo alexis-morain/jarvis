@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const memory = require("./memory");
 const skills = require("./skills-store");
+const casquettes = require("./casquettes");
 
 const PENDING_MS = 24 * 3600e3;
 const PENDING_MAX = 50;
@@ -105,10 +106,24 @@ ${ask
 }
 
 // Added to the variable end of the prompt on the turn the user corrects Jarvis.
-function correctionHint(ask) {
-  return `\n\nIL VIENT DE TE CORRIGER : reconnais l'erreur simplement et réponds avec la correction.
+// skill: { kind, id } of the skill the last answers followed (#513): its steps may be what was wrong.
+function correctionHint(ask, skill) {
+  const s = stepsOf(skill);
+  return (s ? `\n\nTA RÉPONSE SUIVAIT LE SKILL « ${fence(s.name)} », dont voici le texte actuel :\n<<<SKILL>>>\n${fence(s.steps)}\n<<<FIN>>>
+Si sa correction porte sur ce skill (une étape fausse, oubliée ou à changer), écris tout à la fin [[CORRIGER_SKILL: le texte complet et corrigé du skill]] : change seulement ce qu'il a corrigé, recopie le reste tel quel. Jarvis lui montrera l'avant et l'après, et il validera à l'écran : dis « je te propose de corriger le skill ». N'écris alors ni MEMOIRE ni SAVOIRFAIRE pour la même chose.` : "") + `\n\nIL VIENT DE TE CORRIGER : reconnais l'erreur simplement et réponds avec la correction.
 Si c'est un fait durable sur lui ou sur ce qu'il veut, écris [[MEMOIRE: le fait corrigé]] (avec « | remplace: identifiant » s'il corrige un souvenir de ta liste) ;
 si c'est une façon de faire une tâche, [[SAVOIRFAIRE: …]].${ask ? " Il validera à l'écran." : ""} Si c'était juste une erreur de ta part sans rien à retenir, n'écris aucune balise.`;
+}
+
+// ---- the skill an answer followed (#513): a savoir-faire (skills-store.js) or a casquette (casquettes.js) ----
+function stepsOf(ref) {
+  const s = ref && (ref.kind === "casquette" ? casquettes.get(ref.id) : skills.get(ref.id));
+  return s ? { name: s.name, steps: ref.kind === "casquette" ? s.consigne : s.body } : null;
+}
+function rewriteSkill(ref, steps) {
+  if (ref.kind === "casquette") return casquettes.rewrite(ref.id, steps);
+  const s = skills.get(ref.id);
+  return s ? skills.save({ name: s.name, description: s.description, body: steps }) : { error: "Introuvable." };
 }
 
 // ---- changes, with undo ----
@@ -134,7 +149,14 @@ function remember(snap) {
 const freedBy = ({ forget = [], archive = [], add = [] }) => [...forget, ...archive, ...add.flatMap((a) => [...a.replace, memory.twin(a.text, a.agent)])].filter(Boolean);
 const sizeOf = (add) => add.reduce((n, a) => n + a.text.length, 0);
 function commit(change = {}) {
-  const { forget = [], archive = [], add = [], skill = null } = change;
+  const { forget = [], archive = [], add = [], skill = null, fix = null } = change;
+  if (fix) {
+    const before = stepsOf(fix), r = before ? rewriteSkill(fix, fix.steps) : { error: "Introuvable." };
+    if (r.error) return { memorized: [], forgotten: [], refused: [{ text: before ? before.name : "", reason: "skill", skill: true }], learned: null };
+    const undo = remember({ fix, before: before.steps, after: stepsOf(fix).steps });
+    log("[Jarvis] Apprentissage : skill corrigé");
+    return { memorized: [], forgotten: [], refused: [], learned: { undo, items: [{ kind: fix.kind === "casquette" ? "casquette" : "skill", action: "updated", text: before.name, id: fix.id }] } };
+  }
   const memBefore = readFile(MEMORY_FILE);
   const skillFile = skill ? skills.fileOf(skills.slug(skill.name) || "savoir-faire") : "";
   const skillBefore = skillFile ? readFile(skillFile) : null;
@@ -173,6 +195,13 @@ function commit(change = {}) {
 function undo(token) {
   const s = undos.get(String(token || ""));
   if (!s) return { error: "Trop tard pour annuler : modifie-le dans les réglages." };
+  if (s.fix) {
+    const now = stepsOf(s.fix);
+    if (!now || now.steps !== s.after) return { error: "Le skill a changé depuis : modifie-le dans les réglages." };
+    rewriteSkill(s.fix, s.before);
+    undos.delete(String(token));
+    return { ok: true };
+  }
   const memChanged = s.memBefore !== s.memAfter;
   if ((memChanged && readFile(MEMORY_FILE) !== s.memAfter) || (s.skillFile && readFile(s.skillFile) !== s.skillAfter))
     return { error: "La mémoire a changé depuis : modifie-la dans les réglages." };
@@ -197,6 +226,7 @@ function propose(change, reason, o = {}) {
   if (change.archive && change.archive.length) card.archive = say(change.archive);
   if (add.length && o.scope !== undefined) { card.scope = o.scope; card.agents = roster().map((a) => ({ id: a.id, name: a.name })); }
   if (o.untrusted) { card.untrusted = true; card.source = String(o.source || "").slice(0, 200); }
+  if (change.fix) { const s = stepsOf(change.fix); card.fix = { name: s.name, before: s.steps, after: change.fix.steps }; }
   if (change.skill) card.skill = { name: change.skill.name, description: change.skill.description, body: change.skill.body, update: !!skills.resolve(change.skill.name) };
   return card;
 }
@@ -250,14 +280,22 @@ function skillOf(arg) {
 // untrusted: the model has just read outside content, named by source: whatever it writes goes through a card (#493).
 // agentId: who answers. An added agent only keeps what the user asks it to, on a card that offers "this agent" or "all" (#499).
 // -> { text, memorized, forgotten, refused, learn: [cards], learned: [notices] }
-function apply(raw, { userText = "", reason = "", untrusted = false, source = "", agentId = JARVIS } = {}) {
-  const forgetTags = [], factTags = [], skillsAsked = [], refused = [];
+function apply(raw, { userText = "", reason = "", untrusted = false, source = "", agentId = JARVIS, skill = null } = {}) {
+  const forgetTags = [], factTags = [], skillsAsked = [], refused = [], fixes = [];
   const text = String(raw || "")
     .replace(/\[\[\s*OUBLIER\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { forgetTags.push(f.trim()); return ""; })
     .replace(/\[\[\s*MEMOIRE\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { factTags.push(f.trim()); return ""; })
+    .replace(/\[\[\s*CORRIGER[_ -]?SKILL\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { fixes.push(f.trim()); return ""; })
     .replace(/\[\[\s*SAVOIR[_ -]?FAIRE\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { skillsAsked.push(skillOf(f)); return ""; })
     .trim();
   const out = { text, memorized: [], forgotten: [], refused, learn: [], learned: [] };
+  // the steps of the skill it followed (#513): always a card, with the steps before and after
+  const current = fixes.length ? stepsOf(skill) : null;
+  if (current && fixes[0] !== current.steps.trim()) {
+    const bad = memory.check(fixes[0]);
+    if (bad) refused.push({ text: current.name, reason: bad, skill: true });
+    else out.learn.push(propose({ fix: { kind: skill.kind, id: skill.id, steps: fixes[0] } }, "fix", { untrusted, source }));
+  }
   if (!forgetTags.length && !factTags.length && !skillsAsked.length) return out;
   const added = agentId !== JARVIS, explicit = explicitAsk(userText);
   let direct = !untrusted && !added && (!settings().ask || explicit);

@@ -103,7 +103,20 @@
         if (editing === s.id) closeForm();
         render();
       });
-      li.append(span, ed, del);
+      li.append(span, ed);
+      if (s.previous) {
+        // the steps before their last change, whoever made it (#513); the current ones are kept, so this goes back and forth
+        const back = document.createElement("button");
+        back.className = "memory-restore";
+        back.textContent = T("Version précédente");
+        back.addEventListener("click", async () => {
+          if (!confirm(T("Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon."))) return;
+          const r = await api("POST", "/api/skills/" + encodeURIComponent(s.id) + "/restore", {});
+          if (r.items) { skills = r.items; if (editing === s.id) closeForm(); render(); }
+        });
+        li.append(back);
+      }
+      li.append(del);
       ul.appendChild(li);
     }
   }

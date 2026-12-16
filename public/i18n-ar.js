@@ -2453,3 +2453,20 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Souvenirs": "الذكريات",
   "Choisis un modèle": "اختر نموذجًا",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+  "Jarvis propose de corriger le skill qu'il suivait": "يقترح Jarvis تصحيح المهارة التي كان يتبعها",
+  "Skill corrigé": "صُحّحت المهارة",
+  "Avant": "قبل",
+  "Après": "بعد",
+  "Version précédente": "النسخة السابقة",
+  "Pas de version précédente.": "لا توجد نسخة سابقة.",
+  "Le skill n'a pas pu être modifié.": "تعذّر تعديل المهارة.",
+  "Le skill a changé depuis : modifie-le dans les réglages.": "تغيّرت المهارة منذ ذلك الحين: عدّلها في الإعدادات.",
+  "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "العودة إلى النسخة السابقة؟ تُحفظ النسخة الحالية: يمكنك العودة إليها بالطريقة نفسها.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Skill corrigé : (.+)$": "صُحّحت المهارة: $1",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Skill": "مهارة",
+});
