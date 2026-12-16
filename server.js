@@ -2351,7 +2351,8 @@ const server = http.createServer(async (req, res) => {
           ...(known ? {} : { codeFolders: [{ path: folder.path }, ...st.folders] }),
         });
         // no terminal inside Jarvis on this computer: the page offers the one of the computer
-        const r = codeTerminal.available() ? await codeOpen(s, b, q.text) : {};
+        const r = codeTerminal.available() ? await codeOpen(s, b, q.text)
+          : appCode.detectInPath(h.command) ? {} : { error: "Impossible de lancer le harnais : commande introuvable." };
         if (r.error) { saveSettings({ codeLastHarness: st.lastHarness, codeSessions: readSettings().appCode.sessions.filter((x) => x.id !== s.id) }); return sendJson(res, 400, { error: r.error }); }
         return sendJson(res, 200, { ...codeState(), id: s.id });
       }

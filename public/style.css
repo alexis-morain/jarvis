@@ -1852,6 +1852,8 @@ html[data-view="code"]:has(.code-detail:not([hidden])) .tip-banner { display: no
 .code-term { box-sizing: content-box; flex: 1; min-height: 180px; padding: var(--espace-12); overflow: hidden; background: var(--fond-terminal); border: 2px solid transparent; border-radius: var(--arrondi-12); }
 .code-term:focus-within { border-color: var(--accent); }
 .code-term .xterm { height: 100%; }
+/* an empty layer under the text, black and with a scroll bar of its own, seen below the last line */
+.code-term .xterm .xterm-viewport { background: none; overflow: hidden; }
 .code-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-8); }
 .code-foot [hidden] { display: none; }
 .code-foot [aria-pressed="true"] { border-color: var(--accent); background: var(--lav-2); }
