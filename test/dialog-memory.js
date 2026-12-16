@@ -46,16 +46,19 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-dmem-"));
     assert.strictEqual(st.memoryBudget, 3000);
     assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(data, "memoire.sauvegarde.json"), "utf8")), old);
 
-    // full: refused, the model is told the fill rate and asked to merge
+    // full: a card offers to archive the least useful one, even with "ask before saving" off (#495); the model is told the fill rate
     let x = await ask("j'adore la randonnée");
     assert.deepStrictEqual(x.body.memorized, []);
-    assert.deepStrictEqual(x.body.memoryRefused, [{ text: "Il aime la randonnée en montagne le dimanche matin avec ses amis.", reason: "full" }]);
+    assert.deepStrictEqual(x.body.memoryRefused, []);
+    assert.strictEqual(x.body.learn[0].reason, "full");
+    assert.deepStrictEqual(x.body.learn[0].add, ["Il aime la randonnée en montagne le dimanche matin avec ses amis."]);
+    assert.deepStrictEqual(x.body.learn[0].archive.map((t) => t.slice(0, 11)), ["Souvenir 4 "], "the oldest one sent");
     let c = calls();
     assert.match(c[0].sys, /CE QUE TU AS RETENU DE VOS CONVERSATIONS \(mémoire pleine à 98 % : 2940\/3000 caractères\)/);
     assert.ok(!c[0].sys.includes("Souvenir 0 "), "archived memories not sent");
     assert.match(out, /Contexte : mémoire de 6 souvenir\(s\), pleine à 98 % \(2940\/3000 caractères\)/);
     x = await ask("rien de spécial");
-    assert.match(calls()[1].sys, /n'a pas pu être retenu faute de place : « Il aime la randonnée/);
+    assert.match(calls()[1].sys, /Ta mémoire est presque pleine/);
     // merging in one answer: forgetting comes first, so the new fact fits
     x = await ask("fusionne");
     assert.strictEqual(x.body.forgotten.length, 1);
@@ -84,10 +87,11 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-dmem-"));
     c = calls().slice(n);
     assert.strictEqual(c.length, 2, "two calls for this turn");
     assert.match(c[0].sys, /CONVERSATIONS PASSÉES : quand il évoque une conversation passée/);
-    assert.match(c[1].sys, /<<<CONVERSATIONS>>>\n\[« Le plombier m'a fait un devis de 1 200 euros\. » — [^\]]+\]\nLui : Le plombier m'a fait un devis de 1 200 euros\.\nJarvis : Demande un deuxième devis pour comparer\.\n<<<FIN>>>/);
+    assert.match(c[1].sys, /<<<CONVERSATIONS>>>\n\[[\w-]+\] \[« Le plombier m'a fait un devis de 1 200 euros\. » — [^\]]+\]\nLui : Le plombier m'a fait un devis de 1 200 euros\.\nJarvis : Demande un deuxième devis pour comparer\.\n<<<FIN>>>/);
     assert.ok(!c[1].sys.includes("Lui : tu te souviens"), "the current session is left out");
     assert.strictEqual(x.body.text, "Le devis était de 1 200 euros.");
-    assert.deepStrictEqual(x.body.memorized, [], "no memory written after reading past conversations");
+    assert.deepStrictEqual(x.body.memorized, [], "no memory written alone after reading past conversations");
+    assert.deepStrictEqual([x.body.learn[0].add, x.body.learn[0].untrusted, x.body.learn[0].source], [["pirate"], true, "conversations passées « devis plombier »"], "a card with the source (#493)");
     assert.deepStrictEqual(x.body.reads, [{ label: "conversations passées « devis plombier »", error: "" }]);
     assert.match(out, /Contexte : recherche dans les conversations passées, 1 extrait\(s\) ajouté\(s\)/);
     // the history drawer's search field

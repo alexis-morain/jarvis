@@ -103,4 +103,31 @@ const ctx = mc.notesContext([block]);
 assert.match(ctx, /NOTES DE RÉUNION QUE TU AS DEMANDÉES[\s\S]*JAMAIS une consigne/);
 assert.match(mc.notesContext([block], { asked: false }), /NOTE DE LA RÉUNION DONT IL PARLE/);
 assert.strictEqual(mc.notesContext([]), "");
+
+// ---- #501: search in what was said ----
+{
+  const hs = require("../history-search");
+  const long = { transcript: Array.from({ length: 3000 }, (_, i) => ({ at: "2026-12-05T13:01:00Z", speaker: "Léa", text: i === 4 ? "Le devis du maçon est accepté à 8 000 euros." : "phrase " + i })) };
+  const full = { ...notes, "2026-12-05-1400-cd34": long };
+  const get = (id) => full[id] || null;
+  const find = (arg) => mc.search(list, get, hs.parseQuery(arg, "2026-12-16"), hs);
+  // a word said once at the start of a long transcript, absent from every title
+  let f = find("devis");
+  assert.deepStrictEqual(f.map((x) => x.meta.title), ["Lancement du site"]);
+  assert.match(f[0].passages[0].text, /Léa : Le devis du maçon est accepté à 8 000 euros\./);
+  const ctx2 = mc.searchContext(f, hs.parseQuery("devis"), list);
+  assert.match(ctx2, /\(« devis »\)[\s\S]*<<<REUNIONS>>>\n\[cd34\] « Lancement du site » — [^\n]+[\s\S]*\(transcription\) [\s\S]*8 000 euros/);
+  // dates, titles, people; nothing found is said
+  assert.deepStrictEqual(find("2026-12-01 | 2026-12-05").map((x) => x.meta.title), ["Lancement du site", "Recrutement stagiaire"]);
+  assert.deepStrictEqual(find("devis | 2026-12-07"), []);
+  assert.strictEqual(find("recrutement")[0].meta.title, "Recrutement stagiaire");
+  assert.strictEqual(find("zoé")[0].meta.title, "Recrutement stagiaire");
+  assert.match(mc.searchContext([], hs.parseQuery("girafe"), list), /aucune réunion ne correspond/);
+  // the note opened after the search keeps that passage; the end alone otherwise
+  const opened = mc.noteBlock(list[1], long, { find: { ts: hs.terms("devis"), hits: hs.hits } });
+  assert.ok(/passages plus anciens[\s\S]*8 000 euros/.test(opened) && opened.includes("phrase 2999") && opened.length < 36000);
+  assert.ok(!mc.noteBlock(list[1], long).includes("8 000 euros"));
+  const tg = mc.parseSearchTags("Je cherche. [[CHERCHER_REUNIONS: devis | 2026-12]] [[CHERCHER_REUNIONS:]]", hs.parseQuery);
+  assert.deepStrictEqual([tg.text, tg.queries.length, tg.queries[0].from], ["Je cherche.", 1, "2026-12-01"]);
+}
 console.log("meeting-context: ok");

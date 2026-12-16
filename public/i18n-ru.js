@@ -274,7 +274,6 @@ I18N_PACKS.ru = {
     "Explique une tâche à Jarvis puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire.": "Объясните Jarvis задачу и скажите «запомни, как это делается»: он сделает из неё навык и в следующий раз будет ему следовать. Навыки — в Настройки > Профиль и память.",
     "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul.": "Когда Jarvis хочет что-то запомнить, он сначала спрашивает: «Оставить» или «Пропустить». Снимите флажок «Спрашивать перед сохранением выученного», чтобы он делал это сам.",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
-    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "Его память имеет фиксированный размер, чтобы оставаться быстрой: когда она заполнена, он объединяет похожие воспоминания. Архивные воспоминания остаются здесь, но больше не отправляются ИИ.",
     "Taille de la mémoire": "Размер памяти",
     "Petite (1500 caractères)": "Маленький (1500 символов)",
     "Normale (3000 caractères)": "Обычный (3000 символов)",
@@ -406,7 +405,6 @@ I18N_PACKS.ru = {
     "Avec un compte payant :": "С платным аккаунтом:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "Серверы MCP (плагины)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Сервер MCP даёт Jarvis новые инструменты (файлы, GitHub, календарь, база данных…). Jarvis предлагает каждый вызов в чате; ничего не выполняется, пока ты не нажмёшь «Подтвердить». То, что возвращает инструмент, считается ненадёжными данными.",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "Сервер, запущенный командой, работает на твоём компьютере с твоими правами: добавляй только серверы, которым доверяешь.",
     "Serveurs MCP": "Серверы MCP",
     "+ Ajouter un serveur MCP": "+ Добавить сервер MCP",
@@ -686,7 +684,6 @@ I18N_PACKS.ru = {
     "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond.": "Спроси «что ты видишь?»: Jarvis посмотрит на последнее окно, которым ты пользовался, и ответит.",
     "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite.": "Скажи «Поставь таймер на 10 минут» или «Запусти Помодоро»: оставшееся время появится справа вверху.",
     "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? ».": "Jarvis умеет считать: «Сколько 18 % от 2 450?» или «5 миль в километрах?».",
-    "Dis « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à ta note ouverte, ou à « Notes rapides ».": "Скажи «Jarvis, запиши, что надо перезвонить в автосервис»: строка добавится в открытую заметку или в «Быстрые заметки».",
     "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages.": "Jarvis запоминает важное, что ты ему говоришь; скажи «забудь, что…» или удали воспоминание в Настройках.",
     "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses.": "В Настройках > Твой профиль расскажи, кто ты: Jarvis подстроит свои ответы.",
     "Le mode Notes (bascule Dialogue / Notes en haut) sert à prendre des notes de réunion.": "Режим «Заметки» (переключатель «Диалог / Заметки» вверху) нужен для записи встреч.",
@@ -1108,7 +1105,6 @@ I18N_PACKS.ru = {
     "Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».": "Когда вы говорите ему что-то важное, он запоминает. Можно также сказать «забудь, что…».",
     "Tout effacer": "Стереть всё",
     "Rien pour l'instant.": "Пока ничего.",
-    "Oublier ce souvenir": "Забыть это воспоминание",
     "Effacer tout ce que Jarvis a retenu ?": "Стереть всё, что помнит Jarvis?",
     "Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end.": "Пример: Меня зовут Алекс, мне 34 года, я живу в Казани. Я коуч-фрилансер и запускаю новый сайт. У меня двое детей, Лея (8) и Том (5). По выходным катаюсь на велосипеде.",
     "Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon.": "Пример: Сразу к сути. Всегда приводи конкретный пример. Если не уверен — скажи. Без жаргона.",
@@ -1708,7 +1704,6 @@ I18N_PACKS.ru = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "Не запомнено, похоже на указание: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "Не запомнено, подозрительный веб-адрес: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "Не запомнено, невидимые символы: $1",
-    "^Lu : conversations passées « (.+) »$": "Прочитано: прошлые разговоры «$1»",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Отказано: «$1» есть в твоём списке «Никогда» (Настройки > Управление компьютером).",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "Напоминание на $1: $2",
@@ -1815,8 +1810,6 @@ I18N_PACKS.ru = {
     "^Pause de (\\d+) minutes\\. Lève-toi, respire\\.$": "Перерыв $1 минут. Встаньте, подышите.",
     "^On reprend : cycle (\\d+) sur (\\d+), (\\d+) minutes de travail\\.$": "Продолжаем: цикл $1 из $2, $3 минут работы.",
     "^Pomodoro terminé : (\\d+) cycles, bravo ! Fais une vraie pause\\.$": "Помодоро завершён: циклов — $1, браво! Сделайте настоящий перерыв.",
-    "^Noté dans « (.+?) » : (.+)$": "Записано в «$1»: $2",
-    "^Note non enregistrée : (.+)$": "Заметка не сохранена: $1",
     "^Retenu : (.+)$": "Запомнено: $1",
     "^Oublié : (.+)$": "Забыто: $1",
     "^Regardé : (.+)$": "Просмотрено: $1",
@@ -1960,18 +1953,8 @@ Object.assign(I18N_PACKS.ru.strings, {
 // Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
 Object.assign(I18N_PACKS.ru.strings, {
   "Réunions": "Встречи",
-  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "Твои личные заметки: пиши их или нажми на микрофон, чтобы надиктовать.",
-  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "Заметок пока нет. Нажми «Новая заметка» или скажи Jarvis «новая личная заметка».",
-  "Note vide": "Пустая заметка",
-  "Dicter dans la note": "Диктовать в заметку",
-  "Arrêter la dictée": "Остановить диктовку",
-  "Écris ou dicte ta note…": "Напиши или надиктуй заметку…",
-  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "Слушаю: говори, текст появится там, где стоит курсор. Нажми на микрофон ещё раз, чтобы остановить.",
-  "Supprimer définitivement cette note ?": "Удалить эту заметку навсегда?",
-  "Nouvelle note perso ouverte : je t'écoute.": "Новая личная заметка открыта: слушаю.",
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Вкладка «Встречи» открывается при запуске: Jarvis расшифровывает встречу в реальном времени, пишет резюме и выделяет задачи.",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "Вкладка «Встречи» (первая вверху, открыта при запуске) нужна для записи встреч.",
-  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "Вкладка «Заметки» хранит твои личные заметки: скажи Jarvis «новая личная заметка», он откроет заметку и начнёт слушать.",
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "Спроси «о чём мы договорились с Полем?»: Jarvis найдёт нужную заметку о встрече и ответит.",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "Во «Встрече» у сегодняшних встреч есть кнопка «Начать»: она открывает заметку и запускает запись.",
 });
@@ -2357,4 +2340,64 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 Object.assign(I18N_PACKS.ru.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Сообщение слишком длинное ($1 символов, не более $2).",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "Вопрос слишком длинный для ваших моделей: сократите его, начните новую беседу или добавьте модель, принимающую больше текста.",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).": "Объём памяти ограничен, чтобы она оставалась быстрой: когда она заполнена, Джарвис предлагает архивировать наименее полезные воспоминания, но никогда не закреплённые. Архивные воспоминания остаются здесь: ИИ их больше не получает, но Джарвис может искать в них, когда ты говоришь о прошлом (кроме тех, что ты попросил забыть).",
+  "Souvenirs affichés": "Показанные воспоминания",
+  "Ménage mensuel de la mémoire": "Ежемесячная уборка памяти",
+  "Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.": "Раз в месяц Джарвис перечитывает свои воспоминания и предлагает объединить повторы и архивировать устаревшее. Без твоего согласия ничего не меняется.",
+  "Identité": "Личность",
+  "Proches": "Близкие",
+  "Travail": "Работа",
+  "Projets": "Проекты",
+  "Goûts et habitudes": "Вкусы и привычки",
+  "Mémoire pleine : Jarvis propose de faire de la place": "Память заполнена: Джарвис предлагает освободить место",
+  "Jarvis propose d'oublier": "Джарвис предлагает забыть",
+  "Jarvis propose de faire le ménage dans sa mémoire": "Джарвис предлагает навести порядок в памяти",
+  "Catégorie": "Категория",
+  "Jusqu'au": "До",
+  "À oublier": "Забыть",
+  "À archiver": "В архив",
+  "Tous les agents": "Все агенты",
+  "Pour": "Для",
+  "✓ C'est fait.": "✓ Готово.",
+  "Oublié à ta demande": "Забыто по твоей просьбе",
+  "Remplacé par un souvenir plus récent": "Заменено более новым воспоминанием",
+  "Archivé pour faire de la place": "В архиве, чтобы освободить место",
+  "Date de fin passée": "Срок истёк",
+  "Archivé pendant le ménage": "В архиве после уборки",
+  "Son agent a été supprimé": "Его агент удалён",
+  "Archivé par toi": "Архивировано тобой",
+  "L'agent de ce souvenir n'existe plus : choisis-en un autre, puis remets-le.": "Агента этого воспоминания больше нет: выбери другого, затем верни его.",
+  "Agent qui s'en sert": "Агент, который его использует",
+  "Agent supprimé": "Удалённый агент",
+  "Tous les souvenirs": "Все воспоминания",
+  "Souvenirs communs": "Общие воспоминания",
+  "Archives": "Архив",
+  "Épingler": "Закрепить",
+  "Détacher": "Открепить",
+  "Un souvenir épinglé n'est jamais archivé pour faire de la place": "Закреплённое воспоминание никогда не архивируется ради места",
+  "Archiver": "В архив",
+  "Garder ce souvenir ici sans que Jarvis s'en serve": "Оставить это воспоминание здесь, но не использовать",
+  "Supprimer définitivement ce souvenir": "Удалить это воспоминание навсегда",
+  "Dis « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée.": "Скажи «Джарвис, запиши, что я в отпуске до 3 января»: он запомнит и сам отправит это в архив, когда дата пройдёт.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "Не забыто, подходит несколько воспоминаний: $1",
+  "^Pas oublié, aucun souvenir ne correspond : (.+)$": "Не забыто, ни одно воспоминание не подходит: $1",
+  "^Archivé : (.+)$": "В архиве: $1",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Сервер MCP даёт Jarvis новые инструменты (файлы, GitHub, календарь, база данных…). Инструменты, которые только читают, Jarvis использует сам; для всех остальных ничего не выполняется без твоего «Подтвердить». Ответ инструмента считается ненадёжными данными.",
+  "Lecture seule : sans me demander": "Только чтение: не спрашивая меня",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "«Только чтение» указывает сам сервер. После чтения веб-страницы, файла или другого внешнего содержимого Jarvis всё равно спросит тебя.",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "Спроси «о чём мы говорили вчера?» или «что мы решили по смете?»: Jarvis ищет по дате в ваших разговорах и во всём, что говорилось на встречах.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Lu : conversation « (.+) »$": "Прочитано: разговор «$1»",
+  "^Lu : réunions (.+)$": "Прочитано: встречи $1",
+  "^Lu : conversations passées (.+)$": "Прочитано: прошлые разговоры $1",
 });

@@ -274,7 +274,6 @@ I18N_PACKS.pt = {
     "Explique une tâche à Jarvis puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire.": "Explique uma tarefa ao Jarvis e diga «lembre como se faz»: ele cria um procedimento que seguirá da próxima vez. Encontre-os em Configurações > Perfil e memória.",
     "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul.": "Quando o Jarvis quer lembrar algo, ele propõe primeiro: «Manter» ou «Ignorar». Desmarque «Perguntar antes de salvar o que aprendeu» para que ele faça sozinho.",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
-    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "A memória dele tem um tamanho fixo para continuar rápida: quando está cheia, ele junta lembranças parecidas. As lembranças arquivadas ficam aqui, mas não são mais enviadas à IA.",
     "Taille de la mémoire": "Tamanho da memória",
     "Petite (1500 caractères)": "Pequena (1500 caracteres)",
     "Normale (3000 caractères)": "Normal (3000 caracteres)",
@@ -406,7 +405,6 @@ I18N_PACKS.pt = {
     "Avec un compte payant :": "Com uma conta paga:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "Servidores MCP (plugins)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Um servidor MCP traz novas ferramentas para o Jarvis (arquivos, GitHub, agenda, banco de dados…). O Jarvis propõe cada chamada no chat; nada é feito antes do seu «Confirmar». O que uma ferramenta devolve é tratado como dado não confiável.",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "Um servidor iniciado por um comando roda no seu computador com os seus direitos: adicione só servidores confiáveis.",
     "Serveurs MCP": "Servidores MCP",
     "+ Ajouter un serveur MCP": "+ Adicionar um servidor MCP",
@@ -686,7 +684,6 @@ I18N_PACKS.pt = {
     "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond.": "Pergunte «o que você está vendo?»: o Jarvis olha a última janela que você usava e responde.",
     "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite.": "Diga «Inicie um cronômetro de 10 minutos» ou «Inicie um Pomodoro»: o tempo restante aparece no canto superior direito.",
     "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? ».": "O Jarvis sabe calcular: «Quanto é 18 % de 2 450?» ou «5 milhas em quilômetros?».",
-    "Dis « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à ta note ouverte, ou à « Notes rapides ».": "Diga «Jarvis, anote que preciso ligar para a oficina»: a linha é adicionada à nota aberta ou a «Notas rápidas».",
     "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages.": "O Jarvis guarda o que você diz de importante; diga «esqueça que…» ou apague uma lembrança em Configurações.",
     "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses.": "Em Configurações > Seu perfil, diga quem você é: o Jarvis adaptará suas respostas.",
     "Le mode Notes (bascule Dialogue / Notes en haut) sert à prendre des notes de réunion.": "O modo Notas (o seletor Diálogo / Notas no topo) serve para anotar reuniões.",
@@ -1108,7 +1105,6 @@ I18N_PACKS.pt = {
     "Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».": "Quando você conta algo importante, ele lembra. Você também pode dizer “esqueça que…”.",
     "Tout effacer": "Apagar tudo",
     "Rien pour l'instant.": "Nada ainda.",
-    "Oublier ce souvenir": "Esquecer esta lembrança",
     "Effacer tout ce que Jarvis a retenu ?": "Apagar tudo o que o Jarvis lembra?",
     "Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end.": "Exemplo: Meu nome é Alex, tenho 34 anos e moro em Curitiba. Sou coach autônomo e estou lançando um novo site. Tenho dois filhos, Léa (8) e Tom (5). Ando de bicicleta nos fins de semana.",
     "Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon.": "Exemplo: Vá direto ao ponto. Sempre me dê um exemplo concreto. Se não tiver certeza, diga. Evite jargões.",
@@ -1708,7 +1704,6 @@ I18N_PACKS.pt = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "Não lembrado, parece uma instrução: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "Não lembrado, endereço web suspeito: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "Não lembrado, caracteres invisíveis: $1",
-    "^Lu : conversations passées « (.+) »$": "Lido: conversas anteriores «$1»",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Recusado: «$1» está na tua lista «Nunca» (Definições > Controlo do computador).",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "Lembrete marcado para $1: $2",
@@ -1815,8 +1810,6 @@ I18N_PACKS.pt = {
     "^Pause de (\\d+) minutes\\. Lève-toi, respire\\.$": "Pausa de $1 minutos. Levante-se, respire.",
     "^On reprend : cycle (\\d+) sur (\\d+), (\\d+) minutes de travail\\.$": "Vamos lá: ciclo $1 de $2, $3 minutos de trabalho.",
     "^Pomodoro terminé : (\\d+) cycles, bravo ! Fais une vraie pause\\.$": "Pomodoro concluído: $1 ciclos, parabéns! Faça uma pausa de verdade.",
-    "^Noté dans « (.+?) » : (.+)$": "Anotado em “$1”: $2",
-    "^Note non enregistrée : (.+)$": "Nota não salva: $1",
     "^Retenu : (.+)$": "Lembrado: $1",
     "^Oublié : (.+)$": "Esquecido: $1",
     "^Regardé : (.+)$": "Visto: $1",
@@ -1960,18 +1953,8 @@ Object.assign(I18N_PACKS.pt.strings, {
 // Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
 Object.assign(I18N_PACKS.pt.strings, {
   "Réunions": "Reuniões",
-  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "Suas notas pessoais: escreva-as ou clique no microfone para ditá-las.",
-  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "Ainda não há notas. Clique em «Nova nota» ou diga «nova nota pessoal» ao Jarvis.",
-  "Note vide": "Nota vazia",
-  "Dicter dans la note": "Ditar na nota",
-  "Arrêter la dictée": "Parar o ditado",
-  "Écris ou dicte ta note…": "Escreva ou dite sua nota…",
-  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "Estou ouvindo: fale, e o texto é escrito onde está o cursor. Clique de novo no microfone para parar.",
-  "Supprimer définitivement cette note ?": "Excluir esta nota definitivamente?",
-  "Nouvelle note perso ouverte : je t'écoute.": "Nova nota pessoal aberta: estou ouvindo.",
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "A aba Reuniões abre ao iniciar: o Jarvis transcreve sua reunião ao vivo, escreve um resumo e extrai as tarefas a fazer.",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "A aba Reuniões (a primeira no topo, aberta ao iniciar) serve para anotar reuniões.",
-  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "A aba Notas guarda suas notas pessoais: diga «nova nota pessoal» ao Jarvis, ele abre uma nota e escuta você.",
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "Pergunte «o que tínhamos combinado com o Paul?»: o Jarvis encontra a nota de reunião certa e te responde.",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "Em Reunião, seus compromissos de hoje têm um botão «Iniciar»: ele abre a nota e começa a gravar.",
 });
@@ -2357,4 +2340,64 @@ Object.assign(I18N_PACKS.pt.strings, {
 });
 Object.assign(I18N_PACKS.pt.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Mensagem demasiado longa ($1 caracteres, $2 no máximo).",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "Pergunta demasiado longa para os teus modelos: encurta-a, começa uma nova conversa ou adiciona um modelo que aceite mais texto.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).": "A memória dele tem um tamanho fixo para continuar rápida: quando está cheia, o Jarvis propõe arquivar as lembranças menos úteis, nunca as que você fixou. As lembranças arquivadas ficam aqui: a IA não as recebe mais, mas o Jarvis pode procurá-las quando você fala do passado (exceto as que você pediu para esquecer).",
+  "Souvenirs affichés": "Lembranças exibidas",
+  "Ménage mensuel de la mémoire": "Limpeza mensal da memória",
+  "Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.": "Uma vez por mês, o Jarvis relê as lembranças e propõe juntar as repetidas e arquivar o que está desatualizado. Nada muda sem a sua aprovação.",
+  "Identité": "Identidade",
+  "Proches": "Família e amigos",
+  "Travail": "Trabalho",
+  "Projets": "Projetos",
+  "Goûts et habitudes": "Gostos e hábitos",
+  "Mémoire pleine : Jarvis propose de faire de la place": "Memória cheia: o Jarvis propõe abrir espaço",
+  "Jarvis propose d'oublier": "O Jarvis propõe esquecer",
+  "Jarvis propose de faire le ménage dans sa mémoire": "O Jarvis propõe limpar a memória",
+  "Catégorie": "Categoria",
+  "Jusqu'au": "Até",
+  "À oublier": "Para esquecer",
+  "À archiver": "Para arquivar",
+  "Tous les agents": "Todos os agentes",
+  "Pour": "Para",
+  "✓ C'est fait.": "✓ Feito.",
+  "Oublié à ta demande": "Esquecido a seu pedido",
+  "Remplacé par un souvenir plus récent": "Substituído por uma lembrança mais recente",
+  "Archivé pour faire de la place": "Arquivado para abrir espaço",
+  "Date de fin passée": "Data final passada",
+  "Archivé pendant le ménage": "Arquivado durante a limpeza",
+  "Son agent a été supprimé": "O agente dele foi excluído",
+  "Archivé par toi": "Arquivado por você",
+  "L'agent de ce souvenir n'existe plus : choisis-en un autre, puis remets-le.": "O agente desta lembrança não existe mais: escolha outro e depois restaure-a.",
+  "Agent qui s'en sert": "Agente que a usa",
+  "Agent supprimé": "Agente excluído",
+  "Tous les souvenirs": "Todas as lembranças",
+  "Souvenirs communs": "Lembranças comuns",
+  "Archives": "Arquivo",
+  "Épingler": "Fixar",
+  "Détacher": "Desafixar",
+  "Un souvenir épinglé n'est jamais archivé pour faire de la place": "Uma lembrança fixada nunca é arquivada para abrir espaço",
+  "Archiver": "Arquivar",
+  "Garder ce souvenir ici sans que Jarvis s'en serve": "Manter esta lembrança aqui sem que o Jarvis a use",
+  "Supprimer définitivement ce souvenir": "Excluir esta lembrança definitivamente",
+  "Dis « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée.": "Diga “Jarvis, anote que estou de férias até 3 de janeiro”: ele lembra e arquiva sozinho depois que a data passa.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "Não esquecido, várias lembranças correspondem: $1",
+  "^Pas oublié, aucun souvenir ne correspond : (.+)$": "Não esquecido, nenhuma lembrança corresponde: $1",
+  "^Archivé : (.+)$": "Arquivado: $1",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Um servidor MCP traz novas ferramentas ao Jarvis (ficheiros, GitHub, agenda, base de dados…). O Jarvis usa sozinho as que só leem; para todas as outras, nada é executado antes do teu «Confirmar». O que uma ferramenta devolve é tratado como um dado não fiável.",
+  "Lecture seule : sans me demander": "Só leitura: sem me perguntar",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "«Só leitura» é declarado pelo servidor. Mesmo assim, o Jarvis pede o teu acordo depois de ler uma página web, um ficheiro ou outro conteúdo externo.",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "Pergunta «de que falávamos ontem?» ou «o que decidimos sobre o orçamento?»: o Jarvis procura por data nas vossas conversas e em tudo o que se disse nas reuniões.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Lu : conversation « (.+) »$": "Lido: conversa «$1»",
+  "^Lu : réunions (.+)$": "Lido: reuniões $1",
+  "^Lu : conversations passées (.+)$": "Lido: conversas passadas $1",
 });

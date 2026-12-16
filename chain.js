@@ -344,6 +344,23 @@ function noAccess(item, r) {
   return false;
 }
 
+// The question does not fit this model (#494): its context size, or more tokens than its per-minute allowance takes at once
+// (Groq 413, OpenAI 429 "Request too large"). Nothing is wrong with the model: short questions still work, so no pause.
+const TOO_LONG_RE = new RegExp([
+  "context_length_exceeded", "maximum context length", "context (length|window|size|limit)", "exceed_context_size",
+  "prompt is too long", "request too large", "request_too_large", "request entity too large", "payload too large",
+  "input token count.{0,40}exceeds", "too large for model", "too many (input )?tokens", "reduce the length of the (messages|input|prompt)", "tokens to keep from the initial prompt",
+].join("|"), "i");
+function tooLong(r) {
+  const status = r.status || 0;
+  if (status === 413) return true;
+  if (![400, 422, 429, 500].includes(status)) return false;
+  const err = (r.body && (r.body.error || r.body)) || {};
+  // 429 is usually a quota ("too many tokens per minute"), which does pause: only an outright "too large" counts
+  const re = status === 429 ? /request too large/i : TOO_LONG_RE;
+  return re.test([typeof err === "string" ? err : "", err.message, err.code, err.type, r.error].filter((x) => typeof x === "string").join(" "));
+}
+
 // Sorts one failure into a kind, and the pause it calls for.
 // r: { status, headers, body, timedOut, missing } as returned by an attempt.
 function classify(item, r, now = Date.now()) {
@@ -353,6 +370,7 @@ function classify(item, r, now = Date.now()) {
   if (noAccess(item, r)) return { kind: "paid" };
   if (status === 401 || status === 403 || (status === 400 && /API key/i.test(msg))) return { kind: "key" };
   if (status === 404) return { kind: "model" };
+  if (tooLong(r)) return { kind: "toolong" };
   if (status === 402) return { kind: "credit", until: now + CREDIT_MS };
   if (status === 429) {
     const h = r.headers || {};
@@ -376,11 +394,12 @@ function classify(item, r, now = Date.now()) {
 }
 
 // Kinds that move on to the next model of the list.
-const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "day", "limit", "overload", "vision"]);
+const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "day", "limit", "overload", "vision", "toolong"]);
 // Kinds that only say "too many requests right now": when every model ends on one of these, the user is told to
 // raise their quotas or add a model (#304), instead of the last service's own message.
 const LIMIT_KINDS = new Set(["credit", "minute", "day", "limit", "overload"]);
 const OUT_OF_LIMITS = "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.";
+const TOO_LONG = "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.";
 
 // Model states, kept in memory and in a small file of the data folder.
 // Per "provider:model": { state: "paused" | "blocked", until (ms or null), reason, fails, key, at }.
@@ -487,6 +506,7 @@ function statesFor(dataDir) {
 // Returns { ok: true, item, ... }, the first real failure, or { paused: true, until } when every model is paused,
 // or { empty: true } when the list is empty. limited: true when every model was out of its limits (tried and failed
 // with a LIMIT_KINDS answer, or skipped while paused); without switchAll, error is then OUT_OF_LIMITS (#304).
+// tooLong: true when no model answered and the question was too long for at least one; error is then TOO_LONG (#494).
 // onFailure(item, r, kind): called for each model that failed, to log it.
 // Called once per real request with the item, the tokens the service reported and { requests, audioSeconds, headers } (usage-counter.js, #286, #365).
 let usageHook = null;
@@ -494,7 +514,7 @@ const setUsageHook = (fn) => { usageHook = fn; };
 
 async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false, onFailure = null } = {}) {
   if (!items.length) return { empty: true };
-  let first = null, firstMissing = null, until = null, limited = true;
+  let first = null, firstMissing = null, until = null, limited = true, long = false;
   for (const item of items) {
     if (now() > deadline - minLeft) break;
     if (states && !states.available(item, keyPrint(item))) {
@@ -509,12 +529,14 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
     const c = classify(item, r, now());
     if (states) states.failure(item, c, keyPrint(item));
     if (onFailure) { try { onFailure(item, r, c.kind); } catch (_) {} }
+    if (c.kind === "toolong") long = true;
     if (!LIMIT_KINDS.has(c.kind)) limited = false;
     if (c.kind === "missing") firstMissing = firstMissing || { ...r, item, kind: c.kind };
     else first = first || { ...r, item, kind: c.kind };
     if (!switchAll && !SWITCH.has(c.kind)) return { ...r, item, kind: c.kind };
   }
   const out = first || firstMissing || { paused: true, until };
+  if (long && !switchAll) return { ...out, tooLong: true, error: TOO_LONG };
   if (!limited) return out;
   return switchAll ? { ...out, limited: true } : { ...out, limited: true, error: OUT_OF_LIMITS };
 }
@@ -524,5 +546,5 @@ module.exports = {
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
   withItems, withoutProvider, withoutInstance, customKeyName, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
-  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH, LIMIT_KINDS, OUT_OF_LIMITS,
+  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH, LIMIT_KINDS, OUT_OF_LIMITS, TOO_LONG,
 };

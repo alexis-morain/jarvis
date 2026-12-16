@@ -274,7 +274,6 @@ I18N_PACKS.bn = {
     "Explique une tâche à Jarvis puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire.": "Jarvis-কে একটি কাজ বুঝিয়ে বলুন, তারপর বলুন « মনে রাখো কীভাবে করতে হয় »: সে এটিকে একটি পদ্ধতি বানাবে এবং পরের বার অনুসরণ করবে। সেটিংস > প্রোফাইল ও স্মৃতি-তে দেখুন।",
     "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul.": "Jarvis কিছু মনে রাখতে চাইলে আগে আপনাকে জিজ্ঞেস করে: « রাখুন » বা « উপেক্ষা »। নিজে থেকে করতে দিতে « শেখা বিষয় সংরক্ষণের আগে জিজ্ঞেস করুন » থেকে চিহ্ন সরান।",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
-    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "দ্রুত থাকার জন্য তার মেমরির আকার নির্দিষ্ট: ভরে গেলে সে কাছাকাছি স্মৃতিগুলো একসাথে মিলিয়ে দেয়। আর্কাইভ করা স্মৃতি এখানে থাকে, তবে আর AI-কে পাঠানো হয় না।",
     "Taille de la mémoire": "মেমরির আকার",
     "Petite (1500 caractères)": "ছোট (1500 অক্ষর)",
     "Normale (3000 caractères)": "সাধারণ (3000 অক্ষর)",
@@ -406,7 +405,6 @@ I18N_PACKS.bn = {
     "Avec un compte payant :": "পেইড অ্যাকাউন্টে:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP সার্ভার (প্লাগইন)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP সার্ভার Jarvis-কে নতুন টুল দেয় (ফাইল, GitHub, ক্যালেন্ডার, ডেটাবেস…)। Jarvis প্রতিটি কল চ্যাটে প্রস্তাব করে; তুমি «নিশ্চিত করো» না চাপা পর্যন্ত কিছুই হয় না। টুল যা ফেরত দেয় তা অবিশ্বস্ত ডেটা হিসেবে ধরা হয়।",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "কমান্ড দিয়ে চালু হওয়া সার্ভার তোমার কম্পিউটারে তোমার অধিকার নিয়ে চলে: শুধু বিশ্বস্ত সার্ভার যোগ করো।",
     "Serveurs MCP": "MCP সার্ভার",
     "+ Ajouter un serveur MCP": "+ MCP সার্ভার যোগ করো",
@@ -686,7 +684,6 @@ I18N_PACKS.bn = {
     "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond.": "জিজ্ঞেস করুন “তুমি কী দেখছ?”: Jarvis আপনার শেষ ব্যবহার করা উইন্ডো দেখে উত্তর দেবে।",
     "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite.": "বলুন “১০ মিনিটের টাইমার চালু করো” বা “পোমোডোরো শুরু করো”: বাকি সময় উপরে ডানে দেখা যায়।",
     "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? ».": "Jarvis হিসাবও করতে পারে: “২,৪৫০-এর ১৮ % কত?” বা “৫ মাইল কত কিলোমিটার?”।",
-    "Dis « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à ta note ouverte, ou à « Notes rapides ».": "বলুন “Jarvis, লিখে রাখো গ্যারেজকে ফোন করতে হবে”: লাইনটি খোলা নোটে বা “দ্রুত নোট”-এ যোগ হবে।",
     "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages.": "আপনি যা গুরুত্বপূর্ণ বলেন Jarvis তা মনে রাখে; বলুন “ভুলে যাও যে…” বা সেটিংসে কোনো স্মৃতি মুছুন।",
     "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses.": "সেটিংস > আপনার প্রোফাইলে আপনি কে তা লিখুন: Jarvis সেই অনুযায়ী উত্তর সাজাবে।",
     "Le mode Notes (bascule Dialogue / Notes en haut) sert à prendre des notes de réunion.": "নোটস মোড (উপরের কথোপকথন / নোটস সুইচ) মিটিংয়ের নোট নেওয়ার জন্য।",
@@ -1108,7 +1105,6 @@ I18N_PACKS.bn = {
     "Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».": "আপনি গুরুত্বপূর্ণ কিছু বললে সে মনে রাখে। আপনি “ভুলে যাও যে…” বলতেও পারেন।",
     "Tout effacer": "সব মুছুন",
     "Rien pour l'instant.": "এখনও কিছু নেই।",
-    "Oublier ce souvenir": "এই স্মৃতি ভুলে যান",
     "Effacer tout ce que Jarvis a retenu ?": "Jarvis যা মনে রেখেছে সব মুছবেন?",
     "Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end.": "উদাহরণ: আমার নাম অ্যালেক্স, বয়স ৩৪, থাকি কলকাতায়। আমি ফ্রিল্যান্স কোচ, একটি নতুন ওয়েবসাইট চালু করছি। আমার দুই সন্তান, লিয়া (৮) আর টম (৫)। সপ্তাহান্তে সাইকেল চালাই।",
     "Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon.": "উদাহরণ: সরাসরি আসল কথায় এসো। সবসময় একটা বাস্তব উদাহরণ দাও। নিশ্চিত না হলে বলো। কঠিন পরিভাষা এড়িয়ে চলো।",
@@ -1708,7 +1704,6 @@ I18N_PACKS.bn = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "মনে রাখা হয়নি, নির্দেশের মতো দেখায়: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "মনে রাখা হয়নি, সন্দেহজনক ওয়েব ঠিকানা: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "মনে রাখা হয়নি, অদৃশ্য অক্ষর: $1",
-    "^Lu : conversations passées « (.+) »$": "পড়া হয়েছে: পুরোনো কথোপকথন “$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "প্রত্যাখ্যাত: “$1” তোমার “কখনো নয়” তালিকায় আছে (সেটিংস > কম্পিউটার নিয়ন্ত্রণ)।",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "$1-এ রিমাইন্ডার: $2",
@@ -1815,8 +1810,6 @@ I18N_PACKS.bn = {
     "^Pause de (\\d+) minutes\\. Lève-toi, respire\\.$": "$1 মিনিটের বিরতি। উঠে দাঁড়ান, শ্বাস নিন।",
     "^On reprend : cycle (\\d+) sur (\\d+), (\\d+) minutes de travail\\.$": "আবার শুরু: চক্র $1 / $2, $3 মিনিট কাজ।",
     "^Pomodoro terminé : (\\d+) cycles, bravo ! Fais une vraie pause\\.$": "পোমোডোরো শেষ: $1 চক্র, দারুণ! এবার সত্যিকারের বিরতি নিন।",
-    "^Noté dans « (.+?) » : (.+)$": "“$1”-এ নোট করা হয়েছে: $2",
-    "^Note non enregistrée : (.+)$": "নোট সংরক্ষিত হয়নি: $1",
     "^Retenu : (.+)$": "মনে রাখা হয়েছে: $1",
     "^Oublié : (.+)$": "ভুলে যাওয়া হয়েছে: $1",
     "^Regardé : (.+)$": "দেখা হয়েছে: $1",
@@ -1960,18 +1953,8 @@ Object.assign(I18N_PACKS.bn.strings, {
 // Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
 Object.assign(I18N_PACKS.bn.strings, {
   "Réunions": "মিটিং",
-  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "আপনার ব্যক্তিগত নোট: লিখুন, অথবা বলে লেখাতে মাইকে ক্লিক করুন।",
-  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "এখনও কোনো নোট নেই। “নতুন নোট”-এ ক্লিক করুন, অথবা Jarvis-কে বলুন “নতুন ব্যক্তিগত নোট”।",
-  "Note vide": "খালি নোট",
-  "Dicter dans la note": "নোটে বলে লিখুন",
-  "Arrêter la dictée": "ডিক্টেশন থামান",
-  "Écris ou dicte ta note…": "আপনার নোট লিখুন বা বলুন…",
-  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "আমি শুনছি: বলুন, লেখা কার্সরের জায়গায় বসবে। থামাতে আবার মাইকে ক্লিক করুন।",
-  "Supprimer définitivement cette note ?": "এই নোটটি চিরতরে মুছবেন?",
-  "Nouvelle note perso ouverte : je t'écoute.": "নতুন ব্যক্তিগত নোট খোলা হয়েছে: আমি শুনছি।",
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "মিটিং ট্যাব চালু হলেই খোলে: Jarvis আপনার মিটিং সরাসরি ট্রান্সক্রাইব করে, সারাংশ লেখে এবং করণীয় কাজগুলো বের করে।",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "মিটিং ট্যাব (উপরে প্রথমটি, চালু হলেই খোলা) মিটিংয়ের নোট নেওয়ার জন্য।",
-  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "নোট ট্যাবে আপনার ব্যক্তিগত নোট থাকে: Jarvis-কে বলুন “নতুন ব্যক্তিগত নোট”, সে একটি নোট খুলে শুনতে শুরু করে।",
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "জিজ্ঞেস করুন “Paul-এর সাথে আমরা কী বলেছিলাম?”: Jarvis সঠিক মিটিং নোট খুঁজে উত্তর দেয়।",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "মিটিংয়ে আজকের অ্যাপয়েন্টমেন্টে “শুরু করুন” বোতাম আছে: এটি নোট খুলে রেকর্ডিং শুরু করে।",
 });
@@ -2357,4 +2340,64 @@ Object.assign(I18N_PACKS.bn.strings, {
 });
 Object.assign(I18N_PACKS.bn.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "বার্তাটি খুব দীর্ঘ ($1 অক্ষর, সর্বোচ্চ $2)।",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "প্রশ্নটি আপনার মডেলগুলোর জন্য খুব দীর্ঘ: ছোট করুন, নতুন কথোপকথন শুরু করুন বা বেশি লেখা নেয় এমন মডেল যোগ করুন।",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).": "দ্রুত থাকার জন্য এর স্মৃতির আকার নির্দিষ্ট: ভরে গেলে Jarvis সবচেয়ে কম দরকারি স্মৃতিগুলো আর্কাইভ করার প্রস্তাব দেয়, পিন করাগুলো কখনও নয়। আর্কাইভ করা স্মৃতি এখানেই থাকে: AI আর সেগুলো পায় না, তবে অতীতের কথা তুললে Jarvis সেগুলো খুঁজতে পারে (যেগুলো ভুলতে বলেছ সেগুলো বাদে)।",
+  "Souvenirs affichés": "দেখানো স্মৃতি",
+  "Ménage mensuel de la mémoire": "মাসিক স্মৃতি পরিষ্কার",
+  "Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.": "মাসে একবার Jarvis তার স্মৃতি আবার পড়ে এবং একই রকমগুলো একত্র করা ও পুরোনো হয়ে যাওয়াগুলো আর্কাইভ করার প্রস্তাব দেয়। তোমার সম্মতি ছাড়া কিছুই বদলায় না।",
+  "Identité": "পরিচয়",
+  "Proches": "কাছের মানুষ",
+  "Travail": "কাজ",
+  "Projets": "প্রকল্প",
+  "Goûts et habitudes": "পছন্দ ও অভ্যাস",
+  "Mémoire pleine : Jarvis propose de faire de la place": "স্মৃতি পূর্ণ: Jarvis জায়গা করার প্রস্তাব দিচ্ছে",
+  "Jarvis propose d'oublier": "Jarvis ভুলে যাওয়ার প্রস্তাব দিচ্ছে",
+  "Jarvis propose de faire le ménage dans sa mémoire": "Jarvis তার স্মৃতি পরিষ্কার করার প্রস্তাব দিচ্ছে",
+  "Catégorie": "বিভাগ",
+  "Jusqu'au": "পর্যন্ত",
+  "À oublier": "ভুলে যেতে হবে",
+  "À archiver": "আর্কাইভ করতে হবে",
+  "Tous les agents": "সব এজেন্ট",
+  "Pour": "কার জন্য",
+  "✓ C'est fait.": "✓ হয়ে গেছে।",
+  "Oublié à ta demande": "তোমার অনুরোধে ভুলে যাওয়া",
+  "Remplacé par un souvenir plus récent": "নতুন স্মৃতি দিয়ে বদলানো হয়েছে",
+  "Archivé pour faire de la place": "জায়গা করতে আর্কাইভ করা হয়েছে",
+  "Date de fin passée": "শেষ তারিখ পেরিয়ে গেছে",
+  "Archivé pendant le ménage": "পরিষ্কারের সময় আর্কাইভ করা হয়েছে",
+  "Son agent a été supprimé": "এর এজেন্ট মুছে ফেলা হয়েছে",
+  "Archivé par toi": "তুমি আর্কাইভ করেছ",
+  "L'agent de ce souvenir n'existe plus : choisis-en un autre, puis remets-le.": "এই স্মৃতির এজেন্ট আর নেই: অন্য একটি বেছে নাও, তারপর ফিরিয়ে আনো।",
+  "Agent qui s'en sert": "যে এজেন্ট এটি ব্যবহার করে",
+  "Agent supprimé": "মুছে ফেলা এজেন্ট",
+  "Tous les souvenirs": "সব স্মৃতি",
+  "Souvenirs communs": "সাধারণ স্মৃতি",
+  "Archives": "আর্কাইভ",
+  "Épingler": "পিন করো",
+  "Détacher": "পিন সরাও",
+  "Un souvenir épinglé n'est jamais archivé pour faire de la place": "পিন করা স্মৃতি জায়গার জন্য কখনও আর্কাইভ হয় না",
+  "Archiver": "আর্কাইভ করো",
+  "Garder ce souvenir ici sans que Jarvis s'en serve": "Jarvis ব্যবহার না করলেও স্মৃতিটি এখানে রাখো",
+  "Supprimer définitivement ce souvenir": "এই স্মৃতি চিরতরে মুছে ফেলো",
+  "Dis « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée.": "বলো “Jarvis, নোট করো আমি ৩ জানুয়ারি পর্যন্ত ছুটিতে”: সে মনে রাখে, আর তারিখ পেরোলে নিজেই আর্কাইভ করে।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "ভোলা হয়নি, একাধিক স্মৃতি মেলে: $1",
+  "^Pas oublié, aucun souvenir ne correspond : (.+)$": "ভোলা হয়নি, কোনো স্মৃতি মেলে না: $1",
+  "^Archivé : (.+)$": "আর্কাইভ করা হয়েছে: $1",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "একটি MCP সার্ভার Jarvis-কে নতুন টুল দেয় (ফাইল, GitHub, ক্যালেন্ডার, ডেটাবেস…)। শুধু পড়ার টুলগুলো Jarvis নিজে ব্যবহার করে; বাকি সবের জন্য তোমার “নিশ্চিত করো”-র আগে কিছুই চলে না। টুল যা ফেরত দেয় তা অবিশ্বস্ত ডেটা হিসেবে ধরা হয়।",
+  "Lecture seule : sans me demander": "শুধু পড়া: আমাকে না জিজ্ঞেস করে",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "“শুধু পড়া” সার্ভার নিজে জানায়। ওয়েব পেজ, ফাইল বা অন্য বাইরের কিছু পড়ার পর Jarvis তবুও তোমার অনুমতি চায়।",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "জিজ্ঞেস করো “গতকাল আমরা কী নিয়ে কথা বলছিলাম?” বা “কোটেশনের জন্য কী ঠিক হলো?”: Jarvis তারিখ ধরে তোমাদের কথোপকথনে এবং মিটিংয়ে বলা সবকিছুতে খোঁজে।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Lu : conversation « (.+) »$": "পড়া হয়েছে: কথোপকথন “$1”",
+  "^Lu : réunions (.+)$": "পড়া হয়েছে: মিটিং $1",
+  "^Lu : conversations passées (.+)$": "পড়া হয়েছে: আগের কথোপকথন $1",
 });

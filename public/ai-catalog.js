@@ -101,7 +101,7 @@
   // Model prices, first match wins: [pattern, price]. in/out: $ per million tokens; min/hour: $ per minute/hour of audio.
   // approx: an alias whose target the page does not name. from2027: Gemini's announced price from 2027-01-01.
   const D = "(-\\d{4}-?\\d{2}-?\\d{2}|-latest)?$"; // optional date or -latest suffix
-  const m = (id) => new RegExp("^" + id.replace(/[.\/]/g, "\\$&") + D);
+  const m = (id) => new RegExp("^" + id.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&") + D);
   const MODELS = {
     gemini: [
       [/^gemini-flash-lite-latest$/, { in: 0.3, out: 2.5, approx: true }],

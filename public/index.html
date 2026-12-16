@@ -50,9 +50,6 @@
     <button type="button" id="note-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes">
       <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
     </button>
-    <button type="button" id="perso-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-    </button>
     <button id="history-btn" class="icon-btn" title="Historique des sessions" aria-label="Historique des sessions">
       <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
     </button>
@@ -730,7 +727,7 @@
 
       <h3>Ce que Jarvis a retenu</h3>
       <p class="muted">Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».</p>
-      <p class="muted small">Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.</p>
+      <p class="muted small">Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).</p>
       <div class="row memory-size">
         <label for="memory-budget">Taille de la mémoire</label>
         <select id="memory-budget">
@@ -741,6 +738,10 @@
         </select>
         <span id="memory-gauge" class="memory-gauge muted small"></span>
       </div>
+      <div class="row memory-size" id="memory-agent-row" hidden>
+        <label for="memory-agent">Souvenirs affichés</label>
+        <select id="memory-agent" data-noi18n></select>
+      </div>
       <p id="memory-msg" class="memory-msg small" hidden></p>
       <ul id="memory-list" class="memory-list"></ul>
       <button type="button" id="memory-clear" class="link-btn danger-link">Tout effacer</button>
@@ -749,6 +750,8 @@
       <p class="muted small">Coché, Jarvis te propose ce qu'il veut retenir (souvenirs, corrections, savoir-faire) et attend ton accord. Décoché, il l'enregistre seul, toujours filtré, et une notification te permet d'annuler.</p>
       <label class="check-row"><input type="checkbox" id="learn-review" /> <span>Revue de fin de conversation</span></label>
       <p class="muted small">À la fin d'une conversation (nouvelle session ou 30 minutes sans échange), Jarvis la relit et te propose ce qui mérite d'être retenu. Un appel à l'IA de plus par conversation.</p>
+      <label class="check-row"><input type="checkbox" id="learn-cleanup" checked /> <span>Ménage mensuel de la mémoire</span></label>
+      <p class="muted small">Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.</p>
 
       <h3>Savoir-faire</h3>
       <p class="muted">Des procédures que Jarvis suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p>
@@ -1034,6 +1037,8 @@
   <script src="/connect-card.js"></script>
   <script src="/casquettes-ui.js"></script>
   <script src="/actions.js"></script>
+  <script src="/learn-card.js"></script>
+  <script src="/memory-ui.js"></script>
   <script src="/learning-ui.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>

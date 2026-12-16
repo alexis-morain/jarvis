@@ -9,9 +9,9 @@ global.fetch = async (url, opts = {}) => {
   url = String(url);
   if (/generativelanguage/.test(url) && /:generateContent/.test(url)) {
     const body = JSON.parse(opts.body);
-    const sys = body.systemInstruction.parts[0].text;
+    const turn = require("./gemini-turn")(body), { sys } = turn;
     fs.appendFileSync(log, JSON.stringify(sys) + "\n");
-    const question = body.contents[body.contents.length - 1].parts.map((p) => p.text || "").join(" ");
+    const question = turn.contents[turn.contents.length - 1].parts.map((p) => p.text || "").join(" ");
     let text = "Il est midi.";
     if (/seo/i.test(question)) text = sys.includes("<<<CASQUETTE>>>") ? "Voici trois mots-clés." : "[[CASQUETTE: Expert SEO]]";
     else if (/brouillon/.test(question)) text = "Quel ton veux-tu ? [[QUESTION: Quel ton ? | Formel | Amical | Formel]]";

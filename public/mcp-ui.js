@@ -8,6 +8,13 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const data = (e) => { e.setAttribute("data-noi18n", ""); return e; }; // the user's own names, never translated
 
+  // One argument as mcp.js's splitArgs reads it back: only \" is an escape there, so a folder ending with "\" or a text
+  // with both kinds of characters goes between simple quotes.
+  const quoteArg = (a) => {
+    if (a && !/[\s"']/.test(a)) return a;
+    return /\\("|$)/.test(a) && !a.includes("'") ? "'" + a + "'" : '"' + a.replace(/"/g, '\\"') + '"';
+  };
+
   async function api(method, url, body) {
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
@@ -27,6 +34,7 @@
 .mcp-kv button { flex: none; }
 .mcp-tools { list-style: none; padding: 0; margin: 6px 0 10px; display: flex; flex-direction: column; gap: 4px; font-size: .86rem; }
 .mcp-tools code { font-weight: 600; }
+.mcp-free { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; }
 .mcp-src { margin: 0 0 12px; }
 .mcp-src h5 { margin: 0 0 4px; font-size: .92rem; }
 .mcp-src li { list-style: none; margin: 4px 0; font-size: .88rem; }
@@ -56,7 +64,7 @@
     block = el("div", "mcp-block");
     block.id = "mcp-block";
     block.append(el("h4", "conn-sub", "Serveurs MCP (plugins)"));
-    block.append(el("p", "muted small", "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable."));
+    block.append(el("p", "muted small", "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable."));
     block.append(el("p", "warn small", "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance."));
     const ul = el("ul", "conn-rows");
     ul.id = "mcp-list";
@@ -84,6 +92,20 @@
     card.append(b);
     grid.append(card);
   };
+
+  // a tool its server declares read-only: Jarvis may call it without a card, unless unticked (#501)
+  function freeTool(s, x) {
+    const lab = el("label", "mcp-free muted small"), cb = el("input");
+    cb.type = "checkbox"; cb.checked = !x.ask;
+    cb.setAttribute("aria-label", t("Lecture seule : sans me demander") + " — " + x.name);
+    cb.addEventListener("change", async () => {
+      const r = await api("PUT", "/api/mcp/" + s.id, { toolAsk: { [x.name]: !cb.checked } });
+      if (r.error) { cb.checked = !cb.checked; return msg("mcp-msg", r.error, true); }
+      servers = r.servers; x.ask = !cb.checked;
+    });
+    lab.append(cb, el("span", "", t("Lecture seule : sans me demander")));
+    return lab;
+  }
 
   function renderList() {
     const ul = $("mcp-list");
@@ -144,7 +166,7 @@
     const stdio = el("div"), web = el("div");
     const cmd = el("input"); cmd.type = "text"; cmd.placeholder = "npx"; cmd.value = s ? s.command : ""; data(cmd);
     const args = el("input"); args.type = "text"; args.placeholder = "-y @modelcontextprotocol/server-filesystem C:\\Users\\moi\\Documents"; data(args);
-    args.value = s ? s.args.map((a) => (/[\s"']/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a)).join(" ") : "";
+    args.value = s ? s.args.map((a) => quoteArg(a)).join(" ") : "";
     stdio.append(lab("Commande", cmd), lab("Arguments", args));
     stdio.append(el("span", "field-label", "Variables d'environnement (gardées dans MES_CLES.txt)"));
     const envBox = el("div"); stdio.append(envBox);
@@ -224,8 +246,9 @@
     else if (!s.tools.length) p.append(el("p", "muted small", "Ce serveur ne propose aucun outil."));
     else {
       const ul = data(el("ul", "mcp-tools"));
-      for (const x of s.tools) { const li = el("li"); li.append(el("code", "", x.name)); if (x.description) li.append(document.createTextNode(" — " + x.description)); ul.append(li); }
+      for (const x of s.tools) { const li = el("li"); li.append(el("code", "", x.name)); if (x.description) li.append(document.createTextNode(" — " + x.description)); if (x.readOnly) li.append(freeTool(s, x)); ul.append(li); }
       p.append(ul);
+      if (s.tools.some((x) => x.readOnly)) p.append(el("p", "muted small", "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur."));
     }
     p.append(el("h5", "", "Réglages"));
     form(p, s, () => { renderList(); msg("mcp-msg", "✓ Enregistré. Clique sur « Tester » pour vérifier."); });

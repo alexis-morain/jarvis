@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.53.0.0")]
+[assembly: AssemblyVersion("1.54.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.53.0";
+    public const string Version = "1.54.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -47,7 +47,6 @@ static class JarvisSetup
         { "connector.js", "connector.js" },
         { "tools.js", "tools.js" },
         { "focus.js", "focus.js" },
-        { "notes-perso.js", "notes-perso.js" },
         { "stats.js", "stats.js" },
         { "usage-counter.js", "usage-counter.js" },
         { "feedback.js", "feedback.js" },
@@ -71,7 +70,8 @@ static class JarvisSetup
         { "app.js", @"public\app.js" },
         { "sphere.js", @"public\sphere.js" },
         { "notes.js", @"public\notes.js" },
-        { "perso-notes.js", @"public\perso-notes.js" },
+        { "learn-card.js", @"public\learn-card.js" },
+        { "memory-ui.js", @"public\memory-ui.js" },
         { "home.js", @"public\home.js" },
         { "identity.js", @"public\identity.js" },
         { "agent-picker.js", @"public\agent-picker.js" },

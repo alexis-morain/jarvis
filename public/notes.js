@@ -217,30 +217,25 @@ let notesCache = [];
 let recState = { active: false };
 window.isMeetingRecording = () => !!(recState.active && (recState.recording || recState.stopping));
 
-// Four views (#152, order #192): "notes" (Réunions tab, meetings, the default), "dialog", "perso" (Notes tab, personal notes),
-// "home" (cards of all tabs, #236: no tab lit, never remembered across launches), "code" (App Code, #344).
+// Four views (order #192): "notes" (Réunions tab, meetings, the default), "dialog", "home" (cards of all tabs, #236: no tab lit, never remembered across launches), "code" (App Code, #344).
 function showView(v) {
-  const view = v === "notes" || v === "perso" || v === "home" || v === "code" ? v : "dialog";
+  const view = v === "notes" || v === "home" || v === "code" ? v : "dialog";
   const notes = view === "notes";
   document.documentElement.dataset.view = view;
   $("notes").hidden = !notes;
-  if ($("perso")) $("perso").hidden = view !== "perso";
   if ($("home")) $("home").hidden = view !== "home";
   if ($("code")) { $("code").hidden = view !== "code"; if (view === "code" && window.CodeView) window.CodeView.refresh(); }
   $("view-notes").classList.toggle("on", notes);
   $("view-dialog").classList.toggle("on", view === "dialog");
-  if ($("view-perso")) $("view-perso").classList.toggle("on", view === "perso");
   if (view !== "home") localStorage.setItem("jarvis.view", view);
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
   if (view !== "dialog" && listenMode === "handsfree") toggleHandsFree();
   if (notes && !openNote) showHome();
-  if (view === "perso" && window.onPersoShown) window.onPersoShown();
 }
 window.showView = showView;
 $("view-dialog").addEventListener("click", () => showView("dialog"));
 $("view-notes").addEventListener("click", () => showView("notes"));
-if ($("view-perso")) $("view-perso").addEventListener("click", () => showView("perso"));
 
 const isLive = (e) => { const now = Date.now(); return now >= Date.parse(e.start) - 15 * 60000 && now < Date.parse(e.end); };
 
@@ -510,23 +505,7 @@ $("note-title").addEventListener("keydown", (e) => {
   });
 })();
 
-window.appendToOpenNote = (text) => {
-  if (!openNote) return false;
-  const last = editor.lastElementChild;
-  if (last && last.tagName === "P" && !last.textContent.trim()) last.remove();
-  const tmp = document.createElement("div");
-  tmp.innerHTML = mdToHtml("- " + String(text));
-  const li = tmp.querySelector("li");
-  const lastNow = editor.lastElementChild;
-  if (li && lastNow && lastNow.tagName === "UL") lastNow.append(li);
-  else editor.append(...tmp.childNodes);
-  refreshPlaceholder();
-  scheduleSave();
-  return openNote.title || "Note sans titre";
-};
-
 // Ctrl + Windows dictation into the open meeting note: at the caret (or over the selection), else at the end.
-// perso-notes.js defines the same hooks for personal notes; the open view decides which note gets the text.
 function insertIntoMeetingNote(text) {
   let t = String(text || "");
   const sel = getSelection();
@@ -550,9 +529,8 @@ function insertIntoMeetingNote(text) {
 }
 (() => {
   const meetingNoteOpen = () => document.documentElement.dataset.view === "notes" && !!openNote && !$("note-view").hidden;
-  const persoInsert = window.insertDictation, persoCan = window.canDictateIntoNote;
-  window.insertDictation = (text) => (meetingNoteOpen() ? insertIntoMeetingNote(text) : persoInsert && persoInsert(text));
-  window.canDictateIntoNote = () => meetingNoteOpen() || !!(persoCan && persoCan());
+  window.insertDictation = (text) => { if (meetingNoteOpen()) insertIntoMeetingNote(text); };
+  window.canDictateIntoNote = meetingNoteOpen;
   // The view, still reported for an older Jarvis.exe that routes Ctrl + Windows by it (since #347 it sends dictate-field).
   window.reportView = () => {
     const view = window.canDictateIntoNote() ? "notes" : "dialog";
@@ -965,6 +943,7 @@ function renderAnswers() {
     d.className = "msg " + m.role;
     if (m.role === "assistant") { d.classList.add("md"); d.innerHTML = mdToHtml(m.text); } else d.textContent = m.text;
     box.appendChild(d);
+    if (m.cards) box.append(...m.cards);   // what Jarvis proposes to keep, with its state
   }
   $("note-answers").hidden = !askHistory.length;
   box.scrollTop = box.scrollHeight;
@@ -983,11 +962,13 @@ $("note-ask").addEventListener("submit", async (e) => {
   try {
     r = await (await fetch("/api/meeting/ask", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1), agentId: meetingPicker ? meetingPicker.value : "" }),
+      body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1).map(({ role, text }) => ({ role, text })), agentId: meetingPicker ? meetingPicker.value : "" }),
     })).json();
   } catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
-  askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse." };
+  askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse.",
+    cards: window.learnCard ? (r.learn || []).map(window.learnCard) : [] };
   renderAnswers();
+  for (const l of r.learned || []) window.notifyLearned(l);
 });
 
 // "Jarvis, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.

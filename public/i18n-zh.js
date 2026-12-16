@@ -274,7 +274,6 @@ I18N_PACKS.zh = {
     "Explique une tâche à Jarvis puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire.": "向 Jarvis 讲解一项任务，然后说“记住怎么做”：它会把它变成技能，下次照着做。在 设置 > 个人资料和记忆 中查看。",
     "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul.": "Jarvis 想记住某件事时会先问你：“保留”或“忽略”。取消勾选“保存所学内容前先询问”即可让它自行保存。",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
-    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "它的记忆容量固定，以保持快速：满了之后，它会合并相近的记忆。已归档的记忆仍保留在这里，但不再发送给 AI。",
     "Taille de la mémoire": "记忆容量",
     "Petite (1500 caractères)": "小（1500 个字符）",
     "Normale (3000 caractères)": "标准（3000 个字符）",
@@ -406,7 +405,6 @@ I18N_PACKS.zh = {
     "Avec un compte payant :": "付费账户：",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP 服务器（插件）",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP 服务器为 Jarvis 带来新工具（文件、GitHub、日程、数据库……）。Jarvis 会在对话中提出每次调用；在你点击“确认”之前不会执行任何操作。工具返回的内容被视为不可信数据。",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "通过命令启动的服务器会以你的权限在你的电脑上运行：只添加你信任的服务器。",
     "Serveurs MCP": "MCP 服务器",
     "+ Ajouter un serveur MCP": "+ 添加 MCP 服务器",
@@ -686,7 +684,6 @@ I18N_PACKS.zh = {
     "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond.": "问一句“你看到了什么？”：Jarvis 会查看你上次使用的窗口并回答。",
     "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite.": "说“设一个 10 分钟的计时器”或“开始番茄钟”：剩余时间会显示在右上角。",
     "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? ».": "Jarvis 会计算：“2450 的 18% 是多少？”或“5 英里是多少公里？”。",
-    "Dis « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à ta note ouverte, ou à « Notes rapides ».": "说“Jarvis，记一下我要回电话给修车厂”：这一行会加到打开的笔记里，或加到“快速笔记”。",
     "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages.": "你告诉 Jarvis 的重要事情它会记住；说“忘掉……”，或在设置里删除某条记忆。",
     "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses.": "在“设置 > 你的资料”里介绍一下自己，Jarvis 会据此调整回答。",
     "Le mode Notes (bascule Dialogue / Notes en haut) sert à prendre des notes de réunion.": "笔记模式（顶部的“对话 / 笔记”开关）用来做会议记录。",
@@ -1108,7 +1105,6 @@ I18N_PACKS.zh = {
     "Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».": "当你告诉它重要的事情时，它会记住。你也可以说“忘掉……”。",
     "Tout effacer": "全部清除",
     "Rien pour l'instant.": "暂无内容。",
-    "Oublier ce souvenir": "忘掉这条记忆",
     "Effacer tout ce que Jarvis a retenu ?": "清除 Jarvis 记住的所有内容？",
     "Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end.": "例如：我叫 Alex，34 岁，住在成都。我是自由职业教练，正在上线一个新网站。我有两个孩子，Léa（8 岁）和 Tom（5 岁）。周末我会骑自行车。",
     "Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon.": "例如：直奔主题。总是给我一个具体例子。不确定就直说。避免术语。",
@@ -1708,7 +1704,6 @@ I18N_PACKS.zh = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "未记住，看起来像指令：$1",
     "^Pas retenu, adresse web suspecte : (.+)$": "未记住，可疑的网址：$1",
     "^Pas retenu, caractères invisibles : (.+)$": "未记住，不可见字符：$1",
-    "^Lu : conversations passées « (.+) »$": "已读取：以前的对话“$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "已拒绝：“$1”在你的“永不允许”列表中（设置 > 电脑控制）。",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "已设提醒 $1：$2",
@@ -1815,8 +1810,6 @@ I18N_PACKS.zh = {
     "^Pause de (\\d+) minutes\\. Lève-toi, respire\\.$": "休息 $1 分钟。站起来，深呼吸。",
     "^On reprend : cycle (\\d+) sur (\\d+), (\\d+) minutes de travail\\.$": "继续：第 $1 / $2 轮，工作 $3 分钟。",
     "^Pomodoro terminé : (\\d+) cycles, bravo ! Fais une vraie pause\\.$": "番茄钟完成：共 $1 轮，太棒了！好好休息一下。",
-    "^Noté dans « (.+?) » : (.+)$": "已记入“$1”：$2",
-    "^Note non enregistrée : (.+)$": "笔记未保存：$1",
     "^Retenu : (.+)$": "已记住：$1",
     "^Oublié : (.+)$": "已忘记：$1",
     "^Regardé : (.+)$": "已查看：$1",
@@ -1960,18 +1953,8 @@ Object.assign(I18N_PACKS.zh.strings, {
 // Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
 Object.assign(I18N_PACKS.zh.strings, {
   "Réunions": "会议",
-  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "你的个人笔记：可以手写，也可以点击麦克风口述。",
-  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "还没有笔记。点击“新笔记”，或对 Jarvis 说“新建个人笔记”。",
-  "Note vide": "空笔记",
-  "Dicter dans la note": "口述到笔记",
-  "Arrêter la dictée": "停止口述",
-  "Écris ou dicte ta note…": "输入或口述你的笔记…",
-  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "我在听：说话即可，文字会写在光标处。再次点击麦克风即可停止。",
-  "Supprimer définitivement cette note ?": "要永久删除这条笔记吗？",
-  "Nouvelle note perso ouverte : je t'écoute.": "已打开新的个人笔记：我在听。",
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "“会议”标签页在启动时打开：Jarvis 会实时转写会议，生成摘要并提取待办任务。",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "“会议”标签页（顶部第一个，启动时打开）用来做会议记录。",
-  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "“笔记”标签页保存你的个人笔记：对 Jarvis 说“新建个人笔记”，它会打开一条笔记并开始听写。",
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "问一句“我们和 Paul 说了什么？”：Jarvis 会找到对应的会议笔记并回答你。",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "在“会议”中，今天的日程有“开始”按钮：点击即可打开笔记并开始录音。",
 });
@@ -2357,4 +2340,64 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 Object.assign(I18N_PACKS.zh.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "消息过长（$1 个字符，最多 $2 个）。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "问题对你的模型来说太长：请缩短、开始新对话，或添加能接受更多文本的模型。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).": "为了保持快速，它的记忆大小是固定的：记忆已满时，Jarvis 会建议归档最不常用的记忆，绝不会动你置顶的。归档的记忆仍保留在这里：AI 不再收到它们，但当你提起过去时 Jarvis 可以查找（你要求忘记的除外）。",
+  "Souvenirs affichés": "显示的记忆",
+  "Ménage mensuel de la mémoire": "每月整理记忆",
+  "Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.": "Jarvis 每月重读一次自己的记忆，建议合并重复项并归档过时内容。未经你同意不会有任何改动。",
+  "Identité": "身份",
+  "Proches": "亲友",
+  "Travail": "工作",
+  "Projets": "项目",
+  "Goûts et habitudes": "喜好与习惯",
+  "Mémoire pleine : Jarvis propose de faire de la place": "记忆已满：Jarvis 建议腾出空间",
+  "Jarvis propose d'oublier": "Jarvis 建议忘记",
+  "Jarvis propose de faire le ménage dans sa mémoire": "Jarvis 建议整理记忆",
+  "Catégorie": "类别",
+  "Jusqu'au": "有效期至",
+  "À oublier": "要忘记的",
+  "À archiver": "要归档的",
+  "Tous les agents": "所有智能体",
+  "Pour": "用于",
+  "✓ C'est fait.": "✓ 已完成。",
+  "Oublié à ta demande": "应你的要求已忘记",
+  "Remplacé par un souvenir plus récent": "已被较新的记忆取代",
+  "Archivé pour faire de la place": "为腾出空间而归档",
+  "Date de fin passée": "已过截止日期",
+  "Archivé pendant le ménage": "整理时归档",
+  "Son agent a été supprimé": "其智能体已被删除",
+  "Archivé par toi": "由你归档",
+  "L'agent de ce souvenir n'existe plus : choisis-en un autre, puis remets-le.": "此记忆的智能体已不存在：请另选一个，然后恢复。",
+  "Agent qui s'en sert": "使用它的智能体",
+  "Agent supprimé": "已删除的智能体",
+  "Tous les souvenirs": "所有记忆",
+  "Souvenirs communs": "共用记忆",
+  "Archives": "归档",
+  "Épingler": "置顶",
+  "Détacher": "取消置顶",
+  "Un souvenir épinglé n'est jamais archivé pour faire de la place": "置顶的记忆绝不会为腾出空间而归档",
+  "Archiver": "归档",
+  "Garder ce souvenir ici sans que Jarvis s'en serve": "将此记忆保留在这里，但 Jarvis 不使用",
+  "Supprimer définitivement ce souvenir": "永久删除此记忆",
+  "Dis « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée.": "说“Jarvis，记下我休假到 1 月 3 日”：它会记住，日期过后自动归档。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "未忘记，有多条记忆符合：$1",
+  "^Pas oublié, aucun souvenir ne correspond : (.+)$": "未忘记，没有符合的记忆：$1",
+  "^Archivé : (.+)$": "已归档：$1",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP 服务器为 Jarvis 带来新工具（文件、GitHub、日历、数据库……）。只读工具 Jarvis 会自行使用；其他工具在你点击“确认”之前不会执行。工具返回的内容一律视为不可信数据。",
+  "Lecture seule : sans me demander": "只读：无需询问我",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "“只读”由服务器声明。读取网页、文件或其他外部内容之后，Jarvis 仍会征求你的同意。",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "试试问“我们昨天聊了什么？”或“报价的事我们定了什么？”：Jarvis 会按日期搜索你们的对话，以及会议中说过的一切。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Lu : conversation « (.+) »$": "已读：对话“$1”",
+  "^Lu : réunions (.+)$": "已读：会议 $1",
+  "^Lu : conversations passées (.+)$": "已读：过去的对话 $1",
 });
