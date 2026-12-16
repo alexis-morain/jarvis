@@ -52,9 +52,15 @@
   }
 
   // A description as the skill list and the model's index need it: one line, no leftover YAML marker.
+  // too long: cut after a whole word, with "…" (#554)
+  const cut = (t, max) => {
+    if (t.length <= max) return t;
+    const part = t.slice(0, max - 1), space = part.lastIndexOf(" ");
+    return (space > max / 2 && t[max - 1] !== " " ? part.slice(0, space) : part).replace(/[\s,;:.(–-]+$/, "") + "…";
+  };
   const oneLine = (s, max) => {
     const t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-    return BLOCK_RE.test(t) ? "" : t.slice(0, max || 10000);
+    return BLOCK_RE.test(t) ? "" : cut(t, max || 10000);
   };
 
   const api = { parse, oneLine, BLOCK_RE };

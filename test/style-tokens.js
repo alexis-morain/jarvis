@@ -26,9 +26,9 @@ for (const [, name, value] of tokens.matchAll(/(--couleur-[a-z0-9-]+):\s*([^;]+)
 assert.ok(palette.size > 40, "palette tokens not found in the token block");
 
 const STILL_RAW = new Set([
-  "#000", "#10b981", "#1d1b2e", "#1f8a5b", "#26a05f", "#2d2647", "#2e9e6b", "#4a4560", "#4b2fc9", "#5b3fd9", "#5d5470", "#5d5775",
-  "#6b6b80", "#6e6785", "#7a7a90", "#7c5cff", "#8a83a3", "#8a8aa0", "#9a92b6", "#9a94ad", "#b5561b", "#b9b4c8", "#c2532a", "#c4bbd6",
-  "#c4c4d4", "#c9baf7", "#d98a3d", "#d9cdfb", "#d9cffc", "#e0457b", "#e3dafb", "#e3f6ec", "#e7defd", "#e7e0ff", "#e8e3ff", "#ece6fd",
+  "#000", "#10b981", "#1d1b2e", "#26a05f", "#2d2647", "#4a4560", "#4b2fc9", "#5b3fd9", "#5d5470", "#5d5775",
+  "#6e6785", "#7c5cff", "#b5561b", "#b9b4c8", "#c2532a", "#c4bbd6",
+  "#c4c4d4", "#c9baf7", "#d98a3d", "#d9cdfb", "#d9cffc", "#e3f6ec", "#e7defd", "#e7e0ff", "#e8e3ff", "#ece6fd",
   "#eee9f8", "#eee9ff", "#f1ecfb", "#f1edfc", "#f1eef8", "#f3eefe", "#f3effd", "#f5f1ff", "#f6f3fb", "#f7f5fc", "#f8f6ff", "#faf8fe",
   "#fbfaff", "#fde8e8", "#ffc9a6", "#ffd9c7", "#ffdcc4", "#ffe0d1", "#fff1e6", "#fff1ea", "#fff3ea",
   "rgba(108,63,232,0.25)", "rgba(124,77,255,0.07)", "rgba(124,77,255,0.1)", "rgba(124,77,255,0.28)", "rgba(124,92,255,0.07)",

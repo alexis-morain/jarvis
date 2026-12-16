@@ -21,18 +21,18 @@
   css.textContent = `
 /* In the page flow under the top bar, so it never covers the tabs (#188). z-index stays below the top bar (2): even if it overlaps, the round buttons win (#206). */
 .pc-banner { position: relative; z-index: 1; flex: 0 0 auto; align-self: center; margin: 0 auto 8px; display: flex; align-items: center; gap: 10px; max-width: min(640px, 92vw);
-  background: var(--couleur-orange-50); color: var(--couleur-orange-600); border: 1px solid currentColor; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 0.9rem; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  background: var(--couleur-orange-50); color: var(--etat-reflexion); border: 1px solid currentColor; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: var(--taille-14); box-shadow: 0 4px 16px rgba(0,0,0,.12); }
 .pc-banner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-banner button { flex: none; }
 /* display: flex above would otherwise beat the hidden attribute and keep the banner on screen (#188). */
 .pc-banner[hidden] { display: none; }
 .tool-card .pc-summary { white-space: pre-wrap; word-break: break-word; margin: 0 0 8px; }
-.tool-card .pc-warn { color: var(--couleur-orange-600); font-size: 0.88rem; margin: 0 0 8px; }
-.tool-card .pc-always { display: flex; gap: 6px; align-items: center; font-size: 0.88rem; margin: 0 0 8px; }
-.tool-card .pc-hint { font-size: 0.82rem; opacity: 0.75; margin: 0 0 6px; }
+.tool-card .pc-warn { color: var(--etat-reflexion); font-size: var(--taille-14); margin: 0 0 8px; }
+.tool-card .pc-always { display: flex; gap: 6px; align-items: center; font-size: var(--taille-14); margin: 0 0 8px; }
+.tool-card .pc-hint { font-size: var(--taille-14); color: var(--muted); margin: 0 0 6px; }
 .pc-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
-.pc-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 0.9rem; word-break: break-all; }
-.pc-log { max-height: 260px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; background: rgba(0,0,0,.04); padding: 8px; border-radius: 8px; }
+.pc-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: var(--taille-14); word-break: break-all; }
+.pc-log { max-height: 260px; overflow: auto; font-size: var(--taille-12); white-space: pre-wrap; background: rgba(0,0,0,.04); padding: 8px; border-radius: 8px; }
 .pc-fams label.disabled { opacity: 0.55; }
 `;
   document.head.append(css);

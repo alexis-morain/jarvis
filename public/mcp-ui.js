@@ -27,12 +27,12 @@
 .mcp-kv { display: flex; gap: 6px; margin: 0 0 6px; }
 .mcp-kv input { flex: 1; min-width: 0; }
 .mcp-kv button { flex: none; }
-.mcp-tools { list-style: none; padding: 0; margin: 6px 0 10px; display: flex; flex-direction: column; gap: 4px; font-size: .86rem; }
+.mcp-tools { list-style: none; padding: 0; margin: 6px 0 10px; display: flex; flex-direction: column; gap: 4px; font-size: var(--taille-14); }
 .mcp-tools code { font-weight: 600; }
 .mcp-free { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; }
 .mcp-src { margin: 0 0 12px; }
-.mcp-src h5 { margin: 0 0 4px; font-size: .92rem; }
-.mcp-src li { list-style: none; margin: 4px 0; font-size: .88rem; }
+.mcp-src h5 { margin: 0 0 4px; font-size: var(--taille-14); }
+.mcp-src li { list-style: none; margin: 4px 0; font-size: var(--taille-14); }
 .mcp-src ul { padding: 0; margin: 4px 0; }
 .mcp-src .mcp-cmd { opacity: .75; word-break: break-all; }
 `;

@@ -45,7 +45,8 @@
       if (c.icon) name.append(own("span", "", c.icon + " "));
       name.append(own("span", "", c.name));
       info.append(name);
-      if (c.about) info.append(own("div", "muted small", c.about));
+      // descriptions imported before #554 stop at 120 characters, often inside a word
+      if (c.about) info.append(own("div", "muted small", c.about.length === 120 && !/[.!?…]$/.test(c.about) ? window.Frontmatter.oneLine(c.about + "x", 120) : c.about));
       const meta = el("div", "muted small");
       meta.append(el("span", "", "Portée par"), " : ");
       if (c.agents && c.agents.length) meta.append(own("span", "", c.agents.map(nameOf).join(", ")));
