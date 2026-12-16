@@ -339,6 +339,12 @@ function jarvisView() {
   const b = BUILTIN[0];
   return { ...b, ...identityOf(b.id), capabilities: { tools: ceiling() }, enabled: true };
 }
+// The instructions of an added agent for a harness (App Code, #439): its name and persona, nothing about the user.
+// null for Jarvis: the harness then works with its own context only.
+function instructionsOf(id) {
+  const a = id && id !== JARVIS ? find(id) : null;
+  return a && a.enabled !== false && a.persona ? { name: a.name, persona: a.persona } : null;
+}
 // A short line per agent for the apps' selectors (#311): Jarvis first.
 function roster() {
   const j = identityOf(JARVIS);
@@ -544,4 +550,4 @@ function init(d) {
   return { start: () => {} };
 }
 
-module.exports = { init, route, state, roster, create, edit, remove, forApp, forChat, delegationSection, parseDelegate, delegationResult, stripper, overlay, identityOf, identityPrompt, setIdentity, normalizeIdentities, agentIdOf, ceiling, effectiveTools, chainFor, JARVIS, BUILTIN, EXAMPLES, TRIGGERS, DEFAULT_AGENTS, _test: { find, deps: () => deps } };
+module.exports = { init, route, state, roster, instructionsOf, create, edit, remove, forApp, forChat, delegationSection, parseDelegate, delegationResult, stripper, overlay, identityOf, identityPrompt, setIdentity, normalizeIdentities, agentIdOf, ceiling, effectiveTools, chainFor, JARVIS, BUILTIN, EXAMPLES, TRIGGERS, DEFAULT_AGENTS, _test: { find, deps: () => deps } };

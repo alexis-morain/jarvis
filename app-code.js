@@ -1,8 +1,7 @@
-// App Code (#344): the harnesses (Claude Code, OpenCode, Antigravity, Vibe CLI, free command), the folder
-// cards (one discussion = one real folder + one harness) and the two ways in: the computer's own terminal
-// opened on the folder (child_process.spawn, detached) and the "quick question" run non-interactively.
-// Zero npm dependency, and Jarvis never reads the exchanges: the terminal keeps them, the quick question
-// only carries back the answer. The cards live in reglages.json (readSettings / saveSettings in server.js).
+// App Code (#344, #457): the harnesses (Claude Code, Codex, OpenCode, Antigravity, Vibe CLI, free command), the cards
+// of the sessions (title, folder, harness, agent, model, state, the harness's own session id: never the discussion),
+// and the computer's own terminal opened on the folder (child_process.spawn, detached). The discussion itself goes
+// through code-sessions.js. Zero npm dependency. The cards live in reglages.json (readSettings / saveSettings in server.js).
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -12,16 +11,17 @@ const { spawn } = require("child_process");
 // without its interactive screen (claude -p, opencode run); a free command starts with no extra argument.
 const PRESETS = [
   { id: "claude", name: "Claude Code", command: "claude", askArgs: ["-p"] },
+  { id: "codex", name: "Codex", command: "codex", askArgs: ["exec"] },
   { id: "opencode", name: "OpenCode", command: "opencode", askArgs: ["run"] },
-  { id: "antigravity", name: "Antigravity", command: "antigravity", askArgs: [] },
-  { id: "vibe", name: "Vibe CLI", command: "vibe", askArgs: [] },
+  { id: "antigravity", name: "Antigravity", command: "agy", askArgs: ["-p"] },   // its command line, not the editor
+  { id: "vibe", name: "Vibe CLI", command: "vibe", askArgs: ["-p"] },
 ];
 
 const MAX_HARNESSES = 12;
 const MAX_FOLDERS = 50;
-const MAX_QUESTION = 4000;
-const MAX_ANSWER = 20000;
-const ASK_TIMEOUT_MS = 120000;   // one question, one answer: past two minutes Jarvis gives up
+const MAX_SESSIONS = 200;
+const MAX_QUESTION = 20000;
+const STATES = ["done", "waiting", "error", "idle"];
 // No control character ever reaches a command line or an argument (spawn with an array of args, never a shell).
 const CONTROL_RE = /[\u0000-\u001f\u007f]/;
 // A question may hold line breaks and tabs (Maj + Entrée, #432); every other control character stays refused.
@@ -88,15 +88,42 @@ function normalizeFolders(raw) {
   return out;
 }
 
+// The session cards (#436): several per folder. "idle" = nothing sent yet (a card from before the sessions).
+function normalizeSessions(raw) {
+  const out = [], ids = new Set();
+  for (const f of Array.isArray(raw) ? raw : []) {
+    if (!f || typeof f !== "object" || out.length >= MAX_SESSIONS) continue;
+    const p = String(f.path || "").trim().slice(0, 500);
+    if (!p || CONTROL_RE.test(p) || p.includes('"')) continue;
+    const id = /^[a-z0-9-]{1,40}$/i.test(String(f.id || "")) && !ids.has(f.id) ? f.id : newId();
+    ids.add(id);
+    const createdAt = +f.createdAt > 0 ? +f.createdAt : +f.addedAt > 0 ? +f.addedAt : Date.now();
+    out.push({
+      id, path: p, title: String(f.title || "").replace(/\s+/g, " ").trim().slice(0, 120),
+      harnessId: String(f.harnessId || "").slice(0, 40), agentId: String(f.agentId || "jarvis").slice(0, 60),
+      model: /^[A-Za-z0-9][\w.:\/@\[\]-]{0,119}$/.test(String(f.model || "")) ? f.model : "",
+      sid: /^[A-Za-z0-9][A-Za-z0-9_-]{7,99}$/.test(String(f.sid || "")) ? f.sid : "",
+      state: STATES.includes(f.state) ? f.state : "idle",
+      createdAt, updatedAt: +f.updatedAt > 0 ? +f.updatedAt : createdAt,
+    });
+  }
+  return out;
+}
+const titleOf = (text) => { const t = String(text || "").replace(/\s+/g, " ").trim(); return t.length > 70 ? t.slice(0, 69).trim() + "…" : t; };
+
 // The whole app's part of reglages.json, with defaults.
 function settings(s) {
   const st = s && typeof s === "object" ? s : {};
-  const harnesses = normalizeHarnesses(st.codeHarnesses);
+  const own = normalizeHarnesses(st.codeHarnesses);
+  // nothing chosen yet: every known harness, the page greys the ones that are not installed
+  const harnesses = own.length ? own : normalizeHarnesses(PRESETS);
   const folders = normalizeFolders(st.codeFolders);
   const last = String(st.codeLastHarness || "");
   return {
     harnesses,
-    folders,
+    folders,   // the known folders, for the folder menu
+    // before the sessions, a card was one folder and one harness: each becomes a session with nothing said yet
+    sessions: normalizeSessions(Array.isArray(st.codeSessions) ? st.codeSessions : folders),
     lastHarness: harnesses.some((h) => h.id === last) ? last : (harnesses[0] || {}).id || "",
   };
 }
@@ -129,13 +156,13 @@ function resolveInPath(command, platform = process.platform, env = process.env) 
 }
 const detectInPath = (command, platform, env) => !!resolveInPath(command, platform, env);
 
-// The quick question: plain text — line breaks and tabs allowed, no other control character (#432).
+// A message: plain text — line breaks and tabs allowed, no other control character (#432).
 // It goes as one argument of a spawn, never interpreted by a shell (see spawnSpec for .cmd and .bat).
 function checkQuestion(raw) {
   const s = String(raw || "").trim();
-  if (!s) return { error: "Écris d'abord ta question." };
-  if (s.length > MAX_QUESTION) return { error: `Question trop longue (${s.length} caractères, ${MAX_QUESTION} au plus).` };
-  if (QUESTION_CONTROL_RE.test(s)) return { error: "Question refusée : caractères de contrôle interdits." };
+  if (!s) return { error: "Écris d'abord ton message." };
+  if (s.length > MAX_QUESTION) return { error: `Message trop long (${s.length} caractères, ${MAX_QUESTION} au plus).` };
+  if (QUESTION_CONTROL_RE.test(s)) return { error: "Message refusé : caractères de contrôle interdits." };
   return { text: s };
 }
 
@@ -150,63 +177,18 @@ function cmdArg(arg) {
   return `"${a}"`.replace(CMD_META_RE, "^$1").replace(CMD_META_RE, "^$1");
 }
 
-// How to start the harness (#433): its full path, never a lookup in the discussion's folder. A .cmd or .bat
+// How to start a harness (#433): its full path, never a lookup in the discussion's folder. A .cmd or .bat
 // (what npm installs on Windows) cannot be spawned without cmd.exe: the line is built with every argument
-// escaped, so nothing in the question (& | % " …) is ever read as a command. cmd.exe cannot carry a line
+// escaped, so nothing in them (& | % " …) is ever read as a command. cmd.exe cannot carry a line
 // break inside an argument: there, line breaks become spaces.
-function spawnSpec(harness, question, platform = process.platform, env = process.env) {
-  const file = resolveInPath(harness && harness.command, platform, env);
+function spawnSpec(command, args, platform = process.platform, env = process.env) {
+  const file = resolveInPath(command, platform, env);
   if (!file) return { error: "Impossible de lancer le harnais : commande introuvable." };
-  const args = [...askArgsOf(harness), question];
   if (platform === "win32" && /\.(cmd|bat)$/i.test(file)) {
     const line = [file.replace(CMD_META_RE, "^$1"), ...args.map((a) => cmdArg(String(a).replace(/\r?\n|\r/g, " ")))].join(" ");
     return { cmd: env.ComSpec || env.COMSPEC || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true };
   }
-  return { cmd: file, args, verbatim: false };
-}
-
-// The question goes as the last argument, after the harness's own non-interactive arguments.
-function askArgsOf(harness) {
-  return (harness && Array.isArray(harness.askArgs) ? harness.askArgs : []).slice();
-}
-
-// One question -> one answer. Resolves { text, ms, bytes } or { error }; the child is killed at the timeout,
-// and only sizes and durations ever leave this function (the caller logs them, never the content).
-function quickAsk(harness, folder, question, opts = {}) {
-  const timeoutMs = Math.min(Math.max(+opts.timeoutMs || ASK_TIMEOUT_MS, 5000), 600000);
-  const q = checkQuestion(question);
-  if (q.error) return Promise.resolve(q);
-  return new Promise((resolve) => {
-    let done = false;
-    const end = (r) => { if (!done) { done = true; resolve(r); } };
-    const t0 = Date.now();
-    let out = "", err = "";
-    const spec = spawnSpec(harness, q.text);
-    if (spec.error) return end({ error: spec.error });
-    let child;
-    try {
-      // stdin closed (#434): a harness that reads its input to the end gets it at once instead of waiting 2 min
-      child = spawn(spec.cmd, spec.args, { cwd: folder, windowsHide: true, windowsVerbatimArguments: spec.verbatim, stdio: ["ignore", "pipe", "pipe"] });
-    } catch (e) {
-      return end({ error: "Impossible de lancer le harnais." });
-    }
-    const timer = setTimeout(() => {
-      try { child.kill(); } catch (_) {}
-      end({ error: `Le harnais n'a pas répondu en ${Math.round(timeoutMs / 1000)} s : question abandonnée.` });
-    }, timeoutMs);
-    timer.unref && timer.unref();
-    child.stdout && child.stdout.on("data", (d) => { if (out.length < MAX_ANSWER * 4) out += d; });
-    child.stderr && child.stderr.on("data", (d) => { if (err.length < 4000) err += d; });
-    child.on("error", () => { clearTimeout(timer); end({ error: "Impossible de lancer le harnais." }); });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      const ms = Date.now() - t0;
-      const text = out.slice(0, MAX_ANSWER).trim();
-      if (text) return end({ text, ms, bytes: Buffer.byteLength(text) });
-      if (code === null) return;   // killed by the timeout, already answered
-      end({ error: (err ? err.slice(-300).trim() + " " : "") + `(code ${code})`.trim(), ms });
-    });
-  });
+  return { cmd: file, args: args.slice(), verbatim: false };
 }
 
 // The folder path a discussion may open: a real directory of this computer, no quote, no control character.
@@ -222,13 +204,15 @@ function checkFolder(raw) {
 // Voie A: the terminal command to run, per system. Pure: the caller spawns it, and the tests read it.
 // Windows: Windows Terminal when present, otherwise cmd keeping the window open. macOS: Terminal.app,
 // fallback iTerm. Linux: $TERMINAL, gnome-terminal, konsole or xterm, first found.
-function terminalCommand(command, folder, platform = process.platform, env = process.env) {
+// extra: the arguments that resume the session (plain words: --resume and an id checked by SID_RE).
+function terminalCommand(command, folder, platform = process.platform, env = process.env, extra = []) {
+  const line = [command, ...extra].join(" ");
   if (platform === "win32") {
-    if (detectInPath("wt", platform, env)) return { cmd: "wt", args: ["-d", folder, command] };
-    return { cmd: "cmd.exe", args: ["/K", command], cwd: folder };
+    if (detectInPath("wt", platform, env)) return { cmd: "wt", args: ["-d", folder, command, ...extra] };
+    return { cmd: "cmd.exe", args: ["/K", line], cwd: folder };
   }
   if (platform === "darwin") {
-    const shell = `cd ${folder.replace(/\\/g, "\\\\").replace(/"/g, "")} && ${command}`;
+    const shell = `cd ${folder.replace(/\\/g, "\\\\").replace(/"/g, "")} && ${line}`;
     // Terminal.app first; iTerm is the fallback when it is not installed (a plain folder check, no shell).
     // JARVIS_APPS_DIR replaces /Applications in the tests only.
     const dirs = [String(env.JARVIS_APPS_DIR || ""), "/Applications", "/System/Applications/Utilities", "/Applications/Utilities"].filter(Boolean);
@@ -240,9 +224,9 @@ function terminalCommand(command, folder, platform = process.platform, env = pro
   const names = [String(env.TERMINAL || "").trim(), "gnome-terminal", "konsole", "xterm"].filter(Boolean);
   const found = names.find((n) => detectInPath(n, platform, env));
   if (!found) return { error: "Aucun terminal trouvé sur cet ordinateur." };
-  if (found === "gnome-terminal") return { cmd: found, args: ["--working-directory=" + folder, "--", command] };
-  if (found === "konsole") return { cmd: found, args: ["--workdir", folder, "-e", command] };
-  return { cmd: found, args: ["-e", command], cwd: folder };
+  if (found === "gnome-terminal") return { cmd: found, args: ["--working-directory=" + folder, "--", command, ...extra] };
+  if (found === "konsole") return { cmd: found, args: ["--workdir", folder, "-e", command, ...extra] };
+  return { cmd: found, args: ["-e", command, ...extra], cwd: folder };
 }
 
 // Launches the terminal, detached so it survives Jarvis; resolves { ok } or { error }.
@@ -250,13 +234,13 @@ function launchTerminal(command, folder, opts = {}) {
   const platform = opts.platform || process.platform;
   const env = opts.env || process.env;
   const doSpawn = opts.spawnImpl || spawn;
-  const t = terminalCommand(command, folder, platform, env);
+  const t = terminalCommand(command, folder, platform, env, opts.extra || []);
   if (t.error) return Promise.resolve(t);
   return new Promise((resolve) => {
     let done = false;
     const end = (r) => { if (!done) { done = true; resolve(r); } };
     try {
-      const child = doSpawn(t.cmd, t.args, { cwd: t.cwd || folder, detached: true, stdio: "ignore", windowsHide: false });
+      const child = doSpawn(t.cmd, t.args, { cwd: t.cwd || folder, env: { ...env, PWD: folder }, detached: true, stdio: "ignore", windowsHide: false });
       child.on("error", () => end({ error: "Impossible d'ouvrir le terminal." }));
       child.unref();
       setTimeout(() => end({ ok: true, via: t.cmd }), 1500);
@@ -266,4 +250,4 @@ function launchTerminal(command, folder, opts = {}) {
   });
 }
 
-module.exports = { PRESETS, MAX_HARNESSES, MAX_FOLDERS, MAX_QUESTION, MAX_ANSWER, newId, baseName, cleanCommand, cleanAskArgs, normalizeHarnesses, normalizeFolders, settings, detectInPath, resolveInPath, spawnSpec, checkQuestion, checkFolder, quickAsk, terminalCommand, launchTerminal };
+module.exports = { PRESETS, MAX_HARNESSES, MAX_FOLDERS, MAX_SESSIONS, MAX_QUESTION, newId, baseName, cleanCommand, cleanAskArgs, normalizeHarnesses, normalizeFolders, normalizeSessions, titleOf, settings, detectInPath, resolveInPath, spawnSpec, checkQuestion, checkFolder, terminalCommand, launchTerminal };

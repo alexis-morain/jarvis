@@ -289,42 +289,46 @@
     <aside class="code-side">
       <div class="code-side-head">
         <h2>Code</h2>
-        <button type="button" id="code-new" class="pill-btn">+ Nouvelle discussion</button>
+        <button type="button" id="code-new" class="pill-btn">+ Nouvelle</button>
       </div>
-      <div id="code-new-form" class="code-new-form" hidden>
-        <input type="text" id="code-new-path" placeholder="Chemin du dossier sur cet ordinateur…" spellcheck="false" />
-        <select id="code-new-harness" aria-label="Harnais"></select>
-        <div class="code-new-row">
-          <button type="button" id="code-new-create" class="pill-btn">Créer</button>
-          <button type="button" id="code-new-cancel" class="link-btn">Annuler</button>
-        </div>
-      </div>
-      <div id="code-folders" class="code-folders"></div>
-      <div id="code-harness-bar" class="code-harness-bar" hidden>
-        <label class="code-harness-label" for="code-harness-select">Harnais</label>
-        <select id="code-harness-select"></select>
-      </div>
+      <nav id="code-sessions" class="code-sessions" aria-label="Sessions"></nav>
     </aside>
     <div class="code-main">
-      <div id="code-empty" class="code-empty">
-        <p>Choisis une discussion à gauche, ou crée-en une : un dossier de cet ordinateur et un harnais (Claude Code, OpenCode…).</p>
-        <p class="muted">Jarvis ouvre le terminal de ton ordinateur dans le dossier ; les échanges restent dans les fichiers du harnais.</p>
+      <div id="code-start" class="code-start">
+        <h3>Sur quoi on travaille ?</h3>
+        <div class="code-composer">
+          <textarea id="code-start-input" rows="4" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou pose ta question…"></textarea>
+          <div class="code-choices">
+            <select id="code-folder" aria-label="Dossier"></select>
+            <select id="code-harness" aria-label="Harnais"></select>
+            <span id="code-agent"></span>
+            <select id="code-model" aria-label="Modèle"></select>
+            <button type="button" id="code-start-send" class="pill-btn primary">Envoyer</button>
+          </div>
+        </div>
+        <p id="code-start-state" class="code-load-error small" role="status" hidden></p>
+        <p class="muted small">Le harnais travaille dans ce dossier avec ses propres réglages et autorisations. La discussion reste dans ses fichiers : Jarvis la relit, sans en garder de copie.</p>
       </div>
       <div id="code-detail" class="code-detail" hidden>
         <div class="code-detail-head">
           <div>
-            <h3 id="code-folder-name"></h3>
-            <p id="code-folder-path" class="muted small"></p>
+            <h3 id="code-title" data-noi18n></h3>
+            <p id="code-about" class="muted small" data-noi18n></p>
           </div>
-          <button type="button" id="code-forget" class="icon-btn" title="Retirer cette discussion">✕</button>
+          <div class="code-detail-actions">
+            <button type="button" id="code-open" class="pill-btn">Ouvrir dans le terminal</button>
+            <button type="button" id="code-forget" class="icon-btn" title="Retirer cette session de Jarvis" aria-label="Retirer cette session de Jarvis">✕</button>
+          </div>
         </div>
-        <button type="button" id="code-open" class="pill-btn">Ouvrir dans le terminal</button>
-        <div class="code-ask">
-          <textarea id="code-ask-input" rows="3" placeholder="Question rapide : une question, une réponse, sans quitter Jarvis…"></textarea>
-          <button type="button" id="code-ask-btn" class="pill-btn">Demander</button>
+        <div id="code-thread" class="code-thread" role="log" data-noi18n></div>
+        <p id="code-state" class="muted small" role="status" hidden></p>
+        <div class="code-composer">
+          <textarea id="code-input" rows="2" aria-label="Ton message" placeholder="Continue la discussion…"></textarea>
+          <div class="code-choices">
+            <button type="button" id="code-stop" class="pill-btn" hidden>Arrêter</button>
+            <button type="button" id="code-send" class="pill-btn primary">Envoyer</button>
+          </div>
         </div>
-        <p id="code-ask-state" class="muted small" hidden></p>
-        <div id="code-ask-out" class="code-ask-out md-view" hidden></div>
       </div>
     </div>
   </section>
