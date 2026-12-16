@@ -1,6 +1,7 @@
 // Chat and summary providers. Speech-to-text (meetings, dictation) has its own engines in stt.js.
 
 const attachments = require("./attachments");
+const ollama = require("./ollama");
 const PROVIDERS = {
   gemini: { name: "Gemini (Google, gratuit)", short: "Gemini", keyName: "GEMINI_API_KEY", keyHelp: "https://aistudio.google.com/apikey", free: true },
   groq: { name: "Groq (gratuit, très rapide)", short: "Groq", keyName: "GROQ_API_KEY", base: "https://api.groq.com/openai/v1", kind: "openai", keyHelp: "https://console.groq.com/keys", free: true },
@@ -176,7 +177,7 @@ async function chat(id, settings, key, model, system, history, opts = {}) {
 }
 
 const CACHED = { type: "ephemeral" };
-async function chatOnce(id, settings, key, model, system, history, { maxTokens = 8192, timeout = 120000 } = {}) {
+async function chatOnce(id, settings, key, model, system, history, { maxTokens = 8192, timeout = 120000, strict = false } = {}) {
   const p = PROVIDERS[id];
   const base = baseOf(id, settings);
   const shownName = displayName(id, settings);
@@ -216,6 +217,11 @@ async function chatOnce(id, settings, key, model, system, history, { maxTokens =
       const u = data.usage || {};
       const cached = u.cache_read_input_tokens || 0;
       return { status: 200, text, headers: rateHeaders(res), usage: { prompt: (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0), cached, out: u.output_tokens || 0 } };
+    }
+    // a real Ollama: its own API, the only one that takes a context size (#515)
+    if (id === "ollama" && await ollama.is(base, key)) {
+      const r = await ollama.chat({ base, key, model, system, history, maxTokens, timeout, strict });
+      return r.status === 200 || r.tooLong ? r : { status: r.status, error: friendly(r.status, r.message, shownName), body: r.body };
     }
     res = await fetch(`${base}/chat/completions`, {
       method: "POST",

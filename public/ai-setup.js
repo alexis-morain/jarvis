@@ -24,9 +24,9 @@
   // "ollama" is the provider id they are all saved under; an entry with an address is told apart by its port.
   const LOCAL_INFERERS = [
     { id: "ollama", name: "Ollama", url: "http://127.0.0.1:11434/v1", port: 11434, link: "https://ollama.com/download", hint: "" },
-    { id: "lmstudio", name: "LM Studio", url: "http://localhost:1234/v1", port: 1234, link: "https://lmstudio.ai", hint: "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur)." },
-    { id: "llamacpp", name: "llama.cpp", url: "http://localhost:8080/v1", port: 8080, link: "https://github.com/ggml-org/llama.cpp", hint: "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080." },
-    { id: "jan", name: "Jan", url: "http://localhost:1337/v1", port: 1337, link: "https://jan.ai", hint: "Dans Jan, active le serveur d'API local (Réglages > Serveur local)." },
+    { id: "lmstudio", name: "LM Studio", url: "http://localhost:1234/v1", port: 1234, link: "https://lmstudio.ai", hint: "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur). Pour les longues réunions, augmente sa taille de contexte (Context Length) au chargement." },
+    { id: "llamacpp", name: "llama.cpp", url: "http://localhost:8080/v1", port: 8080, link: "https://github.com/ggml-org/llama.cpp", hint: "Lance « llama-server -m ton-modele.gguf -c 32768 » : il écoute sur le port 8080, et -c est la taille de contexte (la place pour les longues réunions)." },
+    { id: "jan", name: "Jan", url: "http://localhost:1337/v1", port: 1337, link: "https://jan.ai", hint: "Dans Jan, active le serveur d'API local (Réglages > Serveur local). Pour les longues réunions, augmente la taille de contexte (Context Size) du modèle." },
     { id: "strata", name: "Strata", url: "", port: 0, link: "", hint: "Indique l'adresse du serveur compatible OpenAI de Strata." },
     { id: "other", name: "Autre (URL compatible OpenAI)", url: "", port: 0, link: "", hint: "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1)." },
   ];

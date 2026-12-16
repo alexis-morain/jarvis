@@ -1205,6 +1205,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
       for (const m of reply.memoryRefused || []) addMsg("memo", window.memoryRefusedText(m));
+      if (reply.cut) addMsg("memo", "Conversation trop longue pour ce modèle : Jarvis n'en a lu qu'une partie.");
       // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
       if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
       // done for good, whatever happens to this exchange (#514)
@@ -1986,6 +1987,7 @@ let aiSettings = null;
 function loadProvider() {
   if (!aiSettings) aiSettings = ChainUi.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
   else aiSettings.refresh();
+  if (window.loadLocalModels) window.loadLocalModels(() => aiSettings.refresh());
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.
