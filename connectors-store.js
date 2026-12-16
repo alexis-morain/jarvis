@@ -1,15 +1,24 @@
-// Connectors: where a note can be sent (E-mail, Notion, Slack, Webhook), several named ones per type.
+// Connectors: where a note or a message can be sent (E-mail, Notion, Slack, Discord, Teams, Google Chat, Webhook), several
+// named ones per type, for every app (#545). A Notion connected in one click has no key here: `mcp` names its server (mcp.js).
 // connectors.json keeps { id, type, name, ...settings that are not secret }; each secret stays in MES_CLES.txt
 // under its own name (CONNECTOR_<ID>_TOKEN / _PASSWORD / _URL) and never goes back to the page.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const connector = require("./connector");
+const notionMcp = require("./notion-mcp");
 const mailer = require("./mailer");
+const mcp = require("./mcp");
 
-const TYPES = ["email", "notion", "slack", "webhook"];
-const SECRET = { email: "PASSWORD", notion: "TOKEN", slack: "URL", webhook: "URL" };
-const SLACK_URL = /^https:\/\/hooks\.slack\.com\/(services|workflows|triggers)\/[^\s"'<>]{6,800}$/i;
+const TYPES = ["email", "notion", "slack", "discord", "teams", "gchat", "webhook"];
+const CHAT = ["slack", "discord", "teams", "gchat"];
+const SECRET = { email: "PASSWORD", notion: "TOKEN", slack: "URL", discord: "URL", teams: "URL", gchat: "URL", webhook: "URL" };
+const HOOKS = {
+  slack: [/^https:\/\/hooks\.slack\.com\/(services|workflows|triggers)\/[^\s"'<>]{6,800}$/i, "Une adresse Slack commence par https://hooks.slack.com/…"],
+  discord: [/^https:\/\/([a-z]+\.)?discord(app)?\.com\/api\/webhooks\/[^\s"'<>]{6,800}$/i, "Une adresse Discord commence par https://discord.com/api/webhooks/…"],
+  teams: [/^https:\/\/[a-z0-9.-]+\.(logic\.azure\.com|webhook\.office\.com|powerplatform\.com)(:\d+)?\/[^\s"'<>]{6,1500}$/i, "Colle l'adresse donnée par le workflow Teams (elle contient logic.azure.com, powerplatform.com ou webhook.office.com)."],
+  gchat: [/^https:\/\/chat\.googleapis\.com\/v1\/spaces\/[^\s"'<>]{6,800}$/i, "Une adresse Google Chat commence par https://chat.googleapis.com/v1/spaces/…"],
+};
 const WEBHOOK_URL = (u) => /^https:\/\/[^\s"'<>]{6,800}$/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)[:/][^\s"'<>]{0,800}$/i.test(u);
 
 let FILE = "", DIR = "", readKeys = () => ({}), saveKey = () => {}, removeKey = () => {};
@@ -71,13 +80,14 @@ function migrate() {
 // what the page may see: never a secret, only whether it is set
 function view(c, keys = readKeys()) {
   const secret = !!keys[keyName(c.id, c.type)];
-  const out = { id: c.id, type: c.type, name: c.name };
+  const out = { id: c.id, type: c.type, name: c.name, description: c.description || "", template: c.template || null };
   if (c.type === "email") {
     for (const k of Object.keys(mailer.DEFAULTS)) out[k] = c[k] !== undefined ? c[k] : mailer.DEFAULTS[k];
     out.hasPassword = secret;
     out.ready = mailer.ready(out, secret);
   } else if (c.type === "notion") {
-    Object.assign(out, { meetingsDb: c.meetingsDb || "", tasksDb: c.tasksDb || "", hidden: c.hidden || [], hasToken: secret, ready: !!(secret && c.meetingsDb), tasks: !!(secret && c.tasksDb) });
+    const server = serverOf(c), on = !!(server || secret);
+    Object.assign(out, { meetingsDb: c.meetingsDb || "", tasksDb: c.tasksDb || "", hidden: c.hidden || [], hasToken: secret, mcp: server ? server.id : "", connected: on, ready: !!(on && c.meetingsDb), tasks: !!(on && c.tasksDb) });
   } else {
     out.hasUrl = secret;
     if (c.type === "webhook") out.method = c.method === "GET" ? "GET" : "POST";
@@ -87,13 +97,21 @@ function view(c, keys = readKeys()) {
 }
 function list() { const keys = readKeys(); return read().connectors.map((c) => view(c, keys)); }
 
+// the working server behind a Notion connected in one click, if any
+const serverOf = (c) => (c.mcp && mcp.list().find((s) => s.id === c.mcp && s.enabled && !s.expired)) || null;
+// the code that talks to this Notion: its MCP server, or the REST API with the user's own key
+const notion = (c) => (c.mcp ? notionMcp : connector);
+
 // for the server only: the settings with the secret, as connector.js / mailer.js take them
 function full(id) {
   const c = read().connectors.find((x) => x.id === id);
   if (!c) return null;
   const secret = readKeys()[keyName(c.id, c.type)] || "";
   if (c.type === "email") return { ...mailer.DEFAULTS, ...c, password: decode(secret) };
-  if (c.type === "notion") return { meetingsDb: "", tasksDb: "", hidden: [], ...c, token: secret };
+  if (c.type === "notion") {
+    const s = serverOf(c);
+    return { meetingsDb: "", tasksDb: "", hidden: [], ...c, token: secret, mcp: s ? s.id : "", call: s && ((tool, args, ms) => mcp.direct(s.id, tool, args, ms)) };
+  }
   return { ...c, url: secret };
 }
 const firstFull = (test) => { for (const c of list()) if (test(c)) return full(c.id); return null; };
@@ -114,6 +132,53 @@ function create({ type, name } = {}) {
   return { ok: true, connector: view(c) };
 }
 
+// Notion was just connected in one click: the meetings and tasks now go through it. The bases already chosen stay when this
+// connection sees them; else the old key keeps working and a second entry is made.
+async function linkNotion(serverId) {
+  const d = read(), live = new Set(mcp.list().map((s) => s.id));
+  if (d.connectors.some((c) => c.mcp === serverId)) return clearCaches();
+  for (const c of d.connectors.filter((x) => x.type === "notion" && !(x.mcp && live.has(x.mcp)))) {
+    if (c.meetingsDb) {
+      const st = await notionMcp.status({ id: c.id, mcp: serverId, call: (tool, args, ms) => mcp.direct(serverId, tool, args, ms), meetingsDb: c.meetingsDb, tasksDb: "", hidden: [] });
+      if (st.error) continue;
+    }
+    const now = read(), x = now.connectors.find((y) => y.id === c.id);
+    if (!x) continue;
+    x.mcp = serverId;
+    write(now);
+    removeKey(keyName(x.id, "notion")); // the same bases are read without it: "Débrancher" must leave nothing behind
+    return clearCaches();
+  }
+  const now = read();
+  now.connectors.push({ id: newId(now.connectors), type: "notion", name: "Notion", meetingsDb: "", tasksDb: "", hidden: [], mcp: serverId });
+  write(now);
+  clearCaches();
+}
+// at start: a connection whose link failed (no network at that moment) is tried again
+function relink() {
+  const linked = new Set(read().connectors.map((c) => c.mcp));
+  for (const s of mcp.list()) if (s.oauth && s.service === "notion" && !linked.has(s.id)) linkNotion(s.id).catch(() => {});
+}
+const clearCaches = () => { connector.clearCache(); notionMcp.clearCache(); };
+
+// An older "outil" (outils.json) becomes a service of every app; true once its address reads back as written.
+function adopt({ type, name, description, method, url }) {
+  const d = read();
+  const c = { id: newId(d.connectors), type, name: cleanName(name) || type, description: String(description || "").slice(0, 600) };
+  if (type === "webhook") c.method = method === "GET" ? "GET" : "POST";
+  saveKey(url, keyName(c.id, type));
+  if (readKeys()[keyName(c.id, type)] !== url) return false;
+  d.connectors.push(c);
+  write(d);
+  return read().connectors.some((x) => x.id === c.id);
+}
+
+const cleanTemplate = (t) => (t && typeof t === "object" && String(t.body || "").trim() ? { subject: String(t.subject || "").replace(/[\r\n]+/g, " ").trim().slice(0, 300), body: String(t.body).slice(0, 5000) } : null);
+// {titre} {date} {participants} {compte rendu}; a line about a missing value goes away with it
+function fillTemplate(text, values) {
+  return String(text || "").split("\n").filter((l) => !/\{participants\}/.test(l) || values.participants).join("\n").replace(/\{(titre|date|participants|compte rendu)\}/g, (_, k) => values[k] || "");
+}
+
 // b: { name?, ...settings of its type, and its secret (token, password or url) if changed }
 async function update(id, b = {}) {
   const d = read();
@@ -121,6 +186,8 @@ async function update(id, b = {}) {
   if (!c) return { error: "Connecteur introuvable.", status: 404 };
   const next = { ...c };
   if (b.name !== undefined) { next.name = cleanName(b.name); if (!next.name) return { error: "Donne un nom au connecteur." }; }
+  if (b.description !== undefined) next.description = String(b.description || "").trim().slice(0, 600);
+  if (b.template !== undefined) next.template = cleanTemplate(b.template);
   let secret = null;
   if (c.type === "notion") {
     const conf = connector.cleanConf(b);
@@ -143,7 +210,7 @@ async function update(id, b = {}) {
   } else {
     if (typeof b.url === "string" && b.url.trim()) {
       const u = b.url.trim();
-      if (c.type === "slack" && !SLACK_URL.test(u)) return { error: "Une adresse Slack commence par https://hooks.slack.com/…" };
+      if (HOOKS[c.type] && !HOOKS[c.type][0].test(u)) return { error: HOOKS[c.type][1] };
       if (c.type === "webhook" && !WEBHOOK_URL(u)) return { error: "L'adresse du webhook doit commencer par https://" };
       secret = u;
     }
@@ -152,7 +219,7 @@ async function update(id, b = {}) {
   if (secret !== null) saveKey(secret, keyName(c.id, c.type));
   Object.assign(c, next);
   write(d);
-  connector.clearCache();
+  clearCaches();
   return { ok: true, connector: view(c) };
 }
 
@@ -163,7 +230,7 @@ function remove(id) {
   d.connectors = d.connectors.filter((x) => x.id !== id);
   write(d);
   removeKey(keyName(c.id, c.type));
-  connector.clearCache();
+  clearCaches();
   return { ok: true };
 }
 
@@ -208,34 +275,36 @@ async function postWebhook(url, method, args) {
 }
 
 const NET_ERRORS = {
+  other: ["Le service met trop de temps à répondre.", "Impossible de joindre ce service (vérifie ta connexion)."],
   slack: ["Slack met trop de temps à répondre.", "Impossible de joindre Slack (vérifie ta connexion)."],
   webhook: ["Le webhook met trop de temps à répondre.", "Impossible de joindre le webhook (vérifie ta connexion)."],
 };
 
 // sends a message (text) or, for a webhook, the given fields, through a Slack or Webhook connector
 async function post(c, text, args) {
-  if (!c.url) return { error: "L'adresse de ce connecteur manque : colle-la dans Réglages > Connecteurs et outils." };
+  if (!c.url) return { error: "Colle d'abord l'adresse." };
   try {
-    if (c.type === "slack") return await postChat("slack", c.url, text, "Recrée-la et colle-la dans le connecteur.");
+    if (CHAT.includes(c.type)) return await postChat(c.type, c.url, text, "Recrée-la et colle-la dans le connecteur.");
     return await postWebhook(c.url, c.method, args || { text });
-  } catch (e) { return { error: NET_ERRORS[c.type][e.name === "TimeoutError" ? 0 : 1] }; }
+  } catch (e) { return { error: (NET_ERRORS[c.type] || NET_ERRORS.other)[e.name === "TimeoutError" ? 0 : 1] }; }
 }
 
 async function test(id) {
   const c = full(id);
   if (!c) return { error: "Connecteur introuvable.", status: 404 };
   if (c.type === "email") {
-    if (!c.host || !c.fromEmail) return { error: "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs et outils > E-mail." };
+    if (!c.host || !c.fromEmail) return { error: "Configure d'abord le serveur d'envoi dans Réglages > Services." };
     const r = await mailer.send(c, c.password, { to: [c.fromEmail], subject: "Test d'envoi depuis Jarvis", html: "<p>Bonjour,</p><p>Si tu lis ce message, Jarvis sait envoyer des e-mails. 🎉</p>" });
     return r.error ? r : { ok: true, message: "E-mail de test envoyé à " + c.fromEmail + " : vérifie ta boîte." };
   }
   if (c.type === "notion") {
-    if (!c.token) return { error: "Notion n'est pas encore branché : ajoute ta clé dans Réglages > Connecteurs et outils." };
+    if (c.mcp) { const r = await notionMcp.check(c); return r.ok ? { ok: true, message: "Notion répond : la connexion fonctionne." } : { error: r.error }; }
+    if (!c.token) return { error: "Notion n'est pas encore branché : connecte-le dans Réglages > Services." };
     const r = await connector.checkToken(c.token);
     return r.ok ? { ok: true, message: "Notion répond : la clé fonctionne." } : { error: r.error };
   }
   const r = await post(c, "Test depuis Jarvis : ce connecteur fonctionne.", { event: "test", text: "Test depuis Jarvis : ce connecteur fonctionne." });
-  return r.error ? r : { ok: true, message: c.type === "slack" ? "Message de test publié sur Slack." : "Le webhook a bien reçu le test." };
+  return r.error ? r : { ok: true, message: CHAT.includes(c.type) ? r.message : "Le webhook a bien reçu le test." };
 }
 
-module.exports = { TYPES, init, migrate, list, full, firstFull, create, update, remove, test, post, postChat, postWebhook, textToHtml, keyName };
+module.exports = { TYPES, CHAT, notion, linkNotion, relink, adopt, fillTemplate, init, migrate, list, full, firstFull, create, update, remove, test, post, postChat, postWebhook, textToHtml, keyName };

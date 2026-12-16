@@ -1223,7 +1223,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       if (reply.connect && window.ConnectCard) {
         // once plugged in, the same question goes again, as soon as Jarvis is free (#345)
         const again = (n = 0) => (busy && n < 300 ? setTimeout(() => again(n + 1), 200) : handleUserText(text, { agentId: byName }));
-        const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(); }, () => again());
+        const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(reply.connect.service); }, () => again());
         logEl.appendChild(card);
         window.TurnUI.follow(logEl);
       }

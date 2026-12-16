@@ -10,6 +10,8 @@ const crypto = require("crypto");
 const client = require("./mcp-client");
 const activity = require("./activity");
 const importer = require("./mcp-import");
+const oauth = require("./mcp-oauth");
+const services = require("./services");
 
 let FILE = "", DIR = "", readKeys = () => ({}), saveKey = () => {}, removeKey = () => {};
 const IDLE_MS = 10 * 60000;       // a stdio server unused for this long is stopped
@@ -60,6 +62,7 @@ function view(s, keys = readKeys()) {
   return {
     id: s.id, name: s.name, transport: s.transport, command: s.command || "", args: s.args || [], url: s.url || "",
     env: named(s.env, "ENV"), headers: named(s.headers, "HEADER"), enabled: s.enabled !== false, source: s.source || "",
+    service: serviceIdOf(s), oauth: !!s.oauth, expired: !!(s.oauth && s.oauth.expired),
     tools: (s.tools || []).map((t) => ({ name: t.name, description: t.description || "", readOnly: t.readOnly === true, ask: t.readOnly !== true || (s.ask || []).includes(t.name) })), toolsAt: s.toolsAt || "", error: s.error || "",
   };
 }
@@ -151,6 +154,7 @@ function update(id, b = {}) {
   if (b.headers !== undefined || (changes && s.transport !== "http")) { hd = applySecrets(s, "HEADER", s.transport === "http" ? b.headers : [], HEADER_NAME); if (hd.error) return hd; }
   if (env) env.apply();
   if (hd) hd.apply();
+  if (changes && s.oauth) forget(s); // the consent was given for the old address
   if (changes) { s.tools = []; s.toolsAt = ""; s.error = ""; } // another program: its tools are listed again by "Tester"
   write(d);
   stop(id); // the next call starts it again with the new settings
@@ -162,11 +166,104 @@ function remove(id) {
   const s = d.servers.find((x) => x.id === id);
   if (!s) return { error: "Serveur MCP introuvable.", status: 404 };
   stop(id);
+  if (s.oauth) forget(s);
   for (const e of s.env || []) removeKey(secretName(id, "ENV", e.key));
   for (const e of s.headers || []) removeKey(secretName(id, "HEADER", e.key));
   d.servers = d.servers.filter((x) => x.id !== id);
   write(d);
   return { ok: true };
+}
+
+// the service of the catalogue a server is about, also for the Notion command people add by hand
+const serviceIdOf = (s) => s.service || services.byUrl(s.url) || ((s.args || []).some((a) => /@notionhq\/notion-mcp-server/.test(a)) ? "notion" : "");
+
+// ---- one-click connection (mcp-oauth.js, #545) ----
+// s.oauth keeps what is not secret; the tokens are in MES_CLES.txt as CONNECTOR_<ID>_OAUTH_<ACCESS|REFRESH|SECRET>.
+const tokenKey = (id, k) => secretName(id, "OAUTH", k);
+const b64 = (v) => "b64:" + Buffer.from(String(v), "utf8").toString("base64"); // not encode(): a token may be long, and cut it is worthless
+function saveTokens(id, t) {
+  saveKey(b64(t.access), tokenKey(id, "ACCESS"));
+  if (t.refresh) saveKey(b64(t.refresh), tokenKey(id, "REFRESH")); // a service that does not rotate it sends none back
+}
+function forget(s) {
+  const keys = readKeys();
+  oauth.revoke(s.oauth, decode(keys[tokenKey(s.id, "SECRET")]), decode(keys[tokenKey(s.id, "REFRESH")]) || decode(keys[tokenKey(s.id, "ACCESS")]));
+  for (const k of ["ACCESS", "REFRESH", "SECRET"]) removeKey(tokenKey(s.id, k));
+  delete s.oauth;
+}
+async function startConnection(b, redirect) {
+  let target, url;
+  if (b.id) {
+    const s = read().servers.find((x) => x.id === b.id);
+    if (!s || s.transport !== "http") return { error: "Serveur MCP introuvable.", status: 404 };
+    target = { id: s.id }; url = s.url;
+  } else {
+    const c = services.get(String(b.service || ""));
+    if (!c) return { error: "Service inconnu." };
+    target = { service: c.id, name: c.name, url: c.url }; url = c.url;
+  }
+  try { return { ok: true, ...(await oauth.start(url, redirect, target)) }; }
+  catch (e) { return { error: e instanceof oauth.OAuthError ? e.message : "Le service a refusé la connexion." }; }
+}
+// the user accepted: the server is only added now, so a connection given up leaves nothing behind
+let onConnected = null; // server.js: what else must follow a new connection, before the page is told it is done
+async function saveConnection({ target, oauth: o, secret, tokens }) {
+  const d = read();
+  // the same service already there with a key typed by hand: kept, turned off, so that its tools are not offered twice
+  if (target.service) for (const x of d.servers) if (!x.oauth && x.enabled !== false && serviceIdOf(x) === target.service) {
+    x.enabled = false; x.name = (x.name.slice(0, 40) + " (ancienne clé)"); stop(x.id);
+  }
+  write(d);
+  let s = target.id && d.servers.find((x) => x.id === target.id);
+  if (target.id && !s) return { error: "Serveur MCP introuvable." };
+  if (!s) {
+    let name = target.name, n = 2;
+    while (d.servers.some((x) => x.name.toLowerCase() === name.toLowerCase())) name = target.name + " " + n++;
+    const r = create({ name, transport: "http", url: target.url });
+    if (r.error) return r;
+    d.servers = read().servers;
+    s = d.servers.find((x) => x.id === r.server.id);
+    s.service = target.service;
+  }
+  s.oauth = { ...o, expiresAt: tokens.expiresAt };
+  s.error = "";
+  if (secret) saveKey(b64(secret), tokenKey(s.id, "SECRET")); else removeKey(tokenKey(s.id, "SECRET"));
+  removeKey(tokenKey(s.id, "REFRESH"));
+  saveTokens(s.id, tokens);
+  write(d);
+  const t = await test(s.id);
+  if (t.error) return { error: t.error };
+  if (onConnected) await onConnected({ id: s.id, service: serviceIdOf(s) });
+  return { id: s.id, name: s.name };
+}
+const finishConnection = (query) => oauth.finish(query, saveConnection);
+
+// The access token of a server. Refresh tokens change at each use: one renewal at a time per server, the others wait for it.
+const renewals = new Map();
+function accessToken(id, renew) {
+  if (renewals.has(id)) return renewals.get(id);
+  const s = read().servers.find((x) => x.id === id);
+  const keys = readKeys(), token = decode(keys[tokenKey(id, "ACCESS")]);
+  const gone = () => new client.McpError("La connexion a expiré : reconnecte ce service dans Réglages > Services.", "auth");
+  if (!s || !s.oauth || s.oauth.expired) return Promise.reject(gone());
+  if (!renew && token && !(s.oauth.expiresAt && s.oauth.expiresAt - Date.now() < 60000)) return Promise.resolve(token);
+  const p = (async () => {
+    const mark = (set) => { const d = read(), x = d.servers.find((y) => y.id === id); if (x && x.oauth) { Object.assign(x.oauth, set); write(d); } };
+    try {
+      const r = decode(keys[tokenKey(id, "REFRESH")]);
+      if (!r) throw new oauth.OAuthError("", "denied");
+      const t = await oauth.refresh(s.oauth, decode(keys[tokenKey(id, "SECRET")]), r);
+      saveTokens(id, t);
+      mark({ expiresAt: t.expiresAt });
+      return t.access;
+    } catch (e) {
+      if (e.code === "network") throw new client.McpError(e.message, "network"); // the connection is still good: tried again next time
+      mark({ expired: true });
+      throw gone();
+    }
+  })().finally(() => renewals.delete(id));
+  renewals.set(id, p);
+  return p;
 }
 
 // ---- running servers ----
@@ -176,7 +273,7 @@ function clientConfig(s) {
   const keys = readKeys();
   const values = (list, kind) => Object.fromEntries((list || []).map((e) => [e.name, decode(keys[secretName(s.id, kind, e.key)])]).filter(([, v]) => v));
   return s.transport === "http"
-    ? { transport: "http", url: s.url, headers: values(s.headers, "HEADER") }
+    ? { transport: "http", url: s.url, headers: values(s.headers, "HEADER"), auth: s.oauth ? (renew) => accessToken(s.id, renew) : null }
     : { transport: "stdio", command: s.command, args: s.args || [], env: values(s.env, "ENV") };
 }
 async function connect(s) {
@@ -301,7 +398,7 @@ Ne relance pas un appel identique. Réponds à l'utilisateur en disant de quel s
 function registry() {
   const map = new Map();
   for (const s of read().servers) {
-    if (s.enabled === false) continue;
+    if (s.enabled === false || (s.oauth && s.oauth.expired)) continue;
     const base = "mcp-" + (slug(s.name, 16) || s.id);
     for (const t of (s.tools || []).slice(0, MAX_TOOLS)) {
       let id = base + "-" + (slug(t.name, 40) || "outil"), n = 2;
@@ -343,7 +440,7 @@ const indexLine = (id, tool, server) => `\n- ${id}${markOf(server, tool)}${short
 // (their tools cache is empty). The model must know them to be able to ask for the "Connecter" card.
 function disconnected() {
   return read().servers
-    .filter((s) => s.enabled === false || !(s.tools || []).length)
+    .filter((s) => s.enabled === false || !(s.tools || []).length || (s.oauth && s.oauth.expired))
     .map((s) => ({ id: s.id, name: s.name }));
 }
 
@@ -369,8 +466,8 @@ N'annonce jamais « je me connecte », « je crée la page », « c'est fait » 
 function offSection() {
   const off = disconnected(), missing = missingKnown();
   let p = "";
-  if (off.length) p += `\n\nSERVEURS MCP AJOUTÉS MAIS NON CONNECTÉS (aucun de leurs outils n'est disponible) : ${off.map((s) => "« " + s.name + " »").join(", ")}.`;
-  if (missing.length) p += `\n\nSERVICES SANS AUCUN ACCÈS (pas de serveur MCP ajouté) : ${missing.join(", ")}.`;
+  if (off.length) p += `\n\nSERVICES AJOUTÉS MAIS NON CONNECTÉS (aucun de leurs outils n'est disponible) : ${off.map((s) => "« " + s.name + " »").join(", ")}.`;
+  if (missing.length) p += `\n\nSERVICES QUE TU NE PEUX NI LIRE NI MODIFIER (non connectés) : ${missing.join(", ")}, et tout autre service absent de tes outils.`;
   if (!p) return "";
   return p + `\nSi la demande a besoin d'un de ces services, dis en une phrase que tu n'y as pas accès pour l'instant et termine ta réponse par SEULEMENT une balise
 [[CONNECTER_MCP: nom du service]] : Jarvis lui proposera d'ouvrir les réglages pour le brancher, puis de reprendre sa demande. La balise est retirée de ta réponse, n'en parle pas autour.`;
@@ -425,6 +522,8 @@ function parseConnectTag(raw) {
   return { text, name };
 }
 
+// { service } when Jarvis can connect it in one click (services.js), for the card's button
+const serviceOf = (name) => { const s = services.all().find((x) => x.name.toLowerCase() === String(name).toLowerCase() || x.id === String(name).toLowerCase()); return s ? { service: s.id } : {}; };
 // The card asked by the model: a server added but not connected ("off"), or a known service with no server ("missing").
 // Anything else (a service the user has, a made-up name) gets no card.
 function connectCard(asked) {
@@ -433,7 +532,9 @@ function connectCard(asked) {
   const s = disconnected().find((x) => x.name.toLowerCase() === n || x.id === n || slug(x.name, 40) === slug(n, 40));
   if (s) return { name: s.name, kind: "off" };
   const k = KNOWN.find(([name, re]) => name.toLowerCase() === n || re.test(n));
-  return k && missingKnown().includes(k[0]) ? { name: k[0], kind: "missing" } : null;
+  if (k) return missingKnown().includes(k[0]) ? { name: k[0], kind: "missing", ...serviceOf(k[0]) } : null;
+  const c = serviceOf(n);
+  return c.service && !read().servers.some((x) => serviceIdOf(x) === c.service) ? { name: services.get(c.service).name, kind: "missing", ...c } : null;
 }
 
 // The detail asked by the model: a tool's parameters, or the index of one server's tools.
@@ -494,6 +595,18 @@ async function call(id, args) {
   }
 }
 
+// A call Jarvis decides itself, without the AI (notion-mcp.js): the whole text of the answer, kept out of the conversation.
+async function direct(serverId, name, args, timeout = TOOL_TIMEOUT) {
+  const s = read().servers.find((x) => x.id === serverId && x.enabled);
+  if (!s) return { error: "La connexion a expiré : reconnecte ce service dans Réglages > Services." };
+  try {
+    const c = await connect(s);
+    const r = await c.request("tools/call", { name, arguments: args }, timeout);
+    const text = client.resultText(r);
+    return r.isError ? { error: text.replace(/\s+/g, " ").slice(0, 300) } : { text };
+  } catch (e) { return { error: String(e.message || "L'appel MCP a échoué.").slice(0, 300) }; }
+}
+
 // ---- import from the other apps ----
 const importKey = (s) => crypto.createHash("sha1").update(JSON.stringify([s.source, s.name, s.command, s.args, s.url])).digest("hex").slice(0, 16);
 function scanForPage() {
@@ -532,6 +645,9 @@ async function route(req, res, url, { readBody, sendJson }) {
   if (url === "/api/mcp" && req.method === "POST") return out(create(await readBody(req)));
   if (url === "/api/mcp/import" && req.method === "GET") return sendJson(res, 200, { sources: scanForPage() });
   if (url === "/api/mcp/import" && req.method === "POST") return out(importSelected((await readBody(req)).keys));
+  if (url === "/api/mcp/connect" && req.method === "POST") return out(await startConnection(await readBody(req), "http://127.0.0.1:" + req.socket.localPort + "/oauth/callback"));
+  const w = url.match(/^\/api\/mcp\/connect\/([\w-]{20,60})$/);
+  if (w && req.method === "GET") return sendJson(res, 200, { ...oauth.progress(w[1]), servers: list() });
   const m = url.match(/^\/api\/mcp\/([a-z0-9]{6,20})(\/test)?$/);
   if (m && m[2] && req.method === "POST") return out(await test(m[1]));
   if (m && !m[2] && req.method === "PUT") return out(update(m[1], await readBody(req)));
@@ -541,6 +657,7 @@ async function route(req, res, url, { readBody, sendJson }) {
 
 module.exports = {
   init, runsInTurn, runReads, readsContext, list, create, update, remove, test, call, isMcp, find, promptSection, parseDescribeTags, describeContext, hasResults, resultsSource, resultsContext,
+  onConnected: (f) => { onConnected = f; }, direct, startConnection, finishConnection, accessToken,
   disconnected, parseConnectTag, connectCard,
   scanForPage, importSelected, route, stop, stopAll, splitArgs,
   _test: { registry, slimTool, clearResults: () => { results = []; }, live },

@@ -1469,7 +1469,9 @@ async function copyNote(kind) {
     msg.className = "np-msg"; msg.textContent = "";
     const items = $("sv-items");
     items.innerHTML = '<p class="np-hint">Chargement…</p>';
-    const all = ((await fetch("/api/connectors").then((r) => r.json()).catch(() => ({}))).connectors || []).filter((c) => c.ready);
+    let all = ((await fetch("/api/connectors").then((r) => r.json()).catch(() => ({}))).connectors || []);
+    const toChoose = all.find((c) => c.type === "notion" && c.connected && !c.ready);
+    all = all.filter((c) => c.ready);
     items.innerHTML = "";
     const add = (label, sub, onClick) => {
       const b = document.createElement("button");
@@ -1481,6 +1483,8 @@ async function copyNote(kind) {
       b.addEventListener("click", onClick);
       items.append(b);
     };
+    // connected, but Jarvis does not know where to file the meetings yet
+    if (toChoose) add(toChoose.name, "Choisir ta base de réunions", () => { close(); window.openAppSettings("reunion"); });
     for (const c of all) {
       if (c.type === "email") add(c.name, "Envoyer les notes améliorées aux participants", () => { close(); window.openMailComposer && window.openMailComposer(openNote, c.id); });
       else if (c.type === "notion") {
@@ -1495,20 +1499,20 @@ async function copyNote(kind) {
           box.innerHTML = "";
           if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title, false, c.id));
         });
-      } else add(c.name, c.type === "slack" ? "Publier les notes améliorées dans ce canal" : "Envoyer la réunion à ce webhook", () => openTool(c));
+      } else add(c.name, c.type === "webhook" ? "Envoyer la réunion à ce webhook" : "Publier les notes améliorées dans ce canal", () => openTool(c));
     }
     const toSettings = () => { close(); if (window.loadConnectors) window.loadConnectors(); if (window.openSetup) window.openSetup("", "connecteurs"); };
     if (!items.children.length) {
       msg.className = "np-msg warn";
-      msg.textContent = "Aucun connecteur branché pour l'instant.";
-      const go = document.createElement("button"); go.type = "button"; go.className = "np-link"; go.textContent = " En brancher un dans les réglages";
+      msg.textContent = "Aucun service connecté pour l'instant.";
+      const go = document.createElement("button"); go.type = "button"; go.className = "np-link"; go.textContent = " En connecter un dans les réglages";
       go.addEventListener("click", toSettings);
       msg.append(go);
     } else {
-      // always offer more destinations (#337): Réglages > Connecteurs
-      add("+ Ajouter un connecteur", "Notion, e-mail, Slack, webhook… dans les réglages", toSettings);
+      // always offer more destinations (#337): Réglages > Services
+      add("+ Ajouter un service", "Notion, e-mail, Slack, webhook… dans les réglages", toSettings);
       items.lastChild.classList.add("sv-add");
-      items.lastChild.querySelector("strong").textContent = tr("+ Ajouter un connecteur");
+      items.lastChild.querySelector("strong").textContent = tr("+ Ajouter un service");
     }
   });
   function sendView(v) {
@@ -1524,7 +1528,7 @@ async function copyNote(kind) {
     toolChoice = c;
     sendView("tool");
     $("sv-tool-title").textContent = c.name;
-    $("sv-tool-hint").textContent = c.type === "slack"
+    $("sv-tool-hint").textContent = c.type !== "webhook"
       ? "Jarvis publie le titre, la date et les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
       : "Jarvis envoie à ce webhook le titre, la date, les participants, les notes améliorées, tes notes et la transcription.";
     $("sv-tool-send").disabled = false;
