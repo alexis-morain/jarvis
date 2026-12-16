@@ -161,6 +161,10 @@ scopes = []
   assert.strictEqual(vibe[2].unsupported, "oauth");
   assert.deepStrictEqual(importer.locations({ home, env: {}, platform: "win32" })["claude-desktop"][0], path.join(home, "AppData", "Roaming", "Claude", "claude_desktop_config.json"));
   assert.deepStrictEqual(require("../mcp").splitArgs('-y "C:\\Users\\moi\\Mes docs" \'a b\' "say \\"hi\\""'), ["-y", "C:\\Users\\moi\\Mes docs", "a b", 'say "hi"'], "Windows paths keep their backslashes");
+  // the edit form writes the arguments back as splitArgs reads them (#503: a folder ending with "\" swallowed the next one)
+  const quoteArg = new Function(fs.readFileSync(path.join(__dirname, "..", "public", "mcp-ui.js"), "utf8").match(/const quoteArg = [\s\S]*?\n  };/)[0] + " return quoteArg;")();
+  const tricky = ["-y", "C:\\Mes docs\\", "C:\\a\\", "l'ami", 'say "hi"', "", "suite"];
+  assert.deepStrictEqual(require("../mcp").splitArgs(tricky.map(quoteArg).join(" ")), tricky);
   assert.throws(() => importer.parseToml("a = "), /TOML/);
   assert.deepStrictEqual(importer.parseToml('a."b c" = 1\n[t]\nx = [1, [2, 3]]\ny = """\nl1\nl2"""'), { a: { "b c": 1 }, t: { x: [1, [2, 3]], y: "l1\nl2" } });
 

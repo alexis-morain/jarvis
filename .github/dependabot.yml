@@ -1,0 +1,11 @@
+# Jarvis has no npm dependency: only the GitHub Actions of the workflows are followed (#503)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
