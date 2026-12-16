@@ -1798,7 +1798,7 @@ $("detail-delete").addEventListener("click", async () => {
   showList();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { closeDrawer(); $("setup").hidden = true; $("focus").hidden = true; }
+  if (e.key === "Escape") closeDrawer();   // the windows: modals.js
 });
 
 // "My computer": measured only while the side panel is open and the page is visible.
@@ -1906,7 +1906,9 @@ $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[dat
 function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
-  if (section === "ia") loadProvider();
+  // every section: the menu leads from one to the other, whatever the one it was opened on
+  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder();
+  if (window.loadConnectors) window.loadConnectors();
   showSetupSection(section || localStorage.getItem("jarvis.setupSection") || "profil");
   refreshVoices();
   loadSettings();
@@ -1980,7 +1982,7 @@ $("settings-save").addEventListener("click", async () => {
 });
 
 // The gear toggles a side panel docked in the main layout; "Paramètres" there opens the full settings as the gear used to.
-function openSettings() { refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); if (window.loadConnectors) window.loadConnectors(); openSetup(); }
+function openSettings() { openSetup(); }
 function setSidePanel(open, { focus = false } = {}) {
   $("side-panel").hidden = !open;
   $("settings-btn").setAttribute("aria-expanded", String(open));

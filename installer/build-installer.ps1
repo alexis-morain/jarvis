@@ -127,6 +127,7 @@ $res = @(
   "/resource:$root\public\ask-card.js,ask-card.js",
   "/resource:$root\public\harnais-ui.js,harnais-ui.js",
   "/resource:$root\public\code.js,code.js",
+  "/resource:$root\public\modals.js,modals.js",
   "/resource:$root\public\xterm.js,xterm.js",
   "/resource:$root\public\xterm-fit.js,xterm-fit.js",
   "/resource:$root\public\xterm.css,xterm.css",

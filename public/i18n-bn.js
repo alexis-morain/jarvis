@@ -2816,3 +2816,6 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Chemin du fichier sur cet ordinateur :": "এই কম্পিউটারে ফাইলের পাথ:",
   "Dans l'app Code, choisis un dossier et un harnais (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Jarvis, et tes sessions t'attendent derrière le bouton à trois barres.": "Code অ্যাপে একটি ফোল্ডার ও হার্নেস (Claude Code, Codex…) বেছে নিন: Jarvis না ছেড়েই এটি আসল টার্মিনালে খোলে, আর আপনার সেশনগুলো তিন দাগের বোতামের পেছনে থাকে।",
 });
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Étape (\\d+) sur (\\d+)$": "ধাপ $1 / $2",
+});

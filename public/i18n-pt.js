@@ -2816,3 +2816,6 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Chemin du fichier sur cet ordinateur :": "Caminho do ficheiro neste computador:",
   "Dans l'app Code, choisis un dossier et un harnais (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Jarvis, et tes sessions t'attendent derrière le bouton à trois barres.": "Na app Code, escolhe uma pasta e um harness (Claude Code, Codex…): abre-se num terminal a sério, sem sair do Jarvis, e as tuas sessões esperam-te atrás do botão de três barras.",
 });
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Étape (\\d+) sur (\\d+)$": "Passo $1 de $2",
+});

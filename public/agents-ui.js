@@ -245,7 +245,6 @@
     found.hidden = false;
   });
   $("agents-blank").addEventListener("click", () => showForm(null));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("agents").hidden) $("agents").hidden = true; });
   $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
   $("agents").addEventListener("click", (e) => { if (e.target === $("agents")) $("agents").hidden = true; });
 

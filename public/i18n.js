@@ -2210,6 +2210,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Je ne trouve pas exactement « (.+) »\. Il y a : (.+)\.$/, "I can't find exactly “$1”. There is: $2."],
     [/^Clique sur « (.+) »$/, "Click “$1”"],
     [/^Appuyer sur (\S+)$/, "Press $1"],
+    // First-launch guide, read out (#554)
+    [/^Étape (\d+) sur (\d+)$/, "Step $1 of $2"],
     // App Code (#457): the length of a message
     [/^Message trop long \((\d+) caractères, (\d+) au plus\)\.$/, "Message too long ($1 characters, $2 at most)."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)

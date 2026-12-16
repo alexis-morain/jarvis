@@ -2816,3 +2816,6 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Chemin du fichier sur cet ordinateur :": "此电脑上的文件路径：",
   "Dans l'app Code, choisis un dossier et un harnais (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Jarvis, et tes sessions t'attendent derrière le bouton à trois barres.": "在 Code 应用中选择文件夹和 Harness（Claude Code、Codex…）：它会在真正的终端中打开，无需离开 Jarvis，你的会话就在三条横线按钮后面。",
 });
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Étape (\\d+) sur (\\d+)$": "第 $1 步，共 $2 步",
+});

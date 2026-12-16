@@ -2816,3 +2816,6 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Chemin du fichier sur cet ordinateur :": "Путь к файлу на этом компьютере:",
   "Dans l'app Code, choisis un dossier et un harnais (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Jarvis, et tes sessions t'attendent derrière le bouton à trois barres.": "В приложении Code выберите папку и харнесс (Claude Code, Codex…): он откроется в настоящем терминале, не покидая Jarvis, а сессии ждут за кнопкой с тремя полосками.",
 });
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Étape (\\d+) sur (\\d+)$": "Шаг $1 из $2",
+});

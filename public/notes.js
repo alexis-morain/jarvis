@@ -227,6 +227,7 @@ function showView(v) {
   if ($("code")) { $("code").hidden = view !== "code"; if (view === "code" && window.CodeView) window.CodeView.refresh(); }
   $("view-notes").classList.toggle("on", notes);
   $("view-dialog").classList.toggle("on", view === "dialog");
+  for (const [id, on] of [["view-notes", notes], ["view-dialog", view === "dialog"], ["home-btn", view === "home"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
   if (view !== "home") localStorage.setItem("jarvis.view", view);
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
@@ -1089,6 +1090,7 @@ function applyNoteView() {
     const on = b.dataset.v === v;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;   // one stop for Tab, the arrows do the rest
   }
   if (avail) card.hidden = v !== "enh";
   editor.hidden = v === "enh";
@@ -1099,6 +1101,16 @@ $("note-viewtog").addEventListener("click", (e) => {
   localStorage.setItem("jarvis.noteView." + openNote.id, b.dataset.v);
   applyNoteView();
   if (b.dataset.v === "mine") editor.focus();
+});
+$("note-viewtog").addEventListener("keydown", (e) => {
+  const tabs = [...$("note-viewtog").querySelectorAll("button[data-v]")], i = tabs.indexOf(document.activeElement);
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key] * (document.documentElement.dir === "rtl" ? -1 : 1);
+  const to = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+  if (i < 0 || to < 0 || !openNote) return;
+  e.preventDefault();
+  localStorage.setItem("jarvis.noteView." + openNote.id, tabs[to].dataset.v);
+  applyNoteView();
+  tabs[to].focus();
 });
 // Lines the AI marks with ◆ come from the user's notes; without any marker, match them by similarity.
 function markMine(root, notes) {

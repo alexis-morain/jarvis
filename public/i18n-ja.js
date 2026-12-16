@@ -2816,3 +2816,6 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Chemin du fichier sur cet ordinateur :": "このコンピューター上のファイルのパス：",
   "Dans l'app Code, choisis un dossier et un harnais (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Jarvis, et tes sessions t'attendent derrière le bouton à trois barres.": "Code アプリでフォルダーとハーネス（Claude Code、Codex…）を選ぶと、Jarvis を離れずに本物のターミナルで開きます。セッションは三本線のボタンの中にあります。",
 });
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Étape (\\d+) sur (\\d+)$": "ステップ $1 / $2",
+});

@@ -98,6 +98,7 @@ static class JarvisSetup
         { "ask-card.js", @"public\ask-card.js" },
         { "harnais-ui.js", @"public\harnais-ui.js" },
         { "code.js", @"public\code.js" },
+        { "modals.js", @"public\modals.js" },
         { "xterm.js", @"public\xterm.js" },
         { "xterm-fit.js", @"public\xterm-fit.js" },
         { "xterm.css", @"public\xterm.css" },

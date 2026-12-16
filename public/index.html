@@ -22,10 +22,10 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
-        <button type="button" id="view-notes" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
-        <button type="button" id="view-dialog" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
-        <button type="button" id="focus-btn" role="tab" title="Mode focus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Focus</span><i class="focus-dot"></i></button>
+      <div class="view-switch" role="navigation" aria-label="Mode de Jarvis">
+        <button type="button" id="view-notes" class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
+        <button type="button" id="view-dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
+        <button type="button" id="focus-btn" aria-haspopup="dialog" title="Mode focus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Focus</span><i class="focus-dot"></i></button>
       </div>
       <span id="session-label" class="session-label">Nouvelle session</span>
     </div>
@@ -218,15 +218,15 @@
         </header>
         <hr class="note-sep" />
         <div id="note-viewtog" class="view-tog" role="tablist" aria-label="Affichage des notes" hidden>
-          <button type="button" data-v="mine" role="tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg><span>Mes notes</span></button>
-          <button type="button" data-v="enh" role="tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Améliorées</span></button>
+          <button type="button" data-v="mine" id="note-tab-mine" role="tab" aria-controls="note-editor"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg><span>Mes notes</span></button>
+          <button type="button" data-v="enh" id="note-tab-enh" role="tab" aria-controls="note-summary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Améliorées</span></button>
         </div>
-        <section id="note-summary" class="summary-card" hidden>
+        <section id="note-summary" class="summary-card" role="tabpanel" aria-labelledby="note-tab-enh" hidden>
           <div class="summary-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Notes améliorées</span><span id="summary-tpl-name" class="summary-tpl"></span><span class="summary-legend"><b>foncé</b> = tes notes · <i>gris</i> = ajouté depuis la transcription</span></div>
           <div id="summary-body" class="summary-body md-view"></div>
           <p id="summary-msg" class="summary-msg"></p>
         </section>
-        <div id="note-editor" class="md-editor" contenteditable="true" spellcheck="true"
+        <div id="note-editor" class="md-editor" role="textbox" aria-multiline="true" aria-label="Mes notes" contenteditable="true" spellcheck="true"
              data-placeholder="Écris tes notes…   # titre · - liste · **gras** · *italique*"></div>
       </div>
 
@@ -589,9 +589,9 @@
   </div>
 
   <div id="focus" class="modal" hidden>
-    <div class="modal-box focus-box">
+    <div class="modal-box focus-box" role="dialog" aria-modal="true" aria-labelledby="focus-title">
       <button type="button" id="focus-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <h2>Mode focus</h2>
+      <h2 id="focus-title">Mode focus</h2>
 
       <form id="focus-setup" autocomplete="off">
         <p class="muted">Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.</p>
@@ -643,12 +643,13 @@
   </div>
 
   <div id="welcome" class="modal" hidden>
-    <div class="modal-box wel-box">
+    <div class="modal-box wel-box" role="dialog" aria-modal="true" aria-labelledby="wel-title-lang" aria-describedby="wel-count">
       <button type="button" id="wel-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <ol class="wel-dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      <p id="wel-count" class="sr-only" role="status"></p>
 
       <section class="wel-step" data-step="lang" hidden>
-        <h2>Bienvenue !</h2>
+        <h2 id="wel-title-lang" tabindex="-1">Bienvenue !</h2>
         <p class="muted">Quatre petites étapes et Jarvis est prêt à te répondre.</p>
         <p id="wel-browser" class="wel-alert" hidden></p>
         <a id="wel-chrome" class="pill-btn" href="https://www.google.com/chrome/" target="_blank" rel="noopener" hidden>Télécharger Google Chrome</a>
@@ -658,7 +659,7 @@
       </section>
 
       <section class="wel-step" data-step="ai" hidden>
-        <h2>Ajoute ta première IA</h2>
+        <h2 id="wel-title-ai" tabindex="-1">Ajoute ta première IA</h2>
         <div id="wel-ai"></div>
         <div class="modal-foot wel-foot">
           <button type="button" class="link-btn" data-go="lang">← Retour</button>
@@ -668,7 +669,7 @@
       </section>
 
       <section class="wel-step" data-step="mic" hidden>
-        <h2>Ton micro</h2>
+        <h2 id="wel-title-mic" tabindex="-1">Ton micro</h2>
         <p class="muted">Pour t'entendre, Jarvis a besoin de ton micro. Ton navigateur va te demander la permission : clique sur « Autoriser ».</p>
         <div class="row"><button type="button" id="wel-mic-btn" class="pill-btn primary">Autoriser le micro</button></div>
         <div class="wel-meter" aria-hidden="true"><span id="wel-meter-bar"></span></div>
@@ -681,7 +682,7 @@
       </section>
 
       <section class="wel-step" data-step="voice" hidden>
-        <h2>Essai de la voix</h2>
+        <h2 id="wel-title-voice" tabindex="-1">Essai de la voix</h2>
         <p class="muted">1. Écoute Jarvis. Tu ne l'entends pas ? Monte le son de ton ordinateur.</p>
         <div class="row"><button type="button" id="wel-hear" class="pill-btn">Écouter Jarvis</button></div>
         <p id="wel-voices" class="warn" hidden></p>
@@ -700,9 +701,9 @@
   </div>
 
   <div id="setup" class="modal" hidden>
-    <div class="modal-box set-box">
+    <div class="modal-box set-box" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <button type="button" id="setup-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <h2>Réglages</h2>
+      <h2 id="setup-title">Réglages</h2>
       <div class="set-layout">
       <nav class="set-nav" id="set-nav" aria-label="Catégories de réglages">
         <button type="button" data-sec="profil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil et mémoire</span></button>
@@ -998,6 +999,7 @@
   <script src="/platform.js"></script>
   <script src="/sphere.js"></script>
   <script src="/wake-words.js"></script>
+  <script src="/modals.js"></script>
   <script src="/app-launch.js"></script>
   <script src="/identity.js"></script>
   <script src="/agent-picker.js"></script>
