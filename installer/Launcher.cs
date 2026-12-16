@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.53.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.54.0.0")]
 
 static class JarvisLauncher
 {
