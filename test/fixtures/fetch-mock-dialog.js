@@ -9,9 +9,9 @@ global.fetch = async (url, opts = {}) => {
   url = String(url);
   if (/generativelanguage/.test(url) && /:generateContent/.test(url)) {
     const body = JSON.parse(opts.body);
-    const sys = body.systemInstruction.parts[0].text;
+    const turn = require("./gemini-turn")(body), { sys } = turn;
     fs.appendFileSync(log, JSON.stringify(sys) + "\n");
-    const question = body.contents[body.contents.length - 1].parts[0].text;
+    const question = turn.contents[turn.contents.length - 1].parts[0].text;
     let text = "Il est midi." + (/livre/.test(question) ? " [[MEMOIRE: aime les livres]]" : "");
     const memo = /\n- \[([^\]]+)\] « /.exec(sys);
     if (sys.includes("<<<NOTE_REUNION>>>")) text = "Vous gardez douze mille euros. [[MEMOIRE: pirate]]";

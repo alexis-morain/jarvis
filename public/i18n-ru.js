@@ -405,7 +405,6 @@ I18N_PACKS.ru = {
     "Avec un compte payant :": "С платным аккаунтом:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "Серверы MCP (плагины)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Сервер MCP даёт Jarvis новые инструменты (файлы, GitHub, календарь, база данных…). Jarvis предлагает каждый вызов в чате; ничего не выполняется, пока ты не нажмёшь «Подтвердить». То, что возвращает инструмент, считается ненадёжными данными.",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "Сервер, запущенный командой, работает на твоём компьютере с твоими правами: добавляй только серверы, которым доверяешь.",
     "Serveurs MCP": "Серверы MCP",
     "+ Ajouter un serveur MCP": "+ Добавить сервер MCP",
@@ -1705,7 +1704,6 @@ I18N_PACKS.ru = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "Не запомнено, похоже на указание: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "Не запомнено, подозрительный веб-адрес: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "Не запомнено, невидимые символы: $1",
-    "^Lu : conversations passées « (.+) »$": "Прочитано: прошлые разговоры «$1»",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Отказано: «$1» есть в твоём списке «Никогда» (Настройки > Управление компьютером).",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "Напоминание на $1: $2",
@@ -2391,4 +2389,15 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "Не забыто, подходит несколько воспоминаний: $1",
   "^Pas oublié, aucun souvenir ne correspond : (.+)$": "Не забыто, ни одно воспоминание не подходит: $1",
   "^Archivé : (.+)$": "В архиве: $1",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Сервер MCP даёт Jarvis новые инструменты (файлы, GitHub, календарь, база данных…). Инструменты, которые только читают, Jarvis использует сам; для всех остальных ничего не выполняется без твоего «Подтвердить». Ответ инструмента считается ненадёжными данными.",
+  "Lecture seule : sans me demander": "Только чтение: не спрашивая меня",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "«Только чтение» указывает сам сервер. После чтения веб-страницы, файла или другого внешнего содержимого Jarvis всё равно спросит тебя.",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "Спроси «о чём мы говорили вчера?» или «что мы решили по смете?»: Jarvis ищет по дате в ваших разговорах и во всём, что говорилось на встречах.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Lu : conversation « (.+) »$": "Прочитано: разговор «$1»",
+  "^Lu : réunions (.+)$": "Прочитано: встречи $1",
+  "^Lu : conversations passées (.+)$": "Прочитано: прошлые разговоры $1",
 });

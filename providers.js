@@ -163,7 +163,7 @@ async function defaultModel(id, settings, key) {
   return list.length ? list[0].id : "";
 }
 
-const NO_IMAGE_NOTE = "\n\nCe modèle ne lit pas les images : la capture ou l'image jointe a été retirée. Réponds à partir du texte fourni (le texte de la fenêtre, s'il est donné plus haut) ; s'il ne suffit pas, dis simplement que tu ne peux pas voir l'image.";
+const NO_IMAGE_NOTE = "\n\nCe modèle ne lit pas les images : la capture ou l'image jointe a été retirée. Réponds à partir du texte fourni (le texte de la fenêtre, s'il est donné) ; s'il ne suffit pas, dis simplement que tu ne peux pas voir l'image.";
 
 // A model that refuses the images (#304) is asked once more without them, with the text it was given.
 // The answer then carries noImage: true.
@@ -175,6 +175,7 @@ async function chat(id, settings, key, model, system, history, opts = {}) {
   return { ...again, noImage: true, imageError: r.error };
 }
 
+const CACHED = { type: "ephemeral" };
 async function chatOnce(id, settings, key, model, system, history, { maxTokens = 8192, timeout = 120000 } = {}) {
   const p = PROVIDERS[id];
   const base = baseOf(id, settings);
@@ -187,13 +188,16 @@ async function chatOnce(id, settings, key, model, system, history, { maxTokens =
       const body = {
         model,
         max_tokens: Math.min(maxTokens, 16000),
-        // [stable, variable]: the stable start is cached (#199); below the model's minimum size Claude just doesn't cache
+        // parts that stay the same are cached (#199); below the model's minimum size Claude just doesn't cache
         system: Array.isArray(system)
-          ? system.filter(Boolean).map((text, i) => (i === 0 ? { type: "text", text, cache_control: { type: "ephemeral" } } : { type: "text", text }))
+          ? system.filter(Boolean).map((text) => ({ type: "text", text, cache_control: CACHED }))
           : system,
-        messages: history.map((m) => ({
+        // a dialogue (two parts): the history is cached too, up to the message before the last question (#491)
+        messages: history.map((m, i) => ({
           role: m.role === "assistant" ? "assistant" : "user",
-          content: attachments.filesOf(m).length
+          content: Array.isArray(system) && i === history.length - 2 && String(m.text || "").trim() && !attachments.filesOf(m).length
+            ? [{ type: "text", text: m.text, cache_control: CACHED }]
+            : attachments.filesOf(m).length
             ? [...attachments.filesOf(m).map((f) => ({ type: f.mime === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: f.mime, data: f.data } })), { type: "text", text: m.text }]
             : m.text,
         })),

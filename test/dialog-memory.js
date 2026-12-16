@@ -87,7 +87,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-dmem-"));
     c = calls().slice(n);
     assert.strictEqual(c.length, 2, "two calls for this turn");
     assert.match(c[0].sys, /CONVERSATIONS PASSÉES : quand il évoque une conversation passée/);
-    assert.match(c[1].sys, /<<<CONVERSATIONS>>>\n\[« Le plombier m'a fait un devis de 1 200 euros\. » — [^\]]+\]\nLui : Le plombier m'a fait un devis de 1 200 euros\.\nJarvis : Demande un deuxième devis pour comparer\.\n<<<FIN>>>/);
+    assert.match(c[1].sys, /<<<CONVERSATIONS>>>\n\[[\w-]+\] \[« Le plombier m'a fait un devis de 1 200 euros\. » — [^\]]+\]\nLui : Le plombier m'a fait un devis de 1 200 euros\.\nJarvis : Demande un deuxième devis pour comparer\.\n<<<FIN>>>/);
     assert.ok(!c[1].sys.includes("Lui : tu te souviens"), "the current session is left out");
     assert.strictEqual(x.body.text, "Le devis était de 1 200 euros.");
     assert.deepStrictEqual(x.body.memorized, [], "no memory written alone after reading past conversations");

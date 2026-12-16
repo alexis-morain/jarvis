@@ -8,8 +8,8 @@ global.fetch = async (url, opts = {}) => {
   url = String(url);
   if (/generativelanguage/.test(url) && /:generateContent/.test(url)) {
     const body = JSON.parse(opts.body);
-    const sys = body.systemInstruction.parts[0].text;
-    const contents = body.contents.map((c) => ({ role: c.role, text: c.parts.map((p) => p.text || "").join("") }));
+    const turn = require("./gemini-turn")(body), { sys } = turn;
+    const contents = turn.contents.map((c) => ({ role: c.role, text: c.parts.map((p) => p.text || "").join("") }));
     fs.appendFileSync(log, JSON.stringify({ sys, contents }) + "\n");
     const q = contents[contents.length - 1].text;
     let text = "D'accord.";

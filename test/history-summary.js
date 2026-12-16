@@ -22,6 +22,22 @@ const conv = (n) => Array.from({ length: n }, (_, i) => ({ role: i % 2 ? "assist
   assert.strictEqual(r.messages, h);
   assert.strictEqual(calls.length, 0);
 
+  // #491: a few very long messages are summarized too, the last exchanges stay whole, and nothing is redone while they fit
+  {
+    const big = (n, len) => Array.from({ length: n }, (_, i) => ({ role: i % 2 ? "assistant" : "user", text: `m${i} ` + "x".repeat(len) }));
+    const asked = [];
+    const one = async (_, t) => { asked.push(t); return "Résumé court."; };
+    let x = big(13, 4000), kept = null;
+    let y = await hsum.prepare(x, { summarize: one, save: (d) => { kept = d; } });
+    assert.ok(y.summarized >= 8 && y.messages.length >= 4 && y.messages[0].role === "user", String(y.summarized));
+    assert.ok(y.messages.reduce((n, m) => n + m.text.length, 0) < 22000);
+    assert.ok(asked[0].length > 25000, "long messages are not cut short when there are few");
+    x = [...x, { role: "assistant", text: "ok" }, { role: "user", text: "et après ?" }];
+    y = await hsum.prepare(x, { cached: kept, summarize: one });
+    assert.deepStrictEqual([y.fresh, asked.length], [false, 1], "the cached summary is reused");
+    assert.strictEqual((await hsum.prepare(big(3, 30000), { summarize: one })).summarized, 0, "never the exchange being talked about");
+  }
+
   // 46 messages: messages 0..25 summarized (cut on a question), the 20 last kept as they are
   h = conv(46);
   r = await hsum.prepare(h, { summarize, save });

@@ -428,7 +428,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Avec un compte payant :": "With a paid account:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP servers (plugins)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "An MCP server brings new tools to Jarvis (files, GitHub, calendar, database…). Jarvis suggests each call in the chat; nothing runs until you click “Confirm”. What a tool returns is treated as untrusted data.",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "A server started by a command runs on your computer with your rights: only add servers you trust.",
     "Serveurs MCP": "MCP servers",
     "+ Ajouter un serveur MCP": "+ Add an MCP server",
@@ -1809,6 +1808,11 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Garder ce souvenir ici sans que Jarvis s'en serve": "Keep this memory here without Jarvis using it",
     "Supprimer définitivement ce souvenir": "Delete this memory for good",
     "Dis « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée.": "Say “Jarvis, note that I'm on leave until January 3”: it remembers, and archives it by itself once the date has passed.",
+    // search by date, in the meetings, read-only MCP tools (#492, #501)
+    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "An MCP server brings new tools to Jarvis (files, GitHub, calendar, database…). Jarvis uses the read-only ones by itself; for all the others, nothing runs until you click “Confirm”. What a tool returns is treated as untrusted data.",
+    "Lecture seule : sans me demander": "Read-only: without asking me",
+    "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "“Read-only” is declared by the server. Jarvis still asks you after reading a web page, a file or other outside content.",
+    "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "Ask “what were we talking about yesterday?” or “what did we decide about the quote?”: Jarvis searches your conversations by date, and everything said in meetings.",
   };
   // sentences with a variable part
   const RULES = [
@@ -1816,6 +1820,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Pas oublié, plusieurs souvenirs correspondent : (.+)$/, "Not forgotten, several memories match: $1"],
     [/^Pas oublié, aucun souvenir ne correspond : (.+)$/, "Not forgotten, no memory matches: $1"],
     [/^Archivé : (.+)$/, "Archived: $1"],
+    // search by date, in the meetings, read-only MCP tools (#492, #501)
+    [/^Lu : conversation « (.+) »$/, "Read: conversation “$1”"],
+    [/^Lu : réunions (.+)$/, "Read: meetings $1"],
+    [/^Lu : conversations passées (.+)$/, "Read: past conversations $1"],
     // App Code (#457): the length of a message
     [/^Message trop long \((\d+) caractères, (\d+) au plus\)\.$/, "Message too long ($1 characters, $2 at most)."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
@@ -1861,7 +1869,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Pas retenu, ressemble à une consigne : (.+)$/, "Not remembered, looks like an instruction: $1"],
     [/^Pas retenu, adresse web suspecte : (.+)$/, "Not remembered, suspicious web address: $1"],
     [/^Pas retenu, caractères invisibles : (.+)$/, "Not remembered, invisible characters: $1"],
-    [/^Lu : conversations passées « (.+) »$/, "Read: past conversations “$1”"],
     [/^Refusé : « (.+) » est dans ta liste « Jamais » \(Réglages > Contrôle de l'ordinateur\)\.$/, "Refused: “$1” is in your “Never” list (Settings > Computer control)."],
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     [/^Rappel prévu à (\d\S*) : (?!.*\(fenêtre de Jarvis ouverte\)$)(.+)$/, "Reminder set for $1: $2"],
