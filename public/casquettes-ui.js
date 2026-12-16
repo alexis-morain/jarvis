@@ -106,7 +106,7 @@
     const sel = $("cq-model");
     sel.innerHTML = "";
     sel.append(new Option(T("Le modèle de l'agent qui la porte"), ""));
-    for (const m of agents.models || []) { const o = new Option(m.label, m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
+    for (const m of agents.models || []) { const o = new Option(window.AiSetup.optionText(m), m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
     sel.value = editing.model ? editing.model.provider + "|" + (editing.model.model || "") : "";
     const box = $("cq-agents");
     box.innerHTML = "";

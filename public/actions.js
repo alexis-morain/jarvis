@@ -93,7 +93,7 @@
     if (m) { m.textContent = "✓ Enregistré"; setTimeout(() => { if (m.isConnected) m.textContent = ""; }, 2500); }
   }
 
-  let out = null, advOpen = null;   // where render() adds; whether the user folded the advanced part (null: not yet)
+  let out = null, advOpen = false;   // where render() adds; whether the advanced part is open, kept across the renders
   const moreOf = (text) => { const d = el("details", "more"); d.append(el("summary", "", "En savoir plus"), el("p", "muted small", text)); return d; };
   function render() {
     if (!sec || !state) return;
@@ -138,17 +138,16 @@
       const box = el("input"); box.type = "checkbox"; box.checked = !!state.families[id];
       const na = winOnly && !state.windows;
       if (na) { box.disabled = true; box.checked = false; row.classList.add("disabled"); }
-      box.addEventListener("change", () => { if (box.checked) advOpen = null; save({ families: { [id]: box.checked } }); });
+      box.addEventListener("change", () => { if (id === "files" && box.checked && !(state.fileFolders || []).length) advOpen = true; save({ families: { [id]: box.checked } }); });
       row.append(box, el("span", "", label));
       if (na) row.append(el("span", "muted small", " · " + T("Pas encore disponible sur ce système.")));
       fams.append(row);
     }
     out.append(fams);
 
-    // the lists of sites, folders and apps: folded, open when a family ticked above still needs one
+    // the lists of sites, folders and apps: folded (#554), opened by ticking the files, which need a folder
     const adv = el("details", "more more-block");
-    const needsFolder = state.families.files && !(state.fileFolders || []).length;
-    adv.open = advOpen == null ? needsFolder || !!(state.suggestions || []).length : advOpen;
+    adv.open = advOpen;
     adv.append(el("summary", "", "Avancé : sites, dossiers et applis"));
     adv.firstChild.addEventListener("click", () => { advOpen = !adv.open; });
     sec.append(adv);
@@ -251,7 +250,7 @@
         no.addEventListener("click", () => save({ dismissSuggestion: x.key }));
         li.append(t, yes, no); sl.append(li);
       }
-      out.append(sl);
+      adv.before(sl);   // an offer to answer stays in sight
     }
     if (!state.always.length) out.append(el("p", "muted small", "Rien pour l'instant. Coche « Toujours autoriser » sur une proposition pour ne plus avoir à la confirmer (jamais pour le clavier, l'impression, les séquences ou ce qui vient d'une page web)."));
     else {

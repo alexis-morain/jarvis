@@ -387,7 +387,7 @@
     const sel = $("ag-model");
     sel.innerHTML = "";
     sel.append(new Option(T("Ta liste de conversation (recommandé)"), ""));
-    for (const m of data.models) { const o = new Option(m.label, m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
+    for (const m of data.models) { const o = new Option(window.AiSetup.optionText(m), m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
     sel.value = a && a.model ? a.model.provider + "|" + (a.model.model || "") : "";
     if (sel.selectedIndex < 0) sel.value = "";
     $("ag-calls").value = (a && a.limits && a.limits.callsPerDay) || 20;

@@ -168,7 +168,7 @@
     const ms = $("asst-model");
     ms.innerHTML = "";
     // the list of Réglages > IA, its head selected: that is the model answering (no "Automatique", #445)
-    for (const m of o.models || []) ms.add(new Option(m.label, m.provider + "|" + m.model));
+    for (const m of o.models || []) ms.add(new Option(window.AiSetup.optionText(m), m.provider + "|" + m.model));
     if (o.model) ms.value = o.model.provider + "|" + o.model.model;
   }
   $("asst-model").addEventListener("change", async (e) => {

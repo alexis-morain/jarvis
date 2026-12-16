@@ -289,7 +289,7 @@ async function chooseModel(b, q) {
   const sel = document.createElement("select");
   sel.className = "turn-act turn-model"; sel.dataset.noi18n = ""; sel.setAttribute("aria-label", tr("Refaire avec…"));
   sel.add(new Option(tr("Choisis un modèle"), ""));
-  models.forEach((m, i) => sel.add(new Option(m.label, String(i))));
+  models.forEach((m, i) => sel.add(new Option(window.AiSetup.optionText(m), String(i))));
   sel.addEventListener("change", () => { if (sel.value) redo(q, models[Number(sel.value)]); });
   b.replaceWith(sel);
   sel.focus();

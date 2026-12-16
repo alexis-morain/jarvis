@@ -170,5 +170,16 @@
     return { zone: worst, label: BADGES[worst] || BADGES.other };
   }
 
-  window.AiSetup = { LOCAL_INFERERS, localInfererOf, AIS, WHISPER, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
+  // What a model is for someone who does not know its technical name (#554): always shown with that name after it
+  function friendly(e) {
+    if (e.provider === "gemini") return /lite/.test(e.model) ? "Gemini léger" : /flash/.test(e.model) ? "Gemini rapide" : /pro/.test(e.model) ? "Gemini avancé" : "Gemini";
+    if (e.provider === "local") return "Sur ce PC";
+    if (e.provider === "chrome") return "Chrome";
+    const p = placeOf(e);
+    return p.zone === "local" ? "Sur ce PC" : p.name || metaOf(e.provider).short;
+  }
+  // The text of a model in a list: "Gemini rapide · gemini-flash-latest"
+  const optionText = (e) => (e.label && !e.baseUrl && e.provider === "custom" ? e.label : (window.tr ? window.tr(friendly(e)) : friendly(e)) + (e.model ? " · " + e.model : ""));
+
+  window.AiSetup = { friendly, optionText, LOCAL_INFERERS, localInfererOf, AIS, WHISPER, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
 })();

@@ -251,21 +251,12 @@
     return paid ? { price: AiCatalog.priceText(p), free: false, info: paid + "." + more } : null;
   }
 
-  // What a model is for someone who does not know its technical name (#554): always shown with that name after it
-  function friendlyOf(e) {
-    if (e.provider === "gemini") return /lite/.test(e.model) ? "Gemini léger" : /flash/.test(e.model) ? "Gemini rapide" : /pro/.test(e.model) ? "Gemini avancé" : "Gemini";
-    if (e.provider === "local") return "Sur ce PC";
-    if (e.provider === "chrome") return "Chrome";
-    const p = AiSetup.placeOf(e);
-    return p.zone === "local" ? "Sur ce PC" : p.name || AiSetup.metaOf(e.provider).short;
-  }
+  const friendlyOf = AiSetup.friendly;
   const modelName = (e) => [el("strong", { textContent: friendlyOf(e) }), ...(e.model ? [" ", el("small", { className: "muted", textContent: e.model, dataset: { noi18n: "" } })] : [])];
   function modelLabel(e) {
-    if (e.label && e.provider !== "chrome" && e.provider !== "local") return e.label;
     if (e.provider === "chrome") return "Chrome (reconnaissance vocale de la page)";
     if (e.provider === "local") return "Ce PC (whisper.cpp)";
-    const p = AiSetup.placeOf(e);
-    return (p.name || AiSetup.metaOf(e.provider).short) + (e.model ? " · " + e.model : "");
+    return AiSetup.optionText(e);
   }
   function untilText(ms) {
     const d = new Date(ms), now = new Date();
@@ -1010,7 +1001,7 @@
         // the server keeps at least one model in each list
         tool("×", items.length === 1 ? "Garde au moins un modèle dans chaque liste." : "Retirer ce modèle de la liste", items.length === 1, () => items.splice(i, 1)))));
       const free = compatible.filter((x) => !items.some((y) => y.provider === x.provider && y.model === x.model && y.baseUrl === x.baseUrl));
-      pick.replaceChildren(new Option(t("+ Ajouter un modèle"), ""), ...free.map((m, k) => new Option(t(friendlyOf(m)) + (m.model ? " · " + m.model : ""), String(k))));
+      pick.replaceChildren(new Option(t("+ Ajouter un modèle"), ""), ...free.map((m, k) => new Option(AiSetup.optionText(m), String(k))));
       pick.hidden = !free.length;
       pick.onchange = () => { const m = free[Number(pick.value)]; if (pick.value === "" || !m) return; items.push(m); done(); };
     };
