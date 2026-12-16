@@ -1,6 +1,6 @@
 {
   "name": "jarvis",
-  "version": "1.58.0",
+  "version": "1.58.1",
   "description": "Free voice assistant for Windows, macOS and Linux, in 10 languages: push-to-talk, meeting notes with live transcription, calendar, focus mode. Powered by Chrome speech recognition and Gemini.",
   "main": "server.js",
   "private": true,
