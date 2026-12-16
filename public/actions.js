@@ -55,7 +55,7 @@
   const MODES = [
     ["ask", "Demander à chaque fois", "Chaque action t'est proposée avant de partir (les lectures et recherches exceptées)."],
     ["edits", "Accepter les modifications de fichiers", "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé."],
-    ["smart", "Intelligent : demander pour les actions risquées", "Tout part tout de suite, sauf ce qui supprime, va sur internet, installe, touche au système ou sort des dossiers autorisés."],
+    ["smart", "Intelligent : demander pour les actions risquées", "Tout part tout de suite, sauf ce qui supprime, envoie, paie, publie ou connecte, va sur internet, installe, touche au système ou sort des dossiers autorisés."],
     ["auto", "Autonome : tout autoriser", "Rien n'est demandé. À réserver aux tâches que tu surveilles."],
   ];
   const KNOWN = { downloads: "Téléchargements", desktop: "Bureau", pictures: "Images", screenshots: "Captures d'écran", documents: "Documents" };
@@ -121,7 +121,7 @@
     sec.append(fams);
 
     sec.append(el("h3", "", "Autorisations"));
-    sec.append(el("p", "muted small", "Pour Jarvis et tous les agents. Une action proposée après la lecture d'une page web ou d'une fenêtre est toujours redemandée, quel que soit le mode."));
+    sec.append(el("p", "muted small", "Pour Jarvis et tous les agents. Une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée, quel que soit le mode. Les clics et les touches dans la fenêtre où Jarvis agit suivent le mode choisi."));
     const modes = el("div", "pc-modes");
     for (const [id, label, help] of MODES) {
       const row = el("label", "check-row");
@@ -361,7 +361,7 @@
     const log = $("log");
     const card = el("div", "msg tool-card");
     const mine = p.kind === "main";   // the piloted browser is the user's for a moment (#508)
-    card.append(el("div", "tool-head", mine ? "À toi de jouer" : "Jarvis veut agir sur l'ordinateur"));
+    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Jarvis te montre où cliquer" : "Jarvis veut agir sur l'ordinateur"));
     // one line per element, so each sentence is translated on its own (i18n.js rules)
     if (p.summary) {
       const s = el("div", "pc-summary");
@@ -398,7 +398,7 @@
     if (p.sensitive) card.insertBefore(el("p", "pc-hint", "Action sensible : pour confirmer à la voix, dis « je confirme »."), actions);
     if (mine) card.insertBefore(el("p", "muted small", "Jarvis est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini."), actions);
     const no = el("button", "link-btn", mine ? "Abandonner" : "Annuler"); no.type = "button";
-    const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : "Confirmer"); ok.type = "button";
+    const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : "Confirmer"); ok.type = "button";
     actions.append(no, ok);
 
     // A card left alone expires (the server refuses it too): a confirmation long after the request is not a confirmation (#224).
@@ -406,14 +406,14 @@
     const finish = () => { clearTimeout(expiry); ok.remove(); no.remove(); if (alwaysBox) alwaysBox.disabled = true; if (window.pendingToolConfirm === voice) window.pendingToolConfirm = null; };
     const run = async (by) => {
       ok.disabled = no.disabled = true;
-      status.textContent = T("En cours…");
+      status.textContent = T(p.kind === "guide" ? "Suis le cercle violet à l'écran : c'est toi qui cliques." : "En cours…");
       const r = await api("POST", "/api/actions/confirm", { id: p.id, by, always: !!(alwaysBox && alwaysBox.checked) });
       finish();
       card.classList.add(r.error ? "failed" : "done");
       setStatus(status, r.error ? "✗" : "✓", r.error || r.message || "C'est fait.");
       if (r.undo) undoLink(card);
       // a command's output goes back to Jarvis, even a failed one (#478); so does the page the user was busy with
-      if ((p.kind === "commande" || (mine && !r.error)) && window.followToolResult) window.followToolResult(p);
+      if ((p.kind === "commande" || (mine && !r.error) || r.again) && window.followToolResult) window.followToolResult(p);
     };
     // Voice: "oui" is enough for simple actions; sensitive ones (keyboard, browser forms, after a web page) need "je confirme".
     const voice = async (text) => {
@@ -429,6 +429,7 @@
     ok.addEventListener("click", () => run("clic"));
     no.addEventListener("click", () => { finish(); api("POST", "/api/actions/cancel", { id: p.id }); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
     window.pendingToolConfirm = voice;
+    if (p.autoStart) run("mode");   // a guide only shows (#526)
   };
 
   // ---- banner and emergency stop ----

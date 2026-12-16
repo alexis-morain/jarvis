@@ -279,7 +279,7 @@
   // an MCP tool or a command returns data: Jarvis answers with it right away (given to the model as untrusted data);
   // the piloted browser given back (#508): it reads the page and goes on
   window.followToolResult = (p) => {
-    const text = p.kind === "main" ? "C'est fait, continue." : "Réponds-moi avec le résultat de l'outil.";
+    const text = p.kind === "main" ? "C'est fait, continue." : p.kind === "guide" ? "C'est cliqué, montre-moi la suite." : "Réponds-moi avec le résultat de l'outil.";
     const ask = (n) => {
       if (typeof busy !== "undefined" && busy && n < 50) return setTimeout(() => ask(n + 1), 200);
       handleUserText(window.tr ? window.tr(text) : text);
