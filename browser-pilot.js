@@ -28,11 +28,31 @@ function findChrome() {
 }
 
 const isOpen = () => !!(proc && ws && ws.readyState === 1);
+
+// ---- the user's turn (#508): a sign-in or a captcha is theirs ----
+// While they act, every order to the page is refused here, at the only way out: nothing is read, nothing is kept.
+let paused = false, pauseTimer = null;
+async function pause(ms) {
+  if (!isOpen()) return;
+  try { await send("Page.bringToFront"); await send("Page.disable"); } catch (_) {}
+  paused = true;
+  clearTimeout(pauseTimer);
+  pauseTimer = setTimeout(resume, ms);
+  pauseTimer.unref();
+}
+function resume() {
+  clearTimeout(pauseTimer);
+  if (!paused) return;
+  paused = false;
+  if (isOpen()) send("Page.enable").catch(() => {});
+}
+const isPaused = () => paused;
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 function send(method, params = {}, timeout = 15000) {
   return new Promise((resolve, reject) => {
     if (!isOpen()) return reject(new Error("closed"));
+    if (paused) return reject(new Error("paused"));
     const id = ++seq;
     const t = setTimeout(() => { calls.delete(id); reject(new Error("timeout")); }, timeout);
     calls.set(id, (m) => { clearTimeout(t); m.error ? reject(new Error(m.error.message || "cdp")) : resolve(m.result || {}); });
@@ -91,7 +111,7 @@ async function currentHostOk() {
   if (!allowedHost(c.host)) return { error: "Le site " + c.host + " n'est pas dans les domaines autorisés du navigateur piloté." };
   return {};
 }
-const wrap = (f) => async (...a) => { try { return await f(...a); } catch (e) { return { error: e && e.message === "timeout" ? "Le navigateur piloté ne répond pas." : "L'action dans le navigateur piloté a échoué." }; } };
+const wrap = (f) => async (...a) => { try { return await f(...a); } catch (e) { return { error: e && e.message === "paused" ? "C'est à toi de jouer dans le navigateur piloté : clique d'abord sur « C'est fait, continue »." : e && e.message === "timeout" ? "Le navigateur piloté ne répond pas." : "L'action dans le navigateur piloté a échoué." }; } };
 
 const open = wrap(async (url) => {
   const s = await start();
@@ -117,7 +137,10 @@ const read = wrap(async () => {
       .slice(0, 40).map((e) => ({ label: label(e).trim().slice(0, 80), name: (e.name || "").slice(0, 60), type: e.type || e.tagName.toLowerCase() }));
     const buttons = [...document.querySelectorAll("button,a,[role=button],input[type=submit],input[type=button]")].filter(vis)
       .map((e) => (e.innerText || e.value || e.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 60)).filter(Boolean);
-    return { title: document.title, url: location.href, text: (document.body ? document.body.innerText : "").slice(0, 7000), fields, buttons: [...new Set(buttons)].slice(0, 60) };
+    // what only the user can do: a sign-in, or a captcha big enough to be one to solve (not the invisible badge)
+    const captcha = [...document.querySelectorAll("iframe")].some((e) => { const r = e.getBoundingClientRect(); return r.width > 200 && r.height > 60 && /recaptcha|hcaptcha|turnstile|challenges\.cloudflare|captcha/i.test(e.src || ""); });
+    const blocked = captcha ? "captcha" : [...document.querySelectorAll("input[type=password]")].some(vis) ? "connexion" : "";
+    return { blocked, title: document.title, url: location.href, text: (document.body ? document.body.innerText : "").slice(0, 7000), fields, buttons: [...new Set(buttons)].slice(0, 60) };
   });
   return { ok: true, ...v };
 });
@@ -194,6 +217,8 @@ const submit = wrap(async () => {
 });
 
 function close() {
+  paused = false;
+  clearTimeout(pauseTimer);
   try { if (ws) ws.close(); } catch (_) {}
   ws = null;
   for (const [, c] of calls) c({ error: { message: "closed" } });
@@ -202,4 +227,4 @@ function close() {
   return Promise.resolve({ ok: true, message: "Navigateur piloté fermé." });
 }
 
-module.exports = { init, open, read, click, fill, submit, close, isOpen, findChrome };
+module.exports = { init, open, read, click, fill, submit, close, pause, resume, isPaused, isOpen, findChrome };

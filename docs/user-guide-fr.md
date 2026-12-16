@@ -187,13 +187,14 @@ Jarvis peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Rég
 - **Lire la fenêtre active** ou le **presse-papiers** (Windows, texte seulement) et l'envoyer à l'IA pour te répondre.
 - **Clavier et clics** dans une appli de ta liste (Windows) : écrire un texte, appuyer sur une touche d'une liste fermée (Ctrl + S, Tab, Entrée…), faire défiler, cliquer sur un bouton ou remplir un champ par son nom.
 - **Séquences** : un plan d'étapes numérotées (jusqu'à 15) que tu valides en une fois ; Jarvis s'arrête à la première étape qui échoue.
-- **Navigateur piloté** : un Chrome à part, avec son propre profil vide (aucun de tes comptes ni mots de passe), pour ouvrir une page, la lire, cliquer, remplir un champ et envoyer un formulaire.
+- **Navigateur piloté** : un Chrome à part, avec son propre profil vide (aucun de tes comptes ni mots de passe), pour ouvrir une page, la lire, cliquer, remplir un champ et envoyer un formulaire. S'il faut se connecter ou passer un captcha, Jarvis te passe la main : il ne lit plus rien dans ce navigateur jusqu'à ce que tu cliques sur **C'est fait, continue** (ou que tu le dises), puis reprend où il en était.
 
 **Rien ne se fait sans toi** : chaque action s'affiche dans la discussion (« Jarvis veut agir sur l'ordinateur ») avec **Confirmer** / **Annuler** ; tu peux aussi répondre « oui » à la voix. Pour les actions sensibles (clavier, formulaires, ou tout ce qui est proposé après la lecture d'une page web), dis « je confirme ».
 **Toujours autoriser** : sur une proposition d'ouverture ou de téléchargement, coche la case pour ne plus avoir à confirmer ce type d'action sur cette cible (cette appli, ce site, ce dossier). La liste est dans les réglages, où tu peux tout retirer. Jamais pour le clavier, l'impression, les séquences ni ce qui vient d'une page web.
 **Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; jamais de commande libre (invite de commandes, PowerShell), d'installation, de mot de passe ni de paiement ; Jarvis refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
 **Arrêt d'urgence** : **Ctrl + Alt + Échap** (Windows), le bouton **Arrêter** du bandeau orange qui s'affiche pendant une action, ou « stop Jarvis » à la voix.
 **Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Jarvis\actions.log` ; **Afficher le journal** dans les réglages.
+**Activité** : le bouton en bas de l'accueil montre ce que Jarvis et les agents ont fait ces 90 derniers jours (ordinateur, fichiers, commandes, web, outils MCP, envois), qui l'a fait, sur quoi, et si tu l'avais validé. Le contenu des messages et les clés n'y sont jamais.
 Sur macOS et Linux, l'impression, la lecture d'écran et le clavier ne sont pas encore disponibles.
 
 ## Plugins MCP

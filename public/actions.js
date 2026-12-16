@@ -360,7 +360,8 @@
     }
     const log = $("log");
     const card = el("div", "msg tool-card");
-    card.append(el("div", "tool-head", "Jarvis veut agir sur l'ordinateur"));
+    const mine = p.kind === "main";   // the piloted browser is the user's for a moment (#508)
+    card.append(el("div", "tool-head", mine ? "À toi de jouer" : "Jarvis veut agir sur l'ordinateur"));
     // one line per element, so each sentence is translated on its own (i18n.js rules)
     if (p.summary) {
       const s = el("div", "pc-summary");
@@ -395,8 +396,9 @@
       card.insertBefore(row, actions);
     }
     if (p.sensitive) card.insertBefore(el("p", "pc-hint", "Action sensible : pour confirmer à la voix, dis « je confirme »."), actions);
-    const no = el("button", "link-btn", "Annuler"); no.type = "button";
-    const ok = el("button", "pill-btn primary", "Confirmer"); ok.type = "button";
+    if (mine) card.insertBefore(el("p", "muted small", "Jarvis est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini."), actions);
+    const no = el("button", "link-btn", mine ? "Abandonner" : "Annuler"); no.type = "button";
+    const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : "Confirmer"); ok.type = "button";
     actions.append(no, ok);
 
     // A card left alone expires (the server refuses it too): a confirmation long after the request is not a confirmation (#224).
@@ -410,6 +412,8 @@
       card.classList.add(r.error ? "failed" : "done");
       setStatus(status, r.error ? "✗" : "✓", r.error || r.message || "C'est fait.");
       if (r.undo) undoLink(card);
+      // a command's output goes back to Jarvis, even a failed one (#478); so does the page the user was busy with
+      if ((p.kind === "commande" || (mine && !r.error)) && window.followToolResult) window.followToolResult(p);
     };
     // Voice: "oui" is enough for simple actions; sensitive ones (keyboard, browser forms, after a web page) need "je confirme".
     const voice = async (text) => {
@@ -421,6 +425,7 @@
       }
       await run("voix");
     };
+    voice.handover = mine;   // "c'est fait" said aloud answers this card only (app.js)
     ok.addEventListener("click", () => run("clic"));
     no.addEventListener("click", () => { finish(); api("POST", "/api/actions/cancel", { id: p.id }); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
     window.pendingToolConfirm = voice;

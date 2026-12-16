@@ -1139,7 +1139,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
   let turn = null;
   try {
     if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Jarvis" (actions.js)
-    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|jarvis|confirme))*$/.test(normalize(text))) {
+    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|jarvis|confirme))*$/.test(normalize(text))
+      || (window.pendingToolConfirm && window.pendingToolConfirm.handover && /^(c est (fait|fini|bon)|j ai fini|continue|reprends)( (continue|tu peux continuer|jarvis|merci))*$/.test(normalize(text)))) {
       addMsg("user", text);
       await window.pendingToolConfirm(text);
       return;

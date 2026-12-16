@@ -208,7 +208,7 @@
     const bubble = shown ? say("assistant", shown) : null;
     if (bubble && r.sent) { const acts = el("div", "msg-acts"); acts.append(window.TurnUI.sentLink(r.sent)); bubble.append(acts); }
     if (r.draft) draftBox(r.draft);
-    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: () => ask(T("Réponds-moi avec le résultat de l'outil.")) });
+    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : "Réponds-moi avec le résultat de l'outil.")) });
     // what it keeps (#493): the window is outside content, so a memory is always a card
     for (const m of r.memorized || []) note(T("Retenu : " + m));
     for (const m of r.forgotten || []) note(T("Oublié : " + m));

@@ -1910,3 +1910,13 @@ html[data-view="code"] .stage, html[data-view="code"] #new-session-btn, html[dat
 .learn-steps > * { display: block; text-decoration: none; }
 .learn-steps del { background: var(--etat-erreur-fond); }
 .learn-steps ins { background: var(--lav); }
+
+/* activity window (activity-ui.js, #507) */
+.home-foot { display: flex; justify-content: center; margin: var(--espace-24) 0 var(--espace-16); }
+.act-box { max-width: 680px; }
+.act-filters { flex-wrap: wrap; margin: var(--espace-12) 0; }
+.act-day { list-style: none; margin: 0; padding: 0; }
+.act-item { display: flex; gap: var(--espace-12); align-items: baseline; padding: var(--espace-6) 0; border-top: 1px solid var(--line); }
+.act-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.act-item time, .act-status { flex: none; }
+.act-error .act-status, .act-refused .act-status { color: var(--couleur-orange-600); }
