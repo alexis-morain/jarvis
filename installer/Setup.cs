@@ -132,6 +132,7 @@ static class JarvisSetup
         { "claude-agents.js", "claude-agents.js" },
         { "harnais-store.js", "harnais-store.js" },
         { "app-code.js", "app-code.js" },
+        { "code-sessions.js", "code-sessions.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },
