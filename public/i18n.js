@@ -1968,6 +1968,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Rapide": "Fast",
     "Équilibré": "Balanced",
     "Précis": "Accurate",
+    // Harnesses: the way back (#518)
+    "Revenir en arrière": "Go back",
+    "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "Put {h} back in its original location? What was added since is kept. Close {h} before continuing.",
+    "{h} : copie et vérification en cours…": "{h}: copying and checking…",
+    "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} is back in its original location. The Jarvis folder is archived, nothing was deleted.",
+    "Ce harnais est déjà à son emplacement d'origine.": "This harness is already in its original location.",
   };
   // sentences with a variable part
   const RULES = [
@@ -1988,6 +1994,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Je cherche dans (.+)…$/, "Searching $1…"],
     // a skill corrected (#513)
     [/^Skill corrigé : (.+)$/, "Skill corrected: $1"],
+    // Harnesses: the way back (#518)
+    [/^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$/, "Another folder already exists in the original location, nothing changed: $1"],
+    [/^Retour impossible, rien n'a changé\. Ferme (.+), puis réessaie \((.*)\)\.$/, "Could not go back, nothing changed. Close $1, then try again ($2)."],
     // App Code (#457): the length of a message
     [/^Message trop long \((\d+) caractères, (\d+) au plus\)\.$/, "Message too long ($1 characters, $2 at most)."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)

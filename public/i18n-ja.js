@@ -2578,3 +2578,14 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Équilibré": "バランス型",
   "Précis": "高精度",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Revenir en arrière": "元に戻す",
+  "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "{h} を元の場所に戻す？その後に追加した内容は残ります。続ける前に {h} を閉じてね。",
+  "{h} : copie et vérification en cours…": "{h}：コピーと確認中…",
+  "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} は元の場所に戻りました。Jarvis のフォルダーはアーカイブされ、何も削除されていません。",
+  "Ce harnais est déjà à son emplacement d'origine.": "このハーネスはすでに元の場所にあります。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "元の場所に別のフォルダーがすでにあるため、何も変更していません：$1",
+  "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "元に戻せませんでした。何も変更していません。$1 を閉じてもう一度試してね（$2）。",
+});

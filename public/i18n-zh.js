@@ -2578,3 +2578,14 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Équilibré": "均衡",
   "Précis": "精准",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+  "Revenir en arrière": "还原",
+  "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "将 {h} 放回原来的位置？此后添加的内容会保留。继续之前请关闭 {h}。",
+  "{h} : copie et vérification en cours…": "{h}：正在复制并校验…",
+  "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} 已回到原来的位置。Jarvis 文件夹已归档，未删除任何内容。",
+  "Ce harnais est déjà à son emplacement d'origine.": "此工具已在原来的位置。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "原来的位置已有另一个文件夹，未作任何更改：$1",
+  "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "无法还原，未作任何更改。请关闭 $1 后重试（$2）。",
+});

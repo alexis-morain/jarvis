@@ -2578,3 +2578,14 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Équilibré": "ভারসাম্যপূর্ণ",
   "Précis": "নির্ভুল",
 });
+Object.assign(I18N_PACKS.bn.strings, {
+  "Revenir en arrière": "আগের অবস্থায় ফেরাও",
+  "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "{h}-কে তার মূল জায়গায় ফেরাবে? তারপর যা যোগ হয়েছে তা থাকবে। এগোনোর আগে {h} বন্ধ করো।",
+  "{h} : copie et vérification en cours…": "{h}: কপি ও যাচাই চলছে…",
+  "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} তার মূল জায়গায় ফিরেছে। Jarvis ফোল্ডারটি আর্কাইভ করা হয়েছে, কিছুই মোছা হয়নি।",
+  "Ce harnais est déjà à son emplacement d'origine.": "এই হারনেসটি ইতিমধ্যে তার মূল জায়গায় আছে।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "মূল জায়গায় ইতিমধ্যে অন্য একটি ফোল্ডার আছে, কিছুই বদলায়নি: $1",
+  "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "ফেরানো যায়নি, কিছুই বদলায়নি। $1 বন্ধ করে আবার চেষ্টা করো ($2)।",
+});
