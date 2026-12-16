@@ -159,6 +159,10 @@
   // the field grows with the text, up to about ten lines, then scrolls
   const fitTask = () => { const ta = $("focus-task"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 240) + "px"; };
   $("focus-task").addEventListener("input", fitTask);
+  // the task being written survives a reload (#554), until its focus starts
+  const DRAFT = "jarvis.focusDraft";
+  $("focus-task").value = localStorage.getItem(DRAFT) || "";
+  $("focus-task").addEventListener("input", () => { const v = $("focus-task").value; if (v.trim()) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); });
 
   // The focus agent (#311): who cuts up the task and writes the wrap-up, remembered between sessions
   const agentPicker = window.AgentPicker && $("focus-agent") ? window.AgentPicker({ app: "focus" }) : null;
@@ -175,6 +179,7 @@
     btn.textContent = "Démarrer le focus";
     if (r.error) { $("focus-msg").textContent = r.error; return; }
     $("focus-task").value = "";
+    localStorage.removeItem(DRAFT);
     fitTask();
   });
   $("focus-stop").addEventListener("click", () => post("/api/focus/stop"));

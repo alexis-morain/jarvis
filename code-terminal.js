@@ -141,7 +141,7 @@ async function open(o) {
   const env = { ...process.env, PWD: o.cwd, ...(o.env || {}), ...(given.env || {}), TERM: "xterm-256color", COLORTERM: "truecolor", ...(c.shell ? { SHELL: c.shell } : {}) };
   let child;
   try { child = spawn(c.cmd, c.args, { cwd: o.cwd, env, windowsHide: true, windowsVerbatimArguments: !!c.verbatim, stdio: ["pipe", "pipe", "pipe"] }); }
-  catch (_) { clean(); return { error: "Impossible de lancer le harnais." }; }
+  catch (_) { clean(); return { error: "Impossible de lancer l'outil de code." }; }
 
   const t = { o, child, given: o.given || {}, files: given, taken: (sid) => [...terms.values()].some((x) => x !== t && x.sid === sid), framed: c.framed, watch: w, token, chunks: [], size: 0, seen: 0, modes: new Map(), client: null, state: "open", sid: o.sid || "", at: Date.now(), cols: size.cols, rows: size.rows, tty: "", head: c.framed ? null : "", tail: "", ended: false, code: null };
   terms.delete(o.key);
@@ -223,7 +223,7 @@ const stateOf = (key) => { const t = live(key); return t ? t.state : ""; };
 
 function write(key, data) {
   const t = live(key);
-  if (!t) return { error: "Le harnais de cette session est arrêté." };
+  if (!t) return { error: "L'outil de code de cette session est arrêté." };
   const b = Buffer.from(String(data == null ? "" : data), "utf8");
   if (!b.length) return { ok: true };
   if (b.length > MAX_INPUT) return { error: "Texte trop long pour le terminal." };
@@ -232,7 +232,7 @@ function write(key, data) {
 }
 function resize(key, o) {
   const t = live(key);
-  if (!t) return { error: "Le harnais de cette session est arrêté." };
+  if (!t) return { error: "L'outil de code de cette session est arrêté." };
   const s = sizeOf(o);
   t.cols = s.cols; t.rows = s.rows;
   if (t.framed) { const b = Buffer.alloc(4); b.writeUInt16LE(s.cols, 0); b.writeUInt16LE(s.rows, 2); t.child.stdin.write(frame("r", b)); }

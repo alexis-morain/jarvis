@@ -180,7 +180,7 @@ function cmdArg(arg) {
 // break inside an argument: there, line breaks become spaces.
 function spawnSpec(command, args, platform = process.platform, env = process.env) {
   const file = resolveInPath(command, platform, env);
-  if (!file) return { error: "Impossible de lancer le harnais : commande introuvable." };
+  if (!file) return { error: "Impossible de lancer l'outil de code : commande introuvable." };
   if (platform === "win32" && /\.(cmd|bat)$/i.test(file)) {
     const line = [file.replace(CMD_META_RE, "^$1"), ...args.map((a) => cmdArg(String(a).replace(/\r?\n|\r/g, " ")))].join(" ");
     return { cmd: env.ComSpec || env.COMSPEC || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true };

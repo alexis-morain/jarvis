@@ -227,6 +227,7 @@ function showView(v) {
   if ($("code")) { $("code").hidden = view !== "code"; if (view === "code" && window.CodeView) window.CodeView.refresh(); }
   $("view-notes").classList.toggle("on", notes);
   $("view-dialog").classList.toggle("on", view === "dialog");
+  for (const [id, on] of [["view-notes", notes], ["view-dialog", view === "dialog"], ["home-btn", view === "home"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
   if (view !== "home") localStorage.setItem("jarvis.view", view);
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
@@ -685,13 +686,15 @@ const liveBtn = document.createElement("button");
 liveBtn.type = "button";
 liveBtn.id = "tr-live";
 liveBtn.className = "tr-live";
-liveBtn.textContent = "En direct";
+liveBtn.hidden = true;
 liveBtn.title = "Transcription en direct : le texte apparaît pendant que les gens parlent, puis la transcription par morceaux le remplace. Si le direct ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.";
 $("tr-copy").before(liveBtn);
 function renderLiveToggle() {
   const on = !!recState.liveMode;
   liveBtn.classList.toggle("on", on);
-  liveBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  liveBtn.textContent = on ? "Arrêter le direct" : "Afficher le texte en direct";
+  // it changes how this recording is transcribed: nothing to show on a finished meeting (#554)
+  liveBtn.hidden = !(openNote && recState.active && recState.recording && recState.id === openNote.id);
 }
 liveBtn.addEventListener("click", async () => {
   const mode = recState.liveMode ? "chunks" : "live";
@@ -788,10 +791,11 @@ function renderTranscript(jump) {
     bubble.append(head);
     for (const s of segs) bubble.append(segmentPart(s));
     if (!me) {
-      const av = document.createElement("img");
+      // a person, never Jarvis's sphere: someone else is talking (#554)
+      const av = document.createElement("span");
       av.className = "tseg-avatar";
-      av.src = "/icon-192.png";
-      av.alt = "";
+      av.setAttribute("aria-hidden", "true");
+      av.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
       row.appendChild(av);
     }
     row.appendChild(bubble);
@@ -1089,6 +1093,7 @@ function applyNoteView() {
     const on = b.dataset.v === v;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;   // one stop for Tab, the arrows do the rest
   }
   if (avail) card.hidden = v !== "enh";
   editor.hidden = v === "enh";
@@ -1099,6 +1104,16 @@ $("note-viewtog").addEventListener("click", (e) => {
   localStorage.setItem("jarvis.noteView." + openNote.id, b.dataset.v);
   applyNoteView();
   if (b.dataset.v === "mine") editor.focus();
+});
+$("note-viewtog").addEventListener("keydown", (e) => {
+  const tabs = [...$("note-viewtog").querySelectorAll("button[data-v]")], i = tabs.indexOf(document.activeElement);
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key] * (document.documentElement.dir === "rtl" ? -1 : 1);
+  const to = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+  if (i < 0 || to < 0 || !openNote) return;
+  e.preventDefault();
+  localStorage.setItem("jarvis.noteView." + openNote.id, tabs[to].dataset.v);
+  applyNoteView();
+  tabs[to].focus();
 });
 // Lines the AI marks with ◆ come from the user's notes; without any marker, match them by similarity.
 function markMine(root, notes) {

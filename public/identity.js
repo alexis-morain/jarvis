@@ -155,7 +155,6 @@
   const close = () => { modal.hidden = true; };
   modal.querySelector(".modal-x").addEventListener("click", close);
   modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
 
   const field = (label, child) => { const f = el("div", "field"); f.append(el("span", "field-label", label), child); return f; };
   function edit(id) {

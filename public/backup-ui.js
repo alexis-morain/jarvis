@@ -19,7 +19,7 @@
 
   const keys = el("input"), keysRow = el("label", "check-row"), priv = el("p", "warn", "Garde ce fichier pour toi : avec lui, n'importe qui peut utiliser tes clés et tes accès. Ne l'envoie à personne.");
   keys.type = "checkbox"; keys.id = "backup-keys"; priv.hidden = true;
-  keysRow.append(keys, " ", el("span", "", "Inclure mes clés et mes accès (clés API, plugins MCP, connecteurs, agenda)"));
+  keysRow.append(keys, " ", el("span", "", "Inclure mes clés et mes accès (clés API, outils externes, services, agenda)"));
   keys.addEventListener("change", () => { priv.hidden = !keys.checked; });
   const file = el("input"), found = el("div", "warn-box"), msg = el("p", "ok-msg");
   file.type = "file"; file.accept = ".zip,application/zip"; file.hidden = true;

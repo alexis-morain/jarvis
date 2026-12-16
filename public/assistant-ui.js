@@ -36,19 +36,23 @@
     box.append(I.avatarEl(it, 34));
   }
   if (window.Identity) window.Identity.onChange(identity);
+  // an example fills the field, the user sends it
+  for (const b of document.querySelectorAll("#asst-empty button")) b.addEventListener("click", () => { $("asst-input").value = b.textContent; $("asst-input").dispatchEvent(new Event("input")); $("asst-input").focus(); });
 
   function showState(s) {
     state = s || { ready: false };
     $("asst-shot").hidden = !!state.windows;
     if (state.error) {
-      $("asst-title").textContent = "";
+      $("asst-ctx").hidden = false;
+      $("asst-title").textContent = $("asst-hint").textContent = "";
       $("asst-meta").textContent = T(state.error);
       $("asst-thumb").hidden = true;
       return;
     }
+    $("asst-ctx").hidden = !state.ready && !!state.windows;   // on Mac and Linux it holds the capture button
+    $("asst-hint").textContent = T(state.ready ? "Pose ta question sur cette fenêtre." : state.windows ? "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer." : "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.");
     if (!state.ready) {
-      $("asst-title").textContent = "";
-      $("asst-meta").textContent = T(state.windows ? "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer." : "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.");
+      $("asst-title").textContent = $("asst-meta").textContent = "";
       $("asst-thumb").hidden = true;
       return;
     }
@@ -164,7 +168,7 @@
     const ms = $("asst-model");
     ms.innerHTML = "";
     // the list of Réglages > IA, its head selected: that is the model answering (no "Automatique", #445)
-    for (const m of o.models || []) ms.add(new Option(m.label, m.provider + "|" + m.model));
+    for (const m of o.models || []) ms.add(new Option(window.AiSetup.optionText(m), m.provider + "|" + m.model));
     if (o.model) ms.value = o.model.provider + "|" + o.model.model;
   }
   $("asst-model").addEventListener("change", async (e) => {

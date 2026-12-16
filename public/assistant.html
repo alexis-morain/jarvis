@@ -16,7 +16,7 @@
     .asst-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .asst-who b { font-size: var(--taille-16); color: var(--ink); }
     .asst-who small { color: var(--muted); font-size: var(--taille-12); }
-    .asst-ctx { display: flex; gap: var(--espace-12); align-items: center; padding: var(--espace-8) var(--espace-16); background: var(--lav-2); border-bottom: var(--trait-1) solid var(--line); font-size: var(--taille-13); color: var(--muted); }
+    .asst-ctx { display: flex; gap: var(--espace-12); align-items: center; padding: var(--espace-8) var(--espace-16); background: var(--lav-2); border-bottom: var(--trait-1) solid var(--line); font-size: var(--taille-14); color: var(--muted); }
     .asst-ctx img { width: 72px; height: 48px; object-fit: cover; object-position: top; border-radius: var(--arrondi-8); border: var(--trait-1) solid var(--line); flex: none; cursor: zoom-in; }
     .asst-ctx-text { min-width: 0; flex: 1; }
     .asst-ctx-title { display: block; color: var(--ink); font-weight: var(--graisse-semi-gras); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -37,7 +37,13 @@
     .asst-bar textarea:focus, .asst-draft textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
     .asst-bar .icon-btn { width: 40px; height: 40px; flex: none; }
     .asst-bar .icon-btn.on { border-color: var(--accent); color: var(--accent); }
-    .asst-dots { align-self: flex-start; color: var(--muted); font-size: var(--taille-13); }
+    /* nothing asked yet (#554): what to do, in the middle, instead of a blank */
+    .asst-log:empty { flex: none; padding: 0; }
+    .asst-log:not(:empty) + .asst-empty { display: none; }
+    .asst-empty { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--espace-8); padding: var(--espace-16); text-align: center; }
+    .asst-empty p { margin: 0 0 var(--espace-8); max-width: 34ch; font-size: var(--taille-16); line-height: 1.5; color: var(--ink); }
+    .asst-empty small { font-size: var(--taille-12); color: var(--muted); }
+    .asst-dots { align-self: flex-start; color: var(--muted); font-size: var(--taille-14); }
     .asst-zoom { position: fixed; inset: 0; background: var(--couleur-encre-voile-25); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: var(--espace-16); z-index: 5; cursor: zoom-out; }
     .asst-opts { display: flex; gap: var(--espace-12); padding: var(--espace-6) var(--espace-16); border-bottom: var(--trait-1) solid var(--line); background: var(--fond-surface); font-size: var(--taille-12); color: var(--muted); }
     .asst-opts label { display: flex; align-items: center; gap: var(--espace-6); min-width: 0; flex: 1; }
@@ -61,15 +67,22 @@
     <label><span>Modèle</span><select id="asst-model" data-noi18n></select></label>
     <label><span>Agent</span><span id="asst-agent" class="asst-agent"></span></label>
   </div>
-  <section class="asst-ctx" id="asst-ctx">
+  <section class="asst-ctx" id="asst-ctx" hidden>
     <img id="asst-thumb" alt="" hidden />
     <div class="asst-ctx-text">
       <span id="asst-title" class="asst-ctx-title" data-noi18n></span>
-      <span id="asst-meta">Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer.</span>
+      <span id="asst-meta"></span>
     </div>
     <button type="button" id="asst-shot" class="btn-ghost" hidden>Capturer l'écran</button>
   </section>
   <div id="asst-log" class="asst-log" aria-live="polite"></div>
+  <div id="asst-empty" class="asst-empty">
+    <p id="asst-hint"></p>
+    <small>Par exemple :</small>
+    <button type="button" class="pill-btn">Résume cette page en 3 points</button>
+    <button type="button" class="pill-btn">Prépare une réponse à ce mail</button>
+    <button type="button" class="pill-btn">Explique-moi ce message d'erreur</button>
+  </div>
   <div id="asst-card" class="asst-card" hidden>
     <span id="asst-card-text"></span>
     <small>Rien n'est envoyé : tu relis, puis tu envoies toi-même. Arrêt d'urgence : Ctrl + Alt + Échap.</small>
@@ -86,6 +99,7 @@
   <script src="/i18n.js"></script>
   <script src="/platform.js"></script>
   <script src="/identity.js"></script>
+  <script src="/ai-setup.js"></script>
   <script src="/rich-select.js"></script>
   <script src="/agent-picker.js"></script>
   <script src="/ask-card.js"></script>

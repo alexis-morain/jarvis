@@ -20,6 +20,10 @@
     document.documentElement.classList.add("welcoming");   // the update chip waits until the guide is closed
     for (const s of box.querySelectorAll(".wel-step")) s.hidden = s.dataset.step !== step;
     box.querySelectorAll(".wel-dots li").forEach((li, i) => li.classList.toggle("on", i <= STEPS.indexOf(step)));
+    const n = STEPS.indexOf(step) + 1, title = $("wel-title-" + step);
+    box.querySelector(".wel-box").setAttribute("aria-labelledby", title.id);
+    $("wel-count").textContent = `Étape ${n} sur ${STEPS.length}`;
+    title.focus({ preventScroll: true });   // the button that led here is gone
     if (step !== "mic") stopMic();
     if (step === "lang") checkBrowser();
     if (step === "voice") checkVoices();
