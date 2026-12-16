@@ -9,6 +9,7 @@ const recorder = require("./recorder");
 const stt = require("./stt");
 const machine = require("./machine");
 const summary = require("./summary");
+const ollama = require("./ollama");
 const providers = require("./providers");
 const chain = require("./chain");
 const connector = require("./connector");
@@ -532,9 +533,21 @@ async function providerItem(item, keys, system, history, deadline, opts = {}) {
   if (!key && !p.keyOptional) return { status: 0, missing: true, error: `Il me faut ta clé ${p.name} : ajoute-la dans les réglages (Intelligence artificielle).` };
   const model = item.model || (await autoModels(item.provider, settings, key))[0];
   if (!model) return { status: 404, error: `Je ne trouve aucun modèle chez ${p.name}. Choisis-en un dans les réglages (Intelligence artificielle).` };
-  const r = await providers.chat(item.provider, settings, key, model, system, history, { ...opts, timeout: Math.min(120000, deadline - Date.now()) });
+  // a model of this computer may need minutes for a long text: only the caller's own limit counts
+  const slow = chain.isLocal(item), { split, ...o } = opts;
+  const ask = (h) => providers.chat(item.provider, settings, key, model, system, h, { ...o, timeout: slow ? deadline - Date.now() : Math.min(120000, deadline - Date.now()) });
+  let r = await ask(history);
+  // too long for a model of this computer: the caller does it in several parts (#515). Other servers than Ollama rarely say their size.
+  if (split && slow && (r.tooLong || chain.tooLong(r))) {
+    let size = r.room || Math.floor((Number(r.body && r.body.error && r.body.error.n_ctx) || 4096) * 0.6);
+    for (let i = 0; i < 2; i++, size = Math.floor(size / 2)) {
+      logChat(`IA : texte trop long pour ${providers.label(item.provider, item, model)}, fait en plusieurs parties`);
+      r = await split(size, (text) => ask([{ role: "user", text }]));
+      if (!r.error || !chain.tooLong(r)) break;
+    }
+  }
   if (r.noImage) logChat(`IA : ${providers.label(item.provider, item, model)} refuse les images, nouvel essai sans image : ${r.error ? "échec" : "réponse"}`);
-  if (!r.error) return { ok: true, raw: r.text || "", model, headers: r.headers, usage: r.usage };
+  if (!r.error) return { ok: true, raw: r.text || "", model, headers: r.headers, usage: r.usage, cut: r.cut };
   return { ...r, model };   // logged by completeChat's onFailure
 }
 
@@ -601,12 +614,13 @@ const CHAIN_BUDGET = 85000;
 // pinned model first, a casquette's model first), else the app's list. overlay: what is added to Jarvis's orders for this
 // agent or this app, stable too; extra: this turn's context, sent with the last question (#491).
 // system replaces Jarvis's orders (summaries, focus…): the history is then sent as it is.
-async function completeChat(history, { extra = "", overlay = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false, chain: pinned = null, app = "dialogue", agentId = agents.JARVIS } = {}) {
+async function completeChat(history, { extra = "", overlay = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false, chain: pinned = null, app = "dialogue", agentId = agents.JARVIS, split = null } = {}) {
   const st = readSettings();
   const keys = readKeys();
-  const deadline = Date.now() + budget;
   const own = st.chains[chain.isApp(app) ? app : "dialogue"];
   const base = pinned || own;
+  // a long text on this computer, in several parts, takes its time (#515)
+  const deadline = Date.now() + (split && base.some((i) => i.provider === "ollama") ? Math.max(budget, 30 * 60000) : budget);
   const list = images ? attachments.chainFor(base, images) : base;
   if (images && own.length && !list.length) return { error: images === "pdf" ? attachments.NO_PDF_MODEL : assistant.NO_IMAGE_MODEL };
   // two parts: providers that cache explicitly (Claude) mark each of them (#199)
@@ -618,7 +632,7 @@ async function completeChat(history, { extra = "", overlay = "", system = null, 
     if (!system) turns.model(providers.label(item.provider, item, item.model));
     return item.provider === "gemini"
       ? geminiItem(item, keys, Array.isArray(sys) ? sys.join("") : sys, history, deadline, geminiOpts)
-      : providerItem(item, keys, sys, history, deadline, maxTokens ? { maxTokens } : {});
+      : providerItem(item, keys, sys, history, deadline, { ...(maxTokens ? { maxTokens } : {}), ...(system ? { strict: true, split } : {}) });
   }, { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline,
     onFailure: (item, f, kind) => logChat(chatFailureLine(item, f, kind)) });
   if (r.limited) logChat("IA : aucun modèle de la liste n'a répondu (limites atteintes)");
@@ -630,7 +644,7 @@ async function completeChat(history, { extra = "", overlay = "", system = null, 
   const via = providers.label(r.item.provider, r.item, r.model);
   // what the AI had under its eyes (#522), kept in memory only
   const sent = system ? "" : turns.record({ system: sys.join(""), context, history: plain, model: via, secrets: Object.values(keys) });
-  return { raw: r.raw, via, sent };
+  return { raw: r.raw, via, sent, cut: !!r.cut };
 }
 
 // Dictation clean-up (opt-in): the editable prompt, plus the profile so names are spelled right.
@@ -946,7 +960,7 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
     ...(delegations.length ? { delegations } : {}),
     tainted,
     ask: q.ask, casquette: worn ? casquettes.badge(worn) : null, connect,
-    via: r.via, sent: r.sent,
+    via: r.via, sent: r.sent, ...(r.cut ? { cut: true } : {}),
     ...(openApp ? { openApp } : {}),
   };
 }
@@ -1173,14 +1187,14 @@ summary.init({
   dataDir: DATA_DIR,
   notify: sendTranscript,
   // Summaries follow the Réunion app's list (#309), written by the meeting's agent (the one that answers its questions).
-  complete: async (prompt, { agentId } = {}) => {
+  complete: async (prompt, { agentId, split } = {}) => {
     // an agent removed, paused or at its daily cap since: Jarvis writes the summary rather than none
     let ag = agents.forApp(agentId, "reunion", { trigger: "app" });
     if (ag.error) ag = agents.forApp(agents.JARVIS, "reunion");
     const system = "Tu rédiges des comptes rendus de réunion fidèles et concis, en " + languages.languageName(readSettings().language) + "."
       + agents.identityPrompt(ag.agent.id, { name: "never", app: "reunion" });
-    const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 5 * 60000, maxTokens: 12000, app: "reunion", chain: ag.chain });
-    return r.error ? r : { text: r.raw, via: r.via };
+    const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 5 * 60000, maxTokens: 12000, app: "reunion", chain: ag.chain, split });
+    return r.error ? r : { text: r.raw, via: r.via, cut: r.cut };
   },
 });
 
@@ -1760,6 +1774,42 @@ function migrateCustomKey(st) {
   removeKey("CUSTOM_API_KEY");
 }
 
+// Models of this computer (#516): Ollama's on its usual address, next to whisper.cpp's.
+async function localModels() {
+  const m = await machine.info(DATA_DIR);
+  return { ramGb: m.ramGb, freeDiskGb: m.freeDiskGb, ollama: await ollama.state(), whisper: stt.local.status() };
+}
+const ollamaItem = (model) => ({ provider: "ollama", model });
+// A model just downloaded joins every app's list; first: it answers first in the Dialogue ("Discuter avec ce modèle").
+function addOllamaModel(name, first = false) {
+  const st = readSettings(), base = providers.PROVIDERS.ollama.base, chains = {};
+  for (const app of chain.APP_IDS) {
+    const item = chain.normalizeList(app, [ollamaItem(name)]);
+    if (!item.length) return { error: "Ce nom de modèle n'est pas valide." };
+    chains[app] = first && app === "dialogue" ? chain.withHead(st.chains[app], item[0]) : chain.withItems(st.chains[app], item);
+  }
+  states.clearProvider("ollama");
+  resetCaches();
+  ollamaSeen.clear();
+  saveSettings({ chains, endpoints: { ...st.endpoints, ollama: [...new Set([...st.endpoints.ollama, base])] } });
+  return { ok: true };
+}
+async function removeLocalModel({ name, engine }) {
+  if (engine === "whisper") {
+    const r = await stt.local.removeModel(String(name || ""));
+    if (r.ok && !stt.local.status().installed) await removeProvider("local");
+    return r;
+  }
+  const r = await ollama.remove(name);
+  if (r.error) return r;
+  const st = readSettings(), chains = {};
+  for (const u of chain.LISTS) chains[u] = st.chains[u].filter((i) => !(i.provider === "ollama" && !i.baseUrl && ollama.sameModel(i.model, name)));
+  saveSettings({ chains });
+  resetCaches();
+  return r;
+}
+ollama.init({ dataDir: DATA_DIR, onPulled: (name) => addOllamaModel(name) });
+
 // Forgets the key and takes the provider's models out of every list.
 // With an address, only that service of "custom" / "ollama" goes (#284); without, every one of them.
 async function removeProvider(id, baseUrl = "") {
@@ -2125,6 +2175,16 @@ const server = http.createServer(async (req, res) => {
       const first = await Promise.race([r, new Promise((ok) => setTimeout(() => ok(null), 300))]);
       if (first && first.error) return sendJson(res, 400, first);
       return sendJson(res, 200, { ok: true, local: stt.local.status() });
+    }
+    if (url.startsWith("/api/local-models")) {
+      if (req.method === "GET" && url === "/api/local-models") return sendJson(res, 200, await localModels());
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (!fromPage || req.method !== "POST") return sendJson(res, 403, { error: "Refusé." });
+      const b = await readBody(req), what = url.slice(18);
+      const r = what === "pull" ? await ollama.pull(b.name) : what === "cancel" ? ollama.cancelPull(b.name) : what === "remove" ? await removeLocalModel(b)
+        : what === "use" ? addOllamaModel(String(b.name || ""), true) : what === "install" ? ollama.install() : what === "open" ? ollama.open() : { error: "Refusé." };
+      if (r.error) return sendJson(res, 400, { error: r.error });
+      return sendJson(res, 200, { ok: true, ...(await localModels()) });
     }
     if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, { ...(await machine.info(DATA_DIR, stt.local.pid())), local: stt.local.status() });
     // Dictionary: words to always recognise and text snippets (public/dictionary.js).

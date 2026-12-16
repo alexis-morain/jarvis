@@ -330,6 +330,7 @@ Où elles partent dépend de ton choix dans **Réglages > Intelligence artificie
 
 À retenir :
 - **Confidentiel, sur ton ordinateur** garde ta dictée et tes réunions chez toi. La conversation et les synthèses n'y restent qu'avec Ollama : si tu choisis Gemini ou Scaleway pour te répondre, elles partent chez eux.
+- **Modèles sur ce PC** (Réglages > Intelligence artificielle) : télécharge, supprime et essaie des modèles sans terminal, Whisper pour la voix, Ollama pour la discussion. Jarvis conseille selon la mémoire de ton ordinateur et accepte une adresse Hugging Face. Sous Windows, **Installer Ollama** télécharge l'installateur officiel (2 Go) et ne l'ouvre que si sa signature est bien celle d'Ollama. Une réunion trop longue pour le modèle est lue en plusieurs parties : c'est plus lent, mais le début compte autant que la fin.
 - Ta clé est privée : ne partage pas `MES_CLES.txt`.
 - Avec la clé gratuite, Google peut utiliser tes échanges avec Gemini, audio des réunions compris, pour améliorer ses produits. Pour des sujets très sensibles, choisis un mode confidentiel, prends une clé payante, ou n'enregistre pas.
 - Le mode mains libres et « Appeler Jarvis par son nom » passent toujours par la reconnaissance vocale de Chrome, chez Google : évite d'y dire des informations très sensibles.

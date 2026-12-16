@@ -913,7 +913,7 @@ window.onTranscript = (msg) => {
   if (msg.summaryStatus) {
     summaryState = msg.summaryStatus === "generating" ? "generating" : "";
     summaryError = msg.summaryStatus === "error" ? msg.summaryError || "Échec de la synthèse." : "";
-    if (msg.summary !== undefined) openNote.summary = msg.summary;
+    if (msg.summary !== undefined) { openNote.summary = msg.summary; openNote.summaryCut = !!msg.summaryCut; }
     if (msg.summaryTemplate) openNote.summaryTemplate = msg.summaryTemplate;
     renderSummary();
     return;
@@ -1066,7 +1066,7 @@ function renderSummary() {
     body.innerHTML = has ? mdToHtml(openNote.summary) : "";
     if (has) markMine(body, openNote.notes);
     body.hidden = !has;
-    $("summary-msg").textContent = summaryError;
+    $("summary-msg").textContent = summaryError || (has && openNote.summaryCut ? "Réunion trop longue pour ce modèle : une partie n'a pas pu être lue en entier." : "");
   }
   updateSynthPill();
   applyNoteView();
@@ -1136,7 +1136,7 @@ $("summary-run").addEventListener("click", async () => {
   if (!openNote || openNote.id !== id) return;
   summaryState = "";
   if (r.error) summaryError = r.error;
-  else { openNote.summary = r.summary; openNote.summaryTemplate = r.summaryTemplate; localStorage.setItem("jarvis.noteView." + id, "enh"); }
+  else { openNote.summary = r.summary; openNote.summaryCut = !!r.summaryCut; openNote.summaryTemplate = r.summaryTemplate; localStorage.setItem("jarvis.noteView." + id, "enh"); }
   renderSummary();
   if (!r.error) $("note-summary").scrollIntoView({ behavior: window.scrollMotion(), block: "start" });
 });

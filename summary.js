@@ -1,5 +1,6 @@
 // Meeting summaries and their templates. The text is written by the chat list of the settings (server.js), like the dialog.
 const { languageName } = require("./languages");
+const { tokens } = require("./ollama");
 let meetings = null;
 let TPL_FILE = "";
 let notify = () => {};
@@ -109,7 +110,11 @@ function transcriptText(m) {
   return (m.transcript || []).map((s) => `[${hhmm(s.at)}] ${s.speaker} : ${s.text}`).join("\n");
 }
 
-function buildPrompt(m, tpl) {
+const TRANSCRIPT_MAX = 200000, NOTES_MAX = 40000;
+// inPlace: { notes, transcript }, what a model with little room is given instead (#515)
+function buildPrompt(m, tpl, inPlace) {
+  const notes = inPlace ? inPlace.notes : String(m.notes || "").slice(0, NOTES_MAX);
+  const transcript = inPlace ? inPlace.transcript : transcriptText(m).slice(-TRANSCRIPT_MAX);
   const who = (m.attendees || []).map((a) => a.name || a.email).filter(Boolean);
   const when = m.eventStart || m.startedAt || m.createdAt;
   const lang = getLanguage() || "fr";
@@ -132,13 +137,62 @@ ${tpl.plan}
 
 NOTES DE L'UTILISATEUR
 """
-${String(m.notes || "(aucune note)").slice(0, 40000)}
+${notes || "(aucune note)"}
 """
 
-TRANSCRIPTION
+TRANSCRIPTION${inPlace ? " (notes prises au fil de la réunion, dans l'ordre : sers-toi de toutes, du début à la fin)" : ""}
 """
-${transcriptText(m).slice(-200000) || "(aucune transcription)"}
+${transcript || "(aucune transcription)"}
 """`;
+}
+
+// Cuts a text at line ends, into parts of at most max tokens.
+function partsOf(text, max) {
+  const out = [];
+  let part = "", n = 0;
+  const flush = () => { if (part.trim()) out.push(part); part = ""; n = 0; };
+  for (let line of String(text).split("\n")) {
+    // one line longer than a part is cut too
+    while (tokens(line) > max) { flush(); const at = Math.max(1, Math.floor(line.length * (max / tokens(line)) * 0.9)); out.push(line.slice(0, at)); line = line.slice(at); }
+    const t = tokens(line) + 1;
+    if (n + t > max) flush();
+    part += (part ? "\n" : "") + line; n += t;
+  }
+  flush();
+  return out;
+}
+
+// A meeting longer than what a model of this computer holds (#515): notes are taken on each part, from the first to the last,
+// then the summary is written from these notes. room: tokens for a question; ask(text) -> { text } or { error }.
+async function inParts(m, tpl, room, ask) {
+  const bare = tokens(buildPrompt(m, tpl, { notes: "", transcript: "" })) + 200;
+  let notes = String(m.notes || ""), cut = false;
+  const notesMax = Math.max(200, Math.floor((room - bare) * 0.4));
+  if (tokens(notes) > notesMax) { notes = partsOf(notes, notesMax)[0] || ""; cut = true; }
+  const free = room - bare - tokens(notes);
+  if (free < 300) return { status: 400, error: "Ce modèle n'a pas assez de place pour une réunion : choisis-en un autre dans les réglages de Réunion." };
+  const lang = languageName(getLanguage() || "fr");
+  let text = transcriptText(m);
+  for (let round = 0; tokens(text) > free && round < 4; round++) {
+    const parts = partsOf(text, Math.max(300, room - 300)), taken = [];
+    const words = Math.max(60, Math.min(600, Math.floor((free / parts.length) * 0.5)));
+    for (let i = 0; i < parts.length; i++) {
+      const r = await ask(`Voici la partie ${i + 1} sur ${parts.length} ${round ? "de notes prises pendant une réunion" : "de la transcription d'une réunion"}. Note en ${lang}, en puces courtes et ${words} mots au plus, tout ce qui compte pour le compte rendu : sujets, décisions, actions (qui, quoi, échéance), chiffres, noms, questions ouvertes. N'invente rien, ne conclus pas, pas d'introduction.
+
+"""
+${parts[i]}
+"""`);
+      if (r.error) return r;
+      taken.push(String(r.text || "").trim());
+    }
+    const next = taken.filter(Boolean).join("\n"), shorter = tokens(next) < tokens(text);
+    text = next;
+    if (!shorter) break;
+  }
+  // still too long: both ends are kept, and the user is told
+  if (tokens(text) > free) { const p = partsOf(text, Math.floor(free / 2) - 5); text = p[0] + "\n" + p[p.length - 1]; cut = true; }
+  const r = await ask(buildPrompt(m, tpl, { notes, transcript: text }));
+  return r.error ? r : { ...r, cut: cut || !!r.cut };
 }
 
 // opts.agentId: the meeting's agent (#309), which writes its summary.
@@ -146,7 +200,7 @@ async function complete(prompt, opts = {}) {
   const r = await completeWith(prompt, opts);
   if (r.error) return { error: r.error };
   const text = String(r.text || "").replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim();
-  return text ? { text, via: r.via } : { error: "Réponse vide de l'IA." };
+  return text ? { text, via: r.via, cut: !!r.cut } : { error: "Réponse vide de l'IA." };
 }
 
 async function generate(id, templateId) {
@@ -160,7 +214,7 @@ async function generate(id, templateId) {
   running.add(id);
   notify(id, { summaryStatus: "generating", summaryTemplate: tplId });
   try {
-    const r = await complete(buildPrompt(m, all[tplId]), { agentId: m.agentId || "" });
+    const r = await complete(buildPrompt(m, all[tplId]), { agentId: m.agentId || "", split: (room, ask) => inParts(m, all[tplId], room, ask) });
     if (r.error) {
       notify(id, { summaryStatus: "error", summaryError: r.error });
       return { error: r.error };
@@ -170,9 +224,10 @@ async function generate(id, templateId) {
     fresh.summary = r.text;
     fresh.summaryTemplate = tplId;
     fresh.summaryAt = new Date().toISOString();
+    fresh.summaryCut = !!r.cut || transcriptText(m).length > TRANSCRIPT_MAX || String(m.notes || "").length > NOTES_MAX;
     meetings.write(fresh);
-    notify(id, { summaryStatus: "done", summary: fresh.summary, summaryTemplate: tplId, summaryAt: fresh.summaryAt });
-    return { summary: fresh.summary, summaryTemplate: tplId, summaryAt: fresh.summaryAt };
+    notify(id, { summaryStatus: "done", summary: fresh.summary, summaryTemplate: tplId, summaryAt: fresh.summaryAt, summaryCut: fresh.summaryCut });
+    return { summary: fresh.summary, summaryTemplate: tplId, summaryAt: fresh.summaryAt, summaryCut: fresh.summaryCut };
   } finally {
     running.delete(id);
   }
@@ -186,4 +241,4 @@ function onTranscriptFinal(id) {
 
 function isRunning(id) { return running.has(id); }
 
-module.exports = { complete, init, templates, saveTemplate, removeTemplate, generate, onTranscriptFinal, isRunning, transcriptText, TEMPLATES };
+module.exports = { complete, init, templates, saveTemplate, removeTemplate, generate, onTranscriptFinal, isRunning, transcriptText, TEMPLATES, _test: { partsOf, inParts } };

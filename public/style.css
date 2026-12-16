@@ -1920,3 +1920,8 @@ html[data-view="code"] .stage, html[data-view="code"] #new-session-btn, html[dat
 .act-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .act-item time, .act-status { flex: none; }
 .act-error .act-status, .act-refused .act-status { color: var(--couleur-orange-600); }
+
+/* models of this computer (local-models-ui.js, #516) */
+#set-local-models .ai-step > h4::before { content: none; }
+#set-local-models h5 { margin: var(--espace-16) 0 var(--espace-8); font-size: var(--taille-14); color: var(--deep); }
+#set-local-models form input { flex: 1; min-width: 0; }

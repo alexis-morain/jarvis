@@ -400,6 +400,8 @@ const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "
 const LIMIT_KINDS = new Set(["credit", "minute", "day", "limit", "overload"]);
 const OUT_OF_LIMITS = "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.";
 const TOO_LONG = "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.";
+// LM Studio, llama.cpp… only their own settings can give the model more room (#515)
+const TOO_LONG_LOCAL = "Question trop longue pour le modèle de ton ordinateur : augmente sa taille de contexte dans le logiciel qui le fait tourner (LM Studio, llama.cpp, Jan…), puis recharge-le.";
 
 // Model states, kept in memory and in a small file of the data folder.
 // Per "provider:model": { state: "paused" | "blocked", until (ms or null), reason, fails, key, at }.
@@ -514,7 +516,7 @@ const setUsageHook = (fn) => { usageHook = fn; };
 
 async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false, onFailure = null } = {}) {
   if (!items.length) return { empty: true };
-  let first = null, firstMissing = null, until = null, limited = true, long = false;
+  let first = null, firstMissing = null, until = null, limited = true, long = false, longLocal = true;
   for (const item of items) {
     if (now() > deadline - minLeft) break;
     if (states && !states.available(item, keyPrint(item))) {
@@ -529,14 +531,14 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
     const c = classify(item, r, now());
     if (states) states.failure(item, c, keyPrint(item));
     if (onFailure) { try { onFailure(item, r, c.kind); } catch (_) {} }
-    if (c.kind === "toolong") long = true;
+    if (c.kind === "toolong") { long = true; if (!isLocal(item) || r.tooLong) longLocal = false; }
     if (!LIMIT_KINDS.has(c.kind)) limited = false;
     if (c.kind === "missing") firstMissing = firstMissing || { ...r, item, kind: c.kind };
     else first = first || { ...r, item, kind: c.kind };
     if (!switchAll && !SWITCH.has(c.kind)) return { ...r, item, kind: c.kind };
   }
   const out = first || firstMissing || { paused: true, until };
-  if (long && !switchAll) return { ...out, tooLong: true, error: TOO_LONG };
+  if (long && !switchAll) return { ...out, tooLong: true, error: longLocal ? TOO_LONG_LOCAL : TOO_LONG };
   if (!limited) return out;
   return switchAll ? { ...out, limited: true } : { ...out, limited: true, error: OUT_OF_LIMITS };
 }
@@ -546,5 +548,5 @@ module.exports = {
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
   withItems, withoutProvider, withoutInstance, customKeyName, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
-  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH, LIMIT_KINDS, OUT_OF_LIMITS, TOO_LONG,
+  parseReset, exhausted, nextPacificMidnight, classify, tooLong, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH, LIMIT_KINDS, OUT_OF_LIMITS, TOO_LONG,
 };

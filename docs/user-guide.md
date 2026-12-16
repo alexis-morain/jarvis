@@ -329,6 +329,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 
 Keep in mind:
 - **Private, on your computer** keeps your dictation and meetings on your machine. Chat and summaries stay there only with Ollama: if you pick Gemini or Scaleway to answer you, they go there.
+- **Models on this PC** (Settings > Artificial intelligence): download, delete and try models without a terminal, Whisper for voice, Ollama for conversation. Jarvis recommends some for your computer's memory and takes a Hugging Face address. On Windows, **Install Ollama** downloads the official installer (2 GB) and opens it only if its signature is Ollama's. A meeting too long for the model is read in several parts: slower, but its start counts as much as its end.
 - Your key is private: do not share `MES_CLES.txt`.
 - With the free key, Google may use your exchanges with Gemini, meeting audio included, to improve its products. For very sensitive topics, pick a private mode, use a paid key, or don't record.
 - Hands-free mode and Call Jarvis by name always go through Chrome's speech recognition, at Google: avoid saying very sensitive information.
