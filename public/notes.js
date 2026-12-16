@@ -686,13 +686,15 @@ const liveBtn = document.createElement("button");
 liveBtn.type = "button";
 liveBtn.id = "tr-live";
 liveBtn.className = "tr-live";
-liveBtn.textContent = "En direct";
+liveBtn.hidden = true;
 liveBtn.title = "Transcription en direct : le texte apparaît pendant que les gens parlent, puis la transcription par morceaux le remplace. Si le direct ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.";
 $("tr-copy").before(liveBtn);
 function renderLiveToggle() {
   const on = !!recState.liveMode;
   liveBtn.classList.toggle("on", on);
-  liveBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  liveBtn.textContent = on ? "Arrêter le direct" : "Afficher le texte en direct";
+  // it changes how this recording is transcribed: nothing to show on a finished meeting (#554)
+  liveBtn.hidden = !(openNote && recState.active && recState.recording && recState.id === openNote.id);
 }
 liveBtn.addEventListener("click", async () => {
   const mode = recState.liveMode ? "chunks" : "live";
@@ -789,10 +791,11 @@ function renderTranscript(jump) {
     bubble.append(head);
     for (const s of segs) bubble.append(segmentPart(s));
     if (!me) {
-      const av = document.createElement("img");
+      // a person, never Jarvis's sphere: someone else is talking (#554)
+      const av = document.createElement("span");
       av.className = "tseg-avatar";
-      av.src = "/icon-192.png";
-      av.alt = "";
+      av.setAttribute("aria-hidden", "true");
+      av.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
       row.appendChild(av);
     }
     row.appendChild(bubble);

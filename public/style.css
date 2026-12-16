@@ -297,10 +297,15 @@ body.mode-thinking .status { color: var(--amber); }
 .msg.user { align-self: flex-end; background: var(--soft); color: var(--deep); border-bottom-right-radius: var(--arrondi-4); }
 .msg.assistant { align-self: flex-start; background: var(--fond-surface); border: 1px solid var(--line); border-bottom-left-radius: var(--arrondi-4); backdrop-filter: blur(6px); }
 .msg.system { align-self: center; background: none; box-shadow: none; color: var(--muted); font-size: var(--taille-14); padding: var(--espace-2); }
-.msg-via { display: block; margin-top: var(--espace-6); font-size: var(--taille-12); color: var(--muted); white-space: normal; }
+.msg-via { align-self: center; font-size: var(--taille-12); color: var(--muted); white-space: normal; }
 .msg-acts { display: flex; gap: var(--espace-6); margin-top: var(--espace-4); }
 .msg-skill-btn { font-size: var(--taille-12); color: var(--muted); }
 .msg-skill-btn:hover { color: var(--ink); }
+/* the model and "→ Skill" wait for the mouse or the keyboard (#554); their place is kept, so nothing moves */
+@media (hover: hover) {
+  .msg-via, .msg-skill-btn { opacity: 0; transition: opacity .15s; }
+  .msg:hover :is(.msg-via, .msg-skill-btn), .msg:focus-within :is(.msg-via, .msg-skill-btn) { opacity: 1; }
+}
 .msg.error { align-self: center; background: #fff3ea; color: var(--etat-erreur-texte); border: 1px solid var(--etat-erreur-bordure); font-size: var(--taille-14); box-shadow: none; }
 
 .composer { width: 100%; display: flex; gap: var(--espace-8); margin-top: 10px; }
@@ -594,7 +599,7 @@ html.recording .note-avatar { animation: spin 14s linear infinite; }
 .transcript { gap: var(--espace-16); padding: var(--espace-4) var(--espace-2) var(--espace-2); }
 .tseg { max-width: 82%; display: flex; flex-direction: row; align-items: flex-start; gap: 14px; text-align: left; }
 .tseg.me { align-self: flex-end; }
-.tseg-avatar { width: 40px; height: 40px; flex-shrink: 0; object-fit: contain; margin-top: var(--espace-2); }
+.tseg-avatar { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--lav); color: var(--texte-accent-sombre); margin-top: var(--espace-2); }
 .tseg-bubble { padding: var(--espace-12) 18px 13px; border-radius: var(--arrondi-20); background: var(--lav-2); }
 .tseg.me .tseg-bubble { background: var(--lav); }
 .tseg-head { display: block; font-size: var(--taille-14); color: var(--muted); margin-bottom: var(--espace-4); }
@@ -827,6 +832,26 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .check-row { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: var(--taille-14); margin: var(--espace-6) 0 var(--espace-4); }
 .check-row input { width: 18px; height: 18px; accent-color: var(--couleur-violet-500); }
 /* the help of a check box: under its label, so it never seems to belong to the next one */
+.more { margin: 0 0 var(--espace-12); }
+.more > summary { display: inline-flex; align-items: center; gap: var(--espace-6); cursor: pointer; color: var(--deep); font-size: var(--taille-14); list-style: none; border-radius: var(--arrondi-4); }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: "›"; transition: transform .15s; }
+[dir="rtl"] .more > summary::before { transform: scaleX(-1); }
+.more[open] > summary::before { transform: rotate(90deg); }
+.more > p { margin: var(--espace-4) 0 0; }
+.more-block { margin: var(--espace-16) 0; }
+.more-block > summary { font-weight: 600; }
+.more-block[open] > summary { margin-bottom: var(--espace-8); }
+.check-row + .more { margin-inline-start: 28px; }
+.app-model-first { margin: 0; }
+.menu { position: relative; flex: none; }
+.menu > summary { list-style: none; width: 32px; height: 32px; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu-list { position: absolute; inset-inline-end: 0; top: calc(100% + var(--espace-4)); z-index: 4; min-width: 180px; display: flex; flex-direction: column; padding: var(--espace-4); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); box-shadow: var(--shadow); }
+.menu-list button { font: inherit; font-size: var(--taille-14); text-align: start; color: var(--ink); background: none; border: 0; border-radius: var(--arrondi-8); padding: var(--espace-8); cursor: pointer; }
+.menu-list button:hover, .menu-list button:focus-visible { background: var(--lav-2); }
+.tool-item .small { margin-top: var(--espace-2); }
+.casq-all { list-style: none; padding: var(--espace-4) 0; }
 .check-row + p.muted { margin: 0 0 var(--espace-12); padding-inline-start: 28px; }
 
 /* Settings > AI and the first-launch AI step (chain-ui.js), recap (ai-setup.js). Penpot: "Réglages / IA · …" */

@@ -24,7 +24,7 @@
     head.append(name);
     const tag = document.createElement("span");
     tag.className = "muted small";
-    tag.textContent = h.redirected ? T("pointé vers le dossier Jarvis") : h.detected ? T("trouvé sur cet ordinateur") : T("introuvable sur cet ordinateur");
+    tag.textContent = h.redirected ? T("partagé avec Jarvis") : h.detected ? T("trouvé sur cet ordinateur") : T("introuvable sur cet ordinateur");
     head.append(tag);
     div.append(head);
     const where = document.createElement("p");
@@ -34,14 +34,14 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pill-btn";
-    btn.textContent = fmt("Pointer {h} vers le dossier Jarvis", { h: h.label });
+    btn.textContent = fmt("Partager {h} avec Jarvis", { h: h.label });
     btn.disabled = h.redirected;
     btn.addEventListener("click", async () => {
       btn.disabled = true;
-      msg(fmt("Harnais {h} : copie, vérification et lien en cours…", { h: h.label }));
+      msg(fmt("{h} : copie, vérification et lien en cours…", { h: h.label }));
       const r = await post("/api/harnais/redirect", { id: h.id });
       if (r.error) msg(fmt("Erreur : {e}", { e: r.error }));
-      else msg(fmt("{h} pointé vers le dossier Jarvis. Ancien contenu archivé, rien n'a été supprimé.", { h: h.label }));
+      else msg(fmt("{h} est partagé avec Jarvis. Ancien contenu archivé, rien n'a été supprimé.", { h: h.label }));
       await load();
     });
     div.append(btn);
@@ -87,7 +87,7 @@
     if (!d || d.error || !Array.isArray(d.harnesses)) {
       state = null;
       render();
-      msg(fmt("Impossible de lire le dossier des harnais : {e}", { e: T((d && d.error) || "réponse inattendue") }));
+      msg(fmt("Impossible de lire le dossier des outils de code : {e}", { e: T((d && d.error) || "réponse inattendue") }));
       loadFailed = true;
       return;
     }
@@ -101,7 +101,7 @@
     const dir = $("harnais-dir").value.trim();
     const btn = $("harnais-migrate");
     btn.disabled = true;
-    msg(T("Migration : copie, vérification puis bascule de chaque harnais trouvé…"));
+    msg(T("Migration : copie, vérification puis bascule de chaque outil trouvé…"));
     const r = await post("/api/harnais/migrate", { dir });
     btn.disabled = false;
     if (r.error) return msg(fmt("Erreur : {e}", { e: r.error }));

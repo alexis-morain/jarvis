@@ -2290,7 +2290,7 @@ const server = http.createServer(async (req, res) => {
       // duration: never what is typed or shown (#344).
       const codeOpen = async (s, size, text = "") => {
         const h = harnessFor(s);
-        if (!h) return { error: "Le harnais de cette session n'est plus dans les réglages de l'app Code." };
+        if (!h) return { error: "L'outil de code de cette session n'est plus dans les réglages de l'app Code." };
         const folder = appCode.checkFolder(s.path);
         if (folder.error) return folder;
         const r = await codeTerminal.open({
@@ -2311,13 +2311,13 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "PUT" && url === "/api/code/harnesses") {
         const b = await readBody(req).catch(() => ({}));
         const r = appCode.normalizeHarnesses(b.harnesses);
-        if (b.harnesses && b.harnesses.length && !r.length) return sendJson(res, 400, { error: "Harnais refusé : nom ou commande invalide." });
+        if (b.harnesses && b.harnesses.length && !r.length) return sendJson(res, 400, { error: "Outil de code refusé : nom ou commande invalide." });
         saveSettings({ codeHarnesses: r });
         return sendJson(res, 200, codeState());
       }
       if (req.method === "GET" && url === "/api/code/models") {
         const h = readSettings().appCode.harnesses.find((x) => x.id === new URL(req.url, "http://127.0.0.1").searchParams.get("harness"));
-        if (!h) return sendJson(res, 400, { error: "Harnais inconnu." });
+        if (!h) return sendJson(res, 400, { error: "Outil de code inconnu." });
         const known = codeModels.get(h.command);
         if (known && known.list.length && Date.now() - known.at < 10 * 60000) return sendJson(res, 200, { models: known.list });
         const list = await codeSessions.models(h, codeEnv());
@@ -2338,7 +2338,7 @@ const server = http.createServer(async (req, res) => {
         const b = await readBody(req).catch(() => ({}));
         const st = readSettings().appCode;
         const h = st.harnesses.find((x) => x.id === String(b.harnessId || ""));
-        if (!h) return sendJson(res, 400, { error: "Harnais inconnu." });
+        if (!h) return sendJson(res, 400, { error: "Outil de code inconnu." });
         const q = String(b.text || "").trim() ? appCode.checkQuestion(b.text) : { text: "" }, folder = appCode.checkFolder(b.path);
         if (q.error || folder.error) return sendJson(res, 400, { error: q.error || folder.error });
         const now = Date.now();
@@ -2352,14 +2352,14 @@ const server = http.createServer(async (req, res) => {
         });
         // no terminal inside Jarvis on this computer: the page offers the one of the computer
         const r = codeTerminal.available() ? await codeOpen(s, b, q.text)
-          : appCode.detectInPath(h.command) ? {} : { error: "Impossible de lancer le harnais : commande introuvable." };
+          : appCode.detectInPath(h.command) ? {} : { error: "Impossible de lancer l'outil de code : commande introuvable." };
         if (r.error) { saveSettings({ codeLastHarness: st.lastHarness, codeSessions: readSettings().appCode.sessions.filter((x) => x.id !== s.id) }); return sendJson(res, 400, { error: r.error }); }
         return sendJson(res, 200, { ...codeState(), id: s.id });
       }
       // the display of a session's terminal, as it comes
       if (req.method === "GET" && url === "/api/code/terminal") {
         const s = sessionOf(new URL(req.url, "http://127.0.0.1").searchParams.get("id"));
-        if (!s || !codeTerminal.attach(s.id, res)) return sendJson(res, 404, { error: "Le harnais de cette session est arrêté." });
+        if (!s || !codeTerminal.attach(s.id, res)) return sendJson(res, 404, { error: "L'outil de code de cette session est arrêté." });
         return;
       }
       if (req.method === "POST" && /^\/api\/code\/(terminal\/(open|input|size)|sessions\/(stop|remove)|open)$/.test(url)) {
@@ -2381,7 +2381,7 @@ const server = http.createServer(async (req, res) => {
         }
         // the same session in the computer's own terminal: one harness at a time on a session
         const h = harnessFor(s);
-        if (!h) return sendJson(res, 400, { error: "Le harnais de cette session n'est plus dans les réglages de l'app Code." });
+        if (!h) return sendJson(res, 400, { error: "L'outil de code de cette session n'est plus dans les réglages de l'app Code." });
         const folder = appCode.checkFolder(s.path);
         if (folder.error) return sendJson(res, 400, { error: folder.error });
         await codeTerminal.close(s.id);

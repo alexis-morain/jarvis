@@ -294,7 +294,7 @@
         <textarea id="code-start-input" rows="3" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou laisse vide pour arriver directement dans le terminal"></textarea>
         <div class="code-choices">
           <div class="code-choice"><span>Dossier</span><select id="code-folder" aria-label="Dossier"></select></div>
-          <div class="code-choice"><span>Harnais</span><select id="code-harness" aria-label="Harnais"></select></div>
+          <div class="code-choice"><span>Outil de code</span><select id="code-harness" aria-label="Outil de code"></select></div>
           <div class="code-choice"><span>Agent</span><span id="code-agent"></span></div>
           <div class="code-choice"><span>Modèle</span><select id="code-model" aria-label="Modèle"></select></div>
           <button type="button" id="code-start-send" class="pill-btn primary">Lancer</button>
@@ -318,7 +318,7 @@
             <summary class="icon-btn" title="Autres actions" aria-label="Autres actions"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
             <div class="code-more-list">
               <button type="button" id="code-open">Ouvrir dans une fenêtre à part</button>
-              <button type="button" id="code-stop">Arrêter le harnais</button>
+              <button type="button" id="code-stop">Arrêter l'outil de code</button>
               <button type="button" id="code-forget">Retirer cette session de Jarvis</button>
             </div>
           </details>
@@ -474,12 +474,12 @@
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="code-settings-title">
       <button type="button" class="icon-btn modal-x" id="code-settings-x" aria-label="Fermer">×</button>
       <h2 id="code-settings-title">Réglages de l'app Code</h2>
-      <p class="muted small">Un harnais est un outil de code en ligne de commande installé sur cet ordinateur (Claude Code, OpenCode, Antigravity, Vibe CLI…). S'il est dans le PATH, Jarvis le montre comme « installé ».</p>
+      <p class="muted small">Les outils de code (Claude Code, OpenCode, Antigravity, Vibe CLI…) s'installent à part ; ajoute ici ceux que tu veux utiliser dans Jarvis.</p>
       <p id="code-settings-error" class="code-load-error small" hidden></p>
       <div id="code-harness-list" class="code-harness-list"></div>
-      <button type="button" id="code-harness-add" class="pill-btn">+ Ajouter un harnais</button>
+      <button type="button" id="code-harness-add" class="pill-btn">+ Ajouter un outil de code</button>
       <div id="code-presets" class="code-presets"></div>
-      <p class="muted small code-settings-link"><span>Pour que tes harnais partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :</span> <button type="button" id="code-settings-harnais" class="link-btn">Réglages &gt; Dossier des harnais</button></p>
+      <p class="muted small code-settings-link"><span>Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :</span> <button type="button" id="code-settings-harnais" class="link-btn">Réglages &gt; Dossier des outils de code</button></p>
       <div class="code-settings-actions"><button type="button" id="code-settings-save" class="pill-btn primary">Enregistrer</button></div>
     </div>
   </div>
@@ -499,7 +499,7 @@
         <div id="casq-block" class="casq-block">
           <div id="casq-view">
             <h3>Skills</h3>
-            <p class="muted small">Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis ou un de tes agents porte le skill quand ta demande s'y prête.</p>
+            <p class="muted small">Un skill est une expertise que Jarvis ou un agent prend au besoin : SEO, marketing, relecture…</p>
             <ul id="casq-list" class="tools-list" aria-label="Skills"></ul>
             <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-import" class="pill-btn">Importer des .md (Claude)</button><button type="button" id="casq-scan" class="pill-btn">Chercher dans Claude Code</button><button type="button" id="casq-new" class="pill-btn primary">+ Ajouter un skill</button></div>
             <input type="file" id="casq-import-files" multiple accept=".md,.markdown,text/markdown" hidden />
@@ -712,8 +712,9 @@
         <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Intelligence artificielle</span></button>
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
         <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Services</span></button>
-        <button type="button" data-sec="harnais"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Dossier des harnais</span></button>
+        <button type="button" data-sec="harnais"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Dossier des outils de code</span></button>
         <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
+        <button type="button" data-sec="donnees"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span>Données et sauvegarde</span></button>
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
       </nav>
       <div class="set-body">
@@ -742,13 +743,12 @@
       <textarea id="prefs-input" rows="3" placeholder="Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon."></textarea>
 
       <div class="row save-row">
-        <span id="settings-msg" class="ok-msg"></span>
-        <button type="button" id="settings-save" class="pill-btn primary">Enregistrer</button>
+        <span id="settings-msg" class="ok-msg" role="status"></span>
       </div>
 
       <h3>Ce que Jarvis a retenu</h3>
       <p class="muted">Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».</p>
-      <p class="muted small">Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).</p></details>
       <div class="row memory-size">
         <label for="memory-budget">Taille de la mémoire</label>
         <select id="memory-budget">
@@ -768,14 +768,15 @@
       <button type="button" id="memory-clear" class="link-btn danger-link">Tout effacer</button>
 
       <label class="check-row"><input type="checkbox" id="learn-ask" checked /> <span>Demander avant d'enregistrer l'apprentissage</span></label>
-      <p class="muted small">Coché, Jarvis te propose ce qu'il veut retenir (souvenirs, corrections, savoir-faire) et attend ton accord. Décoché, il l'enregistre seul, toujours filtré, et une notification te permet d'annuler.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Coché, Jarvis te propose ce qu'il veut retenir (souvenirs, corrections, savoir-faire) et attend ton accord. Décoché, il l'enregistre seul, toujours filtré, et une notification te permet d'annuler.</p></details>
       <label class="check-row"><input type="checkbox" id="learn-review" /> <span>Revue de fin de conversation</span></label>
-      <p class="muted small">À la fin d'une conversation (nouvelle session ou 30 minutes sans échange), Jarvis la relit et te propose ce qui mérite d'être retenu. Un appel à l'IA de plus par conversation.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">À la fin d'une conversation (nouvelle session ou 30 minutes sans échange), Jarvis la relit et te propose ce qui mérite d'être retenu. Un appel à l'IA de plus par conversation.</p></details>
       <label class="check-row"><input type="checkbox" id="learn-cleanup" checked /> <span>Ménage mensuel de la mémoire</span></label>
-      <p class="muted small">Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.</p></details>
 
       <h3>Savoir-faire</h3>
-      <p class="muted">Des procédures que Jarvis suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p>
+      <p class="muted">Un savoir-faire est une marche à suivre, étape par étape (« fais ma note de frais »…). Pour une expertise, ajoute plutôt un skill depuis l'Accueil.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted">Des procédures que Jarvis suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p></details>
       <ul id="skill-list" class="memory-list skill-list"></ul>
       <div id="skill-form" class="skill-form" hidden>
         <input type="text" id="skill-name" maxlength="60" placeholder="Nom (ex. Note de frais)" />
@@ -801,8 +802,8 @@
 
       <h3>Appeler Jarvis par son nom</h3>
       <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Jarvis est ouverte, dire « Jarvis, … » suffit pour lui parler</span></label>
-      <p class="muted">Exemple : « Jarvis, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Jarvis ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p>
-      <p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p>
+      <p class="muted">Le micro reste alors ouvert, et Chrome envoie le son à Google pour repérer ton appel.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted">Exemple : « Jarvis, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Jarvis ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p><p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p></details>
 
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
@@ -830,14 +831,13 @@
       <p class="muted">Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.</p>
       <textarea id="set-focus-distract" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
       <div class="row save-row">
-        <span id="set-focus-msg" class="ok-msg"></span>
-        <button type="button" id="set-focus-save" class="pill-btn primary">Enregistrer</button>
+        <span id="set-focus-msg" class="ok-msg" role="status"></span>
       </div>
       </section>
       <section class="set-sec" data-sec="ia" hidden>
       <h3>Intelligence artificielle</h3>
       <div id="set-ai"></div>
-      <div id="set-local-models" class="ai-flow"></div>
+      <details class="more more-block" id="set-local-box"><summary>Modèles sur ce PC</summary><div id="set-local-models" class="ai-flow"></div></details>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
       <h3>Agenda Google</h3>
@@ -860,15 +860,15 @@
       <div id="services"></div>
       </section>
       <section class="set-sec" data-sec="harnais" hidden>
-      <h3>Dossier des skills et agents des harnais</h3>
-      <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Jarvis peut les rassembler dans un dossier commun de ton ordinateur : chaque harnais continue de tout voir, où qu'il soit lancé.</p>
+      <h3>Dossier des skills et agents des outils de code</h3>
+      <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Jarvis peut les rassembler dans un dossier commun de ton ordinateur : chaque outil continue de tout voir, où qu'il soit lancé.</p>
       <div class="row field-row">
-        <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Jarvis\harnais" />
+        <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Jarvis\outils" />
         <button type="button" id="harnais-migrate" class="pill-btn">Migrer vers ce dossier</button>
       </div>
       <p id="harnais-msg" class="muted small"></p>
       <div id="harnais-list" class="harnais-list"></div>
-      <p class="muted small">« Pointer » copie d'abord les fichiers, vérifie la copie, puis met l'ancien dossier d'accord avec le nouveau : l'original est archivé (jamais supprimé) et un lien le remplace. Quand le harnais accepte une variable d'environnement (CLAUDE_CONFIG_DIR, OPENCODE_CONFIG_DIR, VIBE_HOME), Jarvis l'enregistre aussi pour ses propres lancements.</p>
+      <p class="muted small">« Partager » copie les fichiers dans le dossier commun et vérifie la copie. L'original est archivé, jamais supprimé, et l'outil continue de tout retrouver au même endroit.</p>
       </section>
       <section class="set-sec" data-sec="syntheses" hidden>
       <h3>Modèles de synthèse</h3>
@@ -879,27 +879,10 @@
         <span id="tpl-msg" class="ok-msg"></span>
       </div>
       </section>
-      <section class="set-sec" data-sec="general" hidden>
-      <h3>Langue</h3>
-      <p class="muted">La langue de l'interface, de la voix de Jarvis, de ses réponses et de tes notes améliorées.</p>
-      <div class="row">
-        <select id="set-language" data-noi18n>
-          <option value="fr">Français</option>
-          <option value="en">English</option>
-          <option value="es">Español</option>
-          <option value="de">Deutsch</option>
-          <option value="it">Italiano</option>
-          <option value="pt">Português</option>
-          <option value="ru">Русский</option>
-          <option value="zh">中文（简体）</option>
-          <option value="ja">日本語</option>
-          <option value="hi">हिन्दी</option>
-          <option value="bn">বাংলা</option>
-          <option value="ar">العربية</option>
-        </select>
-      </div>
-      <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
-      <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
+      <section class="set-sec" data-sec="donnees" hidden>
+      <h3>Confidentialité</h3>
+      <p class="muted">Tout reste sur ton PC, sauf ce que Jarvis envoie à l'IA choisie pour te répondre.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Ton profil (y compris le contenu du fichier ou de l'adresse web que tu as choisi), tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p></details>
 
       <h3>Dossier de tes notes</h3>
       <p class="muted">Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.</p>
@@ -925,6 +908,28 @@
       <p id="disk-usage-msg" class="ok-msg"></p>
 
       <div id="set-backup"></div>
+      </section>
+      <section class="set-sec" data-sec="general" hidden>
+      <h3>Langue</h3>
+      <p class="muted">La langue de l'interface, de la voix de Jarvis, de ses réponses et de tes notes améliorées.</p>
+      <div class="row">
+        <select id="set-language" data-noi18n>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+          <option value="pt">Português</option>
+          <option value="ru">Русский</option>
+          <option value="zh">中文（简体）</option>
+          <option value="ja">日本語</option>
+          <option value="hi">हिन्दी</option>
+          <option value="bn">বাংলা</option>
+          <option value="ar">العربية</option>
+        </select>
+      </div>
+      <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
+      <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
 
       <h3>Astuces</h3>
       <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>
@@ -948,8 +953,6 @@
       <p id="update-error" class="muted small" data-noi18n></p>
       <p id="update-info" class="muted small" data-noi18n></p>
       <p id="update-msg-settings" class="update-msg-settings muted small"></p>
-
-      <p class="muted small">Ton profil (y compris le contenu du fichier ou de l'adresse web que tu as choisi), tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
 
       <h3>À propos</h3>
       <p class="muted small" id="about-version"></p>

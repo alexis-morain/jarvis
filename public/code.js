@@ -44,7 +44,7 @@
       const box = $("code-sessions");
       box.innerHTML = "";
       const p = el("p", "code-load-error small");
-      p.append(el("span", "", "Impossible de lire les discussions et les harnais de l'app Code."), " ", el("span", "", d.failed));
+      p.append(el("span", "", "Impossible de lire les discussions et les outils de code de l'app Code."), " ", el("span", "", d.failed));
       box.append(p);
       drawn = "";
       return;
@@ -175,9 +175,9 @@
     const usable = state.harnesses.filter((h) => h.installed);
     if (!usable.some((h) => h.id === harness)) harness = (usable.find((h) => h.id === state.lastHarness) || usable[0] || {}).id || "";
     setOptions($("code-harness"), [
-      ...(harness ? [] : [{ value: "", label: T("Aucun harnais installé") }]),
+      ...(harness ? [] : [{ value: "", label: T("Aucun outil de code installé") }]),
       ...state.harnesses.map((h) => ({ value: h.id, label: h.name + (h.installed ? "" : " — " + T("non trouvé")), disabled: !h.installed })),
-      { value: MANAGE, label: T("Gérer les harnais…") },
+      { value: MANAGE, label: T("Gérer les outils de code…") },
     ], harness);
     loadModels();
   }
@@ -221,7 +221,7 @@
   }
   function chooseModel() {
     const v = $("code-model").value;
-    if (v === OTHER) model = (window.prompt("Nom du modèle, comme dans le harnais :", model) || "").trim() || model;
+    if (v === OTHER) model = (window.prompt("Nom du modèle, comme dans l'outil de code :", model) || "").trim() || model;
     else model = v;
     renderModels();
   }
@@ -229,7 +229,7 @@
   async function startSession() {
     const input = $("code-start-input"), btn = $("code-start-send"), text = input.value.trim();
     if (!folder) { flash("code-start-state", T("Choisis d'abord un dossier.")); return; }
-    if (!harness) { flash("code-start-state", T("Installe d'abord un harnais (Claude Code, Codex…), puis rouvre cette page.")); return; }
+    if (!harness) { flash("code-start-state", T("Installe d'abord un outil de code (Claude Code, Codex…), puis rouvre cette page.")); return; }
     btn.disabled = true;
     flash("code-start-state", "");
     const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "jarvis", model, text, ...size });
@@ -343,8 +343,8 @@
   // why nothing comes any more, and the button that brings it back; "" = it runs
   function ended(why) {
     flash("code-state", why === "elsewhere" ? T("Cette session est affichée dans une autre fenêtre de Jarvis.")
-      : why === "error" ? T("Le harnais s'est arrêté sur une erreur : son message est dans le terminal.")
-        : why === "stopped" ? T("Le harnais est arrêté. Sa discussion est gardée dans ses fichiers.") : "");
+      : why === "error" ? T("L'outil de code s'est arrêté sur une erreur : son message est dans le terminal.")
+        : why === "stopped" ? T("L'outil de code est arrêté. Sa discussion est gardée dans ses fichiers.") : "");
     $("code-state").classList.toggle("code-load-error", why === "error");
     $("code-resume").hidden = !why;
     $("code-resume").textContent = why === "elsewhere" ? T("Afficher ici") : T("Reprendre");
@@ -408,7 +408,7 @@
     const s = sessionOf(chosen);
     $("code-more").open = false;
     if (!s) return;
-    if (s.live && !window.confirm(T("Le harnais de cette session est ouvert : l'arrêter et retirer la session ?"))) return;
+    if (s.live && !window.confirm(T("L'outil de code de cette session est ouvert : l'arrêter et retirer la session ?"))) return;
     const d = await api("POST", "/api/code/sessions/remove", { id: s.id });
     if (d.failed) { flash("code-state", d.failed); return; }
     state = d;
@@ -470,7 +470,7 @@
     const d = await api("GET", "/api/code");
     if (d.failed) {
       err.textContent = "";
-      err.append(el("span", "", "Impossible de lire les harnais enregistrés : l'enregistrement est bloqué pour ne pas les effacer."), " ", el("span", "", d.failed));
+      err.append(el("span", "", "Impossible de lire les outils de code enregistrés : l'enregistrement est bloqué pour ne pas les effacer."), " ", el("span", "", d.failed));
       err.hidden = false;
       return;
     }
@@ -501,8 +501,8 @@
       const name = nameF.input, command = commandF.input, opt = optF.input;
       const del = el("button", "icon-btn", "✕");
       del.type = "button";
-      del.title = T("Retirer ce harnais");
-      del.setAttribute("aria-label", T("Retirer ce harnais"));
+      del.title = T("Retirer cet outil de code");
+      del.setAttribute("aria-label", T("Retirer cet outil de code"));
       name.addEventListener("input", () => { edit[i].name = name.value; });
       command.addEventListener("input", () => { edit[i].command = command.value; });
       opt.addEventListener("input", () => { edit[i].args = opt.value.trim().split(/\s+/).filter(Boolean); });
