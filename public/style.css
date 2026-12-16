@@ -886,6 +886,12 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .ai-option-text { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; }
 .ai-option-text strong { font-size: var(--taille-14); font-weight: var(--graisse-moyen); color: var(--ink); }
 .ai-option-sub { font-size: var(--taille-12); color: var(--muted); }
+/* The three groups of the menu (#565): abonnement, clé API, local */
+.ai-group + .ai-group { border-top: var(--trait-1) solid var(--line); margin-top: var(--espace-4); padding-top: var(--espace-4); }
+.ai-group-title { font-size: var(--taille-12); font-weight: var(--graisse-semi-gras); color: var(--muted); margin: var(--espace-8) var(--espace-12) var(--espace-2); }
+.ai-group-note { font-size: var(--taille-12); color: var(--icone-discret); margin: 0 var(--espace-12) var(--espace-4); }
+.ai-badge.ok { color: var(--couleur-vert-800); background: var(--etat-succes-fond); }
+.ai-badge.wait { color: var(--etat-avertissement); background: var(--etat-avertissement-fond); }
 .ai-add { margin: var(--espace-8) 0; padding: var(--espace-12); border: var(--trait-1) solid var(--bordure-accent); border-radius: var(--arrondi-12); background: var(--fond-surface-douce); }
 .ai-add-head { display: flex; align-items: center; gap: var(--espace-8); font-size: var(--taille-14); }
 .ai-add .row input { flex: 1; min-width: 0; }
@@ -1447,6 +1453,11 @@ ol.steps a { color: var(--texte-accent); }
 .wel-dots li.on { background: var(--accent); }
 .wel-step .row { margin: var(--espace-6) 0; }
 .wel-alert { margin: 10px 0; padding: 10px var(--espace-12); border-radius: var(--arrondi-12); background: var(--etat-avertissement-fond); color: var(--etat-avertissement); font-size: var(--taille-14); }
+/* A CLI already connected to an abonnement, found on this PC (#565): one click, no key */
+.wel-trouve { margin: var(--espace-8) 0 var(--espace-12); padding: var(--espace-12) var(--espace-16); border-radius: var(--arrondi-12); background: var(--fond-lavande); color: var(--texte-accent-fort); font-size: var(--taille-14); }
+.wel-trouve .titre { font-weight: var(--graisse-semi-gras); margin: 0 0 var(--espace-2); }
+.wel-trouve p { margin: 0 0 var(--espace-8); }
+.wel-trouve .actions { display: flex; gap: var(--espace-8); flex-wrap: wrap; }
 .wel-step > a.pill-btn { display: inline-block; text-decoration: none; }
 .wel-meter { height: 8px; margin: 10px 0 var(--espace-4); border-radius: var(--arrondi-4); background: var(--line); overflow: hidden; }
 .wel-meter span { display: block; height: 100%; width: 0; background: var(--grad); transition: width .08s; }

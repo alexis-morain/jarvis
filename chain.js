@@ -31,6 +31,9 @@ const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const CHAT_DEFAULTS = {
   gemini: ["gemini-flash-latest", "gemini-flash-lite-latest"],
   groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+  // the abonnement CLIs (#565): Claude Code's own aliases; Codex keeps its default model (empty)
+  "claude-sub": ["opus", "sonnet"],
+  "openai-sub": [""],
 };
 // Services that can transcribe audio, with their default models (the fastest first, for dictation).
 const STT_DEFAULTS = {

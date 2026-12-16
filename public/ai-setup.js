@@ -2,8 +2,10 @@
 // shared by Settings > AI and the first-launch guide (chain-ui.js), and by the meeting notes' privacy badge (notes.js).
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
-  // Order of the "Ajouter une IA" menu: Gemini first, it is the free default.
+  // Order of the "Ajouter une IA" menu: the abonnement CLIs first (#565, no key), then Gemini, the free default.
   const AIS = {
+    "claude-sub": { name: "Claude (abonnement)", short: "Claude", logo: "claude", sub: "Pro, Max ou Team · via Claude Code", zone: "anthropic", who: "Anthropic", cli: true, cliName: "Claude Code" },
+    "openai-sub": { name: "ChatGPT (abonnement)", short: "ChatGPT", logo: "openai", sub: "Plus, Pro ou Business · via Codex CLI", zone: "openai", who: "OpenAI", cli: true, cliName: "Codex" },
     gemini: { name: "Google (Gemini)", short: "Gemini", logo: "gemini", sub: "IA gratuite, utilisée par défaut, attention à la confidentialité !", zone: "google", who: "Google" },
     openai: { name: "OpenAI", short: "OpenAI", logo: "openai", zone: "openai", who: "OpenAI" },
     anthropic: { name: "Anthropic (Claude)", short: "Claude", logo: "claude", zone: "anthropic", who: "Anthropic" },
@@ -13,6 +15,12 @@
     ollama: { name: "IA locale", short: "Ollama", logo: "ollama", sub: "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur", zone: "local" },
     custom: { name: "Autre service compatible OpenAI", short: "", logo: "other", sub: "Connectez votre fournisseur via son API (Scaleway, Infomaniak, etc.)", zone: "other" },
   };
+  // The three groups of the "Ajouter une IA" menu (#565, maquette design/maquette-choix-ia.html).
+  const MENU_GROUPS = [
+    { title: "Tu as un abonnement ?", note: "Jarvis passe par le CLI déjà connecté sur ton ordinateur, sans clé API.", ids: ["claude-sub", "openai-sub"] },
+    { title: "Tu as une clé API ?", ids: ["gemini", "openai", "anthropic", "mistral", "groq", "openrouter"] },
+    { title: "Sur ton ordinateur et tes services", ids: ["ollama", "whisper", "custom"] },
+  ];
   // Not in the menu: Chrome's speech recognition (dictation) and whisper.cpp run by Jarvis on this PC.
   const BUILTIN = {
     chrome: { name: "Chrome", short: "Chrome", logo: "chrome", zone: "google", who: "Google" },
@@ -155,7 +163,7 @@
 
   // Notes written before the engine choice existed were all transcribed by Gemini.
   // `engines` holds every engine that really transcribed a chunk, fallbacks included, so the badge shows the worst place.
-  const ENGINE_ZONE = { local: "local", gemini: "google", ollama: "local", groq: "groq", openai: "openai", mistral: "europe", openrouter: "openrouter", anthropic: "anthropic" };
+  const ENGINE_ZONE = { local: "local", gemini: "google", ollama: "local", groq: "groq", openai: "openai", "openai-sub": "openai", mistral: "europe", openrouter: "openrouter", anthropic: "anthropic", "claude-sub": "anthropic" };
   function noteBadge(note) {
     const engines = note.engines && note.engines.length ? note.engines : note.chunks ? ["gemini"] : [];
     if (!engines.length) return null;
@@ -181,5 +189,5 @@
   // The text of a model in a list: "Gemini rapide · gemini-flash-latest"
   const optionText = (e) => (e.label && !e.baseUrl && e.provider === "custom" ? e.label : (window.tr ? window.tr(friendly(e)) : friendly(e)) + (e.model ? " · " + e.model : ""));
 
-  window.AiSetup = { friendly, optionText, LOCAL_INFERERS, localInfererOf, AIS, WHISPER, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
+  window.AiSetup = { friendly, optionText, LOCAL_INFERERS, localInfererOf, AIS, MENU_GROUPS, WHISPER, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
 })();

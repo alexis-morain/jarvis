@@ -329,6 +329,8 @@
       box.textContent = "";
       if (welcome) {
         box.append(el("p", { className: "muted", textContent: "Jarvis se sert d'une IA pour comprendre ta voix, te répondre et transcrire tes réunions. Choisis-en une pour commencer." }));
+        const found = cliBanner();
+        if (found) box.append(found);
         box.append(renderAdded());
         if (!addedIds().length || adding) box.append(adding ? renderAddForm() : renderMenu(true));
         box.append(msg);
@@ -534,16 +536,63 @@
     const menuLogo = (id) => (id === "whisper" ? logo("local") : logo(id));
 
     // The "Ajouter une IA" menu: a popup in Settings, always open in the first-launch guide.
+    // Three groups (#565, maquette design/maquette-choix-ia.html): abonnement, clé API, local.
+    function menuItem(id, role) {
+      const meta = menuMeta(id);
+      const item = el("button", { type: "button", className: "ai-option", role, dataset: { focus: "opt-" + id } }, menuLogo(id),
+        el("span", { className: "ai-option-text" }, el("strong", { textContent: meta.name }, abonnementBadge(id)), meta.sub ? el("span", { className: "ai-option-sub", textContent: meta.sub }) : null),
+        capsEl(id));
+      withInfo(item, id);
+      // an abonnement needs no form: one click connects the CLI already there (#565)
+      item.addEventListener("click", () => (AiSetup.AIS[id] && AiSetup.AIS[id].cli ? addCli(id) : openAdd(id)));
+      return item;
+    }
+    // The abonnement entries carry their CLI's state (#565): detected, or to install first.
+    function abonnementBadge(id) {
+      const meta = AiSetup.AIS[id];
+      if (!meta || !meta.cli) return null;
+      const p = providerOf(id);
+      return p.detected ? el("span", { className: "ai-badge ok", textContent: meta.cliName + " détecté" })
+        : el("span", { className: "ai-badge wait", textContent: "à installer" });
+    }
+    // The guide greets a CLI already connected to an abonnement (#565): one click, no key, no form.
+    let cliOfferDismissed = false;
+    const cliOffer = () => (cliOfferDismissed ? "" : ["claude-sub", "openai-sub"].find((id) => providerOf(id).detected && !addedIds().includes(id)) || "");
+    function cliBanner() {
+      const id = cliOffer();
+      if (!id) return null;
+      const meta = AiSetup.AIS[id];
+      const use = el("button", { type: "button", className: "pill-btn primary", textContent: "Utiliser " + meta.short + " (mon abonnement)" });
+      use.addEventListener("click", () => addCli(id));
+      const other = el("button", { type: "button", className: "pill-btn", textContent: "Voir un autre choix" });
+      other.addEventListener("click", () => { cliOfferDismissed = true; render(); });
+      return el("div", { className: "wel-trouve" },
+        el("p", { className: "titre", textContent: "Sur ton ordinateur, Jarvis a trouvé " + meta.cliName + ", connecté avec ton abonnement." }),
+        el("p", { textContent: "Tu peux l'utiliser tout de suite, sans clé API." }),
+        el("div", { className: "actions" }, use, other));
+    }
+    async function addCli(id) {
+      say("Je branche " + AiSetup.AIS[id].short + "…", "muted");
+      const r = await api("POST", "/api/ai/providers", { id });
+      if (r.error || !r.providers) return say(r.error || NO_SERVER);
+      ai = normalize(r);
+      adding = null; menuOpen = false;
+      say("✓ C'est réglé.", "ok-msg");
+      await fillFirst(id);
+      render();
+      changed();
+    }
     function renderMenu(inline) {
       const menu = el("div", { className: "ai-menu" + (inline ? " inline" : ""), role: "menu", "aria-label": "Ajouter une IA" });
-      for (const id of menuIds()) {
-        const meta = menuMeta(id);
-        const item = el("button", { type: "button", className: "ai-option", role: "menuitem", dataset: { focus: "opt-" + id } }, menuLogo(id),
-          el("span", { className: "ai-option-text" }, el("strong", { textContent: meta.name }), meta.sub ? el("span", { className: "ai-option-sub", textContent: meta.sub }) : null),
-          capsEl(id));
-        withInfo(item, id);
-        item.addEventListener("click", () => openAdd(id));
-        menu.append(item);
+      const ids = menuIds();
+      for (const g of AiSetup.MENU_GROUPS) {
+        const items = ids.filter((id) => g.ids.includes(id));
+        if (!items.length) continue;
+        const group = el("div", { className: "ai-group" },
+          el("p", { className: "ai-group-title", textContent: t(g.title) }),
+          ...(g.note ? [el("p", { className: "ai-group-note", textContent: t(g.note) })] : []));
+        for (const id of items) group.append(menuItem(id, "menuitem"));
+        menu.append(group);
       }
       menu.addEventListener("keydown", (e) => {
         const items = [...menu.querySelectorAll("[role=menuitem]")];
