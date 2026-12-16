@@ -98,6 +98,9 @@ static class JarvisSetup
         { "ask-card.js", @"public\ask-card.js" },
         { "harnais-ui.js", @"public\harnais-ui.js" },
         { "code.js", @"public\code.js" },
+        { "xterm.js", @"public\xterm.js" },
+        { "xterm-fit.js", @"public\xterm-fit.js" },
+        { "xterm.css", @"public\xterm.css" },
         { "proposal-card.js", @"public\proposal-card.js" },
         { "connect-card.js", @"public\connect-card.js" },
         { "casquettes-ui.js", @"public\casquettes-ui.js" },
@@ -149,6 +152,8 @@ static class JarvisSetup
         { "harnais-store.js", "harnais-store.js" },
         { "app-code.js", "app-code.js" },
         { "code-sessions.js", "code-sessions.js" },
+        { "code-terminal.js", "code-terminal.js" },
+        { "jarvis-pty.exe", "jarvis-pty.exe" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },
@@ -345,7 +350,7 @@ static class JarvisSetup
         string browserNeedle = "\\jarvis\\navigateur";
         try
         {
-            using (var s = new ManagementObjectSearcher("SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name='Jarvis.exe' OR Name='node.exe' OR Name='chrome.exe' OR Name='msedge.exe'"))
+            using (var s = new ManagementObjectSearcher("SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name='Jarvis.exe' OR Name='node.exe' OR Name='jarvis-pty.exe' OR Name='chrome.exe' OR Name='msedge.exe'"))
             {
                 foreach (ManagementObject p in s.Get())
                 {

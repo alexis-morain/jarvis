@@ -18,6 +18,8 @@ cp "$ROOT"/*.js "$ROOT/package.json" "$ROOT/jarvis.sh" "$ROOT/LICENSE" "$ROOT/ME
 cp -R "$ROOT/public" "$RES/app/public"
 echo "    meeting recorder (jarvis-audio)…"
 sh "$ROOT/installer/macos/build-audio.sh" "$RES/app/jarvis-audio"
+echo "    terminals of the App Code (jarvis-pty)…"
+sh "$ROOT/installer/macos/build-pty.sh" "$RES/app/jarvis-pty"
 
 echo "2/4 Node.js (Apple silicon and Intel)…"
 # Two separate programs rather than one merged with lipo, so each keeps the Node.js project's own signature.

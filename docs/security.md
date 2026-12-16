@@ -29,6 +29,6 @@ With a free Gemini key, Google may use what it receives to improve its products.
 - **Access to your session**: anyone or any program that opens your session can read your Jarvis files, keys included. Encrypt your disk and lock your session.
 - **Booby-trapped text**: a page or a document can hide instructions for the AI. The protections reduce this risk, they don't remove it: read the cards before confirming.
 - **"Allow everything"**: commands then run without a card. Only for people who know what they are doing.
-- **MCP servers and coding harnesses**: these are third-party programs with your account's rights. Only add those you trust.
+- **MCP servers and coding harnesses**: these are third-party programs with your account's rights. Only add those you trust. In the Code app they run in a real terminal: only Jarvis's own page can type in it, and what it shows is never saved.
 - **Installers**: the Windows and macOS ones may show a signature warning. Only download them from GitHub's releases page.
 - **Recording**: it is up to you to tell the participants and get their consent.

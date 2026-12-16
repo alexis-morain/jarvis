@@ -29,6 +29,6 @@ Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améli
 - **Accès à ta session** : toute personne ou tout programme qui ouvre ta session peut lire tes fichiers Jarvis, clés comprises. Chiffre ton disque et verrouille ta session.
 - **Textes piégés** : une page ou un document peut contenir des instructions cachées pour l'IA. Les protections réduisent ce risque sans l'annuler : lis les cartes avant de confirmer.
 - **Autorisation « tout autoriser »** : les commandes partent alors sans carte. À réserver à ceux qui savent ce qu'ils font.
-- **Serveurs MCP et harnais de code** : ce sont des programmes tiers, avec les droits de ton compte. N'ajoute que ceux en qui tu as confiance.
+- **Serveurs MCP et harnais de code** : ce sont des programmes tiers, avec les droits de ton compte. N'ajoute que ceux en qui tu as confiance. Dans l'app Code, ils tournent dans un vrai terminal : seule la page de Jarvis peut y écrire, et ce qui s'y affiche n'est jamais enregistré.
 - **Installateurs** : ceux de Windows et de macOS peuvent afficher un avertissement de signature. Télécharge-les seulement depuis la page des versions de GitHub.
 - **Enregistrement** : c'est à toi de prévenir les participants et d'avoir leur accord.

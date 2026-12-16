@@ -74,6 +74,12 @@ jobs:
       - name: Build the installer
         run: npm run build:installer
 
+      - name: Terminals of the App Code (ConPTY)
+        shell: bash
+        env:
+          JARVIS_PTY_REQUIRED: 1
+        run: JARVIS_PTY_HELPER="$(cygpath -m "$PWD/build/jarvis-pty.exe")" node test/code-terminal.js
+
       - name: Install silently and start the engine with the bundled Node.js
         shell: pwsh
         run: |
@@ -112,6 +118,9 @@ jobs:
 
       - name: Check shell scripts
         run: for f in jarvis.sh install.sh start.sh start.command installer/*.sh; do sh -n "$f"; done
+
+      - name: Terminals of the App Code (script)
+        run: JARVIS_PTY_REQUIRED=1 node test/code-terminal.js
 
       - name: Install, start, stop and uninstall
         run: |
@@ -168,6 +177,11 @@ jobs:
       - name: Check shell scripts
         run: for f in jarvis.sh install.sh start.sh start.command installer/*.sh; do sh -n "$f"; done
 
+      - name: Terminals of the App Code (jarvis-pty)
+        run: |
+          sh installer/macos/build-pty.sh "$RUNNER_TEMP/jarvis-pty"
+          JARVIS_PTY_REQUIRED=1 JARVIS_PTY_HELPER="$RUNNER_TEMP/jarvis-pty" node test/code-terminal.js
+
       - name: Install, start, stop and uninstall
         run: |
           sh install.sh --autostart
@@ -210,6 +224,7 @@ jobs:
           APP=/tmp/jarvis-dmg/Jarvis.app/Contents/MacOS/Jarvis
           test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/node/node-arm64
           test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/node/node-x64
+          test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/app/jarvis-pty
           "$APP" --background
           curl -fsS http://localhost:47821/ | grep -qi "<html"
           "$APP" --stop

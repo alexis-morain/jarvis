@@ -37,6 +37,7 @@ function pickDictTarget() {
 function insertIntoField(el, text) {
   if (!el || !el.isConnected || !text) return;
   el.focus();
+  if (el.closest(".code-term") && window.CodeView) { window.CodeView.type(text); return; }   // a terminal has no text of its own (#549)
   if (el.isContentEditable) { document.execCommand("insertText", false, text); return; }
   const start = el.selectionStart ?? el.value.length, end = el.selectionEnd ?? el.value.length;
   const before = el.value.slice(0, start);
@@ -858,6 +859,16 @@ function stopPTT() {
     try { rec.stop(); } catch (_) { finishPTT(); }
   } else { stopRecognition(); finishPTT(); }
 }
+
+// "Dicter" under the terminal of the App Code (#549): one click starts it, the next one writes.
+window.isDictating = () => listenMode === "ptt" && pttDictate;
+window.toggleDictation = (el) => {
+  if (window.isDictating()) { stopPTT(); return; }
+  if (listenMode === "handsfree") toggleHandsFree();
+  dictTarget = "field";
+  dictField = el;
+  startPTT(true);
+};
 
 // The assistant shortcut: Jarvis.exe captured the window it was held on; the spoken question goes with that capture.
 let pttAssistant = false;
