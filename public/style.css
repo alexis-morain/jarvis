@@ -26,6 +26,7 @@
   --couleur-orange-400: #ff8a5c;
   --couleur-orange-500: #ff9240;
   --couleur-orange-600: #e5782a;
+  --couleur-orange-650: #c44e1c;
   --couleur-orange-700: #b0541c;
   --couleur-orange-800: #9a4a12;
   --couleur-rose-500: #ec608e;
@@ -198,7 +199,7 @@
   --ombre-anneau-focus: 0 0 0 3px var(--couleur-violet-500-voile);
   --degrade: linear-gradient(135deg, var(--degrade-debut) 0%, var(--degrade-milieu-1) 45%, var(--degrade-milieu-2) 72%, var(--degrade-fin) 100%);
   /* Sous un texte blanc : chaque couleur donne au moins 4,5:1 (#554). */
-  --degrade-texte: linear-gradient(135deg, var(--couleur-violet-500) 0%, var(--couleur-magenta-600) 45%, var(--couleur-rose-700) 72%, var(--couleur-orange-700) 100%);
+  --degrade-texte: linear-gradient(135deg, var(--couleur-violet-500) 0%, var(--couleur-magenta-600) 45%, var(--couleur-rose-700) 72%, var(--couleur-orange-650) 100%);
 }
 /* ===== Fin des tokens ===== */
 :root {

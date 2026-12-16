@@ -93,7 +93,7 @@ La variable CSS proposée remplace les points par des tirets.
 | `etat.en-cours` | orange.400 | #FF8A5C | `--coral` | `--etat-en-cours` |
 | `etat.surlignage` | ambre.300 | #FDE68A | `.tseg-text mark` | `--etat-surlignage` |
 | `degrade.debut` → `degrade.fin` | violet.500, magenta.500, rose.500, orange.500 | | `--grad` | `--degrade` |
-| `degrade.texte` (à créer dans Penpot) | violet.500, magenta.600, rose.700, orange.700 | | fond des boutons à texte blanc, 4,5:1 partout (#554) | `--degrade-texte` |
+| `degrade.texte` (à créer dans Penpot) | violet.500, magenta.600, rose.700, orange.650 | | fond des boutons à texte blanc, 4,5:1 partout (#554) | `--degrade-texte` |
 
 Le dégradé (`--grad`) ne peut pas être un token Penpot : les quatre couleurs le sont,
 mais le dégradé lui-même est posé à la main sur les boutons principaux.
