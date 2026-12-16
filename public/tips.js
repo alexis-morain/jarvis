@@ -75,6 +75,7 @@
     { id: "languages", text: "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
     { id: "my-computer-panel", text: "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local." },
     { id: "notes-folder", text: "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes." },
+    { id: "backup", text: "Réglages > Général > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur." },
     { id: "transcript-blocked", text: "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec »." },
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },
     { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée." },

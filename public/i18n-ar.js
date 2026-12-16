@@ -2589,3 +2589,42 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "يوجد مجلد آخر في الموقع الأصلي، لم يتغير شيء: $1",
   "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "تعذّر الرجوع، لم يتغير شيء. أغلق $1 ثم أعد المحاولة ($2).",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+  "Sauvegarder et restaurer": "النسخ الاحتياطي والاستعادة",
+  "Réunions, conversations, souvenirs, agents, skills et réglages dans un seul fichier .zip, pour changer d'ordinateur ou te protéger d'une panne.": "الاجتماعات والمحادثات والذكريات والوكلاء والمهارات والإعدادات في ملف .zip واحد، لتغيير الحاسوب أو للحماية من الأعطال.",
+  "Inclure mes clés et mes accès (clés API, plugins MCP, connecteurs, agenda)": "تضمين مفاتيحي وصلاحيات الوصول (مفاتيح API وإضافات MCP والموصلات والتقويم)",
+  "Garde ce fichier pour toi : avec lui, n'importe qui peut utiliser tes clés et tes accès. Ne l'envoie à personne.": "احتفظ بهذا الملف لنفسك: كل من يملكه يستطيع استخدام مفاتيحك وصلاحياتك. لا ترسله إلى أحد.",
+  "Sauvegarder": "نسخ احتياطي",
+  "Restaurer…": "استعادة…",
+  "✓ Sauvegarde lancée : le fichier .zip arrive dans tes téléchargements. Garde-le ailleurs que sur cet ordinateur.": "✓ بدأ النسخ الاحتياطي: سيصل ملف .zip إلى مجلد التنزيلات. احفظه في مكان غير هذا الحاسوب.",
+  "Vérification du fichier…": "جارٍ فحص الملف…",
+  "Contenu de la sauvegarde": "محتوى النسخة الاحتياطية",
+  "Conversations": "المحادثات",
+  "Agents ajoutés": "الوكلاء المضافون",
+  "Restaurer cette sauvegarde": "استعادة هذه النسخة",
+  "Tes clés et tes accès sont dans ce fichier : ils remplaceront ceux de cet ordinateur.": "مفاتيحك وصلاحياتك موجودة في هذا الملف: ستحل محل تلك الموجودة على هذا الحاسوب.",
+  "Ce fichier ne contient pas de clés : celles de cet ordinateur sont gardées.": "لا يحتوي هذا الملف على مفاتيح: ستبقى مفاتيح هذا الحاسوب.",
+  "Tes réglages, souvenirs et agents seront remplacés par ceux du fichier. Les réunions et conversations s'ajoutent à celles d'ici. L'état actuel est sauvegardé juste avant.": "ستُستبدل إعداداتك وذكرياتك ووكلاؤك بما في الملف. تُضاف الاجتماعات والمحادثات إلى الموجودة هنا. تُحفظ الحالة الحالية قبل ذلك مباشرة.",
+  "Ne restaure qu'un fichier que tu as fait toi-même.": "لا تستعد إلا ملفًا أنشأته بنفسك.",
+  "Restauration en cours… Jarvis va redémarrer.": "جارٍ الاستعادة… سيُعاد تشغيل Jarvis.",
+  "✓ Sauvegarde restaurée. L'état d'avant est gardé dans ce fichier :": "✓ تمت الاستعادة. الحالة السابقة محفوظة في هذا الملف:",
+  "Ta sauvegarde est restaurée, mais Jarvis n'a pas redémarré. Ferme-le, puis ouvre-le de nouveau.": "تمت الاستعادة، لكن Jarvis لم يُعد التشغيل. أغلقه ثم افتحه من جديد.",
+  "Ce fichier est abîmé ou n'est pas une sauvegarde de Jarvis.": "هذا الملف تالف أو ليس نسخة احتياطية من Jarvis.",
+  "Tes données sont trop grosses pour un seul fichier .zip (4 Go).": "بياناتك أكبر من أن يسعها ملف .zip واحد (4 غيغابايت).",
+  "Impossible de sauvegarder l'état actuel : rien n'a été restauré.": "تعذر حفظ الحالة الحالية: لم يُستعد أي شيء.",
+  "La restauration a échoué, rien n'a changé. Ferme ce qui utilise les fichiers de Jarvis, puis réessaie.": "فشلت الاستعادة ولم يتغير شيء. أغلق ما يستخدم ملفات Jarvis ثم أعد المحاولة.",
+  "Cette sauvegarde n'est plus disponible. Recommence.": "لم تعد هذه النسخة متاحة. ابدأ من جديد.",
+  "Une restauration est déjà en cours.": "هناك استعادة جارية بالفعل.",
+  "Choisis de nouveau le fichier à restaurer.": "اختر الملف المراد استعادته من جديد.",
+  "La lecture du fichier a échoué. Réessaie.": "تعذرت قراءة الملف. أعد المحاولة.",
+  "Réglages > Général > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur.": "الإعدادات > عام > النسخ الاحتياطي والاستعادة: ملف .zip واحد لاسترجاع اجتماعاتك وذكرياتك ووكلائك على حاسوب آخر.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Cette sauvegarde vient d'une version plus récente de Jarvis \\((.+)\\)\\. Mets d'abord Jarvis à jour\\.$": "هذه النسخة من إصدار أحدث من Jarvis ($1). حدّث Jarvis أولًا.",
+  "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "توقفت الاستعادة في منتصف الطريق. حالتك السابقة في $1.",
+  "^Impossible de lire (.+\\.(?:json|txt))\\.$": "تتعذر قراءة $1.",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Arrête d'abord l'enregistrement.": "أوقف التسجيل أولًا.",
+  "Skills": "المهارات",
+});

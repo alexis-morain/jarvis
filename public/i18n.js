@@ -1974,6 +1974,37 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "{h} : copie et vérification en cours…": "{h}: copying and checking…",
     "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} is back in its original location. The Jarvis folder is archived, nothing was deleted.",
     "Ce harnais est déjà à son emplacement d'origine.": "This harness is already in its original location.",
+    // backup and restore (#512)
+    "Sauvegarder et restaurer": "Back up and restore",
+    "Réunions, conversations, souvenirs, agents, skills et réglages dans un seul fichier .zip, pour changer d'ordinateur ou te protéger d'une panne.": "Meetings, conversations, memories, agents, skills and settings in a single .zip file, to change computers or protect yourself from a breakdown.",
+    "Inclure mes clés et mes accès (clés API, plugins MCP, connecteurs, agenda)": "Include my keys and accesses (API keys, MCP plugins, connectors, calendar)",
+    "Garde ce fichier pour toi : avec lui, n'importe qui peut utiliser tes clés et tes accès. Ne l'envoie à personne.": "Keep this file to yourself: anyone who has it can use your keys and accesses. Don't send it to anyone.",
+    "Sauvegarder": "Back up",
+    "Restaurer…": "Restore…",
+    "✓ Sauvegarde lancée : le fichier .zip arrive dans tes téléchargements. Garde-le ailleurs que sur cet ordinateur.": "✓ Backup started: the .zip file is arriving in your downloads. Keep it somewhere other than this computer.",
+    "Vérification du fichier…": "Checking the file…",
+    "Contenu de la sauvegarde": "What the backup holds",
+    "Conversations": "Conversations",
+    "Agents ajoutés": "Agents added",
+    "Restaurer cette sauvegarde": "Restore this backup",
+    "Tes clés et tes accès sont dans ce fichier : ils remplaceront ceux de cet ordinateur.": "Your keys and accesses are in this file: they will replace those of this computer.",
+    "Ce fichier ne contient pas de clés : celles de cet ordinateur sont gardées.": "This file holds no keys: those of this computer are kept.",
+    "Tes réglages, souvenirs et agents seront remplacés par ceux du fichier. Les réunions et conversations s'ajoutent à celles d'ici. L'état actuel est sauvegardé juste avant.": "Your settings, memories and agents will be replaced by those of the file. Meetings and conversations are added to the ones here. The current state is backed up just before.",
+    "Ne restaure qu'un fichier que tu as fait toi-même.": "Only restore a file you made yourself.",
+    "Restauration en cours… Jarvis va redémarrer.": "Restoring… Jarvis will restart.",
+    "✓ Sauvegarde restaurée. L'état d'avant est gardé dans ce fichier :": "✓ Backup restored. The former state is kept in this file:",
+    "Ta sauvegarde est restaurée, mais Jarvis n'a pas redémarré. Ferme-le, puis ouvre-le de nouveau.": "Your backup is restored, but Jarvis didn't restart. Close it, then open it again.",
+    "Ce fichier est abîmé ou n'est pas une sauvegarde de Jarvis.": "This file is damaged or isn't a Jarvis backup.",
+    "Tes données sont trop grosses pour un seul fichier .zip (4 Go).": "Your data is too big for a single .zip file (4 GB).",
+    "Impossible de sauvegarder l'état actuel : rien n'a été restauré.": "The current state couldn't be backed up: nothing was restored.",
+    "La restauration a échoué, rien n'a changé. Ferme ce qui utilise les fichiers de Jarvis, puis réessaie.": "The restoration failed, nothing has changed. Close whatever uses Jarvis's files, then try again.",
+    "Cette sauvegarde n'est plus disponible. Recommence.": "This backup is no longer available. Start again.",
+    "Une restauration est déjà en cours.": "A restoration is already running.",
+    "Choisis de nouveau le fichier à restaurer.": "Choose the file to restore again.",
+    "La lecture du fichier a échoué. Réessaie.": "The file couldn't be read. Try again.",
+    "Réglages > Général > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur.": "Settings > General > Back up and restore: a single .zip file to get your meetings, memories and agents back on another computer.",
+    "Arrête d'abord l'enregistrement.": "Stop the recording first.",
+    "Skills": "Skills",
   };
   // sentences with a variable part
   const RULES = [
@@ -1997,6 +2028,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // Harnesses: the way back (#518)
     [/^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$/, "Another folder already exists in the original location, nothing changed: $1"],
     [/^Retour impossible, rien n'a changé\. Ferme (.+), puis réessaie \((.*)\)\.$/, "Could not go back, nothing changed. Close $1, then try again ($2)."],
+    // backup and restore (#512)
+    [/^Cette sauvegarde vient d'une version plus récente de Jarvis \((.+)\)\. Mets d'abord Jarvis à jour\.$/, "This backup comes from a newer version of Jarvis ($1). Update Jarvis first."],
+    [/^La restauration s'est arrêtée en route\. Ton état d'avant est dans (.+)\.$/, "The restoration stopped half way. Your former state is in $1."],
+    [/^Impossible de lire (.+\.(?:json|txt))\.$/, "Can't read $1."],
     // App Code (#457): the length of a message
     [/^Message trop long \((\d+) caractères, (\d+) au plus\)\.$/, "Message too long ($1 characters, $2 at most)."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)

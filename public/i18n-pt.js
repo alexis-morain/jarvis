@@ -2589,3 +2589,42 @@ Object.assign(I18N_PACKS.pt.rules, {
   "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "Já existe outra pasta na localização original, nada mudou: $1",
   "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "Não foi possível voltar atrás, nada mudou. Fecha $1 e tenta de novo ($2).",
 });
+Object.assign(I18N_PACKS.pt.strings, {
+  "Sauvegarder et restaurer": "Cópia de segurança e restauro",
+  "Réunions, conversations, souvenirs, agents, skills et réglages dans un seul fichier .zip, pour changer d'ordinateur ou te protéger d'une panne.": "Reuniões, conversas, memórias, agentes, skills e definições num único ficheiro .zip, para mudar de computador ou te protegeres de uma avaria.",
+  "Inclure mes clés et mes accès (clés API, plugins MCP, connecteurs, agenda)": "Incluir as minhas chaves e acessos (chaves API, plugins MCP, conectores, agenda)",
+  "Garde ce fichier pour toi : avec lui, n'importe qui peut utiliser tes clés et tes accès. Ne l'envoie à personne.": "Guarda este ficheiro só para ti: quem o tiver pode usar as tuas chaves e acessos. Não o envies a ninguém.",
+  "Sauvegarder": "Fazer cópia",
+  "Restaurer…": "Restaurar…",
+  "✓ Sauvegarde lancée : le fichier .zip arrive dans tes téléchargements. Garde-le ailleurs que sur cet ordinateur.": "✓ Cópia iniciada: o ficheiro .zip está a chegar às tuas transferências. Guarda-o fora deste computador.",
+  "Vérification du fichier…": "A verificar o ficheiro…",
+  "Contenu de la sauvegarde": "Conteúdo da cópia",
+  "Conversations": "Conversas",
+  "Agents ajoutés": "Agentes adicionados",
+  "Restaurer cette sauvegarde": "Restaurar esta cópia",
+  "Tes clés et tes accès sont dans ce fichier : ils remplaceront ceux de cet ordinateur.": "As tuas chaves e acessos estão neste ficheiro: vão substituir os deste computador.",
+  "Ce fichier ne contient pas de clés : celles de cet ordinateur sont gardées.": "Este ficheiro não contém chaves: as deste computador são mantidas.",
+  "Tes réglages, souvenirs et agents seront remplacés par ceux du fichier. Les réunions et conversations s'ajoutent à celles d'ici. L'état actuel est sauvegardé juste avant.": "As tuas definições, memórias e agentes serão substituídos pelos do ficheiro. As reuniões e conversas juntam-se às daqui. O estado atual é guardado mesmo antes.",
+  "Ne restaure qu'un fichier que tu as fait toi-même.": "Restaura apenas um ficheiro feito por ti.",
+  "Restauration en cours… Jarvis va redémarrer.": "A restaurar… O Jarvis vai reiniciar.",
+  "✓ Sauvegarde restaurée. L'état d'avant est gardé dans ce fichier :": "✓ Cópia restaurada. O estado anterior fica neste ficheiro:",
+  "Ta sauvegarde est restaurée, mais Jarvis n'a pas redémarré. Ferme-le, puis ouvre-le de nouveau.": "A cópia foi restaurada, mas o Jarvis não reiniciou. Fecha-o e abre-o de novo.",
+  "Ce fichier est abîmé ou n'est pas une sauvegarde de Jarvis.": "Este ficheiro está danificado ou não é uma cópia do Jarvis.",
+  "Tes données sont trop grosses pour un seul fichier .zip (4 Go).": "Os teus dados são grandes demais para um único ficheiro .zip (4 GB).",
+  "Impossible de sauvegarder l'état actuel : rien n'a été restauré.": "Não foi possível guardar o estado atual: nada foi restaurado.",
+  "La restauration a échoué, rien n'a changé. Ferme ce qui utilise les fichiers de Jarvis, puis réessaie.": "O restauro falhou, nada mudou. Fecha o que usa os ficheiros do Jarvis e tenta de novo.",
+  "Cette sauvegarde n'est plus disponible. Recommence.": "Esta cópia já não está disponível. Recomeça.",
+  "Une restauration est déjà en cours.": "Já há um restauro em curso.",
+  "Choisis de nouveau le fichier à restaurer.": "Escolhe de novo o ficheiro a restaurar.",
+  "La lecture du fichier a échoué. Réessaie.": "A leitura do ficheiro falhou. Tenta de novo.",
+  "Réglages > Général > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur.": "Definições > Geral > Cópia de segurança e restauro: um único ficheiro .zip para recuperar reuniões, memórias e agentes noutro computador.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Cette sauvegarde vient d'une version plus récente de Jarvis \\((.+)\\)\\. Mets d'abord Jarvis à jour\\.$": "Esta cópia vem de uma versão mais recente do Jarvis ($1). Atualiza primeiro o Jarvis.",
+  "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "O restauro parou a meio. O teu estado anterior está em $1.",
+  "^Impossible de lire (.+\\.(?:json|txt))\\.$": "Não é possível ler $1.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+  "Arrête d'abord l'enregistrement.": "Para primeiro a gravação.",
+  "Skills": "Skills",
+});

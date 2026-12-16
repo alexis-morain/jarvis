@@ -2589,3 +2589,42 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "元の場所に別のフォルダーがすでにあるため、何も変更していません：$1",
   "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "元に戻せませんでした。何も変更していません。$1 を閉じてもう一度試してね（$2）。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Sauvegarder et restaurer": "バックアップと復元",
+  "Réunions, conversations, souvenirs, agents, skills et réglages dans un seul fichier .zip, pour changer d'ordinateur ou te protéger d'une panne.": "会議、会話、記憶、エージェント、スキル、設定を 1 つの .zip ファイルにまとめます。パソコンの買い替えや故障に備えられます。",
+  "Inclure mes clés et mes accès (clés API, plugins MCP, connecteurs, agenda)": "キーとアクセス情報を含める（API キー、MCP プラグイン、コネクタ、カレンダー）",
+  "Garde ce fichier pour toi : avec lui, n'importe qui peut utiliser tes clés et tes accès. Ne l'envoie à personne.": "このファイルは自分だけで保管してください。持っている人は誰でもあなたのキーとアクセス情報を使えます。誰にも送らないでください。",
+  "Sauvegarder": "バックアップ",
+  "Restaurer…": "復元…",
+  "✓ Sauvegarde lancée : le fichier .zip arrive dans tes téléchargements. Garde-le ailleurs que sur cet ordinateur.": "✓ バックアップを開始しました。.zip ファイルはダウンロードフォルダに届きます。このパソコン以外の場所に保管してください。",
+  "Vérification du fichier…": "ファイルを確認しています…",
+  "Contenu de la sauvegarde": "バックアップの内容",
+  "Conversations": "会話",
+  "Agents ajoutés": "追加したエージェント",
+  "Restaurer cette sauvegarde": "このバックアップを復元",
+  "Tes clés et tes accès sont dans ce fichier : ils remplaceront ceux de cet ordinateur.": "このファイルにはキーとアクセス情報が含まれています。このパソコンのものと置き換わります。",
+  "Ce fichier ne contient pas de clés : celles de cet ordinateur sont gardées.": "このファイルにキーは含まれていません。このパソコンのキーはそのまま残ります。",
+  "Tes réglages, souvenirs et agents seront remplacés par ceux du fichier. Les réunions et conversations s'ajoutent à celles d'ici. L'état actuel est sauvegardé juste avant.": "設定、記憶、エージェントはファイルの内容に置き換わります。会議と会話は今あるものに追加されます。直前に現在の状態をバックアップします。",
+  "Ne restaure qu'un fichier que tu as fait toi-même.": "自分で作成したファイルだけを復元してください。",
+  "Restauration en cours… Jarvis va redémarrer.": "復元しています… Jarvis が再起動します。",
+  "✓ Sauvegarde restaurée. L'état d'avant est gardé dans ce fichier :": "✓ バックアップを復元しました。以前の状態はこのファイルに残っています：",
+  "Ta sauvegarde est restaurée, mais Jarvis n'a pas redémarré. Ferme-le, puis ouvre-le de nouveau.": "バックアップは復元されましたが、Jarvis が再起動しませんでした。閉じてからもう一度開いてください。",
+  "Ce fichier est abîmé ou n'est pas une sauvegarde de Jarvis.": "このファイルは壊れているか、Jarvis のバックアップではありません。",
+  "Tes données sont trop grosses pour un seul fichier .zip (4 Go).": "データが大きすぎて 1 つの .zip ファイルに収まりません（4 GB）。",
+  "Impossible de sauvegarder l'état actuel : rien n'a été restauré.": "現在の状態をバックアップできなかったため、何も復元していません。",
+  "La restauration a échoué, rien n'a changé. Ferme ce qui utilise les fichiers de Jarvis, puis réessaie.": "復元に失敗しました。何も変わっていません。Jarvis のファイルを使っているものを閉じて、もう一度お試しください。",
+  "Cette sauvegarde n'est plus disponible. Recommence.": "このバックアップはもう利用できません。やり直してください。",
+  "Une restauration est déjà en cours.": "すでに復元中です。",
+  "Choisis de nouveau le fichier à restaurer.": "復元するファイルをもう一度選んでください。",
+  "La lecture du fichier a échoué. Réessaie.": "ファイルを読み取れませんでした。もう一度お試しください。",
+  "Réglages > Général > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur.": "設定 > 一般 > バックアップと復元：1 つの .zip ファイルで、別のパソコンでも会議、記憶、エージェントを取り戻せます。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Cette sauvegarde vient d'une version plus récente de Jarvis \\((.+)\\)\\. Mets d'abord Jarvis à jour\\.$": "このバックアップは新しいバージョンの Jarvis（$1）のものです。先に Jarvis を更新してください。",
+  "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "復元が途中で止まりました。以前の状態は $1 にあります。",
+  "^Impossible de lire (.+\\.(?:json|txt))\\.$": "$1 を読み取れません。",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Arrête d'abord l'enregistrement.": "先に録音を停止してください。",
+  "Skills": "スキル",
+});

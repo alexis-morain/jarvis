@@ -251,6 +251,8 @@ Jarvis asks whether you also want to erase your key and your conversations.
 
 **Disk space**: **Settings > General > Disk space > Calculate the space used** shows the room taken by each category above. Meeting audio is deleted once transcribed, and `jarvis.log` is emptied past 500 KB. Each one-click update downloads an installer of about 40 MB into Windows' temporary folder: Jarvis deletes the old ones at every start (and the **Delete the old installers** button does it right away).
 
+**Back up and restore**: **Settings > General > Back up** downloads a single `.zip` file with your meetings, conversations, memories, agents, skills, know-how, dictionary, connectors and settings. Tick **Include my keys and accesses** to add your API keys, MCP servers, connector passwords and calendar address: the file must then stay private. **Restore…** shows the date and the content before you confirm, backs up the current state in `%APPDATA%\Jarvis\sauvegardes` (the last 3), then restarts Jarvis. Settings, memories and agents are replaced; meetings and conversations are added to those of the computer. The file moves from one system to another; allowed folders and programs that don't exist on the new computer are left aside. Not included: local models, logs, the driven browser and the harnesses' folder (Claude Code, Codex… have their own sign-ins).
+
 ## Troubleshooting
 | Message | Solution |
 |---|---|
