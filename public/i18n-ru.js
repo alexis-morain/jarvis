@@ -2624,3 +2624,7 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "Восстановление прервалось на полпути. Прежнее состояние — в $1.",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "Не удаётся прочитать $1.",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Arrête d'abord l'enregistrement.": "Сначала останови запись.",
+  "Skills": "Навыки",
+});

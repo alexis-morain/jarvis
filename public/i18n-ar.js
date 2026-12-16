@@ -2624,3 +2624,7 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "توقفت الاستعادة في منتصف الطريق. حالتك السابقة في $1.",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "تتعذر قراءة $1.",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+  "Arrête d'abord l'enregistrement.": "أوقف التسجيل أولًا.",
+  "Skills": "المهارات",
+});

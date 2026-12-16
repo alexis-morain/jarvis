@@ -2624,3 +2624,7 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "पुनर्स्थापना बीच में रुक गई। तुम्हारी पहले की स्थिति $1 में है।",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "$1 पढ़ी नहीं जा सकती।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Arrête d'abord l'enregistrement.": "पहले रिकॉर्डिंग बंद करो।",
+  "Skills": "स्किल",
+});

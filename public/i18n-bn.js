@@ -2624,3 +2624,7 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "পুনরুদ্ধার মাঝপথে থেমে গেছে। তোমার আগের অবস্থা $1-এ আছে।",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "$1 পড়া যাচ্ছে না।",
 });
+Object.assign(I18N_PACKS.bn.strings, {
+  "Arrête d'abord l'enregistrement.": "আগে রেকর্ডিং থামাও।",
+  "Skills": "স্কিল",
+});

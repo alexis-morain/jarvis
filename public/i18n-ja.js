@@ -2624,3 +2624,7 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "復元が途中で止まりました。以前の状態は $1 にあります。",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "$1 を読み取れません。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Arrête d'abord l'enregistrement.": "先に録音を停止してください。",
+  "Skills": "スキル",
+});

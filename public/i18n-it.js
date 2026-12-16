@@ -2498,3 +2498,7 @@ Object.assign(I18N_PACKS.it.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "Il ripristino si è interrotto a metà. Il tuo stato precedente è in $1.",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "Impossibile leggere $1.",
 });
+Object.assign(I18N_PACKS.it.strings, {
+  "Arrête d'abord l'enregistrement.": "Ferma prima la registrazione.",
+  "Skills": "Skill",
+});

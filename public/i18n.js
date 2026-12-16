@@ -2003,6 +2003,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Choisis de nouveau le fichier à restaurer.": "Choose the file to restore again.",
     "La lecture du fichier a échoué. Réessaie.": "The file couldn't be read. Try again.",
     "Réglages > Général > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur.": "Settings > General > Back up and restore: a single .zip file to get your meetings, memories and agents back on another computer.",
+    "Arrête d'abord l'enregistrement.": "Stop the recording first.",
+    "Skills": "Skills",
   };
   // sentences with a variable part
   const RULES = [

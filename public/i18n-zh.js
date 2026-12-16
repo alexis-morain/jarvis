@@ -2624,3 +2624,7 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "恢复中途停止。你之前的状态在 $1。",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "无法读取 $1。",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+  "Arrête d'abord l'enregistrement.": "请先停止录音。",
+  "Skills": "技能",
+});

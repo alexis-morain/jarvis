@@ -2498,3 +2498,7 @@ Object.assign(I18N_PACKS.de.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "Die Wiederherstellung brach unterwegs ab. Dein vorheriger Stand liegt in $1.",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "$1 kann nicht gelesen werden.",
 });
+Object.assign(I18N_PACKS.de.strings, {
+  "Arrête d'abord l'enregistrement.": "Stoppe zuerst die Aufnahme.",
+  "Skills": "Skills",
+});

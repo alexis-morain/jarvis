@@ -2624,3 +2624,7 @@ Object.assign(I18N_PACKS.pt.rules, {
   "^La restauration s'est arrêtée en route\\. Ton état d'avant est dans (.+)\\.$": "O restauro parou a meio. O teu estado anterior está em $1.",
   "^Impossible de lire (.+\\.(?:json|txt))\\.$": "Não é possível ler $1.",
 });
+Object.assign(I18N_PACKS.pt.strings, {
+  "Arrête d'abord l'enregistrement.": "Para primeiro a gravação.",
+  "Skills": "Skills",
+});
