@@ -13,6 +13,7 @@ Jarvis tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémét
 | Conversations, souvenirs, profil, agenda | Fichiers lisibles | Vers l'IA choisie, avec tes questions ; rien avec une IA locale (Ollama, LM Studio…) |
 | Écran, fenêtre, fichiers joints | Pas gardés | Vers l'IA choisie, seulement quand tu le demandes |
 | Clés API et mots de passe | `MES_CLES.txt`, **non chiffré** | Vers le service concerné seulement ; jamais dans la page ni dans les journaux |
+| Sauvegarde `.zip` | Là où tu l'enregistres, **non chiffrée** ; clés et accès dedans seulement si tu coches la case | Nulle part |
 
 Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améliorer ses produits. Usage par usage : [politique de confidentialité](https://jarvis-la-suite.github.io/jarvis/confidentialite.html).
 

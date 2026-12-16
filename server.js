@@ -10,6 +10,7 @@ const stt = require("./stt");
 const machine = require("./machine");
 const summary = require("./summary");
 const ollama = require("./ollama");
+const { createBackup } = require("./backup");
 const providers = require("./providers");
 const chain = require("./chain");
 const connector = require("./connector");
@@ -1288,6 +1289,26 @@ function diskPlaces() {
   };
 }
 
+// ---- backup (#512) ----
+const backup = createBackup({
+  places: () => ({ data: DATA_DIR, notes: meetings.folderInfo().dir }),
+  version: VERSION, busy: () => meetings.busy(), restart: restartEngine,
+  log: (m) => console.error("[Jarvis] " + m),
+});
+// Jarvis.exe starts a stopped engine again by itself; elsewhere this one starts its successor, once the port is free.
+function restartEngine() {
+  if (process.platform === "win32" && fs.existsSync(EXE)) process.exit(0);
+  server.close();
+  server.closeAllConnections?.();
+  setTimeout(() => {
+    const child = require("child_process").spawn(process.execPath, [...process.execArgv, path.join(ROOT, "server.js")], { cwd: process.cwd(), env: process.env, detached: true, stdio: "inherit", windowsHide: true });
+    const pid = path.join(path.dirname(diskPlaces().browser), "server.pid");   // read by "jarvis.sh --stop"
+    try { if (fs.existsSync(pid)) fs.writeFileSync(pid, child.pid + "\n"); } catch (_) {}
+    child.unref();
+    process.exit(0);
+  }, 200);
+}
+
 // ---- new version available? (issue #20) ----
 // Asks GitHub for the latest release at startup, then every 6 hours at most. Nothing about the user is sent
 // (a plain anonymous request), the answer is cached in mise-a-jour.json, and any failure (offline…) is silent.
@@ -2401,6 +2422,10 @@ const server = http.createServer(async (req, res) => {
     if (url === "/api/notes-folder") {
       if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
       if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    if (url.startsWith("/api/backup")) {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (await backup.handle(req, res, url, { fromPage, sendJson, readBody })) return;
     }
     if (req.method === "GET" && url === "/api/disk-usage") return sendJson(res, 200, await diskUsage.usage(diskPlaces()));
     if (req.method === "POST" && url === "/api/disk-usage/clean") {
