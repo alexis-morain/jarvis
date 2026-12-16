@@ -117,6 +117,7 @@ function create(b) {
   const id = slug(c.out.name) || "casquette";
   const old = get(id);
   if (old && b.reimport) {
+    keepVersion(old, c.out.consigne);
     Object.assign(old, { name: c.out.name, about: c.out.about || old.about, consigne: c.out.consigne, updatedAt: new Date().toISOString() });
     write();
     return { casquette: old, updated: true, truncated: c.truncated };
@@ -128,6 +129,15 @@ function create(b) {
   write();
   return { casquette: item, truncated: c.truncated };
 }
+// The consigne before its last change (#513): one version back, and forth.
+function keepVersion(c, next) { if (c.consigne !== next) c.previous = { consigne: c.consigne, at: c.updatedAt || c.createdAt || "" }; }
+function rewrite(id, consigne) { const c = get(id); return c ? edit(id, { ...c, consigne }) : { error: "Skill introuvable." }; }
+function restore(id) {
+  const c = get(id);
+  return c && c.previous ? rewrite(id, c.previous.consigne) : { error: "Pas de version précédente." };
+}
+// for the page: whether there is a previous version, not its text
+const view = () => all().map((c) => ({ ...c, previous: !!c.previous }));
 function edit(id, b) {
   const old = get(id);
   if (!old) return { error: "Skill introuvable." };
@@ -135,6 +145,7 @@ function edit(id, b) {
   if (c.error) return c;
   const nid = slug(c.out.name) || old.id;
   if (nid !== old.id && get(nid)) return { error: "Un skill porte déjà ce nom." };
+  keepVersion(old, c.out.consigne);
   Object.assign(old, c.out, { id: nid, updatedAt: new Date().toISOString() });
   write();
   return { casquette: old };
@@ -205,7 +216,7 @@ const SCAN_MAX_FILES = 60, SCAN_FILE_MAX = 2e5, SCAN_BODY_MAX = CONSIGNE_MAX + 1
 function scanClaude() {
   const os = require("os");
   const root = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
-  const projects = (() => { try { return Object.keys(JSON.parse(fs.readFileSync(path.join(root, ".claude.json"), "utf8")).projects || {}); } catch (_) { return []; } })();
+  const projects = (() => { try { return Object.keys(JSON.parse(fs.readFileSync(path.join(process.env.CLAUDE_CONFIG_DIR || os.homedir(), ".claude.json"), "utf8")).projects || {}); } catch (_) { return []; } })();
   const files = [];
   const collect = (dir, onlySkillMd, depth) => {
     if (!dir || files.length >= SCAN_MAX_FILES || depth > 3) return;
@@ -243,10 +254,12 @@ function scanClaude() {
 // PUT/DELETE /api/casquettes/<id> (Jarvis's own page only, checked by server.js).
 async function route(req, res, url, { readBody, sendJson }) {
   const body = req.method === "GET" || req.method === "DELETE" ? {} : await readBody(req).catch(() => ({}));
-  const send = (r) => sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, items: all() });
-  if (url === "/api/casquettes" && req.method === "GET") return sendJson(res, 200, { items: all() });
+  const send = (r) => sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, items: view() });
+  if (url === "/api/casquettes" && req.method === "GET") return sendJson(res, 200, { items: view() });
   if (url === "/api/casquettes/claude" && req.method === "GET") return sendJson(res, 200, scanClaude());
   if (url === "/api/casquettes" && req.method === "POST") return send(create(body));
+  const back = url.match(/^\/api\/casquettes\/([a-z0-9-]{1,40})\/restore$/);
+  if (back && req.method === "POST") return send(restore(back[1]));
   const m = url.match(/^\/api\/casquettes\/([a-z0-9-]{1,40})$/);
   if (m && ID_RE.test(m[1])) {
     if (req.method === "PUT") return send(edit(m[1], body));
@@ -255,4 +268,4 @@ async function route(req, res, url, { readBody, sendJson }) {
   return sendJson(res, 404, { error: "Introuvable." });
 }
 
-module.exports = { init, all, get, forAgent, create, edit, remove, resolve, promptSection, parseTags, overlay, chainFor, badge, scanClaude, route, MAX, CONSIGNE_MAX };
+module.exports = { init, all, get, forAgent, create, edit, rewrite, restore, remove, resolve, promptSection, parseTags, overlay, chainFor, badge, scanClaude, route, MAX, CONSIGNE_MAX };

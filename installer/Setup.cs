@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.54.0.0")]
+[assembly: AssemblyVersion("1.55.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.54.0";
+    public const string Version = "1.55.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -33,6 +33,12 @@ static class JarvisSetup
         { "meeting-context.js", "meeting-context.js" },
         { "memory.js", "memory.js" },
         { "history-search.js", "history-search.js" },
+        { "turns.js", "turns.js" },
+        { "ollama.js", "ollama.js" },
+        { "backup.js", "backup.js" },
+        { "gesture-risk.js", "gesture-risk.js" },
+        { "quick-orders.js", "quick-orders.js" },
+        { "activity.js", "activity.js" },
         { "history-summary.js", "history-summary.js" },
         { "skills-store.js", "skills-store.js" },
         { "learning.js", "learning.js" },
@@ -68,6 +74,10 @@ static class JarvisSetup
         { "index.html", @"public\index.html" },
         { "style.css", @"public\style.css" },
         { "app.js", @"public\app.js" },
+        { "turn-ui.js", @"public\turn-ui.js" },
+        { "local-models-ui.js", @"public\local-models-ui.js" },
+        { "backup-ui.js", @"public\backup-ui.js" },
+        { "activity-ui.js", @"public\activity-ui.js" },
         { "sphere.js", @"public\sphere.js" },
         { "notes.js", @"public\notes.js" },
         { "learn-card.js", @"public\learn-card.js" },

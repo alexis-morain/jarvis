@@ -59,6 +59,10 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
 | Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Space to answer it). |
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
+| Fix your last question | Under the question: **Edit** puts it back in the text bar (the old one is removed when you send), **Cancel this exchange** removes it with its answer. An action already done is not undone, and Jarvis reminds you. |
+| Get another answer | Under the last answer: **Redo**, or **Redo with…** to choose another model. |
+| Understand a bad answer | Under the answer, **What was sent**: the model, your profile, the memories, meetings and results the AI had in front of it, with their size. Kept in memory only, for the last 30 answers, keys masked. |
+| Type while Jarvis talks or thinks | If it talks, your message cuts its voice and goes. If it thinks, your text stays in the bar. After an error, **Try again** asks the question again. A draft survives a page reload. |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
 | Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
 | Dictate inside Jarvis | **Hold Ctrl + Windows** in a Jarvis field (Focus, Assistant, the Dialog bar…): the text is written there when you let go, without being sent. In Notes or Réunion, with a note open, it is inserted where the cursor is (or over the selected text). With no field to write in, Jarvis says so and does nothing. |
@@ -91,6 +95,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
   - The memory has a fixed size. When it is full, Jarvis shows on a card what it would archive. A memory that was replaced, forgotten or is out of date is archived, not erased.
   - A **temporary** fact ("I'm on leave until January 3") is archived by itself after its date. Once a month, Jarvis suggests a **clean-up**: duplicates to merge, outdated memories to archive (can be turned off).
   - A memory can serve **every agent or only one**. Tell an agent "remember that…": a card asks for whom.
+  - **Correcting a skill**: if Jarvis was following a skill or a know-how and you tell it that it is wrong, it suggests correcting its text, with before and after on the card. **Previous version**, in the list of skills or know-how, goes back to the text as it was (and the other way round).
   - After reading a meeting, a web page, your window or an MCP server, nothing is remembered without a card that names the source.
 
 This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it (see [Where your data goes](#where-your-data-goes)).
@@ -180,14 +185,18 @@ Jarvis can **act on your computer**, but only once you turn it on: **Settings > 
 - **Print** a document from your allowed folders (Windows), on the default printer or the one you name, 1 to 5 copies. Printing goes through the app that opens that kind of file: if it can't print directly, Jarvis tells you.
 - **Read the active window** or the **clipboard** (Windows, text only) and send it to the AI to answer you.
 - **Keyboard and clicks** in an app from your list (Windows): type a text, press a key from a closed list (Ctrl + S, Tab, Enter…), scroll, click a button or fill a field by its name.
+  Jarvis first reads the numbered list of the window's buttons and fields (never password fields, nor what the others hold), then clicks by number; if the button changed meanwhile, it doesn't click. Sending, deleting, paying, publishing, signing in, confirming or pressing Enter count as **sensitive**, and so does a button without a name: the **Smart** mode asks for them and lets the rest go. In **Autonomous** mode, nothing is asked.
+- **Show where to click** (Windows): “show me how to create a folder”. Jarvis circles the button on the screen, waits for **you** to click it, then moves to the next one. It never clicks in this mode.
+- **Simple orders**, without any AI call: “scroll down”, “scroll up”, “next tab”, “previous tab”, “new tab” (Windows, in an app from your list) and “open Excel” (an app from your list). Any other sentence goes to the AI.
 - **Sequences**: a plan of numbered steps (up to 15) you approve in one go; Jarvis stops at the first step that fails.
-- **Driven browser**: a separate Chrome with its own empty profile (none of your accounts or passwords) to open a page, read it, click, fill a field and send a form.
+- **Driven browser**: a separate Chrome with its own empty profile (none of your accounts or passwords) to open a page, read it, click, fill a field and send a form. If a sign-in or a captcha is needed, Jarvis hands over to you: it reads nothing in that browser until you click **Done, go on** (or say so), then picks up where it was.
 
 **Nothing happens without you**: each action shows in the conversation ("Jarvis wants to act on the computer") with **Confirm** / **Cancel**; you can also say "oui". Sensitive actions (keyboard, forms, or anything proposed after reading a web page) need "je confirme".
 **Always allow**: on a proposal to open or download, tick the box to stop confirming that kind of action on that target (that app, site or folder). The list is in the settings, where you can remove everything. Never for the keyboard, printing, sequences or anything coming from a web page.
 **Safeguards**: only your allowed apps and folders are reachable; never a free command (command prompt, PowerShell), installation, password or payment; Jarvis refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
 **Emergency stop**: **Ctrl + Alt + Esc** (Windows), the **Stop** button of the orange banner shown during an action, or saying "stop Jarvis".
 **Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Jarvis\actions.log`; **Show the log** in the settings.
+**Activity**: the button at the bottom of the home page shows what Jarvis and the agents did in the last 90 days (computer, files, commands, web, MCP tools, sends), who did it, on what, and whether you had approved it. The content of messages and the keys are never there.
 On macOS and Linux, printing, screen reading and the keyboard are not available yet.
 
 ## MCP plugins
@@ -244,6 +253,8 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | The browser profile of the Jarvis window | `%LOCALAPPDATA%\Jarvis\Navigateur` (a few hundred MB: mostly components Chrome or Edge download by themselves) |
 
 **Disk space**: **Settings > General > Disk space > Calculate the space used** shows the room taken by each category above. Meeting audio is deleted once transcribed, and `jarvis.log` is emptied past 500 KB. Each one-click update downloads an installer of about 40 MB into Windows' temporary folder: Jarvis deletes the old ones at every start (and the **Delete the old installers** button does it right away).
+
+**Back up and restore**: **Settings > General > Back up** downloads a single `.zip` file with your meetings, conversations, memories, agents, skills, know-how, dictionary, connectors and settings. Tick **Include my keys and accesses** to add your API keys, MCP servers, connector passwords and calendar address: the file must then stay private. **Restore…** shows the date and the content before you confirm, backs up the current state in `%APPDATA%\Jarvis\sauvegardes` (the last 3), then restarts Jarvis. Settings, memories and agents are replaced; meetings and conversations are added to those of the computer. The file moves from one system to another; allowed folders and programs that don't exist on the new computer are left aside. Not included: local models, logs, the driven browser and the harnesses' folder (Claude Code, Codex… have their own sign-ins).
 
 ## Troubleshooting
 | Message | Solution |
@@ -323,6 +334,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 
 Keep in mind:
 - **Private, on your computer** keeps your dictation and meetings on your machine. Chat and summaries stay there only with Ollama: if you pick Gemini or Scaleway to answer you, they go there.
+- **Models on this PC** (Settings > Artificial intelligence): download, delete and try models without a terminal, Whisper for voice, Ollama for conversation. Jarvis recommends some for your computer's memory and takes a Hugging Face address. On Windows, **Install Ollama** downloads the official installer (2 GB) and opens it only if its signature is Ollama's. A meeting too long for the model is read in several parts: slower, but its start counts as much as its end.
 - Your key is private: do not share `MES_CLES.txt`.
 - With the free key, Google may use your exchanges with Gemini, meeting audio included, to improve its products. For very sensitive topics, pick a private mode, use a paid key, or don't record.
 - Hands-free mode and Call Jarvis by name always go through Chrome's speech recognition, at Google: avoid saying very sensitive information.

@@ -41,6 +41,8 @@ const MSG = {
   installMac: "Sur Mac, installe d'abord le programme whisper-cpp avec Homebrew (commande : brew install whisper-cpp), puis réessaie.",
   installUnsupported: "La transcription sur ce PC n'est pas disponible pour ce type d'ordinateur.",
   unknownModel: "Modèle inconnu.",
+  installBusy: "Un téléchargement est en cours : attends qu'il se termine.",
+  removeFailed: "Impossible de supprimer ce modèle. Réessaie dans un instant.",
   allPaused: "Toutes les IA de transcription sont en pause pour le moment : la transcription reprendra toute seule.",
   noKey: "Il manque la clé du service de transcription : ajoute-la dans les réglages.",
   noModel: "Aucune IA n'est choisie pour la transcription : ajoute-en une dans les réglages.",
@@ -617,8 +619,17 @@ const local = (() => {
   }
   process.on("exit", stop);
 
+  // A model taken off this computer (#516): the engine stops first, so the file is free on Windows.
+  async function removeModel(id) {
+    const m = LOCAL_MODELS.find((x) => x.id === id);
+    if (!m || st.installing) return { error: m ? MSG.installBusy : MSG.unknownModel };
+    if (st.proc && st.model === m.id) { const p = st.proc; stop(); await new Promise((r) => { p.once("exit", r); setTimeout(r, 3000).unref(); }); }
+    try { fs.rmSync(modelPath(m), { force: true }); } catch (_) { return { error: MSG.removeFailed }; }
+    return { ok: true };
+  }
+
   const pid = () => (st.proc && st.proc.pid) || 0;
-  return { status, install, ensureRunning, stop, recommended, pid };
+  return { status, install, removeModel, ensureRunning, stop, recommended, pid };
 })();
 
 module.exports = {

@@ -99,6 +99,7 @@
     <div id="timers" class="timers" aria-live="polite"></div>
 
     <div class="composer-wrap">
+    <p id="edit-hint" class="edit-hint muted small" hidden><span>Tu modifies ta dernière question : l'ancienne sera retirée de la conversation.</span> <button type="button" id="edit-cancel" class="link-btn">Ne pas modifier</button></p>
     <form id="text-form" class="composer bar-pill" autocomplete="off">
       <button type="button" id="composer-mic" class="bar-circle" title="Mode mains libres (parler à Jarvis)" aria-label="Mode mains libres"><svg class="ic-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
       <input id="text-input" type="text" placeholder="Écris à Jarvis…" />
@@ -816,6 +817,7 @@
       <section class="set-sec" data-sec="ia" hidden>
       <h3>Intelligence artificielle</h3>
       <div id="set-ai"></div>
+      <div id="set-local-models" class="ai-flow"></div>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
       <h3>Agenda Google</h3>
@@ -945,6 +947,8 @@
       <table id="disk-usage-table" class="disk-usage" hidden></table>
       <p id="disk-usage-msg" class="ok-msg"></p>
 
+      <div id="set-backup"></div>
+
       <h3>Astuces</h3>
       <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>
       <button type="button" id="tips-reset" class="link-btn">Réinitialiser mes notes d'astuces</button>
@@ -1021,6 +1025,7 @@
   <script src="/app-launch.js"></script>
   <script src="/identity.js"></script>
   <script src="/agent-picker.js"></script>
+  <script src="/turn-ui.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
   <script src="/notes.js"></script>
@@ -1037,6 +1042,7 @@
   <script src="/connect-card.js"></script>
   <script src="/casquettes-ui.js"></script>
   <script src="/actions.js"></script>
+  <script src="/activity-ui.js"></script>
   <script src="/learn-card.js"></script>
   <script src="/memory-ui.js"></script>
   <script src="/learning-ui.js"></script>
@@ -1049,6 +1055,8 @@
   <script src="/ai-catalog.js"></script>
   <script src="/ai-setup.js"></script>
   <script src="/chain-ui.js"></script>
+  <script src="/local-models-ui.js"></script>
+  <script src="/backup-ui.js"></script>
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
   <script src="/stats-ui.js"></script>

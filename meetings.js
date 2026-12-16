@@ -398,6 +398,6 @@ function removeRecorderClient(res) { recorderClients.delete(res); push(); }
 
 module.exports = {
   keepListening, IDLE_PEAK, IDLE_WARN, IDLE_STOP, _idle: idle,
-  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState, setLive, isLive, streamFailed, pcm,
+  init, folderInfo, setFolder, busy, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState, setLive, isLive, streamFailed, pcm,
   addRecorderClient, removeRecorderClient, sendRecorder, ID_RE,
 };

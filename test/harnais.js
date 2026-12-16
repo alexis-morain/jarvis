@@ -92,7 +92,8 @@ const listFiles = (root) => {
   assert.strictEqual(rec.envVar, "CLAUDE_CONFIG_DIR");
   assert.strictEqual(rec.envValue, target1);
   assert.strictEqual(rec.archive, path.join(home, archives[0]));
-  assert.deepStrictEqual(harnais.envFor("claude-code"), { CLAUDE_CONFIG_DIR: target1 });
+  // the link is enough: with the variable, Claude Code would look for another .claude.json (#518)
+  assert.deepStrictEqual(harnais.envFor("claude-code"), {});
   assert.deepStrictEqual(listFiles(path.join(data, "harnais-backups")).length, 2, "a second .bak after the redirect");
   st = harnais.state();
   assert.strictEqual(st.harnesses.find((h) => h.id === "claude-code").redirected, true);
@@ -146,6 +147,65 @@ const listFiles = (root) => {
   // cleanSettings drops the unknown shapes
   assert.deepStrictEqual(store.cleanSettings({ dir: " " }), { dir: "", harnesses: {} });
   assert.deepStrictEqual(Object.keys(store.cleanSettings({ harnesses: { nope: { redirected: true }, "claude-code": { redirected: true, envValue: "x" } } }).harnesses), ["claude-code"]);
+}
+
+// ---- the way back, and folders moved by an older Jarvis (#518) ----
+{
+  const home = path.join(tmp, "home3"), data = path.join(tmp, "data3"), dir = path.join(tmp, "commun-3"), raw = {};
+  const claude = path.join(home, ".claude"), usual = path.join(home, ".claude.json"), target = path.join(dir, "claude-code");
+  const make = () => store.createHarnesses({ dataDir: data, settingsFile: path.join(data, "reglages.json"), getSettings: () => raw.harnais, save: (h) => { raw.harnais = h; }, home, env: {} });
+  const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
+  write(path.join(data, "reglages.json"), "{}");
+  write(path.join(claude, "agents", "a.md"), "agent");
+  write(path.join(home, "ailleurs", "SKILL.md"), "lié");
+  fs.symlinkSync(path.join(home, "ailleurs"), path.join(claude, "skill-lie"), process.platform === "win32" ? "junction" : "dir");
+  write(usual, JSON.stringify({ mcpServers: { garde: { command: "a" } }, projects: { "/p": { mcpServers: { x: {} }, seen: 1 } } }));
+  const h = make();
+  assert.ok(h.restore("claude-code").error, "nothing to undo yet");
+  h.setDir(dir);
+  assert.ok(h.redirect("claude-code").ok);
+  assert.strictEqual(fs.readFileSync(path.join(claude, "skill-lie", "SKILL.md"), "utf8"), "lié", "a linked skill is still there");
+
+  // an older Jarvis set the variable: Claude Code wrote a second .claude.json in the moved folder
+  write(path.join(target, ".claude.json"), JSON.stringify({ oauthAccount: { id: 1 }, mcpServers: { garde: { command: "b" }, neuf: {} }, projects: { "/p": { mcpServers: { y: {} }, seen: 2 }, "/q": {} } }));
+  fs.unlinkSync(claude);   // and its link was lost
+  assert.ok(h.envFor("claude-code").CLAUDE_CONFIG_DIR, "without the link, the variable is what leads there");
+  assert.strictEqual(make().repair(), true);
+  assert.strictEqual(fs.realpathSync(claude), fs.realpathSync(target));
+  let j = read(usual);
+  assert.deepStrictEqual([j.mcpServers, j.oauthAccount, j.projects], [{ garde: { command: "a" }, neuf: {} }, { id: 1 }, { "/p": { mcpServers: { y: {}, x: {} }, seen: 1 }, "/q": {} }]);
+  assert.ok(!fs.existsSync(path.join(target, ".claude.json")) && fs.readdirSync(target).some((n) => n.startsWith(".claude.json.jarvis-archive-")), "set aside, not deleted");
+  assert.strictEqual(make().repair(), false, "once");
+
+  // back: a real folder again, with what was added since; the Jarvis folder is archived
+  write(path.join(claude, "agents", "nouveau.md"), "ajouté depuis");
+  const back = h.restore("claude-code");
+  assert.ok(back.ok, back.error);
+  assert.strictEqual(fs.lstatSync(claude).isSymbolicLink(), false);
+  assert.strictEqual(fs.readFileSync(path.join(claude, "agents", "nouveau.md"), "utf8"), "ajouté depuis");
+  assert.strictEqual(fs.readFileSync(path.join(claude, "skill-lie", "SKILL.md"), "utf8"), "lié");
+  assert.ok(fs.existsSync(path.join(back.archive, "agents", "a.md")) && !fs.existsSync(target));
+  assert.deepStrictEqual([raw.harnais.harnesses, h.envFor("claude-code"), h.state().harnesses[0].redirected], [{}, {}, false]);
+  assert.ok(!fs.readdirSync(home).some((n) => n.includes("jarvis-retour")));
+  // there and back again
+  assert.ok(h.redirect("claude-code").ok);
+  // a real folder took the place of the link: refused, nothing moves
+  fs.unlinkSync(claude);
+  write(path.join(claude, "x"), "x");
+  assert.ok(/autre dossier/.test(h.restore("claude-code").error));
+  assert.ok(fs.existsSync(path.join(target, "agents", "a.md")));
+
+  // a Claude Code never started: the link is made at once, so one .claude.json
+  const home4 = path.join(tmp, "home4"), raw4 = {};
+  const n = store.createHarnesses({ dataDir: data, settingsFile: path.join(data, "reglages.json"), getSettings: () => raw4.harnais, save: (x) => { raw4.harnais = x; }, home: home4, env: {} });
+  n.setDir(path.join(tmp, "commun-4"));
+  assert.ok(n.redirect("claude-code").ok);
+  assert.ok(fs.lstatSync(path.join(home4, ".claude")).isSymbolicLink());
+  assert.deepStrictEqual(n.envFor("claude-code"), {});
+  assert.ok(n.restore("claude-code").ok);
+
+  // a variable set by the user names the folder itself
+  assert.strictEqual(store.defaultDirOf(store.HARNESS[0], { home, env: { CLAUDE_CONFIG_DIR: "/cc" } }), "/cc");
 }
 
 // ---- the server routes ----
@@ -207,6 +267,12 @@ let srv = null;
   st = await call("GET", "/api/harnais");
   assert.strictEqual(st.body.harnesses.find((h) => h.id === "claude-code").redirected, true);
   assert.deepStrictEqual(st.body.harnesses.find((h) => h.id === "claude-code").envVar, "CLAUDE_CONFIG_DIR");
+
+  // and back, through the server (#518)
+  assert.strictEqual((await call("POST", "/api/harnais/restore", { id: "claude-code" }, { "X-Jarvis": "1" })).status, 403);
+  const undo = await call("POST", "/api/harnais/restore", { id: "claude-code" });
+  assert.strictEqual(undo.status, 200, undo.raw);
+  assert.strictEqual(fs.lstatSync(claude).isSymbolicLink(), false);
 
   // an unknown harness is refused with 400
   assert.strictEqual((await call("POST", "/api/harnais/redirect", { id: "autre" })).status, 400);

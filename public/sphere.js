@@ -2,6 +2,7 @@
 (function () {
   const TAU = Math.PI * 2;
   const NB = 8;
+  const FLAT = new Float32Array(NB);
 
   const STOPS = [
     [0.00, [108, 63, 232]],
@@ -34,6 +35,8 @@
       this.mic = null;
       this.dragging = false; this.dragged = false;
       this.dirty = true;
+      // "reduce animations" of the system (#521): the sphere stays still, its colour alone follows the voice, gently
+      this.still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
       this.last = performance.now();
 
       this.points = [];
@@ -169,6 +172,7 @@
         bandMove += Math.abs(nb - this.bands[b]);
         this.bands[b] = nb;
       }
+      if (this.still.matches) this.velX = this.velY = 0;
       if (!this.dragging && (Math.abs(this.velY) > 0.01 || Math.abs(this.velX) > 0.01)) {
         this.rotY += this.velY * dt;
         this.rotX = Math.max(-1.3, Math.min(1.3, this.rotX + this.velX * dt));
@@ -180,12 +184,13 @@
     }
 
     draw() {
-      const { ctx, canvas, points, proj, order, bands } = this;
+      const { ctx, canvas, points, proj, order } = this;
+      const still = this.still.matches, bands = still ? FLAT : this.bands;
       const W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
       const v = this.vol;
       const R0 = Math.min(W, H) * 0.34;
-      const R = R0 * (1 + 0.13 * v);
+      const R = R0 * (still ? 1 : 1 + 0.13 * v);
       const cx = W / 2, cy = H / 2;
       const cosY = Math.cos(this.rotY), sinY = Math.sin(this.rotY);
       const cosX = Math.cos(this.rotX), sinX = Math.sin(this.rotX);
@@ -222,7 +227,7 @@
 
         const x = cx + ux * R, y = cy + uy * R;
         const len = base * proj[k + 3] * (0.4 + 0.8 * rim) * (1 + 0.8 * band);
-        const wid = len * (0.34 + 0.1 * v) * (0.55 + 0.45 * proj[k + 4]);
+        const wid = len * (0.34 + (still ? 0 : 0.1 * v)) * (0.55 + 0.45 * proj[k + 4]);
         const ang = Math.atan2(uy, ux);
 
         const g = 0.5 + 0.7 * (ux - uy) / 2;

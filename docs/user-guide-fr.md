@@ -57,6 +57,10 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 | Repartir de zéro | Dites **« nouvelle session »** (ou bouton « + Nouvelle session »). |
 | Interrompre Jarvis | Clique sur la sphère pendant qu'il parle (ou maintiens Ctrl + Espace pour lui répondre). |
 | Revoir une conversation | Bouton **☰** en haut à gauche : historique, avec « Reprendre » ou « Supprimer ». |
+| Corriger ta dernière question | Sous la question : **Modifier** la remet dans la barre de texte (l'ancienne est retirée à l'envoi), **Annuler l'échange** la retire avec sa réponse. Une action déjà faite n'est pas annulée, Jarvis te le rappelle. |
+| Avoir une autre réponse | Sous la dernière réponse : **Refaire**, ou **Refaire avec…** pour choisir un autre modèle. |
+| Comprendre une mauvaise réponse | Sous la réponse, **Ce qui a été envoyé** : le modèle, ton profil, les souvenirs, les réunions et les résultats que l'IA avait sous les yeux, avec leur taille. Gardé en mémoire seulement, pour les 30 dernières réponses, clés masquées. |
+| Écrire pendant que Jarvis parle ou réfléchit | S'il parle, ton message lui coupe la voix et part. S'il réfléchit, ton texte reste dans la barre. Après une erreur, **Réessayer** repose la question. Un brouillon survit au rechargement de la page. |
 | Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
 | Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Sinon, **maintiens Ctrl et appuie deux fois sur Windows** pour dicter en continu. |
 | Dicter dans Jarvis | **Maintiens Ctrl + Windows** dans un champ de Jarvis (Focus, Assistant, la barre de Dialogue…) : le texte s'y écrit quand tu relâches, sans être envoyé. Dans Notes ou Réunion, avec une note ouverte, il s'insère au curseur (ou à la place du texte sélectionné). Sans champ où écrire, Jarvis te le dit et ne fait rien. |
@@ -91,6 +95,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
   - Sa mémoire a une taille fixe. Quand elle est pleine, Jarvis propose sur une carte ce qu'il archiverait. Un souvenir remplacé, oublié ou périmé est archivé, pas effacé.
   - Un fait **temporaire** (« je suis en congé jusqu'au 3 janvier ») est archivé tout seul après sa date. Une fois par mois, Jarvis propose un **ménage** : doublons à fusionner, souvenirs périmés à archiver (réglable).
   - Un souvenir peut servir à **tous les agents ou à un seul**. Dis à un agent « retiens que… » : une carte te demande pour qui.
+  - **Corriger un skill** : si Jarvis suivait un skill ou un savoir-faire et que tu lui dis que c'est faux, il propose d'en corriger le texte, avec l'avant et l'après sur la carte. **Version précédente**, dans la liste des skills ou des savoir-faire, revient au texte d'avant (et inversement).
   - Après la lecture d'une réunion, d'une page web, de ta fenêtre ou d'un serveur MCP, rien n'est retenu sans une carte qui cite la source.
 
 Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoyées à l'IA choisie (Gemini par défaut) avec chaque question pour qu'il puisse s'en servir (voir [Où vont tes données](#où-vont-tes-données)).
@@ -181,14 +186,18 @@ Jarvis peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Rég
 - **Imprimer** un document de tes dossiers autorisés (Windows), sur l'imprimante par défaut ou celle que tu nommes, 1 à 5 exemplaires. L'impression passe par l'appli qui ouvre ce type de fichier : si elle ne sait pas imprimer directement, Jarvis te le dit.
 - **Lire la fenêtre active** ou le **presse-papiers** (Windows, texte seulement) et l'envoyer à l'IA pour te répondre.
 - **Clavier et clics** dans une appli de ta liste (Windows) : écrire un texte, appuyer sur une touche d'une liste fermée (Ctrl + S, Tab, Entrée…), faire défiler, cliquer sur un bouton ou remplir un champ par son nom.
+  Jarvis lit d'abord la liste numérotée des boutons et des champs de la fenêtre (jamais les champs de mot de passe, ni ce que contiennent les autres), puis clique par numéro ; si le bouton a changé entre-temps, il ne clique pas. Envoyer, supprimer, payer, publier, se connecter, confirmer ou appuyer sur Entrée comptent comme **sensibles**, de même qu'un bouton sans nom : le mode **Intelligent** les redemande, et laisse partir le reste. En mode **Autonome**, rien n'est demandé.
+- **Montrer où cliquer** (Windows) : « montre-moi comment créer un dossier ». Jarvis entoure le bouton à l'écran, attend que **tu** cliques, puis passe au suivant. Il ne clique jamais dans ce mode.
+- **Ordres simples**, sans appel à l'IA : « descends », « remonte », « onglet suivant », « onglet précédent », « nouvel onglet » (Windows, dans une appli de ta liste) et « ouvre Excel » (une appli de ta liste). Toute autre phrase passe par l'IA.
 - **Séquences** : un plan d'étapes numérotées (jusqu'à 15) que tu valides en une fois ; Jarvis s'arrête à la première étape qui échoue.
-- **Navigateur piloté** : un Chrome à part, avec son propre profil vide (aucun de tes comptes ni mots de passe), pour ouvrir une page, la lire, cliquer, remplir un champ et envoyer un formulaire.
+- **Navigateur piloté** : un Chrome à part, avec son propre profil vide (aucun de tes comptes ni mots de passe), pour ouvrir une page, la lire, cliquer, remplir un champ et envoyer un formulaire. S'il faut se connecter ou passer un captcha, Jarvis te passe la main : il ne lit plus rien dans ce navigateur jusqu'à ce que tu cliques sur **C'est fait, continue** (ou que tu le dises), puis reprend où il en était.
 
 **Rien ne se fait sans toi** : chaque action s'affiche dans la discussion (« Jarvis veut agir sur l'ordinateur ») avec **Confirmer** / **Annuler** ; tu peux aussi répondre « oui » à la voix. Pour les actions sensibles (clavier, formulaires, ou tout ce qui est proposé après la lecture d'une page web), dis « je confirme ».
 **Toujours autoriser** : sur une proposition d'ouverture ou de téléchargement, coche la case pour ne plus avoir à confirmer ce type d'action sur cette cible (cette appli, ce site, ce dossier). La liste est dans les réglages, où tu peux tout retirer. Jamais pour le clavier, l'impression, les séquences ni ce qui vient d'une page web.
 **Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; jamais de commande libre (invite de commandes, PowerShell), d'installation, de mot de passe ni de paiement ; Jarvis refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
 **Arrêt d'urgence** : **Ctrl + Alt + Échap** (Windows), le bouton **Arrêter** du bandeau orange qui s'affiche pendant une action, ou « stop Jarvis » à la voix.
 **Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Jarvis\actions.log` ; **Afficher le journal** dans les réglages.
+**Activité** : le bouton en bas de l'accueil montre ce que Jarvis et les agents ont fait ces 90 derniers jours (ordinateur, fichiers, commandes, web, outils MCP, envois), qui l'a fait, sur quoi, et si tu l'avais validé. Le contenu des messages et les clés n'y sont jamais.
 Sur macOS et Linux, l'impression, la lecture d'écran et le clavier ne sont pas encore disponibles.
 
 ## Plugins MCP
@@ -245,6 +254,8 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Le profil du navigateur de la fenêtre Jarvis | `%LOCALAPPDATA%\Jarvis\Navigateur` (quelques centaines de Mo : surtout des composants que Chrome ou Edge téléchargent eux-mêmes) |
 
 **Espace disque** : **Réglages > Général > Espace disque > Calculer l'espace utilisé** montre la place prise par chaque catégorie ci-dessus. L'audio des réunions est supprimé une fois transcrit, et `jarvis.log` est vidé au-delà de 500 Ko. Chaque mise à jour en un clic télécharge un installeur d'environ 40 Mo dans le dossier temporaire de Windows : Jarvis supprime les anciens à chaque démarrage (et le bouton **Supprimer les anciens installeurs** le fait tout de suite).
+
+**Sauvegarder et restaurer** : **Réglages > Général > Sauvegarder** télécharge un seul fichier `.zip` avec tes réunions, conversations, souvenirs, agents, skills, savoir-faire, dictionnaire, connecteurs et réglages. Coche **Inclure mes clés et mes accès** pour y mettre aussi tes clés API, tes serveurs MCP, les mots de passe des connecteurs et l'adresse de ton agenda : le fichier doit alors rester privé. **Restaurer…** montre la date et le contenu avant de confirmer, sauvegarde l'état actuel dans `%APPDATA%\Jarvis\sauvegardes` (les 3 derniers), puis redémarre Jarvis. Tes réglages, souvenirs et agents sont remplacés ; réunions et conversations s'ajoutent à celles de l'ordinateur. Le fichier passe d'un système à l'autre ; les dossiers et logiciels autorisés qui n'existent pas sur le nouvel ordinateur sont laissés de côté. N'y sont pas : les modèles locaux, les journaux, le navigateur piloté et le dossier des harnais (Claude Code, Codex… ont leurs propres connexions).
 
 ## En cas de souci
 | Message | Solution |
@@ -324,6 +335,7 @@ Où elles partent dépend de ton choix dans **Réglages > Intelligence artificie
 
 À retenir :
 - **Confidentiel, sur ton ordinateur** garde ta dictée et tes réunions chez toi. La conversation et les synthèses n'y restent qu'avec Ollama : si tu choisis Gemini ou Scaleway pour te répondre, elles partent chez eux.
+- **Modèles sur ce PC** (Réglages > Intelligence artificielle) : télécharge, supprime et essaie des modèles sans terminal, Whisper pour la voix, Ollama pour la discussion. Jarvis conseille selon la mémoire de ton ordinateur et accepte une adresse Hugging Face. Sous Windows, **Installer Ollama** télécharge l'installateur officiel (2 Go) et ne l'ouvre que si sa signature est bien celle d'Ollama. Une réunion trop longue pour le modèle est lue en plusieurs parties : c'est plus lent, mais le début compte autant que la fin.
 - Ta clé est privée : ne partage pas `MES_CLES.txt`.
 - Avec la clé gratuite, Google peut utiliser tes échanges avec Gemini, audio des réunions compris, pour améliorer ses produits. Pour des sujets très sensibles, choisis un mode confidentiel, prends une clé payante, ou n'enregistre pas.
 - Le mode mains libres et « Appeler Jarvis par son nom » passent toujours par la reconnaissance vocale de Chrome, chez Google : évite d'y dire des informations très sensibles.

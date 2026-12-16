@@ -95,8 +95,8 @@ function fake(name, log) {
   srv.stderr.on("data", (d) => { out += d; });
   try {
     for (let i = 0; i < 100 && !/en ligne/.test(out); i++) await new Promise((ok) => setTimeout(ok, 100));
-    const call = (method, url, body) => new Promise((ok, ko) => {
-      const req = http.request({ host: "127.0.0.1", port, path: url, method, headers: { Host: `127.0.0.1:${port}`, "Content-Type": "application/json" } }, (res) => {
+    const call = (method, url, body, more = {}) => new Promise((ok, ko) => {
+      const req = http.request({ host: "127.0.0.1", port, path: url, method, headers: { Host: `127.0.0.1:${port}`, "Content-Type": "application/json", ...more } }, (res) => {
         let s = ""; res.on("data", (d) => { s += d; }); res.on("end", () => { try { ok({ status: res.statusCode, body: JSON.parse(s) }); } catch (e) { ko(e); } });
       });
       req.on("error", ko);
@@ -104,6 +104,18 @@ function fake(name, log) {
     });
     const models = (x, provider) => x.body.compatible.chat.filter((m) => m.provider === provider).map((m) => m.model).sort();
     const inst = (x, id) => (x.body.providers.find((p) => p.id === id) || {}).instances || [];
+
+    // the models of this computer (#516): shown to the page, changed only by it; a chosen one answers first in the Dialogue
+    const page = { "X-Jarvis": "1", Origin: `http://127.0.0.1:${port}` };
+    let lm = await call("GET", "/api/local-models");
+    assert.ok(lm.body.ramGb > 0 && lm.body.whisper.models.length === 3 && Array.isArray(lm.body.ollama.suggested));
+    assert.ok(lm.body.ollama.suggested.some((m) => /Lucie/.test(m.name)));
+    assert.strictEqual((await call("POST", "/api/local-models/use", { name: "petit:3b" })).status, 403);
+    assert.strictEqual((await call("POST", "/api/local-models/use", { name: "petit:3b" }, page)).status, 200);
+    lm = await call("GET", "/api/ai");
+    assert.strictEqual(lm.body.apps.dialogue[0].model, "petit:3b");
+    assert.ok(lm.body.apps.reunion.some((m) => m.model === "petit:3b") && lm.body.apps.reunion[0].provider === "gemini");
+    await call("DELETE", "/api/ai/providers/ollama");
 
     // Two API services, one after the other: the first one stays, each has its own key and catalogue.
     let x = await call("POST", "/api/ai/providers", { id: "custom", baseUrl: A.url, key: "key-of-scaleway-0000" });

@@ -5,7 +5,7 @@
 // through a junction (Windows: fs.symlinkSync(..., "junction"), no administrator rights needed for folders).
 // Migration is always "copy → verify → switch → archive", never a straight move: the old content is renamed to a
 // dated archive next to itself, nothing is deleted. Any failure leaves everything in place.
-// Nothing here runs on its own: every action comes from an explicit click in the settings (#372).
+// Nothing moves on its own: every action comes from an explicit click in the settings (#372), the way back too (#518).
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -25,9 +25,10 @@ const HARNESS_IDS = HARNESS.map((h) => h.id);
 // The harness's own folder (where its files live today, before any redirection)
 function defaultDirOf(h, o = {}) {
   const home = o.home || os.homedir(), env = o.env || process.env;
-  if (h.id === "claude-code") return path.join(env.CLAUDE_CONFIG_DIR || home, ".claude");
-  if (h.id === "opencode") return path.join(env.OPENCODE_CONFIG_DIR || env.XDG_CONFIG_HOME || path.join(home, ".config"), "opencode");
-  if (h.id === "vibe") return path.join(env.VIBE_HOME || home, ".vibe");
+  // a variable set by the user names the folder itself, not its parent (#518)
+  if (h.id === "claude-code") return env.CLAUDE_CONFIG_DIR || path.join(home, ".claude");
+  if (h.id === "opencode") return env.OPENCODE_CONFIG_DIR || path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "opencode");
+  if (h.id === "vibe") return env.VIBE_HOME || path.join(home, ".vibe");
   // Antigravity keeps its data in the roaming app data (Windows) or in ~/.gemini (elsewhere), study #389
   const plat = o.platform || process.platform;
   if (plat === "win32") {
@@ -60,21 +61,36 @@ function cleanSettings(raw) {
 const existsDir = (f) => { try { return fs.statSync(f).isDirectory(); } catch (_) { return false; } };
 const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
 
+// a dated name next to the original, never one already taken
+function aside(f) { const base = f + ".jarvis-archive-" + stamp(); let out = base; for (let n = 1; fs.existsSync(out); n++) out = base + "-" + n; return out; }
+
 // ---- copy and verify: plain node walks, no dependency (#372) ----
-function copyTree(src, dst) {
+// live: where the harness will see these files; a link to something inside src is written as living there (#518)
+function copyTree(src, dst, live = src) {
   let files = 0, bytes = 0;
   const walk = (from, to) => {
     fs.mkdirSync(to, { recursive: true });
     for (const n of fs.readdirSync(from)) {
       const a = path.join(from, n), b = path.join(to, n);
       const st = fs.lstatSync(a);
-      if (st.isSymbolicLink()) continue;   // never copy a link: the junction Jarvis makes is not part of the content
+      if (st.isSymbolicLink()) { copyLink(a, b, src, live); continue; }
       if (st.isDirectory()) walk(a, b);
       else if (st.isFile()) { fs.copyFileSync(a, b); files++; bytes += st.size; }
     }
   };
   walk(src, dst);
   return { files, bytes };
+}
+
+// A skill kept elsewhere and linked here stays a link. One that can't be made (files, on Windows) is left out: the archive has it.
+function copyLink(a, b, src, live) {
+  try {
+    let to = path.resolve(path.dirname(a), fs.readlinkSync(a));
+    if (to === src || to.startsWith(src + path.sep)) to = path.join(live, path.relative(src, to));
+    let dir = false;
+    try { dir = fs.statSync(a).isDirectory(); } catch (_) {}
+    fs.symlinkSync(to, b, dir ? (process.platform === "win32" ? "junction" : "dir") : "file");
+  } catch (_) {}
 }
 
 // every file of src is in dst with the same size, and dst holds nothing more: null when it matches, else why not
@@ -155,9 +171,15 @@ function createHarnesses({ dataDir, settingsFile, getSettings, save, log = () =>
     };
   }
 
+  // the old location is the link to the Jarvis folder, as Jarvis left it
+  function linked(r) { try { return isLink(r.source) && fs.realpathSync(r.source) === fs.realpathSync(r.envValue); } catch (_) { return false; } }
+
   // the environment Jarvis sets when it starts a harness or reads its files (empty before any redirection)
   function envFor(id) {
     const h = harness(id), r = h && record(h.id);
+    // Claude Code also keeps ~/.claude.json (its MCP servers, its projects) next to its folder, and looks for another one
+    // when the variable is set (#518). The link leads to the same files: without the variable, it is the same Claude Code everywhere.
+    if (h && r && h.id === "claude-code" && linked(r)) return {};
     return h && r && r.redirected && h.envVar && r.envValue ? { [h.envVar]: r.envValue } : {};
   }
   function envAll(extra) { return { ...extra, ...HARNESS.reduce((m, h) => ({ ...m, ...envFor(h.id) }), {}) }; }
@@ -222,6 +244,10 @@ function createHarnesses({ dataDir, settingsFile, getSettings, save, log = () =>
       return { ok: true, copied: false, target };
     }
     if (!repoint && !existsDir(from)) {
+      if (h.id === "claude-code") {
+        // the link right away, so that Claude Code keeps one .claude.json whoever starts it (#518)
+        try { fs.mkdirSync(target, { recursive: true }); fs.mkdirSync(path.dirname(linkPath), { recursive: true }); createJunction(target, linkPath); } catch (_) { /* the variable does it */ }
+      }
       if (h.envVar) {
         // nothing to move yet: the variable is enough, the files the harness writes next will land in the Jarvis folder
         backupFile(settingsFile);
@@ -235,12 +261,12 @@ function createHarnesses({ dataDir, settingsFile, getSettings, save, log = () =>
 
     // 1. copy (never move)
     let copied;
-    try { copied = copyTree(from, target); } catch (e) { removeTree(target); return { error: "Copie impossible : " + e.message }; }
+    try { copied = copyTree(from, target, linkPath); } catch (e) { removeTree(target); return { error: "Copie impossible : " + e.message }; }
     // 2. verify: count and compare every file; on failure everything stays in place
     const bad = verifyTree(from, target);
     if (bad) { removeTree(target); return { error: "Vérification échouée, rien n'a changé (" + bad + ")." }; }
     // 3. switch: the old content is renamed to a dated archive next to itself, never deleted
-    const archive = from + ".jarvis-archive-" + stamp();
+    const archive = aside(from);
     const hadLink = repoint && isLink(linkPath);
     try {
       if (repoint && hadLink) fs.unlinkSync(linkPath);   // the old junction only, never the folder behind it
@@ -265,6 +291,84 @@ function createHarnesses({ dataDir, settingsFile, getSettings, save, log = () =>
     return { ok: true, copied: true, files: copied.files, target, archive };
   }
 
+  // "Revenir en arrière" (#518): the harness's folder is a real one again, where it was, with everything added since.
+  // Same order as on the way there: copy → verify → switch → archive. Nothing is deleted.
+  function restore(id) {
+    const h = harness(id), r = h && record(h.id);
+    if (!h) return { error: "Harnais inconnu." };
+    if (!r || !r.source) return { error: "Ce harnais est déjà à son emplacement d'origine." };
+    const link = isLink(r.source);
+    if (!link && existsDir(r.source) && fs.readdirSync(r.source).length) return { error: "Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : " + r.source };
+    mergeClaudeJson(h, r);
+    // the Jarvis folder; should it be gone, what was archived on the way there
+    const from = existsDir(r.envValue) ? r.envValue : existsDir(r.archive) ? r.archive : "";
+    const back = r.source + ".jarvis-retour-" + stamp();
+    let files = 0;
+    if (from) {
+      try { files = copyTree(from, back, r.source).files; } catch (e) { removeTree(back); return { error: "Copie impossible : " + e.message }; }
+      const bad = verifyTree(from, back);
+      if (bad) { removeTree(back); return { error: "Vérification échouée, rien n'a changé (" + bad + ")." }; }
+    }
+    const archive = from === r.envValue ? aside(from) : "";
+    let archived = false;
+    try {
+      if (link) fs.unlinkSync(r.source);   // the link only, never the folder behind it
+      else if (existsDir(r.source)) fs.rmdirSync(r.source);   // empty
+      if (archive) { fs.renameSync(from, archive); archived = true; }
+      if (from) fs.renameSync(back, r.source);
+    } catch (e) {
+      try { if (archived) fs.renameSync(archive, from); } catch (_) {}
+      try { if (link) createJunction(r.envValue, r.source); } catch (_) {}
+      removeTree(back);
+      return { error: "Retour impossible, rien n'a changé. Ferme " + h.label + ", puis réessaie (" + e.message + ")." };
+    }
+    backupFile(settingsFile);
+    const harnesses = { ...raw().harnesses };
+    delete harnesses[h.id];
+    save({ dir: dirOf(), harnesses });
+    log("Harnais " + h.id + " : revenu à " + r.source + ", " + files + " fichier(s)" + (archive ? ", dossier Jarvis archivé : " + archive : ""));
+    return { ok: true, files, source: r.source, archive };
+  }
+
+  // Claude Code started by an older Jarvis wrote its own .claude.json inside the moved folder (#518): what it holds and the
+  // usual one lacks is added there, then it is set aside. Both are backed up first.
+  function mergeClaudeJson(h, r) {
+    const inside = path.join(r.envValue || "", ".claude.json");
+    if (h.id !== "claude-code" || !r.envValue || path.basename(r.source) !== ".claude" || !fs.existsSync(inside)) return false;
+    const usual = path.join(path.dirname(r.source), ".claude.json");
+    try {
+      const plain = (o) => o && typeof o === "object" && !Array.isArray(o);
+      const theirs = JSON.parse(fs.readFileSync(inside, "utf8"));
+      const mine = fs.existsSync(usual) ? JSON.parse(fs.readFileSync(usual, "utf8")) : {};
+      if (!plain(theirs) || !plain(mine)) return false;
+      for (const [k, v] of Object.entries(theirs)) if (mine[k] === undefined) mine[k] = v;
+      if (plain(theirs.mcpServers) && plain(mine.mcpServers)) mine.mcpServers = { ...theirs.mcpServers, ...mine.mcpServers };
+      if (plain(theirs.projects) && plain(mine.projects)) for (const [p, v] of Object.entries(theirs.projects)) {
+        const had = mine.projects[p];
+        if (!plain(had)) mine.projects[p] = v;
+        else if (plain(v) && plain(v.mcpServers)) had.mcpServers = { ...v.mcpServers, ...(plain(had.mcpServers) ? had.mcpServers : {}) };
+      }
+      backupFile(inside);
+      backupFile(usual);
+      const tmp = usual + ".jarvis-tmp";
+      fs.writeFileSync(tmp, JSON.stringify(mine, null, 2), { encoding: "utf8", mode: 0o600 });
+      fs.renameSync(tmp, usual);
+      fs.renameSync(inside, aside(inside));
+      log("Harnais claude-code : MCP et projets de " + inside + " repris dans " + usual);
+      return true;
+    } catch (e) { log("Harnais claude-code : " + inside + " illisible, laissé en place (" + e.message + ")"); return false; }
+  }
+
+  // At start, for folders moved by an older Jarvis (#518): the link back where it should be, one .claude.json.
+  function repair() {
+    const h = harness("claude-code"), r = record(h.id);
+    if (!r || !r.source || !existsDir(r.envValue)) return false;
+    let there = true;
+    try { fs.lstatSync(r.source); } catch (_) { there = false; }
+    if (!there) { try { createJunction(r.envValue, r.source); log("Harnais claude-code : lien remis de " + r.source); } catch (_) {} }
+    return linked(r) && mergeClaudeJson(h, r);
+  }
+
   // the "Migrer vers ce dossier" button: the folder is saved, then every harness found is pointed there
   function migrateAll(dir) {
     const first = setDir(dir);
@@ -284,11 +388,12 @@ function createHarnesses({ dataDir, settingsFile, getSettings, save, log = () =>
     if (req.method === "GET" && url === "/api/harnais") return sendJson(res, 200, state());
     if (req.method === "POST" && url === "/api/harnais/dir") { const b = await readBody(req); const r = setDir(b.dir); return sendJson(res, r.error ? 400 : 200, r); }
     if (req.method === "POST" && url === "/api/harnais/redirect") { const b = await readBody(req); const r = redirect(b.id); return sendJson(res, r.error ? 400 : 200, r); }
+    if (req.method === "POST" && url === "/api/harnais/restore") { const b = await readBody(req); const r = restore(b.id); return sendJson(res, r.error ? 400 : 200, r); }
     if (req.method === "POST" && url === "/api/harnais/migrate") { const b = await readBody(req); const r = migrateAll(b.dir); return sendJson(res, r.error ? 400 : 200, r); }
     return sendJson(res, 404, { error: "Introuvable." });
   }
 
-  return { state, setDir, firstRun, redirect, migrateAll, envFor, envAll, route, backupFile, validateDir };
+  return { state, setDir, firstRun, redirect, restore, repair, migrateAll, envFor, envAll, route, backupFile, validateDir };
 }
 
 module.exports = { createHarnesses, cleanSettings, defaultDirOf, copyTree, verifyTree, HARNESS, HARNESS_IDS };

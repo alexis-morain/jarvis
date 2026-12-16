@@ -35,7 +35,7 @@
     actions.className = "tool-actions";
     actions.append(status);
     if (p.local) {
-      head.textContent = T("Jarvis veut agir sur l'ordinateur");
+      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Jarvis te montre où cliquer" : "Jarvis veut agir sur l'ordinateur");
       card.append(head);
       if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; if (p.kind === "commande") d.dataset.noi18n = ""; card.append(d); }
       // a command classified risky (#478): why it asks even in the smart mode
@@ -54,7 +54,7 @@
     if (p.untrusted) card.append(warnLine(p.source));
     card.append(actions);
     log.append(card);
-    log.scrollTop = log.scrollHeight;
+    window.TurnUI.follow(log);
 
     if (p.error) { card.classList.add("failed"); status.textContent = "✗ " + T(p.error); return; }
     if (p.autoResult) {
@@ -64,29 +64,31 @@
     }
 
     const no = document.createElement("button");
-    no.type = "button"; no.className = "link-btn"; no.textContent = T("Annuler");
+    no.type = "button"; no.className = "link-btn"; no.textContent = T(p.kind === "main" ? "Abandonner" : "Annuler");
     const ok = document.createElement("button");
-    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T("Confirmer");
+    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T(p.kind === "main" ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : "Confirmer");
     actions.append(no, ok);
+    if (p.kind === "main") card.insertBefore(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Jarvis est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini.") }), actions);
     // A card left alone expires (#224): the Assistant can ask for a shorter life (p.expiresIn).
     const finish = () => { clearTimeout(expiry); if (typeof opts.onFinish === "function") opts.onFinish(); };
     const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Jarvis."); }, p.expiresIn || 5 * 60000);
-    const run = () => (p.local ? post("/api/actions/confirm", { id: p.id, by: "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args }));
+    const run = () => (p.local ? post("/api/actions/confirm", { id: p.id, by: "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args, agent: p.agent }));
     const stop = () => { if (p.local) post("/api/actions/cancel", { id: p.id }); };
     // the caller may keep the confirmation for a later "oui" said by voice (app.js, pendingToolConfirm)
     const confirm = async () => {
       ok.disabled = no.disabled = true;
-      status.textContent = T("En cours…");
+      status.textContent = T(p.kind === "guide" ? "Suis le cercle violet à l'écran : c'est toi qui cliques." : "En cours…");
       const r = await run();
       finish();
       card.classList.add(r.error ? "failed" : "done");
       status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
       // an MCP tool returns data: Jarvis answers with it right away (the caller sends the follow-up question)
       // a command's output too (#478): Jarvis checks it and goes on, even when it failed
-      if (((p.kind === "mcp" && !r.error) || p.kind === "commande") && typeof opts.followUp === "function") opts.followUp();
+      if (((p.kind === "mcp" && !r.error) || p.kind === "commande" || (p.kind === "main" && !r.error) || r.again) && typeof opts.followUp === "function") opts.followUp(p);
     };
     ok.addEventListener("click", confirm);
     no.addEventListener("click", () => { finish(); stop(); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
+    if (p.autoStart) confirm();   // a guide only shows (#526)
     return { confirm };
   };
 })();

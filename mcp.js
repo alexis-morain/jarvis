@@ -8,6 +8,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const client = require("./mcp-client");
+const activity = require("./activity");
 const importer = require("./mcp-import");
 
 let FILE = "", DIR = "", readKeys = () => ({}), saveKey = () => {}, removeKey = () => {};
@@ -272,6 +273,8 @@ async function runsInTurn(id) {
   return isFree(f);
 }
 // calls: [{ tool, args }] -> [{ tool: "mcp", label, text | error }], for this turn only (not kept like a confirmed call)
+// every call is noted (#507): the server and the tool, never what was asked nor what came back
+const noted = (f, auto, error) => activity.add({ type: "mcp", what: f.server.name, target: f.tool.title || f.tool.name, auto, status: error ? "error" : "ok" });
 async function runReads(calls) {
   return Promise.all(calls.slice(0, READS_MAX).map(async ({ tool, args }) => {
     const f = find(tool);
@@ -280,8 +283,9 @@ async function runReads(calls) {
     try {
       const r = await (await connect(f.server)).request("tools/call", { name: f.tool.name, arguments: args || {} }, READ_TIMEOUT);
       const text = client.resultText(r) || "(résultat vide)";
+      noted(f, true, r.isError);
       return r.isError ? { tool: "mcp", label, error: text.slice(0, 500) } : { tool: "mcp", label, text };
-    } catch (e) { return { tool: "mcp", label, error: String(e.message || "L'appel MCP a échoué.").slice(0, 300) }; }
+    } catch (e) { noted(f, true, true); return { tool: "mcp", label, error: String(e.message || "L'appel MCP a échoué.").slice(0, 300) }; }
   }));
 }
 function readsContext(list) {
@@ -477,6 +481,7 @@ async function call(id, args) {
     const c = await connect(f.server);
     const r = await c.request("tools/call", { name: f.tool.name, arguments: args && typeof args === "object" && !Array.isArray(args) ? args : {} }, TOOL_TIMEOUT);
     const text = client.resultText(r) || "(résultat vide)";
+    noted(f, false, r.isError);
     if (r.isError) {
       results.push({ at: Date.now(), label, error: text.slice(0, 500) });
       return { error: "L'outil a répondu une erreur : " + text.slice(0, 300), mcp: true };
@@ -484,6 +489,7 @@ async function call(id, args) {
     results.push({ at: Date.now(), label, text: text.slice(0, 20000) });
     return { ok: true, mcp: true, message: label + " : " + (text.length > 280 ? text.slice(0, 280) + "…" : text) };
   } catch (e) {
+    noted(f, false, true);
     return { error: String(e.message || "L'appel MCP a échoué.").slice(0, 300), mcp: true };
   }
 }

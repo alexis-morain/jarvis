@@ -6,6 +6,7 @@ const connector = require("./connector");
 const store = require("./connectors-store");
 const local = require("./local-tools");
 const mcp = require("./mcp");
+const activity = require("./activity");
 
 let FILE = "", readKeys = () => ({}), saveKey = () => {};
 
@@ -173,6 +174,13 @@ function extract(raw) {
 
 async function run(id, args) {
   if (/^mcp-/.test(String(id))) return mcp.call(id, args);
+  const t = read().tools.find((x) => x.id === id);
+  const r = await runTool(id, args);
+  // who it went to, never what it says (#507)
+  if (t) activity.add({ type: "envoi", what: t.name, target: String((args && (args.to || args.email)) || ""), status: r.error ? "error" : "ok" });
+  return r;
+}
+async function runTool(id, args) {
   const d = read(), keys = readKeys();
   const t = d.tools.find((x) => x.id === id);
   if (!t) return { error: "Cet outil n'existe plus." };

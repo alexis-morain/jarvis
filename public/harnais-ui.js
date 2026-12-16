@@ -45,6 +45,24 @@
       await load();
     });
     div.append(btn);
+    if (h.redirected) {
+      btn.hidden = true;
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "pill-btn";
+      back.textContent = T("Revenir en arrière");
+      back.setAttribute("aria-label", T("Revenir en arrière") + " : " + h.label);
+      back.addEventListener("click", async () => {
+        if (!window.confirm(fmt("Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.", { h: h.label }))) return;
+        back.disabled = true;
+        msg(fmt("{h} : copie et vérification en cours…", { h: h.label }));
+        const r = await post("/api/harnais/restore", { id: h.id });
+        if (r.ok) msg(fmt("{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.", { h: h.label }));
+        else msg(fmt("Erreur : {e}", { e: T(r.error || "Impossible de joindre le moteur de Jarvis.") }));
+        await load();
+      });
+      div.append(back);
+    }
     return div;
   }
 

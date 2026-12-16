@@ -193,7 +193,9 @@ function addAiSettingsLink(msg) {
 
 // via: the provider and model that wrote an answer ("Groq · openai/gpt-oss-120b"), shown discreetly under it.
 // agent: id of the agent that answered (identity.js); its avatar and, for an added agent, its name head the bubble.
-function addMsg(role, text, container = logEl, via, agent) {
+// m: the message of the session it shows, for the actions under the last exchange (#514).
+const nodeOf = new WeakMap(), sentOf = new WeakMap();   // message -> its bubble, and what the AI was given (#522)
+function addMsg(role, text, container = logEl, via, agent, m = null) {
   const div = document.createElement("div");
   div.className = "msg " + role;
   div.textContent = text;
@@ -223,16 +225,110 @@ function addMsg(role, text, container = logEl, via, agent) {
     sk.textContent = T("→ Skill");
     sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: text }); });
     acts.append(sk);
+    if (m && sentOf.get(m)) acts.append(window.TurnUI.sentLink(sentOf.get(m)));
     div.appendChild(acts);
   }
   container.appendChild(div);
-  container.scrollTop = container.scrollHeight;
+  if (m) nodeOf.set(m, div);
+  if (container === logEl) window.TurnUI.follow(logEl, role === "user"); else container.scrollTop = container.scrollHeight;
   return div;
+}
+
+// ---- the last exchange (#514): redo the answer, change or cancel the question ----
+let editing = null;            // the question being changed: it leaves the conversation when the new one is sent
+let lastAsk = null;            // { m, opts, atts }: how the last question was asked, files included (in memory only)
+const lastQuestion = () => { for (let i = session.messages.length - 1; i >= 0; i--) if (session.messages[i].role === "user") return session.messages[i]; return null; };
+const opening = (m) => (lastAsk && lastAsk.m === m ? lastAsk : { opts: {}, atts: [] });
+const spokenText = (m) => opening(m).text || m.text;   // without the mention of the attached files
+
+function markLast() {
+  logEl.querySelectorAll(".turn-act, .turn-acts").forEach((n) => n.remove());
+  const q = lastQuestion(), node = q && nodeOf.get(q);
+  if (busy || !node || !node.isConnected) return;
+  const btn = (text, on) => { const b = window.TurnUI.linkBtn(text, on); b.classList.add("turn-act"); return b; };
+  const acts = document.createElement("div");
+  acts.className = "msg-acts turn-acts";
+  acts.append(btn("Modifier", () => startEdit(q)), btn("Annuler l'échange", () => { if (!busy) { const did = dropExchange(q); addMsg("system", did ? DROPPED_DID : "— Échange annulé —"); markLast(); } }));
+  node.after(acts);
+  const a = session.messages[session.messages.length - 1];
+  const bar = a.role === "assistant" && nodeOf.get(a) && nodeOf.get(a).querySelector(".msg-acts");
+  if (!bar) return;
+  bar.append(btn("Refaire", () => redo(q)), btn("Refaire avec…", (b) => chooseModel(b, q)));
+}
+const DROPPED_DID = "— Échange annulé. Ce que Jarvis a déjà fait (action, souvenir…) n'est pas annulé —";
+// Takes the question, its answer and all that followed out of the conversation. -> true when something had been done.
+function dropExchange(q) {
+  const i = session.messages.indexOf(q);
+  if (i === -1) return false;
+  let did = session.messages.slice(i).some((m) => m.did);
+  const node = nodeOf.get(q);
+  if (node && node.isConnected) {
+    while (node.nextSibling) { if (node.nextSibling.querySelector && node.nextSibling.matches(".tool-card.done, .learn-done")) did = true; node.nextSibling.remove(); }
+    node.remove();
+  }
+  session.messages.splice(i);
+  if (!session.messages.length) $("session-label").textContent = "";
+  // an empty list is never written over a session: the file goes instead
+  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "DELETE" }).catch(() => {}); }
+  stopEdit();
+  return did;
+}
+function redo(q, model) {
+  if (busy) return;
+  const { opts, atts } = opening(q), text = spokenText(q);
+  const did = dropExchange(q);
+  if (did) addMsg("system", DROPPED_DID);
+  handleUserText(text, { ...opts, atts, model });
+}
+async function chooseModel(b, q) {
+  let models = [];
+  try { models = (await (await fetch("/api/chat/models")).json()).models || []; } catch (_) {}
+  if (!b.isConnected) return;
+  const sel = document.createElement("select");
+  sel.className = "turn-act turn-model"; sel.dataset.noi18n = ""; sel.setAttribute("aria-label", tr("Refaire avec…"));
+  sel.add(new Option(tr("Choisis un modèle"), ""));
+  models.forEach((m, i) => sel.add(new Option(m.label, String(i))));
+  sel.addEventListener("change", () => { if (sel.value) redo(q, models[Number(sel.value)]); });
+  b.replaceWith(sel);
+  sel.focus();
+}
+function startEdit(q) {
+  if (busy) return;
+  editing = q;
+  const box = $("text-input");
+  box.value = spokenText(q);
+  saveDraft();
+  $("edit-hint").hidden = false;
+  box.focus();
+}
+function stopEdit() { editing = null; $("edit-hint").hidden = true; }
+
+// ---- the text being typed survives a reload (#519) ----
+const DRAFT = "jarvis.draft";
+function saveDraft() { try { const v = $("text-input").value; if (v.trim()) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); } catch (_) {} }
+function setDraft(text) { const box = $("text-input"); if (!box.value.trim()) { box.value = text; saveDraft(); } }
+function clearDraft() { $("text-input").value = ""; saveDraft(); }
+
+// A question without an answer (#519) stays in the conversation, with a button to ask it again.
+function retryBtn(q, node) {
+  const b = window.TurnUI.linkBtn("Réessayer", () => {
+    if (busy) return;
+    if (session.messages.includes(q)) return redo(q);
+    node.remove();
+    handleUserText(spokenText(q), opening(q).opts);
+  });
+  b.classList.add("retry-btn");
+  node.append(" ", b);
 }
 
 function renderSession() {
   logEl.innerHTML = "";
-  for (const m of session.messages) addMsg(m.role, m.text, logEl, m.via, m.agent);
+  for (const m of session.messages) addMsg(m.role, m.text, logEl, m.via, m.agent, m);
+  // the page was closed, or the AI failed, before the answer
+  const last = session.messages[session.messages.length - 1];
+  if (last && last.role === "user" && !busy) retryBtn(last, addMsg("error", "Cette question est restée sans réponse."));
+  window.TurnUI.follow(logEl, true);
+  markLast();
   const first = session.messages.find((m) => m.role === "user");
   $("session-label").textContent = first ? first.text : "";
 }
@@ -255,15 +351,17 @@ function persist() {
   }, 300);
 }
 
-function pushMsg(role, text, via, agent) {
+function pushMsg(role, text, via, agent, extra) {
   const m = { role, text, at: new Date().toISOString() };
   if (via) m.via = via;
   if (agent) m.agent = agent;
+  if (extra) { if (extra.did) m.did = true; if (extra.sent) sentOf.set(m, extra.sent); }
   session.messages.push(m);
   persist();
-  addMsg(role, text, logEl, via, agent);
+  addMsg(role, text, logEl, via, agent, m);
   if (role === "user" && session.messages.filter((m) => m.role === "user").length === 1)
     $("session-label").textContent = text;
+  return m;
 }
 
 async function loadCurrentSession() {
@@ -369,8 +467,8 @@ function speak(text, force = false, voiceName = "") {
 }
 
 // agent: the added agent that answered, if any; its voice, or the Dialogue's own voice, reads the answer.
-async function say(text, record = true, via, agent) {
-  if (record) pushMsg("assistant", text, via, agent);
+async function say(text, record = true, via, agent, extra) {
+  if (record) pushMsg("assistant", text, via, agent, extra);
   const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
   speakingMsg = msg;
@@ -1023,19 +1121,26 @@ function pauseJarvis() {
   return false;
 }
 
-async function handleUserText(text, { screen = false, fromShortcut = false, agentId = "" } = {}) {
+// atts: the files of a question asked again; model: the one chosen for this answer (#514).
+async function handleUserText(text, { screen = false, fromShortcut = false, agentId = "", atts: again = null, model = null } = {}) {
   if (busy) return;
+  if (editing && session.messages.includes(editing)) { again = again || opening(editing).atts; const did = dropExchange(editing); if (did) addMsg("system", DROPPED_DID); }
+  stopEdit();
   // an agent called by its name (#247): this turn goes to it, whatever its triggers
   const byName = agentId || namedAgent;
   namedAgent = "";
   // files and photos of this question (attach-ui.js, #163): in memory for this call; the session keeps only a mention
-  const atts = window.takeAttachments ? window.takeAttachments() : [];
+  const own = window.takeAttachments ? window.takeAttachments() : [];
+  const atts = own.length ? own : again || [];
   const withScreen = !atts.length && (screen || isScreenRequest(text));
   busy = true;
+  markLast();
   stopRecognition();
+  let turn = null;
   try {
     if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Jarvis" (actions.js)
-    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|jarvis|confirme))*$/.test(normalize(text))) {
+    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|jarvis|confirme))*$/.test(normalize(text))
+      || (window.pendingToolConfirm && window.pendingToolConfirm.handover && /^(c est (fait|fini|bon)|j ai fini|continue|reprends)( (continue|tu peux continuer|jarvis|merci))*$/.test(normalize(text)))) {
       addMsg("user", text);
       await window.pendingToolConfirm(text);
       return;
@@ -1045,10 +1150,14 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       await newSession();
       return;
     }
-    pushMsg("user", atts.length ? `${text}\n${window.attachmentsMention(atts)}` : text);
+    // one unanswered question at most: the next one takes its place
+    if (session.messages.length && session.messages[session.messages.length - 1].role === "user") session.messages.pop();
+    const asked = pushMsg("user", atts.length ? `${text}\n${window.attachmentsMention(atts)}` : text);
+    lastAsk = { m: asked, text, atts, opts: { screen, fromShortcut: false, agentId: byName } };
     setMode("thinking", withScreen ? "Je regarde ton écran…" : atts.length ? "Je regarde ce que tu as joint…" : "Je réfléchis…");
 
     let reply;
+    turn = window.TurnUI.listen((step) => { if (busy && thinking) setMode("thinking", step); });   // each step as it starts (#520)
     thinking = new AbortController();
     const timer = setTimeout(() => thinking && thinking.abort(), 90000);
     try {
@@ -1057,28 +1166,30 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // agentId: the agent chosen in the Dialogue (agent-picker.js, #311)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
       });
       reply = await res.json();
     } catch (_) {
-      reply = cancelled ? { cancelled: true } : { error: "Gemini ne répond pas pour le moment. Réessaie dans un instant." };
+      reply = cancelled ? { cancelled: true } : { error: window.TurnUI.noAnswer(turn) };
     } finally {
+      turn.close();
       clearTimeout(timer);
       thinking = null;
     }
     if ((cancelled || reply.cancelled || reply.error) && window.putBackAttachments) window.putBackAttachments();
     if (cancelled || reply.cancelled) {
       cancelled = false;
-      session.messages.pop();
-      persist();
+      dropExchange(asked);
+      setDraft(text);   // nothing typed is lost: it comes back in the box
       addMsg("system", "— Question annulée —");
       return;
     }
 
     if (reply.error) {
-      session.messages.pop();
+      asked.failed = true;
       persist();
       const shown = addMsg("error", reply.error);
+      retryBtn(asked, shown);
       if (reply.errorCode === "outOfLimits") addAiSettingsLink(shown);   // every model out of its limits (#304)
       setMode("speaking", "");
       await speak(reply.error);
@@ -1086,24 +1197,27 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
       if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
       if (reply.openApp && window.AppLaunch) window.AppLaunch.handle(reply.openApp);   // Jarvis opened an app (#313)
-      if (reply.casquette) addMsg("memo", "Casquette : " + reply.casquette.name);
-      // a task handed to an agent (#479), then what was read or run (a command runs, #478)
-      for (const d of reply.delegations || []) addMsg("memo", d.error ? "Agent indisponible : " + d.name : "Confié à l'agent : " + d.name);
-      for (const r of reply.reads || []) addMsg("memo", (r.kind === "commande" ? "Lancé : " : "Lu : ") + r.label);
+      for (const d of reply.delegations || []) if (d.error) addMsg("memo", "Agent indisponible : " + d.name);
+      const steps = window.TurnUI.stepsBox(reply);   // the casquette, the agents (#479), what was read or run (#478)
+      if (steps) logEl.appendChild(steps);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
       for (const m of reply.memoryRefused || []) addMsg("memo", window.memoryRefusedText(m));
+      if (reply.cut) addMsg("memo", "Conversation trop longue pour ce modèle : Jarvis n'en a lu qu'une partie.");
       // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
       if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
-      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id);
+      // done for good, whatever happens to this exchange (#514)
+      const did = (reply.reads || []).some((r) => r.kind === "commande") || (reply.proposals || []).some((p) => p.autoResult && !p.autoResult.error)
+        || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
+      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent });
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Jarvis is free
       if (reply.ask && window.AskCard) {
         const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
         const card = window.AskCard.build(reply.ask, (t) => sendAnswer(t));
         logEl.appendChild(card);
-        logEl.scrollTop = logEl.scrollHeight;
+        window.TurnUI.follow(logEl);
       }
       // an MCP server is needed but not connected ([[CONNECTER_MCP]], mcp.js): open the settings on click
       if (reply.connect && window.ConnectCard) {
@@ -1111,12 +1225,14 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         const again = (n = 0) => (busy && n < 300 ? setTimeout(() => again(n + 1), 200) : handleUserText(text, { agentId: byName }));
         const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(); }, () => again());
         logEl.appendChild(card);
-        logEl.scrollTop = logEl.scrollHeight;
+        window.TurnUI.follow(logEl);
       }
       await spoken;
     }
   } finally {
     busy = false;
+    if (turn) turn.close();
+    markLast();
     if (listenMode === "handsfree") listenHandsFree();
     else if (listenMode !== "ptt") idle();
   }
@@ -1324,7 +1440,7 @@ $("model-select").addEventListener("change", (e) =>
 $("composer-screen").addEventListener("click", () => {
   if (busy) return;
   const v = $("text-input").value.trim();
-  $("text-input").value = "";
+  clearDraft();
   stopSpeaking();
   handleUserText(v || "Regarde mon écran : qu'est-ce que tu vois, et qu'est-ce qui pourrait m'être utile ?", { screen: true });
 });
@@ -1333,9 +1449,22 @@ $("text-form").addEventListener("submit", (e) => {
   const withFiles = window.hasAttachments && window.hasAttachments();
   const v = $("text-input").value.trim() || (withFiles ? "Regarde ce que je t'ai joint : qu'est-ce que tu vois, et qu'est-ce qui pourrait m'être utile ?" : "");
   if (!v) return;
-  $("text-input").value = "";
-  handleUserText(v);
+  sendTyped(v);
 });
+// While Jarvis talks, a message cuts its voice and goes at once; while it thinks, the text waits in the box (#519).
+async function sendTyped(v) {
+  if (busy && isSpeaking()) {
+    stopSpeaking();
+    for (let i = 0; busy && i < 40; i++) await new Promise((ok) => setTimeout(ok, 50));
+  }
+  if (busy) return dictToast("Jarvis réfléchit encore : ton texte reste ici, envoie-le dès qu'il a répondu.");
+  if (!$("text-input").value.trim() && !(window.hasAttachments && window.hasAttachments())) return;   // sent meanwhile
+  clearDraft();
+  handleUserText(v);
+}
+$("text-input").addEventListener("input", saveDraft);
+try { setDraft(localStorage.getItem(DRAFT) || ""); } catch (_) {}
+$("edit-cancel").addEventListener("click", () => { clearDraft(); stopEdit(); });
 
 $("session-label").before($("new-session-btn"));
 
@@ -1858,6 +1987,7 @@ let aiSettings = null;
 function loadProvider() {
   if (!aiSettings) aiSettings = ChainUi.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
   else aiSettings.refresh();
+  if (window.loadLocalModels) window.loadLocalModels(() => aiSettings.refresh());
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.

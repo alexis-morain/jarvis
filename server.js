@@ -9,6 +9,8 @@ const recorder = require("./recorder");
 const stt = require("./stt");
 const machine = require("./machine");
 const summary = require("./summary");
+const ollama = require("./ollama");
+const { createBackup } = require("./backup");
 const providers = require("./providers");
 const chain = require("./chain");
 const connector = require("./connector");
@@ -33,6 +35,8 @@ const harnaisStore = require("./harnais-store");
 const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
+const activity = require("./activity");
+const turns = require("./turns");
 const historySummary = require("./history-summary");
 const skills = require("./skills-store");
 const learning = require("./learning");
@@ -47,7 +51,7 @@ const codeTurns = new Map(), codeModels = new Map();
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.54.0";
+const VERSION = "1.55.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -63,6 +67,7 @@ agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+activity.init({ dataDir: DATA_DIR, secrets: () => Object.values(readKeys()) });
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 
@@ -303,10 +308,10 @@ function parseAction(kind, arg) {
 
 // Memory and savoir-faire tags go to learning.js (saved, or proposed when the user asked to validate, #221).
 // o.untrusted: outside content was read before this answer, named by o.source; o.agentId: who answers (#493, #499).
-function applyMemoryTags(raw, userText = "", { untrusted = false, source = "", agentId = agents.JARVIS } = {}) {
+function applyMemoryTags(raw, userText = "", { untrusted = false, source = "", agentId = agents.JARVIS, skill = null } = {}) {
   const actions = [];
   const ex = tools.extract(raw);
-  const l = learning.apply(ex.text, { userText, agentId, untrusted: untrusted || !!ex.mcpSource, source: [source, ex.mcpSource].filter(Boolean).join(", ") });
+  const l = learning.apply(ex.text, { userText, agentId, skill, untrusted: untrusted || !!ex.mcpSource, source: [source, ex.mcpSource].filter(Boolean).join(", ") });
   const text = l.text
     // RAPPEL, PLANIFIER and CONSIGNE (#341), NOTE and NOTEPERSO (#502: "note que…" is a memory) are gone: a model that still writes them gets them removed, nothing else
     .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES|CREER[_ -]?SKILL)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
@@ -529,9 +534,21 @@ async function providerItem(item, keys, system, history, deadline, opts = {}) {
   if (!key && !p.keyOptional) return { status: 0, missing: true, error: `Il me faut ta clé ${p.name} : ajoute-la dans les réglages (Intelligence artificielle).` };
   const model = item.model || (await autoModels(item.provider, settings, key))[0];
   if (!model) return { status: 404, error: `Je ne trouve aucun modèle chez ${p.name}. Choisis-en un dans les réglages (Intelligence artificielle).` };
-  const r = await providers.chat(item.provider, settings, key, model, system, history, { ...opts, timeout: Math.min(120000, deadline - Date.now()) });
+  // a model of this computer may need minutes for a long text: only the caller's own limit counts
+  const slow = chain.isLocal(item), { split, ...o } = opts;
+  const ask = (h) => providers.chat(item.provider, settings, key, model, system, h, { ...o, timeout: slow ? deadline - Date.now() : Math.min(120000, deadline - Date.now()) });
+  let r = await ask(history);
+  // too long for a model of this computer: the caller does it in several parts (#515). Other servers than Ollama rarely say their size.
+  if (split && slow && (r.tooLong || chain.tooLong(r))) {
+    let size = r.room || Math.floor((Number(r.body && r.body.error && r.body.error.n_ctx) || 4096) * 0.6);
+    for (let i = 0; i < 2; i++, size = Math.floor(size / 2)) {
+      logChat(`IA : texte trop long pour ${providers.label(item.provider, item, model)}, fait en plusieurs parties`);
+      r = await split(size, (text) => ask([{ role: "user", text }]));
+      if (!r.error || !chain.tooLong(r)) break;
+    }
+  }
   if (r.noImage) logChat(`IA : ${providers.label(item.provider, item, model)} refuse les images, nouvel essai sans image : ${r.error ? "échec" : "réponse"}`);
-  if (!r.error) return { ok: true, raw: r.text || "", model, headers: r.headers, usage: r.usage };
+  if (!r.error) return { ok: true, raw: r.text || "", model, headers: r.headers, usage: r.usage, cut: r.cut };
   return { ...r, model };   // logged by completeChat's onFailure
 }
 
@@ -598,23 +615,26 @@ const CHAIN_BUDGET = 85000;
 // pinned model first, a casquette's model first), else the app's list. overlay: what is added to Jarvis's orders for this
 // agent or this app, stable too; extra: this turn's context, sent with the last question (#491).
 // system replaces Jarvis's orders (summaries, focus…): the history is then sent as it is.
-async function completeChat(history, { extra = "", overlay = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false, chain: pinned = null, app = "dialogue", agentId = agents.JARVIS } = {}) {
+async function completeChat(history, { extra = "", overlay = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false, chain: pinned = null, app = "dialogue", agentId = agents.JARVIS, split = null } = {}) {
   const st = readSettings();
   const keys = readKeys();
-  const deadline = Date.now() + budget;
   const own = st.chains[chain.isApp(app) ? app : "dialogue"];
   const base = pinned || own;
+  // a long text on this computer, in several parts, takes its time (#515)
+  const deadline = Date.now() + (split && base.some((i) => i.provider === "ollama") ? Math.max(budget, 30 * 60000) : budget);
   const list = images ? attachments.chainFor(base, images) : base;
   if (images && own.length && !list.length) return { error: images === "pdf" ? attachments.NO_PDF_MODEL : assistant.NO_IMAGE_MODEL };
   // two parts: providers that cache explicitly (Claude) mark each of them (#199)
   const sys = system || [systemPrompt(agentId), overlay];
-  if (!system) history = withContext(history, turnContext() + extra);
+  const plain = history, context = system ? "" : turnContext() + extra;
+  if (!system) history = withContext(history, context);
   const geminiOpts = system ? { maxTokens, temperature: 0.3, timeout: 120000 } : {};
-  const r = await chain.run(list, (item) =>
-    item.provider === "gemini"
+  const r = await chain.run(list, (item) => {
+    if (!system) turns.model(providers.label(item.provider, item, item.model));
+    return item.provider === "gemini"
       ? geminiItem(item, keys, Array.isArray(sys) ? sys.join("") : sys, history, deadline, geminiOpts)
-      : providerItem(item, keys, sys, history, deadline, maxTokens ? { maxTokens } : {}),
-  { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline,
+      : providerItem(item, keys, sys, history, deadline, { ...(maxTokens ? { maxTokens } : {}), ...(system ? { strict: true, split } : {}) });
+  }, { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline,
     onFailure: (item, f, kind) => logChat(chatFailureLine(item, f, kind)) });
   if (r.limited) logChat("IA : aucun modèle de la liste n'a répondu (limites atteintes)");
   // limited: every model was out of its limits; the page links its message to Réglages > Intelligence artificielle
@@ -622,7 +642,10 @@ async function completeChat(history, { extra = "", overlay = "", system = null, 
   if (r.item !== list[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
   // to measure what the stable start of the prompt saves (#199)
   if (r.usage && r.usage.prompt) console.log(`[Jarvis] Tokens ${r.model} : ${r.usage.prompt} envoyés, dont ${r.usage.cached} en cache`);
-  return { raw: r.raw, via: providers.label(r.item.provider, r.item, r.model) };
+  const via = providers.label(r.item.provider, r.item, r.model);
+  // what the AI had under its eyes (#522), kept in memory only
+  const sent = system ? "" : turns.record({ system: sys.join(""), context, history: plain, model: via, secrets: Object.values(keys) });
+  return { raw: r.raw, via, sent, cut: !!r.cut };
 }
 
 // Dictation clean-up (opt-in): the editable prompt, plus the profile so names are spelled right.
@@ -670,8 +693,42 @@ function parseOpenAppTag(raw) {
   return { text, open };
 }
 
+// session id -> the skill its last answers followed, forgotten after a few questions without it (#513)
+const lastSkill = new Map();
+const SKILL_TURNS = 6;
+
+// "Descends", "onglet suivant", "ouvre Excel" (#528): done without any AI, with the permissions of every other action.
+async function quickAnswer(text) {
+  const card = await activity.as("Jarvis", () => localTools.quickOrder(text));
+  if (!card) return null;
+  console.log("[Jarvis] Ordre simple, sans IA : " + card.tool);
+  const done = card.autoResult;
+  return { text: done ? (done.error ? "Je n'ai pas pu le faire." : "C'est fait.") : "Confirme, et je le fais.", proposals: [{ ...card, agent: "Jarvis" }], actions: [], memorized: [], forgotten: [], memoryRefused: [], learn: [], learned: [], reads: [], via: "" };
+}
+
+// What each reading tool says while it runs (#520)
+const READ_STEPS = { "pc-recherche": "Je cherche sur le web…", "pc-lire-page": "Je lis une page web…", "pc-lire-ecran": "Je lis ta fenêtre…", "pc-presse-papiers": "Je lis le presse-papiers…", "pc-boutons": "Je regarde les boutons de ta fenêtre…", "pc-navigateur": "Je lis la page du navigateur…" };
+
 // delegated: this turn is an agent working on a task Jarvis handed it (#479): it may not hand it on.
-async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0 } = {}) {
+const agentName = (id) => (agents.roster().find((a) => a.id === id) || {}).name || "Jarvis";
+// What an answer does is noted under the name of the agent that answers (activity.js, #507); its cards keep that name.
+function askGemini(...a) {
+  const name = agentName((a[4] || {}).agentId || agents.JARVIS);
+  return activity.as(name, async () => {
+    const r = await answerWith(...a);
+    for (const p of r.proposals || []) if (!p.agent) p.agent = name;
+    return r;
+  });
+}
+async function answerWith(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, onScreen = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0 } = {}) {
+  // the user just gave the piloted browser back (#508): start from the page as it is now
+  const back = delegated ? null : await localTools.takeHandedBack();
+  if (back) {
+    turns.step("Je lis la page du navigateur…");
+    extra += localTools.readsContext([back]);
+    outside = true;
+    outsideSource = [outsideSource, localTools.readSource([back])].filter(Boolean).join(", ");
+  }
   let chainOpt = pinned ? { chain: pinned, app, agentId } : { app, agentId };
   // Jarvis knows the agents around it and may hand them a task (#479)
   const mayDelegate = !delegated && agentId === agents.JARVIS;
@@ -685,9 +742,12 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   } else overlay += casquettes.promptSection(agentId);
   const lastUser = [...history].reverse().find((m) => m && m.role === "user");
   const userText = typeof said === "string" ? said : lastUser ? String(lastUser.text || "") : "";
+  // the skill the last answers of this conversation followed (#513)
+  const last = sessionId ? lastSkill.get(sessionId) : null, followed = last && last.left > 0 ? last : null;
+  let skillUsed = worn ? { kind: "casquette", id: worn.id } : null;
   // the user corrects Jarvis: offer to keep the correction (#221)
   if (learning.detectCorrection(userText)) {
-    extra += learning.correctionHint(readSettings().learnAsk);
+    extra += learning.correctionHint(readSettings().learnAsk, followed);
     console.log("[Jarvis] Contexte : correction de l'utilisateur repérée");
   }
   let r = await completeChat(history, { extra, overlay, images, ...chainOpt });
@@ -709,11 +769,11 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     }
     return { text: o.text, ids: a.ids, seek: b.queries, queries: h.queries, open: h.ids, skills: k.names, tools: d.ids, casquette: c.name, connect: n.name, openApp: o.open, delegate: mayDelegate ? g.delegate : null };
   };
-  const reads = [];
+  const reads = back ? [{ ...back, outside: true }] : [];
   // a page or a transcript must not write Jarvis's memory nor its savoir-faire by itself: after one, what it wants to keep is
   // a card that names the source (#493). An agent on a task from Jarvis keeps nothing at all.
-  const learnOf = (t, outsideRead) => applyMemoryTags(delegated ? t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "") : t, userText,
-    { agentId, untrusted: outsideRead || !!learnFrom, source: [outsideSource, learnFrom, ...reads.filter((x) => x.outside).map((x) => x.label)].filter(Boolean).join(", ") });
+  const learnOf = (t, outsideRead) => applyMemoryTags(delegated ? t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE|CORRIGER[_ -]?SKILL)\s*:[\s\S]*?\]\]/gi, "") : t, userText,
+    { agentId, skill: learning.detectCorrection(userText) ? followed : null, untrusted: outsideRead || !!learnFrom, source: [outsideSource, learnFrom, ...reads.filter((x) => x.outside).map((x) => x.label)].filter(Boolean).join(", ") });
   let asked = parseAsks(r.raw);
   let openApp = asked.openApp;
   let { text, memorized, forgotten, refused, proposals, actions, learn, learned } = learnOf(asked.text, outside);
@@ -753,6 +813,8 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   const pendingCasquette = () => (!worn && asked.casquette ? casquettes.resolve(asked.casquette, agentId) : null);
   let toWear = pendingCasquette();
   let tainted = outside;
+  // outside content other than the window Jarvis acts in (#525): then every gesture is confirmed again
+  let far = outside && !onScreen;
   // one delegation per turn (#479): the agent's answer comes back as data, its cards join this turn's
   const delegations = [], delegatedCards = [];
   let toDelegate = asked.delegate;
@@ -767,20 +829,24 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
         extra += `\n\nDÉLÉGATION À « ${dg.name} » IMPOSSIBLE : ${ag.error} Réponds toi-même, ou explique-le simplement. Ne délègue pas une deuxième fois.`;
       } else {
         console.log(`[Jarvis] Tâche confiée à l'agent ${ag.agent.id}`);
+        turns.step(`Je confie la tâche à ${ag.agent.name}…`);
         const sub = await askGemini([{ role: "user", text: dg.task }], "", false, [], { overlay: ag.extra, confirmReads: guarded, userText: dg.task, agent: ag, agentId: ag.agent.id, chain: ag.chain, app,
           delegated: true, untrusted: tainted, source: outsideSource });
         delegations.push({ ...ag.agent, error: sub.error || "" });
         delegatedCards.push(...(sub.proposals || []));
         for (const x of sub.reads || []) reads.push({ tool: x.kind === "commande" ? "pc-commande" : "agent", label: x.label, error: x.error || "", outside: !!sub.tainted });
         // what the agent read from outside makes the rest of the turn untrusted, like Jarvis's own reads
-        if (sub.tainted) { tainted = true; guarded = true; }
+        if (sub.tainted) { tainted = far = true; guarded = true; }
         extra += agents.delegationResult(ag.agent.name, sub.error ? "Échec : " + sub.error : sub.text);
       }
     }
     if (pendingReads.length || toSearch.length || toOpen.length || pendingMcp.length) { tainted = true; guarded = true; }
     if (toRead.length || toSeek.length) tainted = true;
+    if (toRead.length || toSeek.length || toSearch.length || toOpen.length || pendingMcp.length || pendingReads.some((p) => !["pc-lire-ecran", "pc-boutons"].includes(p.tool))) far = true;
     if (toWear) {
       worn = toWear;
+      skillUsed = { kind: "casquette", id: worn.id };
+      turns.step(`Je mets la casquette ${worn.name}…`);
       extra += casquettes.overlay(worn);
       const c = casquettes.chainFor(worn, chatList());
       if (c) chainOpt = { chain: c, app, agentId };
@@ -790,7 +856,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
       const found = [], missing = [];
       for (const n of toSkills) { const k = skills.resolve(n); if (k && !k.blocked) found.push(k); else missing.push(n); }
       extra += skills.context(found, missing);
-      for (const k of found) reads.push({ tool: "savoir-faire", label: `savoir-faire « ${k.name} »` });
+      for (const k of found) { skillUsed = { kind: "skill", id: k.id }; turns.step(`Je lis le savoir-faire « ${k.name} »…`); reads.push({ tool: "savoir-faire", label: `savoir-faire « ${k.name} »` }); }
       console.log(`[Jarvis] Contexte : savoir-faire lu(s) à la demande : ${found.length}${missing.length ? `, ${missing.length} introuvable(s)` : ""}`);
     }
     if (toDescribe.length) {
@@ -798,23 +864,27 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
       console.log(`[Jarvis] Contexte : détail de ${toDescribe.length} outil(s) MCP demandé`);
     }
     if (pendingCmds.length) {
+      turns.step("Je lance une commande…");
       const done = await localTools.runCommands(pendingCmds.slice(0, 3));
       for (const d of done) reads.push({ tool: "pc-commande", label: d.label, error: d.error || "" });
       extra += localTools.commandsContext(done);
       console.log(`[Jarvis] Commandes lancées dans le tour : ${done.length}`);
     }
     if (pendingReads.length) {
+      for (const p of pendingReads.slice(0, 3)) turns.step(READ_STEPS[p.tool] || (/^pc-fichiers/.test(p.tool) ? "Je regarde dans tes fichiers…" : "Je lis ce qu'il me faut…"));
       const done = await localTools.runReads(pendingReads.slice(0, 3));
       reads.push(...done.reads.map((x) => ({ ...x, outside: true })));
       extra += localTools.readsContext(done.reads);
     }
     if (toRead.length) {
+      for (const m of toRead) turns.step(`Je lis la réunion « ${m.title || "Sans titre"} »…`);
       // meeting notes asked by the model ([[LIRE_REUNION: id]]), read in the same turn
       extra += meetingCtx.notesContext(toRead.map((m) => meetingCtx.noteBlock(m, meetings.read(m.id), { share: toRead.length, find: findIn(lastWords) })));
       for (const m of toRead) reads.push({ tool: "reunion", label: `réunion « ${m.title || "Sans titre"} »`, outside: true });
       console.log(`[Jarvis] Notes de réunion lues à la demande : ${toRead.length}`);
     }
     for (const q of toSeek) {
+      turns.step("Je cherche dans tes réunions…");
       // what was said or written in the meetings ([[CHERCHER_REUNIONS: mots | dates]], #501)
       let all = [];
       try { all = meetings.list(); } catch (_) {}
@@ -825,12 +895,14 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
       console.log(`[Jarvis] Contexte : recherche dans les réunions, ${found.length} trouvée(s)`);
     }
     if (pendingMcp.length) {
+      for (const p of pendingMcp) turns.step(`Je cherche dans ${mcp.find(p.tool).server.name}…`);
       const done = await mcp.runReads(pendingMcp);
       reads.push(...done.map((x) => ({ ...x, outside: true })));
       extra += mcp.readsContext(done);
       console.log(`[Jarvis] Outils MCP de lecture appelés dans le tour : ${done.length}`);
     }
     for (const q of toSearch) {
+      turns.step("Je cherche dans nos conversations passées…");
       // past conversations asked by the model ([[CHERCHER_CONVERSATIONS: mots | dates]]); of the current one, its summarized start only
       const found = historySearch.search(SESSIONS_DIR, q, { exclude: sessionId, upTo: summarized });
       extra += historySearch.context(found, q) + (q.words ? memory.archivedContext(memory.searchArchived(q.words, { agent: agentId })) : "");
@@ -839,12 +911,14 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
       console.log(`[Jarvis] Contexte : recherche dans les conversations passées, ${found.length} extrait(s) ajouté(s)`);
     }
     if (toOpen.length) {
+      turns.step("Je relis une conversation passée…");
       const opened = [], missing = [];
       for (const id of toOpen) { const c = historySearch.open(SESSIONS_DIR, id, { words: lastWords, exclude: sessionId, upTo: summarized }); if (c) opened.push(c); else missing.push(id); }
       extra += historySearch.openContext(opened, missing);
       for (const c of opened) reads.push({ tool: "conversations", label: `conversation « ${c.title || "Sans titre"} »`, outside: true });
       console.log(`[Jarvis] Contexte : ${opened.length} conversation(s) passée(s) ouverte(s)`);
     }
+    turns.step("Je réfléchis à la réponse…");
     const r2 = await completeChat(history, { extra, overlay, images, ...chainOpt });
     pendingMcp = [];
     if (r2.error) { text = text || r2.error; break; }
@@ -875,13 +949,17 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     for (const p of list) {
       if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
       // p.untrusted: proposed after an MCP tool result (tools.js)
-      const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, source: flagged ? source : p.source || "" });
+      const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, onScreen: !far && !p.untrusted, source: flagged ? source : p.source || "" });
       const auto = await localTools.autoRun(card);
       if (auto) card.autoResult = auto;
       proposals.push(card);
     }
   }
   proposals.push(...delegatedCards);
+  if (sessionId) {
+    if (skillUsed) { if (lastSkill.size > 200) lastSkill.delete(lastSkill.keys().next().value); lastSkill.set(sessionId, { ...skillUsed, left: SKILL_TURNS }); }
+    else if (last) last.left--;
+  }
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   const q = clarify.parse(text);
   if (q.ask) console.log(`[Jarvis] Question de clarification posée (${q.ask.options.length} choix)`);
@@ -895,10 +973,13 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     ...(delegations.length ? { delegations } : {}),
     tainted,
     ask: q.ask, casquette: worn ? casquettes.badge(worn) : null, connect,
-    via: r.via,
+    via: r.via, sent: r.sent, ...(r.cut ? { cut: true } : {}),
     ...(openApp ? { openApp } : {}),
   };
 }
+
+// a meeting sent from its "Envoyer" menu (#507): the connector and the people, not the text
+const sentOut = (c, error, to = "") => activity.add({ type: "envoi", what: c.name || c.type, target: to, status: error ? "error" : "ok" });
 
 const ID_RE = /^[0-9A-Za-z-]{5,40}$/;
 const sessionFile = (id) => path.join(SESSIONS_DIR, id + ".json");
@@ -983,6 +1064,8 @@ function writeSession(id, messages) {
       if (m.role === "assistant" && typeof m.via === "string" && m.via) out.via = m.via.slice(0, 160);
       // the agent that answered (#242): its avatar heads the bubble again when the session is reopened
       if (m.role === "assistant" && typeof m.agent === "string" && /^[\w-]{1,40}$/.test(m.agent)) out.agent = m.agent;
+      if (m.role === "user" && m.failed === true) out.failed = true;         // a question left without an answer (#519)
+      if (m.role === "assistant" && m.did === true) out.did = true;          // something was done in this turn (#514)
       return out;
     });
   if (clean.length === 0) return true;
@@ -1000,11 +1083,12 @@ function writeSession(id, messages) {
 // shows its name as a badge. Only the question and the answer are kept, never the window's text or captures.
 // The Assistant's models (#302, #309): its app list (chains.assistant); the model chosen in its window is put at its head.
 // agentId: the agent chosen in the Assistant, for the skills (casquettes) it may wear.
+const modelsOf = (app) => readSettings().chains[app].map((i) => ({ provider: i.provider, model: i.model || "", label: providers.label(i.provider, i, i.model) }));
 function assistantOptions(agentId) {
   const list = readSettings().chains.assistant;
   const head = list[0];
   return {
-    models: list.map((i) => ({ provider: i.provider, model: i.model || "", label: providers.label(i.provider, i, i.model) })),
+    models: modelsOf("assistant"),
     model: head ? { provider: head.provider, model: head.model || "" } : null,
     casquettes: casquettes.forAgent(agents.agentIdOf(agentId)).map(casquettes.badge),
   };
@@ -1116,14 +1200,14 @@ summary.init({
   dataDir: DATA_DIR,
   notify: sendTranscript,
   // Summaries follow the Réunion app's list (#309), written by the meeting's agent (the one that answers its questions).
-  complete: async (prompt, { agentId } = {}) => {
+  complete: async (prompt, { agentId, split } = {}) => {
     // an agent removed, paused or at its daily cap since: Jarvis writes the summary rather than none
     let ag = agents.forApp(agentId, "reunion", { trigger: "app" });
     if (ag.error) ag = agents.forApp(agents.JARVIS, "reunion");
     const system = "Tu rédiges des comptes rendus de réunion fidèles et concis, en " + languages.languageName(readSettings().language) + "."
       + agents.identityPrompt(ag.agent.id, { name: "never", app: "reunion" });
-    const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 5 * 60000, maxTokens: 12000, app: "reunion", chain: ag.chain });
-    return r.error ? r : { text: r.raw, via: r.via };
+    const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 5 * 60000, maxTokens: 12000, app: "reunion", chain: ag.chain, split });
+    return r.error ? r : { text: r.raw, via: r.via, cut: r.cut };
   },
 });
 
@@ -1215,6 +1299,26 @@ function diskPlaces() {
     app: ROOT, data: DATA_DIR, notes: meetings.folderInfo().dir, whisper: path.join(DATA_DIR, "whisper"),
     browser: path.join(state, process.platform === "win32" ? "Navigateur" : "browser"), temp: require("os").tmpdir(),
   };
+}
+
+// ---- backup (#512) ----
+const backup = createBackup({
+  places: () => ({ data: DATA_DIR, notes: meetings.folderInfo().dir }),
+  version: VERSION, busy: () => meetings.busy(), restart: restartEngine,
+  log: (m) => console.error("[Jarvis] " + m),
+});
+// Jarvis.exe starts a stopped engine again by itself; elsewhere this one starts its successor, once the port is free.
+function restartEngine() {
+  if (process.platform === "win32" && fs.existsSync(EXE)) process.exit(0);
+  server.close();
+  server.closeAllConnections?.();
+  setTimeout(() => {
+    const child = require("child_process").spawn(process.execPath, [...process.execArgv, path.join(ROOT, "server.js")], { cwd: process.cwd(), env: process.env, detached: true, stdio: "inherit", windowsHide: true });
+    const pid = path.join(path.dirname(diskPlaces().browser), "server.pid");   // read by "jarvis.sh --stop"
+    try { if (fs.existsSync(pid)) fs.writeFileSync(pid, child.pid + "\n"); } catch (_) {}
+    child.unref();
+    process.exit(0);
+  }, 200);
 }
 
 // ---- new version available? (issue #20) ----
@@ -1703,6 +1807,42 @@ function migrateCustomKey(st) {
   removeKey("CUSTOM_API_KEY");
 }
 
+// Models of this computer (#516): Ollama's on its usual address, next to whisper.cpp's.
+async function localModels() {
+  const m = await machine.info(DATA_DIR);
+  return { ramGb: m.ramGb, freeDiskGb: m.freeDiskGb, ollama: await ollama.state(), whisper: stt.local.status() };
+}
+const ollamaItem = (model) => ({ provider: "ollama", model });
+// A model just downloaded joins every app's list; first: it answers first in the Dialogue ("Discuter avec ce modèle").
+function addOllamaModel(name, first = false) {
+  const st = readSettings(), base = providers.PROVIDERS.ollama.base, chains = {};
+  for (const app of chain.APP_IDS) {
+    const item = chain.normalizeList(app, [ollamaItem(name)]);
+    if (!item.length) return { error: "Ce nom de modèle n'est pas valide." };
+    chains[app] = first && app === "dialogue" ? chain.withHead(st.chains[app], item[0]) : chain.withItems(st.chains[app], item);
+  }
+  states.clearProvider("ollama");
+  resetCaches();
+  ollamaSeen.clear();
+  saveSettings({ chains, endpoints: { ...st.endpoints, ollama: [...new Set([...st.endpoints.ollama, base])] } });
+  return { ok: true };
+}
+async function removeLocalModel({ name, engine }) {
+  if (engine === "whisper") {
+    const r = await stt.local.removeModel(String(name || ""));
+    if (r.ok && !stt.local.status().installed) await removeProvider("local");
+    return r;
+  }
+  const r = await ollama.remove(name);
+  if (r.error) return r;
+  const st = readSettings(), chains = {};
+  for (const u of chain.LISTS) chains[u] = st.chains[u].filter((i) => !(i.provider === "ollama" && !i.baseUrl && ollama.sameModel(i.model, name)));
+  saveSettings({ chains });
+  resetCaches();
+  return r;
+}
+ollama.init({ dataDir: DATA_DIR, onPulled: (name) => addOllamaModel(name) });
+
 // Forgets the key and takes the provider's models out of every list.
 // With an address, only that service of "custom" / "ollama" goes (#284); without, every one of them.
 async function removeProvider(id, baseUrl = "") {
@@ -1831,7 +1971,6 @@ const server = http.createServer(async (req, res) => {
       const sid = ID_RE.test(String(sessionId || "")) ? String(sessionId) : "";
       const lastUser = [...history].reverse().find((m) => m && m.role === "user");
       const mc = meetingContext(lastUser && lastUser.text);
-      const hc = await longHistory(history, sid);
       const mi = memory.info();
       if (mi.count) console.log(`[Jarvis] Contexte : mémoire de ${mi.count} souvenir(s), pleine à ${mi.percent} % (${mi.used}/${mi.budget} caractères)`);
       const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
@@ -1839,12 +1978,26 @@ const server = http.createServer(async (req, res) => {
       // who answers (#309): Jarvis by default, or an agent chosen in the Dialogue or named by its voice keyword (agents.js, #161)
       const ag = agents.forChat(body.agentId, lastUser && lastUser.text, { byName: body.byName === true }) || agents.forApp(agents.JARVIS, "dialogue");
       if (ag.error) return sendJson(res, 200, { error: ag.error });
-      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { overlay: ag.extra, confirmReads: att.any, summarized: hc.summarized || 0, sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: ag.chain, app: "dialogue",
-        learnFrom: [att.extra || att.need ? "pièces jointes" : "", mc.extra ? "réunions" : ""].filter(Boolean).join(", ") });
+      // "Refaire" with another model (#514): it goes first for this question only
+      const st = readSettings();
+      const other = body.model && typeof body.model === "object" ? chain.pinnedFirst(ag.chain || st.chains.dialogue, { provider: String(body.model.provider || ""), model: String(body.model.model || "") }) : ag.chain;
+      const fast = ag.builtin && !att.any && !body.model ? await quickAnswer(lastUser && lastUser.text) : null;
+      if (fast) { stats.addDialogue(); return sendJson(res, 200, fast); }
+      const hc = await longHistory(history, sid);   // after the simple orders: it may call the AI
+      const answer = await turns.run(body.turn, () => askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { overlay: ag.extra, confirmReads: att.any, summarized: hc.summarized || 0, sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: other, app: "dialogue",
+        learnFrom: [att.extra || att.need ? "pièces jointes" : "", mc.extra ? "réunions" : ""].filter(Boolean).join(", ") }));
       if (!ag.builtin && !answer.error) answer.agent = ag.agent;
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }
+    if (req.method === "GET" && url.startsWith("/api/turn/")) return turns.stream(req, res, url.slice(10));   // the steps of a question (#520)
+    if (req.method === "GET" && url.startsWith("/api/sent/")) {
+      // what the AI was given for an answer (#522); the header is what a foreign page cannot add
+      if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      const s = turns.read(url.slice(10));
+      return s ? sendJson(res, 200, s) : sendJson(res, 404, { error: "Cette information n'est plus gardée : elle disparaît quand Jarvis se ferme, et seules les 30 dernières réponses sont conservées." });
+    }
+    if (req.method === "GET" && url === "/api/chat/models") return sendJson(res, 200, { models: modelsOf("dialogue") });   // "Refaire avec…" (#514)
     if (req.method === "POST" && url === "/api/feedback") {
       // Sent by the server, never by the page; Origin is checked above, the header is what a foreign page cannot add.
       if (!req.headers.origin || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
@@ -1948,18 +2101,20 @@ const server = http.createServer(async (req, res) => {
         if (ag.error) return sendJson(res, 200, { error: ag.error });
         const { system: overlay, context: extra } = ctx ? windowContext.prompt(ctx, ag.extra)
           : { system: ag.extra, context: "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre." };
+        const fast = ag.builtin ? await quickAnswer(h[h.length - 1].text) : null;
+        if (fast) { logAssistantTurn(b.session, h[h.length - 1].text, fast.text, "", ag.agent.id); return sendJson(res, 200, { ...fast, agent: ag.agent }); }
         const t0 = Date.now();
         // the same loop as the Dialogue (#302): reads, savoir-faire, casquettes, tools to confirm, clarifying question;
         // the window is outside data, so a memory it inspires is a card with its source and every action is confirmed again
-        const r = await askGemini(h, extra, images, [], { overlay,
+        const r = await turns.run(b.turn, () => askGemini(h, extra, images, [], { overlay, sessionId: ID_RE.test(String(b.session || "")) ? String(b.session) : "",
           userText: h[h.length - 1].text, agentId: ag.agent.id, agent: ag.builtin ? null : ag, casquette: typeof b.casquette === "string" ? b.casquette.slice(0, 40) : "",
-          chain: ag.chain, app: "assistant", untrusted: !!ctx, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
-        });
+          chain: ag.chain, app: "assistant", untrusted: !!ctx, onScreen: true, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
+        }));
         if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error, errorCode: r.errorCode }); }
         const out = windowContext.parseDraft(r.text);
         wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}${r.casquette ? ", casquette" : ""}${r.ask ? ", question" : ""}${r.proposals.length ? `, ${r.proposals.length} action(s) proposée(s)` : ""}`);
         logAssistantTurn(b.session, h[h.length - 1].text, [out.text, out.draft].filter(Boolean).join("\n\n"), r.via, ag.agent.id);
-        return sendJson(res, 200, { ...out, agent: ag.agent, via: r.via, ask: r.ask, casquette: r.casquette, proposals: r.proposals, reads: r.reads,
+        return sendJson(res, 200, { ...out, agent: ag.agent, via: r.via, sent: r.sent, ask: r.ask, casquette: r.casquette, proposals: r.proposals, reads: r.reads,
           learn: r.learn, learned: r.learned, memorized: r.memorized, forgotten: r.forgotten, memoryRefused: r.memoryRefused,
           // timers and the rest live in Jarvis's main window
           otherActions: (r.actions || []).length > 0 });
@@ -2011,7 +2166,7 @@ const server = http.createServer(async (req, res) => {
       const extra = `\n\nL'utilisateur te montre son écran : l'image jointe à son dernier message est une capture de la fenêtre « ${String(shot.title || "sans titre").replace(/<<<|>>>|\[\[/g, " ").slice(0, 120)} »${shot.app ? " (" + shot.app + ")" : ""}. Réponds à sa question à partir de ce que tu vois. Décris seulement ce qui est utile, sans lire tout l'écran à voix haute. Ne répète pas d'informations sensibles visibles (mots de passe, numéros de carte, codes).`;
       const ag = agents.forApp(body.agentId, "dialogue", { images: true });
       if (ag.error) return sendJson(res, 200, { error: ag.error });
-      const r = await askGemini(h, extra, true, [], { overlay: ag.extra, confirmReads: true, agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: ag.chain, app: "dialogue", openedFrom: "l'analyse d'écran", learnFrom: "écran" });
+      const r = await turns.run(body.turn, () => askGemini(h, extra, true, [], { overlay: ag.extra, confirmReads: true, agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: ag.chain, app: "dialogue", openedFrom: "l'analyse d'écran", learnFrom: "écran" }));
       if (!r.error) r.seen = shot.title || "fenêtre active";
       if (!ag.builtin && !r.error) r.agent = ag.agent;
       return sendJson(res, 200, r);
@@ -2057,6 +2212,16 @@ const server = http.createServer(async (req, res) => {
       const first = await Promise.race([r, new Promise((ok) => setTimeout(() => ok(null), 300))]);
       if (first && first.error) return sendJson(res, 400, first);
       return sendJson(res, 200, { ok: true, local: stt.local.status() });
+    }
+    if (url.startsWith("/api/local-models")) {
+      if (req.method === "GET" && url === "/api/local-models") return sendJson(res, 200, await localModels());
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (!fromPage || req.method !== "POST") return sendJson(res, 403, { error: "Refusé." });
+      const b = await readBody(req), what = url.slice(18);
+      const r = what === "pull" ? await ollama.pull(b.name) : what === "cancel" ? ollama.cancelPull(b.name) : what === "remove" ? await removeLocalModel(b)
+        : what === "use" ? addOllamaModel(String(b.name || ""), true) : what === "install" ? ollama.install() : what === "open" ? ollama.open() : { error: "Refusé." };
+      if (r.error) return sendJson(res, 400, { error: r.error });
+      return sendJson(res, 200, { ok: true, ...(await localModels()) });
     }
     if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, { ...(await machine.info(DATA_DIR, stt.local.pid())), local: stt.local.status() });
     // Dictionary: words to always recognise and text snippets (public/dictionary.js).
@@ -2274,6 +2439,10 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
       if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     }
+    if (url.startsWith("/api/backup")) {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (await backup.handle(req, res, url, { fromPage, sendJson, readBody })) return;
+    }
     if (req.method === "GET" && url === "/api/disk-usage") return sendJson(res, 200, await diskUsage.usage(diskPlaces()));
     if (req.method === "POST" && url === "/api/disk-usage/clean") {
       const r = diskUsage.cleanInstallers({ dir: require("os").tmpdir(), keepRecentMs: 0 });
@@ -2490,6 +2659,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { error: "Introuvable." });
     }
 
+    // what Jarvis and the agents did (#507)
+    if (url === "/api/activity" && req.method === "GET") {
+      if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      return sendJson(res, 200, { items: activity.read() });
+    }
     // MCP servers (#174): they start commands on this computer, so only Jarvis's own page may call these (exact Origin + custom header)
     if (url.startsWith("/api/mcp")) {
       const fromPage = req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET";
@@ -2530,8 +2704,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, ...tools.list() });
     }
     if (url === "/api/tools/run" && req.method === "POST") {
-      const { tool, args } = await readBody(req);
-      const r = await tools.run(String(tool || ""), args);
+      const { tool, args, agent } = await readBody(req);
+      const r = await activity.as(typeof agent === "string" ? agent.slice(0, 60) : "", () => tools.run(String(tool || ""), args));
       return sendJson(res, r.error ? 400 : 200, r);
     }
     {
@@ -2597,6 +2771,7 @@ const server = http.createServer(async (req, res) => {
         const c = connectors.full(String(choice.connector || ""));
         if (!c || c.type !== "notion") return sendJson(res, 404, { error: "Connecteur introuvable." });
         const r = await connector.exportMeeting(c, m, choice);
+        sentOut(c, !r.ok);
         if (!r.ok) return sendJson(res, 400, { error: r.error });
         const fresh = meetings.read(me[1]);
         if (fresh) {
@@ -2616,6 +2791,7 @@ const server = http.createServer(async (req, res) => {
         const c = connectors.full(String(b.connector || ""));
         if (!c || c.type !== "email") return sendJson(res, 404, { error: "Connecteur introuvable." });
         const r = await mailer.send(c, c.password, b);
+        sentOut(c, r.error, Array.isArray(b.to) ? b.to.join(", ") : b.to);
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
@@ -2652,6 +2828,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         if (!c) return sendJson(res, 400, { error: "Choisis ta base de tâches dans Réglages > Connecteurs et outils." });
         const sameAsExport = m.exported && m.exported.connector === c.id;
         const r = await connector.createTasks(c, b.tasks, (sameAsExport && m.exported.values) || {}, m.title || "Réunion");
+        sentOut(c, !r.ok);
         return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
       }
     }
@@ -2674,6 +2851,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
             transcript: (m.transcript || []).map((x) => (x.speaker ? x.speaker + " : " : "") + (x.text || "")).join("\n"),
           },
         });
+        sentOut(c, r.error);
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
@@ -2869,6 +3047,7 @@ server.on("error", (e) => {
 // The harnesses' folder chosen at installation (#372) is kept on the first launch only: JARVIS_HARNAIS_DIR
 // (install.sh), or the marker file the Windows setup writes in the data folder.
 harnais.firstRun(process.env.JARVIS_HARNAIS_DIR || (() => { try { return fs.readFileSync(path.join(DATA_DIR, "harnais-dossier.txt"), "utf8").trim(); } catch (_) { return ""; } })());
+try { harnais.repair(); } catch (e) { console.error("[Jarvis] Harnais :", e.message); }   // folders moved before #518
 server.listen(PORT, "127.0.0.1", () => {
   console.log("==============================================");
   console.log(`  Jarvis est en ligne : http://localhost:${PORT}`);

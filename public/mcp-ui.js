@@ -215,7 +215,7 @@
       renderList();
       await runTest(srv.id);
     });
-    if (slot.scrollIntoView) slot.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (slot.scrollIntoView) slot.scrollIntoView({ block: "nearest", behavior: window.scrollMotion() });
   }
 
   async function runTest(id) {
