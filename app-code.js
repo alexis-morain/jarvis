@@ -1,27 +1,28 @@
-// App Code (#344, #457): the harnesses (Claude Code, Codex, OpenCode, Antigravity, Vibe CLI, free command), the cards
+// App Code (#344, #457, #549): the harnesses (Claude Code, Codex, OpenCode, Antigravity, Vibe CLI, free command), the cards
 // of the sessions (title, folder, harness, agent, model, state, the harness's own session id: never the discussion),
-// and the computer's own terminal opened on the folder (child_process.spawn, detached). The discussion itself goes
-// through code-sessions.js. Zero npm dependency. The cards live in reglages.json (readSettings / saveSettings in server.js).
+// and the computer's own terminal opened on the folder (child_process.spawn, detached). The terminal inside Jarvis is
+// code-terminal.js. Zero npm dependency. The cards live in reglages.json (readSettings / saveSettings in server.js).
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { spawn } = require("child_process");
 
-// The presets of the issue. No Grok preset (#344). askArgs is how the harness answers one question
-// without its interactive screen (claude -p, opencode run); a free command starts with no extra argument.
+// The presets of the issue. No Grok preset (#344).
 const PRESETS = [
-  { id: "claude", name: "Claude Code", command: "claude", askArgs: ["-p"] },
-  { id: "codex", name: "Codex", command: "codex", askArgs: ["exec"] },
-  { id: "opencode", name: "OpenCode", command: "opencode", askArgs: ["run"] },
-  { id: "antigravity", name: "Antigravity", command: "agy", askArgs: ["-p"] },   // its command line, not the editor
-  { id: "vibe", name: "Vibe CLI", command: "vibe", askArgs: ["-p"] },
+  { id: "claude", name: "Claude Code", command: "claude", args: [] },
+  { id: "codex", name: "Codex", command: "codex", args: [] },
+  { id: "opencode", name: "OpenCode", command: "opencode", args: [] },
+  { id: "antigravity", name: "Antigravity", command: "agy", args: [] },   // its command line, not the editor
+  { id: "vibe", name: "Vibe CLI", command: "vibe", args: [] },
 ];
+// Before #549, a harness kept the arguments of its question mode (askArgs): what started it without its screen.
+const QUESTION_MODE = { claude: ["-p", "--print"], codex: ["exec"], opencode: ["run"], agy: ["-p"], vibe: ["-p"] };
 
 const MAX_HARNESSES = 12;
 const MAX_FOLDERS = 50;
 const MAX_SESSIONS = 200;
 const MAX_QUESTION = 20000;
-const STATES = ["done", "waiting", "error", "idle"];
+const STATES = ["done", "error", "idle"];   // "running", "waiting" and "open" only exist while a terminal runs
 // No control character ever reaches a command line or an argument (spawn with an array of args, never a shell).
 const CONTROL_RE = /[\u0000-\u001f\u007f]/;
 // A question may hold line breaks and tabs (Maj + Entrée, #432); every other control character stays refused.
@@ -38,8 +39,8 @@ function cleanCommand(raw) {
   return s;
 }
 
-// One optional argument list for the quick question, given by the user for a free command.
-function cleanAskArgs(args) {
+// The options the user adds to the launch command (a profile, a permission mode…).
+function cleanArgs(args) {
   if (!Array.isArray(args)) return [];
   const out = [];
   for (const a of args.slice(0, 8)) {
@@ -50,8 +51,8 @@ function cleanAskArgs(args) {
   return out;
 }
 
-// The saved harnesses: id, name, command, optional askArgs. Known commands (the presets and the ones
-// Jarvis already knows) keep their askArgs even when the user did not repeat them.
+// The saved harnesses: id, name, command, options. Options saved before #549 lose the words of the question mode;
+// those of a free command were that mode altogether.
 function normalizeHarnesses(raw) {
   const list = Array.isArray(raw) ? raw : [];
   const out = [];
@@ -60,14 +61,10 @@ function normalizeHarnesses(raw) {
     const command = cleanCommand(h.command);
     if (!command) continue;
     if (out.some((x) => x.command.toLowerCase() === command.toLowerCase())) continue;
-    let askArgs = cleanAskArgs(h.askArgs);
-    if (askArgs === null) askArgs = [];
-    if (!askArgs.length) {
-      const known = PRESETS.find((p) => p.command.toLowerCase() === command.toLowerCase()) || out.find((x) => x.command.toLowerCase() === command.toLowerCase());
-      if (known) askArgs = known.askArgs.slice();
-    }
+    const mode = QUESTION_MODE[baseName(command).toLowerCase().replace(/\.(exe|cmd|bat)$/, "")];
+    const args = cleanArgs(Array.isArray(h.args) ? h.args : mode && Array.isArray(h.askArgs) ? h.askArgs.filter((x) => !mode.includes(x)) : []) || [];
     const id = /^[a-z0-9-]{1,40}$/i.test(String(h.id || "")) && !out.some((x) => x.id === h.id) ? h.id : newId();
-    out.push({ id, name: String(h.name || "").trim().slice(0, 60) || baseName(command), command, askArgs });
+    out.push({ id, name: String(h.name || "").trim().slice(0, 60) || baseName(command), command, args });
   }
   return out;
 }
@@ -103,7 +100,7 @@ function normalizeSessions(raw) {
       harnessId: String(f.harnessId || "").slice(0, 40), agentId: String(f.agentId || "jarvis").slice(0, 60),
       model: /^[A-Za-z0-9][\w.:\/@\[\]-]{0,119}$/.test(String(f.model || "")) ? f.model : "",
       sid: /^[A-Za-z0-9][A-Za-z0-9_-]{7,99}$/.test(String(f.sid || "")) ? f.sid : "",
-      state: STATES.includes(f.state) ? f.state : "idle",
+      state: f.state === "waiting" ? "done" : STATES.includes(f.state) ? f.state : "idle",
       createdAt, updatedAt: +f.updatedAt > 0 ? +f.updatedAt : createdAt,
     });
   }
@@ -250,4 +247,4 @@ function launchTerminal(command, folder, opts = {}) {
   });
 }
 
-module.exports = { PRESETS, MAX_HARNESSES, MAX_FOLDERS, MAX_SESSIONS, MAX_QUESTION, newId, baseName, cleanCommand, cleanAskArgs, normalizeHarnesses, normalizeFolders, normalizeSessions, titleOf, settings, detectInPath, resolveInPath, spawnSpec, checkQuestion, checkFolder, terminalCommand, launchTerminal };
+module.exports = { PRESETS, MAX_HARNESSES, MAX_FOLDERS, MAX_SESSIONS, MAX_QUESTION, newId, baseName, cleanCommand, cleanArgs, normalizeHarnesses, normalizeFolders, normalizeSessions, titleOf, settings, detectInPath, resolveInPath, spawnSpec, checkQuestion, checkFolder, terminalCommand, launchTerminal };

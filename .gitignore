@@ -21,6 +21,9 @@ bulle-position.txt
 
 # Meeting recorder built on a Mac (installer/macos/build-audio.sh)
 /jarvis-audio
+# Terminal helper of the App Code (installer/macos/build-pty.sh, installer/Pty.cs)
+/jarvis-pty
+/jarvis-pty.exe
 
 # Build output (publish the installer through GitHub Releases instead)
 build/

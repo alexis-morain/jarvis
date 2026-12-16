@@ -47,6 +47,9 @@ Write-Host '3/4 Jarvis.exe...'
   "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
   "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Actions.cs') (Join-Path $PSScriptRoot 'Assistant.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
+# the terminals of the App Code (ConPTY)
+& $csc /nologo /target:exe /platform:x64 /optimize+ "/win32icon:$ico" "/out:$build\jarvis-pty.exe" (Join-Path $PSScriptRoot 'Pty.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Compiling jarvis-pty.exe failed.' }
 
 Write-Host '4/4 Jarvis-Setup.exe...'
 $res = @(
@@ -124,6 +127,9 @@ $res = @(
   "/resource:$root\public\ask-card.js,ask-card.js",
   "/resource:$root\public\harnais-ui.js,harnais-ui.js",
   "/resource:$root\public\code.js,code.js",
+  "/resource:$root\public\xterm.js,xterm.js",
+  "/resource:$root\public\xterm-fit.js,xterm-fit.js",
+  "/resource:$root\public\xterm.css,xterm.css",
   "/resource:$root\public\proposal-card.js,proposal-card.js",
   "/resource:$root\public\connect-card.js,connect-card.js",
   "/resource:$root\public\casquettes-ui.js,casquettes-ui.js",
@@ -175,6 +181,8 @@ $res = @(
   "/resource:$root\harnais-store.js,harnais-store.js",
   "/resource:$root\app-code.js,app-code.js",
   "/resource:$root\code-sessions.js,code-sessions.js",
+  "/resource:$root\code-terminal.js,code-terminal.js",
+  "/resource:$build\jarvis-pty.exe,jarvis-pty.exe",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png",
