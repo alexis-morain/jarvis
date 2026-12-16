@@ -717,9 +717,12 @@ html[data-view="home"] #home-btn { border-color: var(--accent); color: var(--dee
   .side-rail { top: 14px; inset-inline-start: 14px; gap: var(--espace-6); }
   .workarea { padding-inline-start: 44px; }
   .top-actions { gap: var(--espace-6); }
+}
+/* Four tabs: they tighten, then keep only their icons, before they push the buttons on the right out of the window */
+@media (max-width: 760px) {
   .view-switch button { padding: var(--espace-8) 14px; gap: 7px; font-size: var(--taille-14); }
 }
-@media (max-width: 500px) {
+@media (max-width: 560px) {
   .view-switch button span:not(.rec-dot) { display: none; }
   .view-switch button { padding: 9px 13px; }
 }

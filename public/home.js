@@ -9,7 +9,7 @@
     { id: "focus", tab: "focus-btn", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
     { id: "assistant", tab: "home-btn", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon." },
     { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes." },
-    { id: "code", tab: "", name: "Code", text: "Discute avec ton outil de code (Claude Code, Codex, OpenCode…) dans tes dossiers, sans quitter Jarvis." },
+    { id: "code", tab: "view-code", name: "Code", text: "Discute avec ton outil de code (Claude Code, Codex, OpenCode…) dans tes dossiers, sans quitter Jarvis." },
   ];
   const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const sec = document.createElement("section");
@@ -62,14 +62,13 @@
     return ic;
   };
   const appIcon = (id, tab) => {
-    if (id !== "assistant" && id !== "dictee" && id !== "code") return tabIcon(tab);
+    if (id !== "assistant" && id !== "dictee") return tabIcon(tab);
     const ic = document.createElement("span"); ic.className = "home-card-ic";
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "24"); svg.setAttribute("height", "24");
     svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "1.8"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round"); svg.setAttribute("aria-hidden", "true");
     svg.innerHTML = id === "assistant" ? '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 7V5h6v2M9 12h.01M15 12h.01M9 16h6"/>'
-      : id === "dictee" ? '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'
-      : '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>';
+      : '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>';
     ic.append(svg); return ic;
   };
 

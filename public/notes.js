@@ -227,7 +227,8 @@ function showView(v) {
   if ($("code")) { $("code").hidden = view !== "code"; if (view === "code" && window.CodeView) window.CodeView.refresh(); }
   $("view-notes").classList.toggle("on", notes);
   $("view-dialog").classList.toggle("on", view === "dialog");
-  for (const [id, on] of [["view-notes", notes], ["view-dialog", view === "dialog"], ["home-btn", view === "home"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
+  $("view-code").classList.toggle("on", view === "code");
+  for (const [id, on] of [["view-notes", notes], ["view-dialog", view === "dialog"], ["view-code", view === "code"], ["home-btn", view === "home"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
   if (view !== "home") localStorage.setItem("jarvis.view", view);
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
@@ -237,6 +238,7 @@ function showView(v) {
 window.showView = showView;
 $("view-dialog").addEventListener("click", () => showView("dialog"));
 $("view-notes").addEventListener("click", () => showView("notes"));
+$("view-code").addEventListener("click", () => showView("code"));
 
 const isLive = (e) => { const now = Date.now(); return now >= Date.parse(e.start) - 15 * 60000 && now < Date.parse(e.end); };
 
