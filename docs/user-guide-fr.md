@@ -95,6 +95,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
   - Sa mémoire a une taille fixe. Quand elle est pleine, Jarvis propose sur une carte ce qu'il archiverait. Un souvenir remplacé, oublié ou périmé est archivé, pas effacé.
   - Un fait **temporaire** (« je suis en congé jusqu'au 3 janvier ») est archivé tout seul après sa date. Une fois par mois, Jarvis propose un **ménage** : doublons à fusionner, souvenirs périmés à archiver (réglable).
   - Un souvenir peut servir à **tous les agents ou à un seul**. Dis à un agent « retiens que… » : une carte te demande pour qui.
+  - **Corriger un skill** : si Jarvis suivait un skill ou un savoir-faire et que tu lui dis que c'est faux, il propose d'en corriger le texte, avec l'avant et l'après sur la carte. **Version précédente**, dans la liste des skills ou des savoir-faire, revient au texte d'avant (et inversement).
   - Après la lecture d'une réunion, d'une page web, de ta fenêtre ou d'un serveur MCP, rien n'est retenu sans une carte qui cite la source.
 
 Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoyées à l'IA choisie (Gemini par défaut) avec chaque question pour qu'il puisse s'en servir (voir [Où vont tes données](#où-vont-tes-données)).

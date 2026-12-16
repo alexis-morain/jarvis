@@ -2453,3 +2453,20 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Souvenirs": "記憶",
   "Choisis un modèle": "モデルを選んでください",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Jarvis propose de corriger le skill qu'il suivait": "Jarvis は使っていたスキルの修正を提案しています",
+  "Skill corrigé": "スキルを修正しました",
+  "Avant": "変更前",
+  "Après": "変更後",
+  "Version précédente": "前のバージョン",
+  "Pas de version précédente.": "前のバージョンはありません。",
+  "Le skill n'a pas pu être modifié.": "スキルを変更できませんでした。",
+  "Le skill a changé depuis : modifie-le dans les réglages.": "その後スキルが変更されています。設定で編集してください。",
+  "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "前のバージョンに戻しますか？現在のバージョンは保存され、同じ方法で戻せます。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Skill corrigé : (.+)$": "スキルを修正：$1",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Skill": "スキル",
+});

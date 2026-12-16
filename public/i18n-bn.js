@@ -2453,3 +2453,20 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Souvenirs": "স্মৃতি",
   "Choisis un modèle": "একটি মডেল বেছে নাও",
 });
+Object.assign(I18N_PACKS.bn.strings, {
+  "Jarvis propose de corriger le skill qu'il suivait": "Jarvis যে স্কিল অনুসরণ করছিল সেটি ঠিক করার প্রস্তাব দিচ্ছে",
+  "Skill corrigé": "স্কিল ঠিক করা হয়েছে",
+  "Avant": "আগে",
+  "Après": "পরে",
+  "Version précédente": "আগের সংস্করণ",
+  "Pas de version précédente.": "আগের কোনো সংস্করণ নেই।",
+  "Le skill n'a pas pu être modifié.": "স্কিলটি বদলানো যায়নি।",
+  "Le skill a changé depuis : modifie-le dans les réglages.": "স্কিলটি এরপর বদলেছে: সেটিংসে বদলাও।",
+  "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "আগের সংস্করণে ফিরবে? বর্তমানটি রাখা থাকবে: একইভাবে আবার ফিরতে পারবে।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Skill corrigé : (.+)$": "স্কিল ঠিক করা হয়েছে: $1",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Skill": "স্কিল",
+});

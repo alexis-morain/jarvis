@@ -147,7 +147,7 @@ async function unit() {
   try {
     for (let i = 0; i < 100 && !/en ligne/.test(out); i++) await new Promise((ok) => setTimeout(ok, 100));
     const call = (method, url, body) => new Promise((ok, ko) => {
-      const req = http.request({ host: "127.0.0.1", port, path: url, method, headers: { Host: `127.0.0.1:${port}`, "Content-Type": "application/json" } }, (res) => {
+      const req = http.request({ host: "127.0.0.1", port, path: url, method, headers: { Host: `127.0.0.1:${port}`, "Content-Type": "application/json", "X-Jarvis": "1", Origin: `http://127.0.0.1:${port}` } }, (res) => {
         let s = ""; res.on("data", (d) => { s += d; }); res.on("end", () => { try { ok({ status: res.statusCode, body: JSON.parse(s) }); } catch (e) { ko(e); } });
       });
       req.on("error", ko);
@@ -221,6 +221,40 @@ async function unit() {
     assert.match(c[1].sys, /<<<SAVOIR_FAIRE>>>\n\[Note de frais\] Déclarer une note de frais\n1\. Photographier le ticket\n2\. L'envoyer à la compta\n<<<FIN>>>/);
     assert.strictEqual(x.body.text, "Voici les étapes : photographie le ticket, puis envoie-le.");
     assert.deepStrictEqual(x.body.reads, [{ label: "savoir-faire « Note de frais »", error: "" }]);
+    // the skill it followed is corrected, on a card with the steps before and after (#513)
+    {
+      const say = (text) => ask(text, "2026-01-02-100000-skil");
+      const before = "1. Photographier le ticket\n2. L'envoyer à la compta", after = "1. Photographier le ticket\n2. Noter le montant\n3. L'envoyer à la compta";
+      const steps = async () => (await call("GET", "/api/skills/note-de-frais")).body;
+      n = calls().length;
+      await ask("Non, c'est faux, il manque une étape", "2026-01-02-100000-none");
+      assert.ok(!calls()[n].sys.includes("<<<SKILL>>>"), "no skill followed in that conversation");
+      await say("comment je fais pour les frais ?");
+      n = calls().length;
+      const fx = (await say("Non, c'est faux, il manque une étape")).body;
+      assert.match(calls()[n].sys, /TA RÉPONSE SUIVAIT LE SKILL « Note de frais »[\s\S]*<<<SKILL>>>\n1\. Photographier/);
+      assert.deepStrictEqual([fx.learn.length, fx.learn[0].reason, fx.learn[0].fix], [1, "fix", { name: "Note de frais", before, after }]);
+      assert.strictEqual((await steps()).body, before, "nothing written before the click");
+      const fd = (await call("POST", "/api/learning/decide", { id: fx.learn[0].id, accept: true })).body;
+      assert.strictEqual(fd.learned.items[0].action, "updated");
+      const sk = await steps();
+      assert.deepStrictEqual([sk.body, sk.previous, sk.description], [after, true, "Déclarer une note de frais"]);
+      // one version back, and forth
+      await call("POST", "/api/skills/note-de-frais/restore");
+      assert.strictEqual((await steps()).body, before);
+      await call("POST", "/api/skills/note-de-frais/restore");
+      assert.strictEqual((await steps()).body, after);
+      await call("POST", "/api/learning/undo", { token: fd.learned.undo });
+      assert.strictEqual((await steps()).body, before);
+      // the same with a casquette
+      const cq = async () => (await call("GET", "/api/casquettes")).body.items.find((i) => i.id === "seo");
+      await call("POST", "/api/casquettes", { name: "SEO", about: "référencement", consigne: "1. Lire la page" });
+      await call("PUT", "/api/casquettes/seo", { name: "SEO", about: "référencement", consigne: "1. Lire la page\n2. Écrire le titre" });
+      assert.strictEqual((await cq()).previous, true);
+      assert.strictEqual((await call("POST", "/api/casquettes/seo/restore")).status, 200);
+      assert.strictEqual((await cq()).consigne, "1. Lire la page");
+      await call("DELETE", "/api/casquettes/seo");
+    }
     // undo of a new savoir-faire removes it
     u = await call("POST", "/api/learning/undo", { token: d.learned.undo });
     assert.strictEqual(u.status, 200);

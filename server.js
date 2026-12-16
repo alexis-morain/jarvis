@@ -304,10 +304,10 @@ function parseAction(kind, arg) {
 
 // Memory and savoir-faire tags go to learning.js (saved, or proposed when the user asked to validate, #221).
 // o.untrusted: outside content was read before this answer, named by o.source; o.agentId: who answers (#493, #499).
-function applyMemoryTags(raw, userText = "", { untrusted = false, source = "", agentId = agents.JARVIS } = {}) {
+function applyMemoryTags(raw, userText = "", { untrusted = false, source = "", agentId = agents.JARVIS, skill = null } = {}) {
   const actions = [];
   const ex = tools.extract(raw);
-  const l = learning.apply(ex.text, { userText, agentId, untrusted: untrusted || !!ex.mcpSource, source: [source, ex.mcpSource].filter(Boolean).join(", ") });
+  const l = learning.apply(ex.text, { userText, agentId, skill, untrusted: untrusted || !!ex.mcpSource, source: [source, ex.mcpSource].filter(Boolean).join(", ") });
   const text = l.text
     // RAPPEL, PLANIFIER and CONSIGNE (#341), NOTE and NOTEPERSO (#502: "note que…" is a memory) are gone: a model that still writes them gets them removed, nothing else
     .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES|CREER[_ -]?SKILL)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
@@ -676,6 +676,10 @@ function parseOpenAppTag(raw) {
   return { text, open };
 }
 
+// session id -> the skill its last answers followed, forgotten after a few questions without it (#513)
+const lastSkill = new Map();
+const SKILL_TURNS = 6;
+
 // What each reading tool says while it runs (#520)
 const READ_STEPS = { "pc-recherche": "Je cherche sur le web…", "pc-lire-page": "Je lis une page web…", "pc-lire-ecran": "Je lis ta fenêtre…", "pc-presse-papiers": "Je lis le presse-papiers…", "pc-navigateur": "Je lis la page du navigateur…" };
 
@@ -694,9 +698,12 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   } else overlay += casquettes.promptSection(agentId);
   const lastUser = [...history].reverse().find((m) => m && m.role === "user");
   const userText = typeof said === "string" ? said : lastUser ? String(lastUser.text || "") : "";
+  // the skill the last answers of this conversation followed (#513)
+  const last = sessionId ? lastSkill.get(sessionId) : null, followed = last && last.left > 0 ? last : null;
+  let skillUsed = worn ? { kind: "casquette", id: worn.id } : null;
   // the user corrects Jarvis: offer to keep the correction (#221)
   if (learning.detectCorrection(userText)) {
-    extra += learning.correctionHint(readSettings().learnAsk);
+    extra += learning.correctionHint(readSettings().learnAsk, followed);
     console.log("[Jarvis] Contexte : correction de l'utilisateur repérée");
   }
   let r = await completeChat(history, { extra, overlay, images, ...chainOpt });
@@ -721,8 +728,8 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   const reads = [];
   // a page or a transcript must not write Jarvis's memory nor its savoir-faire by itself: after one, what it wants to keep is
   // a card that names the source (#493). An agent on a task from Jarvis keeps nothing at all.
-  const learnOf = (t, outsideRead) => applyMemoryTags(delegated ? t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "") : t, userText,
-    { agentId, untrusted: outsideRead || !!learnFrom, source: [outsideSource, learnFrom, ...reads.filter((x) => x.outside).map((x) => x.label)].filter(Boolean).join(", ") });
+  const learnOf = (t, outsideRead) => applyMemoryTags(delegated ? t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE|CORRIGER[_ -]?SKILL)\s*:[\s\S]*?\]\]/gi, "") : t, userText,
+    { agentId, skill: learning.detectCorrection(userText) ? followed : null, untrusted: outsideRead || !!learnFrom, source: [outsideSource, learnFrom, ...reads.filter((x) => x.outside).map((x) => x.label)].filter(Boolean).join(", ") });
   let asked = parseAsks(r.raw);
   let openApp = asked.openApp;
   let { text, memorized, forgotten, refused, proposals, actions, learn, learned } = learnOf(asked.text, outside);
@@ -791,6 +798,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     if (toRead.length || toSeek.length) tainted = true;
     if (toWear) {
       worn = toWear;
+      skillUsed = { kind: "casquette", id: worn.id };
       turns.step(`Je mets la casquette ${worn.name}…`);
       extra += casquettes.overlay(worn);
       const c = casquettes.chainFor(worn, chatList());
@@ -801,7 +809,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
       const found = [], missing = [];
       for (const n of toSkills) { const k = skills.resolve(n); if (k && !k.blocked) found.push(k); else missing.push(n); }
       extra += skills.context(found, missing);
-      for (const k of found) { turns.step(`Je lis le savoir-faire « ${k.name} »…`); reads.push({ tool: "savoir-faire", label: `savoir-faire « ${k.name} »` }); }
+      for (const k of found) { skillUsed = { kind: "skill", id: k.id }; turns.step(`Je lis le savoir-faire « ${k.name} »…`); reads.push({ tool: "savoir-faire", label: `savoir-faire « ${k.name} »` }); }
       console.log(`[Jarvis] Contexte : savoir-faire lu(s) à la demande : ${found.length}${missing.length ? `, ${missing.length} introuvable(s)` : ""}`);
     }
     if (toDescribe.length) {
@@ -901,6 +909,10 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     }
   }
   proposals.push(...delegatedCards);
+  if (sessionId) {
+    if (skillUsed) { if (lastSkill.size > 200) lastSkill.delete(lastSkill.keys().next().value); lastSkill.set(sessionId, { ...skillUsed, left: SKILL_TURNS }); }
+    else if (last) last.left--;
+  }
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   const q = clarify.parse(text);
   if (q.ask) console.log(`[Jarvis] Question de clarification posée (${q.ask.options.length} choix)`);
@@ -1984,7 +1996,7 @@ const server = http.createServer(async (req, res) => {
         const t0 = Date.now();
         // the same loop as the Dialogue (#302): reads, savoir-faire, casquettes, tools to confirm, clarifying question;
         // the window is outside data, so a memory it inspires is a card with its source and every action is confirmed again
-        const r = await turns.run(b.turn, () => askGemini(h, extra, images, [], { overlay,
+        const r = await turns.run(b.turn, () => askGemini(h, extra, images, [], { overlay, sessionId: ID_RE.test(String(b.session || "")) ? String(b.session) : "",
           userText: h[h.length - 1].text, agentId: ag.agent.id, agent: ag.builtin ? null : ag, casquette: typeof b.casquette === "string" ? b.casquette.slice(0, 40) : "",
           chain: ag.chain, app: "assistant", untrusted: !!ctx, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
         }));

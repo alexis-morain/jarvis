@@ -2453,3 +2453,20 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Souvenirs": "记忆",
   "Choisis un modèle": "选择一个模型",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+  "Jarvis propose de corriger le skill qu'il suivait": "Jarvis 建议修正它所遵循的技能",
+  "Skill corrigé": "技能已修正",
+  "Avant": "之前",
+  "Après": "之后",
+  "Version précédente": "上一版本",
+  "Pas de version précédente.": "没有上一版本。",
+  "Le skill n'a pas pu être modifié.": "无法修改该技能。",
+  "Le skill a changé depuis : modifie-le dans les réglages.": "技能此后已更改：请在设置中修改。",
+  "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "恢复到上一版本？当前版本会保留，可用同样的方式恢复。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Skill corrigé : (.+)$": "技能已修正：$1",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Skill": "技能",
+});

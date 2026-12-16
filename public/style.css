@@ -1904,3 +1904,9 @@ html[data-view="code"] .stage, html[data-view="code"] #new-session-btn, html[dat
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* a skill corrected: the steps before and after (learn-card.js, #513) */
+.learn-steps { max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 0.82rem; }
+.learn-steps > * { display: block; text-decoration: none; }
+.learn-steps del { background: var(--etat-erreur-fond); }
+.learn-steps ins { background: var(--lav); }

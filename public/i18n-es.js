@@ -2453,3 +2453,20 @@ Object.assign(I18N_PACKS.es.strings, {
   "Souvenirs": "Recuerdos",
   "Choisis un modèle": "Elige un modelo",
 });
+Object.assign(I18N_PACKS.es.strings, {
+  "Jarvis propose de corriger le skill qu'il suivait": "Jarvis propone corregir la habilidad que seguía",
+  "Skill corrigé": "Habilidad corregida",
+  "Avant": "Antes",
+  "Après": "Después",
+  "Version précédente": "Versión anterior",
+  "Pas de version précédente.": "No hay versión anterior.",
+  "Le skill n'a pas pu être modifié.": "No se pudo modificar la habilidad.",
+  "Le skill a changé depuis : modifie-le dans les réglages.": "La habilidad ha cambiado desde entonces: modifícala en los ajustes.",
+  "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "¿Volver a la versión anterior? La actual se conserva: podrás volver a ella del mismo modo.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Skill corrigé : (.+)$": "Habilidad corregida: $1",
+});
+Object.assign(I18N_PACKS.es.strings, {
+  "Skill": "Habilidad",
+});

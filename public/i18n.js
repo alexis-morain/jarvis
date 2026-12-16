@@ -1854,6 +1854,17 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je relis une conversation passée…": "Rereading a past conversation…",
     "Souvenirs": "Memories",
     "Choisis un modèle": "Choose a model",
+    // a skill corrected (#513)
+    "Jarvis propose de corriger le skill qu'il suivait": "Jarvis suggests correcting the skill it was following",
+    "Skill corrigé": "Skill corrected",
+    "Avant": "Before",
+    "Après": "After",
+    "Version précédente": "Previous version",
+    "Pas de version précédente.": "No previous version.",
+    "Le skill n'a pas pu être modifié.": "The skill could not be changed.",
+    "Le skill a changé depuis : modifie-le dans les réglages.": "The skill has changed since: edit it in the settings.",
+    "Revenir à la version précédente ? La version actuelle est gardée : tu pourras y revenir de la même façon.": "Go back to the previous version? The current one is kept: you can return to it the same way.",
+    "Skill": "Skill",
   };
   // sentences with a variable part
   const RULES = [
@@ -1872,6 +1883,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Je lis le savoir-faire « (.+) »…$/, "Reading the know-how “$1”…"],
     [/^Je lis la réunion « (.+) »…$/, "Reading the meeting “$1”…"],
     [/^Je cherche dans (.+)…$/, "Searching $1…"],
+    // a skill corrected (#513)
+    [/^Skill corrigé : (.+)$/, "Skill corrected: $1"],
     // App Code (#457): the length of a message
     [/^Message trop long \((\d+) caractères, (\d+) au plus\)\.$/, "Message too long ($1 characters, $2 at most)."],
     // #347, #349: Ctrl + Space talks, Ctrl + Windows dictates (in Jarvis too)
