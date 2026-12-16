@@ -1848,7 +1848,8 @@ html[data-view="code"]:has(.code-detail:not([hidden])) .tip-banner { display: no
 .code-more-list button { font: inherit; font-size: .88rem; text-align: start; color: var(--ink); background: none; border: 0; border-radius: var(--arrondi-8); padding: var(--espace-8); cursor: pointer; }
 .code-more-list button:hover, .code-more-list button:focus-visible { background: var(--lav-2); }
 .code-more-list button:disabled { opacity: .5; cursor: default; background: none; }
-.code-term { flex: 1; min-height: 180px; padding: var(--espace-12); overflow: hidden; background: var(--fond-terminal); border: 2px solid transparent; border-radius: var(--arrondi-12); }
+/* content-box: the fit addon reads the computed width, which would count the padding and cut the last column */
+.code-term { box-sizing: content-box; flex: 1; min-height: 180px; padding: var(--espace-12); overflow: hidden; background: var(--fond-terminal); border: 2px solid transparent; border-radius: var(--arrondi-12); }
 .code-term:focus-within { border-color: var(--accent); }
 .code-term .xterm { height: 100%; }
 .code-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-8); }
