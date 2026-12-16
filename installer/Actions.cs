@@ -6,6 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Printing;
 using System.IO;
 using System.Linq;
@@ -141,6 +143,8 @@ static class Actions
             else if (cmd == "act-read") ReadWindow(d);
             else if (cmd == "act-clipboard") ReadClipboard(d);
             else if (cmd == "act-input") Input(msg, d);
+            else if (cmd == "act-controls") ListControls(msg, d);   // numbered buttons and fields (#525)
+            else if (cmd == "act-guide") Guide(msg, d);             // circles the button to click (#526)
             else if (cmd == "act-window") TypeInWindow(msg, d);   // the Assistant's window (#251)
             else d["error"] = JarvisLauncher.L("Action inconnue.", "Unknown action.");
         }
@@ -280,6 +284,8 @@ static class Actions
     {
         IntPtr h = lastWindow;
         if (h != IntPtr.Zero && Win.IsWindow(h) && ProcessOf(h) == proc) return h;
+        // the main window of explorer.exe is the taskbar: a folder window is asked for by its class
+        if (proc == "explorer") return FindWindow("CabinetWClass", null);
         foreach (var p in Process.GetProcessesByName(proc))
         {
             try { if (p.MainWindowHandle != IntPtr.Zero) return p.MainWindowHandle; }
@@ -291,14 +297,34 @@ static class Actions
 
     static void Input(Dictionary<string, object> msg, Dictionary<string, object> d)
     {
-        string proc = Str(msg, "app").ToLowerInvariant(), op = Str(msg, "op"), text = Str(msg, "text"), key = Str(msg, "key"), control = Str(msg, "control"), dir = Str(msg, "dir");
+        string proc = Str(msg, "app").ToLowerInvariant(), op = Str(msg, "op"), list = Str(msg, "list"), text = Str(msg, "text"), key = Str(msg, "key"), control = Str(msg, "control"), dir = Str(msg, "dir");
+        int n = 0;
+        int.TryParse(Str(msg, "n"), out n);
+        Ctl picked = null;
+        IntPtr h = IntPtr.Zero;
+        if (Str(msg, "active") != "" && proc == "")
+        {
+            // a simple order (#528) goes to the window the user was in, if its app is allowed
+            h = lastWindow;
+            proc = h != IntPtr.Zero && Win.IsWindow(h) ? ProcessOf(h) : "";
+            if (proc == "") { d["error"] = JarvisLauncher.L("Je ne sais pas encore dans quelle fenêtre agir : clique dessus, puis redemande-moi.", "I don't know which window to act in yet: click it, then ask again."); return; }
+            if (!Strings(msg, "allowed").Contains(proc)) { d["error"] = JarvisLauncher.L("« ", "“") + proc + JarvisLauncher.L(" » n'est pas une appli autorisée : ajoute-la dans Réglages > Contrôle de l'ordinateur.", "” isn't an allowed app: add it in Settings > Computer control."); return; }
+        }
         if (proc == "" || BlockedProcesses.Contains(proc)) { d["error"] = JarvisLauncher.L("Appli refusée.", "App refused."); return; }
-        IntPtr h = FindAppWindow(proc);
+        if (n > 0)
+        {
+            lock (listed) if (list == listId) picked = listed.FirstOrDefault(x => x.N == n);
+            if (picked == null || !Same(picked)) { d["error"] = Changed(); return; }
+            h = listWindow;
+            if (!Win.IsWindow(h) || ProcessOf(h) != proc) { d["error"] = Changed(); return; }
+        }
+        if (h == IntPtr.Zero) h = FindAppWindow(proc);
         if (h == IntPtr.Zero) { d["error"] = JarvisLauncher.L("L'appli « ", "The app “") + proc + JarvisLauncher.L(" » n'est pas ouverte.", "” isn't open."); return; }
         string blocked = Blocked(h);
         if (blocked != null) { d["error"] = blocked; return; }
-        Win.Activate(h);
-        Thread.Sleep(250);
+        // already in front, or one of its menus is: activating the window would close the menu
+        IntPtr front = Win.GetForegroundWindow();
+        if (front != h && !Popups(h).Contains(front)) { Win.Activate(h); Thread.Sleep(250); }
         // Checked again right before the gesture: the foreground window must still be the allowed app.
         IntPtr fg = Win.GetForegroundWindow();
         if (ProcessOf(fg) != proc || Blocked(fg) != null) { d["error"] = JarvisLauncher.L("La fenêtre au premier plan n'est pas l'appli autorisée : action annulée.", "The window in front isn't the allowed app: action cancelled."); return; }
@@ -324,8 +350,22 @@ static class Actions
         }
         else if (op == "cliquer" || op == "remplir")
         {
-            var el = FindControl(AutomationElement.FromHandle(fg), control, op == "remplir");
-            if (el == null) { d["error"] = JarvisLauncher.L("Je ne trouve pas « ", "I can't find “") + control + JarvisLauncher.L(" » dans la fenêtre.", "” in the window."); return; }
+            if (picked == null)
+            {
+                List<Ctl> close;
+                picked = FindByName(Scan(h), control, op == "remplir", out close);
+                if (picked == null)
+                {
+                    bool twins = close.Count > 1 && close.All(x => SameName(x.Name, control));
+                    if (!twins) d["near"] = close.Select(x => x.Name).Distinct().Take(6).ToArray();
+                    d["error"] = twins ? JarvisLauncher.L("Plusieurs boutons s'appellent « ", "Several buttons are called “") + control + JarvisLauncher.L(" » : redemande avec la liste des boutons.", "”: ask again with the list of buttons.")
+                        : JarvisLauncher.L("Je ne trouve pas « ", "I can't find “") + control + JarvisLauncher.L(" » dans la fenêtre.", "” in the window.");
+                    return;
+                }
+            }
+            else if (!Same(picked)) { d["error"] = Changed(); return; }
+            var el = picked.El;
+            if (control == "") control = JarvisLauncher.L("bouton n° ", "button no. ") + n;
             if (el.Current.IsPassword) { d["error"] = JarvisLauncher.L("Refusé : champ de mot de passe.", "Refused: password field."); return; }
             if (op == "remplir")
             {
@@ -350,30 +390,338 @@ static class Actions
         catch { return true; }
     }
 
-    static AutomationElement FindControl(AutomationElement root, string name, bool editable)
+    // ---- the buttons and fields of a window (#525) ----
+    // The elements of the last list are kept: a click by number goes to that very element, and is refused when its name or
+    // its kind changed meanwhile (Explorer reuses its rows for other files).
+    class Ctl { public int N; public string Kind, Name; public AutomationElement El; }
+    static readonly List<Ctl> listed = new List<Ctl>();
+    static string listId = "";
+    static IntPtr listWindow = IntPtr.Zero;
+    const int MAX_CONTROLS = 150, MAX_ROWS = 60;
+
+    static readonly Dictionary<int, string> Kinds = new Dictionary<int, string>
     {
-        if (root == null || name == "") return null;
-        string want = name.Trim().ToLowerInvariant();
-        AutomationElement partial = null;
-        var all = root.FindAll(TreeScope.Descendants, Condition.TrueCondition);
-        int n = Math.Min(all.Count, 3000);
-        for (int i = 0; i < n; i++)
+        { ControlType.Button.Id, "button" }, { ControlType.SplitButton.Id, "button" }, { ControlType.MenuItem.Id, "menu" }, { ControlType.TabItem.Id, "tab" },
+        { ControlType.ListItem.Id, "item" }, { ControlType.TreeItem.Id, "item" }, { ControlType.DataItem.Id, "item" }, { ControlType.Hyperlink.Id, "link" },
+        { ControlType.CheckBox.Id, "check" }, { ControlType.RadioButton.Id, "radio" }, { ControlType.ComboBox.Id, "combo" }, { ControlType.Edit.Id, "edit" }, { ControlType.Document.Id, "document" },
+    };
+    static bool IsField(string kind) { return kind == "edit" || kind == "document" || kind == "combo"; }
+    static bool SameName(string a, string b) { return string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.CurrentCultureIgnoreCase); }
+    static string Changed() { return JarvisLauncher.L("Ce bouton a changé entre-temps : rien n'a été cliqué. Redemande-moi.", "This button changed meanwhile: nothing was clicked. Ask me again."); }
+    static string[] Strings(Dictionary<string, object> m, string k)
+    {
+        var a = m.ContainsKey(k) ? m[k] as System.Collections.IEnumerable : null;
+        return a == null || a is string ? new string[0] : a.Cast<object>().Select(x => Convert.ToString(x).ToLowerInvariant()).ToArray();
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string title);
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    delegate bool EnumProc(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc fn, IntPtr l);
+
+    // Menus and flyouts open in windows of their own: those of the same program that belong to h or have a menu's class.
+    static List<IntPtr> Popups(IntPtr h)
+    {
+        var found = new List<IntPtr>();
+        uint pid = Win.WindowPid(h);
+        EnumProc fn = (w, l) =>
         {
-            var el = all[i];
-            try
+            if (w == h || !IsWindowVisible(w) || Win.WindowPid(w) != pid) return true;
+            string c = Win.WindowClass(w);
+            if (c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd" || c == "Progman" || c == "WorkerW") return true;
+            if (GetWindow(w, 4 /*GW_OWNER*/) == h || c == "#32768" || c.StartsWith("Xaml_WindowedPopup") || c.Contains("PopupWindowSiteBridge") || c == "DropDown") found.Add(w);
+            return found.Count < 6;
+        };
+        EnumWindows(fn, IntPtr.Zero);
+        return found;
+    }
+
+    // The label a person would use: the name, else the label beside a field, else the tooltip.
+    static string NameOf(AutomationElement el)
+    {
+        var c = el.Current;
+        string t = (c.Name ?? "").Trim();
+        if (t == "" && c.LabeledBy != null) t = (c.LabeledBy.Current.Name ?? "").Trim();
+        if (t == "") t = (c.HelpText ?? "").Trim();
+        t = System.Text.RegularExpressions.Regex.Replace(t, @"\s+", " ");
+        return t.Length > 120 ? t.Substring(0, 120) : t;
+    }
+
+    // Password fields are left out altogether; a field is listed by its label, never with what it holds.
+    static List<Ctl> Scan(IntPtr h)
+    {
+        var res = new List<Ctl>();
+        var kinds = new OrCondition(Kinds.Keys.Select(id => (Condition)new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.LookupById(id))).ToArray());
+        var usable = new AndCondition(kinds, new PropertyCondition(AutomationElement.IsOffscreenProperty, false), new PropertyCondition(AutomationElement.IsEnabledProperty, true),
+            new PropertyCondition(AutomationElement.IsPasswordProperty, false));
+        var windows = Popups(h);   // an open menu first: it is what the user is looking at
+        windows.Add(h);
+        int rows = 0, unnamed = 0;
+        foreach (IntPtr w in windows)
+        {
+            if (Blocked(w) != null) continue;
+            AutomationElementCollection all;
+            try { all = AutomationElement.FromHandle(w).FindAll(TreeScope.Descendants, usable); } catch { continue; }
+            for (int i = 0; i < all.Count && i < 3000 && res.Count < MAX_CONTROLS; i++)
             {
-                var c = el.Current;
-                if (c.IsOffscreen || !c.IsEnabled) continue;
-                bool isEdit = c.ControlType == ControlType.Edit || c.ControlType == ControlType.Document || c.ControlType == ControlType.ComboBox;
-                if (editable != isEdit) continue;
-                string label = (c.Name ?? "").Trim().ToLowerInvariant();
-                if (label == "" && editable && c.LabeledBy != null) label = (c.LabeledBy.Current.Name ?? "").Trim().ToLowerInvariant();
-                if (label == want) return el;
-                if (partial == null && label != "" && label.Contains(want)) partial = el;
+                if (cancelled) return res;
+                try
+                {
+                    var el = all[i];
+                    string kind = Kinds[el.Current.ControlType.Id], name = NameOf(el);
+                    if (kind == "item" && ++rows > MAX_ROWS) continue;
+                    if (kind == "edit")
+                    {
+                        // the cells of a file list are read-only "fields"
+                        object vp;
+                        if (el.TryGetCurrentPattern(ValuePattern.Pattern, out vp) && ((ValuePattern)vp).Current.IsReadOnly) continue;
+                    }
+                    if (name == "" && ++unnamed > 15) continue;
+                    res.Add(new Ctl { N = res.Count + 1, Kind = kind, Name = name, El = el });
+                }
+                catch { }
             }
-            catch { }
         }
-        return partial;
+        return res;
+    }
+
+    static bool Same(Ctl c)
+    {
+        try
+        {
+            var cur = c.El.Current;
+            return Kinds.ContainsKey(cur.ControlType.Id) && Kinds[cur.ControlType.Id] == c.Kind && cur.IsEnabled && !cur.IsOffscreen && !cur.IsPassword && NameOf(c.El) == c.Name;
+        }
+        catch { return false; }   // gone
+    }
+
+    // Exactly that name, once. Otherwise null, with the ones that come close: never "the first that looks like it".
+    static Ctl FindByName(List<Ctl> all, string name, bool field, out List<Ctl> close)
+    {
+        close = new List<Ctl>();
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        var side = all.Where(x => IsField(x.Kind) == field && x.Name != "").ToList();
+        var exact = side.Where(x => SameName(x.Name, name)).ToList();
+        if (exact.Count == 1) return exact[0];
+        close = exact.Count > 1 ? exact : side.Where(x => x.Name.IndexOf(name.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
+        return null;
+    }
+
+    static IntPtr WindowFor(Dictionary<string, object> msg, Dictionary<string, object> d)
+    {
+        string proc = Str(msg, "app").ToLowerInvariant();
+        IntPtr h = proc != "" ? FindAppWindow(proc) : lastWindow;
+        if (h == IntPtr.Zero || !Win.IsWindow(h))
+        {
+            d["error"] = proc != "" ? JarvisLauncher.L("L'appli « ", "The app “") + proc + JarvisLauncher.L(" » n'est pas ouverte.", "” isn't open.")
+                : JarvisLauncher.L("Je ne sais pas encore quelle fenêtre lire : clique sur la fenêtre, puis redemande-moi.", "I don't know which window to read yet: click the window, then ask again.");
+            return IntPtr.Zero;
+        }
+        string blocked = Blocked(h);
+        if (blocked == null && Strings(msg, "never").Contains(ProcessOf(h))) blocked = JarvisLauncher.L("Refusé : cette appli est dans ta liste « Jamais ».", "Refused: this app is in your “Never” list.");
+        if (blocked != null) { d["error"] = blocked; return IntPtr.Zero; }
+        return h;
+    }
+
+    static void ListControls(Dictionary<string, object> msg, Dictionary<string, object> d)
+    {
+        IntPtr h = WindowFor(msg, d);
+        if (h == IntPtr.Zero) return;
+        var all = Scan(h);
+        lock (listed)
+        {
+            listed.Clear();
+            listed.AddRange(all);
+            listId = Guid.NewGuid().ToString("N");
+            listWindow = h;
+            d["list"] = listId;
+        }
+        d["ok"] = true;
+        d["title"] = Win.WindowTitle(h);
+        d["app"] = ProcessOf(h);
+        d["items"] = all.Select(c => new Dictionary<string, object> { { "n", c.N }, { "kind", c.Kind }, { "name", c.Name } }).ToArray();
+    }
+
+    // ---- the guide (#526): circles the button, waits for the user's own click, goes on. It never clicks. ----
+    static volatile int guideRun;
+    static void Guide(Dictionary<string, object> msg, Dictionary<string, object> d)
+    {
+        IntPtr h = WindowFor(msg, d);
+        if (h == IntPtr.Zero) return;
+        var raw = msg.ContainsKey("steps") ? msg["steps"] as System.Collections.IEnumerable : null;
+        var steps = raw == null ? new List<Dictionary<string, object>>() : raw.Cast<object>().OfType<Dictionary<string, object>>().ToList();
+        if (steps.Count == 0) { d["error"] = JarvisLauncher.L("Le guide est vide.", "The guide is empty."); return; }
+        int run = ++guideRun, total;   // a newer guide replaces this one
+        int.TryParse(Str(msg, "of"), out total);
+        if (Win.GetForegroundWindow() != h) Win.Activate(h);
+        Thread.Sleep(250);
+        using (var ring = new RingHost())
+        {
+            for (int i = 0; i < steps.Count; i++)
+            {
+                string name = Str(steps[i], "control"), text = Str(steps[i], "text");
+                int n;
+                int.TryParse(Str(steps[i], "n"), out n);
+                Ctl target = null;
+                if (n > 0) lock (listed) if (Str(msg, "list") == listId) target = listed.FirstOrDefault(x => x.N == n);
+                if (target != null && !Same(target)) target = null;
+                // a menu or a window takes a moment to open
+                for (var until = DateTime.UtcNow.AddSeconds(8); target == null && name != "" && DateTime.UtcNow < until; )
+                {
+                    if (cancelled || run != guideRun) break;
+                    var all = Scan(h);
+                    List<Ctl> a, b;
+                    target = FindByName(all, name, false, out a) ?? FindByName(all, name, true, out b);
+                    if (target == null) Thread.Sleep(300);
+                }
+                if (cancelled || run != guideRun) { d["error"] = JarvisLauncher.L("Guide arrêté.", "Guide stopped."); return; }
+                if (target == null)
+                {
+                    if (i == 0) { d["error"] = JarvisLauncher.L("Je ne trouve pas « ", "I can't find “") + name + JarvisLauncher.L(" » dans la fenêtre.", "” in the window."); return; }
+                    // the next screen is not the one expected: the model looks at it and goes on
+                    d["ok"] = true; d["again"] = true;
+                    d["message"] = JarvisLauncher.L("Étapes faites : ", "Steps done: ") + i + ".";
+                    return;
+                }
+                string end = WaitClick(ring, target, (total > 1 ? (i + 1) + "/" + total + "  " : "") + text, run);
+                if (end != null) { d["error"] = end; return; }
+                ring.Hide();
+                Thread.Sleep(350);
+            }
+        }
+        d["ok"] = true;
+        d["message"] = JarvisLauncher.L("Guide terminé.", "Guide finished.");
+    }
+
+    // null once the user clicked inside the control (or used it from the keyboard: it is gone), else why it ended.
+    static string WaitClick(RingHost ring, Ctl c, string text, int run)
+    {
+        var until = DateTime.UtcNow.AddMinutes(3);
+        var look = DateTime.MinValue;
+        var r = Rectangle.Empty;
+        bool wasDown = true, inside = false;   // a button already held when the step starts does not count
+        int missing = 0;
+        while (DateTime.UtcNow < until)
+        {
+            if (cancelled || run != guideRun) return JarvisLauncher.L("Guide arrêté.", "Guide stopped.");
+            bool down = ((Win.GetAsyncKeyState(SystemInformation.MouseButtonsSwapped ? 2 : 1)) & 0x8000) != 0;
+            if (down && !wasDown) inside = r.Contains(Cursor.Position);
+            if (!down && wasDown && inside) return null;
+            wasDown = down;
+            if (!down && DateTime.UtcNow > look)
+            {
+                look = DateTime.UtcNow.AddMilliseconds(400);
+                try
+                {
+                    var b = Same(c) ? c.El.Current.BoundingRectangle : System.Windows.Rect.Empty;
+                    if (b.IsEmpty || b.Width < 1 || b.Height < 1) { if (++missing >= 3) return null; }
+                    else
+                    {
+                        missing = 0;
+                        r = new Rectangle((int)b.X, (int)b.Y, (int)b.Width, (int)b.Height);
+                        ring.Show(r, text);
+                    }
+                }
+                catch { if (++missing >= 3) return null; }
+            }
+            Thread.Sleep(25);
+        }
+        return JarvisLauncher.L("Guide arrêté : pas de clic depuis 3 minutes.", "Guide stopped: no click for 3 minutes.");
+    }
+
+    // The circle has its own thread, so it stays drawn whatever the guide or the rest of Jarvis is doing.
+    class RingHost : IDisposable
+    {
+        GuideRing form;
+        public RingHost()
+        {
+            var ready = new ManualResetEvent(false);
+            var th = new Thread(() =>
+            {
+                form = new GuideRing();
+                var handle = form.Handle;   // created here, so BeginInvoke works before the first Show
+                ready.Set();
+                Application.Run();
+            }) { IsBackground = true, Name = "guide" };
+            th.SetApartmentState(ApartmentState.STA);
+            th.Start();
+            ready.WaitOne(5000);
+        }
+        void Do(Action a) { try { if (form != null) form.BeginInvoke(a); } catch { } }
+        public void Show(Rectangle target, string text) { Do(() => form.Aim(target, text)); }
+        public void Hide() { Do(() => form.Clear()); }
+        public void Dispose() { Do(() => { form.Dispose(); Application.ExitThread(); }); }
+    }
+
+    // A violet ring around the control and what to do beside it. Clicks go through it: the user really clicks the button.
+    class GuideRing : Form
+    {
+        static readonly Color Key = Color.FromArgb(1, 2, 3);
+        Rectangle target;
+        string text = "";
+        RectangleF ringBox, labelBox;
+        readonly Font font = new Font("Segoe UI Semibold", 12f);
+
+        public GuideRing()
+        {
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.Manual;
+            TopMost = true;
+            BackColor = Key;
+            TransparencyKey = Key;
+            DoubleBuffered = true;
+            Text = "Jarvis guide";
+        }
+        protected override bool ShowWithoutActivation { get { return true; } }
+        protected override CreateParams CreateParams
+        {
+            get { var p = base.CreateParams; p.ExStyle |= 0x20 /*TRANSPARENT*/ | 0x80 /*TOOLWINDOW*/ | 0x08000000 /*NOACTIVATE*/ | 0x8 /*TOPMOST*/; return p; }
+        }
+        public void Clear() { target = Rectangle.Empty; Hide(); }
+        public void Aim(Rectangle r, string t)
+        {
+            if (r != target || t != text || !Visible)
+            {
+                target = r; text = t;
+                const int pad = 8;
+                var screen = Screen.FromRectangle(r).WorkingArea;
+                SizeF s;
+                using (var g = CreateGraphics()) s = g.MeasureString(t, font, 380);
+                var ring = Rectangle.Inflate(r, pad, pad);
+                var label = new Rectangle(ring.Left, ring.Bottom + 8, (int)s.Width + 26, (int)s.Height + 16);
+                if (label.Bottom > screen.Bottom) label.Y = ring.Top - 8 - label.Height;
+                if (label.Top < screen.Top) label.Y = Math.Max(screen.Top, r.Top + pad);   // a very tall control: inside it
+                if (label.Right > screen.Right) label.X = Math.Max(screen.Left, screen.Right - label.Width);
+                var all = Rectangle.Inflate(Rectangle.Union(ring, label), 4, 4);
+                ringBox = new RectangleF(ring.X - all.X, ring.Y - all.Y, ring.Width, ring.Height);
+                labelBox = new RectangleF(label.X - all.X, label.Y - all.Y, label.Width, label.Height);
+                Bounds = all;
+                if (!Visible) Show();
+                Invalidate();
+            }
+            Win.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 /*NOSIZE|NOMOVE|NOACTIVATE*/);
+        }
+        static GraphicsPath Round(RectangleF b, float k)
+        {
+            var p = new GraphicsPath();
+            k = Math.Min(k, Math.Min(b.Width, b.Height) / 2);
+            p.AddArc(b.X, b.Y, 2 * k, 2 * k, 180, 90); p.AddArc(b.Right - 2 * k, b.Y, 2 * k, 2 * k, 270, 90);
+            p.AddArc(b.Right - 2 * k, b.Bottom - 2 * k, 2 * k, 2 * k, 0, 90); p.AddArc(b.X, b.Bottom - 2 * k, 2 * k, 2 * k, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            // no smoothing: the transparent colour would leave a dark edge around the curves
+            var g = e.Graphics;
+            using (var p = Round(ringBox, 10)) using (var pen = new Pen(Color.FromArgb(124, 77, 255), 5)) g.DrawPath(pen, p);
+            using (var p = Round(labelBox, 10)) using (var b = new SolidBrush(Color.FromArgb(24, 20, 42))) g.FillPath(b, p);
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            using (var b = new SolidBrush(Color.White)) g.DrawString(text, font, b, new RectangleF(labelBox.X + 13, labelBox.Y + 8, labelBox.Width - 20, labelBox.Height - 10));
+        }
+        protected override void Dispose(bool disposing) { if (disposing) font.Dispose(); base.Dispose(disposing); }
     }
 
     static bool Invoke(AutomationElement el)
@@ -403,6 +751,8 @@ static class Actions
             case "ctrl+p": return new ushort[] { CTRL, 0x50 };
             case "ctrl+n": return new ushort[] { CTRL, 0x4E };
             case "ctrl+t": return new ushort[] { CTRL, 0x54 };
+            case "ctrl+tab": return new ushort[] { CTRL, 0x09 };
+            case "ctrl+shift+tab": return new ushort[] { CTRL, SHIFT, 0x09 };
             case "ctrl+w": return new ushort[] { CTRL, 0x57 };
             case "tab": return new ushort[] { 0x09 };
             case "shift+tab": return new ushort[] { SHIFT, 0x09 };

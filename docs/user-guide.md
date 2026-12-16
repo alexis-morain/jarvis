@@ -185,6 +185,9 @@ Jarvis can **act on your computer**, but only once you turn it on: **Settings > 
 - **Print** a document from your allowed folders (Windows), on the default printer or the one you name, 1 to 5 copies. Printing goes through the app that opens that kind of file: if it can't print directly, Jarvis tells you.
 - **Read the active window** or the **clipboard** (Windows, text only) and send it to the AI to answer you.
 - **Keyboard and clicks** in an app from your list (Windows): type a text, press a key from a closed list (Ctrl + S, Tab, Enter…), scroll, click a button or fill a field by its name.
+  Jarvis first reads the numbered list of the window's buttons and fields (never password fields, nor what the others hold), then clicks by number; if the button changed meanwhile, it doesn't click. Sending, deleting, paying, publishing, signing in, confirming or pressing Enter count as **sensitive**, and so does a button without a name: the **Smart** mode asks for them and lets the rest go. In **Autonomous** mode, nothing is asked.
+- **Show where to click** (Windows): “show me how to create a folder”. Jarvis circles the button on the screen, waits for **you** to click it, then moves to the next one. It never clicks in this mode.
+- **Simple orders**, without any AI call: “scroll down”, “scroll up”, “next tab”, “previous tab”, “new tab” (Windows, in an app from your list) and “open Excel” (an app from your list). Any other sentence goes to the AI.
 - **Sequences**: a plan of numbered steps (up to 15) you approve in one go; Jarvis stops at the first step that fails.
 - **Driven browser**: a separate Chrome with its own empty profile (none of your accounts or passwords) to open a page, read it, click, fill a field and send a form. If a sign-in or a captcha is needed, Jarvis hands over to you: it reads nothing in that browser until you click **Done, go on** (or say so), then picks up where it was.
 

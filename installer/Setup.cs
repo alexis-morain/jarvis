@@ -36,6 +36,8 @@ static class JarvisSetup
         { "turns.js", "turns.js" },
         { "ollama.js", "ollama.js" },
         { "backup.js", "backup.js" },
+        { "gesture-risk.js", "gesture-risk.js" },
+        { "quick-orders.js", "quick-orders.js" },
         { "activity.js", "activity.js" },
         { "history-summary.js", "history-summary.js" },
         { "skills-store.js", "skills-store.js" },

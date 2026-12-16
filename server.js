@@ -697,8 +697,17 @@ function parseOpenAppTag(raw) {
 const lastSkill = new Map();
 const SKILL_TURNS = 6;
 
+// "Descends", "onglet suivant", "ouvre Excel" (#528): done without any AI, with the permissions of every other action.
+async function quickAnswer(text) {
+  const card = await activity.as("Jarvis", () => localTools.quickOrder(text));
+  if (!card) return null;
+  console.log("[Jarvis] Ordre simple, sans IA : " + card.tool);
+  const done = card.autoResult;
+  return { text: done ? (done.error ? "Je n'ai pas pu le faire." : "C'est fait.") : "Confirme, et je le fais.", proposals: [{ ...card, agent: "Jarvis" }], actions: [], memorized: [], forgotten: [], memoryRefused: [], learn: [], learned: [], reads: [], via: "" };
+}
+
 // What each reading tool says while it runs (#520)
-const READ_STEPS = { "pc-recherche": "Je cherche sur le web…", "pc-lire-page": "Je lis une page web…", "pc-lire-ecran": "Je lis ta fenêtre…", "pc-presse-papiers": "Je lis le presse-papiers…", "pc-navigateur": "Je lis la page du navigateur…" };
+const READ_STEPS = { "pc-recherche": "Je cherche sur le web…", "pc-lire-page": "Je lis une page web…", "pc-lire-ecran": "Je lis ta fenêtre…", "pc-presse-papiers": "Je lis le presse-papiers…", "pc-boutons": "Je regarde les boutons de ta fenêtre…", "pc-navigateur": "Je lis la page du navigateur…" };
 
 // delegated: this turn is an agent working on a task Jarvis handed it (#479): it may not hand it on.
 const agentName = (id) => (agents.roster().find((a) => a.id === id) || {}).name || "Jarvis";
@@ -711,7 +720,7 @@ function askGemini(...a) {
     return r;
   });
 }
-async function answerWith(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0 } = {}) {
+async function answerWith(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, onScreen = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0 } = {}) {
   // the user just gave the piloted browser back (#508): start from the page as it is now
   const back = delegated ? null : await localTools.takeHandedBack();
   if (back) {
@@ -804,6 +813,8 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
   const pendingCasquette = () => (!worn && asked.casquette ? casquettes.resolve(asked.casquette, agentId) : null);
   let toWear = pendingCasquette();
   let tainted = outside;
+  // outside content other than the window Jarvis acts in (#525): then every gesture is confirmed again
+  let far = outside && !onScreen;
   // one delegation per turn (#479): the agent's answer comes back as data, its cards join this turn's
   const delegations = [], delegatedCards = [];
   let toDelegate = asked.delegate;
@@ -825,12 +836,13 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
         delegatedCards.push(...(sub.proposals || []));
         for (const x of sub.reads || []) reads.push({ tool: x.kind === "commande" ? "pc-commande" : "agent", label: x.label, error: x.error || "", outside: !!sub.tainted });
         // what the agent read from outside makes the rest of the turn untrusted, like Jarvis's own reads
-        if (sub.tainted) { tainted = true; guarded = true; }
+        if (sub.tainted) { tainted = far = true; guarded = true; }
         extra += agents.delegationResult(ag.agent.name, sub.error ? "Échec : " + sub.error : sub.text);
       }
     }
     if (pendingReads.length || toSearch.length || toOpen.length || pendingMcp.length) { tainted = true; guarded = true; }
     if (toRead.length || toSeek.length) tainted = true;
+    if (toRead.length || toSeek.length || toSearch.length || toOpen.length || pendingMcp.length || pendingReads.some((p) => !["pc-lire-ecran", "pc-boutons"].includes(p.tool))) far = true;
     if (toWear) {
       worn = toWear;
       skillUsed = { kind: "casquette", id: worn.id };
@@ -937,7 +949,7 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
     for (const p of list) {
       if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
       // p.untrusted: proposed after an MCP tool result (tools.js)
-      const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, source: flagged ? source : p.source || "" });
+      const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, onScreen: !far && !p.untrusted, source: flagged ? source : p.source || "" });
       const auto = await localTools.autoRun(card);
       if (auto) card.autoResult = auto;
       proposals.push(card);
@@ -1959,7 +1971,6 @@ const server = http.createServer(async (req, res) => {
       const sid = ID_RE.test(String(sessionId || "")) ? String(sessionId) : "";
       const lastUser = [...history].reverse().find((m) => m && m.role === "user");
       const mc = meetingContext(lastUser && lastUser.text);
-      const hc = await longHistory(history, sid);
       const mi = memory.info();
       if (mi.count) console.log(`[Jarvis] Contexte : mémoire de ${mi.count} souvenir(s), pleine à ${mi.percent} % (${mi.used}/${mi.budget} caractères)`);
       const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
@@ -1970,6 +1981,9 @@ const server = http.createServer(async (req, res) => {
       // "Refaire" with another model (#514): it goes first for this question only
       const st = readSettings();
       const other = body.model && typeof body.model === "object" ? chain.pinnedFirst(ag.chain || st.chains.dialogue, { provider: String(body.model.provider || ""), model: String(body.model.model || "") }) : ag.chain;
+      const fast = ag.builtin && !att.any && !body.model ? await quickAnswer(lastUser && lastUser.text) : null;
+      if (fast) { stats.addDialogue(); return sendJson(res, 200, fast); }
+      const hc = await longHistory(history, sid);   // after the simple orders: it may call the AI
       const answer = await turns.run(body.turn, () => askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { overlay: ag.extra, confirmReads: att.any, summarized: hc.summarized || 0, sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: other, app: "dialogue",
         learnFrom: [att.extra || att.need ? "pièces jointes" : "", mc.extra ? "réunions" : ""].filter(Boolean).join(", ") }));
       if (!ag.builtin && !answer.error) answer.agent = ag.agent;
@@ -2087,12 +2101,14 @@ const server = http.createServer(async (req, res) => {
         if (ag.error) return sendJson(res, 200, { error: ag.error });
         const { system: overlay, context: extra } = ctx ? windowContext.prompt(ctx, ag.extra)
           : { system: ag.extra, context: "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre." };
+        const fast = ag.builtin ? await quickAnswer(h[h.length - 1].text) : null;
+        if (fast) { logAssistantTurn(b.session, h[h.length - 1].text, fast.text, "", ag.agent.id); return sendJson(res, 200, { ...fast, agent: ag.agent }); }
         const t0 = Date.now();
         // the same loop as the Dialogue (#302): reads, savoir-faire, casquettes, tools to confirm, clarifying question;
         // the window is outside data, so a memory it inspires is a card with its source and every action is confirmed again
         const r = await turns.run(b.turn, () => askGemini(h, extra, images, [], { overlay, sessionId: ID_RE.test(String(b.session || "")) ? String(b.session) : "",
           userText: h[h.length - 1].text, agentId: ag.agent.id, agent: ag.builtin ? null : ag, casquette: typeof b.casquette === "string" ? b.casquette.slice(0, 40) : "",
-          chain: ag.chain, app: "assistant", untrusted: !!ctx, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
+          chain: ag.chain, app: "assistant", untrusted: !!ctx, onScreen: true, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
         }));
         if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error, errorCode: r.errorCode }); }
         const out = windowContext.parseDraft(r.text);
