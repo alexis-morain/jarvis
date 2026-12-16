@@ -54,7 +54,7 @@
     if (p.untrusted) card.append(warnLine(p.source));
     card.append(actions);
     log.append(card);
-    log.scrollTop = log.scrollHeight;
+    window.TurnUI.follow(log);
 
     if (p.error) { card.classList.add("failed"); status.textContent = "✗ " + T(p.error); return; }
     if (p.autoResult) {

@@ -87,6 +87,38 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-outside-"));
     assert.strictEqual(r.text, "On parlait du potager.");
     assert.deepStrictEqual(r.reads.map((y) => y.label).slice(-1), ["conversation « Le potager »"]);
     assert.match(read(bodies().pop()).context, /<<<CONVERSATION>>>\n\[[^\]]+\] Lui : Que planter au potager \?\n\[[^\]]+\] Jarvis : Des fèves\.\n<<<FIN>>>/);
+
+    // ---- the steps of a question, as they start (#520), and what was sent (#522) ----
+    const turnId = "turn" + "abcdef12";
+    const seen = [];
+    const es = http.request({ host: "127.0.0.1", port, path: "/api/turn/" + turnId, headers: { Host: `127.0.0.1:${port}` } }, (res) => res.on("data", (d) => { for (const l of String(d).split("\n")) if (l.startsWith("data: ")) seen.push(JSON.parse(l.slice(6))); }));
+    es.on("error", () => {});
+    es.end();
+    r = (await call("POST", "/api/chat", { history: [{ role: "user", text: "avant" }, { role: "assistant", text: "oui" }, { role: "user", text: "qu'est-ce qu'on a retenu pour le devis ? fake-gemini-key-000000000" }], turn: turnId })).body;
+    await new Promise((ok) => setTimeout(ok, 200));
+    assert.deepStrictEqual(seen.filter((e) => e.step).map((e) => e.step), ["Je cherche dans tes réunions…", "Je réfléchis à la réponse…", "Je cherche dans Notes…", "Je réfléchis à la réponse…"]);
+    assert.match(seen[0].model, /^Google Gemini|^Gemini/);
+    es.destroy();
+    x = await call("GET", "/api/sent/" + r.sent);
+    assert.strictEqual(x.status, 200);
+    const by = Object.fromEntries(x.body.sections.map((s) => [s.name, s]));
+    assert.match(by["Ta question"].text, /^qu'est-ce qu'on a retenu pour le devis \? •••$/, "a key is masked");
+    assert.match(by["Réunions"].text, /On retient le devis de Dupont/);
+    assert.match(by["Résultats lus"].text, /900 euros/);
+    assert.match(by["Conversation en cours"].text, /^Toi : avant\n\nJarvis : oui$/);
+    assert.ok(by["Consignes de Jarvis"].size > 1000 && by["Date et heure"] && !/900 euros/.test(by["Consignes de Jarvis"].text));
+    assert.ok(!JSON.stringify(x.body).includes("fake-gemini-key"));
+    assert.ok(!fs.readdirSync(data).some((f) => /sent|envoy/.test(f)), "nothing on the disk");
+    assert.strictEqual((await call("GET", "/api/sent/nope")).status, 404);
+    // "Refaire avec…" (#514): the model chosen goes first
+    x = (await call("GET", "/api/chat/models")).body.models;
+    assert.ok(x.length > 1 && x[1].label, JSON.stringify(x));
+    r = (await call("POST", "/api/chat", { history: [{ role: "user", text: "bonjour" }], model: { provider: x[1].provider, model: x[1].model } })).body;
+    assert.strictEqual(r.via, x[1].label);
+    // an unanswered question and an exchange that did something are remembered as such (#519, #514)
+    await call("PUT", "/api/sessions/2026-01-02-100000-fail", { messages: [{ role: "user", text: "a" }, { role: "assistant", text: "b", did: true }, { role: "user", text: "c", failed: true }] });
+    x = (await call("GET", "/api/sessions/2026-01-02-100000-fail")).body.messages;
+    assert.deepStrictEqual([x[1].did, x[2].failed], [true, true]);
     console.log("dialog-outside: ok");
   } catch (e) {
     console.error(out.slice(-3000));

@@ -57,6 +57,10 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 | Repartir de zéro | Dites **« nouvelle session »** (ou bouton « + Nouvelle session »). |
 | Interrompre Jarvis | Clique sur la sphère pendant qu'il parle (ou maintiens Ctrl + Espace pour lui répondre). |
 | Revoir une conversation | Bouton **☰** en haut à gauche : historique, avec « Reprendre » ou « Supprimer ». |
+| Corriger ta dernière question | Sous la question : **Modifier** la remet dans la barre de texte (l'ancienne est retirée à l'envoi), **Annuler l'échange** la retire avec sa réponse. Une action déjà faite n'est pas annulée, Jarvis te le rappelle. |
+| Avoir une autre réponse | Sous la dernière réponse : **Refaire**, ou **Refaire avec…** pour choisir un autre modèle. |
+| Comprendre une mauvaise réponse | Sous la réponse, **Ce qui a été envoyé** : le modèle, ton profil, les souvenirs, les réunions et les résultats que l'IA avait sous les yeux, avec leur taille. Gardé en mémoire seulement, pour les 30 dernières réponses, clés masquées. |
+| Écrire pendant que Jarvis parle ou réfléchit | S'il parle, ton message lui coupe la voix et part. S'il réfléchit, ton texte reste dans la barre. Après une erreur, **Réessayer** repose la question. Un brouillon survit au rechargement de la page. |
 | Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
 | Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Sinon, **maintiens Ctrl et appuie deux fois sur Windows** pour dicter en continu. |
 | Dicter dans Jarvis | **Maintiens Ctrl + Windows** dans un champ de Jarvis (Focus, Assistant, la barre de Dialogue…) : le texte s'y écrit quand tu relâches, sans être envoyé. Dans Notes ou Réunion, avec une note ouverte, il s'insère au curseur (ou à la place du texte sélectionné). Sans champ où écrire, Jarvis te le dit et ne fait rien. |

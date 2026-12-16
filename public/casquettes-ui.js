@@ -207,7 +207,7 @@
     actions.append(status, no, ok);
     card.append(head, dl, note, actions);
     const log = $("log");
-    if (log) { log.append(card); log.scrollTop = log.scrollHeight; } else card.hidden = true;
+    if (log) { log.append(card); window.TurnUI.follow(log); } else card.hidden = true;
     const finish = () => { ok.remove(); no.remove(); if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null; };
     const confirm = async () => {
       ok.disabled = true;

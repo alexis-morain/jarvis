@@ -378,7 +378,7 @@
     actions.append(status);
     card.append(actions);
     log.append(card);
-    log.scrollTop = log.scrollHeight;
+    window.TurnUI.follow(log);
     if (p.error) { card.classList.add("failed"); setStatus(status, "✗", p.error); return; }
     if (p.autoResult) {
       card.classList.add(p.autoResult.error ? "failed" : "done");

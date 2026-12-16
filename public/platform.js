@@ -6,6 +6,8 @@
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   window.JARVIS_OS = OS;
   document.documentElement.dataset.os = OS;
+  // the "reduce animations" setting of the computer (#521)
+  window.scrollMotion = () => (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
   // ---------- Mac key names ----------
   const MAC = { Ctrl: "⌃", Control: "⌃", Alt: "⌥", Option: "⌥", Maj: "⇧", Shift: "⇧", Windows: "⌘", "⊞ Win": "⌘", Win: "⌘" };
