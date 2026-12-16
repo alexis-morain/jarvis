@@ -3044,7 +3044,7 @@ static class Win
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc fn, IntPtr lParam);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int max);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder sb, int max);
-    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vk);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
@@ -3234,7 +3234,7 @@ static class Win
     }
 
     // Pre-grant the mic in Jarvis's own Chrome profile, so Chrome stops asking on every visit.
-    static void EnsureMicPermission()
+    public static void EnsureMicPermission()
     {
         try
         {
@@ -3297,7 +3297,7 @@ static class Win
         return r.Left <= bounds.Left && r.Top <= bounds.Top && r.Right >= bounds.Right && r.Bottom >= bounds.Bottom;
     }
 
-    static void BringToFront(IntPtr h)
+    public static void BringToFront(IntPtr h)
     {
         SendMaskKey();
         if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
@@ -3384,11 +3384,13 @@ static class Win
         SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, 0x0001 | 0x0010);
     }
 
-    static string AppArgs()
+    // Whichever window opens first starts the browser, and its options then hold for every window: the Assistant
+    // opened while Jarvis is closed must pass the same ones.
+    public static string AppArgs(string page = "", int width = 600, int height = 920)
     {
-        return "--app=" + JarvisLauncher.Url +
+        return "--app=" + JarvisLauncher.Url + page +
                       " --user-data-dir=\"" + JarvisLauncher.ProfileDir + "\"" +
-                      " --no-first-run --no-default-browser-check --window-size=600,920" +
+                      " --no-first-run --no-default-browser-check --window-size=" + width + "," + height +
                       " --autoplay-policy=no-user-gesture-required" +          // lets Jarvis speak without a prior click
                       " --disable-features=CalculateNativeWinOcclusion" +       // keeps listening behind other windows
                       " --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";

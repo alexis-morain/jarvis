@@ -27,6 +27,7 @@ static class AssistantWindow
 
     static volatile bool busy;
     public static bool Busy { get { return busy; } }
+    static bool opening;   // the browser is starting (UI thread only): a second Ctrl + click must not open a second window
     static string browser;
     static Action<Action> onUi;
     static Func<Point> anchor;
@@ -88,10 +89,7 @@ static class AssistantWindow
             IntPtr h = Find();
             if (h == IntPtr.Zero) { Open(); return; }
             ReduceMain();
-            Rectangle r = Spot(Dpi());
-            Win.SetWindowPos(h, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004 /*NOZORDER*/);
-            Win.ShowNoActivate(h);
-            Win.Activate(h);
+            Show(h, Spot(Dpi()));
         });
     }
 
@@ -356,8 +354,19 @@ static class AssistantWindow
             w, h);
     }
 
+    // The window may be hidden ("Agrandir" hides it, and it stays so once Jarvis is closed) or minimised:
+    // placing and activating it is not enough, it has to be shown.
+    static void Show(IntPtr h, Rectangle r)
+    {
+        if (Win.IsIconic(h)) Win.ShowNoActivate(h);   // restored first, or the place set below would be lost
+        Win.SetWindowPos(h, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004 /*NOZORDER*/);
+        Win.ShowNoActivate(h);
+        Win.BringToFront(h);
+    }
+
     static void Open()
     {
+        if (opening) return;
         ReduceMain();
         float k = Dpi();
         Rectangle r = Spot(k);
@@ -365,27 +374,30 @@ static class AssistantWindow
         IntPtr existing = Find();
         if (existing != IntPtr.Zero)
         {
-            Win.SetWindowPos(existing, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004 /*NOZORDER*/);
-            Win.Activate(existing);
+            JarvisLauncher.Log("Assistant : fenêtre " + (Win.IsWindowVisible(existing) ? "déjà ouverte" : "masquée") + ", remise devant");
+            Show(existing, r);
             return;
         }
         if (string.IsNullOrEmpty(browser)) return;
-        string args = "--app=" + JarvisLauncher.Url + "/assistant.html" +
-                      " --user-data-dir=\"" + JarvisLauncher.ProfileDir + "\"" +
-                      " --no-first-run --no-default-browser-check" +
-                      " --window-size=" + r.Width + "," + r.Height + " --window-position=" + r.X + "," + r.Y;
-        try { Process.Start(new ProcessStartInfo(browser, args) { UseShellExecute = false }); } catch { return; }
+        string args = Win.AppArgs("/assistant.html", r.Width, r.Height) + " --window-position=" + r.X + "," + r.Y;
+        Win.EnsureMicPermission();   // no effect while the browser already runs
+        try { Process.Start(new ProcessStartInfo(browser, args) { UseShellExecute = false }); }
+        catch (Exception e) { JarvisLauncher.Log("Assistant : ouverture impossible (" + e.Message + ")"); return; }
+        opening = true;
         // Chrome ignores the size and position when its profile already runs (Jarvis's window): set them once it shows.
         var t = new System.Windows.Forms.Timer { Interval = 150 };
+        // With Jarvis closed the browser starts from nothing: slower, and its window has its title before it is on
+        // screen. Wait until it is visible, or it would be activated too early and stay behind the window in front.
         int tries = 0;
         t.Tick += (s, e) =>
         {
             IntPtr hw = Find();
-            if (hw != IntPtr.Zero || ++tries > 60)
-            {
-                t.Stop(); t.Dispose();
-                if (hw != IntPtr.Zero) { Win.SetWindowPos(hw, IntPtr.Zero, r.X, r.Y, r.Width, r.Height, 0x0004); Win.Activate(hw); }
-            }
+            bool shown = hw != IntPtr.Zero && Win.IsWindowVisible(hw);
+            if (!shown && ++tries <= 100) return;
+            t.Stop(); t.Dispose();
+            opening = false;
+            JarvisLauncher.Log("Assistant : fenêtre " + (shown ? "ouverte" : hw != IntPtr.Zero ? "restée masquée, affichée" : "introuvable après 15 s"));
+            if (hw != IntPtr.Zero) Show(hw, r);
         };
         t.Start();
     }
