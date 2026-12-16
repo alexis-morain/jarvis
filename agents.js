@@ -11,6 +11,7 @@
 // An agent's tool families are capped by the general settings (Paramètres), on save and again on every run.
 const fs = require("fs");
 const path = require("path");
+const activity = require("./activity");
 const { APPS } = require("./chain");
 
 const MAX_AGENTS = 20, PERSONA_MAX = 2000, NAME_MAX = 40;
@@ -104,6 +105,9 @@ function log(agent, trigger, event, detail = "") {
   try {
     if (fs.existsSync(LOG) && fs.statSync(LOG).size > 512 * 1024) fs.renameSync(LOG, LOG.replace(/\.log$/, ".old.log"));
     const who = agent ? `${agent.id} | ${clip(agent.name, 40)}` : "- | -";
+    const what = { created: "Agent créé", edited: "Agent modifié", removed: "Agent supprimé", start: trigger === "delegation" ? "Tâche confiée à un agent" : "", limit: "Limite du jour atteinte" }[event];
+    // a question the user asks an agent is not an action; a task Jarvis hands over is (#507)
+    if (what && agent) activity.add({ type: "agent", what, target: agent.name, auto: trigger === "delegation", status: event === "limit" ? "refused" : "ok" });
     fs.appendFileSync(LOG, `${new Date().toISOString()} | ${who} | ${trigger || "-"} | ${event} | ${clip(detail, 300)}\n`, "utf8");
   } catch (_) {}
 }

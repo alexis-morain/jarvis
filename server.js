@@ -33,6 +33,7 @@ const harnaisStore = require("./harnais-store");
 const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
+const activity = require("./activity");
 const turns = require("./turns");
 const historySummary = require("./history-summary");
 const skills = require("./skills-store");
@@ -64,6 +65,7 @@ agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+activity.init({ dataDir: DATA_DIR, secrets: () => Object.values(readKeys()) });
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 
@@ -684,7 +686,25 @@ const SKILL_TURNS = 6;
 const READ_STEPS = { "pc-recherche": "Je cherche sur le web…", "pc-lire-page": "Je lis une page web…", "pc-lire-ecran": "Je lis ta fenêtre…", "pc-presse-papiers": "Je lis le presse-papiers…", "pc-navigateur": "Je lis la page du navigateur…" };
 
 // delegated: this turn is an agent working on a task Jarvis handed it (#479): it may not hand it on.
-async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0 } = {}) {
+const agentName = (id) => (agents.roster().find((a) => a.id === id) || {}).name || "Jarvis";
+// What an answer does is noted under the name of the agent that answers (activity.js, #507); its cards keep that name.
+function askGemini(...a) {
+  const name = agentName((a[4] || {}).agentId || agents.JARVIS);
+  return activity.as(name, async () => {
+    const r = await answerWith(...a);
+    for (const p of r.proposals || []) if (!p.agent) p.agent = name;
+    return r;
+  });
+}
+async function answerWith(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0 } = {}) {
+  // the user just gave the piloted browser back (#508): start from the page as it is now
+  const back = delegated ? null : await localTools.takeHandedBack();
+  if (back) {
+    turns.step("Je lis la page du navigateur…");
+    extra += localTools.readsContext([back]);
+    outside = true;
+    outsideSource = [outsideSource, localTools.readSource([back])].filter(Boolean).join(", ");
+  }
   let chainOpt = pinned ? { chain: pinned, app, agentId } : { app, agentId };
   // Jarvis knows the agents around it and may hand them a task (#479)
   const mayDelegate = !delegated && agentId === agents.JARVIS;
@@ -725,7 +745,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     }
     return { text: o.text, ids: a.ids, seek: b.queries, queries: h.queries, open: h.ids, skills: k.names, tools: d.ids, casquette: c.name, connect: n.name, openApp: o.open, delegate: mayDelegate ? g.delegate : null };
   };
-  const reads = [];
+  const reads = back ? [{ ...back, outside: true }] : [];
   // a page or a transcript must not write Jarvis's memory nor its savoir-faire by itself: after one, what it wants to keep is
   // a card that names the source (#493). An agent on a task from Jarvis keeps nothing at all.
   const learnOf = (t, outsideRead) => applyMemoryTags(delegated ? t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE|CORRIGER[_ -]?SKILL)\s*:[\s\S]*?\]\]/gi, "") : t, userText,
@@ -930,6 +950,9 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     ...(openApp ? { openApp } : {}),
   };
 }
+
+// a meeting sent from its "Envoyer" menu (#507): the connector and the people, not the text
+const sentOut = (c, error, to = "") => activity.add({ type: "envoi", what: c.name || c.type, target: to, status: error ? "error" : "ok" });
 
 const ID_RE = /^[0-9A-Za-z-]{5,40}$/;
 const sessionFile = (id) => path.join(SESSIONS_DIR, id + ".json");
@@ -2535,6 +2558,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { error: "Introuvable." });
     }
 
+    // what Jarvis and the agents did (#507)
+    if (url === "/api/activity" && req.method === "GET") {
+      if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      return sendJson(res, 200, { items: activity.read() });
+    }
     // MCP servers (#174): they start commands on this computer, so only Jarvis's own page may call these (exact Origin + custom header)
     if (url.startsWith("/api/mcp")) {
       const fromPage = req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET";
@@ -2575,8 +2603,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, ...tools.list() });
     }
     if (url === "/api/tools/run" && req.method === "POST") {
-      const { tool, args } = await readBody(req);
-      const r = await tools.run(String(tool || ""), args);
+      const { tool, args, agent } = await readBody(req);
+      const r = await activity.as(typeof agent === "string" ? agent.slice(0, 60) : "", () => tools.run(String(tool || ""), args));
       return sendJson(res, r.error ? 400 : 200, r);
     }
     {
@@ -2642,6 +2670,7 @@ const server = http.createServer(async (req, res) => {
         const c = connectors.full(String(choice.connector || ""));
         if (!c || c.type !== "notion") return sendJson(res, 404, { error: "Connecteur introuvable." });
         const r = await connector.exportMeeting(c, m, choice);
+        sentOut(c, !r.ok);
         if (!r.ok) return sendJson(res, 400, { error: r.error });
         const fresh = meetings.read(me[1]);
         if (fresh) {
@@ -2661,6 +2690,7 @@ const server = http.createServer(async (req, res) => {
         const c = connectors.full(String(b.connector || ""));
         if (!c || c.type !== "email") return sendJson(res, 404, { error: "Connecteur introuvable." });
         const r = await mailer.send(c, c.password, b);
+        sentOut(c, r.error, Array.isArray(b.to) ? b.to.join(", ") : b.to);
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
@@ -2697,6 +2727,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         if (!c) return sendJson(res, 400, { error: "Choisis ta base de tâches dans Réglages > Connecteurs et outils." });
         const sameAsExport = m.exported && m.exported.connector === c.id;
         const r = await connector.createTasks(c, b.tasks, (sameAsExport && m.exported.values) || {}, m.title || "Réunion");
+        sentOut(c, !r.ok);
         return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
       }
     }
@@ -2719,6 +2750,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
             transcript: (m.transcript || []).map((x) => (x.speaker ? x.speaker + " : " : "") + (x.text || "")).join("\n"),
           },
         });
+        sentOut(c, r.error);
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }

@@ -75,6 +75,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-outside-"));
     assert.match(p2.contents[4].parts[0].text, /^<<<CONTEXTE_JARVIS>>>\s+DATE ET HEURE : [\s\S]*\n<<<FIN_CONTEXTE>>>\n\ncinq$/);
 
     // opted out, or with a file attached: a card
+    // noted for the Activity window, without what the tool was asked nor answered (#507)
+    const acts = (await call("GET", "/api/activity")).body.items.filter((a) => a.type === "mcp");
+    assert.ok(acts.length && acts.every((a) => a.auto && a.what === "Notes" && a.agent), JSON.stringify(acts));
     await call("PUT", "/api/mcp/" + id, { toolAsk: { lookup: true, nope: true } });
     r = await ask("cherche dans mes notes");
     assert.deepStrictEqual([r.reads.length, r.proposals.map((p) => p.tool)], [0, ["mcp-notes-lookup"]]);

@@ -186,13 +186,14 @@ Jarvis can **act on your computer**, but only once you turn it on: **Settings > 
 - **Read the active window** or the **clipboard** (Windows, text only) and send it to the AI to answer you.
 - **Keyboard and clicks** in an app from your list (Windows): type a text, press a key from a closed list (Ctrl + S, Tab, Enter…), scroll, click a button or fill a field by its name.
 - **Sequences**: a plan of numbered steps (up to 15) you approve in one go; Jarvis stops at the first step that fails.
-- **Driven browser**: a separate Chrome with its own empty profile (none of your accounts or passwords) to open a page, read it, click, fill a field and send a form.
+- **Driven browser**: a separate Chrome with its own empty profile (none of your accounts or passwords) to open a page, read it, click, fill a field and send a form. If a sign-in or a captcha is needed, Jarvis hands over to you: it reads nothing in that browser until you click **Done, go on** (or say so), then picks up where it was.
 
 **Nothing happens without you**: each action shows in the conversation ("Jarvis wants to act on the computer") with **Confirm** / **Cancel**; you can also say "oui". Sensitive actions (keyboard, forms, or anything proposed after reading a web page) need "je confirme".
 **Always allow**: on a proposal to open or download, tick the box to stop confirming that kind of action on that target (that app, site or folder). The list is in the settings, where you can remove everything. Never for the keyboard, printing, sequences or anything coming from a web page.
 **Safeguards**: only your allowed apps and folders are reachable; never a free command (command prompt, PowerShell), installation, password or payment; Jarvis refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
 **Emergency stop**: **Ctrl + Alt + Esc** (Windows), the **Stop** button of the orange banner shown during an action, or saying "stop Jarvis".
 **Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Jarvis\actions.log`; **Show the log** in the settings.
+**Activity**: the button at the bottom of the home page shows what Jarvis and the agents did in the last 90 days (computer, files, commands, web, MCP tools, sends), who did it, on what, and whether you had approved it. The content of messages and the keys are never there.
 On macOS and Linux, printing, screen reading and the keyboard are not available yet.
 
 ## MCP plugins
