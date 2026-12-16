@@ -2358,3 +2358,6 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Сообщение слишком длинное ($1 символов, не более $2).",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "Вопрос слишком длинный для ваших моделей: сократите его, начните новую беседу или добавьте модель, принимающую больше текста.",
+});

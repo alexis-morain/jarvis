@@ -2358,3 +2358,6 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "संदेश बहुत लंबा है ($1 वर्ण, अधिकतम $2)।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "सवाल आपके मॉडलों के लिए बहुत लंबा है: उसे छोटा करें, नई बातचीत शुरू करें या ज़्यादा टेक्स्ट लेने वाला मॉडल जोड़ें।",
+});
