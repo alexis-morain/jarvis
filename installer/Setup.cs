@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.52.0.0")]
+[assembly: AssemblyVersion("1.53.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.52.0";
+    public const string Version = "1.53.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -132,6 +132,7 @@ static class JarvisSetup
         { "claude-agents.js", "claude-agents.js" },
         { "harnais-store.js", "harnais-store.js" },
         { "app-code.js", "app-code.js" },
+        { "code-sessions.js", "code-sessions.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },

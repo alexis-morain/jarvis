@@ -41,10 +41,14 @@ const agents = require("./agents");
 const casquettes = require("./casquettes");
 const clarify = require("./clarify");
 const appCode = require("./app-code");
+const codeSessions = require("./code-sessions");
+// App Code (#437): the last turn of a session (its error; its messages when the harness cannot give them back), in memory
+// only, and the models of each harness
+const codeTurns = new Map(), codeModels = new Map();
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.52.0";
+const VERSION = "1.53.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -216,6 +220,9 @@ function appCodeSave(raw, patch) {
   const out = {};
   out.codeHarnesses = appCode.normalizeHarnesses(patch.codeHarnesses !== undefined ? patch.codeHarnesses : raw.codeHarnesses);
   out.codeFolders = appCode.normalizeFolders(patch.codeFolders !== undefined ? patch.codeFolders : raw.codeFolders);
+  // written once there is a session: until then the folder cards of an older Jarvis are read as sessions (#436)
+  const sessions = patch.codeSessions !== undefined ? patch.codeSessions : raw.codeSessions;
+  if (Array.isArray(sessions)) out.codeSessions = appCode.normalizeSessions(sessions);
   const last = String(patch.codeLastHarness !== undefined ? patch.codeLastHarness : raw.codeLastHarness || "");
   out.codeLastHarness = out.codeHarnesses.some((h) => h.id === last) ? last : (out.codeHarnesses[0] || {}).id || "";
   return out;
@@ -1206,10 +1213,23 @@ async function installUpdate() {
   return { ok: true };
 }
 
-// native "choose a folder" window (Windows only: elsewhere the page asks for the path in a text box)
+// native "choose a folder" window (without one, on a Linux that has neither zenity nor kdialog, the page asks for the path)
 function pickFolder(start, title) {
   return new Promise((resolve) => {
-    if (process.platform !== "win32") return resolve({ unsupported: true });
+    if (process.platform !== "win32") {
+      const t = String(title || "Dossier de tes notes").slice(0, 200), from = start && fs.existsSync(String(start)) ? String(start) : require("os").homedir();
+      const cmd = process.platform === "darwin"
+        ? ["osascript", ["-e", "on run argv", "-e", "POSIX path of (choose folder with prompt (item 1 of argv) default location (POSIX file (item 2 of argv)))", "-e", "end run", t, from]]
+        : appCode.detectInPath("zenity") ? ["zenity", ["--file-selection", "--directory", "--title=" + t, "--filename=" + from + "/"]]
+          : appCode.detectInPath("kdialog") ? ["kdialog", ["--title", t, "--getexistingdirectory", from]] : null;
+      if (!cmd) return resolve({ unsupported: true });
+      execFile(cmd[0], cmd[1], { timeout: 10 * 60 * 1000, encoding: "utf8" }, (err, out) => {
+        const dir = String(out || "").trim().replace(/(.)\/$/, "$1");
+        // 1 = closed without choosing; anything else (no screen…) = no window, the page asks for the path
+        resolve(dir ? { dir } : err && err.code !== 1 ? { unsupported: true } : { cancelled: true });
+      });
+      return;
+    }
     // values go through environment variables, never into the script text
     const script = "Add-Type -AssemblyName System.Windows.Forms;" +
       "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
@@ -1997,7 +2017,7 @@ const server = http.createServer(async (req, res) => {
     const ap = url.match(/^\/api\/ai\/providers\/([a-z]{2,20})$/);
     if (req.method === "DELETE" && ap) { const r = await removeProvider(ap[1], new URL(req.url, "http://x").searchParams.get("baseUrl") || ""); return sendJson(res, r.error ? 400 : 200, r); }
 
-    // ---- App Code (#344): harnesses, folder discussions, terminal launch, quick question ----
+    // ---- App Code (#344, #457): harnesses, sessions held with them, terminal launch ----
     // These routes start programs on this computer, so only Jarvis's own page may call them
     // (X-Jarvis header, which a foreign page cannot send without CORS, plus the exact Origin). A same-origin
     // GET carries no Origin in the browser (#427), so a read is accepted without one, like /api/harnais.
@@ -2008,10 +2028,36 @@ const server = http.createServer(async (req, res) => {
         const st = readSettings().appCode;
         return {
           presets: appCode.PRESETS,
-          harnesses: st.harnesses.map((h) => ({ ...h, installed: appCode.detectInPath(h.command) })),
+          harnesses: st.harnesses.map((h) => ({ ...h, installed: appCode.detectInPath(h.command), follows: !!codeSessions.driverOf(h) })),
           folders: st.folders,
+          sessions: st.sessions.map((x) => ({ ...x, state: codeSessions.isRunning(x.id) ? "running" : x.state })),
           lastHarness: st.lastHarness,
         };
+      };
+      const codeEnv = () => ({ env: harnais.envAll() });
+      const sessionOf = (id) => readSettings().appCode.sessions.find((x) => x.id === String(id || ""));
+      const patchSession = (id, patch) => saveSettings({ codeSessions: readSettings().appCode.sessions.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
+      // a card from before the sessions may point to a harness since removed: nothing said yet, so another one will do
+      const harnessFor = (s) => { const l = readSettings().appCode; return l.harnesses.find((x) => x.id === s.harnessId) || (s.sid ? null : l.harnesses.find((x) => x.id === l.lastHarness)); };
+      // One message to the harness of a session; its answer is read by GET /api/code/session while it comes.
+      const codeSend = (s, text) => {
+        const h = harnessFor(s);
+        if (!h) return { error: "Le harnais de cette session n'est plus dans les réglages de l'app Code." };
+        const folder = appCode.checkFolder(s.path);
+        if (folder.error) return folder;
+        const r = codeSessions.start({
+          key: s.id, harness: h, cwd: folder.path, text, agent: agents.instructionsOf(s.agentId), sid: s.sid, model: s.model, ...codeEnv(),
+          onSid: (sid) => patchSession(s.id, { sid }),
+          onEnd: (e) => {
+            codeTurns.set(s.id, { items: e.items, error: e.error, refused: e.refused, stopped: e.stopped });
+            while (codeTurns.size > 30) codeTurns.delete(codeTurns.keys().next().value);
+            patchSession(s.id, { state: e.state, updatedAt: Date.now() });
+            // the log keeps the harness, the folder and the duration: never what is said (#344)
+            wakeLog(`App Code : ${e.error ? "échec" : e.stopped ? "arrêt" : "réponse"} — ${h.name}, ${folder.path}, ${Math.round(e.ms / 100) / 10} s`);
+          },
+        });
+        if (!r.error) { codeTurns.delete(s.id); patchSession(s.id, { harnessId: h.id, updatedAt: Date.now() }); wakeLog(`App Code : message envoyé — ${h.name}, ${folder.path}`); }
+        return r;
       };
       if (req.method === "GET" && url === "/api/code") return sendJson(res, 200, codeState());
       if (req.method === "PUT" && url === "/api/code/harnesses") {
@@ -2021,55 +2067,89 @@ const server = http.createServer(async (req, res) => {
         saveSettings({ codeHarnesses: r });
         return sendJson(res, 200, codeState());
       }
-      if (req.method === "POST" && url === "/api/code/last-harness") {
-        const b = await readBody(req).catch(() => ({}));
-        const st = readSettings().appCode;
-        if (!st.harnesses.some((h) => h.id === String(b.id || ""))) return sendJson(res, 400, { error: "Harnais inconnu." });
-        saveSettings({ codeLastHarness: String(b.id) });
-        return sendJson(res, 200, { ok: true });
+      if (req.method === "GET" && url === "/api/code/models") {
+        const h = readSettings().appCode.harnesses.find((x) => x.id === new URL(req.url, "http://127.0.0.1").searchParams.get("harness"));
+        if (!h) return sendJson(res, 400, { error: "Harnais inconnu." });
+        const known = codeModels.get(h.command);
+        if (known && known.list.length && Date.now() - known.at < 10 * 60000) return sendJson(res, 200, { models: known.list });
+        const list = await codeSessions.models(h, codeEnv());
+        codeModels.set(h.command, { at: Date.now(), list });
+        return sendJson(res, 200, { models: list });
       }
-      if (req.method === "POST" && url === "/api/code/folders") {
+      if (req.method === "POST" && url === "/api/code/pick-folder") {
         const b = await readBody(req).catch(() => ({}));
-        const f = appCode.checkFolder(b.path);
-        if (f.error) return sendJson(res, 400, { error: f.error });
-        const st = readSettings().appCode;
-        const folders = st.folders.some((x) => x.path.toLowerCase() === f.path.toLowerCase())
-          ? st.folders.map((x) => (x.path.toLowerCase() === f.path.toLowerCase() ? { ...x, harnessId: String(b.harnessId || x.harnessId || "").slice(0, 40) } : x))
-          : [...st.folders, { id: appCode.newId(), path: f.path, name: appCode.baseName(f.path), harnessId: String(b.harnessId || "").slice(0, 40), addedAt: Date.now() }].slice(0, appCode.MAX_FOLDERS);
-        saveSettings({ codeFolders: folders, codeLastHarness: String(b.harnessId || "") });
-        return sendJson(res, 200, codeState());
+        return sendJson(res, 200, await pickFolder(b.start, "Dossier sur lequel travailler"));
       }
-      if (req.method === "POST" && url === "/api/code/folders/remove") {
+      // the first message creates the session (#436, #439)
+      if (req.method === "POST" && url === "/api/code/sessions") {
         const b = await readBody(req).catch(() => ({}));
         const st = readSettings().appCode;
-        saveSettings({ codeFolders: st.folders.filter((x) => x.id !== String(b.id || "")) });
-        return sendJson(res, 200, codeState());
+        const h = st.harnesses.find((x) => x.id === String(b.harnessId || ""));
+        if (!h) return sendJson(res, 400, { error: "Harnais inconnu." });
+        const q = appCode.checkQuestion(b.text), folder = appCode.checkFolder(b.path);
+        if (q.error || folder.error) return sendJson(res, 400, { error: q.error || folder.error });
+        const now = Date.now();
+        const s = appCode.normalizeSessions([{ path: folder.path, title: appCode.titleOf(q.text), harnessId: h.id, agentId: b.agentId, model: b.model, createdAt: now }])[0];
+        const known = st.folders.some((x) => x.path.toLowerCase() === folder.path.toLowerCase());
+        // full: the oldest card leaves (the harness keeps its discussion)
+        const kept = [...st.sessions].sort((x, y) => y.updatedAt - x.updatedAt).slice(0, appCode.MAX_SESSIONS - 1);
+        saveSettings({
+          codeSessions: [s, ...kept], codeLastHarness: h.id, codeHarnesses: st.harnesses,
+          ...(known ? {} : { codeFolders: [{ path: folder.path }, ...st.folders] }),
+        });
+        const r = codeSend(s, q.text);
+        if (r.error) { saveSettings({ codeLastHarness: st.lastHarness, codeSessions: readSettings().appCode.sessions.filter((x) => x.id !== s.id) }); return sendJson(res, 400, { error: r.error }); }
+        return sendJson(res, 200, { ...codeState(), id: s.id });
+      }
+      if (req.method === "POST" && /^\/api\/code\/sessions\/(send|stop|remove)$/.test(url)) {
+        const b = await readBody(req).catch(() => ({}));
+        const s = sessionOf(b.id);
+        if (!s) return sendJson(res, 400, { error: "Session introuvable." });
+        if (url.endsWith("/stop")) return sendJson(res, 200, { ok: codeSessions.stop(s.id) });
+        if (url.endsWith("/remove")) {
+          codeSessions.stop(s.id);
+          codeTurns.delete(s.id);
+          saveSettings({ codeSessions: readSettings().appCode.sessions.filter((x) => x.id !== s.id) });
+          return sendJson(res, 200, codeState());
+        }
+        const q = appCode.checkQuestion(b.text);
+        if (q.error) return sendJson(res, 400, { error: q.error });
+        if (!s.title) patchSession(s.id, { title: appCode.titleOf(q.text) });
+        const r = codeSend(s, q.text);
+        return sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : codeState());
+      }
+      // the discussion: read back from the harness, plus the turn in progress
+      if (req.method === "GET" && url === "/api/code/session") {
+        const p = new URL(req.url, "http://127.0.0.1").searchParams;
+        const s = sessionOf(p.get("id"));
+        if (!s) return sendJson(res, 404, { error: "Session introuvable." });
+        const turn = codeSessions.live(s.id), last = codeTurns.get(s.id) || {};
+        const out = { id: s.id, running: !!turn, state: turn ? "running" : s.state, error: turn ? "" : last.error || "", refused: !turn && !!last.refused, live: turn };
+        // while it answers, the page already has the past: only the current turn is sent
+        if (turn && p.get("live") === "1") return sendJson(res, 200, out);
+        const h = harnessFor(s);
+        const items = h && s.sid ? await codeSessions.transcript(h, s.sid, { ...codeEnv(), cwd: fs.existsSync(s.path) ? s.path : "" }) : null;
+        // stopped in the middle of an answer the harness did not keep: what was written is still shown
+        if (items && last.stopped && items.length && items[items.length - 1].role === "user") items.push(...last.items.slice(1));
+        // the harness writes the current message in its file too: it is shown once, from the turn
+        const cut = turn && items ? items.map((i) => i.role).lastIndexOf("user") : -1;
+        const same = cut >= 0 && items[cut].text.trim() === turn.items[0].text.trim();
+        return sendJson(res, 200, { ...out, items: items ? (same ? items.slice(0, cut) : items) : turn ? [] : last.items || [], unreadable: !!s.sid && !items });
       }
       if (req.method === "POST" && url === "/api/code/open") {
         const b = await readBody(req).catch(() => ({}));
-        const st = readSettings().appCode;
-        const h = st.harnesses.find((x) => x.id === String(b.harnessId || "")) || st.harnesses[0];
-        if (!h) return sendJson(res, 400, { error: "Configure d'abord un harnais (le crayon de la carte Code)." });
-        const folder = appCode.checkFolder(b.path || (st.folders.find((x) => x.id === String(b.id || "")) || {}).path);
+        const s = sessionOf(b.id);
+        if (!s) return sendJson(res, 400, { error: "Session introuvable." });
+        if (codeSessions.isRunning(s.id)) return sendJson(res, 400, { error: "Le harnais répond encore : attends la fin ou arrête-le." });
+        const h = harnessFor(s);
+        if (!h) return sendJson(res, 400, { error: "Le harnais de cette session n'est plus dans les réglages de l'app Code." });
+        const folder = appCode.checkFolder(s.path);
         if (folder.error) return sendJson(res, 400, { error: folder.error });
-        const r = await appCode.launchTerminal(h.command, folder.path);
+        const d = codeSessions.driverOf(h);
+        const r = await appCode.launchTerminal(h.command, folder.path, { extra: d && s.sid ? d.resume(s.sid) : [], env: { ...process.env, ...harnais.envAll() } });
         // the log keeps the harness, the folder and the launcher: never what is said in the terminal (#344)
         wakeLog(`App Code : terminal lancé — ${h.name}, ${folder.path}${r.ok ? `, via ${r.via}` : ", en échec"}`);
         return sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : { ok: true, via: r.via });
-      }
-      if (req.method === "POST" && url === "/api/code/ask") {
-        const b = await readBody(req).catch(() => ({}));
-        const st = readSettings().appCode;
-        const h = st.harnesses.find((x) => x.id === String(b.harnessId || "")) || st.harnesses[0];
-        if (!h) return sendJson(res, 400, { error: "Configure d'abord un harnais (le crayon de la carte Code)." });
-        const folder = appCode.checkFolder(b.path || (st.folders.find((x) => x.id === String(b.id || "")) || {}).path);
-        if (folder.error) return sendJson(res, 400, { error: folder.error });
-        const r = await appCode.quickAsk(h, folder.path, b.question);
-        // the log keeps the harness, the folder, the duration and the answer's size: never the question nor the answer (#344)
-        wakeLog(r.error
-          ? `App Code : question rapide en échec — ${h.name}, ${folder.path}`
-          : `App Code : question rapide — ${h.name}, ${folder.path}, ${Math.round((r.ms || 0) / 100) / 10} s, réponse de ${r.bytes} caractères`);
-        return sendJson(res, r.error ? 400 : 200, r.error ? { error: r.error } : { text: r.text });
       }
       return sendJson(res, 404, { error: "Introuvable." });
     }

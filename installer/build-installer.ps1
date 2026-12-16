@@ -158,6 +158,7 @@ $res = @(
   "/resource:$root\claude-agents.js,claude-agents.js",
   "/resource:$root\harnais-store.js,harnais-store.js",
   "/resource:$root\app-code.js,app-code.js",
+  "/resource:$root\code-sessions.js,code-sessions.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png",

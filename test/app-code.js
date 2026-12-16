@@ -1,8 +1,8 @@
-// Plain node check of the App Code (#344): the harnesses of the settings (presets, free command, no Grok
-// preset), the PATH detection without a shell, the folder cards in reglages.json, the terminal command per
-// system (voice A), and the quick question run by the server (voice C) — jarvis.log keeps the harness, the
-// folder, the duration and the answer's size, never the question nor the answer. Through server.js with a
-// mocked fetch (test/fixtures/fetch-mock-open-app.js). Run: node test/app-code.js
+// Plain node check of the App Code (#344, #457): the harnesses of the settings (presets, free command, no Grok
+// preset), the PATH detection without a shell, the session cards in reglages.json (and the folder cards of an older
+// Jarvis turned into sessions), the terminal command per system, and the routes of server.js. The discussion with a
+// harness is tested in test/code-sessions.js. Through server.js with a mocked fetch
+// (test/fixtures/fetch-mock-open-app.js). Run: node test/app-code.js
 const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
@@ -12,7 +12,7 @@ const { spawn } = require("child_process");
 const appCode = require("../app-code");
 
 // ---- app-code.js: the settings side ----
-assert.deepStrictEqual(appCode.PRESETS.map((p) => p.id), ["claude", "opencode", "antigravity", "vibe"], "the four presets, no Grok");
+assert.deepStrictEqual(appCode.PRESETS.map((p) => p.id), ["claude", "codex", "opencode", "antigravity", "vibe"], "the five presets, no Grok");
 assert.strictEqual(appCode.cleanCommand("claude code"), "", "one word, no space");
 assert.strictEqual(appCode.cleanCommand("claude && rm -rf /"), "", "no shell metacharacter");
 assert.strictEqual(appCode.cleanCommand("cla\u0001ude"), "", "no control character");
@@ -35,7 +35,7 @@ let st = appCode.settings({ codeHarnesses: hs, codeLastHarness: "fold1" });
 assert.strictEqual(st.lastHarness, hs[0].id, "a folder id is not a harness id: fallback");
 st = appCode.settings({ codeHarnesses: hs, codeLastHarness: "keep1" });
 assert.strictEqual(st.lastHarness, "keep1", "the last chosen harness is kept");
-assert.strictEqual(appCode.settings({}).harnesses.length, 0, "defaults: nothing");
+assert.deepStrictEqual(appCode.settings({ codeHarnesses: [] }).harnesses.map((h) => h.id), appCode.PRESETS.map((p) => p.id), "nothing chosen yet: every known harness");
 assert.strictEqual(appCode.settings({ codeHarnesses: hs }).lastHarness, hs[0].id, "one harness: it is the last one");
 hs = appCode.normalizeHarnesses([{ command: "node", askArgs: ["-e", "script"] }]);
 assert.deepStrictEqual(hs[0].askArgs, ["-e", "script"], "the user's askArgs win");
@@ -50,6 +50,20 @@ let cards = appCode.normalizeFolders([
 assert.strictEqual(cards.length, 1, JSON.stringify(cards));
 assert.strictEqual(cards[0].id, "fold1", "a valid id is kept");
 assert.strictEqual(cards[0].name, "jarvis", "name defaults to the folder's own");
+
+// the sessions (#436): several per folder, and the folder cards of an older Jarvis read as sessions with nothing said
+let sess = appCode.normalizeSessions([
+  { id: "s1", path: "/p", title: " Un\n titre ", harnessId: "keep1", model: "opus[1m]", sid: "abcd-1234", state: "waiting", createdAt: 5, updatedAt: 9 },
+  { id: "s1", path: "/p", model: "--dangerous", sid: "../../etc", state: "bizarre" },   // same id: another one is given
+  { path: 'a"b' }, null,
+]);
+assert.strictEqual(sess.length, 2, JSON.stringify(sess));
+assert.deepStrictEqual(sess[0], { id: "s1", path: "/p", title: "Un titre", harnessId: "keep1", agentId: "jarvis", model: "opus[1m]", sid: "abcd-1234", state: "waiting", createdAt: 5, updatedAt: 9 });
+assert.ok(sess[1].id !== "s1" && sess[1].model === "" && sess[1].sid === "" && sess[1].state === "idle", "what could become an argument is checked");
+st = appCode.settings({ codeHarnesses: hs, codeFolders: [{ id: "fold1", path: "/p", harnessId: "keep1", addedAt: 7 }] });
+assert.deepStrictEqual(st.sessions.map((x) => [x.id, x.path, x.harnessId, x.state, x.createdAt]), [["fold1", "/p", "keep1", "idle", 7]], "an older card is kept");
+assert.deepStrictEqual(appCode.settings({ codeFolders: [{ id: "fold1", path: "/p" }], codeSessions: [] }).sessions, [], "removed sessions do not come back");
+assert.strictEqual(appCode.titleOf("x".repeat(90)).length, 70);
 
 // ---- app-code.js: the PATH detection (plain walk of PATH, no `where`, no shell) ----
 const fakeBin = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-code-bin-"));
@@ -77,6 +91,7 @@ assert.deepStrictEqual(t, { cmd: "wt", args: ["-d", D, "claude"] }, "Windows Ter
 t = appCode.terminalCommand("claude", D, "win32", { PATH: "", PATHEXT: "" });
 assert.deepStrictEqual(t, { cmd: "cmd.exe", args: ["/K", "claude"], cwd: D }, "cmd keeps the window open, the folder is the cwd");
 t = appCode.terminalCommand("claude", "/home/moi/jarvis", "darwin", { JARVIS_APPS_DIR: fakeBin2 });
+assert.deepStrictEqual(appCode.terminalCommand("claude", D, "win32", { PATH: "", PATHEXT: "" }, ["--resume", "abc"]).args, ["/K", "claude --resume abc"], "the same session, resumed");
 assert.strictEqual(t.cmd, "osascript", "Terminal.app through osascript");
 assert.match(t.args[1], /tell application "Terminal" to do script "cd \/home\/moi\/jarvis && claude"/);
 if (process.platform !== "win32") {   // Linux PATHs (":") again
@@ -89,7 +104,7 @@ if (process.platform !== "win32") {   // Linux PATHs (":") again
   assert.strictEqual(t.error, "Aucun terminal trouvé sur cet ordinateur.", "nothing found: a clear error");
 }
 
-// ---- app-code.js: the quick question (voice C) ----
+// ---- app-code.js: a message and the program that gets it ----
 assert.strictEqual(appCode.checkQuestion("  bonjour  ").text, "bonjour");
 assert.ok(appCode.checkQuestion("").error);
 // line breaks and tabs are part of a question (#432); the other control characters are not
@@ -100,60 +115,25 @@ assert.ok(appCode.checkQuestion("nul\u0000").error);
 assert.strictEqual(appCode.resolveInPath("fakebin", "win32", { PATH: fakeBin, PATHEXT: ".CMD" }), path.join(fakeBin, "fakebin.cmd"));
 assert.strictEqual(appCode.resolveInPath("jarvis-inconnu-xyz", "win32", { PATH: fakeBin }), "");
 // a .cmd goes through cmd.exe with every argument escaped: nothing of the question is a command
-let spec = appCode.spawnSpec({ command: "fakebin", askArgs: ["-p"] }, "a & calc | \"b\" %PATH% ^ <c>\nd", "win32", { PATH: fakeBin, PATHEXT: ".CMD", ComSpec: "C:\\Windows\\system32\\cmd.exe" });
+let spec = appCode.spawnSpec("fakebin", ["-p", "a & calc | \"b\" %PATH% ^ <c>\nd"], "win32", { PATH: fakeBin, PATHEXT: ".CMD", ComSpec: "C:\\Windows\\system32\\cmd.exe" });
 assert.strictEqual(spec.cmd, "C:\\Windows\\system32\\cmd.exe");
 assert.deepStrictEqual(spec.args.slice(0, 3), ["/d", "/s", "/c"]);
 assert.strictEqual(spec.verbatim, true);
 assert.ok(!/[^^]&|[^^]\||[^^]%|[^^]</.test(spec.args[3].slice(1, -1)), "every cmd character is escaped: " + spec.args[3]);
 assert.ok(!spec.args[3].includes("\n"), "no line break on a cmd.exe line");
 // an .exe is started directly, the question as one argument
-spec = appCode.spawnSpec({ command: "fakebin", askArgs: ["-p"] }, "a & b", "win32", { PATH: fakeBin });
+spec = appCode.spawnSpec("fakebin", ["-p", "a & b"], "win32", { PATH: fakeBin });
 assert.deepStrictEqual(spec, { cmd: path.join(fakeBin, "fakebin.exe"), args: ["-p", "a & b"], verbatim: false });
-assert.ok(appCode.spawnSpec({ command: "jarvis-inconnu-xyz" }, "a", "win32", { PATH: fakeBin }).error);
-assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
+assert.ok(appCode.spawnSpec("jarvis-inconnu-xyz", ["a"], "win32", { PATH: fakeBin }).error);
+assert.ok(appCode.checkQuestion("x".repeat(20001)).error);
 
 // ---- through server.js ----
 (async () => {
-  // the real spawns of the quick question (voice C)
   const wait = (p) => p.catch((e) => { console.error(e); process.exit(1); });
   const script = "process.stdout.write('REP:' + process.argv[process.argv.length - 1])";
-  const nodeHarness = { command: process.execPath, askArgs: ["-e", script] };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-code-"));
-  await wait(appCode.quickAsk(nodeHarness, tmp, "salut")).then((r) => {
-    assert.strictEqual(r.text, "REP:salut", JSON.stringify(r));
-    assert.ok(r.bytes > 0 && r.ms >= 0);
-  });
-  await wait(appCode.quickAsk(nodeHarness, tmp, "salut\u0000rm -rf /")).then((r) => assert.ok(r.error, "refused before any spawn"));
-  await wait(appCode.quickAsk(nodeHarness, tmp, "deux\nlignes")).then((r) => assert.strictEqual(r.text, "REP:deux\nlignes", "a line break reaches the harness (#432)"));
-  // a harness that reads its input to the end answers at once (#434): stdin is closed, not left open
-  const readsStdin = { command: process.execPath, askArgs: ["-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write('FIN:'+s.length))"] };
-  await wait(appCode.quickAsk(readsStdin, tmp, "salut", { timeoutMs: 5000 })).then((r) => assert.strictEqual(r.text, "FIN:0", JSON.stringify(r)));
-  // a real .cmd on Windows (what npm installs, #433): it runs, and the question arrives as it was typed
-  if (process.platform === "win32") {
-    const cmdDir = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-code-cmd-"));
-    fs.writeFileSync(path.join(cmdDir, "echo-args.js"), "process.stdout.write(JSON.stringify(process.argv.slice(2)))");
-    // the same shape as npm's shims: node, the script next to the .cmd, then %*
-    fs.writeFileSync(path.join(cmdDir, "fauxharnais.cmd"), `@ECHO off\r\n"${process.execPath}" "%~dp0\\echo-args.js" %*\r\n`);
-    const env = { ...process.env, PATH: cmdDir + ";" + process.env.PATH };
-    const saved = process.env.PATH;
-    process.env.PATH = env.PATH;
-    const tricky = 'a & echo PIRATE | "guillemets" %PATH% ^caret <x> !bang! 50% C:\\dossier\\ fin\\';
-    await wait(appCode.quickAsk({ command: "fauxharnais", askArgs: ["-p"] }, tmp, tricky, { timeoutMs: 20000 })).then((r) => {
-      assert.ok(r.text, JSON.stringify(r));
-      assert.deepStrictEqual(JSON.parse(r.text), ["-p", tricky], "the question arrives untouched: " + r.text);
-    });
-    await wait(appCode.quickAsk({ command: "fauxharnais", askArgs: [] }, tmp, "ligne 1\nligne 2", { timeoutMs: 20000 })).then((r) => {
-      assert.deepStrictEqual(JSON.parse(r.text), ["ligne 1 ligne 2"], "line breaks become spaces for cmd.exe");
-    });
-    process.env.PATH = saved;
-  }
-  await wait(appCode.quickAsk({ command: "jarvis-inconnu-xyz" }, tmp, "salut")).then((r) => assert.ok(r.error, "unknown command"));
-  await wait(appCode.quickAsk({ command: process.execPath, askArgs: ["-e", "setTimeout(() => {}, 30000)"] }, tmp, "salut", { timeoutMs: 5000 }))
-    .then((r) => assert.match(r.error, /n'a pas répondu en 5 s/, "the timeout kills the child"));
-  await wait(appCode.quickAsk(nodeHarness, tmp, "salut")).then((r) => assert.ok(r.text, "still fine after the killed one"));
   const fichier = path.join(tmp, "fichier.txt");
   fs.writeFileSync(fichier, "");
-  await wait(appCode.quickAsk(nodeHarness, fichier, "salut")).then((r) => assert.ok(r.error, "the cwd must be a folder"));
   assert.strictEqual(appCode.checkFolder(fichier).error, "Ce chemin n'est pas un dossier.");
   assert.strictEqual(appCode.checkFolder(path.join(tmp, "rien")).error, "Ce dossier n'existe pas sur cet ordinateur.");
   assert.strictEqual(appCode.checkFolder('C:\\dit "bonjour"').error, "Dossier refusé : chemin invalide.");
@@ -195,9 +175,9 @@ assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
     // GET /api/code: the presets, nothing saved yet
     let x = await call("GET", "/api/code");
     assert.strictEqual(x.status, 200, JSON.stringify(x.body));
-    assert.deepStrictEqual(x.body.presets.map((p) => p.id), ["claude", "opencode", "antigravity", "vibe"]);
-    assert.deepStrictEqual(x.body.harnesses, []);
-    assert.deepStrictEqual(x.body.folders, []);
+    assert.deepStrictEqual(x.body.presets.map((p) => p.id), ["claude", "codex", "opencode", "antigravity", "vibe"]);
+    assert.strictEqual(x.body.harnesses.length, 5, "nothing chosen: every known harness");
+    assert.deepStrictEqual(x.body.sessions, []);
 
     // PUT /api/code/harnesses: normalized, the invalid ones dropped, "installed" from the real PATH
     x = await call("PUT", "/api/code/harnesses", { harnesses: [
@@ -212,61 +192,62 @@ assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
     assert.strictEqual(x.body.lastHarness, x.body.harnesses[0].id);
     assert.deepStrictEqual(settings().codeHarnesses.map((h) => h.command), ["node", "jarvis-absent-xyz"], "kept in reglages.json");
 
-    // POST /api/code/folders: a real folder only, one card per folder
-    x = await call("POST", "/api/code/folders", { path: tmp, harnessId: x.body.harnesses[0].id });
-    assert.strictEqual(x.status, 200, JSON.stringify(x.body));
-    assert.strictEqual(x.body.folders.length, 1);
-    const folder = x.body.folders[0];
-    assert.strictEqual(folder.name, path.basename(tmp));
-    assert.strictEqual(folder.harnessId, x.body.harnesses[0].id);
-    x = await call("POST", "/api/code/folders", { path: path.join(tmp, "rien-ici") });
+    // POST /api/code/sessions: a real folder, a known harness, a message (#436, #439)
+    const hid = x.body.harnesses[0].id;
+    const until = async (id) => { for (let i = 0; i < 100; i++) { const r = await call("GET", "/api/code/session?id=" + id); if (!r.body.running) return r.body; await new Promise((ok) => setTimeout(ok, 100)); } throw new Error("still running"); };
+    x = await call("POST", "/api/code/sessions", { path: path.join(tmp, "rien-ici"), harnessId: hid, text: "salut" });
     assert.strictEqual(x.status, 400, "a folder that does not exist is refused");
-    x = await call("POST", "/api/code/folders", { path: tmp, harnessId: "autre" });
-    assert.strictEqual(x.body.folders.length, 1, "same folder: the card is updated, not doubled");
-    assert.strictEqual(x.body.folders[0].harnessId, "autre");
+    x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: "autre", text: "salut" });
+    assert.strictEqual(x.status, 400, "an unknown harness is refused");
+    x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: hid, text: "nul\u0000" });
+    assert.strictEqual(x.status, 400, "no control character in a message");
+    x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: hid, text: "salut toi", model: "--yolo" });
+    assert.strictEqual(x.status, 200, JSON.stringify(x.body));
+    const id = x.body.id;
+    assert.strictEqual(x.body.sessions[0].model, "", "a model is never an option");
+    let d = await until(id);
+    assert.strictEqual(d.state, "done", JSON.stringify(d));
+    assert.deepStrictEqual(d.items.map((i) => [i.role, i.text]), [["user", "salut toi"], ["assistant", "REP:salut toi"]], "a free command: its last exchange, from memory");
+    x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: hid, text: "deux\nlignes" });
+    assert.strictEqual(x.body.sessions.length, 2, "two sessions in the same folder");
+    assert.strictEqual(x.body.folders.length, 1, "one known folder");
+    d = await until(x.body.id);
+    assert.strictEqual(d.items[1].text, "REP:deux\nlignes", "a message on several lines (#432)");
+    const second = x.body.id;
+    // a harness that is not there: no card is left behind
+    x = await call("GET", "/api/code");
+    x = await call("POST", "/api/code/sessions", { path: tmp, harnessId: x.body.harnesses[1].id, text: "salut" });
+    assert.strictEqual(x.status, 400);
+    assert.match(x.body.error, /introuvable/);
+    assert.strictEqual(settings().codeSessions.length, 2);
+    x = await call("POST", "/api/code/sessions/send", { id, text: "" });
+    assert.strictEqual(x.status, 400, "an empty message is refused");
+    x = await call("POST", "/api/code/sessions/send", { id: "inconnu999", text: "salut" });
+    assert.strictEqual(x.status, 400, "an unknown session is refused");
 
     // POST /api/code/open: the fake wt.exe cannot run, so the route answers an error and
     // jarvis.log keeps the harness and the folder
-    x = await call("POST", "/api/code/open", { id: folder.id });
+    x = await call("POST", "/api/code/open", { id });
     assert.strictEqual(x.status, 400, JSON.stringify(x.body));
     assert.ok(x.body.error, "the fake terminal cannot start: a clear error");
     assert.match(log(), /App Code : terminal lancé — .*, en échec/);
     x = await call("POST", "/api/code/open", { id: "inconnu999" });
     assert.strictEqual(x.status, 400, "an unknown card is refused");
 
-    // POST /api/code/ask: one question, one answer, from the folder
-    x = await call("POST", "/api/code/ask", { id: folder.id, question: "salut" });
-    assert.strictEqual(x.status, 200, JSON.stringify(x.body));
-    assert.strictEqual(x.body.text, "REP:salut", "the question went as the last argument");
-    x = await call("POST", "/api/code/ask", { id: folder.id, question: "deux\nlignes" });
-    assert.strictEqual(x.body.text, "REP:deux\nlignes", "a question on several lines is accepted (#432)");
-    x = await call("POST", "/api/code/ask", { id: folder.id, question: "nul\u0000" });
-    assert.strictEqual(x.status, 400, "no other control character in a question");
-    x = await call("POST", "/api/code/ask", { id: folder.id, question: "" });
-    assert.strictEqual(x.status, 400);
+    // the log and the settings: the harness, the folder, the duration — never what is said (the title is the card's)
+    assert.match(log(), /App Code : réponse — Node test, /);
+    assert.ok(!/salut|REP:|deux/.test(log()), "the log never keeps the messages: " + log());
+    assert.ok(!/REP:/.test(JSON.stringify(settings().codeSessions)), "nor does reglages.json");
 
-    // the log: the harness, the folder, the duration and the size — never the content
-    const l = log();
-    assert.match(l, /App Code : question rapide — Node test, /, JSON.stringify(l));
-    assert.match(l, /réponse de \d+ caractères/);
-    assert.ok(!/salut|REP:|deux/.test(l), "the log never keeps the question nor the answer: " + l);
-
-    // the harness selector's choice and a settings save from elsewhere: the cards stay
-    x = await call("GET", "/api/code");
-    const nodeHarnessId = x.body.harnesses[0].id;
-    x = await call("POST", "/api/code/last-harness", { id: nodeHarnessId });
-    assert.strictEqual(x.status, 200, JSON.stringify(x.body));
-    x = await call("POST", "/api/code/last-harness", { id: "inconnu999" });
-    assert.strictEqual(x.status, 400, "an unknown harness is refused");
+    // a settings save from elsewhere: the cards stay
     x = await call("PUT", "/api/update/settings", { enabled: true });
     assert.strictEqual(x.status, 200, JSON.stringify(x.body));
     assert.deepStrictEqual(settings().codeHarnesses.map((h) => h.command), ["node", "jarvis-absent-xyz"], "still there after another settings save");
-    assert.deepStrictEqual(settings().codeFolders.map((f) => f.id), [folder.id]);
-    assert.strictEqual(settings().codeLastHarness, nodeHarnessId, "the selector's choice is kept");
+    assert.deepStrictEqual(settings().codeSessions.map((f) => f.id).sort(), [id, second].sort());
+    assert.strictEqual(settings().codeLastHarness, hid, "the last harness used is kept");
 
-    // POST /api/code/folders/remove
-    x = await call("POST", "/api/code/folders/remove", { id: folder.id });
-    assert.deepStrictEqual(x.body.folders, []);
+    x = await call("POST", "/api/code/sessions/remove", { id });
+    assert.deepStrictEqual(x.body.sessions.map((f) => f.id), [second]);
 
     // Jarvis's own page only: no Origin or a foreign one, refused
     const raw = (method, url, body, headers = {}) => new Promise((ok, ko) => {
@@ -276,9 +257,9 @@ assert.ok(appCode.checkQuestion("x".repeat(4001)).error);
       req.on("error", ko);
       req.end(body ? JSON.stringify(body) : undefined);
     });
-    x = await raw("POST", "/api/code/open", { id: folder.id });
+    x = await raw("POST", "/api/code/open", { id: second });
     assert.strictEqual(x.status, 403, "no Origin: refused");
-    x = await raw("POST", "/api/code/ask", { id: folder.id, question: "salut" }, { Origin: "http://evil.example" });
+    x = await raw("POST", "/api/code/sessions/send", { id: second, text: "salut" }, { Origin: "http://evil.example" });
     assert.strictEqual(x.status, 403, "a foreign Origin: refused");
     // the browser sends no Origin on a same-origin GET (#427): the read is accepted with X-Jarvis alone
     x = await raw("GET", "/api/code", null, { "X-Jarvis": "1" });

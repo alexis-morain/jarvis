@@ -5,6 +5,12 @@ on:
     branches: [main, dev]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: Also test on macOS and build Jarvis-macOS.dmg
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -141,6 +147,13 @@ jobs:
 
   macos:
     # One macOS runner per run: the zip install first, then Jarvis-macOS.dmg (a self-contained Jarvis.app, Node.js included).
+    # GitHub is often short of them (#487): a release asks for one only, on dev, and publishes the .dmg built there.
+    # Not for the version branch (only the number changes), nor for dev -> main and main (same files as dev).
+    # Keep the same condition on watch-macos.
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.macos)
+      || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+      || (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'claude/release-') && !(github.base_ref == 'main' && github.head_ref == 'dev')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -212,6 +225,10 @@ jobs:
     # GitHub sometimes finds no macOS machine and only gives up after 15 min: stop waiting after 8 (#416).
     # Once the other jobs are done, the run is cancelled; ci-verdict.js counts that macOS job as abandoned.
     # The name must not start with "macos": ci-verdict.js would take it for the macOS job.
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.macos)
+      || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+      || (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'claude/release-') && !(github.base_ref == 'main' && github.head_ref == 'dev')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

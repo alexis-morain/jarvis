@@ -51,4 +51,12 @@ assert.strictEqual(verdict(going, [ok("windows"), queued], { release: true }).ok
 assert.deepStrictEqual(verdict(done("failure"), [ok("windows"), ok("linux"), ok("publish"), macFailed, skipped], { release: true }).failed, ["macos"]);
 assert.strictEqual(verdict(done("failure"), [ok("windows"), ok("linux"), { ...ok("publish"), conclusion: "failure" }, noMachine], { release: true }).ok, false);
 assert.strictEqual(verdict(done("success"), [ok("windows"), ok("macos"), ok("linux"), ok("publish")], { release: true }).ok, true);
+// a CI without macOS on purpose (version branch, dev -> main, #487): both jobs skipped, the run is a success
+const off = (name) => ({ name, conclusion: "skipped", runner_id: 0, steps: [] });
+const noMacCi = [ok("check"), ok("unix"), ok("linux-deb"), off("macos"), off("watch-macos")];
+assert.deepStrictEqual(verdict(done("success"), noMacCi), { ok: true, abandoned: [], failed: [], reason: "success" });
+assert.strictEqual(verdict(done("cancelled"), noMacCi).ok, false);
+assert.strictEqual(verdict(done("failure"), [{ ...ok("check"), conclusion: "failure" }, ...noMacCi.slice(1)]).ok, false);
+// a release that reuses the .dmg of the CI: no macOS job at all
+assert.strictEqual(verdict(done("success"), [ok("windows"), ok("linux"), ok("reuse-dmg"), off("macos"), ok("publish"), off("publish-macos")], { release: true }).ok, true);
 console.log("ci-verdict: ok");
