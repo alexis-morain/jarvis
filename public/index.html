@@ -448,7 +448,7 @@
     </div>
   </div>
 
-  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="app-model-editor"></div></div></div>
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="meeting-send" hidden></div><div id="app-model-editor"></div></div></div>
 
   <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
   <div id="code-settings" class="modal" hidden>
@@ -691,7 +691,7 @@
         <button type="button" data-sec="focus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mode focus</span></button>
         <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Intelligence artificielle</span></button>
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
-        <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs et outils</span></button>
+        <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Services</span></button>
         <button type="button" data-sec="harnais"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Dossier des harnais</span></button>
         <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
@@ -837,50 +837,7 @@
 
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
-      <h3>Connecteurs et outils</h3>
-      <p class="muted">Jarvis s'adapte à ton organisation. Il peut envoyer tes notes directement là où tu en as le plus besoin.</p>
-      <div class="conn">
-        <ul id="conn-list" class="conn-rows" aria-label="Connecteurs"></ul>
-        <h4 class="conn-sub">Ajouter un connecteur</h4>
-        <div id="conn-cards" class="kind-grid"></div>
-      </div>
-
-      <h3>Outils</h3>
-      <p class="muted">Des actions que Jarvis peut faire pour toi pendant la discussion : publier un message sur Slack ou Teams, envoyer un e-mail, créer une tâche Notion, lancer un scénario n8n… Jarvis te <strong>propose</strong> l'action dans la discussion ; rien ne part tant que tu n'as pas cliqué sur « Confirmer ».</p>
-      <ul id="tools-list" class="tools-list"></ul>
-      <div class="tool-add-bar"><button type="button" id="tool-add-open" class="pill-btn">+ Ajouter un outil</button></div>
-      <div id="tool-add" class="tool-add card-form" hidden>
-        <div id="tool-pick">
-          <h4>Que doit pouvoir faire Jarvis ?</h4>
-          <div id="tool-kinds" class="kind-groups"></div>
-        </div>
-        <div id="tool-form" hidden>
-          <div class="kind-head"><h4 id="tool-kind-title"></h4><button type="button" id="tool-kind-change" class="link-btn">‹ Changer de type</button></div>
-          <p id="tool-kind-desc" class="muted"></p>
-          <div class="sub-block kind-help">
-            <strong class="small">Comment le brancher</strong>
-            <ol id="tool-steps" class="steps"></ol>
-            <p id="tool-link-row" class="small" hidden><a id="tool-link" href="#" target="_blank" rel="noopener">Ouvrir la page ↗</a></p>
-            <p id="tool-ready" class="small" hidden></p>
-          </div>
-          <div class="field"><span class="field-label">Nom</span><div class="row"><input id="tool-name" type="text" maxlength="60" placeholder="Exemple : Ajouter une tâche" /></div></div>
-          <div id="tool-hook-fields">
-            <div class="field"><span class="field-label"><span id="tool-url-label">Adresse du webhook</span> <span class="muted small">(gardée dans MES_CLES.txt)</span></span><div class="row"><input id="tool-url" type="password" autocomplete="off" placeholder="https://…/webhook/…" /></div></div>
-            <div class="field" id="tool-method-field"><span class="field-label">Méthode</span><div class="row"><select id="tool-method"><option value="POST">POST (les informations dans le corps, en JSON)</option><option value="GET">GET (les informations dans l'adresse)</option></select></div></div>
-          </div>
-          <div class="field"><span class="field-label"><span id="tool-desc-label">Quand Jarvis doit-il s'en servir ?</span> <span class="muted small" id="tool-desc-hint">(et quelles informations envoyer)</span></span><textarea id="tool-desc" rows="3" placeholder="Exemple : quand je demande d'ajouter une tâche. Champs : titre, échéance (AAAA-MM-JJ), projet."></textarea></div>
-          <div id="brevo-block" class="sub-block" hidden>
-            <h4>Compte Brevo</h4>
-            <p class="muted small">Clé API (Brevo → SMTP &amp; API → Clés API, elle commence par <code>xkeysib-</code>) et expéditeur des e-mails (une adresse validée dans Brevo). Partagés par tous tes outils Brevo.</p>
-            <p id="brevo-state" class="muted small"></p>
-            <div class="row field-row"><input id="brevo-key" type="password" autocomplete="off" placeholder="xkeysib-…" /></div>
-            <div class="row field-row"><input id="brevo-sender" type="email" placeholder="Adresse d'expéditeur" /><input id="brevo-sender-name" type="text" placeholder="Nom affiché" /></div>
-            <div class="row"><span id="brevo-msg" class="ok-msg"></span><button type="button" id="brevo-save" class="pill-btn">Enregistrer le compte Brevo</button></div>
-          </div>
-        </div>
-        <div class="row save-row"><span id="tool-msg" class="warn"></span><button type="button" id="tool-cancel" class="link-btn">Annuler</button><button type="button" id="tool-save" class="pill-btn primary">Ajouter l'outil</button></div>
-      </div>
-
+      <div id="services"></div>
       </section>
       <section class="set-sec" data-sec="harnais" hidden>
       <h3>Dossier des skills et agents des harnais</h3>
@@ -1049,7 +1006,10 @@
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>
   <script src="/harnais-ui.js"></script>
+  <script src="/service-logos.js"></script>
+  <script src="/services-catalog.js"></script>
   <script src="/connectors.js"></script>
+  <script src="/meeting-send.js"></script>
   <script src="/rich-select.js"></script>
 
   <script src="/ai-catalog.js"></script>

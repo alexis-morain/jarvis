@@ -1,199 +1,307 @@
-// Settings > Connectors and tools: the named connectors (E-mail, Notion, Slack, Webhook) a note can be sent to.
-// The MCP card and the list of MCP servers come from mcp-ui.js.
-// A list of the connected ones (click a row to open all its settings, pencil to rename), then the available ones as cards with a "Connecter" button.
-// Secrets are never sent back by the server: the page only knows whether one is saved.
+// Settings > Services (#545): the services connected to Jarvis, then the ones to connect (services-catalog.js).
+// A service is connected once, for every app. Behind a card there is an MCP server (one click, or added by hand: mcp-ui.js)
+// or a connector (a mailbox, a channel's address: connectors-store.js). Secrets are never sent back by the server.
 (() => {
+  const root = document.getElementById("services");
   const $ = (id) => document.getElementById(id);
   const t = (s) => (window.tr ? window.tr(s) : s);
-  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const own = (e) => { e.setAttribute("data-noi18n", ""); return e; };   // names: the user's own, or the service's
+  const btn = (cls, text, onClick) => { const b = el("button", cls, text); b.type = "button"; if (onClick) b.addEventListener("click", onClick); return b; };
+  const api = (...a) => window.McpUi.api(...a);
+  const { groups, custom, keys } = window.SERVICE_CATALOG;
+  const CATALOG = {};
+  for (const [id, name, desc, how] of [...groups.flatMap(([, l]) => l), ...custom]) CATALOG[id] = { id, name, desc, how };
 
-  async function api(method, url, body) {
-    try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
-    catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+  let servers = [], connectors = [], brevo = {};
+  let view = 0;          // changes with each screen: an answer that comes back too late draws nothing
+  let tab = "std", query = "";
+
+  // ---- what is connected ----
+  function mine() {
+    const out = servers.map((s) => ({
+      key: "m" + s.id, type: CATALOG[s.service] ? s.service : "mcp", name: s.name, server: s,
+      bad: s.expired ? "À reconnecter" : !s.enabled ? "Désactivé" : s.error || !s.toolsAt ? "À vérifier" : "",
+      sub: s.oauth ? "Connecté à ton compte" : s.transport === "http" ? "Adresse web" : "Commande sur cet ordinateur",
+    }));
+    for (const c of connectors) {
+      // a Notion connected in one click is already there as a server
+      if (c.type === "notion") { if (c.hasToken && !c.mcp) out.push({ key: "c" + c.id, type: "notion", name: c.name, connector: c, sub: "Par clé : pour les réunions seulement" }); continue; }
+      const mail = c.type === "email";
+      out.push({ key: "c" + c.id, type: mail && /gmail/.test(c.host || "") ? "gmail" : c.type, name: c.name, connector: c, bad: c.ready ? "" : "À terminer", sub: (mail && c.fromEmail) || CATALOG[c.type].desc, raw: mail && !!c.fromEmail });
+    }
+    if (brevo.hasKey) out.push({ key: "brevo", type: "brevo", name: "Brevo", sub: CATALOG.brevo.desc });
+    return out;
+  }
+  async function load() {
+    const [a, b, c] = await Promise.all([api("GET", "/api/mcp"), api("GET", "/api/connectors"), api("GET", "/api/tools")]);
+    servers = a.servers || []; connectors = b.connectors || []; brevo = c.brevo || {};
   }
 
-  const TYPES = {
-    email: { label: "E-mail", desc: "Envoyer tes notes depuis ta propre boîte mail (Gmail, Outlook, OVH…).", example: "Exemple : E-mail · Pro" },
-    notion: { label: "Notion", desc: "Ranger tes réunions et créer tes tâches dans tes bases Notion.", example: "Exemple : Notion · Asso A" },
-    slack: { label: "Slack", desc: "Publier tes notes dans un canal Slack.", example: "Exemple : Slack · #direction" },
-    webhook: { label: "Webhook", desc: "Envoyer tes notes à un scénario n8n, Make ou Zapier.", example: "Exemple : Webhook · n8n" },
+  const tile = (type) => {
+    const s = el("span", "svc-tile"), i = el("img");
+    s.setAttribute("aria-hidden", "true");
+    i.src = window.SERVICE_LOGOS[type] || window.SERVICE_LOGOS.mcp; i.alt = "";
+    s.append(i);
+    return s;
   };
-  const ORDER = ["email", "notion", "slack", "webhook"];
-  let list = [];
-  let current = null;   // id of the connector shown
+  const words = (name, sub, raw) => { const g = el("span", "svc-grow"), d = el("span", "muted small", sub); g.append(own(el("strong", "", name)), raw ? own(d) : d); return g; };
 
-  const msg = (text, warn) => { const m = $("cx-msg"); if (m) { m.className = warn ? "warn" : "ok-msg"; m.textContent = text || ""; } };
-  const kindText = (c) => t(TYPES[c.type].label) + (c.ready ? "" : " · " + t("à terminer"));
+  function screen() {
+    view++;
+    root.innerHTML = "";
+    const body = root.closest(".set-body");
+    if (body) body.scrollTop = 0;
+    return view;
+  }
+  // the top of every screen but the first: the way back, the logo and the title
+  function head(type, title, isName) {
+    const now = screen();
+    const h = el("h3", "", title), line = el("div", "svc-title"), status = el("p", "ok-msg svc-status");
+    if (isName) own(h);
+    line.append(tile(type), h);
+    status.id = "svc-msg"; status.setAttribute("role", "status");
+    root.append(btn("link-btn", "‹ Services", home), line, status);
+    h.tabIndex = -1; h.focus();
+    return now;
+  }
+  const say = (text, warn) => { const m = $("svc-msg"); if (m) { m.className = (warn ? "warn" : "ok-msg") + " svc-status"; m.textContent = text || ""; } };
 
-  // One row per connector: name (renamed with the pencil), type, and its settings opened below when chosen.
-  function renderList() {
-    const ul = $("conn-list");
-    ul.innerHTML = "";
-    if (!list.length) {
-      const li = document.createElement("li");
-      li.className = "conn-empty muted";
-      li.textContent = t("Aucun connecteur");
-      ul.append(li);
+  // ---- the page ----
+  function home() {
+    screen();
+    const top = el("div", "svc-head"), left = el("div"), q = el("input", "svc-search"), a = el("div"), b = el("div");
+    left.append(el("h3", "", "Services"), el("p", "muted", "Connecte un service une fois : toutes les apps de Jarvis peuvent s'en servir."));
+    q.type = "search"; q.placeholder = t("Rechercher…"); q.value = query; q.setAttribute("aria-label", t("Rechercher un service"));
+    top.append(left, q);
+    root.append(top, a, b);
+    const draw = () => { drawMine(a); drawNew(b); };
+    q.addEventListener("input", () => { query = q.value; draw(); });
+    draw();
+  }
+  const norm = (x) => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const hit = (x) => norm(x).includes(norm(query.trim()));
+
+  function drawMine(box) {
+    box.innerHTML = "";
+    box.append(el("h4", "svc-part", "Mes services connectés"));
+    const all = mine(), list = all.filter((s) => hit(s.name + " " + CATALOG[s.type].name + " " + t(s.sub)));
+    if (!list.length) { box.append(el("p", "muted", all.length ? "Aucun de tes services ne correspond." : "Rien n'est encore connecté. Choisis un premier service ci-dessous.")); return; }
+    const ul = el("ul", "svc-cards");
+    for (const s of list) {
+      const li = el("li"), b = btn("svc-card", undefined, () => service(s.key));
+      b.append(tile(s.type), words(s.name, s.sub, s.raw), el("span", "svc-state" + (s.bad ? " bad" : ""), s.bad || "✓ Connecté"));
+      li.append(b); ul.append(li);
     }
-    for (const c of list) {
-      const open = c.id === current;
-      const li = document.createElement("li");
-      li.className = "conn-row" + (open ? " open" : "");
-      li.dataset.id = c.id;
-      const head = document.createElement("div");
-      head.className = "conn-head";
-      const main = document.createElement("button");
-      main.type = "button";
-      main.className = "conn-main";
-      main.setAttribute("aria-expanded", open ? "true" : "false");
-      const name = document.createElement("strong");
-      name.className = "conn-name";
-      name.setAttribute("data-noi18n", "");
-      name.textContent = c.name;
-      const kind = document.createElement("span");
-      kind.className = "conn-kind";
-      kind.textContent = kindText(c);
-      main.append(name, kind);
-      main.addEventListener("click", () => { current = open ? null : c.id; render(); });
-      const pencil = document.createElement("button");
-      pencil.type = "button";
-      pencil.className = "conn-pencil";
-      pencil.title = t("Renommer ce connecteur");
-      pencil.setAttribute("aria-label", t("Renommer ce connecteur"));
-      pencil.textContent = "✎";
-      pencil.addEventListener("click", () => rename(c, name, pencil));
-      head.append(main, pencil);
-      li.append(head);
-      if (open) {
-        const slot = document.createElement("div");
-        slot.id = "conn-panel";
-        slot.className = "conn-panel";
-        li.append(slot);
+    box.append(ul);
+  }
+
+  function cards(list) {
+    const ul = el("ul", "svc-cards");
+    for (const [id, name, desc, how] of list) {
+      const li = el("li", "svc-card"), g = words(name, desc);
+      if (how === "mcp" || how === "import" || id === "email") g.firstChild.removeAttribute("data-noi18n");
+      li.append(tile(id), g);
+      if (how === "soon") li.append(el("span", "muted small", "Bientôt"));
+      else {
+        const b = btn("pill-btn", how === "import" ? "Choisir" : how === "zapier" ? "Par Zapier" : "Connecter", () => connect(id));
+        b.setAttribute("aria-label", t(b.textContent) + " : " + t(name));
+        li.append(b);
       }
       ul.append(li);
     }
+    return ul;
   }
 
-  // updates the names and states already on screen without rebuilding the open settings
-  function refreshHeads() {
-    for (const li of $("conn-list").querySelectorAll(".conn-row")) {
-      const c = list.find((x) => x.id === li.dataset.id);
-      if (!c) continue;
-      li.querySelector(".conn-name").textContent = c.name;
-      li.querySelector(".conn-kind").textContent = kindText(c);
+  function drawNew(box) {
+    box.innerHTML = "";
+    const q = query.trim(), have = new Set(mine().map((s) => s.type));
+    const bar = el("div", "svc-new");
+    bar.append(el("h4", "svc-part", "Connecter un nouveau service"));
+    if (!q) {   // a search looks in both
+      const seg = el("div", "svc-seg");
+      for (const [id, label] of [["std", "Standards"], ["own", "Personnalisés"]]) {
+        const b = btn("", label, () => { tab = id; drawNew(box); box.querySelector('[aria-pressed="true"]').focus(); });
+        b.setAttribute("aria-pressed", tab === id ? "true" : "false");
+        seg.append(b);
+      }
+      bar.append(seg);
     }
-  }
-
-  // the name becomes a field in place; Enter or leaving saves, Escape cancels
-  function rename(c, nameEl, pencil) {
-    const input = document.createElement("input");
-    input.type = "text";
-    input.maxLength = 60;
-    input.className = "conn-rename";
-    input.value = c.name;
-    input.setAttribute("aria-label", t("Renommer ce connecteur"));
-    let done = false;
-    const finish = async (save) => {
-      if (done) return;
-      done = true;
-      const v = input.value.trim();
-      input.replaceWith(nameEl);
-      pencil.hidden = false;
-      if (!save || !v || v === c.name) return;
-      const r = await api("PUT", "/api/connectors/" + c.id, { name: v });
-      if (r.error) return window.alert(t(r.error));
-      list = r.connectors;
-      refreshHeads();
-      msg("✓ Enregistré");
-    };
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(true); else if (e.key === "Escape") finish(false); });
-    input.addEventListener("blur", () => finish(true));
-    nameEl.replaceWith(input);
-    pencil.hidden = true;
-    input.focus();
-    input.select();
-  }
-
-  // available connectors as cards: one click on "Connecter" creates it and opens all its settings
-  function renderCards() {
-    const grid = $("conn-cards");
-    grid.innerHTML = "";
-    for (const type of ORDER) {
-      const card = document.createElement("div");
-      card.className = "kind-card conn-card";
-      const strong = document.createElement("strong");
-      strong.textContent = t(TYPES[type].label);
-      const desc = document.createElement("span");
-      desc.textContent = t(TYPES[type].desc);
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "pill-btn primary";
-      b.textContent = t("Connecter");
-      b.setAttribute("aria-label", t("Connecter") + " " + t(TYPES[type].label));
-      b.addEventListener("click", () => connect(type, b));
-      card.append(strong, desc, b);
-      grid.append(card);
+    box.append(bar);
+    // a service already connected is only shown above: its page offers another account
+    const free = (l) => l.filter(([id, name, desc]) => hit(name + " " + t(name) + " " + t(desc)) && (l === custom || !have.has(id)));
+    let shown = 0;
+    if (q || tab === "std") for (const [name, l] of groups) { const f = free(l); if (f.length) { shown += f.length; box.append(el("h5", "svc-group", name), cards(f)); } }
+    if (q || tab === "own") {
+      const f = free(custom);
+      if (!q) box.append(el("p", "muted small", "Ton service n'est pas dans la liste ? Connecte-le avec son adresse."));
+      if (f.length) { shown += f.length; box.append(cards(f)); }
     }
-    // MCP servers have their own list and settings (mcp-ui.js)
-    if (window.mcpCard) window.mcpCard(grid);
+    if (!shown) box.append(el("p", "muted", "Aucun autre service à ce nom. Tu peux le connecter par son serveur MCP ou un webhook."), cards(custom.slice(0, 2)));
   }
 
-  async function connect(type, button) {
-    // the first one of a type takes its plain name, the next ones a number the user can change with the pencil
-    const n = list.filter((c) => c.type === type).length;
-    const name = t(TYPES[type].label) + (n ? " " + (n + 1) : "");
-    button.disabled = true;
-    const r = await api("POST", "/api/connectors", { type, name });
-    button.disabled = false;
-    if (r.error) return window.alert(t(r.error));
-    list = r.connectors;
-    current = r.connector.id;
-    render();
-    const row = $("conn-list").querySelector(`[data-id="${current}"]`);
-    if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest", behavior: window.scrollMotion() });
+  // ---- connecting ----
+  function connect(id, serverId) {
+    const c = CATALOG[id];
+    if (!c) return home();
+    if (serverId || c.how === "login") return login(c, serverId);
+    if (c.how === "zapier") { login(CATALOG.zapier); return say("Ce service passe par Zapier : connecte Zapier, puis choisis-y ce que Jarvis peut utiliser."); }
+    head(id, c.name, !["mcp", "import", "email"].includes(id));
+    const box = el("div", "svc-panel");
+    root.append(box);
+    if (c.how === "import") return window.McpUi.showImport(box, load);
+    if (c.how === "mcp" || c.how === "key") return window.McpUi.form(box, null, async (s) => { await load(); service("m" + s.id); testServer(s.id); }, c.how === "key" ? { name: c.name, url: keys[id] } : {});
+    if (c.how === "brevo") return brevoPanel(box);
+    if (c.how === "email") return emailPanel(box, { type: "email", name: id === "gmail" ? "Gmail" : t("E-mail"), host: id === "gmail" ? "smtp.gmail.com" : "", port: 587, security: "starttls" });
+    hookPanel(box, { type: id, name: c.name });
   }
 
-  function render() {
-    if (current && !list.some((c) => c.id === current)) current = null;
-    renderList();
-    const c = list.find((x) => x.id === current);
-    if (c) renderPanel($("conn-panel"), c);
-  }
-
-  const commonFoot = (buttons) => `<div class="row save-row"><button type="button" id="cx-remove" class="link-btn danger-link">Débrancher</button><span id="cx-msg" class="ok-msg"></span>${buttons || ""}</div>`;
-
-  function wireCommon(c) {
-    $("cx-remove").addEventListener("click", async (e) => {
-      const b = e.currentTarget;
-      if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer : débrancher"; return; }
-      const r = await api("DELETE", "/api/connectors/" + c.id);
-      if (r.error) return msg(r.error, true);
-      list = r.connectors;
-      current = null;
-      render();
+  // One click: the service's page opens in the browser, the user agrees there, the server tells when it is done.
+  function login(c, serverId) {
+    const now = head(c.id, c.name, true), box = el("div", "svc-panel");
+    const go = btn("pill-btn primary", "Connecter", async () => {
+      go.disabled = true;
+      say("Ouverture de la page…");
+      const r = await api("POST", "/api/mcp/connect", serverId ? { id: serverId } : { service: c.id });
+      if (view !== now) return;
+      if (r.error) { go.disabled = false; return say(r.error, true); }
+      window.openExternal(r.url);
+      say("En attente de ton accord dans le navigateur…");
+      const again = btn("link-btn", "Rouvrir la page", () => window.openExternal(r.url));
+      go.after(again);
+      while (view === now) {
+        await new Promise((ok) => setTimeout(ok, 1500));
+        const s = await api("GET", "/api/mcp/connect/" + r.state);
+        if (view !== now) return;
+        if (s.status === "waiting" || !s.status) continue;
+        if (s.status === "error") { go.disabled = false; again.remove(); return say(s.error, true); }
+        await load();
+        if (view !== now) return;
+        service("m" + s.id);
+        return say("✓ C'est connecté. Toutes les apps de Jarvis peuvent s'en servir.");
+      }
     });
-    const test = $("cx-test");
-    if (test) test.addEventListener("click", async () => {
-      msg("Envoi du test…");
-      test.disabled = true;
-      const r = await api("POST", "/api/connectors/" + c.id + "/test");
-      test.disabled = false;
-      msg(r.error || "✓ " + r.message, !!r.error);
+    box.append(el("p", "muted", "Une page de ce service s'ouvre dans ton navigateur. Tu acceptes, et c'est fini."), go);
+    root.append(box);
+  }
+
+  // ---- one service ----
+  const perm = (label, right) => { const d = el(right.tagName === "INPUT" ? "label" : "div", "svc-perm"); d.append(el("span", "", label), right); return d; };
+  const check = (checked, onChange) => { const i = el("input"); i.type = "checkbox"; i.checked = checked; i.addEventListener("change", () => onChange(i)); return i; };
+  async function testServer(id) {
+    const now = view;
+    say("Vérification…");
+    const r = await api("POST", "/api/mcp/" + id + "/test");
+    await load();
+    if (view !== now) return;
+    service("m" + id);
+    say(r.error || "✓ La connexion fonctionne.", !!r.error);
+  }
+  async function changeServer(key, id, body, box) {
+    const r = await api("PUT", "/api/mcp/" + id, body);
+    if (r.error) { box.checked = !box.checked; return say(r.error, true); }
+    await load(); service(key); say("✓ Enregistré");
+  }
+
+  function service(key) {
+    const s = mine().find((x) => x.key === key);
+    if (!s) return home();
+    head(s.type, s.name, true);
+    const box = el("div", "svc-panel");
+    root.append(box);
+    if (s.server) return serverPage(s, box);
+    if (s.type === "brevo") return brevoPanel(box, true);
+    const c = s.connector;
+    if (c.type === "notion") {
+      box.append(el("p", "", "Cette clé sert seulement à ranger tes réunions et à créer des tâches. En un clic, Jarvis pourra aussi chercher, lire et compléter tes pages."));
+      box.append(btn("pill-btn primary", "Passer à la connexion en un clic", () => connect("notion")));
+      toMeetings(box);
+    } else if (c.type === "email") emailPanel(box, c);
+    else hookPanel(box, c);
+    foot(box, { test: c.ready ? () => runTest(c.id) : null, another: c.type === "notion" ? "" : s.type, rename: c, remove: "/api/connectors/" + c.id });
+  }
+
+  async function runTest(id) {
+    say("Envoi du test…");
+    const now = view, r = await api("POST", "/api/connectors/" + id + "/test");
+    if (view === now) say(r.error || "✓ " + r.message, !!r.error);
+  }
+  function toMeetings(box) {
+    const p = el("p", "muted small svc-note");
+    p.append(el("span", "", "Le rangement des réunions et les modèles de message se règlent dans l'app Réunions."), document.createTextNode(" "), btn("link-btn", "Ouvrir ce réglage", () => { $("setup").hidden = true; window.openAppSettings("reunion"); }));
+    box.append(p);
+  }
+
+  function serverPage(s, box) {
+    const srv = s.server;
+    if (srv.expired) {
+      const a = el("div", "svc-alert");
+      a.append(el("span", "", "La connexion a expiré."), btn("pill-btn primary", "Reconnecter", () => connect(s.type, srv.id)));
+      box.append(a);
+    } else if (srv.error) box.append(el("p", "warn small", srv.error));
+    if (!srv.oauth) {
+      box.append(perm("Activé", check(srv.enabled, (i) => changeServer(s.key, srv.id, { enabled: i.checked }, i))));
+      if (s.type === "notion") box.append(btn("pill-btn primary", "Passer à la connexion en un clic", () => connect("notion")));
+    }
+    if (srv.tools.length) {
+      const reads = srv.tools.filter((x) => x.readOnly);
+      if (reads.length) box.append(perm("Chercher et lire sans me demander", check(reads.every((x) => !x.ask), (i) => changeServer(s.key, srv.id, { toolAsk: Object.fromEntries(reads.map((x) => [x.name, !i.checked])) }, i))));
+      if (srv.tools.length > reads.length) box.append(perm("Ajouter, modifier ou supprimer", el("span", "muted small", "Toujours avec ton accord")));
+      const d = el("details", "svc-more"); d.append(el("summary", "", "Voir le détail des outils"));
+      window.McpUi.tools(d, srv);
+      box.append(d);
+    }
+    if (!srv.oauth) {
+      const d = el("details", "svc-more"); d.append(el("summary", "", "Réglages du serveur"));
+      window.McpUi.form(d, srv, async () => { await load(); service(s.key); testServer(srv.id); });
+      box.append(d);
+    }
+    if (s.type === "notion" && srv.oauth) toMeetings(box);
+    foot(box, { test: () => testServer(srv.id), another: srv.oauth ? s.type : "", remove: "/api/mcp/" + srv.id });
+  }
+
+  function foot(box, o) {
+    const row = el("div", "svc-foot");
+    if (o.test) row.append(btn("pill-btn", "Tester", o.test));
+    if (o.another) row.append(btn("pill-btn", "Ajouter un autre compte", () => connect(o.another)));
+    if (o.rename) row.append(btn("pill-btn", "Renommer", async () => {
+      const n = window.prompt(t("Nom de ce service"), o.rename.name);
+      if (!n || !n.trim()) return;
+      const r = await api("PUT", "/api/connectors/" + o.rename.id, { name: n.trim() });
+      if (r.error) return say(r.error, true);
+      await load(); service("c" + o.rename.id);
+    }));
+    const rm = btn("link-btn danger-link svc-push", "Débrancher", async () => {
+      if (rm.dataset.armed !== "1") { rm.dataset.armed = "1"; rm.textContent = "Confirmer : débrancher"; return; }
+      const r = await api("DELETE", o.remove);
+      if (r.error) return say(r.error, true);
+      await load(); home();
     });
+    row.append(rm);
+    box.append(row);
   }
 
-  // reloads the list after a change, keeping the panel open (secrets stay hidden: only has* flags come back)
-  function updated(r) {
-    list = r.connectors;
-    refreshHeads();
-    return list.find((x) => x.id === current);
+  // ---- the forms ----
+  // c without id: not created yet. It only exists once its settings are accepted, so a form left halfway leaves nothing.
+  async function save(c, body) {
+    say("Enregistrement…");
+    let id = c.id;
+    if (!id) {
+      const n = connectors.filter((x) => x.name.replace(/ \d+$/, "") === c.name).length;
+      const r = await api("POST", "/api/connectors", { type: c.type, name: c.name + (n ? " " + (n + 1) : "") });
+      if (r.error) return say(r.error, true);
+      id = r.connector.id;
+    }
+    const r = await api("PUT", "/api/connectors/" + id, body);
+    if (r.error) { if (!c.id) await api("DELETE", "/api/connectors/" + id); return say(r.error, true); }
+    await load();
+    service("c" + id);
+    // a test e-mail only reaches the user; a channel or a scenario may concern other people
+    if (c.type === "email") runTest(id);
+    else say("✓ Enregistré. Clique sur « Tester » pour vérifier.");
   }
-
-  function renderPanel(panel, c) {
-    if (c.type === "email") return emailPanel(panel, c);
-    if (c.type === "notion") return notionPanel(panel, c);
-    return hookPanel(panel, c);
-  }
+  const field = (label, input) => { const l = el("label", "mcp-l"); l.append(el("span", "", label), input); return l; };
+  const input = (type, value, ph) => { const i = own(el("input")); i.type = type; i.value = value || ""; if (ph) i.placeholder = t(ph); i.setAttribute("autocomplete", type === "password" ? "new-password" : "off"); return i; };
 
   const MAIL_HINTS = {
     "smtp.gmail.com": "Gmail : crée un « mot de passe d'application » sur myaccount.google.com/apppasswords (la validation en deux étapes doit être active) et colle-le comme mot de passe.",
@@ -201,244 +309,78 @@
     "smtp-mail.outlook.com": "Outlook.com : avec la validation en deux étapes, crée un mot de passe d'application sur account.live.com/proofs/AppPassword.",
     "smtp-relay.brevo.com": "Brevo : identifiant et clé SMTP dans Brevo > SMTP et API > SMTP. L'expéditeur doit être validé dans Brevo.",
   };
-  const PRESETS = [
-    ["smtp.gmail.com|587|starttls", "Gmail"], ["smtp.office365.com|587|starttls", "Outlook / Microsoft 365"], ["smtp-mail.outlook.com|587|starttls", "Outlook.com / Hotmail"],
-    ["ssl0.ovh.net|587|starttls", "OVH"], ["smtp.ionos.fr|587|starttls", "IONOS"], ["smtp.orange.fr|465|ssl", "Orange"], ["smtp-relay.brevo.com|587|starttls", "Brevo (SMTP)"], ["other", "Autre"],
-  ];
+  const PRESETS = [["smtp.gmail.com|587|starttls", "Gmail"], ["smtp.office365.com|587|starttls", "Outlook / Microsoft 365"], ["smtp-mail.outlook.com|587|starttls", "Outlook.com / Hotmail"], ["ssl0.ovh.net|587|starttls", "OVH"],
+    ["smtp.ionos.fr|587|starttls", "IONOS"], ["smtp.orange.fr|465|ssl", "Orange"], ["smtp-relay.brevo.com|587|starttls", "Brevo (SMTP)"], ["other", "Autre"]];
 
-  function emailPanel(panel, c) {
-    panel.innerHTML = `
-      <p class="muted">Pour envoyer tes notes améliorées par e-mail depuis une note (« Envoyer vers »), Jarvis passe par ta propre boîte mail. Indique ici son serveur d'envoi.</p>
-      <div class="field">
-        <span class="field-label">Ta messagerie</span>
-        <select id="cx-preset"><option value="">— Choisis pour pré-remplir —</option>${PRESETS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select>
-        <p id="cx-hint" class="muted small"></p>
-      </div>
-      <div class="mail-grid">
-        <label class="mg-wide">Serveur d'envoi<input id="cx-host" type="text" placeholder="smtp.exemple.fr" autocomplete="off" /></label>
-        <label>Port<input id="cx-port" type="number" min="1" max="65535" placeholder="587" /></label>
-        <label>Sécurité<select id="cx-security"><option value="ssl">SSL/TLS</option><option value="starttls">STARTTLS</option><option value="none">Aucune</option></select></label>
-        <label class="mg-half">Identifiant<input id="cx-user" type="text" placeholder="souvent ton adresse e-mail" autocomplete="off" /></label>
-        <label class="mg-half">Mot de passe<input id="cx-pass" type="password" placeholder="Mot de passe" autocomplete="new-password" /></label>
-        <label class="mg-half">Adresse d'expéditeur<input id="cx-from" type="email" placeholder="toi@exemple.fr" autocomplete="off" /></label>
-        <label class="mg-half">Nom affiché<input id="cx-fromname" type="text" placeholder="ex. Vianney" autocomplete="off" /></label>
-      </div>` + commonFoot('<button type="button" id="cx-test" class="pill-btn" hidden>Envoyer un test</button><button type="button" id="cx-save" class="pill-btn primary">Enregistrer</button>');
-    wireCommon(c);
-    for (const s of panel.querySelectorAll("select")) if (window.richSelect) window.richSelect(s);
-    const fill = (s) => {
-      $("cx-host").value = s.host || "";
-      $("cx-port").value = s.host ? s.port : "";
-      $("cx-security").value = s.security || "ssl";
-      $("cx-user").value = s.user || "";
-      $("cx-from").value = s.fromEmail || "";
-      $("cx-fromname").value = s.fromName || "";
-      $("cx-pass").value = "";
-      $("cx-pass").placeholder = t(s.hasPassword ? "Mot de passe enregistré (caché)" : "Mot de passe");
-      $("cx-test").hidden = !s.host;
-      $("cx-hint").textContent = t(MAIL_HINTS[s.host] || "");
-      const opt = PRESETS.find(([v]) => v.split("|")[0] === s.host);
-      $("cx-preset").value = opt ? opt[0] : (s.host ? "other" : "");
-      msg(s.ready ? "✓ Prêt à envoyer" : "");
-    };
-    fill(c);
-    $("cx-preset").addEventListener("change", () => {
-      const v = $("cx-preset").value;
-      if (!v || v === "other") { $("cx-hint").textContent = ""; return; }
-      const [host, port, sec] = v.split("|");
-      $("cx-host").value = host; $("cx-port").value = port; $("cx-security").value = sec;
-      $("cx-hint").textContent = t(MAIL_HINTS[host] || "");
-      if (!$("cx-user").value && $("cx-from").value) $("cx-user").value = $("cx-from").value;
+  function emailPanel(box, c) {
+    const preset = el("select"), hint = el("p", "muted small"), sec = el("select"), more = el("details", "svc-more");
+    preset.append(new Option(t("— Choisis pour pré-remplir —"), ""), ...PRESETS.map(([v, l]) => new Option(t(l), v)));
+    sec.append(new Option("SSL/TLS", "ssl"), new Option("STARTTLS", "starttls"), new Option(t("Aucune"), "none"));
+    sec.value = c.security || "starttls";
+    const from = input("email", c.fromEmail, "toi@exemple.fr"), pass = input("password", "", c.hasPassword ? "Mot de passe enregistré (caché)" : "Mot de passe"), fromName = input("text", c.fromName);
+    const host = input("text", c.host, "smtp.exemple.fr"), port = input("number", c.host ? c.port : ""), user = input("text", c.user);
+    more.append(el("summary", "", "Serveur, port et sécurité"), field("Serveur d'envoi", host), field("Port", port), field("Sécurité", sec), field("Identifiant", user));
+    const known = PRESETS.find(([v]) => v.split("|")[0] === c.host);
+    preset.value = known ? known[0] : c.host ? "other" : "";
+    const showHint = () => { hint.textContent = MAIL_HINTS[host.value.trim()] || ""; };
+    preset.addEventListener("change", () => {
+      const [h, p, s] = preset.value.split("|");
+      if (s) { host.value = h; port.value = p; sec.value = s; } else more.open = preset.value === "other";
+      showHint();
     });
-    $("cx-from").addEventListener("change", () => { if (!$("cx-user").value) $("cx-user").value = $("cx-from").value; });
-    $("cx-security").addEventListener("change", () => { const p = { ssl: 465, starttls: 587, none: 25 }[$("cx-security").value]; if (!$("cx-port").value || [25, 465, 587].includes(Number($("cx-port").value))) $("cx-port").value = p; });
-    $("cx-save").addEventListener("click", async () => {
-      msg("Enregistrement…");
-      const r = await api("PUT", "/api/connectors/" + c.id, {
-        host: $("cx-host").value, port: Number($("cx-port").value) || ($("cx-security").value === "starttls" ? 587 : 465), security: $("cx-security").value,
-        user: $("cx-user").value, password: $("cx-pass").value, fromEmail: $("cx-from").value, fromName: $("cx-fromname").value,
-      });
-      if (r.error) return msg(r.error, true);
-      fill(updated(r));
-      msg("✓ Enregistré. Clique sur « Envoyer un test » pour vérifier.");
-    });
+    showHint();
+    box.append(field("Ta messagerie", preset), hint, field("Adresse d'expéditeur", from), field("Mot de passe", pass), field("Nom affiché", fromName), more);
+    if (window.richSelect) window.richSelect(preset);
+    box.append(btn("pill-btn primary svc-save", c.id ? "Enregistrer" : "Connecter et tester", () => save(c, {
+      host: host.value, port: Number(port.value) || (sec.value === "starttls" ? 587 : 465), security: sec.value,
+      user: user.value.trim() || from.value.trim(), password: pass.value, fromEmail: from.value, fromName: fromName.value,
+    })));
+    if (c.id) toMeetings(box);
   }
 
-  function notionPanel(panel, c) {
-    panel.innerHTML = `
-      <p class="muted">Jarvis range tes réunions et crée tes tâches directement dans Notion, avec ta propre clé. Tu choisis ici tes bases : rien n'est figé.</p>
-      <div id="cx-step1" hidden>
-        <ol class="steps">
-          <li>Ouvre <a href="https://www.notion.so/profile/integrations" target="_blank" rel="noopener">notion.so/profile/integrations</a>, clique sur <strong>Nouvelle intégration</strong> (type « Interne »), appelle-la « Jarvis » et choisis ton espace.</li>
-          <li>Copie le <strong>Secret</strong> (il commence par <code>ntn_</code>) et colle-le ci-dessous.</li>
-          <li>Dans Notion, ouvre la page qui contient tes bases (réunions, tâches, contacts, projets…), clique sur <strong>⋯</strong> &gt; <strong>Connexions</strong> et ajoute « Jarvis ». Toutes les bases rangées dessous deviennent visibles.</li>
-        </ol>
-        <p class="muted small">Une clé par connecteur : deux associations peuvent avoir chacune leur espace Notion.</p>
-        <div class="row">
-          <input id="cx-token" type="password" placeholder="ntn_…" autocomplete="off" />
-          <button type="button" id="cx-connect" class="pill-btn primary">Brancher</button>
-        </div>
-      </div>
-      <div id="cx-step2" hidden>
-        <p id="cx-state" class="ok-msg"></p>
-        <div class="field">
-          <span class="field-label">Base des réunions</span>
-          <select id="cx-meetings" data-noi18n></select>
-        </div>
-        <div class="field">
-          <span class="field-label">Base des tâches <span class="muted small">(facultatif : pour « Créer les tâches »)</span></span>
-          <select id="cx-tasks" data-noi18n></select>
-        </div>
-        <p class="muted small">Tu ne vois pas une base ? Dans Notion, ouvre-la (ou la page au-dessus), ⋯ &gt; Connexions &gt; ajoute « Jarvis », puis <button type="button" id="cx-refresh" class="link-btn">actualise la liste</button>.</p>
-        <div id="cx-fields-box" class="sub-block" hidden>
-          <h4>Champs proposés quand tu envoies une réunion</h4>
-          <p class="muted small">Lus dans ta base de réunions. Décoche ceux que tu ne veux pas voir. Le titre, la date et le compte rendu sont toujours remplis.</p>
-          <ul id="cx-fields" class="check-list" data-noi18n></ul>
-        </div>
-        <p class="small"><button type="button" id="cx-rekey" class="link-btn">Changer la clé</button></p>
-      </div>` + commonFoot();
-    wireCommon(c);
-    const step = (connected) => { $("cx-step1").hidden = connected; $("cx-step2").hidden = !connected; };
-    const state = (st) => {
-      $("cx-state").className = st.ready ? "ok-msg" : "muted small";
-      $("cx-state").textContent = t(st.ready ? "✓ Notion est branché." : "Notion est branché : choisis maintenant ta base de réunions.");
-    };
-    const saveHidden = async () => {
-      const hidden = [...$("cx-fields").querySelectorAll("input[type=checkbox]")].filter((x) => !x.checked && !x.disabled).map((x) => x.dataset.name);
-      const r = await api("PUT", "/api/connectors/" + c.id, { hidden });
-      if (!r.error) updated(r);
-      msg(r.error || "✓ Enregistré", !!r.error);
-    };
-    const fields = (st) => {
-      const ul = $("cx-fields");
-      ul.innerHTML = "";
-      const fs = st.fields || [];
-      $("cx-fields-box").hidden = !st.meetingsDb || !fs.length;
-      for (const f of fs) {
-        const li = document.createElement("li");
-        const lab = document.createElement("label");
-        const cb = document.createElement("input");
-        cb.type = "checkbox"; cb.checked = f.shown; cb.dataset.name = f.name; cb.disabled = !f.shared;
-        cb.addEventListener("change", saveHidden);
-        const txt = document.createElement("span");
-        txt.textContent = f.name + (f.type === "relation" ? " → " + f.targetName : " " + t("(liste de choix)"));
-        lab.append(cb, txt);
-        if (!f.shared) {
-          const w = document.createElement("span");
-          w.className = "warn small";
-          w.textContent = t(" : ajoute « Jarvis » aux connexions de cette base dans Notion");
-          lab.append(w);
-        }
-        li.append(lab);
-        ul.append(li);
-      }
-    };
-    const dbs = async (st) => {
-      const r = await api("GET", "/api/connectors/" + c.id + "/databases");
-      if (r.error) return msg(r.error, true);
-      for (const [id, cur, empty] of [["cx-meetings", st.meetingsDb, "— Choisis ta base de réunions —"], ["cx-tasks", st.tasksDb, "— Aucune —"]]) {
-        const sel = $(id);
-        sel.innerHTML = "";
-        sel.add(new Option(t(empty), ""));
-        for (const d of r.databases) sel.add(new Option(d.name, d.id));
-        sel.value = r.databases.some((d) => d.id === cur) ? cur : "";
-        if (window.richSelect) window.richSelect(sel);
-      }
-      if (!r.databases.length) msg("Aucune base visible : ajoute « Jarvis » aux connexions de ta page dans Notion, puis actualise.", true);
-    };
-    const load = async () => {
-      step(!!c.hasToken);
-      if (!c.hasToken) return;
-      msg("Lecture de tes listes Notion…");
-      const r = await api("GET", "/api/connectors/" + c.id);
-      if (!$("cx-state") || current !== c.id) return;   // another panel was opened meanwhile
-      if (r.error) return msg(r.error, true);
-      const st = r.notion || {};
-      msg(st.error || "", !!st.error);
-      state(st);
-      fields(st);
-      await dbs(st);
-    };
-    $("cx-connect").addEventListener("click", async () => {
-      const token = $("cx-token").value.trim();
-      if (!token) return msg("Colle d'abord le secret de ton intégration.", true);
-      $("cx-connect").disabled = true;
-      msg("Vérification…");
-      const r = await api("PUT", "/api/connectors/" + c.id, { token });
-      if ($("cx-connect")) $("cx-connect").disabled = false;
-      if (r.error) return msg(r.error, true);
-      c = updated(r);
-      $("cx-token").value = "";
-      load();
-    });
-    for (const [id, key] of [["cx-meetings", "meetingsDb"], ["cx-tasks", "tasksDb"]]) {
-      $(id).addEventListener("change", async () => {
-        msg("Lecture de la base…");
-        const r = await api("PUT", "/api/connectors/" + c.id, { [key]: $(id).value });
-        if (r.error) return msg(r.error, true);
-        c = updated(r);
-        const st = r.notion || {};
-        state(st);
-        fields(st);
-        msg(st.error || st.tasksError || "✓ Enregistré", !!(st.error || st.tasksError));
-      });
-    }
-    $("cx-refresh").addEventListener("click", () => { msg("Actualisation…"); load(); });
-    $("cx-rekey").addEventListener("click", () => { $("cx-step1").hidden = false; $("cx-token").focus(); });
-    load();
+  const STEPS = {
+    slack: ["Sur api.slack.com/apps, clique « Create New App » > « From scratch » et choisis ton espace de travail.", "Dans « Incoming Webhooks », active l'option, puis « Add New Webhook to Workspace » et choisis le canal.", "Copie l'adresse (https://hooks.slack.com/services/…) et colle-la ci-dessous."],
+    discord: ["Dans Discord : réglages du salon > Intégrations > Webhooks > Nouveau webhook, puis copie son adresse."],
+    teams: ["Dans Teams : ⋯ du canal > Workflows > le modèle qui publie dans un canal à la réception d'un webhook, puis copie l'adresse."],
+    gchat: ["Dans Google Chat : nom de l'espace > Applications et intégrations > Webhooks, puis copie l'adresse."],
+    webhook: ["n8n : ajoute un nœud « Webhook » (méthode POST), copie la « Production URL » et active le workflow.", "Make : module « Webhooks » > « Custom webhook », puis copie l'adresse.", "Zapier : déclencheur « Webhooks by Zapier » > « Catch Hook », puis copie l'adresse."],
+  };
+  function hookPanel(box, c) {
+    const hook = c.type === "webhook", ol = el(STEPS[c.type].length > 1 && !hook ? "ol" : "ul", "steps");
+    for (const s of STEPS[c.type]) ol.append(el("li", "", s));
+    const url = input("password", "", c.hasUrl ? "Adresse enregistrée (cachée)" : "https://…");
+    const desc = own(el("textarea")); desc.rows = 3; desc.value = c.description || "";
+    if (hook) desc.placeholder = t("Exemple : quand je demande d'ajouter une tâche. Champs : titre, échéance (AAAA-MM-JJ), projet.");
+    const method = el("select"); method.append(new Option(t("POST (les informations dans le corps, en JSON)"), "POST"), new Option(t("GET (les informations dans l'adresse)"), "GET")); method.value = c.method || "POST";
+    box.append(ol, field("Adresse du webhook", url), field("Quand Jarvis doit-il s'en servir ?", desc));
+    if (hook) { box.append(field("Méthode", method)); if (window.richSelect) window.richSelect(method); }
+    box.append(btn("pill-btn primary svc-save", c.id ? "Enregistrer" : "Connecter", () => {
+      if (!url.value.trim() && !c.hasUrl) return say("Colle d'abord l'adresse.", true);
+      save(c, { url: url.value, description: desc.value, ...(hook ? { method: method.value } : {}) });
+    }));
+    if (c.id && !hook) toMeetings(box);
   }
 
-  const SLACK_STEPS = [
-    "Sur api.slack.com/apps, clique « Create New App » > « From scratch » et choisis ton espace de travail.",
-    "Dans « Incoming Webhooks », active l'option, puis « Add New Webhook to Workspace » et choisis le canal.",
-    "Copie l'adresse (https://hooks.slack.com/services/…) et colle-la ci-dessous.",
-  ];
-  const WEBHOOK_STEPS = [
-    "n8n : ajoute un nœud « Webhook » (méthode POST), copie la « Production URL » et active le workflow.",
-    "Make : module « Webhooks » > « Custom webhook », puis copie l'adresse.",
-    "Zapier : déclencheur « Webhooks by Zapier » > « Catch Hook », puis copie l'adresse.",
-  ];
-
-  function hookPanel(panel, c) {
-    const slack = c.type === "slack";
-    panel.innerHTML = `
-      <p class="muted">${slack ? "Jarvis publie le titre, la date et les notes améliorées d'une réunion dans ce canal." : "Jarvis envoie à ce webhook le titre, la date, les participants, les notes améliorées, tes notes et la transcription."}</p>
-      <ol class="steps">${(slack ? SLACK_STEPS : WEBHOOK_STEPS).map((s) => "<li>" + esc(s) + "</li>").join("")}</ol>
-      <div class="field"><span class="field-label">${slack ? "Adresse du webhook Slack" : "Adresse du webhook"} <span class="muted small">(gardée dans MES_CLES.txt)</span></span>
-        <div class="row"><input id="cx-url" type="password" autocomplete="off" placeholder="${slack ? "https://hooks.slack.com/services/…" : "https://…/webhook/…"}" /></div></div>
-      ${slack ? "" : '<div class="field"><span class="field-label">Méthode</span><div class="row"><select id="cx-method"><option value="POST">POST (les informations dans le corps, en JSON)</option><option value="GET">GET (les informations dans l\'adresse)</option></select></div></div>'}
-    ` + commonFoot('<button type="button" id="cx-test" class="pill-btn">Envoyer un test</button><button type="button" id="cx-save" class="pill-btn primary">Enregistrer</button>');
-    wireCommon(c);
-    const fill = (x) => {
-      $("cx-url").value = "";
-      if (x.hasUrl) $("cx-url").placeholder = t("Adresse enregistrée (cachée)");
-      $("cx-test").hidden = !x.hasUrl;
-      if (!slack) $("cx-method").value = x.method || "POST";
-      msg(x.ready ? "✓ Prêt à envoyer" : "");
-    };
-    if (!slack && window.richSelect) window.richSelect($("cx-method"));
-    fill(c);
-    $("cx-save").addEventListener("click", async () => {
-      msg("Enregistrement…");
-      const body = { url: $("cx-url").value };
-      if (!slack) body.method = $("cx-method").value;
-      const r = await api("PUT", "/api/connectors/" + c.id, body);
-      if (r.error) return msg(r.error, true);
-      fill(updated(r));
-      msg("✓ Enregistré. Clique sur « Envoyer un test » pour vérifier.");
-    });
+  function brevoPanel(box, on) {
+    const key = input("password", "", on ? "Valeur enregistrée (cachée)" : "xkeysib-…"), from = input("email", brevo.senderEmail, "toi@exemple.fr"), name = input("text", brevo.senderName);
+    box.append(el("p", "muted small", "Clé API : Brevo > SMTP & API > Clés API. L'adresse d'expéditeur doit être validée dans Brevo."), field("Clé API", key), field("Adresse d'expéditeur", from), field("Nom affiché", name));
+    box.append(btn("pill-btn primary svc-save", on ? "Enregistrer" : "Connecter", async () => {
+      if (!on && !key.value.trim()) return say("Colle d'abord la clé.", true);
+      const r = await api("PUT", "/api/tools/brevo", { key: key.value, senderEmail: from.value, senderName: name.value });
+      if (r.error) return say(r.error, true);
+      await load(); service("brevo"); say("✓ Enregistré");
+    }));
+    if (on) foot(box, { remove: "/api/tools/brevo" });
   }
 
-  async function loadConnectors() {
-    const r = await api("GET", "/api/connectors");
-    if (r.error) return;
-    list = r.connectors || [];
-    renderCards();
-    render();
-    if (window.loadMcpServers) window.loadMcpServers();
+  // id: open the page that connects this service (the "Un service manque" card)
+  async function show(id) {
+    query = ""; tab = "std";
+    const now = screen();
+    await load();
+    if (view !== now) return;
+    if (id && CATALOG[id]) connect(id); else home();
   }
-
-  renderCards();
-  $("set-nav").addEventListener("click", (e) => { if (e.target.closest('[data-sec="connecteurs"]')) loadConnectors(); });
-
-  window.loadConnectors = loadConnectors;
+  $("set-nav").addEventListener("click", (e) => { if (e.target.closest('[data-sec="connecteurs"]')) show(); });
+  window.loadConnectors = (id) => show(typeof id === "string" ? id : "");
 })();
