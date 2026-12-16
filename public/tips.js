@@ -29,6 +29,7 @@
     { id: "quick-note", text: "Dis « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée." },
     { id: "memory", text: "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages." },
     { id: "past-conversations", text: "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰)." },
+    { id: "past-by-date", text: "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion." },
     { id: "skills", text: "Explique une tâche à Jarvis puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire." },
     { id: "learn-ask", text: "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul." },
     { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },

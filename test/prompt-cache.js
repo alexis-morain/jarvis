@@ -21,9 +21,13 @@ const providers = require("../providers");
   assert.strictEqual(r.text, "ok");
   assert.deepStrictEqual(sent.body.system, [
     { type: "text", text: "STABLE", cache_control: { type: "ephemeral" } },
-    { type: "text", text: "VARIABLE" },
+    { type: "text", text: "VARIABLE", cache_control: { type: "ephemeral" } },
   ]);
   assert.deepStrictEqual(r.usage, { prompt: 950, cached: 900, out: 0 });
+  // #491: the history is cached up to the message before the last question, which carries what changes
+  const long = [{ role: "user", text: "a" }, { role: "assistant", text: "b" }, { role: "user", text: "c" }];
+  await providers.chat("anthropic", {}, "k", "claude-haiku-4-5", ["STABLE", ""], long);
+  assert.deepStrictEqual(sent.body.messages.map((m) => m.content), ["a", [{ type: "text", text: "b", cache_control: { type: "ephemeral" } }], "c"]);
   // an empty variable part is not sent (the API refuses empty text blocks)
   await providers.chat("anthropic", {}, "k", "claude-haiku-4-5", ["STABLE", ""], history);
   assert.strictEqual(sent.body.system.length, 1);

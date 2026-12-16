@@ -405,7 +405,6 @@ I18N_PACKS.ja = {
     "Avec un compte payant :": "有料アカウント：",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP サーバー（プラグイン）",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP サーバーは Jarvis に新しいツール（ファイル、GitHub、予定表、データベースなど）を追加します。Jarvis は呼び出しごとにチャットで提案し、「確認」を押すまで何も実行しません。ツールが返す内容は信頼できないデータとして扱われます。",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "コマンドで起動するサーバーは、あなたの権限でこのコンピューター上で動きます。信頼できるサーバーだけを追加してください。",
     "Serveurs MCP": "MCP サーバー",
     "+ Ajouter un serveur MCP": "+ MCP サーバーを追加",
@@ -1705,7 +1704,6 @@ I18N_PACKS.ja = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "記憶されませんでした（指示のように見えます）：$1",
     "^Pas retenu, adresse web suspecte : (.+)$": "記憶されませんでした（不審なウェブアドレス）：$1",
     "^Pas retenu, caractères invisibles : (.+)$": "記憶されませんでした（見えない文字）：$1",
-    "^Lu : conversations passées « (.+) »$": "読み取り：過去の会話「$1」",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "拒否しました：「$1」は「常に禁止」リストにあります（設定 > パソコンの操作）。",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "$1 にリマインダーを設定：$2",
@@ -2391,4 +2389,15 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "忘れていません、複数の記憶が該当します：$1",
   "^Pas oublié, aucun souvenir ne correspond : (.+)$": "忘れていません、該当する記憶がありません：$1",
   "^Archivé : (.+)$": "アーカイブ：$1",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP サーバーは Jarvis に新しいツール（ファイル、GitHub、予定表、データベースなど）を追加します。読み取り専用のツールは Jarvis が自動で使い、それ以外は「確認」を押すまで実行されません。ツールの返す内容は信頼できないデータとして扱われます。",
+  "Lecture seule : sans me demander": "読み取り専用：確認なしで使う",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "「読み取り専用」はサーバーの申告です。ウェブページ、ファイルなど外部の内容を読んだ後は、Jarvis はそれでも確認します。",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "「昨日は何の話をしてた？」「見積もりの件、何に決めた？」と聞いてみて：Jarvis は日付で会話を、そして会議での発言すべてを検索します。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Lu : conversation « (.+) »$": "読み取り：会話「$1」",
+  "^Lu : réunions (.+)$": "読み取り：会議 $1",
+  "^Lu : conversations passées (.+)$": "読み取り：過去の会話 $1",
 });

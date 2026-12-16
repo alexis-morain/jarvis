@@ -1,12 +1,15 @@
-// Long conversations (#220): past LIMIT messages, the start is summarized once instead of silently dropped.
+// Long conversations (#220): past LIMIT messages or CHARS characters (#491), the start is summarized once instead of silently dropped.
 // The summary is cached in the session file (summary, summarizedUpTo, summaryCheck) and redone only when
 // another STEP messages have left the recent part, so the start of the history stays the same from one
 // question to the next (cache, #199). Inspired by Hermes Agent's context compressor (MIT).
 const fs = require("fs");
 
 const LIMIT = 40;           // messages sent as they are, at most
-const KEEP = 20;            // recent messages never summarized
-const MSG_MAX = 2000;       // characters of one message given to the summary
+const KEEP = 20;            // recent messages kept as they are, at most
+const CHARS = 40000;        // characters sent as they are, at most
+const KEEP_CHARS = 16000;   // characters of the recent messages kept, at most...
+const KEEP_MIN = 4;         // ...but never fewer messages: a pasted text is often asked about twice
+const MSG_MAX = 2000;       // characters of one message given to the summary, more when there are few messages
 const INPUT_MAX = 30000;    // characters of the whole summary request
 const SUMMARY_MAX = 2500;   // characters of the summary kept
 
@@ -25,9 +28,18 @@ function check(history, upTo) {
   return upTo + "-" + (h >>> 0).toString(36);
 }
 
-// Where the recent part starts: a question (role user), at most KEEP messages from the end.
+const sizeOf = (history, from = 0) => history.slice(from).reduce((n, m) => n + String((m && m.text) || "").length, 0);
+const tooBig = (history, from = 0) => history.length - from > LIMIT || sizeOf(history, from) > CHARS;
+
+// Where the recent part starts: a question (role user), at most KEEP messages and about KEEP_CHARS from the end.
 function cutPoint(history) {
-  for (let i = history.length - KEEP; i > 0; i--) if (history[i] && history[i].role === "user") return i;
+  let start = history.length, size = 0;
+  while (start > 0 && history.length - start < KEEP) {
+    size += String(history[start - 1].text || "").length;
+    if (size > KEEP_CHARS && history.length - start >= KEEP_MIN) break;
+    start--;
+  }
+  for (let i = start; i > 0; i--) if (history[i] && history[i].role === "user") return i;
   return 0;
 }
 
@@ -36,7 +48,8 @@ const clean = (t) => String(t || "").replace(/\[\[/g, "[ [").replace(/\]\]/g, "]
 // The summary request: previous summary, then the messages it does not cover yet.
 function request(history, from, to, previous) {
   let text = previous ? `RÉSUMÉ PRÉCÉDENT :\n${previous}\n\nNOUVEAUX MESSAGES :\n` : "MESSAGES :\n";
-  const lines = history.slice(from, to).map((m) => `${m.role === "user" ? "Utilisateur" : "Jarvis"} : ${String(m.text || "").slice(0, MSG_MAX)}`);
+  const max = Math.max(MSG_MAX, Math.floor(INPUT_MAX / Math.max(1, to - from)));
+  const lines = history.slice(from, to).map((m) => `${m.role === "user" ? "Utilisateur" : "Jarvis"} : ${String(m.text || "").slice(0, max)}`);
   let body = lines.join("\n");
   if (body.length > INPUT_MAX) body = "…\n" + body.slice(-INPUT_MAX);
   return text + body;
@@ -53,14 +66,14 @@ function withSummary(history, summary, upTo) {
 // -> { messages, summarized: number of messages summarized, fresh: a new summary was written }
 // cached: the session as saved ({ summary, summarizedUpTo, summaryCheck }); summarize(system, text) -> string | null.
 async function prepare(history, { cached = null, summarize, save = () => {} } = {}) {
-  if (history.length <= LIMIT) return { messages: history, summarized: 0, fresh: false };
+  if (!tooBig(history)) return { messages: history, summarized: 0, fresh: false };
   const target = cutPoint(history);
   if (!target) return { messages: history.slice(-LIMIT), summarized: 0, fresh: false };
   const c = cached && typeof cached.summary === "string" && cached.summary ? cached : null;
   const upTo = c ? Number(c.summarizedUpTo) || 0 : 0;
   const valid = c && upTo > 0 && upTo <= target && c.summaryCheck === check(history, upTo) && history[upTo] && history[upTo].role === "user";
-  // still enough room: the cached summary is reused as it is
-  if (valid && history.length - upTo <= LIMIT) return { messages: withSummary(history, c.summary, upTo), summarized: upTo, fresh: false };
+  // still enough room, or nothing more to summarize: the cached summary is reused as it is
+  if (valid && (upTo === target || !tooBig(history, upTo))) return { messages: withSummary(history, c.summary, upTo), summarized: upTo, fresh: false };
   let out = null;
   try { out = await summarize(SYSTEM, request(history, valid ? upTo : 0, target, valid ? c.summary : "")); } catch (_) {}
   const summary = clean(out);

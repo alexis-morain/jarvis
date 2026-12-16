@@ -385,7 +385,6 @@ I18N_PACKS.de = {
     "Gratuit dans les limites de l'offre gratuite.": "Kostenlos im Rahmen des kostenlosen Angebots.",
     "Avec un compte payant :": "Mit einem kostenpflichtigen Konto:",
     "Serveurs MCP (plugins)": "MCP-Server (Plugins)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Ein MCP-Server bringt Jarvis neue Werkzeuge (Dateien, GitHub, Kalender, Datenbank…). Jarvis schlägt dir jeden Aufruf im Gespräch vor; nichts läuft, bevor du auf „Bestätigen“ klickst. Was ein Werkzeug zurückgibt, wird als nicht vertrauenswürdige Daten behandelt.",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "Ein per Befehl gestarteter Server läuft mit deinen Rechten auf deinem Computer: Füge nur vertrauenswürdige Server hinzu.",
     "Serveurs MCP": "MCP-Server",
     "+ Ajouter un serveur MCP": "+ MCP-Server hinzufügen",
@@ -1941,7 +1940,6 @@ I18N_PACKS.de = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "Nicht gemerkt, sieht aus wie eine Anweisung: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "Nicht gemerkt, verdächtige Webadresse: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "Nicht gemerkt, unsichtbare Zeichen: $1",
-    "^Lu : conversations passées « (.+) »$": "Gelesen: frühere Unterhaltungen „$1“",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Abgelehnt: „$1“ steht in deiner Liste „Nie“ (Einstellungen > Computersteuerung).",
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "Erinnerung für $1 geplant: $2",
     "^Rappel planifié (.+?) : (.+)$": "Erinnerung geplant $1: $2",
@@ -2265,4 +2263,15 @@ Object.assign(I18N_PACKS.de.rules, {
   "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "Nicht vergessen, mehrere Erinnerungen passen: $1",
   "^Pas oublié, aucun souvenir ne correspond : (.+)$": "Nicht vergessen, keine Erinnerung passt: $1",
   "^Archivé : (.+)$": "Archiviert: $1",
+});
+Object.assign(I18N_PACKS.de.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Ein MCP-Server bringt Jarvis neue Werkzeuge (Dateien, GitHub, Kalender, Datenbank…). Werkzeuge, die nur lesen, nutzt Jarvis selbstständig; bei allen anderen passiert nichts, bevor du „Bestätigen“ klickst. Was ein Werkzeug zurückgibt, gilt als nicht vertrauenswürdig.",
+  "Lecture seule : sans me demander": "Nur lesen: ohne mich zu fragen",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "„Nur lesen“ gibt der Server an. Nach dem Lesen einer Webseite, einer Datei oder anderer fremder Inhalte fragt Jarvis trotzdem nach.",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "Frag „Worüber haben wir gestern gesprochen?“ oder „Was haben wir zum Angebot beschlossen?“: Jarvis sucht nach Datum in euren Gesprächen und in allem, was in Besprechungen gesagt wurde.",
+});
+Object.assign(I18N_PACKS.de.rules, {
+  "^Lu : conversation « (.+) »$": "Gelesen: Gespräch „$1“",
+  "^Lu : réunions (.+)$": "Gelesen: Besprechungen $1",
+  "^Lu : conversations passées (.+)$": "Gelesen: frühere Gespräche $1",
 });

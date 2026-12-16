@@ -197,7 +197,8 @@ Everything is in **Settings > Connectors and tools > MCP servers (plugins)**:
 - **Import from…** looks for the servers already set up on your computer and lets you tick the ones to import: **Claude Desktop** (`claude_desktop_config.json`), **Claude Code** (`~/.claude.json` and the `.mcp.json` of the projects it knows), **ChatGPT** desktop (it shares the Codex configuration, `~/.codex/config.toml`) and **Mistral Vibe** (`~/.vibe/config.toml`). Those apps' files are never changed. Servers that sign in with OAuth and the older "SSE" type are not supported yet; extensions installed from the Claude Desktop app (and not in its file) are not visible.
 - Click a server to **turn it on or off**, see its **tools**, change its settings, **Test** it or **Disconnect** it.
 
-**Nothing runs without you**: when an MCP tool can help, Jarvis suggests it in the conversation ("Suggested action: …") with its parameters; it only runs after **Confirm** (or saying "oui"). Jarvis then answers you with the result.
+**Reads by itself, asks for the rest**: a tool its server declares **read-only** (search Notion, read a page…) is used at once, without a card; Jarvis tells you where the answer comes from. To take back control, untick "Read-only: without asking me" under the tool. All the others are suggested in the conversation ("Suggested action: …") with their parameters, and only run after **Confirm** (or saying "oui").
+**Even for a read-only tool, Jarvis asks you** when it has just read outside content: a web page, an attached file, your screen, a past conversation or the result of another MCP tool. Reading your meetings does not count.
 **Safeguards**: what a tool returns is treated as untrusted data, never as an order; any action proposed right after it is marked "untrusted content" and must be confirmed again, and whatever Jarvis would like to remember from it always goes through a card to approve, which names the source. A server started by a command runs on your computer with your rights: only add servers you trust. It stops after 10 minutes without a call, and always with Jarvis.
 **Secrets**: environment variable and header values go into `MES_CLES.txt` (lines `CONNECTOR_<ID>_ENV_…` and `CONNECTOR_<ID>_HEADER_…`), never into `mcp.json` or the log; the settings page only shows their names.
 
@@ -317,7 +318,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 | Installing the local engine | Nothing about you: Jarvis downloads the transcription engine and its model once | GitHub (whisper.cpp) and Hugging Face (the model) | Don't pick **Private, on your computer** |
 | Calendar | Nothing: Jarvis reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |
 | Sharing a note, tools | What you chose to send, after you click **Send** or **Confirm** | The connected service: Notion, Slack, Teams, Discord, Google Chat, your e-mail server, Brevo, your webhooks | Nothing is sent without your click |
-| MCP plugins | The parameters of the suggested tool, after you click **Confirm**; its result then goes to the chosen AI | The MCP server: a program on your computer, or the web address you gave | Nothing is sent without your click; turn off or disconnect the server |
+| MCP plugins | The parameters of the tool, after you click **Confirm**, or at once for a read-only tool; its result then goes to the chosen AI | The MCP server: a program on your computer, or the web address you gave | Untick "Read-only: without asking me" so that nothing is sent without your click; turn off or disconnect the server |
 | Updates | An anonymous request (no key, no notes, no identifier) | GitHub | Turn it off in Settings > General > Updates |
 
 Keep in mind:

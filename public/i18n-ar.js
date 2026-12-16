@@ -405,7 +405,6 @@ I18N_PACKS.ar = {
     "Avec un compte payant :": "بحساب مدفوع:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "خوادم MCP (إضافات)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "يضيف خادم MCP أدوات جديدة إلى Jarvis (ملفات، GitHub، تقويم، قاعدة بيانات…). يقترح Jarvis كل استدعاء في المحادثة؛ لا يُنفَّذ شيء قبل أن تضغط «تأكيد». ما تعيده الأداة يُعامَل كبيانات غير موثوقة.",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "الخادم الذي يُشغَّل بأمر يعمل على حاسوبك بصلاحياتك: لا تُضف إلا خوادم موثوقة.",
     "Serveurs MCP": "خوادم MCP",
     "+ Ajouter un serveur MCP": "+ إضافة خادم MCP",
@@ -1705,7 +1704,6 @@ I18N_PACKS.ar = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "لم يُحفظ، يبدو كتعليمات: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "لم يُحفظ، عنوان ويب مريب: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "لم يُحفظ، أحرف غير مرئية: $1",
-    "^Lu : conversations passées « (.+) »$": "قُرئ: المحادثات السابقة «$1»",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "مرفوض: «$1» موجود في قائمتك «أبداً» (الإعدادات > التحكم في الكمبيوتر).",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "تذكير في $1: $2",
@@ -2391,4 +2389,15 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "لم يُنسَ، عدة ذكريات مطابقة: $1",
   "^Pas oublié, aucun souvenir ne correspond : (.+)$": "لم يُنسَ، لا توجد ذكرى مطابقة: $1",
   "^Archivé : (.+)$": "أُرشف: $1",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "يضيف خادم MCP أدوات جديدة إلى Jarvis (ملفات، GitHub، تقويم، قاعدة بيانات…). يستخدم Jarvis أدوات القراءة فقط من تلقاء نفسه؛ أما غيرها فلا يُنفَّذ شيء قبل أن تضغط «تأكيد». ما تعيده الأداة يُعامل كبيانات غير موثوقة.",
+  "Lecture seule : sans me demander": "قراءة فقط: دون سؤالي",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "«قراءة فقط» يصرّح بها الخادم. ومع ذلك يطلب Jarvis موافقتك بعد قراءة صفحة ويب أو ملف أو أي محتوى خارجي آخر.",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "اسأل «عمّ كنا نتحدث أمس؟» أو «ماذا قررنا بشأن عرض السعر؟»: يبحث Jarvis حسب التاريخ في محادثاتكما وفي كل ما قيل في الاجتماعات.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Lu : conversation « (.+) »$": "قُرئ: محادثة «$1»",
+  "^Lu : réunions (.+)$": "قُرئ: اجتماعات $1",
+  "^Lu : conversations passées (.+)$": "قُرئ: محادثات سابقة $1",
 });

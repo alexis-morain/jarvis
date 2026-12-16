@@ -405,7 +405,6 @@ I18N_PACKS.bn = {
     "Avec un compte payant :": "পেইড অ্যাকাউন্টে:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP সার্ভার (প্লাগইন)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP সার্ভার Jarvis-কে নতুন টুল দেয় (ফাইল, GitHub, ক্যালেন্ডার, ডেটাবেস…)। Jarvis প্রতিটি কল চ্যাটে প্রস্তাব করে; তুমি «নিশ্চিত করো» না চাপা পর্যন্ত কিছুই হয় না। টুল যা ফেরত দেয় তা অবিশ্বস্ত ডেটা হিসেবে ধরা হয়।",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "কমান্ড দিয়ে চালু হওয়া সার্ভার তোমার কম্পিউটারে তোমার অধিকার নিয়ে চলে: শুধু বিশ্বস্ত সার্ভার যোগ করো।",
     "Serveurs MCP": "MCP সার্ভার",
     "+ Ajouter un serveur MCP": "+ MCP সার্ভার যোগ করো",
@@ -1705,7 +1704,6 @@ I18N_PACKS.bn = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "মনে রাখা হয়নি, নির্দেশের মতো দেখায়: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "মনে রাখা হয়নি, সন্দেহজনক ওয়েব ঠিকানা: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "মনে রাখা হয়নি, অদৃশ্য অক্ষর: $1",
-    "^Lu : conversations passées « (.+) »$": "পড়া হয়েছে: পুরোনো কথোপকথন “$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "প্রত্যাখ্যাত: “$1” তোমার “কখনো নয়” তালিকায় আছে (সেটিংস > কম্পিউটার নিয়ন্ত্রণ)।",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "$1-এ রিমাইন্ডার: $2",
@@ -2391,4 +2389,15 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "ভোলা হয়নি, একাধিক স্মৃতি মেলে: $1",
   "^Pas oublié, aucun souvenir ne correspond : (.+)$": "ভোলা হয়নি, কোনো স্মৃতি মেলে না: $1",
   "^Archivé : (.+)$": "আর্কাইভ করা হয়েছে: $1",
+});
+Object.assign(I18N_PACKS.bn.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "একটি MCP সার্ভার Jarvis-কে নতুন টুল দেয় (ফাইল, GitHub, ক্যালেন্ডার, ডেটাবেস…)। শুধু পড়ার টুলগুলো Jarvis নিজে ব্যবহার করে; বাকি সবের জন্য তোমার “নিশ্চিত করো”-র আগে কিছুই চলে না। টুল যা ফেরত দেয় তা অবিশ্বস্ত ডেটা হিসেবে ধরা হয়।",
+  "Lecture seule : sans me demander": "শুধু পড়া: আমাকে না জিজ্ঞেস করে",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "“শুধু পড়া” সার্ভার নিজে জানায়। ওয়েব পেজ, ফাইল বা অন্য বাইরের কিছু পড়ার পর Jarvis তবুও তোমার অনুমতি চায়।",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "জিজ্ঞেস করো “গতকাল আমরা কী নিয়ে কথা বলছিলাম?” বা “কোটেশনের জন্য কী ঠিক হলো?”: Jarvis তারিখ ধরে তোমাদের কথোপকথনে এবং মিটিংয়ে বলা সবকিছুতে খোঁজে।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Lu : conversation « (.+) »$": "পড়া হয়েছে: কথোপকথন “$1”",
+  "^Lu : réunions (.+)$": "পড়া হয়েছে: মিটিং $1",
+  "^Lu : conversations passées (.+)$": "পড়া হয়েছে: আগের কথোপকথন $1",
 });

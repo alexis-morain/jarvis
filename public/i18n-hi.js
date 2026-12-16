@@ -405,7 +405,6 @@ I18N_PACKS.hi = {
     "Avec un compte payant :": "सशुल्क खाते के साथ:",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP सर्वर (प्लगइन)",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP सर्वर Jarvis को नए टूल देता है (फ़ाइलें, GitHub, कैलेंडर, डेटाबेस…)। Jarvis हर कॉल चैट में प्रस्तावित करता है; जब तक तुम «पुष्टि करें» नहीं दबाते, कुछ नहीं होता। टूल जो लौटाता है उसे अविश्वसनीय डेटा माना जाता है।",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "कमांड से चलने वाला सर्वर तुम्हारे कंप्यूटर पर तुम्हारे अधिकारों के साथ चलता है: केवल भरोसेमंद सर्वर जोड़ो।",
     "Serveurs MCP": "MCP सर्वर",
     "+ Ajouter un serveur MCP": "+ MCP सर्वर जोड़ें",
@@ -1705,7 +1704,6 @@ I18N_PACKS.hi = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "याद नहीं रखा, निर्देश जैसा लगता है: $1",
     "^Pas retenu, adresse web suspecte : (.+)$": "याद नहीं रखा, संदिग्ध वेब पता: $1",
     "^Pas retenu, caractères invisibles : (.+)$": "याद नहीं रखा, अदृश्य अक्षर: $1",
-    "^Lu : conversations passées « (.+) »$": "पढ़ा: पुरानी बातचीत “$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "अस्वीकृत: “$1” तुम्हारी “कभी नहीं” सूची में है (सेटिंग > कंप्यूटर नियंत्रण)।",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "$1 बजे का रिमाइंडर: $2",
@@ -2391,4 +2389,15 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "नहीं भुलाया, कई यादें मेल खाती हैं: $1",
   "^Pas oublié, aucun souvenir ne correspond : (.+)$": "नहीं भुलाया, कोई याद मेल नहीं खाती: $1",
   "^Archivé : (.+)$": "संग्रहित: $1",
+});
+Object.assign(I18N_PACKS.hi.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP सर्वर Jarvis को नए टूल देता है (फ़ाइलें, GitHub, कैलेंडर, डेटाबेस…)। केवल पढ़ने वाले टूल Jarvis खुद इस्तेमाल करता है; बाकी सब के लिए तुम्हारे “पुष्टि करें” से पहले कुछ नहीं चलता। टूल जो लौटाता है उसे अविश्वसनीय डेटा माना जाता है।",
+  "Lecture seule : sans me demander": "केवल पढ़ना: मुझसे पूछे बिना",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "“केवल पढ़ना” सर्वर खुद बताता है। वेब पेज, फ़ाइल या कोई और बाहरी सामग्री पढ़ने के बाद Jarvis फिर भी तुमसे पूछता है।",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "पूछो “कल हम किस बारे में बात कर रहे थे?” या “कोटेशन के लिए क्या तय हुआ?”: Jarvis तुम्हारी बातचीत में तारीख से, और मीटिंग में कही गई हर बात में खोजता है।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Lu : conversation « (.+) »$": "पढ़ा: बातचीत “$1”",
+  "^Lu : réunions (.+)$": "पढ़ा: मीटिंग $1",
+  "^Lu : conversations passées (.+)$": "पढ़ा: पुरानी बातचीत $1",
 });

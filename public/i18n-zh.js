@@ -405,7 +405,6 @@ I18N_PACKS.zh = {
     "Avec un compte payant :": "付费账户：",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP 服务器（插件）",
-    "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP 服务器为 Jarvis 带来新工具（文件、GitHub、日程、数据库……）。Jarvis 会在对话中提出每次调用；在你点击“确认”之前不会执行任何操作。工具返回的内容被视为不可信数据。",
     "Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance.": "通过命令启动的服务器会以你的权限在你的电脑上运行：只添加你信任的服务器。",
     "Serveurs MCP": "MCP 服务器",
     "+ Ajouter un serveur MCP": "+ 添加 MCP 服务器",
@@ -1705,7 +1704,6 @@ I18N_PACKS.zh = {
     "^Pas retenu, ressemble à une consigne : (.+)$": "未记住，看起来像指令：$1",
     "^Pas retenu, adresse web suspecte : (.+)$": "未记住，可疑的网址：$1",
     "^Pas retenu, caractères invisibles : (.+)$": "未记住，不可见字符：$1",
-    "^Lu : conversations passées « (.+) »$": "已读取：以前的对话“$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "已拒绝：“$1”在你的“永不允许”列表中（设置 > 电脑控制）。",
     // reminders, scheduled tasks and ntfy notifications (schedule-ui.js, planner.js, scheduler.js, notify.js, #217, #222)
     "^Rappel prévu à (\\d\\S*) : (?!.*\\(fenêtre de Jarvis ouverte\\)$)(.+)$": "已设提醒 $1：$2",
@@ -2391,4 +2389,15 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Pas oublié, plusieurs souvenirs correspondent : (.+)$": "未忘记，有多条记忆符合：$1",
   "^Pas oublié, aucun souvenir ne correspond : (.+)$": "未忘记，没有符合的记忆：$1",
   "^Archivé : (.+)$": "已归档：$1",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+  "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis consulte seul ceux qui ne font que lire ; pour tous les autres, rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP 服务器为 Jarvis 带来新工具（文件、GitHub、日历、数据库……）。只读工具 Jarvis 会自行使用；其他工具在你点击“确认”之前不会执行。工具返回的内容一律视为不可信数据。",
+  "Lecture seule : sans me demander": "只读：无需询问我",
+  "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur.": "“只读”由服务器声明。读取网页、文件或其他外部内容之后，Jarvis 仍会征求你的同意。",
+  "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion.": "试试问“我们昨天聊了什么？”或“报价的事我们定了什么？”：Jarvis 会按日期搜索你们的对话，以及会议中说过的一切。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Lu : conversation « (.+) »$": "已读：对话“$1”",
+  "^Lu : réunions (.+)$": "已读：会议 $1",
+  "^Lu : conversations passées (.+)$": "已读：过去的对话 $1",
 });
