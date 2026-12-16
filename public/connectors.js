@@ -150,7 +150,7 @@
     current = r.connector.id;
     render();
     const row = $("conn-list").querySelector(`[data-id="${current}"]`);
-    if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest", behavior: window.scrollMotion() });
   }
 
   function render() {

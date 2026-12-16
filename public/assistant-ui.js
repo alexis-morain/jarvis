@@ -10,7 +10,7 @@
   let history = [], session = newSession(), at = 0, busy = false, state = { ready: false }, pendingCard = null;
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function scroll() { log.scrollTop = log.scrollHeight; }
+  function scroll(force) { window.TurnUI.follow(log, force); }
   // one Dialogue history entry per conversation with the Assistant (a new capture or "forget" starts another)
   function newSession() {
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
@@ -20,7 +20,7 @@
     const d = el("div", "msg " + role, text);
     if (role === "assistant") d.dataset.noi18n = "";
     log.append(d);
-    scroll();
+    scroll(role === "user");
     return d;
   }
   function note(text) { const d = el("div", "msg system", text); log.append(d); scroll(); return d; }
@@ -178,20 +178,35 @@
   // ---- questions ----
   async function ask(text) {
     text = String(text || "").trim();
-    if (!text || busy) return;
+    if (!text) return;
+    if (busy) { keep(text); return; }
     busy = true;
-    say("user", text);
+    const mine = say("user", text);
     history.push({ role: "user", text });
     const wait = note(T("Je regarde ta fenêtre…"));
-    const r = await post("/api/assistant/chat", { history, session, agentId: agentPicker ? agentPicker.value : "" });
+    const turn = window.TurnUI.listen((step) => { wait.textContent = T(step); });   // each step as it starts (#520)
+    let r;
+    const stop = AbortSignal.timeout(90000);
+    try { r = await (await fetch("/api/assistant/chat", { method: "POST", headers: H, signal: stop, body: JSON.stringify({ history, session, turn: turn.id, agentId: agentPicker ? agentPicker.value : "" }) })).json(); }
+    catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Jarvis ne répond pas : relance-le depuis le menu Démarrer." }; }
+    turn.close();
     wait.remove();
     busy = false;
-    if (r.error) { history.pop(); return r.errorCode === "outOfLimits" ? sayOutOfLimits(r.error) : say("error", T(r.error)); }
-    if (r.casquette) note(T("Casquette : " + r.casquette.name));
-    for (const d of r.delegations || []) note(T(d.error ? "Agent indisponible : " + d.name : "Confié à l'agent : " + d.name));
-    for (const x of r.reads || []) note(T((x.kind === "commande" ? "Lancé : " : "Lu : ") + x.label));
+    if (r.error) {
+      history.pop();
+      const d = r.errorCode === "outOfLimits" ? sayOutOfLimits(r.error) : say("error", T(r.error));
+      // nothing typed is lost (#519): asked again in one click, and back in the box after a reload
+      try { localStorage.setItem(FAILED, text); } catch (_) {}
+      d.append(" ", window.TurnUI.linkBtn("Réessayer", () => { if (busy) return; d.remove(); mine.remove(); ask(text); }));
+      return d;
+    }
+    try { localStorage.removeItem(FAILED); } catch (_) {}
+    for (const d of r.delegations || []) if (d.error) note(T("Agent indisponible : " + d.name));
+    const steps = window.TurnUI.stepsBox(r);
+    if (steps) log.append(steps);
     const shown = r.text || (r.draft ? "" : "…");
-    if (shown) say("assistant", shown);
+    const bubble = shown ? say("assistant", shown) : null;
+    if (bubble && r.sent) { const acts = el("div", "msg-acts"); acts.append(window.TurnUI.sentLink(r.sent)); bubble.append(acts); }
     if (r.draft) draftBox(r.draft);
     for (const p of r.proposals || []) window.showProposal(p, { log, followUp: () => ask(T("Réponds-moi avec le résultat de l'outil.")) });
     // what it keeps (#493): the window is outside content, so a memory is always a card
@@ -212,7 +227,19 @@
   }
 
   const input = $("asst-input");
-  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; input.value = ""; input.style.height = ""; ask(t); });
+  // the text waits in the box while Jarvis answers, and survives a reload (#519)
+  const DRAFT = "jarvis.assistantDraft", FAILED = "jarvis.assistantFailed";
+  const saveDraft = () => { try { if (input.value.trim()) localStorage.setItem(DRAFT, input.value); else localStorage.removeItem(DRAFT); } catch (_) {} };
+  function keep(text) {
+    if (!input.value.trim()) { input.value = text; saveDraft(); }
+    if (waiting && waiting.isConnected) return;
+    waiting = note(T("Jarvis réfléchit encore : ton texte reste ici, envoie-le dès qu'il a répondu."));
+    setTimeout(() => { if (waiting) waiting.remove(); }, 5000);
+  }
+  let waiting = null;
+  try { input.value = localStorage.getItem(DRAFT) || localStorage.getItem(FAILED) || ""; localStorage.removeItem(FAILED); } catch (_) {}
+  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); input.style.height = ""; ask(t); });
+  input.addEventListener("input", saveDraft);
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("asst-form").requestSubmit(); } });
   input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(140, input.scrollHeight) + "px"; });
 
@@ -230,7 +257,7 @@
       let t = "";
       for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
       input.value = t;
-      if (e.results[e.results.length - 1].isFinal) { input.value = ""; ask(t); }
+      if (e.results[e.results.length - 1].isFinal) { input.value = ""; saveDraft(); ask(t); }
     };
     rec.onend = rec.onerror = () => { rec = null; $("asst-mic").classList.remove("on"); };
     rec.start();

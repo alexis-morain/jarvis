@@ -59,6 +59,10 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
 | Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Space to answer it). |
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
+| Fix your last question | Under the question: **Edit** puts it back in the text bar (the old one is removed when you send), **Cancel this exchange** removes it with its answer. An action already done is not undone, and Jarvis reminds you. |
+| Get another answer | Under the last answer: **Redo**, or **Redo with…** to choose another model. |
+| Understand a bad answer | Under the answer, **What was sent**: the model, your profile, the memories, meetings and results the AI had in front of it, with their size. Kept in memory only, for the last 30 answers, keys masked. |
+| Type while Jarvis talks or thinks | If it talks, your message cuts its voice and goes. If it thinks, your text stays in the bar. After an error, **Try again** asks the question again. A draft survives a page reload. |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
 | Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
 | Dictate inside Jarvis | **Hold Ctrl + Windows** in a Jarvis field (Focus, Assistant, the Dialog bar…): the text is written there when you let go, without being sent. In Notes or Réunion, with a note open, it is inserted where the cursor is (or over the selected text). With no field to write in, Jarvis says so and does nothing. |

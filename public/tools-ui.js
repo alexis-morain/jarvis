@@ -390,7 +390,7 @@
       head.textContent = "Tâches Notion : " + a.title;
       card.append(head, window.buildTaskPicker(a.noteId, a.title, true));
       $("log").append(card);
-      $("log").scrollTop = $("log").scrollHeight;
+      window.TurnUI.follow($("log"));
     }
     save(); render();
   };

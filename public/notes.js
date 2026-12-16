@@ -1138,7 +1138,7 @@ $("summary-run").addEventListener("click", async () => {
   if (r.error) summaryError = r.error;
   else { openNote.summary = r.summary; openNote.summaryTemplate = r.summaryTemplate; localStorage.setItem("jarvis.noteView." + id, "enh"); }
   renderSummary();
-  if (!r.error) $("note-summary").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!r.error) $("note-summary").scrollIntoView({ behavior: window.scrollMotion(), block: "start" });
 });
 $("synth-pill").addEventListener("mouseenter", () => loadTplOptions());
 

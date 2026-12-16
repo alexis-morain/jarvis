@@ -473,7 +473,7 @@ class Bubble : Form
         tip.SetToolTip(this, JarvisLauncher.L("Jarvis — cliquez pour ouvrir, Ctrl + clic pour l'Assistant, glissez pour déplacer", "Jarvis — click to open, Ctrl + click for the Assistant, drag to move"));
         spinTimer.Tick += (s, e) =>
         {
-            if (!Visible) return;
+            if (!Visible || Win.ReducedMotion) return;
             angle += 0.045f;
             if (angle > (float)(Math.PI * 2)) angle -= (float)(Math.PI * 2);
             Redraw();
@@ -924,7 +924,8 @@ class CaretSphere : Form
     void Animate()
     {
         if (state == St.Hidden) return;
-        angle += state == St.Transcribing ? 0.09f : 0.045f;
+        bool still = Win.ReducedMotion;
+        if (!still) angle += state == St.Transcribing ? 0.09f : 0.045f;
         if (angle > (float)(Math.PI * 2)) angle -= (float)(Math.PI * 2);
 
         float inc = levelIn;
@@ -933,7 +934,7 @@ class CaretSphere : Form
         bool voiceState = state == St.Hold || state == St.Continuous;
         // Engines that report no volume (Chrome recognition) still get a gentle breathing.
         if (voiceState && (DateTime.UtcNow.Ticks - levelAt) > 4000000) level = Math.Max(level, 0.12f + 0.08f * (float)Math.Sin(angle * 3));
-        if (!voiceState) level = 0;
+        if (!voiceState || still) level = 0;
 
         float dx = target.X - pos.X, dy = target.Y - pos.Y;
         if (Math.Abs(dx) < 1 && Math.Abs(dy) < 1) pos = target;
@@ -3005,6 +3006,24 @@ static class Net
 static class Win
 {
     public static readonly UIntPtr Marker = (UIntPtr)0x4A525653;
+
+    // "Animation effects" turned off in Windows (#521): the spheres stay still. Read again every 5 s.
+    [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, out bool value, uint flags);
+    static bool reducedMotion;
+    static DateTime motionAt = DateTime.MinValue;
+    public static bool ReducedMotion
+    {
+        get
+        {
+            if ((DateTime.UtcNow - motionAt).TotalSeconds > 5)
+            {
+                motionAt = DateTime.UtcNow;
+                bool on;
+                reducedMotion = SystemParametersInfo(0x1042 /*SPI_GETCLIENTAREAANIMATION*/, 0, out on, 0) && !on;
+            }
+            return reducedMotion;
+        }
+    }
 
     public delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
     delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);

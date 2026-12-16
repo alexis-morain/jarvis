@@ -139,7 +139,7 @@
   };
   // What an answer (or a review) brings: the cards in the log, the notices in their corner.
   window.showLearning = (reply, log = document.getElementById("log")) => {
-    for (const p of (reply && reply.learn) || []) if (p && p.id && log) { log.append(window.learnCard(p)); log.scrollTop = log.scrollHeight; }
+    for (const p of (reply && reply.learn) || []) if (p && p.id && log) { log.append(window.learnCard(p)); window.TurnUI.follow(log); }
     for (const l of (reply && reply.learned) || []) window.notifyLearned(l);
   };
 })();

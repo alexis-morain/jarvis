@@ -1883,3 +1883,24 @@ html[data-view="code"] .stage, html[data-view="code"] #new-session-btn, html[dat
 /* the approval modes (#478): the radio beside the first line of its label */
 .pc-modes .check-row { align-items: flex-start; }
 .pc-modes .check-row input { margin-top: 3px; flex: none; }
+
+/* ---- one question and its answer (turn-ui.js, #514, #520, #521, #522) ---- */
+.msg-act { font-size: 0.75rem; color: var(--muted); }
+.msg-act:hover { color: var(--ink); }
+.msg-acts { flex-wrap: wrap; }
+.turn-acts { align-self: flex-end; margin-top: calc(-1 * var(--espace-6)); }
+.turn-model { font-size: 0.75rem; max-width: 220px; }
+.retry-btn { color: inherit; text-decoration: underline; font-size: inherit; }
+.msg.steps-box { align-self: center; background: none; box-shadow: none; color: var(--muted); font-size: 0.82rem; padding: var(--espace-2); }
+.steps-box summary { cursor: pointer; text-align: center; }
+.steps-box ul { margin: var(--espace-4) 0 0; padding-inline-start: 18px; white-space: normal; }
+.new-msg { position: sticky; bottom: var(--espace-4); align-self: center; flex: none; z-index: 2; }
+.sent-box { margin-top: var(--espace-6); font-size: 0.82rem; white-space: normal; }
+.sent-box summary { cursor: pointer; padding: var(--espace-2) 0; }
+.sent-box pre { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.75rem; margin: 0; padding: var(--espace-6); background: var(--fond-surface); border-radius: var(--arrondi-4); }
+.edit-hint { margin: 0 0 var(--espace-4); text-align: center; }
+
+/* "reduce animations" of the system, everywhere (#521); the sphere does it itself (sphere.js) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
