@@ -21,5 +21,11 @@ try {
   assert.strictEqual(list[0].file, path.join("~", ".claude", "agents", "relecteur.md"));
   assert.strictEqual(list[0].persona, "Relit le code\n\nTu relis le code.");
   assert.strictEqual(list[0].description, "Relit le code");
+  // a moved folder (CLAUDE_CONFIG_DIR) is the folder itself: <folder>/agents, <folder>/.claude.json (#518)
+  const moved = path.join(home, "commun", "claude-code");
+  fs.mkdirSync(path.join(moved, "agents"), { recursive: true });
+  fs.writeFileSync(path.join(moved, "agents", "ici.md"), "Je suis ici.");
+  fs.writeFileSync(path.join(moved, ".claude.json"), JSON.stringify({ projects: { [proj]: {} } }));
+  assert.deepStrictEqual(ca.scan({ home, env: { CLAUDE_CONFIG_DIR: moved } }).map((x) => x.name), ["ici", "seo"]);
   console.log("claude-agents: ok");
 } finally { fs.rmSync(home, { recursive: true, force: true }); }

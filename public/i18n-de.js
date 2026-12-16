@@ -2452,3 +2452,14 @@ Object.assign(I18N_PACKS.de.strings, {
   "Équilibré": "Ausgewogen",
   "Précis": "Genau",
 });
+Object.assign(I18N_PACKS.de.strings, {
+  "Revenir en arrière": "Rückgängig machen",
+  "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "{h} an den ursprünglichen Ort zurücklegen? Was seither dazukam, bleibt erhalten. Schließe {h}, bevor du fortfährst.",
+  "{h} : copie et vérification en cours…": "{h}: Kopieren und Prüfen läuft…",
+  "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} ist wieder am ursprünglichen Ort. Der Jarvis-Ordner ist archiviert, nichts wurde gelöscht.",
+  "Ce harnais est déjà à son emplacement d'origine.": "Dieser Harness ist bereits am ursprünglichen Ort.",
+});
+Object.assign(I18N_PACKS.de.rules, {
+  "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "Am ursprünglichen Ort gibt es bereits einen anderen Ordner, nichts wurde geändert: $1",
+  "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "Rückkehr nicht möglich, nichts wurde geändert. Schließe $1 und versuche es erneut ($2).",
+});

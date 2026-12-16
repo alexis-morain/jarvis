@@ -9,10 +9,11 @@ const frontmatter = require("./public/frontmatter");
 const MAX_FILES = 100, MAX_SIZE = 200 * 1024, MAX_PROJECTS = 200;
 
 function dirs({ home = os.homedir(), env = process.env } = {}) {
-  const base = env.CLAUDE_CONFIG_DIR || home;
-  const out = [{ dir: path.join(base, ".claude", "agents"), scope: "" }];
+  // CLAUDE_CONFIG_DIR is the folder itself and holds .claude.json; without it, .claude.json is next to ~/.claude (#518)
+  const base = env.CLAUDE_CONFIG_DIR || path.join(home, ".claude");
+  const out = [{ dir: path.join(base, "agents"), scope: "" }];
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(base, ".claude.json"), "utf8"));
+    const j = JSON.parse(fs.readFileSync(path.join(env.CLAUDE_CONFIG_DIR || home, ".claude.json"), "utf8"));
     for (const p of Object.keys(j.projects || {}).slice(0, MAX_PROJECTS)) out.push({ dir: path.join(p, ".claude", "agents"), scope: path.basename(p) || p });
   } catch (_) {}
   return out;

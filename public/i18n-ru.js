@@ -2578,3 +2578,14 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Équilibré": "Сбалансированная",
   "Précis": "Точная",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+  "Revenir en arrière": "Вернуть как было",
+  "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "Вернуть {h} на исходное место? Всё добавленное с тех пор сохранится. Закрой {h}, прежде чем продолжить.",
+  "{h} : copie et vérification en cours…": "{h}: копирование и проверка…",
+  "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} снова на исходном месте. Папка Jarvis заархивирована, ничего не удалено.",
+  "Ce harnais est déjà à son emplacement d'origine.": "Этот харнесс уже на исходном месте.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "На исходном месте уже есть другая папка, ничего не изменено: $1",
+  "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "Вернуть не удалось, ничего не изменено. Закрой $1 и попробуй ещё раз ($2).",
+});

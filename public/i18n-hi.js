@@ -2578,3 +2578,14 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Équilibré": "संतुलित",
   "Précis": "सटीक",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+  "Revenir en arrière": "वापस जाओ",
+  "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "{h} को उसकी मूल जगह पर लौटाएँ? तब से जो जुड़ा है वह रहेगा। आगे बढ़ने से पहले {h} बंद करो।",
+  "{h} : copie et vérification en cours…": "{h}: कॉपी और जाँच जारी…",
+  "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "{h} अपनी मूल जगह पर लौट आया। Jarvis फ़ोल्डर संग्रहित है, कुछ भी हटाया नहीं गया।",
+  "Ce harnais est déjà à son emplacement d'origine.": "यह हार्नेस पहले से अपनी मूल जगह पर है।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "मूल जगह पर पहले से दूसरा फ़ोल्डर है, कुछ नहीं बदला: $1",
+  "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "वापस नहीं हो सका, कुछ नहीं बदला। $1 बंद करो, फिर कोशिश करो ($2)।",
+});

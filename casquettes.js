@@ -216,7 +216,7 @@ const SCAN_MAX_FILES = 60, SCAN_FILE_MAX = 2e5, SCAN_BODY_MAX = CONSIGNE_MAX + 1
 function scanClaude() {
   const os = require("os");
   const root = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
-  const projects = (() => { try { return Object.keys(JSON.parse(fs.readFileSync(path.join(root, ".claude.json"), "utf8")).projects || {}); } catch (_) { return []; } })();
+  const projects = (() => { try { return Object.keys(JSON.parse(fs.readFileSync(path.join(process.env.CLAUDE_CONFIG_DIR || os.homedir(), ".claude.json"), "utf8")).projects || {}); } catch (_) { return []; } })();
   const files = [];
   const collect = (dir, onlySkillMd, depth) => {
     if (!dir || files.length >= SCAN_MAX_FILES || depth > 3) return;

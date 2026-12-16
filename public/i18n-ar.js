@@ -2578,3 +2578,14 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Équilibré": "متوازن",
   "Précis": "دقيق",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+  "Revenir en arrière": "الرجوع إلى الوضع السابق",
+  "Remettre {h} à son emplacement d'origine ? Ce qui a été ajouté depuis est gardé. Ferme {h} avant de continuer.": "إعادة {h} إلى موقعه الأصلي؟ يُحتفظ بكل ما أُضيف منذ ذلك الحين. أغلق {h} قبل المتابعة.",
+  "{h} : copie et vérification en cours…": "{h}: جارٍ النسخ والتحقق…",
+  "{h} est revenu à son emplacement d'origine. Le dossier Jarvis est archivé, rien n'a été supprimé.": "عاد {h} إلى موقعه الأصلي. أُرشف مجلد Jarvis ولم يُحذف شيء.",
+  "Ce harnais est déjà à son emplacement d'origine.": "هذه الأداة في موقعها الأصلي بالفعل.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Un autre dossier existe déjà à l'emplacement d'origine, rien n'a changé : (.+)$": "يوجد مجلد آخر في الموقع الأصلي، لم يتغير شيء: $1",
+  "^Retour impossible, rien n'a changé\\. Ferme (.+), puis réessaie \\((.*)\\)\\.$": "تعذّر الرجوع، لم يتغير شيء. أغلق $1 ثم أعد المحاولة ($2).",
+});
