@@ -51,7 +51,7 @@ const codeTurns = new Map(), codeModels = new Map();
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.55.0";
+const VERSION = "1.56.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -68,8 +68,10 @@ dictionary.init({ dataDir: DATA_DIR });
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 activity.init({ dataDir: DATA_DIR, secrets: () => Object.values(readKeys()) });
+mcp.onConnected(({ id, service }) => (service === "notion" ? connectors.linkNotion(id).catch((e) => console.error("[Jarvis] Notion :", e.message)) : null));
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+connectors.relink();
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
 // The common folder of the harnesses' skills, agents and memory (harnais-store.js, #372, study #389).
@@ -1233,7 +1235,7 @@ agents.init({
   label: (item) => providers.label(item.provider, item, item.model),
   classify: (id) => (tools.list().tools.some((t) => t.id === id) ? "outils" : localTools.isLocal(id) ? "pc" : (mcp.find(id) ? "mcp:" + mcp.find(id).server.id : null)),
   // allowed: the general settings' ceiling (#309): computer control switched on, the MCP server enabled
-  toolFamilies: () => [{ id: "outils", label: "Outils et webhooks", allowed: true }, { id: "pc", label: "Contrôle de l'ordinateur", allowed: localTools.read().enabled === true },
+  toolFamilies: () => [{ id: "outils", label: "Envoi de messages et d'e-mails", allowed: true }, { id: "pc", label: "Contrôle de l'ordinateur", allowed: localTools.read().enabled === true },
     ...mcp.list().map((s) => ({ id: "mcp:" + s.id, label: "MCP " + s.name, allowed: s.enabled !== false }))],
   onRemove: (id) => memory.archiveAgent(id),   // what only it knew (#499)
   readIdentities: () => readRawSettings().agentIdentities,
@@ -2664,6 +2666,15 @@ const server = http.createServer(async (req, res) => {
       if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
       return sendJson(res, 200, { items: activity.read() });
     }
+    // the browser comes back from a service's consent page (#545): the state, known only to mcp-oauth.js, proves Jarvis asked for it
+    if (url === "/oauth/callback" && req.method === "GET") {
+      const r = await mcp.finishConnection(new URL(req.url, "http://localhost").searchParams);
+      const fr = readSettings().language === "fr", esc = (s) => String(s).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+      const title = r.ok ? (fr ? r.name + " est connecté" : r.name + " is connected") : (fr ? "La connexion n'a pas abouti" : "The connection did not go through");
+      const text = r.ok ? (fr ? "Tu peux fermer cet onglet et revenir dans Jarvis." : "You can close this tab and go back to Jarvis.") : fr ? r.error : "Go back to Jarvis and try again.";
+      res.writeHead(r.ok ? 200 : 400, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'" });
+      return res.end(`<!DOCTYPE html><html lang="${fr ? "fr" : "en"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Jarvis</title><body style="font:17px/1.5 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:16px;background:#fbfaff;color:#1f1835;text-align:center"><main><h1 style="font-weight:600;font-size:26px;color:#5a2fd6">${esc(title)}</h1><p>${esc(text)}</p></main></body></html>`);
+    }
     // MCP servers (#174): they start commands on this computer, so only Jarvis's own page may call these (exact Origin + custom header)
     if (url.startsWith("/api/mcp")) {
       const fromPage = req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET";
@@ -2695,10 +2706,6 @@ const server = http.createServer(async (req, res) => {
       return casquettes.route(req, res, url, { readBody, sendJson });
     }
     if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
-    if (url === "/api/tools" && req.method === "PUT") {
-      const r = tools.add(await readBody(req));
-      return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, ...tools.list() });
-    }
     if (url === "/api/tools/brevo" && req.method === "PUT") {
       const r = tools.setBrevo(await readBody(req));
       return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, ...tools.list() });
@@ -2708,13 +2715,7 @@ const server = http.createServer(async (req, res) => {
       const r = await activity.as(typeof agent === "string" ? agent.slice(0, 60) : "", () => tools.run(String(tool || ""), args));
       return sendJson(res, r.error ? 400 : 200, r);
     }
-    {
-      const mt = url.match(/^\/api\/tools\/([a-z0-9-]{1,40})$/);
-      if (mt && req.method === "DELETE") {
-        const r = tools.remove(mt[1]);
-        return sendJson(res, r.error ? 404 : 200, r.error ? r : { ...r, ...tools.list() });
-      }
-    }
+    if (url === "/api/tools/brevo" && req.method === "DELETE") return sendJson(res, 200, { ...tools.removeBrevo(), ...tools.list() });
 
     if (url === "/api/connectors" && req.method === "GET") return sendJson(res, 200, { connectors: connectors.list() });
     if (url === "/api/connectors" && req.method === "POST") {
@@ -2729,13 +2730,13 @@ const server = http.createServer(async (req, res) => {
         if (!c) return sendJson(res, 404, { error: "Connecteur introuvable." });
         if (!sub && req.method === "GET") {
           const v = connectors.list().find((x) => x.id === id);
-          return sendJson(res, 200, c.type === "notion" ? { ...v, notion: await connector.status(c) } : v);
+          return sendJson(res, 200, c.type === "notion" ? { ...v, notion: await connectors.notion(c).status(c) } : v);
         }
         if (!sub && req.method === "PUT") {
           const r = await connectors.update(id, await readBody(req));
           if (r.error) return sendJson(res, r.status || 400, { error: r.error });
           const fresh = connectors.full(id);
-          return sendJson(res, 200, { ...r, connectors: connectors.list(), ...(fresh.type === "notion" ? { notion: await connector.status(fresh) } : {}) });
+          return sendJson(res, 200, { ...r, connectors: connectors.list(), ...(fresh.type === "notion" ? { notion: await connectors.notion(fresh).status(fresh) } : {}) });
         }
         if (!sub && req.method === "DELETE") {
           const r = connectors.remove(id);
@@ -2746,17 +2747,18 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, r.error ? r.status || 400 : 200, r);
         }
         if (sub === "/databases" && req.method === "GET" && c.type === "notion") {
-          if (!c.token) return sendJson(res, 400, { error: "Notion n'est pas encore branché : ajoute ta clé dans Réglages > Connecteurs et outils." });
+          if (c.mcp) { const r = await connectors.notion(c).databases(c, new URL(req.url, "http://localhost").searchParams.get("q")); return sendJson(res, r.error ? 400 : 200, r); }
+          if (!c.token) return sendJson(res, 400, { error: "Notion n'est pas encore branché : connecte-le dans Réglages > Services." });
           const r = await connector.databases(c.token);
           return sendJson(res, r.error ? 400 : 200, r);
         }
         if (sub === "/search" && req.method === "GET" && c.type === "notion") {
           const qs = new URL(req.url, "http://localhost").searchParams;
-          const r = await connector.searchRelation(c, qs.get("field"), qs.get("q"));
+          const r = await connectors.notion(c).searchRelation(c, qs.get("field"), qs.get("q"));
           return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
         }
         if (sub === "/options" && req.method === "GET" && c.type === "notion") {
-          const r = await connector.options(c, /[?&]refresh=1/.test(req.url));
+          const r = await connectors.notion(c).options(c, /[?&]refresh=1/.test(req.url));
           return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
         }
         return sendJson(res, 405, { error: "Action inconnue." });
@@ -2770,7 +2772,7 @@ const server = http.createServer(async (req, res) => {
         const choice = await readBody(req);
         const c = connectors.full(String(choice.connector || ""));
         if (!c || c.type !== "notion") return sendJson(res, 404, { error: "Connecteur introuvable." });
-        const r = await connector.exportMeeting(c, m, choice);
+        const r = await connectors.notion(c).exportMeeting(c, m, choice);
         sentOut(c, !r.ok);
         if (!r.ok) return sendJson(res, 400, { error: r.error });
         const fresh = meetings.read(me[1]);
@@ -2825,9 +2827,9 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         // the connector chosen in the Send menu, else the one the meeting was filed with (tasks then link to the same pages), else the first with a task base
         const ids = [b.connector, m.exported && m.exported.connector].filter(Boolean);
         const c = ids.map((id) => connectors.full(id)).find((x) => x && x.type === "notion" && x.tasksDb) || connectors.firstFull((x) => x.type === "notion" && x.tasks);
-        if (!c) return sendJson(res, 400, { error: "Choisis ta base de tâches dans Réglages > Connecteurs et outils." });
+        if (!c) return sendJson(res, 400, { error: "Choisis ta base de tâches dans les réglages de l'app Réunions." });
         const sameAsExport = m.exported && m.exported.connector === c.id;
-        const r = await connector.createTasks(c, b.tasks, (sameAsExport && m.exported.values) || {}, m.title || "Réunion");
+        const r = await connectors.notion(c).createTasks(c, b.tasks, (sameAsExport && m.exported.values) || {}, m.title || "Réunion");
         sentOut(c, !r.ok);
         return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
       }
@@ -2838,11 +2840,16 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         const m = meetings.read(mo[1]);
         if (!m) return sendJson(res, 404, { error: "Note introuvable." });
         const c = connectors.full(String((await readBody(req)).connector || ""));
-        if (!c || (c.type !== "slack" && c.type !== "webhook")) return sendJson(res, 404, { error: "Connecteur introuvable." });
+        if (!c || (!connectors.CHAT.includes(c.type) && c.type !== "webhook")) return sendJson(res, 404, { error: "Connecteur introuvable." });
         const enhanced = String(m.summary || "").replace(/◆\s?/g, "");
         const when = m.eventStart || m.startedAt || m.createdAt || null;
         const head = (m.title || "Réunion") + (when ? " — " + new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }) : "");
-        const r = await connectors.post(c, head + "\n\n" + (enhanced || m.notes || "(pas encore de notes)"), {
+        const said = enhanced || m.notes || "(pas encore de notes)";
+        const text = c.template ? connectors.fillTemplate(c.template.body, {
+          titre: m.title || "Réunion", date: when ? new Date(when).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "",
+          participants: (m.attendees || []).map((a) => a.name || a.email).filter(Boolean).join(", "), "compte rendu": said,
+        }) : head + "\n\n" + said;
+        const r = await connectors.post(c, text, {
           event: "meeting",
           meeting: {
             title: m.title || "Réunion", start: when, end: m.eventEnd || m.endedAt || null,

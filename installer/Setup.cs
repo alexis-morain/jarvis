@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.55.0.0")]
+[assembly: AssemblyVersion("1.56.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.55.0";
+    public const string Version = "1.56.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -65,6 +65,9 @@ static class JarvisSetup
         { "browser-pilot.js", "browser-pilot.js" },
         { "mcp.js", "mcp.js" },
         { "mcp-client.js", "mcp-client.js" },
+        { "mcp-oauth.js", "mcp-oauth.js" },
+        { "notion-mcp.js", "notion-mcp.js" },
+        { "services.js", "services.js" },
         { "mcp-import.js", "mcp-import.js" },
         { "agents.js", "agents.js" },
         { "casquettes.js", "casquettes.js" },
@@ -100,6 +103,9 @@ static class JarvisSetup
         { "casquettes-ui.js", @"public\casquettes-ui.js" },
         { "mail-ui.js", @"public\mail-ui.js" },
         { "connectors.js", @"public\connectors.js" },
+        { "meeting-send.js", @"public\meeting-send.js" },
+        { "service-logos.js", @"public\service-logos.js" },
+        { "services-catalog.js", @"public\services-catalog.js" },
         { "mcp-ui.js", @"public\mcp-ui.js" },
         { "learning-ui.js", @"public\learning-ui.js" },
         { "welcome.js", @"public\welcome.js" },

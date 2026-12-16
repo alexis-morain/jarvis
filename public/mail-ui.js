@@ -97,6 +97,11 @@
     // the message is written in French, then put in the chosen language like the rest of the interface
     const t = tr;
     const title = n.title || t("Réunion");
+    if (conf && conf.template) {
+      const notes = src === "enh" ? toHtml(enh) : src === "mine" ? toHtml(mine) : toHtml(enh) + toHtml(mine);
+      // the notes are blocks of their own: the text around them is cut in paragraphs
+      return conf.template.body.split("{compte rendu}").map((part) => fill(part, n, date).split(/\n{2,}/).filter((p) => p.trim()).map((p) => "<p>" + esc(p.trim()).replace(/\n/g, "<br>") + "</p>").join("")).join(notes);
+    }
     let html = "<p>" + esc(t("Bonjour,")) + "</p><p>" +
       esc(t(date ? "Voici le compte rendu de notre réunion « " + title + " » du " + date + "." : "Voici le compte rendu de notre réunion « " + title + " ».")) + "</p>";
     if (src === "enh") html += toHtml(enh);
@@ -105,6 +110,12 @@
     html += "<p>" + esc(t("Bonne journée,")) + "<br>" + esc((conf && conf.fromName) || "") + "</p>";
     return html;
   }
+  // {titre} {date} {participants}; a line about participants goes away when there are none (same rule as connectors-store.js)
+  function fill(text, n, date) {
+    const who = (n.attendees || []).map((a) => a.name || a.email).filter(Boolean).join(", ");
+    return text.split("\n").filter((l) => who || !l.includes("{participants}")).join("\n").replace(/\{(titre|date|participants)\}/g, (_, k) => ({ titre: n.title || tr("Réunion"), date, participants: who })[k]);
+  }
+  const dayOf = (n) => { const when = n.eventStart || n.startedAt || n.createdAt; return when ? new Date(when).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }) : ""; };
   $("mailer-from").addEventListener("change", () => { conf = mailConnectors.find((c) => c.id === $("mailer-from").value) || conf; });
   $("mailer-src").addEventListener("change", () => { if (note) $("mailer-body").innerHTML = bodyFor(note, $("mailer-src").value); });
 
@@ -188,7 +199,7 @@
     } else {
       const me = String(conf.fromEmail || "").toLowerCase();
       to.add((n.attendees || []).map((a) => a.email).filter((e) => e && e.toLowerCase() !== me).join(","));
-      $("mailer-subject").value = tr("Compte rendu : " + (n.title || tr("Réunion")));
+      $("mailer-subject").value = conf.template && conf.template.subject ? fill(conf.template.subject, n, dayOf(n)) : tr("Compte rendu : " + (n.title || tr("Réunion")));
       $("mailer-src").value = String(n.summary || "").trim() ? "enh" : "mine";
       $("mailer-body").innerHTML = bodyFor(n, $("mailer-src").value);
     }

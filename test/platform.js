@@ -61,7 +61,7 @@ assert.strictEqual(c("javascript:alert(1)"), "");
 assert.strictEqual(c("ms-settings:privacy"), "");
 assert.strictEqual(c("https://user:pw@example.com/"), "");
 assert.strictEqual(c("notaurl"), "");
-assert.strictEqual(c("https://x.com/" + "a".repeat(3000)), "");
+assert.strictEqual(c("https://x.com/" + "a".repeat(7000)), "");
 assert.strictEqual(c(""), "");
 assert.deepStrictEqual(openUrl.command("https://a.b/", "win32"), { cmd: "rundll32.exe", args: ["url.dll,FileProtocolHandler", "https://a.b/"] });
 assert.deepStrictEqual(openUrl.command("https://a.b/", "darwin"), { cmd: "open", args: ["https://a.b/"] });

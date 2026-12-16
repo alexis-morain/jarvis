@@ -264,9 +264,9 @@ scopes = []
   assert.strictEqual(mcpMod.connectCard("inconnu"), null);
   assert.strictEqual(mcpMod.connectCard(""), null);
   // a known service with no server at all (#345): named in the prompt, a card to add it; never claim an action without a tag
-  assert.match(mcpMod.promptSection(), /SANS AUCUN ACCÈS[^]*Notion/);
+  assert.match(mcpMod.promptSection(), /NE PEUX NI LIRE NI MODIFIER[^]*Notion/);
   assert.match(mcpMod.promptSection(), /N'annonce jamais « je me connecte »/);
-  assert.deepStrictEqual(mcpMod.connectCard("notion"), { name: "Notion", kind: "missing" });
+  assert.deepStrictEqual(mcpMod.connectCard("notion"), { name: "Notion", kind: "missing", service: "notion" });
   assert.deepStrictEqual(mcpMod.connectCard("Google Calendar"), { name: "Google Agenda", kind: "missing" });
   await call("PUT", "/api/mcp/" + id, { enabled: true });
   assert.ok(!mcpMod.promptSection().includes("NON CONNECTÉS"), "connected server not listed as off");

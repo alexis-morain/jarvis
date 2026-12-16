@@ -11,7 +11,7 @@ const cleanId = (s) => String(s || "").replace(/-/g, "").toLowerCase();
 const idOk = (s) => /^[0-9a-f]{32}$/.test(cleanId(s));
 
 async function api(method, p, body, token, timeout = 45000) {
-  if (!token) return { error: "Notion n'est pas encore branché : ajoute ta clé dans Réglages > Connecteurs et outils." };
+  if (!token) return { error: "Notion n'est pas encore branché : connecte-le dans Réglages > Services." };
   try {
     const res = await fetch(API + p, {
       method,
@@ -131,8 +131,8 @@ function cleanConf({ meetingsDb, tasksDb, hidden } = {}) {
 const tokenOk = (t) => /^(ntn_|secret_)[A-Za-z0-9]{20,}$/.test(String(t || ""));
 
 async function options(conf, force = false) {
-  if (!conf.token) return { ok: false, error: "Notion n'est pas encore branché : ajoute ta clé dans Réglages > Connecteurs et outils." };
-  if (!conf.meetingsDb) return { ok: false, error: "Choisis ta base de réunions dans Réglages > Connecteurs et outils." };
+  if (!conf.token) return { ok: false, error: "Notion n'est pas encore branché : connecte-le dans Réglages > Services." };
+  if (!conf.meetingsDb) return { ok: false, error: "Choisis ta base de réunions dans les réglages de l'app Réunions." };
   const key = JSON.stringify([conf.token.slice(-12), conf.meetingsDb, conf.hidden || []]);
   const cache = optionsCache.get(conf.id);
   if (!force && cache && cache.key === key && Date.now() - cache.at < 10 * 60 * 1000) return cache.data;
@@ -172,7 +172,7 @@ async function options(conf, force = false) {
 // Pages of the base linked by one relation of the meetings base whose title contains q (#339), for bases too big to list.
 async function searchRelation(conf, field, q) {
   q = String(q || "").trim().slice(0, 100);
-  if (!conf.token || !conf.meetingsDb) return { ok: false, error: "Notion n'est pas encore branché : ajoute ta clé dans Réglages > Connecteurs et outils." };
+  if (!conf.token || !conf.meetingsDb) return { ok: false, error: "Notion n'est pas encore branché : connecte-le dans Réglages > Services." };
   if (q.length < 2) return { ok: true, options: [] };
   const db = await getDb(conf.token, conf.meetingsDb);
   if (db.error) return { ok: false, error: db.error };
@@ -305,8 +305,8 @@ async function exportMeeting(conf, m, { values, pageUrl, pageId } = {}) {
 
 async function createTasks(conf, tasks, values, meetingTitle) {
   const token = conf.token;
-  if (!token) return { ok: false, error: "Notion n'est pas branché (Réglages > Connecteurs et outils)." };
-  if (!conf.tasksDb) return { ok: false, error: "Choisis ta base de tâches dans Réglages > Connecteurs et outils." };
+  if (!token) return { ok: false, error: "Notion n'est pas encore branché : connecte-le dans Réglages > Services." };
+  if (!conf.tasksDb) return { ok: false, error: "Choisis ta base de tâches dans les réglages de l'app Réunions." };
   const list = (Array.isArray(tasks) ? tasks : []).filter((t) => t && String(t.title || "").trim()).slice(0, 30);
   if (!list.length) return { ok: false, error: "Aucune tâche à créer." };
   const db = await getDb(token, conf.tasksDb);
@@ -338,4 +338,4 @@ async function createTasks(conf, tasks, values, meetingTitle) {
   return { ok: true, created, failed };
 }
 
-module.exports = { checkToken, tokenOk, databases, status, cleanConf, options, searchRelation, exportMeeting, createTasks, clearCache, pageIdFrom, valuesToProps };
+module.exports = { cleanId, idOk, relIds, hhmm, checkToken, tokenOk, databases, status, cleanConf, options, searchRelation, exportMeeting, createTasks, clearCache, pageIdFrom, valuesToProps };

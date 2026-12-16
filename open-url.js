@@ -5,7 +5,7 @@ const { spawn } = require("child_process");
 // The cleaned-up address, or "" when it must not be opened.
 function checkUrl(raw) {
   const s = String(raw || "").trim();
-  if (!s || s.length > 2048) return "";
+  if (!s || s.length > 6000) return "";
   let u;
   try { u = new URL(s); } catch (_) { return ""; }
   if (u.protocol !== "http:" && u.protocol !== "https:") return "";

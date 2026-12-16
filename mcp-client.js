@@ -96,11 +96,13 @@ class StdioClient {
 }
 
 class HttpClient {
-  constructor({ url, headers = {}, timeout = 30000 }) {
-    this.url = url; this.headers = headers; this.timeout = timeout; this.seq = 0; this.session = ""; this.version = "";
+  // auth(renew): the current access token of a service connected in one click (mcp.js); renew = the last one was refused
+  constructor({ url, headers = {}, timeout = 30000, auth = null }) {
+    this.auth = auth; this.url = url; this.headers = headers; this.timeout = timeout; this.seq = 0; this.session = ""; this.version = "";
   }
   async post(body, timeout) {
     const h = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...this.headers };
+    if (this.auth) h.Authorization = "Bearer " + (await this.auth(false));
     if (this.session) h["Mcp-Session-Id"] = this.session;
     if (this.version) h["MCP-Protocol-Version"] = this.version;
     let res;
@@ -113,7 +115,8 @@ class HttpClient {
   }
   async request(method, params, timeout) {
     const id = ++this.seq;
-    const res = await this.post({ jsonrpc: "2.0", id, method, params }, timeout);
+    let res = await this.post({ jsonrpc: "2.0", id, method, params }, timeout);
+    if (res.status === 401 && this.auth) { await this.auth(true); res = await this.post({ jsonrpc: "2.0", id, method, params }, timeout); }
     const sid = res.headers.get("mcp-session-id");
     if (sid) this.session = sid;
     if (res.status === 401 || res.status === 403) throw new McpError("Le serveur MCP refuse l'accès (" + res.status + ") : vérifie l'en-tête d'authentification.", "auth");

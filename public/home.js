@@ -122,7 +122,8 @@
   window.openAppSettings = async (id) => {
     const modal = $("app-settings"); modal.hidden = false;
     const names = { dialogue: "Dialogue", reunion: "Réunion", focus: "Focus", assistant: "Assistant", dictee: "Dictée" };
-    $("app-settings-title").textContent = "Réglages IA de " + names[id];
+    $("app-settings-title").textContent = id === "reunion" ? "Réglages de l'app Réunions" : "Réglages IA de " + names[id];
+    window.MeetingSend.show(id === "reunion");
     await window.ChainUi.mountAppSettings($("app-model-editor"), id);
   };
   $("app-settings-x").addEventListener("click", () => { $("app-settings").hidden = true; });

@@ -126,7 +126,7 @@ const parseList = (v) => (Array.isArray(v) ? v : String(v || "").split(/[,;\s]+/
 
 async function send(conf, password, { to, cc, subject, html } = {}) {
   const c = { ...DEFAULTS, ...conf };
-  if (!c.host || !c.fromEmail) return { error: "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs et outils > E-mail." };
+  if (!c.host || !c.fromEmail) return { error: "Configure d'abord le serveur d'envoi dans Réglages > Services." };
   const rto = parseList(to), rcc = parseList(cc);
   const bad = [...rto, ...rcc].find((x) => !EMAIL_RE.test(x));
   if (bad) return { error: "Adresse invalide : " + bad };
