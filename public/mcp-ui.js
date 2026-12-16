@@ -8,6 +8,13 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const data = (e) => { e.setAttribute("data-noi18n", ""); return e; }; // the user's own names, never translated
 
+  // One argument as mcp.js's splitArgs reads it back: only \" is an escape there, so a folder ending with "\" or a text
+  // with both kinds of characters goes between simple quotes.
+  const quoteArg = (a) => {
+    if (a && !/[\s"']/.test(a)) return a;
+    return /\\("|$)/.test(a) && !a.includes("'") ? "'" + a + "'" : '"' + a.replace(/"/g, '\\"') + '"';
+  };
+
   async function api(method, url, body) {
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
@@ -144,7 +151,7 @@
     const stdio = el("div"), web = el("div");
     const cmd = el("input"); cmd.type = "text"; cmd.placeholder = "npx"; cmd.value = s ? s.command : ""; data(cmd);
     const args = el("input"); args.type = "text"; args.placeholder = "-y @modelcontextprotocol/server-filesystem C:\\Users\\moi\\Documents"; data(args);
-    args.value = s ? s.args.map((a) => (/[\s"']/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a)).join(" ") : "";
+    args.value = s ? s.args.map((a) => quoteArg(a)).join(" ") : "";
     stdio.append(lab("Commande", cmd), lab("Arguments", args));
     stdio.append(el("span", "field-label", "Variables d'environnement (gardées dans MES_CLES.txt)"));
     const envBox = el("div"); stdio.append(envBox);
