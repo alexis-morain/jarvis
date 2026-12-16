@@ -2358,3 +2358,6 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "メッセージが長すぎます（$1 文字、最大 $2 文字）。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "質問が長すぎてモデルが受け付けません：短くするか、新しい会話を始めるか、より長い文章に対応するモデルを追加してください。",
+});

@@ -1,5 +1,5 @@
 // Plain node check of #304: the chat list ending with every model out of its limits gives "Modèle hors limite",
-// each failed model is reported for the log, and a text-only model refusing the image is asked again without it.
+// each failed model is reported for the log, a question too long for a model goes to the next one (#494), and a text-only model refusing the image is asked again without it.
 // Run: node test/chain-limits.js
 const assert = require("assert");
 const fs = require("fs");
@@ -44,6 +44,33 @@ const items = [{ provider: "gemini", model: "gemini-flash-latest" }, { provider:
   r = await chain.run(items, async () => ({ status: 400, error: "requête invalide" }));
   assert.strictEqual(r.limited, undefined);
   assert.strictEqual(r.error, "requête invalide");
+
+  // a question too long for a model (#494): the next one is tried, and the first is not paused
+  const e = (message, code, type) => ({ error: { message, code, type } });
+  const long = [
+    ["gemini", 400, e("The input token count (1200345) exceeds the maximum number of tokens allowed (1048576).", 400)],
+    ["groq", 413, e("Request too large for model `openai/gpt-oss-20b` on tokens per minute (TPM): Limit 8000, Requested 9500", "rate_limit_exceeded", "tokens")],
+    ["groq", 400, e("Please reduce the length of the messages or completion.", "context_length_exceeded")],
+    ["openai", 400, e("This model's maximum context length is 128000 tokens.", "context_length_exceeded")],
+    ["openai", 429, e("Request too large for gpt-4.1 on tokens per min (TPM): Limit 30000, Requested 41000.", "rate_limit_exceeded", "tokens")],
+    ["anthropic", 400, e("prompt is too long: 208310 tokens > 200000 maximum", undefined, "invalid_request_error")],
+    ["mistral", 400, { object: "error", message: "Prompt contains 40000 tokens, too large for model with 32768 maximum context length" }],
+    ["openrouter", 400, e("This endpoint's maximum context length is 8192 tokens. However, you requested about 9000 tokens", 400)],
+    ["ollama", 400, e("the request exceeds the available context size, try increasing it", 400, "exceed_context_size_error")],
+  ];
+  for (const [provider, status, body] of long) assert.strictEqual(chain.classify({ provider, model: "m" }, { status, body }).kind, "toolong", provider + " " + status);
+  assert.strictEqual(chain.classify({ provider: "openai", model: "m" }, { status: 429, body: e("Rate limit reached", "rate_limit_exceeded", "tokens") }).kind, "minute", "an ordinary quota still pauses");
+  assert.strictEqual(chain.classify({ provider: "openai", model: "m" }, { status: 400, body: e("Invalid value for temperature") }).kind, "other");
+  const st = chain.createStates(path.join(tmp, "long.json"));
+  const big = { status: 413, error: "Groq : trop long", body: long[1][2] };
+  r = await chain.run(items, async (item) => (item.provider === "custom" ? { ok: true, raw: "réponse" } : big), { states: st });
+  assert.deepStrictEqual([r.ok, r.raw, r.item.provider], [true, "réponse", "custom"]);
+  assert.ok(st.available(items[0]) && st.available(items[1]), "short questions still go to the first models");
+  r = await chain.run(items, async () => big, { states: st });
+  assert.deepStrictEqual([r.tooLong, r.limited, r.error], [true, undefined, chain.TOO_LONG]);
+  i = 0;
+  r = await chain.run(items, async () => [big, { status: 429 }, { status: 503 }][i++]);
+  assert.strictEqual(r.error, chain.TOO_LONG, "the others out of their limits: a shorter question is what helps now");
 
   // transcription and dictation (switchAll) keep the service's message and their codes, only flagged
   i = 0;

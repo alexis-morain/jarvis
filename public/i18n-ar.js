@@ -2358,3 +2358,6 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "الرسالة طويلة جدًا ($1 حرفًا، $2 كحد أقصى).",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "السؤال طويل جدًا على نماذجك: اختصره، أو ابدأ محادثة جديدة، أو أضف نموذجًا يقبل نصًا أطول.",
+});

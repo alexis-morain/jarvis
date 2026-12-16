@@ -2232,3 +2232,6 @@ Object.assign(I18N_PACKS.it.strings, {
 Object.assign(I18N_PACKS.it.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "Messaggio troppo lungo ($1 caratteri, $2 al massimo).",
 });
+Object.assign(I18N_PACKS.it.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "Domanda troppo lunga per i tuoi modelli: accorciala, inizia una nuova conversazione o aggiungi un modello che accetta più testo.",
+});

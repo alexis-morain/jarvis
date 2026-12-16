@@ -2358,3 +2358,6 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Message trop long \\((\\d+) caractères, (\\d+) au plus\\)\\.$": "消息过长（$1 个字符，最多 $2 个）。",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+  "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "问题对你的模型来说太长：请缩短、开始新对话，或添加能接受更多文本的模型。",
+});

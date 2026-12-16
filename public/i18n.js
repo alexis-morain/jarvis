@@ -1779,6 +1779,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Le harnais ne donnait plus signe de vie : arrêté.": "The harness gave no more sign of life: stopped.",
     "Le harnais n'a rien répondu.": "The harness answered nothing.",
     "Le harnais a signalé une erreur.": "The harness reported an error.",
+    // a question too long for every model (#494)
+    "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.": "Question too long for your models: shorten it, start a new conversation or add a model that accepts more text.",
   };
   // sentences with a variable part
   const RULES = [
