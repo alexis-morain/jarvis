@@ -112,7 +112,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh workflow run ci.yml --ref "$BRANCH"
+          # no macOS here: only the version number changed, dev is tested on a Mac right after (#487)
+          gh workflow run ci.yml --ref "$BRANCH" -f macos=false
           for _ in {1..30}; do
             run_id=$(gh run list --workflow ci.yml --branch "$BRANCH" --event workflow_dispatch --commit "$RELEASE_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')
             [[ -n "$run_id" ]] && break
@@ -144,7 +145,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh workflow run ci.yml --ref dev
+          # the only macOS machine of the release: release.yml publishes the .dmg built and tested here (#487)
+          gh workflow run ci.yml --ref dev -f macos=true
           for _ in {1..30}; do
             run_id=$(gh run list --workflow ci.yml --branch dev --event workflow_dispatch --commit "$DEV_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')
             [[ -n "$run_id" ]] && break

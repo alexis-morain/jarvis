@@ -69,7 +69,40 @@ jobs:
           name: release-windows
           path: dist/Jarvis-Setup.exe
 
+  # Takes the .dmg the CI built and tested on the same files (#487). The name must not start with "macos":
+  # ci-verdict.js would take it for the macOS job. A signed .dmg (#32) must come from this run: nothing is reused then.
+  reuse-dmg:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+    outputs:
+      found: ${{ steps.uploaded.outputs.found }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look for a CI run on the same files
+        id: reuse
+        if: env.MACOS_CERTIFICATE_P12 == ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/reuse-dmg.js "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v7
+        if: steps.reuse.outputs.found == 'true'
+        with:
+          name: release-macos
+          path: dist/Jarvis-macOS.dmg
+          if-no-files-found: error
+      - id: uploaded
+        if: steps.reuse.outputs.found == 'true'
+        run: echo "found=true" >> "$GITHUB_OUTPUT"
+
+  # Only when no CI run has the .dmg.
   macos:
+    needs: reuse-dmg
+    if: ${{ !cancelled() && needs.reuse-dmg.outputs.found != 'true' }}
     runs-on: macos-latest
     env:
       MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
@@ -130,10 +163,12 @@ jobs:
           name: release-linux
           path: dist/*.deb
 
-  # Does not wait for macOS, which GitHub sometimes has no machine for: the .dmg of the latest release is attached meanwhile.
+  # Publishes the .dmg of the CI when there is one. Otherwise it does not wait for macOS, which GitHub sometimes has
+  # no machine for: the .dmg of the latest release is attached meanwhile.
   publish:
-    needs: [windows, linux]
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    needs: [windows, linux, reuse-dmg]
+    # !cancelled(): a failed reuse-dmg only means the fallback, also for the jobs after it
+    if: ${{ !cancelled() && needs.windows.result == 'success' && needs.linux.result == 'success' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -152,7 +187,7 @@ jobs:
   # Also runs after "Re-run failed jobs" on a macOS job that had no machine the first time.
   publish-macos:
     needs: [publish, macos]
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.macos.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -168,7 +203,7 @@ jobs:
   # Points the Microsoft Store listing at this release's installer. The product must already exist in Partner Center.
   store:
     needs: publish
-    if: (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && vars.MSSTORE_PRODUCT_ID != ''
+    if: ${{ !cancelled() && needs.publish.result == 'success' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && vars.MSSTORE_PRODUCT_ID != '' }}
     runs-on: windows-latest
     permissions:
       contents: read
