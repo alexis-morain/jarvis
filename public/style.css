@@ -1834,7 +1834,9 @@ html[data-view="code"] #code-menu { display: inline-flex; }
 #code-settings .pill-btn:disabled { opacity: .5; cursor: default; }
 .code-detail { display: flex; flex-direction: column; gap: var(--espace-8); width: 100%; flex: 1; min-height: 0; }
 .code-detail[hidden] { display: none; }
-.code-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espace-8); }
+/* the sessions button floats over the start of this line; the tip banner would cover the buttons under the terminal */
+.code-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espace-8); padding-inline-start: 36px; }
+html[data-view="code"]:has(.code-detail:not([hidden])) .tip-banner { display: none; }
 .code-detail-head > div:first-child { min-width: 0; }
 .code-detail-head h3, .code-detail-head p { margin: 0 0 var(--espace-2); overflow-wrap: anywhere; }
 .code-detail-actions { display: flex; align-items: center; gap: var(--espace-8); flex-shrink: 0; }

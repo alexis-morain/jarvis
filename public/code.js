@@ -566,7 +566,7 @@
 
   window.openCodeSettings = openSettings;
   // coming back to the view shows the same session again; a stopped one is not started by that
-  window.CodeView = { type, refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); } } };
+  window.CodeView = { type, refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); term.focus(); } } };
 
   // the harnesses' "installé" state can change while Jarvis runs: a fresh read each time the view shows
   refresh();
