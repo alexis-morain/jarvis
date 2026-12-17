@@ -20,6 +20,8 @@ Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent s
 **Mac** (macOS 12 ou plus récent, Apple silicon ou Intel) : voir [macOS et Linux](#macos-et-linux).
 **Linux** : voir [macOS et Linux](#macos-et-linux).
 
+**Vérifier le téléchargement** : chaque release publie un fichier [`SHA256SUMS.txt`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/SHA256SUMS.txt) avec l'empreinte SHA-256 de chaque installateur. Compare-la à celle de ton fichier : Windows, `certutil -hashfile Jarvis-Setup.exe SHA256` ; Mac et Linux, `shasum -a 256 Jarvis-Setup.exe`. Si les deux diffèrent, le téléchargement est incomplet ou altéré : télécharge à nouveau.
+
 ## Première utilisation
 Lance **Jarvis** : une fenêtre Jarvis s'ouvre avec un petit guide en quatre étapes.
 1. **Ta langue** : Jarvis prend la langue de ton ordinateur ; change-la ici si besoin. Ses écrans, sa voix, ses réponses et tes notes suivent.
