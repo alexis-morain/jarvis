@@ -52,7 +52,7 @@ const codeModels = new Map();
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.58.1";
+const VERSION = "1.59.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -1633,8 +1633,9 @@ async function aiState() {
   for (const [id, p] of Object.entries(providers.PROVIDERS)) {
     const instances = INSTANCE_IDS.includes(id) ? instancesOf(id) : null;
     const hasKey = instances ? instances.some((x) => x.hasKey) : Boolean(keys[p.keyName]);
-    const detected = id === "ollama" && instances.some((x) => x.detected);
-    const configured = instances ? instances.length > 0 : hasKey;
+    // the abonnement CLIs (#565): "detected" is the CLI found on this computer, like Ollama's server up
+    const detected = id === "ollama" ? instances.some((x) => x.detected) : providers.cliDetected(id);
+    const configured = instances ? instances.length > 0 : p.kind === "cli" ? chain.LISTS.some((u) => st.chains[u].some((i) => i.provider === id)) : hasKey;   // a CLI found is only offered: it is added once its models are in a list
     list.push({
       ...(instances ? { instances } : { usage: usageCount.today(id, ""), limits: st.aiLimits[usageLib.limitKey(id, "")] || null, modelLimits: usageLib.modelLimits(st.aiLimits, id, "") }),
       id, name: p.name, short: p.short || "", keyHelp: p.keyHelp || "", keyOptional: !!p.keyOptional, needsUrl: !!p.needsUrl, free: !!p.free,
@@ -1761,6 +1762,17 @@ async function addProvider(body) {
   }
   const p = providers.PROVIDERS[id];
   if (!p) return { error: "Fournisseur inconnu." };
+  // The abonnement CLIs (#565): no key to check, only the CLI must be there. Its default models join the lists.
+  if (p.kind === "cli") {
+    if (!providers.cliDetected(id)) return { error: providers.cliMissing(id) };
+    states.clearProvider(id);
+    resetCaches();
+    const chatModels = chain.CHAT_DEFAULTS[id] || [];
+    const chains = {};
+    for (const app of chain.APP_IDS) chains[app] = chain.withItems(st.chains[app], chain.normalizeList(app, chatModels.map((m) => ({ provider: id, model: m }))));
+    saveSettings({ chains });
+    return { ok: true, ...(await aiState()) };
+  }
   const key = String(body.key || "").trim();
   if (key && !KEY_RE.test(key)) return { error: "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." };
   if (body.baseUrl && !cleanUrl(body.baseUrl)) return { error: "Cette adresse n'est pas valide." };
