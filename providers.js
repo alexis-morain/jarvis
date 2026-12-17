@@ -2,6 +2,11 @@
 
 const attachments = require("./attachments");
 const ollama = require("./ollama");
+const appCode = require("./app-code");
+const { spawn } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const PROVIDERS = {
   gemini: { name: "Gemini (Google, gratuit)", short: "Gemini", keyName: "GEMINI_API_KEY", keyHelp: "https://aistudio.google.com/apikey", free: true },
   groq: { name: "Groq (gratuit, très rapide)", short: "Groq", keyName: "GROQ_API_KEY", base: "https://api.groq.com/openai/v1", kind: "openai", keyHelp: "https://console.groq.com/keys", free: true },
@@ -11,6 +16,9 @@ const PROVIDERS = {
   openrouter: { name: "OpenRouter (des centaines de modèles)", short: "OpenRouter", keyName: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", keyHelp: "https://openrouter.ai/keys", free: true },
   ollama: { name: "Ollama (IA locale, sur ce PC)", short: "Ollama", keyName: "OLLAMA_API_KEY", base: "http://127.0.0.1:11434/v1", kind: "openai", keyOptional: true, free: true },
   custom: { name: "Autre service compatible OpenAI", short: "", keyName: "CUSTOM_API_KEY", kind: "openai", needsUrl: true, keyOptional: true },
+  // The subscription (#565): Jarvis asks the CLI already connected to the user's plan, headless. No key, no API billing.
+  "claude-sub": { name: "Claude (abonnement)", short: "Claude", kind: "cli", command: "claude", keyOptional: true, free: true },
+  "openai-sub": { name: "ChatGPT (abonnement)", short: "ChatGPT", kind: "cli", command: "codex", keyOptional: true, free: true },
 };
 
 // Local inference servers (#279). All speak the OpenAI API; they are stored under the "ollama" provider with their address,
@@ -117,8 +125,10 @@ function rateHeaders(res) {
 
 async function listModels(id, settings, key, opts = {}) {
   const p = PROVIDERS[id];
+  if (!p) return [];
+  if (p.kind === "cli") return CLI_MODELS[id].map((m) => ({ id: m, name: m }));
   const base = baseOf(id, settings);
-  if (!p || !base) return [];
+  if (!base) return [];
   const res = await fetch(`${base}/models` + (p.kind === "anthropic" ? "?limit=100" : ""), {
     headers: headersFor(id, key), signal: AbortSignal.timeout(opts.timeout || 15000),
   }).catch((err) => {
@@ -166,6 +176,158 @@ async function defaultModel(id, settings, key) {
 
 const NO_IMAGE_NOTE = "\n\nCe modèle ne lit pas les images : la capture ou l'image jointe a été retirée. Réponds à partir du texte fourni (le texte de la fenêtre, s'il est donné) ; s'il ne suffit pas, dis simplement que tu ne peux pas voir l'image.";
 
+// ---------- the subscription, through the headless CLI (#565) ----------
+// One process per question: the conversation is written to stdin, the answer is read from stdout.
+// The work happens in a throw-away folder, so nothing of the user's is touched, and the CLI's own
+// history is left alone. Reading files is allowed (the joints), writing is not.
+
+// Stable model names the CLIs accept: aliases for Claude Code (the plan decides the quota), the CLI's
+// own default for Codex (no flag: empty model).
+const CLI_MODELS = {
+  "claude-sub": ["opus", "sonnet"],
+  "openai-sub": [],
+};
+
+// The command line of the question, per CLI. claude: JSON output ({ result, is_error }), plan mode so
+// nothing is written; codex: --json events, its sandbox is read-only by default, the check is skipped
+// because the throw-away folder is not a git repo.
+const CLI_SPEC = {
+  "claude-sub": {
+    args: (model) => ["-p", "--output-format", "json", "--permission-mode", "plan", ...(model ? ["--model", model] : [])],
+    // is_error: the CLI reports a quota or a login problem in the same JSON, "result" is then the message, not an answer.
+    // A bad JSON (a wrapper printing a banner): the raw output stays readable.
+    parse: (stdout) => {
+      let j;
+      try { j = JSON.parse(stdout); } catch (_) { return { text: stdout.trim() }; }
+      const result = String((j && j.result) || "").trim();
+      return j && j.is_error ? { error: result || String(j.subtype || "") || "erreur inconnue" } : { text: result };
+    },
+  },
+  "openai-sub": {
+    args: (model) => ["exec", "--json", "--skip-git-repo-check", ...(model ? ["-m", model] : [])],
+    // JSONL events: the answer is the last "agent_message" item, unless the turn failed; without any event, the raw output
+    parse: (stdout) => {
+      let text = "", error = "", failed = false, events = false;
+      for (const line of String(stdout).split(/\r?\n/)) {
+        const s = line.trim();
+        if (!s.startsWith("{")) continue;
+        try {
+          const e = JSON.parse(s);
+          const item = e.item || {};
+          events = true;
+          if (e.type === "error" || e.type === "turn.failed") error = String(e.message || (e.error && e.error.message) || error);
+          if (e.type === "turn.failed") failed = true;
+          if (item.type === "agent_message" && item.text) text = item.text;
+          else if (e.type === "agent_message" && e.message) text = e.message;
+        } catch (_) {}
+      }
+      if (failed || (events && !text)) return { error: error || "erreur inconnue" };
+      return { text: (text || stdout).trim() };
+    },
+  },
+};
+
+// The CLI's own name, for the messages: "Claude Code", "Codex".
+const CLI_NAMED = { "claude-sub": "Claude Code", "openai-sub": "Codex" };
+
+// Whether the CLI is installed on this computer (the same walk of PATH as App Code's harnesses).
+function cliDetected(id, platform = process.platform, env = process.env) {
+  const p = PROVIDERS[id];
+  return !!(p && p.kind === "cli" && appCode.detectInPath(p.command, platform, env));
+}
+
+// The prompt: the system, then the conversation as a transcript. The joints (screens, PDFs) are written
+// to the throw-away folder and given by path: the CLIs read their files from disk.
+async function cliPrompt(id, system, history, dir) {
+  const parts = [];
+  const sys = Array.isArray(system) ? system.filter(Boolean).join("\n\n") : String(system || "").trim();
+  if (sys) parts.push("Consignes que tu suis :\n" + sys);
+  for (const m of history || []) {
+    for (const f of attachments.filesOf(m)) {
+      const ext = f.mime === "application/pdf" ? ".pdf" : "." + (String(f.mime).split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "");
+      const file = path.join(dir, "joint-" + (parts.length) + ext);
+      await fs.promises.writeFile(file, Buffer.from(f.data, "base64")).catch(() => {});
+      parts.push(`Pièce jointe (${f.mime}), lis-la si la question en a besoin : ${file}`);
+    }
+    const text = String(m.text || "").trim();
+    if (text) parts.push((m.role === "assistant" ? "Assistant" : "Utilisateur") + " :\n" + text);
+  }
+  parts.push("Réponds maintenant, en une seule réponse en clair (pas de commande, pas d'écriture de fichier) : ton texte est donné tel quel à l'utilisateur.");
+  return parts.join("\n\n");
+}
+
+// A readable message for the failures that matter to an abonnement (#41): quota, not connected, the rest.
+function cliError(id, stderr, stdout) {
+  const name = PROVIDERS[id].name, cli = CLI_NAMED[id];
+  const t = `${stderr}\n${stdout}`;
+  if (/usage limit|rate limit|limit reached|hit your .*limit|quota|exceeded/i.test(t)) return `${name} : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.`;
+  if (/not logged in|please (log|sign) in|login|authentication|credentials|api key/i.test(t)) return `${name} n'est pas connecté. Ouvre « ${PROVIDERS[id].command} » dans un terminal, connecte-toi une fois, puis réessaie.`;
+  const line = t.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).pop() || "erreur inconnue";
+  return `${name} (${cli}) : ${line.slice(0, 300)}`;
+}
+
+const cliMissing = (id) => `${PROVIDERS[id].name} : le CLI « ${PROVIDERS[id].command} » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.`;
+
+// With one of these in the environment the CLIs bill the API instead of using the subscription.
+const API_KEY_VARS = /^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|OPENAI_API_KEY|CODEX_API_KEY)$/i;
+const cliEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !API_KEY_VARS.test(k)));
+
+// On Windows the CLI runs under cmd.exe: killing that one alone would leave the CLI running.
+function killTree(child) {
+  try {
+    if (process.platform === "win32" && child.pid) spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { windowsHide: true, stdio: "ignore" }).on("error", () => {});
+    else child.kill();
+  } catch (_) {}
+}
+
+// One argument on a CLI's command line: the flags and values come from this file or from a model name
+// that chain.js has already checked against MODEL_RE. Anything else stays refused (never a shell issue).
+const CLI_ARG_RE = /^[a-z0-9._:/@-]+$/i;
+const cliArg = (a) => (CLI_ARG_RE.test(String(a)) ? String(a) : "");
+// A .cmd or .bat (what npm installs on Windows) needs cmd.exe: one clean line, the program quoted, the
+// arguments bare (they are only flags and checked values). app-code's cmdArg targets question texts,
+// not flags, and would quote-escape them (#565).
+function cliSpawnSpec(command, args, platform = process.platform, env = process.env) {
+  const file = appCode.resolveInPath(command, platform, env);
+  if (!file) return { error: "notfound" };
+  if (platform === "win32" && /\.(cmd|bat)$/i.test(file)) {
+    const line = [`"${file}"`, ...args.map(cliArg).filter(Boolean)].join(" ");
+    return { cmd: env.ComSpec || env.COMSPEC || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true };
+  }
+  return { cmd: file, args: args.slice(), verbatim: false };
+}
+
+async function cliChat(id, model, system, history, opts = {}) {
+  const p = PROVIDERS[id];
+  const platform = opts.platform || process.platform, env = opts.env || process.env;
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "jarvis-cli-"));
+  try {
+    const sp = cliSpawnSpec(p.command, CLI_SPEC[id].args(model || ""), platform, env);
+    if (sp.error) return { status: 0, error: cliMissing(id) };
+    const prompt = await cliPrompt(id, system, history, dir);
+    return await new Promise((resolve) => {
+      let out = "", err = "", done = false, timedOut = false;
+      const child = spawn(sp.cmd, sp.args, { cwd: dir, env: cliEnv(env), windowsHide: true, windowsVerbatimArguments: !!sp.verbatim, stdio: ["pipe", "pipe", "pipe"] });
+      const timer = setTimeout(() => { timedOut = true; killTree(child); }, opts.timeout || 120000);
+      const end = (r) => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
+      child.stdout.on("data", (d) => { out += d; });
+      child.stderr.on("data", (d) => { err += d; });
+      child.on("error", () => end({ status: 0, error: `${p.name} : impossible de lancer « ${p.command} ».` }));
+      child.on("close", (code) => {
+        if (timedOut) return end({ status: 0, timedOut: true, error: `${p.name} : délai dépassé (${Math.round((opts.timeout || 120000) / 1000)} s).` });
+        const r = out.trim() ? CLI_SPEC[id].parse(out) : {};
+        // an answer needs both a clean exit and a text: anything else lets the next AI of the list answer
+        if (r.error || code || !r.text) return end({ status: 0, error: cliError(id, r.error ? "" : err, r.error || r.text || "") });
+        end({ status: 200, text: r.text });
+      });
+      child.stdin.on("error", () => {});
+      child.stdin.end(prompt);
+    });
+  } finally {
+    fs.rm(dir, { recursive: true, force: true }, () => {});
+  }
+}
+
 // A model that refuses the images (#304) is asked once more without them, with the text it was given.
 // The answer then carries noImage: true.
 async function chat(id, settings, key, model, system, history, opts = {}) {
@@ -177,10 +339,12 @@ async function chat(id, settings, key, model, system, history, opts = {}) {
 }
 
 const CACHED = { type: "ephemeral" };
-async function chatOnce(id, settings, key, model, system, history, { maxTokens = 8192, timeout = 120000, strict = false } = {}) {
+async function chatOnce(id, settings, key, model, system, history, opts = {}) {
+  const { maxTokens = 8192, timeout = 120000, strict = false } = opts;
   const p = PROVIDERS[id];
   const base = baseOf(id, settings);
   const shownName = displayName(id, settings);
+  if (p.kind === "cli") return cliChat(id, model, system, history, opts);
   if (!base) return { status: 0, error: "Adresse du service manquante : complète-la dans les réglages." };
   if (!key && !p.keyOptional) return { status: 0, error: `Il me faut ta clé ${p.name} : ajoute-la dans les réglages (Intelligence artificielle).` };
   let res, data;
@@ -269,4 +433,4 @@ async function openrouterKey(key) {
   } catch (_) { return null; }
 }
 
-module.exports = { LOCAL_INFERERS, localName, hostnameOf, normalizeLocalUrl, displayName, PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey, refusesImage, withoutImages, hasImages };
+module.exports = { LOCAL_INFERERS, localName, hostnameOf, normalizeLocalUrl, displayName, PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey, refusesImage, withoutImages, hasImages, CLI_MODELS, CLI_SPEC, CLI_NAMED, CLI_ARG_RE, cliDetected, cliMissing, cliEnv, cliPrompt, cliError, cliChat, cliSpawnSpec };

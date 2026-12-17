@@ -83,6 +83,23 @@
       free: "Gratuit : l'IA tourne sur ton ordinateur, sans autre limite que sa puissance.",
       cost: "Aucun coût d'utilisation.",
     },
+    // The abonnement CLIs (#565): Jarvis asks the CLI connected to the user's plan; no API billing,
+    // the quotas are the subscription's own (rolling windows, not per request). capsNote: the CLI reads
+    // what is given to it, images and PDFs included; it does not transcribe audio.
+    "claude-sub": {
+      caps: { audio: false, images: true, reasoning: true },
+      capsNote: "Via Claude Code, avec ton abonnement Claude.",
+      freeTier: true,
+      free: "Inclus dans ton abonnement Claude (Pro, Max ou Team) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.",
+      cost: "Aucun coût d'utilisation : l'abonnement sert au CLI et à Jarvis.",
+    },
+    "openai-sub": {
+      caps: { audio: false, images: true, reasoning: true },
+      capsNote: "Via Codex CLI, avec ton abonnement ChatGPT.",
+      freeTier: true,
+      free: "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.",
+      cost: "Aucun coût d'utilisation : l'abonnement sert au CLI et à Jarvis.",
+    },
     // whisper.cpp run by Jarvis on this PC ("Whisper (installer en local)" in the menu)
     local: {
       caps: { audio: true, images: false, reasoning: false },
