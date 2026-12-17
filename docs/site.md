@@ -2,6 +2,7 @@
 
 The site lives in `site/`: plain HTML and CSS, a few lines of JavaScript for the French/English toggle, no build step.
 Pages: home, legal notice, privacy policy, license, contact. Screenshots in `site/img/` are copies of `docs/screenshots/`.
+For machines: `llms.txt` summarizes the product for LLMs and is linked from every footer, `sitemap.xml` lists the pages and `robots.txt` points to it.
 
 ## Enable it (once, manual)
 
