@@ -53,6 +53,9 @@ process.stdin.on("data", (d) => input += d);
 process.stdin.on("end", () => {
   const fail = process.env.FAKE_CLI_FAIL;
   if (fail === "quota") { console.error("Usage limit reached"); process.exit(1); }
+  if (fail === "json") { process.stdout.write(JSON.stringify({ type: "result", result: "You've hit your limit", is_error: true })); return; }
+  if (fail === "exit") { process.stdout.write(JSON.stringify({ type: "result", result: "à moitié", is_error: false })); process.exitCode = 1; return; }
+  if (process.env.ANTHROPIC_API_KEY) { console.error("billed to the API"); process.exit(5); }
   if (fail === "login") { console.error("Please log in"); process.exit(1); }
   if (!process.argv.includes("--output-format")) process.exit(3);
   const joint = input.includes("Pièce jointe") ? /joint-[0-9]+\\.[a-z]+/.exec(input) : null;
@@ -67,6 +70,7 @@ let input = "";
 process.stdin.on("data", (d) => input += d);
 process.stdin.on("end", () => {
   if (!process.argv.includes("--json")) { console.log("pas le bon mode"); process.exit(4); }
+  if (process.env.FAKE_CLI_FAIL === "json") { process.stdout.write(JSON.stringify({ type: "turn.failed", error: { message: "usage limit" } }) + "\\n"); return; }
   process.stdout.write(JSON.stringify({ type: "item.started", item: { type: "reasoning" } }) + "\\n");
   process.stdout.write(JSON.stringify({ type: "item.completed", item: { type: "agent_message", text: "réponse codex" } }) + "\\n");
 });
@@ -74,7 +78,7 @@ process.stdin.on("end", () => {
 for (const name of ["claude", "codex"]) {
   fs.writeFileSync(path.join(BIN, name + EXT), process.platform === "win32"
     ? `@node "%~dp0${name}.js" %*\r\n`
-    : `#!/bin/sh\nexec node "${path.join(BIN, name).replace(/\\/g, "\\\\")}.js" "$@"\n`);
+    : `#!/bin/sh\nexec node "${path.join(BIN, name)}.js" "$@"\n`, { mode: 0o755 });
 }
 const env = { ...process.env, PATH: BIN + path.delimiter + (process.env.PATH || "") };
 
@@ -84,13 +88,13 @@ assert.ok(!providers.cliDetected("claude-sub", process.platform, { ...env, PATH:
 
 // ---------- a chat through the fake claude ----------
 const r = await providers.chat("claude-sub", {}, "", "opus", "Tu réponds en français.", [{ role: "user", text: "bonjour" }], { env });
-assert.strictEqual(r.status, 200);
+assert.strictEqual(r.status, 200, r.error);
 assert.strictEqual(r.text, "réponse du CLI");
 
 // a joint (screen, PDF) is written to a throw-away folder and given to the CLI by path
 const img = Buffer.from("png").toString("base64");
 const r2 = await providers.chat("claude-sub", {}, "", "", "sys", [{ role: "user", text: "vois ça", image: img }], { env });
-assert.strictEqual(r2.status, 200);
+assert.strictEqual(r2.status, 200, r2.error);
 assert.strictEqual(r2.text, "réponse du CLI (pièce jointe lu)");
 
 // ---------- the errors that matter to an abonnement (#41) ----------
@@ -100,6 +104,24 @@ assert.ok(/limite d'utilisation/.test(q.error), "quota read from the CLI's stder
 const l = await providers.chat("claude-sub", {}, "", "opus", "", [{ role: "user", text: "coucou" }], { env: { ...env, FAKE_CLI_FAIL: "login" } });
 assert.strictEqual(l.status, 0);
 assert.ok(/n'est pas connecté/.test(l.error), "not connected read too: " + l.error);
+
+// the CLI may report the failure in its JSON, on stdout: never shown as an answer
+for (const id of ["claude-sub", "openai-sub"]) {
+  const j = await providers.chat(id, {}, "", "", "", [{ role: "user", text: "coucou" }], { env: { ...env, FAKE_CLI_FAIL: "json" } });
+  assert.strictEqual(j.status, 0, id);
+  assert.ok(/limite d'utilisation/.test(j.error), id + ": quota read from the JSON: " + j.error);
+}
+const x = await providers.chat("claude-sub", {}, "", "", "", [{ role: "user", text: "coucou" }], { env: { ...env, FAKE_CLI_FAIL: "exit" } });
+assert.strictEqual(x.status, 0, "a failed exit is not an answer");
+// an API key of the environment never reaches the CLI: it would be billed instead of the subscription
+const k = await providers.chat("claude-sub", {}, "", "", "", [{ role: "user", text: "coucou" }], { env: { ...env, ANTHROPIC_API_KEY: "x" } });
+assert.strictEqual(k.status, 200, k.error);
+
+// ---------- found is not added (the guide's banner would never show), and every text is translated ----------
+assert.ok(/p\.kind === "cli" \? chain\.LISTS\.some/.test(fs.readFileSync("server.js", "utf8")), "a CLI is added once its models are in a list");
+const en = fs.readFileSync("public/i18n.js", "utf8");
+for (const s of [...groups.map((g) => g.title), groups[0].note, "Claude (abonnement)", "ChatGPT (abonnement)", providers.cliMissing("claude-sub"), providers.cliMissing("openai-sub"), q.error, l.error,
+  "Sur ton ordinateur, Jarvis a trouvé Claude Code.", "Sur ton ordinateur, Jarvis a trouvé Codex."]) assert.ok(en.includes(JSON.stringify(s) + ":"), "translated: " + s);
 
 // ---------- codex: the JSONL answer ----------
 const c = await providers.chat("openai-sub", {}, "", "", "", [{ role: "user", text: "salut" }], { env });

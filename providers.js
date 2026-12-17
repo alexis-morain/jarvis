@@ -194,28 +194,35 @@ const CLI_MODELS = {
 const CLI_SPEC = {
   "claude-sub": {
     args: (model) => ["-p", "--output-format", "json", "--permission-mode", "plan", ...(model ? ["--model", model] : [])],
-    // a bad JSON (a wrapper printing a banner): the raw output stays readable
+    // is_error: the CLI reports a quota or a login problem in the same JSON, "result" is then the message, not an answer.
+    // A bad JSON (a wrapper printing a banner): the raw output stays readable.
     parse: (stdout) => {
-      try { const j = JSON.parse(stdout); return String(j.result != null ? j.result : "").trim() || stdout.trim(); }
-      catch (_) { return stdout.trim(); }
+      let j;
+      try { j = JSON.parse(stdout); } catch (_) { return { text: stdout.trim() }; }
+      const result = String((j && j.result) || "").trim();
+      return j && j.is_error ? { error: result || String(j.subtype || "") || "erreur inconnue" } : { text: result };
     },
   },
   "openai-sub": {
     args: (model) => ["exec", "--json", "--skip-git-repo-check", ...(model ? ["-m", model] : [])],
-    // JSONL events: the answer is the last "agent_message" item; otherwise the raw output
+    // JSONL events: the answer is the last "agent_message" item, unless the turn failed; without any event, the raw output
     parse: (stdout) => {
-      let text = "";
+      let text = "", error = "", failed = false, events = false;
       for (const line of String(stdout).split(/\r?\n/)) {
         const s = line.trim();
         if (!s.startsWith("{")) continue;
         try {
           const e = JSON.parse(s);
           const item = e.item || {};
+          events = true;
+          if (e.type === "error" || e.type === "turn.failed") error = String(e.message || (e.error && e.error.message) || error);
+          if (e.type === "turn.failed") failed = true;
           if (item.type === "agent_message" && item.text) text = item.text;
           else if (e.type === "agent_message" && e.message) text = e.message;
         } catch (_) {}
       }
-      return (text || stdout).trim();
+      if (failed || (events && !text)) return { error: error || "erreur inconnue" };
+      return { text: (text || stdout).trim() };
     },
   },
 };
@@ -253,10 +260,24 @@ async function cliPrompt(id, system, history, dir) {
 function cliError(id, stderr, stdout) {
   const name = PROVIDERS[id].name, cli = CLI_NAMED[id];
   const t = `${stderr}\n${stdout}`;
-  if (/usage limit|rate limit|limit reached|quota|exceeded/i.test(t)) return `${name} : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.`;
-  if (/not logged in|please (log|sign) in|login|authentication|credentials|api key/i.test(t)) return `${name} n'est pas connecté. Ouvre « ${CLI_NAMED[id].toLowerCase()} » dans un terminal, connecte-toi une fois, puis réessaie.`;
+  if (/usage limit|rate limit|limit reached|hit your .*limit|quota|exceeded/i.test(t)) return `${name} : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.`;
+  if (/not logged in|please (log|sign) in|login|authentication|credentials|api key/i.test(t)) return `${name} n'est pas connecté. Ouvre « ${PROVIDERS[id].command} » dans un terminal, connecte-toi une fois, puis réessaie.`;
   const line = t.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).pop() || "erreur inconnue";
   return `${name} (${cli}) : ${line.slice(0, 300)}`;
+}
+
+const cliMissing = (id) => `${PROVIDERS[id].name} : le CLI « ${PROVIDERS[id].command} » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.`;
+
+// With one of these in the environment the CLIs bill the API instead of using the subscription.
+const API_KEY_VARS = /^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|OPENAI_API_KEY|CODEX_API_KEY)$/i;
+const cliEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !API_KEY_VARS.test(k)));
+
+// On Windows the CLI runs under cmd.exe: killing that one alone would leave the CLI running.
+function killTree(child) {
+  try {
+    if (process.platform === "win32" && child.pid) spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { windowsHide: true, stdio: "ignore" }).on("error", () => {});
+    else child.kill();
+  } catch (_) {}
 }
 
 // One argument on a CLI's command line: the flags and values come from this file or from a model name
@@ -282,22 +303,22 @@ async function cliChat(id, model, system, history, opts = {}) {
   const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "jarvis-cli-"));
   try {
     const sp = cliSpawnSpec(p.command, CLI_SPEC[id].args(model || ""), platform, env);
-    if (sp.error) return { status: 0, error: `${p.name} : le CLI « ${p.command} » n'est pas installé sur cet ordinateur.` };
+    if (sp.error) return { status: 0, error: cliMissing(id) };
     const prompt = await cliPrompt(id, system, history, dir);
     return await new Promise((resolve) => {
       let out = "", err = "", done = false, timedOut = false;
-      const child = spawn(sp.cmd, sp.args, { cwd: dir, env, windowsHide: true, windowsVerbatimArguments: !!sp.verbatim, stdio: ["pipe", "pipe", "pipe"] });
-      const timer = setTimeout(() => { timedOut = true; try { child.kill(); } catch (_) {} }, opts.timeout || 120000);
+      const child = spawn(sp.cmd, sp.args, { cwd: dir, env: cliEnv(env), windowsHide: true, windowsVerbatimArguments: !!sp.verbatim, stdio: ["pipe", "pipe", "pipe"] });
+      const timer = setTimeout(() => { timedOut = true; killTree(child); }, opts.timeout || 120000);
       const end = (r) => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
       child.stdout.on("data", (d) => { out += d; });
       child.stderr.on("data", (d) => { err += d; });
       child.on("error", () => end({ status: 0, error: `${p.name} : impossible de lancer « ${p.command} ».` }));
-      child.on("close", () => {
+      child.on("close", (code) => {
         if (timedOut) return end({ status: 0, timedOut: true, error: `${p.name} : délai dépassé (${Math.round((opts.timeout || 120000) / 1000)} s).` });
-        if (out.trim() === "" && err.trim() !== "") return end({ status: 0, error: cliError(id, err, out) });
-        const text = CLI_SPEC[id].parse(out);
-        if (!text) return end({ status: 0, error: cliError(id, err, out) });
-        end({ status: 200, text });
+        const r = out.trim() ? CLI_SPEC[id].parse(out) : {};
+        // an answer needs both a clean exit and a text: anything else lets the next AI of the list answer
+        if (r.error || code || !r.text) return end({ status: 0, error: cliError(id, r.error ? "" : err, r.error || r.text || "") });
+        end({ status: 200, text: r.text });
       });
       child.stdin.on("error", () => {});
       child.stdin.end(prompt);
@@ -412,4 +433,4 @@ async function openrouterKey(key) {
   } catch (_) { return null; }
 }
 
-module.exports = { LOCAL_INFERERS, localName, hostnameOf, normalizeLocalUrl, displayName, PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey, refusesImage, withoutImages, hasImages, CLI_MODELS, CLI_SPEC, CLI_NAMED, CLI_ARG_RE, cliDetected, cliPrompt, cliError, cliChat, cliSpawnSpec };
+module.exports = { LOCAL_INFERERS, localName, hostnameOf, normalizeLocalUrl, displayName, PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey, refusesImage, withoutImages, hasImages, CLI_MODELS, CLI_SPEC, CLI_NAMED, CLI_ARG_RE, cliDetected, cliMissing, cliEnv, cliPrompt, cliError, cliChat, cliSpawnSpec };

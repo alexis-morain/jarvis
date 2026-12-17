@@ -15,7 +15,7 @@
     ollama: { name: "IA locale", short: "Ollama", logo: "ollama", sub: "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur", zone: "local" },
     custom: { name: "Autre service compatible OpenAI", short: "", logo: "other", sub: "Connectez votre fournisseur via son API (Scaleway, Infomaniak, etc.)", zone: "other" },
   };
-  // The three groups of the "Ajouter une IA" menu (#565, maquette design/maquette-choix-ia.html).
+  // The three groups of the "Ajouter une IA" menu (#565).
   const MENU_GROUPS = [
     { title: "Tu as un abonnement ?", note: "Jarvis passe par le CLI déjà connecté sur ton ordinateur, sans clé API.", ids: ["claude-sub", "openai-sub"] },
     { title: "Tu as une clé API ?", ids: ["gemini", "openai", "anthropic", "mistral", "groq", "openrouter"] },

@@ -1635,7 +1635,7 @@ async function aiState() {
     const hasKey = instances ? instances.some((x) => x.hasKey) : Boolean(keys[p.keyName]);
     // the abonnement CLIs (#565): "detected" is the CLI found on this computer, like Ollama's server up
     const detected = id === "ollama" ? instances.some((x) => x.detected) : providers.cliDetected(id);
-    const configured = instances ? instances.length > 0 : p.kind === "cli" ? detected : hasKey;
+    const configured = instances ? instances.length > 0 : p.kind === "cli" ? chain.LISTS.some((u) => st.chains[u].some((i) => i.provider === id)) : hasKey;   // a CLI found is only offered: it is added once its models are in a list
     list.push({
       ...(instances ? { instances } : { usage: usageCount.today(id, ""), limits: st.aiLimits[usageLib.limitKey(id, "")] || null, modelLimits: usageLib.modelLimits(st.aiLimits, id, "") }),
       id, name: p.name, short: p.short || "", keyHelp: p.keyHelp || "", keyOptional: !!p.keyOptional, needsUrl: !!p.needsUrl, free: !!p.free,
@@ -1764,7 +1764,7 @@ async function addProvider(body) {
   if (!p) return { error: "Fournisseur inconnu." };
   // The abonnement CLIs (#565): no key to check, only the CLI must be there. Its default models join the lists.
   if (p.kind === "cli") {
-    if (!providers.cliDetected(id)) return { error: `${p.name} : le CLI « ${p.command} » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.` };
+    if (!providers.cliDetected(id)) return { error: providers.cliMissing(id) };
     states.clearProvider(id);
     resetCaches();
     const chatModels = chain.CHAT_DEFAULTS[id] || [];
