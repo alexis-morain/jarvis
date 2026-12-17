@@ -193,7 +193,10 @@ const CLI_MODELS = {
 // because the throw-away folder is not a git repo.
 const CLI_SPEC = {
   "claude-sub": {
-    args: (model) => ["-p", "--output-format", "json", "--permission-mode", "plan", ...(model ? ["--model", model] : [])],
+    // A light Claude Code (#574): the user's settings, hooks and plugins are what makes each launch
+    // slow (11–18 s per answer, about 4 s with --setting-sources ""). Read still reads the joints,
+    // plan mode still blocks any write.
+    args: (model) => ["-p", "--output-format", "json", "--setting-sources", "", "--strict-mcp-config", "--permission-mode", "plan", "--tools", "Read", ...(model ? ["--model", model] : [])],
     // is_error: the CLI reports a quota or a login problem in the same JSON, "result" is then the message, not an answer.
     // A bad JSON (a wrapper printing a banner): the raw output stays readable.
     parse: (stdout) => {
@@ -283,7 +286,8 @@ function killTree(child) {
 // One argument on a CLI's command line: the flags and values come from this file or from a model name
 // that chain.js has already checked against MODEL_RE. Anything else stays refused (never a shell issue).
 const CLI_ARG_RE = /^[a-z0-9._:/@-]+$/i;
-const cliArg = (a) => (CLI_ARG_RE.test(String(a)) ? String(a) : "");
+// The empty string passes (#574): it is the value of --setting-sources, meaning "no settings".
+const cliArg = (a) => { const s = String(a); return s === "" || CLI_ARG_RE.test(s) ? s : ""; };
 // A .cmd or .bat (what npm installs on Windows) needs cmd.exe: one clean line, the program quoted, the
 // arguments bare (they are only flags and checked values). app-code's cmdArg targets question texts,
 // not flags, and would quote-escape them (#565).
@@ -291,7 +295,7 @@ function cliSpawnSpec(command, args, platform = process.platform, env = process.
   const file = appCode.resolveInPath(command, platform, env);
   if (!file) return { error: "notfound" };
   if (platform === "win32" && /\.(cmd|bat)$/i.test(file)) {
-    const line = [`"${file}"`, ...args.map(cliArg).filter(Boolean)].join(" ");
+    const line = [`"${file}"`, ...args.map(cliArg).filter((a) => a !== "")].join(" ");
     return { cmd: env.ComSpec || env.COMSPEC || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true };
   }
   return { cmd: file, args: args.slice(), verbatim: false };

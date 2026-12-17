@@ -1999,11 +1999,13 @@ const server = http.createServer(async (req, res) => {
       const other = body.model && typeof body.model === "object" ? chain.pinnedFirst(ag.chain || st.chains.dialogue, { provider: String(body.model.provider || ""), model: String(body.model.model || "") }) : ag.chain;
       const fast = ag.builtin && !att.any && !body.model ? await quickAnswer(lastUser && lastUser.text) : null;
       if (fast) { stats.addDialogue(); return sendJson(res, 200, fast); }
+      const t0 = Date.now();   // the duration of every Dialogue answer, in jarvis.log like the Assistant's (#574)
       const hc = await longHistory(history, sid);   // after the simple orders: it may call the AI
       const answer = await turns.run(body.turn, () => askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { overlay: ag.extra, confirmReads: att.any, summarized: hc.summarized || 0, sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: other, app: "dialogue",
         learnFrom: [att.extra || att.need ? "pièces jointes" : "", mc.extra ? "réunions" : ""].filter(Boolean).join(", ") }));
       if (!ag.builtin && !answer.error) answer.agent = ag.agent;
-      if (!answer.error) stats.addDialogue();
+      if (answer.error) wakeLog(`Dialogue : échec de la réponse (${Date.now() - t0} ms)`);
+      else { stats.addDialogue(); wakeLog(`Dialogue : réponse en ${Date.now() - t0} ms${answer.via ? `, ${answer.via}` : ""}`); }
       return sendJson(res, 200, answer);
     }
     if (req.method === "GET" && url.startsWith("/api/turn/")) return turns.stream(req, res, url.slice(10));   // the steps of a question (#520)

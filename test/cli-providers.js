@@ -26,6 +26,11 @@ assert.deepStrictEqual(
   [{ provider: "claude-sub", model: "opus" }, { provider: "claude-sub", model: "sonnet" }]);
 // the listModels of a CLI is its fixed list, no fetch (checked below, in the async part)
 
+// #574: claude-sub launches a light Claude Code (no settings, no MCP, Read only)
+const claudeArgs = providers.CLI_SPEC["claude-sub"].args("opus");
+assert.ok(claudeArgs.includes("--setting-sources") && claudeArgs.includes("") && claudeArgs.includes("--strict-mcp-config")
+  && claudeArgs.includes("--tools") && claudeArgs.includes("Read"), "the light flags are in the command line");
+
 // ---------- the maquette's menu groups and the recap's zones (public/ai-setup.js) ----------
 const aiSetup = fs.readFileSync("public/ai-setup.js", "utf8");
 const groups = eval("(" + /const MENU_GROUPS = (\[[\s\S]*?\]);/.exec(aiSetup)[1] + ")");
@@ -58,6 +63,9 @@ process.stdin.on("end", () => {
   if (process.env.ANTHROPIC_API_KEY) { console.error("billed to the API"); process.exit(5); }
   if (fail === "login") { console.error("Please log in"); process.exit(1); }
   if (!process.argv.includes("--output-format")) process.exit(3);
+  // #574: the light launch — no settings (the empty value must survive the command line), no MCP, Read only
+  const ssi = process.argv.indexOf("--setting-sources");
+  if (ssi < 0 || process.argv[ssi + 1] !== "" || !process.argv.includes("--strict-mcp-config") || !process.argv.includes("--tools") || !process.argv.includes("Read")) process.exit(6);
   const joint = input.includes("Pièce jointe") ? /joint-[0-9]+\\.[a-z]+/.exec(input) : null;
   let seen = "";
   if (joint) seen = fs.statSync(joint[0]) && " lu";
