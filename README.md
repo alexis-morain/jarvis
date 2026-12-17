@@ -117,6 +117,31 @@ To check for updates, Jarvis also sends an anonymous request to GitHub (no key, 
 **With a free Gemini key, Google may use what you send to improve its products.** For sensitive topics, transcribe on your computer,
 use a paid key, or don't record.
 
+## What does it cost?
+
+Jarvis is free; only the AI services you connect can cost money. Amounts in dollars, checked in December 2026 on each provider's public
+pricing page ([Gemini](https://ai.google.dev/gemini-api/docs/pricing), [Groq](https://console.groq.com/docs/models), [Mistral](https://mistral.ai/pricing/api/),
+[OpenAI](https://developers.openai.com/api/docs/pricing), [Claude](https://claude.com/pricing), [ChatGPT](https://chatgpt.com/pricing/)) — check again whenever
+prices change, they move often.
+
+| Provider | 1 h meeting | A day of dialogue |
+|---|---|---|
+| Gemini, free key | $0 (within the free quotas) | $0 (within the free quotas) |
+| Gemini, paid key (`gemini-3.8-flash`) | ≈ $0.10 | ≈ $0.08 |
+| Groq (`whisper-large-v3-turbo` + `gpt-oss-120b`) | ≈ $0.04 | ≈ $0.01 |
+| Mistral (Voxtral + Small 4) | ≈ $0.21 | ≈ $0.01 |
+| OpenAI (`whisper-1` + GPT-6 Luna) | ≈ $0.37 | ≈ $0.01 |
+| Claude, API key (Sonnet 5.5, transcription via Groq) | ≈ $0.09 | ≈ $0.20 |
+| Claude Pro or ChatGPT Plus subscription (≈ $20/month) | $0 per call, within the usage limits | same |
+| Ollama or This PC | $0 + electricity | $0 + electricity |
+
+**The assumptions**: a one-hour meeting = one hour of audio transcribed + a summary (about 15,000 tokens read, 2,000 written); a day of dialogue = 30 exchanges
+(about 50,000 tokens read, 10,000 written); audio counts for about 32 tokens per second at Gemini (an hour ≈ 115,000 tokens). The paid Gemini price is the
+introductory price of `gemini-3.8-flash` ($0.75 / $3.75 per million tokens), twice that from January 2027. Groq transcribes for free within its daily quotas.
+Claude does not transcribe audio: the transcription goes through another service (Groq here, $0.04). Subscriptions are paid monthly: used every day, they come
+to ≈ $0.65 a day. On your computer (Ollama to answer, This PC to transcribe), the electricity of an hour of transcription is ≈ $0.05–0.10 (0.3 kWh); the price
+of the computer itself is not counted. Free quotas and default models move: Jarvis uses others when one reaches its limit.
+
 ## And a voice assistant too
 
 Between meetings, Jarvis stays within earshot:

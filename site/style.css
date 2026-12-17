@@ -46,6 +46,9 @@ main.doc{padding:24px 0 40px;max-width:760px}
 main.doc h1{font-size:2rem}
 main.doc table{border-collapse:collapse;width:100%;font-size:.95rem}
 main.doc th,main.doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;background:rgba(255,255,255,.8)}
+table.cost{border-collapse:collapse;width:100%;font-size:.95rem;margin:14px 0}
+table.cost th,table.cost td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;background:rgba(255,255,255,.8)}
+table.cost td:nth-child(2),table.cost td:nth-child(3),table.cost th:nth-child(2),table.cost th:nth-child(3){white-space:nowrap}
 .todo{background:#fff3cd;color:#5c4400;padding:0 5px;border-radius:4px;font-weight:600}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;margin-top:30px;font-size:.92rem;color:var(--muted)}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
