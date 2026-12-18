@@ -250,10 +250,11 @@
   // Voice input uses the same native recognition session as dictation and hands-free mode when available.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR && !window.JarvisSpeech) $("asst-mic").hidden = true;
-  let rec = null, nativeId = "", nativeUnsubscribe = null;
+  let rec = null, nativeId = "", nativeUnsubscribe = null, forceChrome = false;
   $("asst-mic").addEventListener("click", async () => {
     if (nativeId) { window.JarvisSpeech.stop(nativeId); return; }
-    const provider = window.JarvisSpeech ? await window.JarvisSpeech.engine() : "chrome";
+    const provider = forceChrome || !window.JarvisSpeech ? "chrome" : await window.JarvisSpeech.engine();
+    forceChrome = false;
     if (["windows", "apple"].includes(provider)) {
       const button = $("asst-mic");
       button.classList.add("on");
@@ -272,7 +273,10 @@
           if (nativeUnsubscribe) nativeUnsubscribe();
           nativeUnsubscribe = null; nativeId = ""; input.value = "";
           button.classList.remove("on");
-          if (event.type === "error") $("asst-meta").textContent = T(window.JarvisSpeech.message(event.code));
+          if (event.type === "error") {
+            if (SR) { forceChrome = true; button.click(); }
+            else $("asst-meta").textContent = T(window.JarvisSpeech.message(event.code));
+          }
         }
       });
       const result = await window.JarvisSpeech.start("assistant");

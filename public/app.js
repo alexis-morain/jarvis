@@ -842,7 +842,12 @@ function startNativePTT(dictate) {
     }
     interimEl.textContent = (pttBuffer + " " + pttInterim).trim();
     if (event.type === "interim" || event.type === "final") { sphere.kick(0.5); if (dictatingToApp()) relayLevel(0.2); }
-    if (event.type === "error") { listenMode = null; nativeSpeechStop(); addMsg("error", T(window.JarvisSpeech.message(event.code))); finishPTT("", "mic"); }
+    if (event.type === "error") {
+      const error = T(window.JarvisSpeech.message(event.code));
+      nativeSpeechStop(); listenMode = null; addMsg("error", error);
+      if (SR) { sttEngine = "chrome"; startPTT(dictate); }
+      else finishPTT("", "mic");
+    }
     if (event.type === "stopped" && listenMode === "ptt") { listenMode = null; nativeSpeechFinish(); finishPTT(); }
   }).then((id) => { if (!id && listenMode === "ptt") { listenMode = null; sttEngine = "chrome"; startPTT(dictate); } });
 }
@@ -991,7 +996,12 @@ function listenHandsFree() {
         if (w && w.id !== "jarvis") return routeAgentName(w, "mains libres");
         handleUserText(text);
       }
-      if (event.type === "error") { nativeSpeechStop(); listenMode = null; setMode("off", T(window.JarvisSpeech.message(event.code))); }
+      if (event.type === "error") {
+        const error = T(window.JarvisSpeech.message(event.code));
+        nativeSpeechStop();
+        if (SR) { addMsg("error", error); sttEngine = "chrome"; listenHandsFree(); }
+        else { listenMode = null; setMode("off", error); }
+      }
       if (event.type === "stopped" && listenMode === "handsfree" && !busy) { nativeSpeechFinish(); setTimeout(listenHandsFree, 250); }
     }).then((id) => { if (!id && listenMode === "handsfree") { sttEngine = "chrome"; if (SR) listenHandsFree(); else { listenMode = null; setMode("off", T(window.JarvisSpeech.message("nativeSpeechUnavailable"))); } } });
     setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Espace pour arrêter)");
