@@ -2760,4 +2760,12 @@ Object.assign(I18N_PACKS.it.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (abbonamento) non è connesso. Apri «codex» in un terminale, accedi una volta, poi riprova.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (abbonamento): la CLI «claude» non è installata su questo computer. Installala, accedi una volta nel terminale, poi riprova.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (abbonamento): la CLI «codex» non è installata su questo computer. Installala, accedi una volta nel terminale, poi riprova.",
+  "Reconnaissance vocale de Windows": "Riconoscimento vocale di Windows",
+  "Reconnaissance vocale de macOS": "Riconoscimento vocale di macOS",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Per questa lingua non è installato alcun riconoscitore vocale di Windows. Installalo nelle Impostazioni di Windows.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "L’accesso al microfono è stato negato. Consentilo nelle impostazioni della privacy del sistema.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "L’accesso al riconoscimento vocale è stato negato. Consentilo nelle impostazioni della privacy del sistema.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "Il riconoscimento vocale del sistema non ha funzionato. Controlla il microfono e riprova.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Su Windows e macOS, Dettatura, vivavoce e Assistant condividono il riconoscimento vocale del sistema.",
+  "Chez Apple": "Da Apple",
 });

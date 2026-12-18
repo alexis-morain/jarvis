@@ -2886,4 +2886,12 @@ Object.assign(I18N_PACKS.ru.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (подписка): вход не выполнен. Открой «codex» в терминале, войди один раз и попробуй снова.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (подписка): CLI «claude» не установлен на этом компьютере. Установи его, войди один раз в терминале и попробуй снова.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (подписка): CLI «codex» не установлен на этом компьютере. Установи его, войди один раз в терминале и попробуй снова.",
+  "Reconnaissance vocale de Windows": "Распознавание речи Windows",
+  "Reconnaissance vocale de macOS": "Распознавание речи macOS",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Для этого языка не установлен модуль распознавания речи Windows. Установите его в параметрах Windows.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Доступ к микрофону запрещён. Разрешите его в настройках конфиденциальности системы.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Доступ к распознаванию речи запрещён. Разрешите его в настройках конфиденциальности системы.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "Системное распознавание речи не сработало. Проверьте микрофон и попробуйте снова.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "В Windows и macOS диктовка, режим громкой связи и Assistant используют одно системное распознавание речи.",
+  "Chez Apple": "У Apple",
 });

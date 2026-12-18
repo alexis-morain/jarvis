@@ -2886,4 +2886,12 @@ Object.assign(I18N_PACKS.zh.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT（订阅）未登录。请在终端中打开“codex”，登录一次，然后重试。",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude（订阅）：此电脑上未安装 CLI“claude”。请安装它，在终端中登录一次，然后重试。",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT（订阅）：此电脑上未安装 CLI“codex”。请安装它，在终端中登录一次，然后重试。",
+  "Reconnaissance vocale de Windows": "Windows 语音识别",
+  "Reconnaissance vocale de macOS": "macOS 语音识别",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Windows 未安装此语言的语音识别。请在 Windows 设置中安装。",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "麦克风访问被拒绝。请在系统隐私设置中允许访问。",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "语音识别访问被拒绝。请在系统隐私设置中允许访问。",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "系统语音识别失败。请检查麦克风后重试。",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "在 Windows 和 macOS 上，听写、免提模式和 Assistant 共用系统语音识别。",
+  "Chez Apple": "由 Apple 处理",
 });

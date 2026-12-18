@@ -2886,4 +2886,12 @@ Object.assign(I18N_PACKS.ar.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (اشتراك) غير مسجَّل الدخول. افتح «codex» في الطرفية، وسجّل الدخول مرة واحدة، ثم حاول مجددًا.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (اشتراك): أداة CLI «claude» غير مثبتة على هذا الحاسوب. ثبّتها، وسجّل الدخول مرة واحدة في الطرفية، ثم حاول مجددًا.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (اشتراك): أداة CLI «codex» غير مثبتة على هذا الحاسوب. ثبّتها، وسجّل الدخول مرة واحدة في الطرفية، ثم حاول مجددًا.",
+  "Reconnaissance vocale de Windows": "التعرّف على الكلام في Windows",
+  "Reconnaissance vocale de macOS": "التعرّف على الكلام في macOS",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "لم يتم تثبيت التعرّف على الكلام في Windows لهذه اللغة. ثبّته من إعدادات Windows.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "تم رفض الوصول إلى الميكروفون. اسمح به من إعدادات الخصوصية في النظام.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "تم رفض الوصول إلى التعرّف على الكلام. اسمح به من إعدادات الخصوصية في النظام.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "لم يعمل التعرّف على الكلام في النظام. تحقّق من الميكروفون وحاول مرة أخرى.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "في Windows وmacOS، تستخدم الإملاء وميزة التحدث دون استخدام اليدين وAssistant ميزة التعرّف على الكلام نفسها.",
+  "Chez Apple": "لدى Apple",
 });

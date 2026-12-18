@@ -2240,6 +2240,14 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (subscription) is not signed in. Open “codex” in a terminal, sign in once, then try again.",
     "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (subscription): the “claude” CLI is not installed on this computer. Install it, sign in once in the terminal, then try again.",
     "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (subscription): the “codex” CLI is not installed on this computer. Install it, sign in once in the terminal, then try again.",
+    "Reconnaissance vocale de Windows": "Windows speech recognition",
+    "Reconnaissance vocale de macOS": "macOS speech recognition",
+    "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Windows has no speech recognizer installed for this language. Install its speech recognition in Windows Settings.",
+    "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Microphone access was denied. Allow it in your system privacy settings.",
+    "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Speech recognition access was denied. Allow it in your system privacy settings.",
+    "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "System speech recognition failed. Check the microphone and try again.",
+    "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "On Windows and macOS, Dictation, hands-free mode and Assistant share the system speech recognizer.",
+    "Chez Apple": "At Apple",
   };
   // sentences with a variable part
   const RULES = [

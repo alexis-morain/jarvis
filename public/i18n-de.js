@@ -2760,4 +2760,12 @@ Object.assign(I18N_PACKS.de.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (Abo) ist nicht angemeldet. Öffne „codex“ in einem Terminal, melde dich einmal an und versuche es dann erneut.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (Abo): Das CLI „claude“ ist auf diesem Computer nicht installiert. Installiere es, melde dich einmal im Terminal an und versuche es dann erneut.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (Abo): Das CLI „codex“ ist auf diesem Computer nicht installiert. Installiere es, melde dich einmal im Terminal an und versuche es dann erneut.",
+  "Reconnaissance vocale de Windows": "Windows-Spracherkennung",
+  "Reconnaissance vocale de macOS": "macOS-Spracherkennung",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Für diese Sprache ist keine Windows-Spracherkennung installiert. Installiere sie in den Windows-Einstellungen.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Der Mikrofonzugriff wurde verweigert. Erlaube ihn in den Datenschutzeinstellungen deines Systems.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Der Zugriff auf die Spracherkennung wurde verweigert. Erlaube ihn in den Datenschutzeinstellungen deines Systems.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "Die Spracherkennung des Systems hat nicht funktioniert. Überprüfe das Mikrofon und versuche es erneut.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Unter Windows und macOS verwenden Diktat, Freisprechen und Assistant dieselbe Spracherkennung des Systems.",
+  "Chez Apple": "Bei Apple",
 });
