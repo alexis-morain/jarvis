@@ -2887,3 +2887,24 @@ Object.assign(I18N_PACKS.es.strings, {
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (suscripción): el CLI «claude» no está instalado en este ordenador. Instálalo, inicia sesión una vez en el terminal y vuelve a intentarlo.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (suscripción): el CLI «codex» no está instalado en este ordenador. Instálalo, inicia sesión una vez en el terminal y vuelve a intentarlo.",
 });
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.es.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "Muéstrale tu ventana para redactar una respuesta.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Mantén Ctrl + Win en otra aplicación: Jarvis escribe y limpia lo que dictas.",
+  "Assistant personnel": "Asistente personal",
+  "Recherche web": "Búsqueda web",
+  "Rédaction": "Redacción",
+  "Bidouille": "Manitas",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "Busca en la web y responde con los hechos, con fuentes.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Escribe correos, mensajes y documentos listos para copiar, en tu tono.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Convierte y transforma tus archivos con las herramientas de tu ordenador.",
+  "Réglages IA de l'app": "Ajustes de IA de la aplicación",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis se ha actualizado. Las notas de la versión están en francés: puedes leerlas en",
+  "Les autres": "Los demás",
+  "Participants": "Participantes",
+  "participant": "participante",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Interlocuteur (\\d+)$": "Interlocutor $1",
+});

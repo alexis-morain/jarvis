@@ -2887,3 +2887,24 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (اشتراك): أداة CLI «claude» غير مثبتة على هذا الحاسوب. ثبّتها، وسجّل الدخول مرة واحدة في الطرفية، ثم حاول مجددًا.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (اشتراك): أداة CLI «codex» غير مثبتة على هذا الحاسوب. ثبّتها، وسجّل الدخول مرة واحدة في الطرفية، ثم حاول مجددًا.",
 });
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.ar.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "أره نافذتك لصياغة مسودة رد.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "اضغط مطولاً على Ctrl + Win في تطبيق آخر: سيكتب Jarvis ما تمليه وينظّفه.",
+  "Assistant personnel": "مساعد شخصي",
+  "Recherche web": "بحث الويب",
+  "Rédaction": "الكتابة",
+  "Bidouille": "التصليح",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "يبحث في الويب ويجيب بالحقائق مع المصادر.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "يكتب رسائل وبريدًا ومستندات جاهزة للنسخ، بأسلوبك.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "يحوّل ملفاتك ويعالجها بأدوات حاسوبك.",
+  "Réglages IA de l'app": "إعدادات ذكاء التطبيق",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "تم تحديث Jarvis. ملاحظات الإصدار مكتوبة بالفرنسية: يمكنك قراءتها على",
+  "Les autres": "الآخرون",
+  "Participants": "المشاركون",
+  "participant": "مشارك",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Interlocuteur (\\d+)$": "المتحدث $1",
+});
