@@ -354,7 +354,12 @@ pub fn broadcast(action: &str) -> usize {
     if let Ok(mut g) = PENDING_HOTKEY.lock() {
         *g = Some((action.to_owned(), now_ms()));
     }
-    let msg = format!("data: {}\n\n", json!({ "action": action }));
+    broadcast_value(&json!({ "action": action }))
+}
+
+/// Sends any message to every page listening (the meeting state, the transcript, the health list).
+pub fn broadcast_value(value: &Value) -> usize {
+    let msg = format!("data: {value}\n\n");
     let tx = events_tx();
     let _ = tx.send(msg);
     tx.receiver_count()

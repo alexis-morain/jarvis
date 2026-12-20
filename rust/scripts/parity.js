@@ -687,6 +687,16 @@ async function main() {
     await compare(fixture, "GET", "/api/chain/models?provider=nope", { json: true, name: "unknown provider" });
     await compare(fixture, "GET", "/api/chain/models?kind=transcription&provider=local", { json: true, name: "local transcription" });
 
+    // Recording a meeting (#159, #477): the state, the start without a recorder, the chunks.
+    await compare(fixture, "GET", "/api/meeting/current", { json: true });
+    await compare(fixture, "POST", "/api/meeting/start", { origin: true, body: {}, json: true, name: "start without a recorder" });
+    await compare(fixture, "POST", "/api/meeting/stop", { origin: true, body: {}, json: true, name: "stop without a recording" });
+    await compare(fixture, "POST", "/api/meeting/keep", { origin: true, body: {}, json: true, name: "keep without a recording" });
+    await compare(fixture, "POST", "/api/meeting/transcription-mode", { origin: true, body: { mode: "live" }, json: true });
+    await compare(fixture, "POST", "/api/meeting/retry-transcription", { origin: true, body: { id: "nope" }, json: true, name: "bad id" });
+    await compare(fixture, "POST", "/api/recorder/chunk", { body: {}, json: true, name: "unknown meeting" });
+    await compare(fixture, "POST", "/api/recorder/status", { body: { id: "nope" }, json: true });
+
     // Learning (#221): an expired card and an unknown undo token.
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
     await compare(fixture, "POST", "/api/learning/undo", { origin: true, body: { token: "nope" }, json: true });

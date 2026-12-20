@@ -304,6 +304,10 @@ async fn read_body(body: Body, max: usize) -> Result<Value, Response<Body>> {
     serde_json::from_slice(&bytes).map_err(|_| internal_error())
 }
 
+async fn read_raw(body: Body, max: usize) -> Result<Bytes, Response<Body>> {
+    to_bytes(body, max).await.map_err(|_| internal_error())
+}
+
 fn has_refresh(query: &str) -> bool {
     query.split('&').any(|part| part == "refresh=1")
 }
@@ -2668,6 +2672,264 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     // The meeting notes, newest first.
     if method == Method::GET && path == "/api/meetings" {
         return json_response(&meetings::list(&paths.data_dir));
+    }
+    // ---- recording a meeting (#159, #477): the state, the commands, the chunks ----
+    {
+        let live = string(read_settings(&paths.data_dir).get("transcriptionMode")) == "live";
+        jarvis_core::recorder::configure(live, false);
+    }
+    if method == Method::GET && path == "/api/meeting/current" {
+        let st = jarvis_core::recorder::public_state();
+        let mut out = st;
+        out["transcription"] = jarvis_core::transcribe::health();
+        let id = string(out.get("id"));
+        out["liveText"] = if id.is_empty() {
+            Value::Null
+        } else {
+            jarvis_core::transcribe::live_view(&id)
+        };
+        out["meetingLanguage"] = read_settings(&paths.data_dir)
+            .get("meetingLanguage")
+            .cloned()
+            .unwrap_or_else(|| json!("fr-FR"));
+        return json_response(&out);
+    }
+    if method == Method::POST && path == "/api/meeting/start" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let unavailable = if cfg!(windows) || jarvis_core::recorder::recorder_ready() {
+            String::new()
+        } else {
+            let m = jarvis_core::recorder::unavailable_message();
+            if m.is_empty() {
+                "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.".to_owned()
+            } else {
+                m
+            }
+        };
+        let mut r = if !unavailable.is_empty() {
+            json!({ "error": unavailable })
+        } else {
+            jarvis_core::recorder::start(&paths.data_dir, &b)
+        };
+        if r.get("error").is_none() {
+            r["notice"] = json!(jarvis_core::recorder::first_use_notice());
+        }
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::CONFLICT
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
+    if method == Method::POST && path == "/api/meeting/keep" {
+        let r = jarvis_core::recorder::keep_listening();
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::CONFLICT
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
+    if method == Method::POST && path == "/api/meeting/stop" {
+        let r = jarvis_core::recorder::stop();
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::CONFLICT
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
+    // "En direct" or "Par morceaux": saved, and applied to the current recording.
+    if method == Method::POST && path == "/api/meeting/transcription-mode" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let mode = if string(b.get("mode")) == "live" {
+            "live"
+        } else {
+            "chunks"
+        };
+        save_settings(&paths.data_dir, &json!({ "transcriptionMode": mode }));
+        jarvis_core::recorder::set_live(mode == "live", "");
+        return json_response(&json!({ "ok": true, "mode": mode }));
+    }
+    if method == Method::POST && path == "/api/meeting/retry-transcription" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let id = string(b.get("id"));
+        if !id.is_empty() && !(5..=60).contains(&id.len()) {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Identifiant invalide." }),
+            );
+        }
+        let queued = jarvis_core::transcribe::retry(&id);
+        return json_response(&json!({ "ok": true, "queued": queued }));
+    }
+    if method == Method::POST && path == "/api/recorder/status" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        jarvis_core::recorder::status(&paths.data_dir, &b);
+        return json_response(&json!({ "ok": true }));
+    }
+    // Raw audio from the recorder for the live stream: ?id=&at=, n mic samples then n pc samples.
+    if method == Method::POST && path == "/api/recorder/pcm" {
+        let Ok(buf) = read_raw(body, 1_000_000).await else {
+            return internal_error();
+        };
+        let id = query_param(&query, "id");
+        let at = query_param(&query, "at").parse::<i64>().unwrap_or(0);
+        let half = (buf.len() >> 2) * 2;
+        let mic = &buf[..half.min(buf.len())];
+        let sys = if half * 2 <= buf.len() {
+            &buf[half..half * 2]
+        } else {
+            &[][..]
+        };
+        jarvis_core::recorder::pcm(&id, at, mic, sys);
+        return json_response(&json!({ "ok": true }));
+    }
+    if method == Method::POST && path == "/api/recorder/chunk" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let r = jarvis_core::recorder::chunk(&paths.data_dir, &b);
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
+    // The recorder (Jarvis.exe) listens here for the commands: start, stop, chunking, view.
+    if method == Method::GET && path == "/api/recorder/events" {
+        let rx = jarvis_core::recorder::subscribe();
+        let stream = futures_util::stream::unfold(
+            (rx, Some(String::from(": ok\n\n")), 0u64),
+            |(mut rx, initial, ticks)| async move {
+                let mut ticks = ticks;
+                if let Some(text) = initial {
+                    return Some((
+                        Ok::<_, std::convert::Infallible>(Bytes::from(text)),
+                        (rx, None, ticks),
+                    ));
+                }
+                loop {
+                    if ticks >= 9600 {
+                        return None;
+                    }
+                    match tokio::time::timeout(std::time::Duration::from_millis(250), rx.recv())
+                        .await
+                    {
+                        Ok(Ok(msg)) => return Some((Ok(Bytes::from(msg)), (rx, None, 0))),
+                        Ok(Err(tokio::sync::broadcast::error::RecvError::Closed)) => return None,
+                        Ok(Err(_)) => continue,
+                        Err(_) => {
+                            ticks += 1;
+                            if ticks % 80 == 0 {
+                                return Some((Ok(Bytes::from(": ping\n\n")), (rx, None, ticks)));
+                            }
+                        }
+                    }
+                }
+            },
+        );
+        let mut res = Response::new(Body::from_stream(stream));
+        res.headers_mut().insert(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("text/event-stream"),
+        );
+        res.headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        return res;
+    }
+    // A short clip to transcribe (dictation). The speech engines are not ported.
+    if method == Method::POST && path == "/api/stt/clip" {
+        let _ = read_raw(body, 6_000_000).await;
+        return json_status(
+            StatusCode::BAD_GATEWAY,
+            &json!({ "error": "La transcription n'est pas encore disponible." }),
+        );
+    }
+    // Native dictation of Windows / macOS (Jarvis.exe): not ported.
+    if path.starts_with("/api/native-speech/") {
+        let from_page = from_page(port, &headers);
+        if method == Method::POST && path == "/api/native-speech/ready" {
+            let _ = read_body(body, MAX_BODY).await;
+            return json_response(&json!({ "ok": true }));
+        }
+        if method == Method::POST && path == "/api/native-speech/event" {
+            let _ = read_body(body, MAX_BODY).await;
+            return json_response(&json!({ "ok": true }));
+        }
+        if method == Method::POST && path == "/api/native-speech/start" {
+            if !from_page {
+                return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+            }
+            let _ = read_body(body, MAX_BODY).await;
+            let st = read_settings(&paths.data_dir);
+            let head = st
+                .get("chains")
+                .and_then(|c| c.get("dictation"))
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .map(|i| string(i.get("provider")))
+                .unwrap_or_default();
+            if head != "windows" && head != "apple" {
+                return json_status(
+                    StatusCode::CONFLICT,
+                    &json!({ "error": "nativeSpeechUnavailable", "code": "nativeSpeechUnavailable" }),
+                );
+            }
+            return json_status(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &json!({ "error": "La dictée native n'est pas encore disponible." }),
+            );
+        }
+        if method == Method::POST && path == "/api/native-speech/stop" {
+            if !from_page {
+                return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+            }
+            let _ = read_body(body, MAX_BODY).await;
+            return json_response(&json!({ "ok": true }));
+        }
+        if method == Method::GET && path == "/api/native-speech/events" {
+            let stream = futures_util::stream::unfold(0u64, |ticks| async move {
+                if ticks >= 9600 {
+                    return None;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                let text = if ticks == 0 { ": ok\n\n" } else { "" };
+                if text.is_empty() && ticks % 80 != 0 {
+                    return Some((Ok::<_, std::convert::Infallible>(Bytes::new()), ticks + 1));
+                }
+                Some((Ok(Bytes::from(text.to_owned())), ticks + 1))
+            });
+            let mut res = Response::new(Body::from_stream(stream));
+            res.headers_mut().insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("text/event-stream"),
+            );
+            res.headers_mut()
+                .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+            return res;
+        }
+        return json_status(
+            StatusCode::METHOD_NOT_ALLOWED,
+            &json!({ "error": "Action inconnue." }),
+        );
     }
     // One note: read, rename (title, notes), or delete. The AI summary is not ported: summaryRunning
     // stays false.
