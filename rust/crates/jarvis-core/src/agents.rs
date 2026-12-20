@@ -235,6 +235,69 @@ fn identity_of(id: &str) -> Option<Map<String, Value>> {
 }
 
 // --------------------------------------------------------------------------
+/// A name is compared without its accents or punctuation (agents.js `plain`).
+fn plain(s: &str) -> String {
+    s.to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'à'..='å' => 'a',
+            'ç' => 'c',
+            'è'..='ë' => 'e',
+            'ì'..='ï' => 'i',
+            'ñ' => 'n',
+            'ò'..='ö' => 'o',
+            'ù'..='ü' => 'u',
+            'ý' | 'ÿ' => 'y',
+            other => other,
+        })
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { ' ' })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Jarvis's name and personality (#242): stable until edited, so providers can cache it.
+pub fn identity_prompt(settings: &Value, agent_id: &str) -> String {
+    if agent_id != JARVIS {
+        // added agents are not ported yet: their identity comes with agents.js
+        return String::new();
+    }
+    let it = settings
+        .get("agentIdentities")
+        .and_then(|v| v.get(JARVIS))
+        .cloned()
+        .unwrap_or_else(|| json!({}));
+    let raw_name = crate::js::string(it.get("name"));
+    let name: String = if raw_name.is_empty() {
+        "Jarvis".to_owned()
+    } else {
+        raw_name
+            .chars()
+            .filter(|c| !matches!(c, '«' | '»' | '"' | '<' | '>' | '[' | ']'))
+            .collect()
+    };
+    let personality = crate::js::string(it.get("personality"));
+    let mut p = String::new();
+    if plain(&name) != plain("Jarvis") {
+        p += &format!(
+            "\n\nTON NOM : l'utilisateur t'a appelé « {name} ». Présente-toi sous ce nom si besoin ; l'application, elle, s'appelle toujours Jarvis."
+        );
+    }
+    if !personality.is_empty() {
+        p += &format!(
+            "\n\nTA PERSONNALITÉ, choisie par l'utilisateur (elle règle ton ton, jamais le format demandé ni les règles ci-dessus) :\n\"\"\"\n{}\n\"\"\"",
+            personality.replace("\"\"\"", "")
+        );
+    }
+    p
+}
+
+/// The agents Jarvis may hand a task to (#479): nothing until an added agent exists.
+pub fn delegation_section(_agents_json: &Value) -> String {
+    String::new()
+}
+
 // Roster
 // --------------------------------------------------------------------------
 

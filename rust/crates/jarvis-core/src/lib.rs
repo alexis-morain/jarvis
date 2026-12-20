@@ -13,6 +13,7 @@ pub mod chat;
 pub mod clarify;
 pub mod connector;
 pub mod connectors;
+pub mod dialogue;
 pub mod dictionary;
 pub mod feedback;
 pub mod focus;

@@ -7,14 +7,17 @@ use axum::http::{header, HeaderMap, HeaderValue, Method, Request, Response, Stat
 use axum::Router;
 use jarvis_core::activity;
 use jarvis_core::agenda::Agenda;
+use jarvis_core::attachments;
 use jarvis_core::backup::{Backup, Places};
 use jarvis_core::casquettes;
 use jarvis_core::chain;
 use jarvis_core::connectors;
+use jarvis_core::dialogue;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::feedback;
 use jarvis_core::focus;
 use jarvis_core::history_search;
+use jarvis_core::js::string;
 use jarvis_core::keys::{read_keys, save_key};
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
@@ -511,18 +514,45 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let Ok(b) = read_body(body, MAX_BODY).await else {
             return internal_error();
         };
-        if b.get("history")
-            .and_then(|v| v.as_array())
-            .map(|a| a.is_empty())
-            .unwrap_or(true)
-        {
+        let history = b.get("history").and_then(Value::as_array).cloned();
+        if history.as_ref().map(|h| h.is_empty()).unwrap_or(true) {
             return json_status(
                 StatusCode::BAD_REQUEST,
                 &json!({ "error": "Message vide." }),
             );
         }
-        let _ = &b; // the AI call comes in a later step
-        return json_response(&json!({ "ok": true, "pending": true }));
+        let history = history.unwrap_or_default();
+        let att = attachments::prepare(b.get("attachments").unwrap_or(&Value::Null));
+        if let Some(e) = att.get("error").and_then(Value::as_str) {
+            return json_response(&json!({ "error": e }));
+        }
+        let last_user = history
+            .iter()
+            .rev()
+            .find(|m| m.get("role").and_then(Value::as_str) == Some("user"));
+        let user_text = last_user.map(|m| string(m.get("text"))).unwrap_or_default();
+        let agent_id = b
+            .get("agentId")
+            .and_then(Value::as_str)
+            .filter(|a| *a == "jarvis")
+            .unwrap_or("jarvis")
+            .to_owned();
+        let turn = dialogue::Turn {
+            app: "dialogue".to_owned(),
+            agent_id,
+            extra: string(att.get("extra")),
+            images: att.get("need").cloned().unwrap_or(Value::Bool(false)),
+            casquette: b
+                .get("casquette")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .chars()
+                .take(40)
+                .collect(),
+            user_text,
+        };
+        let prepared = attachments::attach(&history, &att);
+        return json_response(&dialogue::answer(&paths.data_dir, &prepared, &turn).await);
     }
 
     // Dictation: sends the typed text to the recorder.

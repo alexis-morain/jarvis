@@ -206,6 +206,12 @@ async function main() {
     await compare(fixture, "GET", "/api/unknown");
     await compare(fixture, "POST", "/api/status");
 
+    // The Dialogue turn (#603): the guards, and the answer without any key (a deterministic error).
+    await compare(fixture, "POST", "/api/chat", { origin: true, body: {}, json: true, name: "empty history" });
+    await compare(fixture, "POST", "/api/chat", { origin: true, body: { history: [{ role: "user", text: "Bonjour" }], attachments: "nope" }, json: true, name: "bad attachments" });
+    await compare(fixture, "POST", "/api/chat", { origin: true, body: { history: [{ role: "user", text: "Bonjour" }] }, json: true, name: "no key" });
+    await compare(fixture, "POST", "/api/chat", { origin: true, body: { history: [{ role: "user", text: "Bonjour" }], attachments: [{ name: "notes.txt", text: "Bonjour" }] }, json: true, name: "text attachment, no key" });
+
     // Host and Origin guards.
     await compare(fixture, "GET", "/api/status", { host: "evil.test" });
     await compare(fixture, "PUT", "/api/dictionary", { origin: "http://evil.test", body: { words: ["x"] } });
