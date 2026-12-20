@@ -12,6 +12,7 @@ use jarvis_core::history_search;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
 use jarvis_core::paths::JarvisPaths;
 use jarvis_core::profile_source::ProfileSource;
+use jarvis_core::providers;
 use jarvis_core::prompts;
 use jarvis_core::sessions;
 use jarvis_core::settings::{read_raw_settings, read_settings, save_settings};
@@ -387,6 +388,38 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(&saved);
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // Providers: the list of AI services the Settings offer (#603).
+    if method == Method::GET && path == "/api/providers" {
+        return json_response(&providers::public_list());
+    }
+
+    // Models of the Dialogue app: "Refaire avec…" (#514).
+    if method == Method::GET && path == "/api/chat/models" {
+        let st = read_settings(&paths.data_dir);
+        let list = st
+            .get("chains")
+            .and_then(|c| c.get("dialogue"))
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        return json_response(&json!({ "models": list }));
+    }
+
+    // Dialogue with the AI: POST /api/chat with a history (the page sends the messages so far).
+    if method == Method::POST && path == "/api/chat" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        if b.get("history").and_then(|v| v.as_array()).map(|a| a.is_empty()).unwrap_or(true) {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Message vide." }),
+            );
+        }
+        let _ = &b; // the AI call comes in a later step
+        return json_response(&json!({ "ok": true, "pending": true }));
     }
 
     if method == Method::POST && path == "/api/profile-source/test" {

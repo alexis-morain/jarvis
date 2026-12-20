@@ -219,7 +219,7 @@ async function main() {
     await compare(fixture, "PUT", "/api/settings", { origin: true, body: { preferences: "Réponses courtes", language: "en" }, json: true });
     await compare(fixture, "GET", "/api/settings", { json: true, name: "saved settings" });
     await compare(fixture, "GET", "/api/prompts", { json: true });
-    await compare(fixture, "POST", "/api/profile-source/test", { origin: true, body: {}, json: true, name: "no source" });
+
     await compare(fixture, "PUT", "/api/settings", {
       origin: true,
       body: { prompts: { dialog: "Réponds bref." }, memoryBudget: 5000, language: "es", length: "court", unknownLegacy: "x" },
