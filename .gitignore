@@ -28,6 +28,7 @@ bulle-position.txt
 # Build output (publish the installer through GitHub Releases instead)
 build/
 dist/
+rust/target/
 
 # Local, machine-specific helpers and working notes
 installer/*.cmd
