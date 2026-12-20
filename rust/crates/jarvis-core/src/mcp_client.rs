@@ -34,6 +34,7 @@ fn truncate(s: &str, n: usize) -> String {
 
 /// Windows: npx, uvx… are .cmd scripts that only start through the shell, so every argument is quoted
 /// for cmd.exe.
+#[cfg(windows)]
 fn win_quote(a: &str) -> String {
     let simple = !a.is_empty()
         && a.chars()
