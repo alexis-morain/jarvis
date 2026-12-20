@@ -79,6 +79,14 @@ pub fn read_raw_settings(data_dir: &Path) -> Value {
     }
 }
 
+/// Writes the settings file as-is (the agent identities go through here).
+pub fn write_raw_settings(data_dir: &Path, value: &Value) {
+    let _ = fs::create_dir_all(data_dir);
+    if let Ok(text) = serde_json::to_string_pretty(value) {
+        let _ = fs::write(data_dir.join("reglages.json"), text);
+    }
+}
+
 fn profile_source_settings(s: &Value) -> Map<String, Value> {
     let mut out = Map::new();
     let source = string(s.get("profileSource"));

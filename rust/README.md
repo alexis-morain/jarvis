@@ -70,12 +70,25 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
   guards, the shell tool (`pc-commande`, `local-shell.js`) and the file tools. The C# launcher tools
   (keyboard, mouse, printer, screen, controls list, guide) and the piloted browser answer "pas encore
   disponible" until the Tauri host (#607).
+- The AI dialogue turn (`/api/turn`), the Assistant app, the meeting notes and their AI summary, the
+  agents, the savoir-faire and the casquettes, the skills store.
+- Settings > AI: `aiState`, the apps, the engines, the model states (`etat-modeles.json`), the model
+  lists of the services (`/api/chain/models`, `/api/models`), adding/trying/removing a service.
+- The App Code app: the pseudo-terminal opened directly with `portable-pty` (no `jarvis-pty` helper),
+  the harnesses and their signals (the Claude hook, the OpenCode event stream, the Codex log,
+  Antigravity), the sessions, `/api/code/*`.
+- The machine and disk screens (`/api/machine`, `/api/disk-usage`), the local models (Ollama),
+  the one-click update, the wake log, the hotkeys and the event stream.
+- Recording a meeting: the recorder protocol (`/api/recorder/*`, the chunks, the silence count) and
+  the transcription of the chunks (`transcribe.rs`, `stt.rs`: Gemini and the OpenAI-compatible
+  services), with the AI clean-up at the end. The live WebSocket stream is not ported.
 
 ## Not ported yet
 
-- The C# launcher tools of `local-tools.js` (they need Jarvis.exe / the Tauri host, #607): the
-  keyboard, mouse, printer, screen, controls list and guide.
+- The live WebSocket stream (`stt-live.js`) and the local whisper engine (`stt.js`'s `local`).
+- The recorder on Linux/macOS (`recorder.js`, which runs `parec`/`pw-record`/`arecord`).
 - `mcp.js`: `onConnected` (the callback server.js uses to link a fresh Notion connection).
-- `skills-store.js` (savoir-faire) and `casquettes.js`.
-- The Tauri host, tray, global shortcuts, floating sphere, screen capture and the installers (#607).
+- The Tauri host's native features (#607): the tray, the global shortcuts, the floating sphere, the
+  screen capture, the native dictation, the meeting recorder's audio and the C# launcher tools. The
+  host crate is `crates/jarvis-tauri` (see its README).
 - The final switch-over and the removal of Node/C# (#608).

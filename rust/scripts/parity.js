@@ -115,6 +115,17 @@ async function compare(fixture, method, urlPath, options = {}) {
       rustJson = mask(rustJson);
       nodeJson = mask(nodeJson);
     }
+    if (options.maskMcp) {
+      // the MCP servers created during the run get a random id on each side
+      const mask = (v) => {
+        if (Array.isArray(v)) return v.map(mask);
+        if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mask(x)]));
+        if (typeof v === "string" && v.startsWith("mcp:")) return "<mcp>";
+        return v;
+      };
+      rustJson = mask(rustJson);
+      nodeJson = mask(nodeJson);
+    }
     if (options.maskNow) {
       const seeded = new Set(["2026-12-01T10:00:00.000Z", "2026-12-02T10:00:00.000Z"]);
       const mask = (v) => {
@@ -158,8 +169,7 @@ async function compare(fixture, method, urlPath, options = {}) {
       nodeJson = mask(nodeJson, fixture.node.data);
       rustJson = mask(rustJson, fixture.rust.data);
     }
-    assert.deepStrictEqual(rustJson, nodeJson, `${label}: JSON body`);
-  } else {
+    assert.deepStrictEqual(rustJson, nodeJson, `${label}: JSON body`);  } else {
     assert.deepStrictEqual(rustRes.body, nodeRes.body, `${label}: body`);
   }
   checks++;
@@ -666,6 +676,14 @@ async function main() {
     await compare(fixture, "GET", "/api/sent/abc123", { headers: page, json: true });
     // The steps of a question (#520): an unknown id is refused (a known one streams, so it is not compared).
     await compare(fixture, "GET", "/api/turn/x", { json: true, name: "bad turn id" });
+    // Agents (#161): the guards, the screen, the identity, the created agent.
+    await compare(fixture, "GET", "/api/agents", { json: true, name: "agents without the page header" });
+    await compare(fixture, "GET", "/api/agents", { headers: page, json: true, maskMcp: true });
+    await compare(fixture, "POST", "/api/agents", { origin: true, headers: page, body: { name: "" }, json: true, name: "empty name" });
+    await compare(fixture, "PUT", "/api/agents/jarvis/identity", { origin: true, headers: page, body: { name: "Jarvis", personality: "Court." }, json: true, maskMcp: true, name: "jarvis identity" });
+    await compare(fixture, "DELETE", "/api/agents/nope", { origin: true, headers: page, json: true, name: "remove unknown" });
+    await compare(fixture, "PUT", "/api/agents/nope", { origin: true, headers: page, body: { name: "X", persona: "y" }, json: true, name: "edit unknown" });
+
     // The launcher's hotkeys (#520): an unknown action, then one with no page listening.
     await compare(fixture, "POST", "/api/hotkey", { origin: true, body: { action: "nope" }, json: true, name: "unknown hotkey" });
     await compare(fixture, "POST", "/api/hotkey", { origin: true, body: { action: "show" }, json: true });

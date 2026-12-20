@@ -5,6 +5,8 @@ members = [
   "crates/jarvis-http",
   "crates/jarvis-server",
 ]
+# The desktop host needs a desktop toolchain (WebKitGTK, WebView2, Xcode): kept out of the API CI.
+exclude = ["crates/jarvis-tauri"]
 
 [workspace.package]
 version = "0.1.0"

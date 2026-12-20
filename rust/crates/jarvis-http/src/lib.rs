@@ -2594,6 +2594,116 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // Casquettes (casquettes.js, #302): Jarvis's own page only.
+    // Agents (#161): Jarvis's identity and the added agents.
+    if path.starts_with("/api/agents") {
+        let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
+        let origin_ok = match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+            Some(o) => allowed_origins.iter().any(|a| a == o),
+            None => method == Method::GET,
+        };
+        if !(flag && origin_ok) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        // Claude Code agents of this computer (claude-agents.js, #353): not ported.
+        if path == "/api/agents/claude-local" && method == Method::GET {
+            return json_response(&json!({ "agents": [] }));
+        }
+        let body = if method == Method::GET || method == Method::DELETE {
+            json!({})
+        } else {
+            read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}))
+        };
+        let send = |r: Value| -> Response<Body> {
+            if let Some(e) = r.get("error").and_then(Value::as_str) {
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            }
+            let mut out = r.as_object().cloned().unwrap_or_default();
+            // create/edit answer `{ok, agent}`; Node answers `{agent}` merged with the state
+            if out.contains_key("agent") {
+                out.remove("ok");
+            }
+            let st = jarvis_core::agents::state(&paths.data_dir);
+            if let Some(s) = st.as_object() {
+                for (k, v) in s {
+                    out.insert(k.clone(), v.clone());
+                }
+            }
+            json_response(&Value::Object(out))
+        };
+        if path == "/api/agents" && method == Method::GET {
+            return json_response(&jarvis_core::agents::state(&paths.data_dir));
+        }
+        if path == "/api/agents" && method == Method::POST {
+            return match jarvis_core::agents::create_agent(&body, &paths.data_dir) {
+                Ok(r) => send(Value::Object(r)),
+                Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+            };
+        }
+        if let Some(rest) = path.strip_prefix("/api/agents/") {
+            let (id, identity) = match rest.strip_suffix("/identity") {
+                Some(base) => (base, true),
+                None => (rest, false),
+            };
+            // the identity route takes a 3..20 lowercase id; the stored agents 5..30 [0-9a-z]
+            let identity_id = identity
+                && (3..=20).contains(&id.len())
+                && id.chars().all(|c| c.is_ascii_lowercase());
+            let stored_id = !identity
+                && (5..=30).contains(&id.len())
+                && id
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+            if identity_id && method == Method::PUT {
+                return match jarvis_core::agents::set_identity(&paths.data_dir, id, &body) {
+                    Ok(r) => send(Value::Object(r)),
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
+            }
+            if stored_id && id == "jarvis" {
+                if method == Method::PUT {
+                    return match jarvis_core::agents::set_identity(&paths.data_dir, id, &body) {
+                        Ok(r) => send(Value::Object(r)),
+                        Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                    };
+                }
+                if method == Method::DELETE {
+                    return match jarvis_core::agents::remove_agent(id, &paths.data_dir) {
+                        Ok(r) => send(Value::Object(r)),
+                        Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                    };
+                }
+                return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+            }
+            if stored_id {
+                if method == Method::PUT {
+                    let old = jarvis_core::agents::find_agent(&paths.data_dir, id);
+                    return match old {
+                        Some(old) => {
+                            match jarvis_core::agents::edit_agent(&body, &old, &paths.data_dir) {
+                                Ok(r) => send(Value::Object(r)),
+                                Err(e) => {
+                                    json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }))
+                                }
+                            }
+                        }
+                        None => json_status(
+                            StatusCode::BAD_REQUEST,
+                            &json!({ "error": "Agent introuvable." }),
+                        ),
+                    };
+                }
+                if method == Method::DELETE {
+                    return match jarvis_core::agents::remove_agent(id, &paths.data_dir) {
+                        Ok(r) => send(Value::Object(r)),
+                        Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                    };
+                }
+            }
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
     if path.starts_with("/api/casquettes") {
         if headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
