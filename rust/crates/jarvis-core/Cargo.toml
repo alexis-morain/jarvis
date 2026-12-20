@@ -15,8 +15,10 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 tokio.workspace = true
+tokio-rustls.workspace = true
 unicode-general-category.workspace = true
 url.workspace = true
+webpki-roots.workspace = true
 zip.workspace = true
 unicode-normalization.workspace = true
 

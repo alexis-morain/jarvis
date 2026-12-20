@@ -52,7 +52,9 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
 - Agents (`/api/agents`).
 - Connectors (`/api/connectors`), MCP server store (`/api/mcp`), open-url and feedback.
 - The user's tools catalogue (`/api/tools`) with the Brevo sender, and the run of a confirmed tool
-  (webhook, chat, Brevo, MCP; SMTP and Notion-REST still to come).
+  (webhook, chat, Brevo, SMTP e-mail, Notion task, MCP). `extract` pulls the `[[OUTIL: …]]` tags.
+- `mailer.js` (SMTP with SSL/STARTTLS and AUTH) and `connector.js` (Notion REST: token check, task
+  creation) for the e-mail and Notion tools.
 - Local file guards (allow-list, symlinks, system folders) and the file actions: list, search, read a
   small text file, plan, apply and undo (journal `fichiers-annulation.json`), as a library.
 - MCP client (stdio and streamable HTTP): starting a server, `tools/list`, `tools/call`, `Tester`
@@ -68,8 +70,8 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
 
 - The C# launcher tools of `local-tools.js` (they need Jarvis.exe / the Tauri host, #607).
 - `browser-pilot.js` (Chrome).
-- `tools.js`: `extract` (the [[OUTIL:]] tags) and the SMTP / Notion-REST branches of `run`.
 - The Claude/ChatGPT/Mistral import and the one-click OAuth connection (`mcp-import.js`, `mcp-oauth.js`).
+- `mcp.js`: the read-only in-turn calls, the describe tags and the connect cards.
 - `skills-store.js` (savoir-faire) and `casquettes.js`.
 - The Tauri host, tray, global shortcuts, floating sphere, screen capture and the installers (#607).
 - The final switch-over and the removal of Node/C# (#608).

@@ -384,8 +384,46 @@ pub async fn run(data_dir: &Path, id: &str, args: &Value) -> Value {
         )
         .await;
     }
-    if kind == "smtp-email" || kind == "notion-task" {
-        return json!({ "error": "Pas encore disponible en Rust." });
+    if kind == "smtp-email" {
+        let c = connector.unwrap_or_else(|| json!({}));
+        let text = args
+            .get("text")
+            .or_else(|| args.get("message"))
+            .and_then(Value::as_str)
+            .unwrap_or("");
+        let password = c.get("password").and_then(Value::as_str).unwrap_or("");
+        let to = args
+            .get("to")
+            .cloned()
+            .unwrap_or_else(|| args.get("email").cloned().unwrap_or_else(|| json!("")));
+        let cc = args.get("cc").cloned().unwrap_or_else(|| json!(""));
+        let subject = args.get("subject").and_then(Value::as_str).unwrap_or("");
+        return crate::mailer::send(&c, password, &to, &cc, subject, &text_to_html(text)).await;
+    }
+    if kind == "notion-task" {
+        let title = args
+            .get("title")
+            .or_else(|| args.get("titre"))
+            .or_else(|| args.get("text"))
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_owned();
+        if title.is_empty() {
+            return json!({ "error": "Il manque le titre de la tâche." });
+        }
+        let c = connector.unwrap_or_else(|| json!({}));
+        let tasks = json!([{
+            "title": title,
+            "due": args.get("due").and_then(Value::as_str).unwrap_or(""),
+            "description": args.get("description").and_then(Value::as_str).unwrap_or(""),
+        }]);
+        let r = crate::connector::create_tasks(&c, &tasks, &json!({}), "").await;
+        return if r.get("ok").and_then(Value::as_bool).unwrap_or(false) {
+            json!({ "ok": true, "message": format!("Tâche « {} » créée dans Notion.", title.chars().take(120).collect::<String>()) })
+        } else {
+            json!({ "error": r.get("error").cloned().unwrap_or(json!("Notion n'a pas créé la tâche.")) })
+        };
     }
     let Some(key) = read_keys(data_dir).get("BREVO_API_KEY").cloned() else {
         return json!({ "error": "Cet outil n'existe plus." });
@@ -550,9 +588,101 @@ pub fn text_to_html(text: &str) -> String {
         .replace('\n', "<br>")
 }
 
-/// The user's tools offered to the model, then the MCP section (local-tools.js comes later).
+/// The user's tools offered to the model, then the local and MCP sections.
 pub fn prompt_section(data_dir: &Path, results: bool) -> String {
-    user_tools_section(data_dir) + &crate::mcp::prompt_section(data_dir, results)
+    user_tools_section(data_dir)
+        + &crate::local_tools::prompt_section(data_dir)
+        + &crate::mcp::prompt_section(data_dir, results)
+}
+
+/// Pulls the `[[OUTIL: …]]` tags out of an answer: the proposals to confirm, and the clean text.
+pub fn extract(data_dir: &Path, raw: &str) -> Value {
+    let tools = usable(data_dir);
+    let mut proposals: Vec<Value> = Vec::new();
+    let after_mcp = crate::mcp::has_results();
+    let source = if after_mcp {
+        crate::mcp::results_source()
+    } else {
+        String::new()
+    };
+    let re = Regex::new(r"(?i)\[\[\s*OUTIL\s*:\s*([a-z0-9-]+)\s*\|?\s*([\s\S]*?)\]\]").unwrap();
+    let flag = |p: &mut serde_json::Map<String, Value>| {
+        if after_mcp {
+            p.insert("untrusted".into(), json!(true));
+            p.insert("source".into(), json!(source));
+        }
+    };
+    let text = re
+        .replace_all(raw, |c: &regex::Captures| {
+            let id = c.get(1).map(|m| m.as_str()).unwrap_or("").to_lowercase();
+            let json_raw = c.get(2).map(|m| m.as_str()).unwrap_or("");
+            let t = tools
+                .iter()
+                .find(|t| t.get("id").and_then(Value::as_str) == Some(id.as_str()));
+            let is_local = t.is_none() && crate::local_tools::is_local(&id);
+            let m = if t.is_none() && !is_local {
+                crate::mcp::find(data_dir, &id)
+            } else {
+                None
+            };
+            if t.is_none() && !is_local && m.is_none() {
+                return String::new();
+            }
+            let parsed = serde_json::from_str::<Value>(json_raw.trim())
+                .or_else(|_| {
+                    serde_json::from_str::<Value>(&json_raw.trim().replace(['“', '”'], "\""))
+                })
+                .unwrap_or_else(|_| json!({ "texte": json_raw.trim() }));
+            let parsed = if parsed.is_object() {
+                parsed
+            } else {
+                json!({ "valeur": parsed })
+            };
+            let mut clean = serde_json::Map::new();
+            if let Some(o) = parsed.as_object() {
+                for (k, v) in o.iter().take(20) {
+                    let key: String = k.chars().take(40).collect();
+                    let value = match v {
+                        Value::String(s) => json!(s.chars().take(5000).collect::<String>()),
+                        other => other.clone(),
+                    };
+                    clean.insert(key, value);
+                }
+            }
+            let mut proposal = serde_json::Map::new();
+            proposal.insert("tool".into(), json!(id));
+            if is_local {
+                proposal.insert("local".into(), json!(true));
+                proposal.insert("args".into(), Value::Object(clean));
+            } else if let Some((server, tool)) = m {
+                let label = format!(
+                    "{} · {}",
+                    server.get("name").and_then(Value::as_str).unwrap_or(""),
+                    tool.get("title")
+                        .and_then(Value::as_str)
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or_else(|| tool.get("name").and_then(Value::as_str).unwrap_or(""))
+                );
+                proposal.insert("name".into(), json!(label));
+                proposal.insert("kind".into(), json!("mcp"));
+                proposal.insert("args".into(), Value::Object(clean));
+            } else if let Some(t) = t {
+                proposal.insert("tool".into(), t.get("id").cloned().unwrap_or(json!(id)));
+                proposal.insert("name".into(), t.get("name").cloned().unwrap_or(json!("")));
+                proposal.insert("kind".into(), t.get("kind").cloned().unwrap_or(json!("")));
+                proposal.insert("args".into(), Value::Object(clean));
+            }
+            flag(&mut proposal);
+            proposals.push(Value::Object(proposal));
+            String::new()
+        })
+        .trim()
+        .to_owned();
+    json!({
+        "text": text,
+        "proposals": proposals,
+        "mcpSource": if after_mcp { if source.is_empty() { "MCP".to_owned() } else { source } } else { String::new() },
+    })
 }
 
 fn user_tools_section(data_dir: &Path) -> String {
