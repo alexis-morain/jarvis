@@ -361,6 +361,7 @@ fn page_view() -> &'static Mutex<String> {
 #[cfg(windows)]
 const RUN_KEY: &str = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
+#[cfg(windows)]
 fn exe_path() -> Option<std::path::PathBuf> {
     std::env::current_exe()
         .ok()
