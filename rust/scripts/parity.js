@@ -697,6 +697,18 @@ async function main() {
     await compare(fixture, "POST", "/api/recorder/chunk", { body: {}, json: true, name: "unknown meeting" });
     await compare(fixture, "POST", "/api/recorder/status", { body: { id: "nope" }, json: true });
 
+    // Settings > AI: adding a service, trying a paid plan, removing one.
+    await compare(fixture, "POST", "/api/ai/providers", { origin: true, body: { id: "nope" }, json: true, name: "unknown provider" });
+    await compare(fixture, "POST", "/api/ai/providers", { origin: true, body: { id: "local" }, json: true, name: "local not installed" });
+    await compare(fixture, "POST", "/api/ai/plan", { origin: true, body: { provider: "nope" }, json: true, name: "unknown plan" });
+    await compare(fixture, "POST", "/api/ai/plan", { origin: true, body: { provider: "gemini" }, json: true, name: "plan without a key" });
+    await compare(fixture, "DELETE", "/api/ai/providers/nope", { origin: true, json: true, name: "remove unknown" });
+
+    // The screen, the dictation level: the recorder is not there.
+    await compare(fixture, "POST", "/api/screen", { origin: true, body: { history: [] }, json: true, name: "empty history" });
+    await compare(fixture, "POST", "/api/dictation/level", { origin: true, body: { level: 2 }, json: true });
+    await compare(fixture, "POST", "/api/dictation/state", { origin: true, body: {}, json: true });
+
     // Learning (#221): an expired card and an unknown undo token.
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
     await compare(fixture, "POST", "/api/learning/undo", { origin: true, body: { token: "nope" }, json: true });

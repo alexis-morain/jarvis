@@ -777,6 +777,266 @@ fn merge(into: &mut Value, other: Value) {
     }
 }
 
+fn key_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r"^[\x21-\x7e]{8,400}$").unwrap()
+}
+
+fn url_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r"^https?://").unwrap()
+}
+
+fn clean_url(raw: &str) -> String {
+    let s = raw.trim();
+    if url_re().is_match(s) {
+        s.trim_end_matches('/').to_owned()
+    } else {
+        String::new()
+    }
+}
+
+/// The answer of a route that changes the AI settings: `{ ok: true, ...aiState }` (server.js).
+async fn with_ai(data_dir: &Path, mut base: Value) -> Value {
+    let ai = ai_state(data_dir).await;
+    merge(&mut base, ai);
+    base
+}
+
+/// Puts the default models of a service at the end of each chat list (server.js `addProvider`).
+async fn add_defaults(data_dir: &Path, st: &Value, items: &[Value]) -> Value {
+    let mut chains = Map::new();
+    for app in chain::APP_IDS {
+        let list = st
+            .get("chains")
+            .and_then(|c| c.get(app))
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let normalized = chain::normalize_list(app, Some(&Value::Array(items.to_vec())));
+        chains.insert(app.to_owned(), json!(chain::with_items(&list, &normalized)));
+    }
+    crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
+    with_ai(data_dir, json!({ "ok": true })).await
+}
+
+/// Adds a service: saves and tests its key, then puts its default models in the lists (server.js `addProvider`).
+pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
+    let id = {
+        let a = string(body.get("id"));
+        if a.is_empty() {
+            string(body.get("provider"))
+        } else {
+            a
+        }
+    };
+    let st = read_settings(data_dir);
+    let keys = read_keys(data_dir);
+    if id == "local" {
+        if !local_status()
+            .get("installed")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+        {
+            return json!({ "error": "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer." });
+        }
+        let items = vec![json!({ "provider": "local", "model": "" })];
+        let mut chains = Map::new();
+        for app in ["transcription", "dictation"] {
+            let list = st
+                .get("chains")
+                .and_then(|c| c.get(app))
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            chains.insert(app.to_owned(), json!(chain::with_items(&list, &items)));
+        }
+        crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
+        return with_ai(data_dir, json!({ "ok": true })).await;
+    }
+    let Some(p) = providers::get(&id) else {
+        return json!({ "error": "Fournisseur inconnu." });
+    };
+    let states = chain::states_for(data_dir);
+    if p.kind == "cli" {
+        let env: HashMap<String, String> = std::env::vars().collect();
+        if !crate::app_code::detect_in_path(p.command, crate::updater::platform(), &env) {
+            return json!({ "error": format!("{} : le CLI « {} » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.", p.name, p.command) });
+        }
+        states.clear_provider(&id);
+        let items: Vec<Value> = chain::chat_defaults(&id)
+            .iter()
+            .map(|m| json!({ "provider": id, "model": m }))
+            .collect();
+        return add_defaults(data_dir, &st, &items).await;
+    }
+    let key = string(body.get("key")).trim().to_owned();
+    if !key.is_empty() && !key_re().is_match(&key) {
+        return json!({ "error": "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." });
+    }
+    let base_raw = string(body.get("baseUrl"));
+    if !base_raw.is_empty() && !url_re().is_match(&base_raw) {
+        return json!({ "error": "Cette adresse n'est pas valide." });
+    }
+    let base = clean_url(&base_raw);
+    let use_key = if !key.is_empty() {
+        key.clone()
+    } else {
+        keys.get(p.key_name).cloned().unwrap_or_default()
+    };
+    if use_key.is_empty() && !p.key_optional {
+        return json!({ "error": format!("Colle ta clé {}.", p.name) });
+    }
+    if providers::list_models(&id, &base, &use_key, false)
+        .await
+        .is_err()
+    {
+        return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+    }
+    if !key.is_empty() {
+        crate::keys::save_key(data_dir, p.key_name, &key);
+    }
+    states.clear_provider(&id);
+    let items: Vec<Value> = chain::chat_defaults(&id)
+        .iter()
+        .map(|m| json!({ "provider": id, "model": m }))
+        .collect();
+    add_defaults(data_dir, &st, &items).await
+}
+
+/// Tries a paid model of a service with the user's key (server.js `checkPaidPlan`).
+pub async fn check_paid_plan(data_dir: &Path, body: &Value) -> Value {
+    let id = string(body.get("provider"));
+    let Some(p) = providers::get(&id) else {
+        return json!({ "error": "Fournisseur inconnu." });
+    };
+    // only Gemini and Groq have paid models to try
+    if id != "gemini" && id != "groq" {
+        return json!({ "error": "Fournisseur inconnu." });
+    }
+    let key = read_keys(data_dir)
+        .get(p.key_name)
+        .cloned()
+        .unwrap_or_default();
+    if key.is_empty() {
+        return json!({ "error": "Ajoute d'abord la clé de ce service." });
+    }
+    let catalog = if id == "gemini" {
+        providers::gemini_models(&key).await
+    } else {
+        providers::list_models(&id, "", &key, false)
+            .await
+            .unwrap_or_default()
+    };
+    let Some(model) = catalog
+        .iter()
+        .map(|m| string(m.get("id")))
+        .find(|m| providers::paid_only(&id, m))
+    else {
+        return json!({ "error": "Aucun modèle payant à essayer pour ce service." });
+    };
+    let ok = try_paid(&id, p, &key, &model).await;
+    let message = if ok {
+        "✓ Ta clé a accès aux modèles payants."
+    } else {
+        "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite."
+    };
+    let mut out = json!({ "ok": ok, "message": message });
+    merge(&mut out, ai_state(data_dir).await);
+    out
+}
+
+async fn try_paid(id: &str, p: &providers::ProviderDef, key: &str, model: &str) -> bool {
+    let client = reqwest::Client::new();
+    let req = if id == "gemini" {
+        client
+            .post(format!(
+                "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent",
+                model
+            ))
+            .header("x-goog-api-key", key)
+            .json(&json!({
+                "contents": [{ "role": "user", "parts": [{ "text": "ok" }] }],
+                "generationConfig": { "maxOutputTokens": 1 }
+            }))
+    } else {
+        client
+            .post(format!("{}/chat/completions", p.base))
+            .header("Content-Type", "application/json")
+            .header("Authorization", format!("Bearer {key}"))
+            .json(&json!({
+                "model": model,
+                "messages": [{ "role": "user", "content": "ok" }],
+                "max_tokens": 1
+            }))
+    };
+    matches!(
+        req.timeout(std::time::Duration::from_secs(20)).send().await,
+        Ok(r) if r.status().is_success()
+    )
+}
+
+/// Removes a service: its key and its models from the lists (server.js `removeProvider`).
+pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str) -> Value {
+    let p = providers::get(id);
+    if p.is_none() && id != "local" {
+        return json!({ "error": "Fournisseur inconnu." });
+    }
+    let st = read_settings(data_dir);
+    let base = clean_url(base_url);
+    if !base.is_empty() && INSTANCE_IDS.contains(&id) {
+        if id == "custom" {
+            crate::keys::remove_key(data_dir, &chain::custom_key_name(&base));
+        }
+        let left: Vec<Value> = st
+            .get("endpoints")
+            .and_then(|e| e.get(id))
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|u| string(Some(u)) != base)
+            .collect();
+        let chains = st.get("chains").cloned().unwrap_or_else(|| json!({}));
+        let ollama_base = providers::get("ollama").map(|o| o.base).unwrap_or("");
+        let without = chain::without_instance(
+            &chains,
+            id,
+            &base,
+            if id == "ollama" { ollama_base } else { "" },
+        );
+        let mut endpoints = st
+            .get("endpoints")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        endpoints.insert(id.to_owned(), json!(left));
+        crate::settings::save_settings(
+            data_dir,
+            &json!({ "chains": without, "endpoints": endpoints }),
+        );
+        chain::states_for(data_dir).clear_provider(id);
+        return with_ai(data_dir, json!({ "ok": true })).await;
+    }
+    if id == "custom" {
+        for u in st
+            .get("endpoints")
+            .and_then(|e| e.get("custom"))
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
+            crate::keys::remove_key(data_dir, &chain::custom_key_name(&string(Some(&u))));
+        }
+    }
+    if let Some(p) = p {
+        crate::keys::remove_key(data_dir, p.key_name);
+    }
+    let chains = st.get("chains").cloned().unwrap_or_else(|| json!({}));
+    let without = chain::without_provider(&chains, id);
+    crate::settings::save_settings(data_dir, &json!({ "chains": without }));
+    chain::states_for(data_dir).clear_provider(id);
+    with_ai(data_dir, json!({ "ok": true })).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

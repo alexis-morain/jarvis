@@ -1164,6 +1164,54 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             &r,
         );
     }
+    // Adding a service, trying its paid plan, removing it (Settings > AI).
+    if method == Method::POST && path == "/api/ai/providers" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let r = ai_settings::add_provider(&paths.data_dir, &b).await;
+        let is_err = r.get("error").is_some();
+        return json_status(
+            if is_err {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
+    if method == Method::POST && path == "/api/ai/plan" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let r = ai_settings::check_paid_plan(&paths.data_dir, &b).await;
+        let is_err = r.get("error").is_some();
+        return json_status(
+            if is_err {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
+    if method == Method::DELETE {
+        if let Some(id) = path.strip_prefix("/api/ai/providers/") {
+            if !id.is_empty() && !id.contains('/') && (2..=20).contains(&id.len()) {
+                let base_url = query_param(&query, "baseUrl");
+                let r = ai_settings::remove_provider(&paths.data_dir, id, &base_url).await;
+                let is_err = r.get("error").is_some();
+                return json_status(
+                    if is_err {
+                        StatusCode::BAD_REQUEST
+                    } else {
+                        StatusCode::OK
+                    },
+                    &r,
+                );
+            }
+        }
+    }
 
     // The launcher's hotkeys (#520): the page listens on /api/events (SSE), Jarvis.exe posts them.
     if method == Method::GET && path == "/api/events" {
@@ -1287,6 +1335,53 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let _ = text.chars().take(5000);
         }
         return json_response(&json!({ "ok": true }));
+    }
+    // Voice level (0 to 1) of a dictation into another app, relayed to the recorder.
+    if method == Method::POST && path == "/api/dictation/level" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let level = jarvis_core::js::number(b.get("level")).clamp(0.0, 1.0);
+        jarvis_core::recorder::send_recorder(&json!({ "cmd": "level", "level": level }));
+        return json_response(&json!({ "ok": true }));
+    }
+    // The page stopped dictating by itself: the recorder clears its state.
+    if method == Method::POST && path == "/api/dictation/state" {
+        jarvis_core::recorder::send_recorder(&json!({ "cmd": "dictation-state", "on": false }));
+        turns::broadcast("continuous-dictation-off");
+        return json_response(&json!({ "ok": true }));
+    }
+    // Seeing the screen goes through the recorder (Jarvis.exe). The screenshot result comes back on
+    // /api/screen/result; without a recorder, the same error as Node after its wait.
+    if method == Method::POST && path == "/api/screen/result" {
+        let _ = read_body(body, MAX_BODY).await;
+        return json_response(&json!({ "ok": true }));
+    }
+    if method == Method::POST && path == "/api/screen/drop" {
+        return json_response(&json!({ "ok": true }));
+    }
+    if method == Method::POST && path == "/api/screen" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        if b.get("history")
+            .and_then(Value::as_array)
+            .map(|a| a.is_empty())
+            .unwrap_or(true)
+        {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Message vide." }),
+            );
+        }
+        if !cfg!(windows) {
+            return json_response(
+                &json!({ "error": "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant." }),
+            );
+        }
+        return json_response(
+            &json!({ "error": "Je n'arrive pas à voir ton écran : Jarvis.exe (l'icône près de l'horloge) doit être lancé. Relance Jarvis depuis le menu Démarrer." }),
+        );
     }
 
     // Transcription: a sound chunk is transcribed by the chosen engine.
