@@ -2916,6 +2916,27 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.rules, {
   "^Interlocuteur (\\d+)$": "वक्ता $1",
 });
+// #570
+Object.assign(I18N_PACKS.hi.strings, {
+  "brouillon": "ड्राफ़्ट",
+  "cette session": "यह सत्र",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "कोई खुली PR नहीं।",
+  "Aucune issue ouverte.": "कोई खुली issue नहीं।",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "रिपॉज़िटरी नहीं मिली या निजी है: सार्वजनिक GitHub API बिना टोकेन के इसे नहीं दिखाता।",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "GitHub API की सीमा पूरी (बिना टोकन के प्रति घंटे 60 अनुरोध): बाद में फिर कोशिश करें।",
+  "Impossible de joindre GitHub : vérifie la connexion.": "GitHub से संपर्क नहीं हो पा रहा: कनेक्शन जाँचें।",
+  "Réponse de GitHub illisible.": "GitHub का उत्तर पढ़ा नहीं जा सका।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub ने एक त्रुटि लौटाई ($1)।",
+});
+// #570
+Object.assign(I18N_PACKS.hi.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "Code ऐप में GitHub बटन सत्र की रिपॉज़िटरी की issues और PR खोलता है; सत्र वाला बोल्ड दिखता है।",
+});
 // #523
 Object.assign(I18N_PACKS.hi.strings, {
   "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "गोले का रंग उत्तर के भाव के अनुसार बदलता है (शांत, खुश, जिज्ञासु, माफ़, सतर्क)",

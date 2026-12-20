@@ -2916,6 +2916,27 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Interlocuteur (\\d+)$": "发言者 $1",
 });
+// #570
+Object.assign(I18N_PACKS.zh.strings, {
+  "brouillon": "草稿",
+  "cette session": "此会话",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "没有打开的 PR。",
+  "Aucune issue ouverte.": "没有打开的 issue。",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "仓库未找到或为私有：公共 GitHub API 在没有令牌时不会显示它。",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "已达到 GitHub API 限制（无令牌每小时 60 次请求）：请稍后再试。",
+  "Impossible de joindre GitHub : vérifie la connexion.": "无法连接 GitHub：请检查网络连接。",
+  "Réponse de GitHub illisible.": "GitHub 响应无法解析。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub 返回了错误（$1）。",
+});
+// #570
+Object.assign(I18N_PACKS.zh.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "在 Code 应用中，GitHub 按钮打开会话仓库的 issue 和 PR；当前会话的条目加粗显示。",
+});
 // #523
 Object.assign(I18N_PACKS.zh.strings, {
   "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "球体颜色随回答的情绪变化（平静、开心、好奇、抱歉、警觉）",

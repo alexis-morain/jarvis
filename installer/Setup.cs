@@ -158,6 +158,7 @@ static class JarvisSetup
         { "app-code.js", "app-code.js" },
         { "code-sessions.js", "code-sessions.js" },
         { "code-terminal.js", "code-terminal.js" },
+        { "github.js", "github.js" },
         { "jarvis-pty.exe", "jarvis-pty.exe" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
