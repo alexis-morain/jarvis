@@ -2916,6 +2916,11 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.rules, {
   "^Interlocuteur (\\d+)$": "বক্তা $1",
 });
+// #523
+Object.assign(I18N_PACKS.bn.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "গোলকের রং উত্তরের ভাব অনুযায়ী বদলায় (শান্ত, খুশি, কৌতূহলী, দুঃখিত, সতর্ক)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "গোলকটি Jarvis-এর ভাবের রং নেয়: শান্ত, খুশি, কৌতূহলী, দুঃখিত, সতর্ক (সেটিংস > সাধারণ, «Assistant»)।",
+});
 // #529
 Object.assign(I18N_PACKS.bn.strings, {
   "J'agis sur l'ordinateur…": "কম্পিউটারে কাজ করছি…",

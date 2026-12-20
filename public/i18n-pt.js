@@ -2916,6 +2916,11 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.rules, {
   "^Interlocuteur (\\d+)$": "Interlocutor $1",
 });
+// #523
+Object.assign(I18N_PACKS.pt.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "A cor da esfera muda conforme o ânimo da resposta (calmo, contente, curioso, desculpado, alerta)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "A esfera assume a cor do ânimo do Jarvis: calmo, contente, curioso, desculpado ou alerta (Definições > Geral, «Assistant»).",
+});
 // #529
 Object.assign(I18N_PACKS.pt.strings, {
   "J'agis sur l'ordinateur…": "Ajo no computador…",

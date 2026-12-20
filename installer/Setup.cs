@@ -38,6 +38,7 @@ static class JarvisSetup
         { "backup.js", "backup.js" },
         { "gesture-risk.js", "gesture-risk.js" },
         { "quick-orders.js", "quick-orders.js" },
+        { "mood.js", "mood.js" },
         { "mission.js", "mission.js" },
         { "activity.js", "activity.js" },
         { "history-summary.js", "history-summary.js" },

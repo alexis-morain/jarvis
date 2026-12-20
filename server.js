@@ -30,6 +30,7 @@ const attachments = require("./attachments");
 const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
+const mood = require("./mood");
 const mission = require("./mission");
 const openUrl = require("./open-url");
 const claudeAgents = require("./claude-agents");
@@ -138,6 +139,8 @@ function readSettings() {
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
     learnCleanup: s.learnCleanup !== false,   // #498: monthly clean-up of the memory, proposals only
+    // #523: the sphere's colour follows the mood the AI picks in its answer (off by default)
+    sphereMood: s.sphereMood === true,
     // App Code (#344): the harnesses and the folder cards
     appCode: appCode.settings(s),
     donationAskedAt: askedAt(s.donationAskedAt),   // #352: last showing of the donation banner (ms), 0 = never
@@ -269,6 +272,7 @@ function saveSettings(patch) {
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
     learnCleanup: s.learnCleanup !== false,
+    sphereMood: s.sphereMood === true,
     // App Code (#344): the harnesses and the folder cards, re-normalized so an older or partial reglages.json heals
     ...appCodeSave(raw, patch),
     donationAskedAt: askedAt(s.donationAskedAt),
@@ -343,6 +347,7 @@ function systemPrompt(agentId = agents.JARVIS) {
 Jarvis ne gère ni rappels, ni tâches planifiées, ni notifications : si on te le demande, dis-le simplement (un minuteur, lui, marche tant que la fenêtre est ouverte).
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += clarify.PROMPT;
+  if (st.sphereMood) p += mood.promptSection();
   p += tools.promptSection({ results: false });
   p += historySearch.promptSection();
   p += meetingCtx.promptSection();
@@ -757,6 +762,10 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
   }
   let r = await completeChat(history, { extra, overlay, images, ...chainOpt });
   if (r.error) return { error: r.error, ...(r.errorCode ? { errorCode: r.errorCode } : {}) };
+  // The sphere's mood (#523): taken out of the raw answer before anything else reads it (never spoken, saved nor copied)
+  let answerMood = "";
+  const takeMood = (raw) => { const m = mood.parse(raw); if (m.mood) answerMood = m.mood; return m.text; };
+  r.raw = takeMood(r.raw);
   // [[CHERCHER_REUNIONS]], [[LIRE_REUNION]], [[CHERCHER_CONVERSATIONS]], [[LIRE_CONVERSATION]], [[LIRE_SAVOIRFAIRE]] and [[DECRIRE_OUTIL]] are read in the same turn
   const parseAsks = (raw) => {
     const a = meetingCtx.parseReadTags(agent ? agent.strip(raw) : raw); const b = meetingCtx.parseSearchTags(a.text, historySearch.parseQuery); const h = historySearch.parseTags(b.text);
@@ -997,6 +1006,7 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
     pendingMcp = [];
     if (r2.error) { text = text || r2.error; break; }
     r = r2;
+    r2.raw = takeMood(r2.raw);
     asked = parseAsks(r2.raw);
     if (asked.openApp) openApp = asked.openApp;
     toRead = pendingMeetings();
@@ -1056,6 +1066,7 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
     ask: q.ask, casquette: worn ? casquettes.badge(worn) : null, connect,
     via: r.via, sent: r.sent, ...(r.cut ? { cut: true } : {}),
     ...(openApp ? { openApp } : {}),
+    ...(answerMood ? { mood: answerMood } : {}),
   };
 }
 

@@ -22,6 +22,10 @@
     return STOPS[STOPS.length - 1][1];
   }
 
+  // The sphere's mood (#523): the AI picks one in its answer; the colours lean towards it for a while, then come back.
+  const MOOD_TINTS = { calm: [78, 190, 170], happy: [255, 202, 72], curious: [96, 156, 255], sorry: [132, 132, 164], alert: [255, 84, 84] };
+  const MOOD_MS = 20000;
+
   class Sphere {
     constructor(canvas, count = 380) {
       this.canvas = canvas;
@@ -31,6 +35,7 @@
       this.velY = 0; this.velX = 0;
       this.vol = 0; this.volT = 0;
       this.cent = 0.5; this.centT = 0.5;
+      this.mood = ""; this.moodUntil = 0;
       this.bands = new Float32Array(NB); this.bandsT = new Float32Array(NB);
       this.mic = null;
       this.dragging = false; this.dragged = false;
@@ -70,6 +75,14 @@
     setMode(mode) {
       this.mode = mode;
       if (mode !== "speaking" && !this.mic) { this.volT = 0; this.bandsT.fill(0); }
+      this.dirty = true;
+    }
+
+    // mood: calm | happy | curious | sorry | alert (anything else clears the mood without error)
+    setMood(mood) {
+      const m = typeof mood === "string" ? mood.toLowerCase() : "";
+      this.mood = MOOD_TINTS[m] ? m : "";
+      this.moodUntil = this.mood ? performance.now() + MOOD_MS : 0;
       this.dirty = true;
     }
 
@@ -154,6 +167,7 @@
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
       if (document.hidden) return;
+      if (this.mood && now > this.moodUntil) { this.mood = ""; this.dirty = true; }
 
       if (this.mic) this.readMic();
       else {
@@ -195,8 +209,10 @@
       const cosY = Math.cos(this.rotY), sinY = Math.sin(this.rotY);
       const cosX = Math.cos(this.rotX), sinX = Math.sin(this.rotX);
 
+      const tint = this.mood ? MOOD_TINTS[this.mood] : null;
+      const mix = (c) => tint ? [c[0] + (tint[0] - c[0]) * 0.6, c[1] + (tint[1] - c[1]) * 0.6, c[2] + (tint[2] - c[2]) * 0.6] : c;
       const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.1);
-      const [hr, hg, hb] = grad(this.cent);
+      const [hr, hg, hb] = mix(grad(this.cent));
       const hA = 0.08 + 0.18 * v;
       halo.addColorStop(0, `rgba(${hr | 0},${hg | 0},${hb | 0},${hA})`);
       halo.addColorStop(1, "rgba(255,255,255,0)");
@@ -231,7 +247,7 @@
         const ang = Math.atan2(uy, ux);
 
         const g = 0.5 + 0.7 * (ux - uy) / 2;
-        const [cr, cg, cb] = grad(g + (this.cent - g) * 0.6 * v + 0.25 * band);
+        const [cr, cg, cb] = mix(grad(g + (this.cent - g) * 0.6 * v + 0.25 * band));
         ctx.globalAlpha = (0.12 + 0.88 * front) * (0.2 + 0.8 * rim * rim) * (0.88 + 0.12 * v);
         ctx.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`;
         ctx.beginPath();

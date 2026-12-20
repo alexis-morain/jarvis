@@ -2916,6 +2916,11 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Interlocuteur (\\d+)$": "发言者 $1",
 });
+// #523
+Object.assign(I18N_PACKS.zh.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "球体颜色随回答的情绪变化（平静、开心、好奇、抱歉、警觉）",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "球体会呈现 Jarvis 情绪的颜色：平静、开心、好奇、抱歉或警觉（设置 > 通用，「Assistant」）。",
+});
 // #529
 Object.assign(I18N_PACKS.zh.strings, {
   "J'agis sur l'ordinateur…": "正在操作电脑…",

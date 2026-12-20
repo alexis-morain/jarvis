@@ -2916,6 +2916,11 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Interlocuteur (\\d+)$": "話者 $1",
 });
+// #523
+Object.assign(I18N_PACKS.ja.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "球体の色が回答の気分に合わせて変わります（穏やか、うれしい、好奇心、ごめん、警戒）",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "球体が Jarvis の気分の色になります：穏やか、うれしい、好奇心、ごめん、警戒（設定 > 一般、「Assistant」）。",
+});
 // #529
 Object.assign(I18N_PACKS.ja.strings, {
   "J'agis sur l'ordinateur…": "パソコンを操作しています…",
