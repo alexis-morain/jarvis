@@ -51,12 +51,17 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
 - Notes folder (`/api/notes-folder`).
 - Agents (`/api/agents`).
 - Connectors (`/api/connectors`), MCP server store (`/api/mcp`), open-url and feedback.
-- Local file path guards (allow-list, symlinks, system folders) as a library, not yet wired to routes.
+- The user's tools catalogue (`/api/tools`) with the Brevo sender, and the run of a confirmed tool
+  (webhook, chat, Brevo; SMTP and Notion-REST still to come).
+- Local file guards (allow-list, symlinks, system folders) and the file actions: list, search, read a
+  small text file, plan, apply and undo (journal `fichiers-annulation.json`), as a library.
 
 ## Not ported yet
 
-- `local-tools.js` (acting on the computer), `tools.js` (tool catalogue), `browser-pilot.js` (Chrome).
-- The file actions of `local-files.js` (list, search, read, rename, move, undo).
+- `local-tools.js` (acting on the computer) and its routes (`/api/actions`).
+- `tools.js`: `promptSection`, `extract` (need the MCP tool registry and the local tool ids) and the
+  SMTP / Notion-REST branches of `run`.
+- `browser-pilot.js` (Chrome).
 - Starting an MCP server, calling its tools, the Claude/ChatGPT/Mistral import and one-click OAuth.
 - `skills-store.js` (savoir-faire) and `casquettes.js`.
 - The Tauri host, tray, global shortcuts, floating sphere, screen capture and the installers (#607).

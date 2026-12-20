@@ -22,6 +22,7 @@ use jarvis_core::sessions;
 use jarvis_core::settings::{read_raw_settings, read_settings, save_settings};
 use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
+use jarvis_core::tools;
 use jarvis_core::version::version;
 use percent_encoding::percent_decode_str;
 use serde_json::{json, Map, Value};
@@ -124,6 +125,8 @@ fn build_state(paths: JarvisPaths) -> AppState {
     let places = Places::new(paths.data_dir.clone(), notes_dir(&paths.data_dir));
     let memory = Memory::new(&paths.data_dir).with_agents(agent_roster(&paths.data_dir));
     let stats = Stats::new(&paths.data_dir);
+    // The legacy tools of outils.json become connectors once, like tools.js at startup (#545).
+    tools::migrate(&paths.data_dir);
     AppState {
         agenda: Agenda::new(&paths.data_dir),
         memory: Arc::new(Mutex::new(memory)),
@@ -728,6 +731,57 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.
+    if path == "/api/tools" && method == Method::GET {
+        return json_response(&tools::list(&paths.data_dir));
+    }
+    if path == "/api/tools/brevo" && method == Method::PUT {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        return match tools::set_brevo(&paths.data_dir, &b) {
+            Ok(r) => {
+                let mut out = r.as_object().cloned().unwrap_or_default();
+                if let Some(l) = tools::list(&paths.data_dir).as_object() {
+                    for (k, v) in l {
+                        out.insert(k.clone(), v.clone());
+                    }
+                }
+                json_response(&Value::Object(out))
+            }
+            Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+        };
+    }
+    if path == "/api/tools/brevo" && method == Method::DELETE {
+        let mut out = tools::remove_brevo(&paths.data_dir)
+            .as_object()
+            .cloned()
+            .unwrap_or_default();
+        if let Some(l) = tools::list(&paths.data_dir).as_object() {
+            for (k, v) in l {
+                out.insert(k.clone(), v.clone());
+            }
+        }
+        return json_response(&Value::Object(out));
+    }
+    if path == "/api/tools/run" && method == Method::POST {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let tool = b.get("tool").and_then(Value::as_str).unwrap_or("");
+        let args = b.get("args").cloned().unwrap_or_else(|| json!({}));
+        let r = tools::run(&paths.data_dir, tool, &args).await;
+        let is_err = r.get("error").is_some();
+        return json_status(
+            if is_err {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
     }
 
     // Connectors (connectors-store.js): named services per app, secrets stay in MES_CLES.txt.

@@ -432,6 +432,27 @@ async function main() {
       checks++;
     }
 
+    // The user's tools (tools.js): the catalogue and the Brevo sender.
+    {
+      const seeded = JSON.stringify({ connectors: [
+        { id: "aaaaaa111111", type: "slack", name: "Équipe Support" },
+        { id: "bbbbbb222222", type: "notion", name: "Notion", meetingsDb: "m", tasksDb: "t", hidden: [] },
+        { id: "cccccc333333", type: "email", name: "Boîte", host: "smtp.test", port: 465, security: "ssl", user: "", fromEmail: "a@b.fr", fromName: "" },
+      ] }, null, 2);
+      writeData(dataNode, "connectors.json", seeded);
+      writeData(dataRust, "connectors.json", seeded);
+      const secrets = "CONNECTOR_BBBBBB222222_TOKEN=ntn_secret\nCONNECTOR_CCCCCC333333_PASSWORD=c2VjcmV0\n";
+      writeData(dataNode, "MES_CLES.txt", secrets);
+      writeData(dataRust, "MES_CLES.txt", secrets);
+    }
+    await compare(fixture, "GET", "/api/tools", { json: true });
+    await compare(fixture, "PUT", "/api/tools/brevo", { origin: true, body: { key: "nope" }, json: true, name: "bad brevo key" });
+    await compare(fixture, "PUT", "/api/tools/brevo", { origin: true, body: { key: "xkeysib-abcdefghij0123456789", senderEmail: "me@ex.fr", senderName: "Moi" }, json: true });
+    await compare(fixture, "GET", "/api/tools", { json: true, name: "after brevo key" });
+    await compare(fixture, "PUT", "/api/tools/brevo", { origin: true, body: { senderEmail: "nope" }, json: true, name: "bad sender" });
+    await compare(fixture, "DELETE", "/api/tools/brevo", { origin: true, json: true });
+    await compare(fixture, "GET", "/api/tools", { json: true, name: "after brevo off" });
+
     // Opening a link in the default browser (open-url.js, #179): the guard and the address check.
     await compare(fixture, "POST", "/api/open-url", { body: { url: "https://example.com" }, json: true, name: "open-url without the page guard" });
     await compare(fixture, "POST", "/api/open-url", { origin: true, headers: page, body: { url: "file:///etc/passwd" }, json: true });

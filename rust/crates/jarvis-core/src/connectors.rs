@@ -8,6 +8,8 @@ use std::path::Path;
 
 use serde_json::{json, Map, Value};
 
+use regex::Regex;
+
 use crate::keys::read_keys;
 
 pub const TYPES: &[&str] = &[
@@ -279,6 +281,51 @@ pub fn remove(data_dir: &Path, id: &str) -> Result<Map<String, Value>, String> {
     Ok(json!({ "ok": true }).as_object().unwrap().clone())
 }
 
+/// An older "outil" (outils.json) becomes a connector of every app; true once its address reads back.
+pub fn adopt(
+    data_dir: &Path,
+    kind: &str,
+    name: &str,
+    description: &str,
+    method: &str,
+    url: &str,
+) -> bool {
+    let mut list = read(data_dir);
+    let mut c = json!({
+        "id": new_id(&list),
+        "type": kind,
+        "name": if clean_name(Some(&Value::String(name.to_owned()))).is_empty() {
+            kind.to_owned()
+        } else {
+            clean_name(Some(&Value::String(name.to_owned())))
+        },
+        "description": description.chars().take(600).collect::<String>(),
+    })
+    .as_object()
+    .unwrap()
+    .clone();
+    if kind == "webhook" {
+        c.insert(
+            "method".into(),
+            Value::String(if method == "GET" { "GET" } else { "POST" }.to_owned()),
+        );
+    }
+    let id = c.get("id").and_then(Value::as_str).unwrap_or("").to_owned();
+    crate::keys::save_key(data_dir, &key_name(&id, kind), url);
+    if read_keys(data_dir)
+        .get(&key_name(&id, kind))
+        .map(String::as_str)
+        != Some(url)
+    {
+        return false;
+    }
+    list.push(c);
+    write(data_dir, &list);
+    read(data_dir)
+        .iter()
+        .any(|x| x.get("id").and_then(Value::as_str) == Some(id.as_str()))
+}
+
 /// `{titre} {date} {participants} {compte rendu}`; a line about a missing value goes away with it.
 pub fn fill_template(text: &str, values: &Map<String, Value>) -> String {
     let get = |k: &str| values.get(k).and_then(Value::as_str).unwrap_or("");
@@ -291,6 +338,210 @@ pub fn fill_template(text: &str, values: &Map<String, Value>) -> String {
         .replace("{date}", get("date"))
         .replace("{participants}", get("participants"))
         .replace("{compte rendu}", get("compte rendu"))
+}
+
+/// The settings with the secret, as connector.js / mailer.js take them (server side only).
+pub fn full(data_dir: &Path, id: &str) -> Option<Value> {
+    let list = read(data_dir);
+    let c = list
+        .iter()
+        .find(|x| x.get("id").and_then(Value::as_str) == Some(id))?;
+    let kind = c.get("type").and_then(Value::as_str).unwrap_or("");
+    let secret = read_keys(data_dir)
+        .get(&key_name(id, kind))
+        .cloned()
+        .unwrap_or_default();
+    let mut out = c.clone();
+    if kind == "email" {
+        for (k, d) in email_defaults() {
+            out.entry(k).or_insert(d);
+        }
+        out.insert("password".into(), Value::String(decode(&secret)));
+    } else if kind == "notion" {
+        out.insert("token".into(), Value::String(secret));
+    } else {
+        out.insert("url".into(), Value::String(secret));
+    }
+    Some(Value::Object(out))
+}
+
+/// The SMTP password is stored base64-encoded so that any character survives in MES_CLES.txt.
+fn decode(v: &str) -> String {
+    let Some(b) = v.strip_prefix("b64:") else {
+        return v.to_owned();
+    };
+    use base64::Engine;
+    base64::engine::general_purpose::STANDARD
+        .decode(b)
+        .ok()
+        .and_then(|bytes| String::from_utf8(bytes).ok())
+        .unwrap_or_default()
+}
+
+/// The message text a chat tool sends, whatever field the model filled.
+pub fn chat_text(args: &Value) -> String {
+    if let Some(t) = ["text", "message", "texte", "content"]
+        .iter()
+        .find_map(|k| args.get(*k).and_then(Value::as_str))
+    {
+        if !t.trim().is_empty() {
+            return t.trim().to_owned();
+        }
+    }
+    match args.as_object() {
+        Some(o) => o
+            .iter()
+            .map(|(k, v)| {
+                format!(
+                    "{k} : {}",
+                    v.as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| v.to_string())
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
+        None => String::new(),
+    }
+}
+
+const CHAT_NAMES: &[(&str, &str)] = &[
+    ("slack", "Slack"),
+    ("discord", "Discord"),
+    ("teams", "Teams"),
+    ("gchat", "Google Chat"),
+];
+
+/// Slack, Discord, Teams and Google Chat each take a slightly different message body.
+pub async fn post_chat(kind: &str, url: &str, text: &str, again: &str) -> Value {
+    if text.is_empty() {
+        return json!({ "error": "Le message est vide." });
+    }
+    let name = CHAT_NAMES
+        .iter()
+        .find(|(k, _)| *k == kind)
+        .map(|(_, n)| *n)
+        .unwrap_or(kind);
+    let parts: Vec<String> = if kind == "discord" {
+        let chars: Vec<char> = text.chars().collect();
+        chars
+            .chunks(1990)
+            .take(5)
+            .map(|c| c.iter().collect())
+            .collect()
+    } else {
+        let limit = if kind == "gchat" { 4000 } else { 30000 };
+        vec![text.chars().take(limit).collect()]
+    };
+    let client = match reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(30))
+        .build()
+    {
+        Ok(c) => c,
+        Err(_) => {
+            return json!({ "error": "Impossible de joindre l'outil (vérifie ta connexion)." })
+        }
+    };
+    for part in parts {
+        let body = if kind == "discord" {
+            json!({ "content": part, "username": "Jarvis" })
+        } else if kind == "teams" {
+            json!({ "type": "message", "attachments": [{ "contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": Value::Null, "content": {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+                "body": [{ "type": "TextBlock", "text": part, "wrap": true }] } }] })
+        } else {
+            json!({ "text": part })
+        };
+        let Ok(res) = client.post(url).json(&body).send().await else {
+            return json!({ "error": "Impossible de joindre l'outil (vérifie ta connexion)." });
+        };
+        if !res.status().is_success() {
+            let status = res.status().as_u16();
+            if [401, 403, 404].contains(&status) {
+                return json!({ "error": format!("{name} ne reconnaît pas cette adresse : elle a peut-être été supprimée. {again}") });
+            }
+            let raw = res.text().await.unwrap_or_default();
+            let detail = Regex::new(r"<[^>]+>")
+                .unwrap()
+                .replace_all(&raw, " ")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            let detail: String = detail.chars().take(160).collect();
+            return json!({ "error": format!("{name} refuse le message ({status}){}.", if detail.is_empty() { String::new() } else { format!(" : {detail}") }) });
+        }
+    }
+    json!({ "ok": true, "message": format!("Message publié sur {name}.") })
+}
+
+/// A webhook call: the fields in the query (GET) or in the JSON body (POST).
+pub async fn post_webhook(url: &str, method: &str, args: &Value) -> Value {
+    let client = match reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(60))
+        .build()
+    {
+        Ok(c) => c,
+        Err(_) => {
+            return json!({ "error": "Impossible de joindre le webhook (vérifie ta connexion)." })
+        }
+    };
+    let res = if method == "GET" {
+        let Ok(mut u) = url::Url::parse(url) else {
+            return json!({ "error": "Impossible de joindre le webhook (vérifie ta connexion)." });
+        };
+        if let Some(o) = args.as_object() {
+            for (k, v) in o {
+                u.query_pairs_mut().append_pair(
+                    k,
+                    &v.as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| v.to_string()),
+                );
+            }
+        }
+        client.get(u).send().await
+    } else {
+        let mut body = args.as_object().cloned().unwrap_or_default();
+        body.insert("source".into(), json!("jarvis"));
+        client.post(url).json(&Value::Object(body)).send().await
+    };
+    let Ok(res) = res else {
+        return json!({ "error": "Impossible de joindre le webhook (vérifie ta connexion)." });
+    };
+    let status = res.status();
+    let body: String = res
+        .text()
+        .await
+        .unwrap_or_default()
+        .chars()
+        .take(2000)
+        .collect();
+    if !status.is_success() {
+        return json!({ "error": format!("Le webhook a répondu une erreur ({}).", status.as_u16()) });
+    }
+    let mut msg = String::new();
+    if let Ok(j) = serde_json::from_str::<Value>(&body) {
+        let raw = j
+            .get("message")
+            .or_else(|| j.get("text"))
+            .or_else(|| j.get("result"))
+            .cloned()
+            .unwrap_or(Value::Null);
+        msg = raw.as_str().map(str::to_owned).unwrap_or_else(|| {
+            if raw.is_null() {
+                String::new()
+            } else {
+                raw.to_string()
+            }
+        });
+    } else if !body.trim_start().starts_with('<') {
+        msg = body;
+    }
+    let message: String = msg.chars().take(400).collect();
+    json!({
+        "ok": true,
+        "message": if message.is_empty() { "C'est fait.".to_owned() } else { message },
+    })
 }
 
 #[cfg(test)]

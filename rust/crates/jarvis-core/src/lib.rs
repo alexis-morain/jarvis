@@ -26,5 +26,6 @@ pub mod sessions;
 pub mod settings;
 pub mod stats;
 pub mod status;
+pub mod tools;
 pub mod usage;
 pub mod version;
