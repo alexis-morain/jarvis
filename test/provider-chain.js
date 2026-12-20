@@ -32,12 +32,13 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-chain-"));
       req.end(body ? JSON.stringify(body) : undefined);
     });
     const pairs = (list) => list.map((i) => i.provider + " " + i.model);
+    const nativeSpeech = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "apple" : "chrome";
     const log = () => fs.readFileSync(path.join(data, "calls.log"), "utf8").trim().split(String.fromCharCode(10)).map((l) => l.trim());
     // Older settings: migrated, Gemini's default models.
     let x = await call("GET", "/api/ai");
     assert.strictEqual(x.status, 200, JSON.stringify(x.body));
     assert.deepStrictEqual(pairs(x.body.chains.chat), ["gemini gemini-flash-latest", "gemini gemini-flash-lite-latest"]);
-    assert.deepStrictEqual(pairs(x.body.chains.dictation), ["chrome ", "gemini gemini-flash-latest"]);
+    assert.deepStrictEqual(pairs(x.body.chains.dictation), [nativeSpeech + " ", ...(nativeSpeech === "chrome" ? [] : ["chrome "]), "gemini gemini-flash-latest"]);
     assert.deepStrictEqual(x.body.chains.chat[0].state, { state: "ok", until: null, reason: "" });
     assert.strictEqual(x.body.providers.find((p) => p.id === "gemini").hasKey, true);
     assert.strictEqual(x.body.providers.find((p) => p.id === "groq").configured, false);
@@ -51,7 +52,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-chain-"));
     assert.ok(!JSON.stringify(x.body).includes("gsk_fake_key_0000"));          // keys never go back to the page
     assert.deepStrictEqual(pairs(x.body.chains.chat), ["gemini gemini-flash-latest", "gemini gemini-flash-lite-latest", "groq openai/gpt-oss-120b", "groq openai/gpt-oss-20b"]);
     assert.deepStrictEqual(pairs(x.body.chains.transcription).slice(-2), ["groq whisper-large-v3-turbo", "groq whisper-large-v3"]);
-    assert.deepStrictEqual(pairs(x.body.chains.dictation), ["chrome ", "gemini gemini-flash-latest", "groq whisper-large-v3-turbo"]);
+    assert.deepStrictEqual(pairs(x.body.chains.dictation), [nativeSpeech + " ", ...(nativeSpeech === "chrome" ? [] : ["chrome "]), "gemini gemini-flash-latest", "groq whisper-large-v3-turbo"]);
     assert.ok(x.body.compatible.transcription.some((m) => m.provider === "groq" && m.model === "whisper-large-v3"));
     assert.ok(!x.body.compatible.chat.some((m) => /whisper/.test(m.model)));
     assert.ok(/GROQ_API_KEY=gsk_fake_key_0000/.test(fs.readFileSync(path.join(data, "MES_CLES.txt"), "utf8")));
@@ -96,12 +97,12 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-chain-"));
     x = await call("GET", "/api/ai");
     assert.deepStrictEqual(pairs(x.body.chains.chat), ["gemini gemini-flash-latest", "groq openai/gpt-oss-120b"]);
     x = await call("GET", "/api/engines");
-    assert.strictEqual(x.body.dictation.engine, "chrome");
+    assert.strictEqual(x.body.dictation.engine, nativeSpeech);
     x = await call("PUT", "/api/engines", { dictation: { engine: "openai", baseUrl: "https://api.groq.com/openai/v1" } });
     assert.strictEqual(x.body.dictation.engine, "openai");
     assert.strictEqual(x.body.dictation.model, "whisper-large-v3-turbo");
     x = await call("GET", "/api/ai");
-    assert.deepStrictEqual(pairs(x.body.chains.dictation), ["groq whisper-large-v3-turbo", "chrome ", "gemini gemini-flash-latest"]);
+    assert.deepStrictEqual(pairs(x.body.chains.dictation), ["groq whisper-large-v3-turbo", nativeSpeech + " ", ...(nativeSpeech === "chrome" ? [] : ["chrome "]), "gemini gemini-flash-latest"]);
 
     // Removing Groq: key forgotten, its models out of every list.
     x = await call("DELETE", "/api/ai/providers/groq");

@@ -2886,4 +2886,33 @@ Object.assign(I18N_PACKS.bn.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (সাবস্ক্রিপশন) লগ ইন করা নেই। টার্মিনালে “codex” খোলো, একবার লগ ইন করো, তারপর আবার চেষ্টা করো।",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (সাবস্ক্রিপশন): CLI “claude” এই কম্পিউটারে ইনস্টল করা নেই। এটি ইনস্টল করো, টার্মিনালে একবার লগ ইন করো, তারপর আবার চেষ্টা করো।",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (সাবস্ক্রিপশন): CLI “codex” এই কম্পিউটারে ইনস্টল করা নেই। এটি ইনস্টল করো, টার্মিনালে একবার লগ ইন করো, তারপর আবার চেষ্টা করো।",
+  "Reconnaissance vocale de Windows": "Windows স্পিচ রিকগনিশন",
+  "Reconnaissance vocale de macOS": "macOS স্পিচ রিকগনিশন",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "এই ভাষার জন্য Windows স্পিচ রিকগনিশন ইনস্টল করা নেই। Windows Settings থেকে ইনস্টল করুন।",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "মাইক্রোফোন ব্যবহারের অনুমতি নেই। সিস্টেমের গোপনীয়তা সেটিংসে অনুমতি দিন।",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "স্পিচ রিকগনিশনের অনুমতি নেই। সিস্টেমের গোপনীয়তা সেটিংসে অনুমতি দিন।",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "সিস্টেমের স্পিচ রিকগনিশন কাজ করেনি। মাইক্রোফোন পরীক্ষা করে আবার চেষ্টা করুন।",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Windows ও macOS-এ ডিকটেশন, হ্যান্ডস-ফ্রি এবং Assistant একই সিস্টেম স্পিচ রিকগনিশন ব্যবহার করে।",
+  "Chez Apple": "Apple-এ",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.bn.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "উত্তরের খসড়া তৈরি করতে তাকে তোমার উইন্ডো দেখাও।",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "অন্য অ্যাপে Ctrl + Win চেপে ধরো: Jarvis তোমার বলা কথা লিখে পরিষ্কার করে দেবে।",
+  "Assistant personnel": "ব্যক্তিগত সহকারী",
+  "Recherche web": "ওয়েব অনুসন্ধান",
+  "Rédaction": "লেখালেখি",
+  "Bidouille": "কারিগরি",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "ওয়েবে খুঁজে সূত্রসহ তথ্য দিয়ে উত্তর দেয়।",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "তোমার সুরে কপি করার মতো ইমেল, বার্তা ও নথি লেখে।",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "তোমার কম্পিউটারের টুল দিয়ে ফাইল রূপান্তর ও বদলায়।",
+  "Réglages IA de l'app": "অ্যাপের AI সেটিংস",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis আপডেট হয়েছে। রিলিজ নোট ফরাসিতে লেখা: তুমি এখানে পড়তে পারো",
+  "Les autres": "অন্যরা",
+  "Participants": "অংশগ্রহণকারী",
+  "participant": "অংশগ্রহণকারী",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Interlocuteur (\\d+)$": "বক্তা $1",
 });

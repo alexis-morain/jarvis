@@ -7,6 +7,7 @@ const meetings = require("./meetings");
 const transcribe = require("./transcribe");
 const recorder = require("./recorder");
 const stt = require("./stt");
+const nativeSpeech = require("./native-speech");
 const machine = require("./machine");
 const summary = require("./summary");
 const ollama = require("./ollama");
@@ -1151,6 +1152,7 @@ meetings.init(DATA_DIR, {
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
   onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
+nativeSpeech.configure({ meetings, helper: process.env.JARVIS_AUDIO_HELPER || path.join(__dirname, "jarvis-audio") });
 // Usage counters (Settings side panel): seeded once from the meetings and sessions already on disk.
 const meetingSeconds = (m) => (m ? m.chunks.reduce((a, c) => a + (+c.duration || 0), 0) : 0);
 function recordMeetingStats(id) { try { stats.setMeeting(id, meetingSeconds(meetings.read(id))); } catch (_) {} }
@@ -1648,6 +1650,8 @@ async function aiState() {
   }
   list.push({ id: "chrome", name: chain.ENGINES.chrome.name, short: chain.ENGINES.chrome.short, local: true, hasKey: false, detected: true, configured: true, keyState: "none", usages: ["dictation"], host: "", credit: null });
   list.push({ id: "local", name: chain.ENGINES.local.name, short: chain.ENGINES.local.short, local: true, hasKey: false, detected: local.installed, configured: local.installed, installable: local.supported, keyState: "none", usages: ["dictation", "transcription"], host: "", credit: null });
+  for (const id of ["windows", "apple"]) if (chain.compatible("dictation", id))
+    list.push({ id, name: chain.ENGINES[id].name, short: chain.ENGINES[id].short, local: id === "windows", hasKey: false, detected: nativeSpeech.ready(id), configured: true, keyState: "none", usages: ["dictation"], host: "", credit: null });
 
   const view = (u) => st.chains[u].map((i) => ({ ...i, label: chain.labelOf(i), host: chain.hostOf(i), local: chain.isLocal(i), ready: itemUsable(u, i, st, keys), state: states.get(i, printOf(u, i)), paid: states.paid(i, printOf(u, i)) }));
   // chains.chat: the Dialogue's list, for the page until Settings > AI keeps only the dictation (#311)
@@ -1661,7 +1665,7 @@ async function aiState() {
   for (const prov of list) {
     if (!prov.configured) continue;
     for (const u of prov.usages) {
-      if (prov.id === "chrome" || prov.id === "local") { compatible[u].push({ provider: prov.id, model: "", label: chain.labelOf({ provider: prov.id, model: "" }) }); continue; }
+      if (["chrome", "local", "windows", "apple"].includes(prov.id)) { compatible[u].push({ provider: prov.id, model: "", label: chain.labelOf({ provider: prov.id, model: "" }) }); continue; }
       const p = providers.PROVIDERS[prov.id];
       // one catalogue per saved address, so several services keep their own models (#284)
       for (const inst of prov.instances || [{ baseUrl: "" }]) {
@@ -2936,6 +2940,39 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         meetings.removeRecorderClient(res);
       });
       return;
+    }
+    if (req.method === "GET" && url === "/api/native-speech/events") {
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
+      res.write(": ok\n\n");
+      nativeSpeech.addClient(res);
+      const ping = setInterval(() => res.write(": ping\n\n"), 20000);
+      req.on("close", () => { clearInterval(ping); nativeSpeech.removeClient(res); });
+      return;
+    }
+    if (url.startsWith("/api/native-speech/")) {
+      const fromPage = !!req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (req.method === "POST" && url === "/api/native-speech/ready") {
+        nativeSpeech.setWindowsReady((await readBody(req)).available === true);
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && url === "/api/native-speech/event") {
+        nativeSpeech.event(await readBody(req));
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && url === "/api/native-speech/start") {
+        if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+        const body = await readBody(req);
+        const head = chain.listsOf(readSettings()).dictation[0];
+        if (!head || !["windows", "apple"].includes(head.provider)) return sendJson(res, 409, { error: "nativeSpeechUnavailable", code: "nativeSpeechUnavailable" });
+        const r = await nativeSpeech.start(body.mode, body.language || "fr-FR");
+        return sendJson(res, r.error ? 503 : 200, r);
+      }
+      if (req.method === "POST" && url === "/api/native-speech/stop") {
+        if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+        nativeSpeech.stop(String((await readBody(req)).id || ""));
+        return sendJson(res, 200, { ok: true });
+      }
+      return sendJson(res, 405, { error: "Action inconnue." });
     }
 
     if (req.method === "GET" && url === "/api/sessions") return sendJson(res, 200, listSessions());

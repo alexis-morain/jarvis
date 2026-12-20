@@ -2886,4 +2886,33 @@ Object.assign(I18N_PACKS.pt.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (subscrição) não está ligado. Abre «codex» num terminal, inicia sessão uma vez e tenta de novo.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (subscrição): a CLI «claude» não está instalada neste computador. Instala-a, inicia sessão uma vez no terminal e tenta de novo.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (subscrição): a CLI «codex» não está instalada neste computador. Instala-a, inicia sessão uma vez no terminal e tenta de novo.",
+  "Reconnaissance vocale de Windows": "Reconhecimento de fala do Windows",
+  "Reconnaissance vocale de macOS": "Reconhecimento de fala do macOS",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Não há reconhecimento de fala do Windows instalado para este idioma. Instale-o nas Configurações do Windows.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "O acesso ao microfone foi negado. Permita-o nas configurações de privacidade do sistema.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "O acesso ao reconhecimento de fala foi negado. Permita-o nas configurações de privacidade do sistema.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "O reconhecimento de fala do sistema não funcionou. Verifique o microfone e tente novamente.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "No Windows e no macOS, Ditado, mãos livres e Assistente compartilham o reconhecimento de fala do sistema.",
+  "Chez Apple": "Na Apple",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.pt.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "Mostra-lhe a tua janela para redigir uma resposta.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Mantém Ctrl + Win noutra aplicação: o Jarvis escreve e limpa o que ditas.",
+  "Assistant personnel": "Assistente pessoal",
+  "Recherche web": "Pesquisa web",
+  "Rédaction": "Escrita",
+  "Bidouille": "Desenrasque",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "Pesquisa na web e responde com os factos, com fontes.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Escreve e-mails, mensagens e documentos prontos a copiar, no teu tom.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Converte e transforma os teus ficheiros com as ferramentas do teu computador.",
+  "Réglages IA de l'app": "Definições de IA da aplicação",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "O Jarvis foi atualizado. As notas da versão estão em francês: podes lê-las no",
+  "Les autres": "Os outros",
+  "Participants": "Participantes",
+  "participant": "participante",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Interlocuteur (\\d+)$": "Interlocutor $1",
 });

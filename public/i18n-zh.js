@@ -2886,4 +2886,33 @@ Object.assign(I18N_PACKS.zh.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT（订阅）未登录。请在终端中打开“codex”，登录一次，然后重试。",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude（订阅）：此电脑上未安装 CLI“claude”。请安装它，在终端中登录一次，然后重试。",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT（订阅）：此电脑上未安装 CLI“codex”。请安装它，在终端中登录一次，然后重试。",
+  "Reconnaissance vocale de Windows": "Windows 语音识别",
+  "Reconnaissance vocale de macOS": "macOS 语音识别",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Windows 未安装此语言的语音识别。请在 Windows 设置中安装。",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "麦克风访问被拒绝。请在系统隐私设置中允许访问。",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "语音识别访问被拒绝。请在系统隐私设置中允许访问。",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "系统语音识别失败。请检查麦克风后重试。",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "在 Windows 和 macOS 上，听写、免提模式和 Assistant 共用系统语音识别。",
+  "Chez Apple": "由 Apple 处理",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.zh.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "把你的窗口给他看，让他起草回复。",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "在其他应用中按住 Ctrl + Win：Jarvis 会输入并整理你口述的内容。",
+  "Assistant personnel": "个人助理",
+  "Recherche web": "网络搜索",
+  "Rédaction": "写作",
+  "Bidouille": "动手改造",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "在网上搜索，并带着来源用事实回答。",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "用你的语气写好可直接复制的邮件、消息和文档。",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "用你电脑上的工具转换和处理你的文件。",
+  "Réglages IA de l'app": "应用的 AI 设置",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis 已更新。版本说明是法语的：你可以在这里阅读",
+  "Les autres": "其他人",
+  "Participants": "参会者",
+  "participant": "参会者",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Interlocuteur (\\d+)$": "发言者 $1",
 });
