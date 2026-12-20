@@ -2630,9 +2630,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if !(flag && origin_ok) {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
         }
-        // Claude Code agents of this computer (claude-agents.js, #353): not ported.
+        // Claude Code agents of this computer (claude-agents.js, #353).
         if path == "/api/agents/claude-local" && method == Method::GET {
-            return json_response(&json!({ "agents": [] }));
+            let agents = jarvis_core::claude_agents::scan(&jarvis_core::harnais::process_env(
+                &paths.data_dir,
+            ));
+            return json_response(&json!({ "agents": agents }));
         }
         let body = if method == Method::GET || method == Method::DELETE {
             json!({})

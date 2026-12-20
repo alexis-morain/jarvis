@@ -683,6 +683,7 @@ async function main() {
     // Agents (#161): the guards, the screen, the identity, the created agent.
     await compare(fixture, "GET", "/api/agents", { json: true, name: "agents without the page header" });
     await compare(fixture, "GET", "/api/agents", { headers: page, json: true, maskMcp: true });
+    await compare(fixture, "GET", "/api/agents/claude-local", { headers: page, json: true });
     await compare(fixture, "POST", "/api/agents", { origin: true, headers: page, body: { name: "" }, json: true, name: "empty name" });
     await compare(fixture, "PUT", "/api/agents/jarvis/identity", { origin: true, headers: page, body: { name: "Jarvis", personality: "Court." }, json: true, maskMcp: true, name: "jarvis identity" });
     await compare(fixture, "DELETE", "/api/agents/nope", { origin: true, headers: page, json: true, name: "remove unknown" });
