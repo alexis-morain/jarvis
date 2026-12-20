@@ -9,9 +9,11 @@ use jarvis_core::agenda::Agenda;
 use jarvis_core::backup::{Backup, Places};
 use jarvis_core::connectors;
 use jarvis_core::dictionary::Dictionary;
+use jarvis_core::feedback;
 use jarvis_core::history_search;
 use jarvis_core::mcp;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
+use jarvis_core::open_url;
 use jarvis_core::paths::JarvisPaths;
 use jarvis_core::profile_source::ProfileSource;
 use jarvis_core::prompts;
@@ -34,6 +36,7 @@ struct AppState {
     memory: Arc<Mutex<Memory>>,
     stats: Arc<Mutex<Stats>>,
     backup: Arc<Backup>,
+    feedback: Arc<Mutex<feedback::Feedback>>,
 }
 
 fn notes_dir(data_dir: &Path) -> PathBuf {
@@ -126,6 +129,7 @@ fn build_state(paths: JarvisPaths) -> AppState {
         memory: Arc::new(Mutex::new(memory)),
         stats: Arc::new(Mutex::new(stats)),
         backup: Arc::new(Backup::new(places, version())),
+        feedback: Arc::new(Mutex::new(feedback::Feedback::new())),
         paths,
     }
 }
@@ -940,6 +944,56 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // A web link of the page, opened in the default browser (open-url.js, #179). Same guard as the
+    // computer actions: the exact Origin of Jarvis's page plus a custom header.
+    if method == Method::POST && path == "/api/open-url" {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let url = b.get("url").and_then(Value::as_str).unwrap_or("");
+        let (status, out) = open_url::route(url).await;
+        return json_status(
+            StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST),
+            &out,
+        );
+    }
+
+    // The "Un problème, une envie ?" form (feedback.js, #180): the server posts to the n8n webhook.
+    if method == Method::POST && path == "/api/feedback" {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        // The lock is dropped before the network call: a guard is not Send.
+        let prepared = state.feedback.lock().unwrap().prepare(&b, version(), now);
+        let payload = match prepared {
+            Ok(p) => p,
+            Err((status, out)) => {
+                return json_status(
+                    StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST),
+                    &out,
+                )
+            }
+        };
+        let (status, out) = feedback::post(&payload).await;
+        if status == 200 {
+            state.feedback.lock().unwrap().record(now);
+        }
+        return json_status(
+            StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST),
+            &out,
+        );
     }
 
     // Backup routes.

@@ -432,6 +432,19 @@ async function main() {
       checks++;
     }
 
+    // Opening a link in the default browser (open-url.js, #179): the guard and the address check.
+    await compare(fixture, "POST", "/api/open-url", { body: { url: "https://example.com" }, json: true, name: "open-url without the page guard" });
+    await compare(fixture, "POST", "/api/open-url", { origin: true, headers: page, body: { url: "file:///etc/passwd" }, json: true });
+    await compare(fixture, "POST", "/api/open-url", { origin: true, headers: page, body: { url: "" }, json: true, name: "empty url" });
+    await compare(fixture, "POST", "/api/open-url", { origin: true, headers: page, body: { url: "https://user:pw@example.com" }, json: true, name: "url with credentials" });
+
+    // The "Un problème, une envie ?" form (feedback.js, #180): validation only, never a real send.
+    await compare(fixture, "POST", "/api/feedback", { body: { type: "envie", message: "x" }, json: true, name: "feedback without the page guard" });
+    await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: {}, json: true });
+    await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "autre", message: "x" }, json: true, name: "unknown kind" });
+    await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "envie" }, json: true, name: "empty message" });
+    await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "envie", message: "x", email: "pas-un-email" }, json: true, name: "bad e-mail" });
+
     console.log(`parity ok (${checks} checks)`);
   } finally {
     for (const p of [nodeProc, rustProc]) {
