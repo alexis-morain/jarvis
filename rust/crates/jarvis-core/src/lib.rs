@@ -2,6 +2,8 @@ pub mod activity;
 pub mod agenda;
 pub mod agents;
 pub mod app_code;
+pub mod assistant;
+pub mod attachments;
 pub mod backup;
 pub mod browser_pilot;
 pub mod casquettes;
