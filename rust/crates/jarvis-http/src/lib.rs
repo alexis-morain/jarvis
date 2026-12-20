@@ -357,6 +357,80 @@ fn page_view() -> &'static Mutex<String> {
     &VIEW
 }
 
+/// Launch at startup (Settings > General): only the installed Windows app, like server.js.
+#[cfg(windows)]
+const RUN_KEY: &str = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+
+fn exe_path() -> Option<std::path::PathBuf> {
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join("Jarvis.exe")))
+}
+
+fn startup_state() -> Value {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        if !exe_path().is_some_and(|p| p.exists()) {
+            return json!({ "available": false, "enabled": false });
+        }
+        let ok = std::process::Command::new("reg")
+            .args(["query", RUN_KEY, "/v", "Jarvis"])
+            .creation_flags(0x0800_0000)
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false);
+        json!({ "available": true, "enabled": ok })
+    }
+    #[cfg(not(windows))]
+    {
+        json!({ "available": false, "enabled": false })
+    }
+}
+
+fn set_startup(on: bool) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let Some(exe) = exe_path().filter(|p| p.exists()) else {
+            return false;
+        };
+        let args: Vec<String> = if on {
+            vec![
+                "add".to_owned(),
+                RUN_KEY.to_owned(),
+                "/v".to_owned(),
+                "Jarvis".to_owned(),
+                "/t".to_owned(),
+                "REG_SZ".to_owned(),
+                "/d".to_owned(),
+                format!("\"{}\" --tray", exe.to_string_lossy()),
+                "/f".to_owned(),
+            ]
+        } else {
+            vec![
+                "delete".to_owned(),
+                RUN_KEY.to_owned(),
+                "/v".to_owned(),
+                "Jarvis".to_owned(),
+                "/f".to_owned(),
+            ]
+        };
+        let ok = std::process::Command::new("reg")
+            .args(&args)
+            .creation_flags(0x0800_0000)
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false);
+        ok || !on
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = on;
+        false
+    }
+}
+
 /// The models of the Assistant, its head and the casquettes of the agent (server.js `assistantOptions`).
 fn assistant_options(data_dir: &Path) -> Value {
     let st = read_settings(data_dir);
@@ -882,6 +956,21 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }));
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // Launch at startup (Settings > General).
+    if path == "/api/startup" {
+        if method == Method::GET {
+            return json_response(&startup_state());
+        }
+        if method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            set_startup(b.get("enabled") == Some(&Value::Bool(true)));
+            return json_response(&startup_state());
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
 
     // The steps of a question (#520): the page that asked listens here while it waits.

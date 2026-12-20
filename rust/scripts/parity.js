@@ -668,6 +668,9 @@ async function main() {
     await compare(fixture, "POST", "/api/assistant/chat", { origin: true, body: { history: [{ role: "user", text: "Bonjour" }] }, json: true, name: "chat without the page header" });
     await compare(fixture, "POST", "/api/assistant/context", { origin: true, body: { title: "x" }, json: true, name: "context with an origin" });
     await compare(fixture, "POST", "/api/assistant/type", { origin: true, headers: page, body: { text: "Bonjour" }, json: true });
+    // Launch at startup: not available without Jarvis.exe next to the binary.
+    await compare(fixture, "GET", "/api/startup", { json: true });
+    await compare(fixture, "PUT", "/api/startup", { origin: true, body: { enabled: true }, json: true });
 
     // The update check (#20) and the release notes (#118). The setting is off and the cache is seeded,
     // so nothing reaches GitHub; "error" is masked (Node's startup check may have failed meanwhile).
