@@ -1585,7 +1585,9 @@ fn plan_files(data_dir: &Path, tool: &str, args: &Value, s: &Value) -> Value {
 // ---- execution ----
 
 async fn open_with(target: &str, kind: &str) -> Value {
-    if cfg!(windows) {
+    #[cfg(windows)]
+    {
+        let _ = kind;
         let _ = tokio::process::Command::new("explorer.exe")
             .arg(target)
             .stdin(std::process::Stdio::null())
@@ -1594,28 +1596,31 @@ async fn open_with(target: &str, kind: &str) -> Value {
             .creation_flags(0x0800_0000)
             .status()
             .await;
-        return json!({ "ok": true });
+        json!({ "ok": true })
     }
-    if cfg!(target_os = "macos") {
-        let mut c = tokio::process::Command::new("open");
-        if kind == "app" {
-            c.arg("-a");
-        }
-        let _ = c.arg(target).status().await;
-        return json!({ "ok": true });
-    }
-    if kind == "app" {
-        let _ = tokio::process::Command::new(target).spawn();
-        return json!({ "ok": true });
-    }
-    match tokio::process::Command::new("xdg-open")
-        .arg(target)
-        .status()
-        .await
+    #[cfg(not(windows))]
     {
-        Ok(s) if s.success() => json!({ "ok": true }),
-        _ => {
-            json!({ "error": format!("Impossible d'ouvrir « {} ».", Path::new(target).file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()) })
+        if cfg!(target_os = "macos") {
+            let mut c = tokio::process::Command::new("open");
+            if kind == "app" {
+                c.arg("-a");
+            }
+            let _ = c.arg(target).status().await;
+            return json!({ "ok": true });
+        }
+        if kind == "app" {
+            let _ = tokio::process::Command::new(target).spawn();
+            return json!({ "ok": true });
+        }
+        match tokio::process::Command::new("xdg-open")
+            .arg(target)
+            .status()
+            .await
+        {
+            Ok(s) if s.success() => json!({ "ok": true }),
+            _ => {
+                json!({ "error": format!("Impossible d'ouvrir « {} ».", Path::new(target).file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()) })
+            }
         }
     }
 }

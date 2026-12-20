@@ -21,6 +21,7 @@ pub mod local_tools;
 pub mod mailer;
 pub mod mcp;
 pub mod mcp_client;
+pub mod mcp_import;
 pub mod memory;
 pub mod open_url;
 pub mod paths;
