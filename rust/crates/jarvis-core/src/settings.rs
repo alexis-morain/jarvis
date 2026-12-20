@@ -1,0 +1,656 @@
+use std::fs;
+use std::path::Path;
+
+use serde_json::{json, Map, Value};
+
+use crate::app_code;
+use crate::chain;
+use crate::harnais;
+use crate::js::{clean_url, number, string, truncate_chars};
+use crate::languages;
+use crate::memory;
+use crate::prompts;
+use crate::usage;
+
+pub const LENGTHS: [(&str, &str); 3] = [
+    ("court", "Réponds brièvement : une à trois phrases, l'essentiel seulement."),
+    (
+        "normal",
+        "Réponds de façon naturelle et complète, comme dans une vraie conversation : en général un ou deux paragraphes. Donne les explications, exemples ou nuances utiles, sans remplissage. Va plus loin quand le sujet le demande.",
+    ),
+    (
+        "detaille",
+        "Réponds de façon approfondie, comme un expert qui prend le temps d'expliquer : plusieurs paragraphes si utile, avec le raisonnement, des exemples concrets, les options possibles et ta recommandation.",
+    ),
+];
+
+pub const LEGACY_FIELDS: [&str; 11] = [
+    "provider",
+    "model",
+    "baseUrl",
+    "chain",
+    "transcriptionChain",
+    "transcriptionEngine",
+    "transcriptionBaseUrl",
+    "transcriptionModel",
+    "dictationEngine",
+    "dictationBaseUrl",
+    "dictationModel",
+];
+
+pub fn length_text(key: &str) -> Option<&'static str> {
+    LENGTHS.iter().find(|(k, _)| *k == key).map(|(_, v)| *v)
+}
+
+fn valid_semver(v: &str) -> bool {
+    regex::Regex::new(r"^\d{1,5}\.\d{1,5}\.\d{1,5}$")
+        .map(|re| re.is_match(v))
+        .unwrap_or(false)
+}
+
+fn asked_at(value: Option<&Value>) -> i64 {
+    let n = number(value);
+    if n.is_finite() && n > 0.0 {
+        n.floor() as i64
+    } else {
+        0
+    }
+}
+
+/// Settings file as kept on disk: {} when missing, invalid or not an object.
+pub fn read_raw_settings(data_dir: &Path) -> Value {
+    let path = data_dir.join("reglages.json");
+    let Ok(text) = fs::read_to_string(path) else {
+        return json!({});
+    };
+    match serde_json::from_str::<Value>(&text) {
+        Ok(v) if v.is_object() => v,
+        _ => json!({}),
+    }
+}
+
+fn profile_source_settings(s: &Value) -> Map<String, Value> {
+    let mut out = Map::new();
+    let source = string(s.get("profileSource"));
+    out.insert(
+        "profileSource".to_owned(),
+        Value::String(if matches!(source.as_str(), "file" | "url") {
+            source
+        } else {
+            "text".to_owned()
+        }),
+    );
+    out.insert(
+        "profileFile".to_owned(),
+        Value::String(truncate_chars(string(s.get("profileFile")).trim(), 500)),
+    );
+    let url = string(s.get("profileUrl")).trim().to_owned();
+    out.insert(
+        "profileUrl".to_owned(),
+        Value::String(if crate::js::valid_url(&url) {
+            url
+        } else {
+            String::new()
+        }),
+    );
+    out
+}
+
+fn provider_urls_of(s: &Value) -> Value {
+    let u = s.get("providerUrls").and_then(Value::as_object);
+    let get = |key: &str| -> String {
+        u.and_then(|o| o.get(key))
+            .map(|v| clean_url(&string(Some(v))))
+            .unwrap_or_default()
+    };
+    let provider = string(s.get("provider"));
+    let legacy = clean_url(&string(s.get("baseUrl")));
+    let custom = {
+        let saved = get("custom");
+        if !saved.is_empty() {
+            saved
+        } else if provider == "custom" {
+            legacy.clone()
+        } else {
+            String::new()
+        }
+    };
+    let ollama = {
+        let saved = get("ollama");
+        if !saved.is_empty() {
+            saved
+        } else if provider == "ollama" {
+            legacy
+        } else {
+            String::new()
+        }
+    };
+    json!({ "custom": custom, "ollama": ollama })
+}
+
+fn endpoints_of(s: &Value, chains: Option<&Value>) -> Value {
+    let e = s.get("endpoints").and_then(Value::as_object);
+    let urls = provider_urls_of(s);
+    let mut out = Map::new();
+    for id in ["custom", "ollama"] {
+        let mut list: Vec<String> = Vec::new();
+        let mut add = |u: String| {
+            let clean = clean_url(&u);
+            if !clean.is_empty() && !list.contains(&clean) {
+                list.push(clean);
+            }
+        };
+        if let Some(items) = e.and_then(|o| o.get(id)).and_then(Value::as_array) {
+            for u in items {
+                add(string(Some(u)));
+            }
+        }
+        add(urls
+            .get(id)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned());
+        if let Some(chains) = chains {
+            for usage in chain::LISTS {
+                if let Some(items) = chains.get(usage).and_then(Value::as_array) {
+                    for i in items {
+                        if string(i.get("provider")) == id {
+                            add(string(i.get("baseUrl")));
+                        }
+                    }
+                }
+            }
+        }
+        out.insert(
+            id.to_owned(),
+            Value::Array(list.into_iter().map(Value::String).collect()),
+        );
+    }
+    Value::Object(out)
+}
+
+fn ai_settings(s: &Value) -> Map<String, Value> {
+    let chains = chain::lists_of(s);
+    let empty = Vec::new();
+    let dialogue = chains
+        .get("dialogue")
+        .and_then(Value::as_array)
+        .unwrap_or(&empty);
+    let head = dialogue
+        .first()
+        .cloned()
+        .unwrap_or_else(|| json!({ "provider": "gemini", "model": "" }));
+    let trans_head = chains
+        .get("transcription")
+        .and_then(Value::as_array)
+        .and_then(|a| a.first());
+    let dict_head = chains
+        .get("dictation")
+        .and_then(Value::as_array)
+        .and_then(|a| a.first());
+    let t = chain::engine_of(trans_head);
+    let d = chain::engine_of(dict_head);
+    let mut out = Map::new();
+    out.insert("chains".to_owned(), chains.clone());
+    out.insert(
+        "aiLimits".to_owned(),
+        usage::clean_all_limits(s.get("aiLimits")),
+    );
+    out.insert("providerUrls".to_owned(), provider_urls_of(s));
+    out.insert("endpoints".to_owned(), endpoints_of(s, Some(&chains)));
+    out.insert(
+        "localModel".to_owned(),
+        Value::String({
+            let m = string(s.get("localModel"));
+            if crate::js::valid_model(&m) {
+                m
+            } else {
+                String::new()
+            }
+        }),
+    );
+    out.insert(
+        "legacyUrls".to_owned(),
+        json!({
+            "transcription": clean_url(&string(s.get("transcriptionBaseUrl"))),
+            "dictation": clean_url(&string(s.get("dictationBaseUrl"))),
+        }),
+    );
+    let head_provider = string(head.get("provider"));
+    let head_model = string(head.get("model"));
+    out.insert("provider".to_owned(), Value::String(head_provider));
+    out.insert(
+        "model".to_owned(),
+        Value::String(if head_model.is_empty() {
+            "auto".to_owned()
+        } else {
+            head_model
+        }),
+    );
+    out.insert(
+        "baseUrl".to_owned(),
+        Value::String(string(head.get("baseUrl"))),
+    );
+    let t_engine = string(t.get("engine"));
+    out.insert(
+        "transcriptionEngine".to_owned(),
+        Value::String(if t_engine.is_empty() {
+            "gemini".to_owned()
+        } else {
+            t_engine
+        }),
+    );
+    out.insert(
+        "transcriptionBaseUrl".to_owned(),
+        Value::String(string(t.get("baseUrl"))),
+    );
+    out.insert(
+        "transcriptionModel".to_owned(),
+        Value::String(string(t.get("model"))),
+    );
+    let d_engine = string(d.get("engine"));
+    out.insert(
+        "dictationEngine".to_owned(),
+        Value::String(if d_engine.is_empty() {
+            "chrome".to_owned()
+        } else {
+            d_engine
+        }),
+    );
+    out.insert(
+        "dictationBaseUrl".to_owned(),
+        Value::String(string(d.get("baseUrl"))),
+    );
+    out.insert(
+        "dictationModel".to_owned(),
+        Value::String(string(d.get("model"))),
+    );
+    out
+}
+
+/// Normalized settings, exactly as GET /api/settings returns them (minus memories).
+pub fn read_settings(data_dir: &Path) -> Value {
+    let s = read_raw_settings(data_dir);
+    let mut out = Map::new();
+    out.insert(
+        "profile".to_owned(),
+        Value::String(string(s.get("profile"))),
+    );
+    out.insert(
+        "preferences".to_owned(),
+        Value::String(string(s.get("preferences"))),
+    );
+    out.insert(
+        "length".to_owned(),
+        Value::String({
+            let l = string(s.get("length"));
+            if length_text(&l).is_some() {
+                l
+            } else {
+                "normal".to_owned()
+            }
+        }),
+    );
+    out.insert("prompts".to_owned(), prompts::normalize(s.get("prompts")));
+    out.insert(
+        "language".to_owned(),
+        Value::String({
+            let l = string(s.get("language"));
+            if languages::is_language(&l) {
+                l
+            } else {
+                "fr".to_owned()
+            }
+        }),
+    );
+    out.insert(
+        "updateCheck".to_owned(),
+        Value::Bool(s.get("updateCheck") != Some(&Value::Bool(false))),
+    );
+    out.insert(
+        "skipVersion".to_owned(),
+        Value::String({
+            let v = string(s.get("skipVersion"));
+            if valid_semver(&v) {
+                v
+            } else {
+                String::new()
+            }
+        }),
+    );
+    out.insert(
+        "transcriptionMode".to_owned(),
+        Value::String(
+            if s.get("transcriptionMode").and_then(Value::as_str) == Some("live") {
+                "live".to_owned()
+            } else {
+                "chunks".to_owned()
+            },
+        ),
+    );
+    out.insert(
+        "meetingLanguage".to_owned(),
+        Value::String({
+            let l = string(s.get("meetingLanguage"));
+            if languages::is_language(&l) {
+                l
+            } else {
+                "auto".to_owned()
+            }
+        }),
+    );
+    let memory_budget = s.get("memoryBudget").cloned().unwrap_or(Value::Null);
+    out.insert(
+        "memoryBudget".to_owned(),
+        json!(memory::budget_of(&memory_budget)),
+    );
+    out.insert(
+        "learnAsk".to_owned(),
+        Value::Bool(s.get("learnAsk") != Some(&Value::Bool(false))),
+    );
+    out.insert(
+        "learnReview".to_owned(),
+        Value::Bool(s.get("learnReview") == Some(&Value::Bool(true))),
+    );
+    out.insert(
+        "learnCleanup".to_owned(),
+        Value::Bool(s.get("learnCleanup") != Some(&Value::Bool(false))),
+    );
+    out.insert("appCode".to_owned(), app_code::settings(&s));
+    out.insert(
+        "donationAskedAt".to_owned(),
+        json!(asked_at(s.get("donationAskedAt"))),
+    );
+    for (k, v) in profile_source_settings(&s) {
+        out.insert(k, v);
+    }
+    for (k, v) in ai_settings(&s) {
+        out.insert(k, v);
+    }
+    out.insert(
+        "harnais".to_owned(),
+        harnais::clean_settings(s.get("harnais")),
+    );
+    Value::Object(out)
+}
+
+fn chat_head_from(prev: &Value, patch: &Value, list: Vec<Value>) -> Vec<Value> {
+    let patch_provider = string(patch.get("provider"));
+    let provider = if crate::providers::get(&patch_provider).is_some() {
+        patch_provider
+    } else {
+        string(prev.get("provider"))
+    };
+    let same = provider == string(prev.get("provider"));
+    let base_url = if patch.get("baseUrl").is_some() {
+        string(patch.get("baseUrl"))
+    } else if same {
+        string(prev.get("baseUrl"))
+    } else {
+        prev.get("providerUrls")
+            .and_then(|u| u.get(&provider))
+            .map(|v| string(Some(v)))
+            .unwrap_or_default()
+    };
+    let mut model = if patch.get("model").is_some() {
+        let m = string(patch.get("model"));
+        if m == "auto" {
+            String::new()
+        } else {
+            m
+        }
+    } else if same {
+        let m = string(prev.get("model"));
+        if m == "auto" {
+            String::new()
+        } else {
+            m
+        }
+    } else {
+        list.iter()
+            .find(|i| string(i.get("provider")) == provider)
+            .map(|i| string(i.get("model")))
+            .unwrap_or_default()
+    };
+    if model.is_empty() {
+        model = chain::chat_head_defaults(&provider);
+    }
+    let raw = json!({
+        "provider": provider,
+        "model": model,
+        "baseUrl": base_url,
+    });
+    match chain::normalize_item("chat", &raw) {
+        Some(item) => chain::with_head(&list, &item),
+        None => list,
+    }
+}
+
+pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
+    let _ = fs::create_dir_all(data_dir);
+    let raw = read_raw_settings(data_dir);
+    let prev = read_settings(data_dir);
+    let mut s = prev.as_object().cloned().unwrap_or_default();
+    if let Some(patch_obj) = patch.as_object() {
+        for (k, v) in patch_obj {
+            s.insert(k.clone(), v.clone());
+        }
+    }
+
+    // chains: prev chains, updated by the patch.
+    let mut chains = prev
+        .get("chains")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    if let Some(patch_chains) = patch.get("chains").and_then(Value::as_object) {
+        if let Some(chat_list) = patch_chains.get("chat").and_then(Value::as_array) {
+            for app in chain::APP_IDS {
+                if !patch_chains.get(app).is_some_and(Value::is_array) {
+                    chains.insert(
+                        app.to_owned(),
+                        Value::Array(chain::normalize_list(
+                            app,
+                            Some(&Value::Array(chat_list.clone())),
+                        )),
+                    );
+                }
+            }
+        }
+        for usage in chain::LISTS {
+            if let Some(list) = patch_chains.get(usage).and_then(Value::as_array) {
+                chains.insert(
+                    usage.to_owned(),
+                    Value::Array(chain::normalize_list(
+                        usage,
+                        Some(&Value::Array(list.clone())),
+                    )),
+                );
+            }
+        }
+    }
+    if ["provider", "baseUrl", "model"]
+        .iter()
+        .any(|k| patch.get(*k).is_some())
+    {
+        let current = chains
+            .get("dialogue")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let updated = chat_head_from(&prev, patch, current);
+        chains.insert("dialogue".to_owned(), Value::Array(updated));
+    }
+    let dialogue_value = chains
+        .get("dialogue")
+        .cloned()
+        .unwrap_or(Value::Array(Vec::new()));
+    chains.insert("chat".to_owned(), dialogue_value);
+
+    let merged = Value::Object(s.clone());
+    let mut clean = Map::new();
+    clean.insert(
+        "profile".to_owned(),
+        Value::String(truncate_chars(&string(merged.get("profile")), 20000)),
+    );
+    clean.insert(
+        "preferences".to_owned(),
+        Value::String(truncate_chars(&string(merged.get("preferences")), 20000)),
+    );
+    clean.insert(
+        "length".to_owned(),
+        Value::String({
+            let l = string(merged.get("length"));
+            if length_text(&l).is_some() {
+                l
+            } else {
+                "normal".to_owned()
+            }
+        }),
+    );
+    let mut merged_prompts = prev
+        .get("prompts")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    if let Some(p) = patch.get("prompts").and_then(Value::as_object) {
+        for (k, v) in p {
+            merged_prompts.insert(k.clone(), v.clone());
+        }
+    }
+    clean.insert(
+        "prompts".to_owned(),
+        prompts::normalize(Some(&Value::Object(merged_prompts))),
+    );
+    clean.insert(
+        "language".to_owned(),
+        Value::String({
+            let l = string(merged.get("language"));
+            if languages::is_language(&l) {
+                l
+            } else {
+                "fr".to_owned()
+            }
+        }),
+    );
+    clean.insert(
+        "updateCheck".to_owned(),
+        Value::Bool(merged.get("updateCheck") != Some(&Value::Bool(false))),
+    );
+    clean.insert(
+        "skipVersion".to_owned(),
+        Value::String({
+            let v = string(merged.get("skipVersion"));
+            if valid_semver(&v) {
+                v
+            } else {
+                String::new()
+            }
+        }),
+    );
+    clean.insert(
+        "transcriptionMode".to_owned(),
+        Value::String(
+            if merged.get("transcriptionMode").and_then(Value::as_str) == Some("live") {
+                "live".to_owned()
+            } else {
+                "chunks".to_owned()
+            },
+        ),
+    );
+    clean.insert(
+        "meetingLanguage".to_owned(),
+        Value::String({
+            let l = string(merged.get("meetingLanguage"));
+            if languages::is_language(&l) {
+                l
+            } else {
+                "auto".to_owned()
+            }
+        }),
+    );
+    let memory_budget = merged.get("memoryBudget").cloned().unwrap_or(Value::Null);
+    clean.insert(
+        "memoryBudget".to_owned(),
+        json!(memory::budget_of(&memory_budget)),
+    );
+    clean.insert(
+        "learnAsk".to_owned(),
+        Value::Bool(merged.get("learnAsk") != Some(&Value::Bool(false))),
+    );
+    clean.insert(
+        "learnReview".to_owned(),
+        Value::Bool(merged.get("learnReview") == Some(&Value::Bool(true))),
+    );
+    clean.insert(
+        "learnCleanup".to_owned(),
+        Value::Bool(merged.get("learnCleanup") != Some(&Value::Bool(false))),
+    );
+    for (k, v) in app_code::save_part(&raw, patch) {
+        clean.insert(k, v);
+    }
+    clean.insert(
+        "donationAskedAt".to_owned(),
+        json!(asked_at(merged.get("donationAskedAt"))),
+    );
+    for (k, v) in profile_source_settings(&merged) {
+        clean.insert(k, v);
+    }
+    clean.insert(
+        "localModel".to_owned(),
+        Value::String({
+            let m = string(merged.get("localModel"));
+            if crate::js::valid_model(&m) {
+                m
+            } else {
+                String::new()
+            }
+        }),
+    );
+    clean.insert(
+        "providerUrls".to_owned(),
+        provider_urls_of(
+            &json!({ "providerUrls": merged.get("providerUrls").cloned().unwrap_or(Value::Null) }),
+        ),
+    );
+    clean.insert(
+        "endpoints".to_owned(),
+        endpoints_of(
+            &json!({
+                "endpoints": merged.get("endpoints").cloned().unwrap_or(Value::Null),
+                "providerUrls": merged.get("providerUrls").cloned().unwrap_or(Value::Null),
+            }),
+            None,
+        ),
+    );
+    clean.insert("chains".to_owned(), Value::Object(chains));
+    clean.insert(
+        "aiLimits".to_owned(),
+        usage::clean_all_limits(merged.get("aiLimits")),
+    );
+    clean.insert(
+        "harnais".to_owned(),
+        harnais::clean_settings(merged.get("harnais")),
+    );
+    for k in LEGACY_FIELDS {
+        if let Some(v) = raw.get(k) {
+            clean.insert(k.to_owned(), v.clone());
+        }
+    }
+    if let Some(v) = raw.get("agentIdentities") {
+        if v.as_bool().unwrap_or(false) || v.is_object() || v.is_array() {
+            clean.insert("agentIdentities".to_owned(), v.clone());
+        }
+    }
+    let serialized =
+        serde_json::to_string_pretty(&Value::Object(clean)).unwrap_or_else(|_| "{}".to_owned());
+    let _ = fs::write(data_dir.join("reglages.json"), serialized);
+    read_settings(data_dir)
+}
+
+/// Languages and prompt helpers used by other domains.
+pub fn lang_line(data_dir: &Path) -> String {
+    let st = read_settings(data_dir);
+    let lang = st.get("language").and_then(Value::as_str).unwrap_or("fr");
+    languages::answer_in(lang)
+}

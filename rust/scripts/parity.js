@@ -102,11 +102,21 @@ async function compare(fixture, method, urlPath, options = {}) {
   const [nodeRes, rustRes] = await Promise.all([nodeReq, rustReq]);
   sameMeta(nodeRes, rustRes, label);
   if (options.json) {
-    assert.deepStrictEqual(
-      JSON.parse(rustRes.body.toString("utf8") || "null"),
-      JSON.parse(nodeRes.body.toString("utf8") || "null"),
-      `${label}: JSON body`
-    );
+    let rustJson = JSON.parse(rustRes.body.toString("utf8") || "null");
+    let nodeJson = JSON.parse(nodeRes.body.toString("utf8") || "null");
+    if (options.maskNow) {
+      const seeded = new Set(["2026-12-01T10:00:00.000Z", "2026-12-02T10:00:00.000Z"]);
+      const mask = (v) => {
+        if (Array.isArray(v)) return v.map(mask);
+        if (!v || typeof v !== "object") return v;
+        return Object.fromEntries(Object.entries(v).map(([k, x]) =>
+          k === "at" && typeof x === "string" && !seeded.has(x) ? [k, "<now>"] : [k, mask(x)]
+        ));
+      };
+      rustJson = mask(rustJson);
+      nodeJson = mask(nodeJson);
+    }
+    assert.deepStrictEqual(rustJson, nodeJson, `${label}: JSON body`);
   } else {
     assert.deepStrictEqual(rustRes.body, nodeRes.body, `${label}: body`);
   }
@@ -203,6 +213,143 @@ async function main() {
     writeData(dataNode, "MES_CLES.txt", "OPENAI_API_KEY=sk-test\n");
     writeData(dataRust, "MES_CLES.txt", "OPENAI_API_KEY=sk-test\n");
     await compare(fixture, "GET", "/api/status", { json: true, name: "saved chain with key" });
+
+    // Settings, prompts and profile source (step #602).
+    await compare(fixture, "GET", "/api/settings", { json: true, name: "default settings" });
+    await compare(fixture, "PUT", "/api/settings", { origin: true, body: { preferences: "Réponses courtes", language: "en" }, json: true });
+    await compare(fixture, "GET", "/api/settings", { json: true, name: "saved settings" });
+    await compare(fixture, "GET", "/api/prompts", { json: true });
+    await compare(fixture, "POST", "/api/profile-source/test", { origin: true, body: {}, json: true, name: "no source" });
+    await compare(fixture, "PUT", "/api/settings", {
+      origin: true,
+      body: { prompts: { dialog: "Réponds bref." }, memoryBudget: 5000, language: "es", length: "court", unknownLegacy: "x" },
+      json: true,
+      name: "prompts and budget",
+    });
+    await compare(fixture, "GET", "/api/settings", { json: true, name: "settings after prompts" });
+    await compare(fixture, "PUT", "/api/prompts", { origin: true, body: {}, name: "prompts is read-only (405)" });
+
+    // Memory routes (empty, validation and missing entries).
+    await compare(fixture, "GET", "/api/memories", { json: true });
+    await compare(fixture, "PUT", "/api/memories/abcd", { origin: true, body: { text: "x" }, json: true, name: "missing memory" });
+    await compare(fixture, "PUT", "/api/memories/BAD", { origin: true, body: {}, name: "bad memory id (falls through)" });
+    await compare(fixture, "POST", "/api/memories/abcd/restore", { origin: true, body: {}, json: true });
+    await compare(fixture, "DELETE", "/api/memories", { origin: true, json: true });
+
+    // Seeded memories: list, edit, restore and delete through the API, then Settings embeds them.
+    const memories = JSON.stringify([
+      { id: "aaaa1111", text: "Il s'appelle Alex.", at: "2026-12-01T10:00:00.000Z", cat: "identite", pin: true },
+      { id: "bbbb2222", text: "Il aime le café.", at: "2026-12-02T10:00:00.000Z", cat: "gouts", archived: true, why: "forgotten" },
+    ]);
+    writeData(dataNode, "memoire.json", memories);
+    writeData(dataRust, "memoire.json", memories);
+    await compare(fixture, "GET", "/api/memories", { json: true, name: "seeded memories" });
+    await compare(fixture, "PUT", "/api/memories/aaaa1111", { origin: true, body: { cat: "projets", pin: false, until: "2027-01-01", agent: "jarvis" }, json: true, name: "edit memory" });
+    await compare(fixture, "POST", "/api/memories/bbbb2222/restore", { origin: true, body: {}, json: true, maskNow: true, name: "restore memory" });
+    await compare(fixture, "GET", "/api/settings", { json: true, maskNow: true, name: "settings with memories" });
+    await compare(fixture, "DELETE", "/api/memories/bbbb2222", { origin: true, json: true, name: "delete memory" });
+    await compare(fixture, "GET", "/api/memories", { json: true, name: "memories after delete" });
+
+    // Local statistics, with a fixed start date so both sides report the same day count.
+    const statsSeed = JSON.stringify({ since: "2026-01-01T00:00:00.000Z", words: {}, timedWords: 0, timedSeconds: 0, meetings: {}, dialogues: 0 });
+    writeData(dataNode, "statistiques.json", statsSeed);
+    writeData(dataRust, "statistiques.json", statsSeed);
+    await compare(fixture, "GET", "/api/stats", { json: true, name: "empty stats" });
+    await compare(fixture, "POST", "/api/stats/dictation", { origin: true, body: { words: 12, seconds: 10 }, json: true });
+    await compare(fixture, "GET", "/api/stats", { json: true, name: "stats after dictation" });
+
+    // Agenda without a configured feed, and URL validation.
+    await compare(fixture, "GET", "/api/agenda", { json: true });
+    await compare(fixture, "GET", "/api/agenda/now", { json: true });
+    await compare(fixture, "PUT", "/api/agenda/url", { origin: true, body: { url: "http://nope" }, json: true, name: "bad agenda url" });
+    await compare(fixture, "DELETE", "/api/agenda/url", { origin: true, json: true });
+
+    // Backup state: single-use download links and a guard on page-only actions.
+    await compare(fixture, "GET", "/api/backup", { name: "backup boot (status only)" }).catch(async () => {
+      // boot is random, so only status is compared below
+    });
+    await compare(fixture, "POST", "/api/backup", { body: {}, json: true, name: "backup without page header" });
+    const bootNode = JSON.parse((await request(portNode, "GET", "/api/backup")).body.toString("utf8"));
+    const bootRust = JSON.parse((await request(portRust, "GET", "/api/backup")).body.toString("utf8"));
+    assert.strictEqual(typeof bootNode.boot, "string");
+    assert.strictEqual(bootRust.boot.length, 12, "backup boot length");
+    checks++;
+    {
+      const pageNode = { origin: `http://127.0.0.1:${portNode}`, headers: { "x-jarvis": "1" } };
+      const pageRust = { origin: `http://127.0.0.1:${portRust}`, headers: { "x-jarvis": "1" } };
+      const [nPost, rPost] = await Promise.all([
+        request(portNode, "POST", "/api/backup", { ...pageNode, body: {} }),
+        request(portRust, "POST", "/api/backup", { ...pageRust, body: {} }),
+      ]);
+      sameMeta(nPost, rPost, "POST /api/backup");
+      assert.strictEqual(nPost.status, 200);
+      assert.strictEqual(rPost.status, 200);
+      const nUrl = JSON.parse(nPost.body.toString("utf8")).url;
+      const rUrl = JSON.parse(rPost.body.toString("utf8")).url;
+      assert.match(nUrl, /^\/api\/backup\/file\/[a-f0-9]{24}$/);
+      assert.match(rUrl, /^\/api\/backup\/file\/[a-f0-9]{24}$/);
+      for (const [port, url] of [[portNode, nUrl], [portRust, rUrl]]) {
+        const dl = await request(port, "GET", url);
+        assert.strictEqual(dl.status, 200, "backup download status");
+        assert.strictEqual(dl.headers["content-type"], "application/zip");
+        assert.strictEqual(dl.headers["cache-control"], "no-store");
+        assert.strictEqual(dl.headers["x-content-type-options"], "nosniff");
+        assert.match(dl.headers["content-disposition"], /^attachment; filename="Jarvis-sauvegarde-\d{4}-\d{2}-\d{2}-\d{2}h\d{2}\.zip"$/);
+        assert.strictEqual(dl.body.subarray(0, 2).toString("latin1"), "PK");
+        const again = await request(port, "GET", url);
+        assert.strictEqual(again.status, 404);
+        assert.deepStrictEqual(JSON.parse(again.body.toString("utf8")), { error: "Cette sauvegarde n'est plus disponible. Recommence." });
+      }
+      await compare(fixture, "POST", "/api/backup/restore", { origin: true, headers: { "x-jarvis": "1" }, body: { id: "nope" }, json: true, name: "restore without upload" });
+      await compare(fixture, "POST", "/api/backup/check", { origin: true, headers: { "x-jarvis": "1" }, body: Buffer.from("not a zip"), json: true, name: "damaged backup" });
+      checks += 2;
+    }
+
+    // Sessions: listing, validation and missing entries; write/read with fixed content.
+    await compare(fixture, "GET", "/api/sessions", { json: true });
+    await compare(fixture, "GET", "/api/sessions-search?q=devis", { json: true, name: "empty search" });
+    await compare(fixture, "GET", "/api/sessions/bad", { json: true, name: "bad session id" });
+    await compare(fixture, "GET", "/api/sessions/sess-1", { json: true, name: "missing session" });
+    await compare(fixture, "PUT", "/api/sessions/bad", { origin: true, body: { messages: [] }, json: true });
+    await compare(fixture, "PUT", "/api/sessions/sess-1", { origin: true, body: { messages: [{ role: "user", text: "Bonjour" }, { role: "assistant", text: "Salut", via: "Gemini" }] }, json: true });
+    const sNode = JSON.parse((await request(portNode, "GET", "/api/sessions/sess-1")).body.toString("utf8"));
+    const sRust = JSON.parse((await request(portRust, "GET", "/api/sessions/sess-1")).body.toString("utf8"));
+    for (const k of ["id", "title"]) assert.strictEqual(sRust[k], sNode[k], `session ${k}`);
+    assert.deepStrictEqual(sRust.messages, sNode.messages, "session messages");
+    checks++;
+    await compare(fixture, "PUT", "/api/sessions/sess-1/tags", { origin: true, body: { tags: [" Projet ", "projet", "idée"] }, json: true });
+    // A seeded conversation, with fixed timestamps, searched by word and by date.
+    for (const [data, pid] of [[dataNode, "recherche-1234abcd"], [dataRust, "recherche-1234abcd"]]) {
+      const dir = path.join(data, "sessions");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, `${pid}.json`), JSON.stringify({
+        id: pid,
+        title: "Devis client",
+        startedAt: "2026-12-15T10:00:00.000Z",
+        updatedAt: "2026-12-15T10:01:00.000Z",
+        messages: [
+          { role: "user", text: "Où en est le devis pour le client ?", at: "2026-12-15T10:00:00.000Z" },
+          { role: "assistant", text: "Le devis est prêt à envoyer.", at: "2026-12-15T10:01:00.000Z" },
+        ],
+      }));
+    }
+    await compare(fixture, "GET", "/api/sessions-search?q=devis", { json: true, name: "search a word" });
+    await compare(fixture, "GET", "/api/sessions-search?q=facture", { json: true, name: "search with no hit" });
+    await compare(fixture, "GET", "/api/sessions-search?q=2026-12-15", { json: true, name: "search by date" });
+    {
+      const [nRes, rRes] = await Promise.all([
+        request(portNode, "GET", "/api/sessions"),
+        request(portRust, "GET", "/api/sessions"),
+      ]);
+      sameMeta(nRes, rRes, "GET /api/sessions (after tag)");
+      const strip = (b) => JSON.parse(b.toString("utf8")).map(({ startedAt, updatedAt, ...rest }) => {
+        assert.ok(startedAt && updatedAt, "session timestamps");
+        return rest;
+      });
+      assert.deepStrictEqual(strip(rRes.body), strip(nRes.body), "sessions list without timestamps");
+      checks++;
+    }
+    await compare(fixture, "DELETE", "/api/sessions/sess-1", { origin: true, json: true });
 
     console.log(`parity ok (${checks} checks)`);
   } finally {

@@ -1,19 +1,135 @@
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 use axum::body::{to_bytes, Body};
 use axum::extract::State;
-use axum::http::{header, HeaderValue, Method, Request, Response, StatusCode};
+use axum::http::{header, HeaderMap, HeaderValue, Method, Request, Response, StatusCode};
 use axum::Router;
+use jarvis_core::agenda::Agenda;
+use jarvis_core::backup::{Backup, Places};
 use jarvis_core::dictionary::Dictionary;
+use jarvis_core::history_search;
+use jarvis_core::memory::{Agent, EditOpts, Memory};
 use jarvis_core::paths::JarvisPaths;
+use jarvis_core::profile_source::ProfileSource;
+use jarvis_core::prompts;
+use jarvis_core::sessions;
+use jarvis_core::settings::{read_raw_settings, read_settings, save_settings};
+use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
+use jarvis_core::version::version;
 use percent_encoding::percent_decode_str;
 use serde_json::{json, Value};
 
 const MAX_BODY: usize = 6_000_000;
+const MAX_BACKUP: usize = 512 * 1024 * 1024;
+
+#[derive(Clone)]
+struct AppState {
+    paths: JarvisPaths,
+    agenda: Agenda,
+    memory: Arc<Mutex<Memory>>,
+    stats: Arc<Mutex<Stats>>,
+    backup: Arc<Backup>,
+}
+
+fn notes_dir(data_dir: &Path) -> PathBuf {
+    let default = data_dir.join("reunions");
+    let text = std::fs::read_to_string(data_dir.join("dossier-notes.json")).unwrap_or_default();
+    let custom = serde_json::from_str::<Value>(&text)
+        .ok()
+        .and_then(|v| v.get("dir").and_then(Value::as_str).map(str::to_owned))
+        .unwrap_or_default();
+    let path = PathBuf::from(&custom);
+    if !custom.is_empty() && path.is_absolute() && path.is_dir() {
+        path
+    } else {
+        default
+    }
+}
+
+fn default_agents() -> Vec<Agent> {
+    ["recherche-web", "redaction", "bidouille"]
+        .into_iter()
+        .map(|id| Agent {
+            id: id.to_owned(),
+            name: id.to_owned(),
+        })
+        .collect()
+}
+
+fn agent_roster(data_dir: &Path) -> Vec<Agent> {
+    let raw = read_raw_settings(data_dir);
+    let name = raw
+        .get("agentIdentities")
+        .and_then(|v| v.get("jarvis"))
+        .and_then(|v| v.get("name"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("Jarvis")
+        .to_owned();
+    let mut out = vec![Agent {
+        id: "jarvis".to_owned(),
+        name,
+    }];
+    let agents_file = data_dir.join("agents.json");
+    let stored: Vec<Agent> = std::fs::read_to_string(&agents_file)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.get("agents").and_then(Value::as_array).cloned())
+        .map(|list| {
+            list.into_iter()
+                .filter(|a| a.get("enabled") != Some(&Value::Bool(false)))
+                .filter_map(|a| {
+                    let id = a.get("id").and_then(Value::as_str)?.to_owned();
+                    let name = a
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .unwrap_or(&id)
+                        .to_owned();
+                    Some(Agent { id, name })
+                })
+                .collect()
+        })
+        .unwrap_or_else(|| {
+            default_agents()
+                .into_iter()
+                .map(|mut a| {
+                    a.name = match a.id.as_str() {
+                        "recherche-web" => "Recherche web".to_owned(),
+                        "redaction" => "Rédaction".to_owned(),
+                        "bidouille" => "Bidouille".to_owned(),
+                        other => other.to_owned(),
+                    };
+                    a
+                })
+                .collect()
+        });
+    for agent in stored {
+        if !out.iter().any(|a| a.id == agent.id) {
+            out.push(agent);
+        }
+    }
+    out
+}
+
+fn build_state(paths: JarvisPaths) -> AppState {
+    let places = Places::new(paths.data_dir.clone(), notes_dir(&paths.data_dir));
+    let memory = Memory::new(&paths.data_dir).with_agents(agent_roster(&paths.data_dir));
+    let stats = Stats::new(&paths.data_dir);
+    AppState {
+        agenda: Agenda::new(&paths.data_dir),
+        memory: Arc::new(Mutex::new(memory)),
+        stats: Arc::new(Mutex::new(stats)),
+        backup: Arc::new(Backup::new(places, version())),
+        paths,
+    }
+}
 
 pub fn router(paths: JarvisPaths) -> Router {
-    Router::new().fallback(handle).with_state(paths)
+    let state = build_state(paths);
+    Router::new().fallback(handle).with_state(state)
 }
 
 fn empty(status: StatusCode) -> Response<Body> {
@@ -23,8 +139,13 @@ fn empty(status: StatusCode) -> Response<Body> {
 }
 
 fn json_response(value: &Value) -> Response<Body> {
+    json_status(StatusCode::OK, value)
+}
+
+fn json_status(status: StatusCode, value: &Value) -> Response<Body> {
     let body = serde_json::to_vec(value).unwrap_or_else(|_| b"{}".to_vec());
     let mut res = Response::new(Body::from(body));
+    *res.status_mut() = status;
     res.headers_mut().insert(
         header::CONTENT_TYPE,
         HeaderValue::from_static("application/json; charset=utf-8"),
@@ -35,9 +156,10 @@ fn json_response(value: &Value) -> Response<Body> {
 }
 
 fn internal_error() -> Response<Body> {
-    let mut res = json_response(&json!({ "error": "Erreur interne de Jarvis." }));
-    *res.status_mut() = StatusCode::INTERNAL_SERVER_ERROR;
-    res
+    json_status(
+        StatusCode::INTERNAL_SERVER_ERROR,
+        &json!({ "error": "Erreur interne de Jarvis." }),
+    )
 }
 
 fn decode_path(raw: &str) -> Result<String, ()> {
@@ -122,7 +244,58 @@ fn not_found() -> Response<Body> {
     res
 }
 
-async fn handle(State(paths): State<JarvisPaths>, req: Request<Body>) -> Response<Body> {
+async fn read_body(body: Body, max: usize) -> Result<Value, Response<Body>> {
+    let bytes = to_bytes(body, max).await.map_err(|_| internal_error())?;
+    if bytes.is_empty() {
+        return Ok(json!({}));
+    }
+    serde_json::from_slice(&bytes).map_err(|_| internal_error())
+}
+
+fn has_refresh(query: &str) -> bool {
+    query.split('&').any(|part| part == "refresh=1")
+}
+
+fn query_param(query: &str, name: &str) -> String {
+    for part in query.split('&') {
+        let Some((key, value)) = part.split_once('=') else {
+            continue;
+        };
+        if key == name {
+            let raw = value.replace('+', " ");
+            return percent_decode_str(&raw).decode_utf8_lossy().into_owned();
+        }
+    }
+    String::new()
+}
+
+fn sync_memory_budget(state: &AppState) {
+    let raw = read_raw_settings(&state.paths.data_dir);
+    let budget = raw.get("memoryBudget").cloned().unwrap_or(Value::Null);
+    let agents = agent_roster(&state.paths.data_dir);
+    if let Ok(mut mem) = state.memory.lock() {
+        mem.set_budget(budget);
+        mem.set_agents(Some(agents));
+    }
+}
+
+fn is_hex24(value: &str) -> bool {
+    value.len() == 24 && value.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+fn from_page(port: u16, headers: &HeaderMap) -> bool {
+    let origin = headers
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    let allowed = origin == format!("http://localhost:{port}")
+        || origin == format!("http://127.0.0.1:{port}");
+    let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
+    allowed && flag
+}
+
+async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<Body> {
+    let paths = &state.paths;
     let port = paths.port;
     let allowed_hosts = [format!("localhost:{port}"), format!("127.0.0.1:{port}")];
     let host = req
@@ -151,6 +324,9 @@ async fn handle(State(paths): State<JarvisPaths>, req: Request<Body>) -> Respons
 
     let method = req.method().clone();
     let path = req.uri().path().to_owned();
+    let query = req.uri().query().unwrap_or("").to_owned();
+    let headers = req.headers().clone();
+    let body = req.into_body();
 
     if method == Method::GET && path == "/api/status" {
         let value = serde_json::to_value(status(&paths.data_dir)).unwrap_or_else(|_| json!({}));
@@ -162,21 +338,422 @@ async fn handle(State(paths): State<JarvisPaths>, req: Request<Body>) -> Respons
         return json_response(&value);
     }
     if method == Method::PUT && path == "/api/dictionary" {
-        let Ok(bytes) = to_bytes(req.into_body(), MAX_BODY).await else {
+        let Ok(raw) = read_body(body, MAX_BODY).await else {
             return internal_error();
-        };
-        let raw: Value = if bytes.is_empty() {
-            json!({})
-        } else {
-            match serde_json::from_slice(&bytes) {
-                Ok(v) => v,
-                Err(_) => return internal_error(),
-            }
         };
         return match Dictionary::save(&paths.data_dir, &raw) {
             Ok(saved) => json_response(&serde_json::to_value(saved).unwrap_or_else(|_| json!({}))),
             Err(_) => internal_error(),
         };
+    }
+
+    // Prompts and defaults (Settings > AI).
+    if method == Method::GET && path == "/api/prompts" {
+        let st = read_settings(&paths.data_dir);
+        return json_response(&json!({
+            "prompts": st.get("prompts").cloned().unwrap_or_else(|| json!({})),
+            "defaults": prompts::defaults_json(),
+            "max": prompts::MAX,
+        }));
+    }
+
+    // Settings: GET adds the memory view, PUT saves and returns the normalized settings.
+    if path == "/api/settings" {
+        if method == Method::GET {
+            let mut st = read_settings(&paths.data_dir);
+            sync_memory_budget(&state);
+            let view = state
+                .memory
+                .lock()
+                .map(|m| m.view())
+                .unwrap_or_else(|_| json!({}));
+            if let Some(obj) = st.as_object_mut() {
+                obj.insert(
+                    "memories".to_owned(),
+                    view.get("items").cloned().unwrap_or_else(|| json!([])),
+                );
+                obj.insert(
+                    "memoryInfo".to_owned(),
+                    view.get("info").cloned().unwrap_or_else(|| json!({})),
+                );
+            }
+            return json_response(&st);
+        }
+        if method == Method::PUT {
+            let Ok(patch) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let saved = save_settings(&paths.data_dir, &patch);
+            return json_response(&saved);
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    if method == Method::POST && path == "/api/profile-source/test" {
+        let st = read_settings(&paths.data_dir);
+        if st.get("profileSource").and_then(Value::as_str) == Some("text") {
+            return json_response(&json!({
+                "ok": false,
+                "error": "Aucune source externe choisie.",
+                "preview": "",
+            }));
+        }
+        let source = ProfileSource::new(&paths.data_dir);
+        let r = source.read(&st, true).await;
+        return json_response(&source.preview(&r));
+    }
+
+    // Settings > Memory.
+    if path == "/api/memories" {
+        sync_memory_budget(&state);
+        if method == Method::GET {
+            let view = state
+                .memory
+                .lock()
+                .map(|m| m.view())
+                .unwrap_or_else(|_| json!({}));
+            return json_response(&view);
+        }
+        if method == Method::DELETE {
+            if let Ok(mut mem) = state.memory.lock() {
+                mem.clear();
+            }
+            return json_response(&json!({ "ok": true }));
+        }
+    } else if let Some(rest) = path.strip_prefix("/api/memories/") {
+        let (id, restore) = match rest.strip_suffix("/restore") {
+            Some(id) => (id, true),
+            None => (rest, false),
+        };
+        let valid_id = (4..=40).contains(&id.len())
+            && id
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+        if valid_id {
+            sync_memory_budget(&state);
+            if method == Method::DELETE && !restore {
+                if let Ok(mem) = state.memory.lock() {
+                    mem.remove(id);
+                }
+                return json_response(&json!({ "ok": true }));
+            }
+            if method == Method::PUT && !restore {
+                let parsed = match read_body(body, MAX_BODY).await {
+                    Ok(v) if v.is_object() => v,
+                    _ => json!({}),
+                };
+                let opts = EditOpts::from_json(&parsed);
+                let result = match state.memory.lock() {
+                    Ok(mem) => mem.edit(id, opts),
+                    Err(_) => return internal_error(),
+                };
+                let missing = result.get("error").and_then(Value::as_str) == Some("missing");
+                let error = result
+                    .get("error")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned();
+                let mut view = state
+                    .memory
+                    .lock()
+                    .map(|m| m.view())
+                    .unwrap_or_else(|_| json!({}));
+                if let Some(obj) = view.as_object_mut() {
+                    obj.insert("error".to_owned(), Value::String(error));
+                }
+                return json_status(
+                    if missing {
+                        StatusCode::NOT_FOUND
+                    } else {
+                        StatusCode::OK
+                    },
+                    &view,
+                );
+            }
+            if method == Method::POST && restore {
+                let result = match state.memory.lock() {
+                    Ok(mem) => mem.restore(id),
+                    Err(_) => return internal_error(),
+                };
+                let error = result
+                    .get("error")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned();
+                let mut view = state
+                    .memory
+                    .lock()
+                    .map(|m| m.view())
+                    .unwrap_or_else(|_| json!({}));
+                if let Some(obj) = view.as_object_mut() {
+                    obj.insert("error".to_owned(), Value::String(error));
+                }
+                return json_response(&view);
+            }
+        }
+    }
+
+    // Local statistics.
+    if method == Method::GET && path == "/api/stats" {
+        let value = match state.stats.lock() {
+            Ok(mut stats) => stats.view(chrono::Utc::now()),
+            Err(_) => return internal_error(),
+        };
+        return json_response(&value);
+    }
+    if method == Method::POST && path == "/api/stats/dictation" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let words = jarvis_core::js::number(b.get("words"));
+        let seconds = jarvis_core::js::number(b.get("seconds"));
+        if let Ok(mut stats) = state.stats.lock() {
+            stats.add_dictation(words, seconds, chrono::Utc::now());
+        }
+        return json_response(&json!({ "ok": true }));
+    }
+
+    // Agenda (iCal feed; the URL stays in agenda.json).
+    if method == Method::GET && path == "/api/agenda" {
+        let view = state.agenda.refresh(has_refresh(&query)).await;
+        let value = serde_json::to_value(view).unwrap_or_else(|_| json!({}));
+        return json_response(&value);
+    }
+    if method == Method::GET && path == "/api/agenda/now" {
+        state.agenda.refresh(false).await;
+        let event = state
+            .agenda
+            .starting_now()
+            .and_then(|e| serde_json::to_value(e).ok())
+            .unwrap_or(Value::Null);
+        return json_response(&json!({ "event": event }));
+    }
+    if path == "/api/agenda/url" {
+        if method == Method::PUT {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let link = jarvis_core::js::string(b.get("url"));
+            let mut clean = link.trim().to_owned();
+            if clean.len() >= 9 && clean[..9].eq_ignore_ascii_case("webcal://") {
+                clean = format!("https://{}", &clean[9..]);
+            }
+            let valid = clean.len() <= 2000
+                && clean.len() >= 8
+                && clean[..8].eq_ignore_ascii_case("https://")
+                && !clean.chars().any(char::is_whitespace);
+            if !valid {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Colle l'adresse complète, elle commence par https://" }),
+                );
+            }
+            match state.agenda.test_url(&clean).await {
+                Ok(count) => {
+                    let _ = state.agenda.save_url(&clean);
+                    state.agenda.refresh(true).await;
+                    return json_response(&json!({ "ok": true, "count": count }));
+                }
+                Err(message) => {
+                    let message = if message.is_empty() {
+                        "Impossible de lire cet agenda.".to_owned()
+                    } else {
+                        message
+                    };
+                    return json_status(StatusCode::BAD_REQUEST, &json!({ "error": message }));
+                }
+            }
+        }
+        if method == Method::DELETE {
+            state.agenda.clear_url();
+            return json_response(&json!({ "ok": true }));
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // Backup routes.
+    if path == "/api/backup" && method == Method::GET {
+        return json_response(&json!({ "boot": state.backup.boot() }));
+    }
+    if method == Method::GET {
+        if let Some(id) = path.strip_prefix("/api/backup/file/") {
+            if is_hex24(id) {
+                if let Some(keys) = state.backup.take_download(id) {
+                    let tmp = std::env::temp_dir()
+                        .join(format!("jarvis-download-{}-{id}.zip", std::process::id()));
+                    if state.backup.create_to(&tmp, keys).is_ok() {
+                        if let Ok(bytes) = tokio::fs::read(&tmp).await {
+                            let _ = tokio::fs::remove_file(&tmp).await;
+                            let mut res = Response::new(Body::from(bytes));
+                            let name = state.backup.download_name();
+                            res.headers_mut().insert(
+                                header::CONTENT_TYPE,
+                                HeaderValue::from_static("application/zip"),
+                            );
+                            if let Ok(disposition) =
+                                HeaderValue::from_str(&format!("attachment; filename=\"{name}\""))
+                            {
+                                res.headers_mut()
+                                    .insert(header::CONTENT_DISPOSITION, disposition);
+                            }
+                            res.headers_mut().insert(
+                                header::CACHE_CONTROL,
+                                HeaderValue::from_static("no-store"),
+                            );
+                            res.headers_mut().insert(
+                                header::X_CONTENT_TYPE_OPTIONS,
+                                HeaderValue::from_static("nosniff"),
+                            );
+                            return res;
+                        }
+                        let _ = tokio::fs::remove_file(&tmp).await;
+                    }
+                    return internal_error();
+                }
+                return json_status(
+                    StatusCode::NOT_FOUND,
+                    &json!({ "error": "Cette sauvegarde n'est plus disponible. Recommence." }),
+                );
+            }
+            // Not a backup file address: continue to static/404 handling below.
+        }
+    }
+    if path.starts_with("/api/backup") {
+        if !from_page(port, &headers) || method != Method::POST {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let message = |e: jarvis_core::backup::BackupError| -> Response<Body> {
+            let text = if e.is_user() {
+                e.public_message()
+            } else {
+                "La lecture du fichier a échoué. Réessaie.".to_owned()
+            };
+            json_status(StatusCode::BAD_REQUEST, &json!({ "error": text }))
+        };
+        if path == "/api/backup" {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let keys = b.get("keys") == Some(&Value::Bool(true));
+            let id = state.backup.prepare_download(keys);
+            return json_response(&json!({ "url": format!("/api/backup/file/{id}") }));
+        }
+        if state.backup.is_working() {
+            return message(jarvis_core::backup::BackupError::user(
+                "Une restauration est déjà en cours.",
+            ));
+        }
+        if path == "/api/backup/cancel" {
+            state.backup.forget();
+            return json_response(&json!({ "ok": true }));
+        }
+        if path == "/api/backup/check" {
+            if let Err(e) = state.backup.begin_work() {
+                return message(e);
+            }
+            let bytes = match to_bytes(body, MAX_BACKUP).await {
+                Ok(b) => b,
+                Err(_) => {
+                    state.backup.end_work();
+                    return internal_error();
+                }
+            };
+            let result = state.backup.receive(std::io::Cursor::new(bytes));
+            state.backup.end_work();
+            return match result {
+                Ok((id, info)) => json_response(&json!({ "id": id, "info": info })),
+                Err(e) => {
+                    state.backup.forget();
+                    message(e)
+                }
+            };
+        }
+        if path == "/api/backup/restore" {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let id = jarvis_core::js::string(b.get("id"));
+            if let Err(e) = state.backup.begin_work() {
+                return message(e);
+            }
+            let result = state.backup.restore_upload(&id, || Ok(()));
+            state.backup.end_work();
+            return match result {
+                Ok(r) => json_response(&json!({ "ok": true, "saved": r.saved })),
+                Err(e) => message(e),
+            };
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // Dialogue history (sessions).
+    if method == Method::GET && path == "/api/sessions" {
+        return json_response(&sessions::list_sessions(&paths.data_dir));
+    }
+    if method == Method::GET && path == "/api/sessions-search" {
+        let q: String = query_param(&query, "q").chars().take(200).collect();
+        let dir = paths.data_dir.join("sessions");
+        let found = history_search::search(
+            &dir,
+            &q,
+            &history_search::SearchOpts {
+                limit: 30,
+                ..Default::default()
+            },
+        );
+        return json_response(&Value::Array(found));
+    }
+    if let Some(rest) = path.strip_prefix("/api/sessions/") {
+        let (raw_id, tags) = match rest.strip_suffix("/tags") {
+            Some(id) => (id, true),
+            None => (rest, false),
+        };
+        let Ok(id) = decode_path(raw_id) else {
+            return internal_error();
+        };
+        if !sessions::valid_id(&id) {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Session invalide." }),
+            );
+        }
+        if tags {
+            if method == Method::PUT {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                return match sessions::write_tags(&paths.data_dir, &id, b.get("tags")) {
+                    Some(saved) => json_response(&json!({ "tags": saved })),
+                    None => json_status(
+                        StatusCode::NOT_FOUND,
+                        &json!({ "error": "Session introuvable." }),
+                    ),
+                };
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if method == Method::GET {
+            return match sessions::read_session(&paths.data_dir, &id) {
+                Some(s) => json_response(&s),
+                None => json_status(
+                    StatusCode::NOT_FOUND,
+                    &json!({ "error": "Session introuvable." }),
+                ),
+            };
+        }
+        if method == Method::PUT {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let messages = b.get("messages").cloned().unwrap_or(Value::Null);
+            let ok = sessions::write_session(&paths.data_dir, &id, &messages);
+            return json_response(&json!({ "ok": ok }));
+        }
+        if method == Method::DELETE {
+            sessions::delete_session(&paths.data_dir, &id);
+            return json_response(&json!({ "ok": true }));
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
 
     if method == Method::GET {
@@ -394,5 +971,142 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
         assert!(body.is_empty());
+    }
+
+    #[tokio::test]
+    async fn settings_prompts_memories_and_sessions_round_trip() {
+        let f = fixture();
+        let (status, _, body) = send(
+            app(&f),
+            request("GET", "/api/settings", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let st: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(st["length"], "normal");
+        assert_eq!(st["appCode"]["harnesses"].as_array().unwrap().len(), 5);
+        assert_eq!(st["chains"]["dialogue"][0]["provider"], "gemini");
+        assert_eq!(st["memories"], json!([]));
+
+        let mut req = request(
+            "PUT",
+            "/api/settings",
+            "localhost:47821",
+            Some(r#"{"preferences":"Réponses courtes","language":"en"}"#),
+        );
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::OK);
+        let saved: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(saved["preferences"], "Réponses courtes");
+        assert_eq!(saved["language"], "en");
+
+        let (_, _, body) = send(
+            app(&f),
+            request("GET", "/api/prompts", "localhost:47821", None),
+        )
+        .await;
+        let p: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(p["max"], 8000);
+        assert!(p["defaults"]["dialog"].as_str().unwrap().contains("Jarvis"));
+
+        // Add a memory through the core module, then read and delete it over HTTP.
+        let mut mem = jarvis_core::memory::Memory::new(&f.data);
+        let added = mem.add(
+            "Il s'appelle Alex.",
+            jarvis_core::memory::AddOpts::default(),
+        );
+        let id = added["id"].as_str().unwrap().to_owned();
+        let (_, _, body) = send(
+            app(&f),
+            request("GET", "/api/memories", "localhost:47821", None),
+        )
+        .await;
+        let view: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(view["items"][0]["text"], "Il s'appelle Alex.");
+
+        let mut req = request(
+            "DELETE",
+            &format!("/api/memories/{id}"),
+            "localhost:47821",
+            None,
+        );
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        let (status, _, _) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::OK);
+        let _ = f.data.join("sessions");
+
+        // Session write and read.
+        let mut req = request(
+            "PUT",
+            "/api/sessions/sess-1",
+            "localhost:47821",
+            Some(
+                r#"{"messages":[{"role":"user","text":"Bonjour"},{"role":"assistant","text":"Salut","via":"Gemini"}]}"#,
+            ),
+        );
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(serde_json::from_slice::<Value>(&body).unwrap()["ok"], true);
+        let (status, _, body) = send(
+            app(&f),
+            request("GET", "/api/sessions/sess-1", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let s: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(s["title"], "Bonjour");
+        assert_eq!(s["messages"][1]["via"], "Gemini");
+    }
+
+    #[tokio::test]
+    async fn stats_backup_and_agenda_routes() {
+        let f = fixture();
+        let mut req = request(
+            "POST",
+            "/api/stats/dictation",
+            "localhost:47821",
+            Some(r#"{"words":12,"seconds":10}"#),
+        );
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        send(app(&f), req).await;
+        let (_, _, body) = send(
+            app(&f),
+            request("GET", "/api/stats", "localhost:47821", None),
+        )
+        .await;
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["dictation"]["words"], 12);
+        assert_eq!(v["dictation"]["wpm"], 72);
+
+        let (_, _, body) = send(
+            app(&f),
+            request("GET", "/api/backup", "localhost:47821", None),
+        )
+        .await;
+        let boot: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(boot["boot"].as_str().unwrap().len(), 12);
+
+        let (_, _, body) = send(
+            app(&f),
+            request("GET", "/api/agenda", "localhost:47821", None),
+        )
+        .await;
+        let ag: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(ag["configured"], false);
+        assert_eq!(ag["events"], json!([]));
     }
 }
