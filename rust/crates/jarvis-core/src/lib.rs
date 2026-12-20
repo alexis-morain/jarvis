@@ -8,6 +8,7 @@ pub mod backup;
 pub mod browser_pilot;
 pub mod casquettes;
 pub mod chain;
+pub mod chat;
 pub mod connector;
 pub mod connectors;
 pub mod dictionary;
