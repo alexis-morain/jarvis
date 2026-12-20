@@ -568,6 +568,59 @@ async fn run_chain(
     json!({ "error": NO_CHAT_MODEL })
 }
 
+/// One call of the dialogue chain, for the session summary (no steps of its own).
+async fn summarize(
+    settings: &Value,
+    keys: &HashMap<String, String>,
+    list: &[Value],
+    system: &str,
+    text: &str,
+) -> Option<String> {
+    let r = run_chain(
+        settings,
+        keys,
+        list,
+        &json!(system),
+        &[json!({ "role": "user", "text": text })],
+    )
+    .await;
+    if r.get("ok").and_then(Value::as_bool) != Some(true) {
+        return None;
+    }
+    Some(string(r.get("raw")))
+}
+
+/// A long conversation is summarized at its start and the summary is kept in the session file (#218).
+async fn long_history(
+    data_dir: &Path,
+    settings: &Value,
+    keys: &HashMap<String, String>,
+    list: &[Value],
+    history: &[Value],
+    session_id: &str,
+) -> Vec<Value> {
+    let cached = if session_id.is_empty() {
+        None
+    } else {
+        crate::sessions::read_session(data_dir, session_id)
+    };
+    let (messages, summarized, fresh) = crate::history_summary::prepare(
+        history,
+        cached.as_ref(),
+        |system, text| async move { summarize(settings, keys, list, &system, &text).await },
+        |data| {
+            if !session_id.is_empty() {
+                crate::sessions::store_summary(data_dir, session_id, &data);
+            }
+        },
+    )
+    .await;
+    if summarized > 0 {
+        let _ = fresh;
+    }
+    messages
+}
+
 /// One turn of the Dialogue: the orders, the context, the model list, then the mood, the clarifying
 /// question and the memory tags.
 pub struct Turn {
@@ -579,6 +632,8 @@ pub struct Turn {
     pub user_text: String,
     /// "Refaire avec…" (#514): this model goes first for this question only.
     pub pinned: Option<Value>,
+    /// The conversation in progress (#218): its summary is kept in the session file.
+    pub session_id: String,
 }
 
 impl Default for Turn {
@@ -591,6 +646,7 @@ impl Default for Turn {
             casquette: String::new(),
             user_text: String::new(),
             pinned: None,
+            session_id: String::new(),
         }
     }
 }
@@ -619,6 +675,8 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     };
     // "Refaire avec…" (#514): the chosen model goes first for this question only
     let list = crate::chain::pinned_first(list, turn.pinned.as_ref());
+    // A long conversation is summarized at its start (#218), so the whole thing is not sent again
+    let history = long_history(data_dir, &settings, &keys, &list, history, &turn.session_id).await;
     if list.is_empty() {
         let message = if turn.images == json!("pdf") {
             attachments::NO_PDF_MODEL
@@ -693,7 +751,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     let mut cut = false;
     let secrets: Vec<String> = keys.values().cloned().collect();
     for round in 0..4 {
-        let sent_history = with_context(history, &context);
+        let sent_history = with_context(&history, &context);
         let r = run_chain(
             &settings,
             &keys,
@@ -767,7 +825,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             .cloned()
             .unwrap_or_default();
         text = string(ex.get("text"));
-        sent = turns::record(&system_text, &context, history, &via, &secrets);
+        sent = turns::record(&system_text, &context, &history, &via, &secrets);
         // Meetings: [[CHERCHER_REUNIONS: mots | du | au]] (#501) and [[LIRE_REUNION: id]] (#198, #200)
         let (mlist, mread) = meeting_context::list_and_read(data_dir);
         let read_tags = meeting_context::parse_read_tags(&text);

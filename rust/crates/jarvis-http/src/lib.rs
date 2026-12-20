@@ -564,6 +564,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 .collect(),
             user_text,
             pinned: b.get("model").filter(|m| m.is_object()).cloned(),
+            session_id: b
+                .get("sessionId")
+                .and_then(Value::as_str)
+                .filter(|s| {
+                    (5..=40).contains(&s.len())
+                        && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+                })
+                .unwrap_or("")
+                .to_owned(),
         };
         let prepared = attachments::attach(&history, &att);
         return json_response(

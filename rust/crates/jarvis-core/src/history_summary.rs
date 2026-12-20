@@ -254,3 +254,59 @@ where
     save(data);
     (with_summary(history, &summary, target), target, true)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn history(n: usize) -> Vec<Value> {
+        (0..n)
+            .map(|i| {
+                json!({
+                    "role": if i % 2 == 0 { "user" } else { "assistant" },
+                    "text": format!("message {i} {}", "x".repeat(2000)),
+                })
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn leaves_a_short_history_alone() {
+        let h = history(4);
+        let (messages, summarized, fresh) = prepare(&h, None, |_, _| async { None }, |_| {}).await;
+        assert_eq!(messages.len(), 4);
+        assert_eq!(summarized, 0);
+        assert!(!fresh);
+    }
+
+    #[tokio::test]
+    async fn summarizes_the_start_and_reuses_it() {
+        let h = history(30);
+        let saved = std::sync::Arc::new(std::sync::Mutex::new(Value::Null));
+        let sink = saved.clone();
+        let (messages, summarized, fresh) = prepare(
+            &h,
+            None,
+            |_system, _text| async { Some("Ils ont parlé du budget.".to_owned()) },
+            move |data| {
+                *sink.lock().unwrap() = data;
+            },
+        )
+        .await;
+        assert!(fresh);
+        assert!(summarized > 0);
+        assert!(messages.len() < h.len());
+        assert!(string(Some(&messages[0]["text"])).contains("budget"));
+        // the same history again: the cached summary is enough, no new call
+        let data = saved.lock().unwrap().clone();
+        let (again, summarized2, fresh2) =
+            prepare(&h, Some(&data), |_, _| async { None }, |_| {}).await;
+        assert_eq!(again.len(), messages.len());
+        assert_eq!(summarized2, summarized);
+        assert!(!fresh2);
+        // the model does not answer: the old truncation is used
+        let (none, summarized3, _) = prepare(&h, None, |_, _| async { None }, |_| {}).await;
+        assert_eq!(summarized3, 0);
+        assert_eq!(none.len(), h.len()); // fewer messages than LIMIT: slice(-LIMIT) keeps them all
+    }
+}
