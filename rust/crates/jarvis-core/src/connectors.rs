@@ -3,9 +3,12 @@
 // webhook) kept in connectors.json as { "connectors": [ ... ] }; each secret lives in
 // MES_CLES.txt under CONNECTOR_<ID>_<SECRET> and never goes back to the page.
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use serde_json::{json, Map, Value};
+
+use crate::keys::read_keys;
 
 pub const TYPES: &[&str] = &[
     "email", "notion", "slack", "discord", "teams", "gchat", "webhook",
@@ -101,8 +104,10 @@ fn clean_name(v: Option<&Value>) -> String {
 }
 
 /// What the page may see: never a secret, only whether it is set.
-fn view(c: &Map<String, Value>, has_secret: bool) -> Map<String, Value> {
+fn view(c: &Map<String, Value>, keys: &HashMap<String, String>) -> Map<String, Value> {
+    let id = c.get("id").and_then(Value::as_str).unwrap_or("");
     let kind = c.get("type").and_then(Value::as_str).unwrap_or("");
+    let has_secret = keys.contains_key(&key_name(id, kind));
     let mut out = json!({
         "id": c.get("id").cloned().unwrap_or(Value::Null),
         "type": kind,
@@ -170,24 +175,14 @@ fn email_defaults() -> Vec<(&'static str, Value)> {
     ]
 }
 
-/// The list shown to the page; `has_secret` says whether the connector's secret is set.
-pub fn list(data_dir: &Path, has_secret: impl Fn(&str, &str) -> bool) -> Vec<Map<String, Value>> {
-    read(data_dir)
-        .iter()
-        .map(|c| {
-            let id = c.get("id").and_then(Value::as_str).unwrap_or("");
-            let kind = c.get("type").and_then(Value::as_str).unwrap_or("");
-            view(c, has_secret(id, kind))
-        })
-        .collect()
+/// The list shown to the page; the secrets are read once, like Node's `const keys = readKeys()`.
+pub fn list(data_dir: &Path) -> Vec<Map<String, Value>> {
+    let keys = read_keys(data_dir);
+    read(data_dir).iter().map(|c| view(c, &keys)).collect()
 }
 
 /// Create a connector from `{ type, name }`; the secret comes later.
-pub fn create(
-    data_dir: &Path,
-    body: &Value,
-    has_secret: impl Fn(&str, &str) -> bool,
-) -> Result<Map<String, Value>, String> {
+pub fn create(data_dir: &Path, body: &Value) -> Result<Map<String, Value>, String> {
     let kind = body.get("type").and_then(Value::as_str).unwrap_or("");
     if !TYPES.contains(&kind) {
         return Err("Type de connecteur inconnu.".to_owned());
@@ -213,10 +208,9 @@ pub fn create(
     if kind == "webhook" {
         c.insert("method".into(), json!("POST"));
     }
-    let out = view(&c, false);
     list.push(c);
     write(data_dir, &list);
-    let _ = has_secret;
+    let out = view(&list[list.len() - 1], &read_keys(data_dir));
     Ok(json!({ "ok": true, "connector": out })
         .as_object()
         .unwrap()
@@ -224,12 +218,7 @@ pub fn create(
 }
 
 /// Update a connector's name, description, template or webhook method.
-pub fn update(
-    data_dir: &Path,
-    id: &str,
-    body: &Value,
-    has_secret: impl Fn(&str, &str) -> bool,
-) -> Result<Map<String, Value>, String> {
+pub fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<String, Value>, String> {
     let mut list = read(data_dir);
     let Some(c) = list
         .iter_mut()
@@ -269,11 +258,9 @@ pub fn update(
             c.insert("method".into(), Value::String(method.to_owned()));
         }
     }
-    let out = view(
-        c,
-        has_secret(id, c.get("type").and_then(Value::as_str).unwrap_or("")),
-    );
+    let snapshot = c.clone();
     write(data_dir, &list);
+    let out = view(&snapshot, &read_keys(data_dir));
     Ok(json!({ "ok": true, "connector": out })
         .as_object()
         .unwrap()
@@ -321,27 +308,25 @@ mod tests {
     #[test]
     fn creates_lists_updates_and_removes() {
         let d = dir("crud");
-        let none = |_: &str, _: &str| false;
-        assert!(create(&d, &json!({ "type": "nope", "name": "x" }), none).is_err());
-        assert!(create(&d, &json!({ "type": "slack", "name": "  " }), none).is_err());
-        let made = create(&d, &json!({ "type": "slack", "name": "Équipe" }), none).unwrap();
+        assert!(create(&d, &json!({ "type": "nope", "name": "x" })).is_err());
+        assert!(create(&d, &json!({ "type": "slack", "name": "  " })).is_err());
+        let made = create(&d, &json!({ "type": "slack", "name": "Équipe" })).unwrap();
         let id = made["connector"]["id"].as_str().unwrap().to_owned();
         assert!(is_connector_id(&id), "id {id} should look like Node's");
-        assert_eq!(list(&d, none).len(), 1);
-        assert_eq!(list(&d, none)[0]["name"], "Équipe");
-        update(&d, &id, &json!({ "name": "Équipe 2" }), none).unwrap();
-        assert_eq!(list(&d, none)[0]["name"], "Équipe 2");
-        assert!(update(&d, "missing0", &json!({}), none).is_err());
+        assert_eq!(list(&d).len(), 1);
+        assert_eq!(list(&d)[0]["name"], "Équipe");
+        update(&d, &id, &json!({ "name": "Équipe 2" })).unwrap();
+        assert_eq!(list(&d)[0]["name"], "Équipe 2");
+        assert!(update(&d, "missing0", &json!({})).is_err());
         remove(&d, &id).unwrap();
-        assert!(list(&d, none).is_empty());
+        assert!(list(&d).is_empty());
         assert!(remove(&d, &id).is_err());
     }
 
     #[test]
     fn writes_the_node_file_shape() {
         let d = dir("shape");
-        let none = |_: &str, _: &str| false;
-        create(&d, &json!({ "type": "webhook", "name": "Hook" }), none).unwrap();
+        create(&d, &json!({ "type": "webhook", "name": "Hook" })).unwrap();
         let text = std::fs::read_to_string(d.join("connectors.json")).unwrap();
         let v: Value = serde_json::from_str(&text).unwrap();
         assert!(v.get("connectors").and_then(Value::as_array).is_some());
@@ -356,7 +341,7 @@ mod tests {
             r#"{"connectors":[{"type":"slack","id":"abcdef0123","name":"ok"},{"type":"weird","id":"abcdef0123","name":"no"},{"type":"slack","id":"BAD","name":"no"}]}"#,
         )
         .unwrap();
-        let got = list(&d, |_, _| false);
+        let got = list(&d);
         assert_eq!(got.len(), 1);
         assert_eq!(got[0]["type"], "slack");
     }

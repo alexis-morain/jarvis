@@ -10,6 +10,7 @@ use jarvis_core::backup::{Backup, Places};
 use jarvis_core::connectors;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::history_search;
+use jarvis_core::mcp;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
 use jarvis_core::paths::JarvisPaths;
 use jarvis_core::profile_source::ProfileSource;
@@ -21,7 +22,7 @@ use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
 use jarvis_core::version::version;
 use percent_encoding::percent_decode_str;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 const MAX_BODY: usize = 6_000_000;
 const MAX_BACKUP: usize = 512 * 1024 * 1024;
@@ -727,25 +728,21 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
 
     // Connectors (connectors-store.js): named services per app, secrets stay in MES_CLES.txt.
     if path == "/api/connectors" || path.starts_with("/api/connectors/") {
-        let keys = jarvis_core::keys::read_keys(&paths.data_dir);
-        let has_secret = |id: &str, kind: &str| keys.contains_key(&connectors::key_name(id, kind));
         if path == "/api/connectors" {
             if method == Method::GET {
-                return json_response(
-                    &json!({ "connectors": connectors::list(&paths.data_dir, has_secret) }),
-                );
+                return json_response(&json!({ "connectors": connectors::list(&paths.data_dir) }));
             }
             if method == Method::POST {
                 let Ok(b) = read_body(body, MAX_BODY).await else {
                     return internal_error();
                 };
-                return match connectors::create(&paths.data_dir, &b, has_secret) {
+                return match connectors::create(&paths.data_dir, &b) {
                     Ok(r) => {
                         let mut out = r;
                         out.insert(
                             "connectors".into(),
                             Value::Array(
-                                connectors::list(&paths.data_dir, has_secret)
+                                connectors::list(&paths.data_dir)
                                     .into_iter()
                                     .map(Value::Object)
                                     .collect(),
@@ -771,7 +768,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 );
             }
             if method == Method::GET {
-                let view = connectors::list(&paths.data_dir, has_secret)
+                let view = connectors::list(&paths.data_dir)
                     .into_iter()
                     .find(|c| c.get("id").and_then(Value::as_str) == Some(id))
                     .unwrap_or_default();
@@ -810,13 +807,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 let Ok(b) = read_body(body, MAX_BODY).await else {
                     return internal_error();
                 };
-                return match connectors::update(&paths.data_dir, id, &b, has_secret) {
+                return match connectors::update(&paths.data_dir, id, &b) {
                     Ok(r) => {
                         let mut out = r;
                         out.insert(
                             "connectors".into(),
                             Value::Array(
-                                connectors::list(&paths.data_dir, has_secret)
+                                connectors::list(&paths.data_dir)
                                     .into_iter()
                                     .map(Value::Object)
                                     .collect(),
@@ -834,7 +831,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                         out.insert(
                             "connectors".into(),
                             Value::Array(
-                                connectors::list(&paths.data_dir, has_secret)
+                                connectors::list(&paths.data_dir)
                                     .into_iter()
                                     .map(Value::Object)
                                     .collect(),
@@ -847,6 +844,102 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
+    }
+
+    // MCP servers (mcp.js, #174): the store side; starting a server and calling its tools come later.
+    if path == "/api/mcp" || path.starts_with("/api/mcp/") {
+        // Jarvis's own page only: an Origin must be allowed when present, and x-jarvis is always required.
+        let origin_ok = match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+            Some(origin) => {
+                origin == format!("http://localhost:{port}")
+                    || origin == format!("http://127.0.0.1:{port}")
+            }
+            None => method == Method::GET,
+        };
+        if !origin_ok || headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let with_servers = |r: Map<String, Value>| -> Value {
+            let mut out = r;
+            out.insert(
+                "servers".into(),
+                Value::Array(
+                    mcp::list(&paths.data_dir)
+                        .into_iter()
+                        .map(Value::Object)
+                        .collect(),
+                ),
+            );
+            Value::Object(out)
+        };
+        if path == "/api/mcp" {
+            if method == Method::GET {
+                return json_response(&json!({ "servers": mcp::list(&paths.data_dir) }));
+            }
+            if method == Method::POST {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                return match mcp::create(&paths.data_dir, &b) {
+                    Ok(r) => json_response(&with_servers(r)),
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if path == "/api/mcp/import"
+            || path == "/api/mcp/connect"
+            || path.starts_with("/api/mcp/connect/")
+        {
+            // Importing Claude/ChatGPT/Mistral and the one-click OAuth connection are not ported yet.
+            return json_status(
+                StatusCode::NOT_IMPLEMENTED,
+                &json!({ "error": "Pas encore disponible en Rust." }),
+            );
+        }
+        let id = path.strip_prefix("/api/mcp/").unwrap_or("");
+        let (id, test) = match id.strip_suffix("/test") {
+            Some(base) => (base, true),
+            None => (id, false),
+        };
+        if mcp::is_server_id(id) {
+            if test {
+                if method == Method::POST {
+                    // Testing a server needs the stdio/HTTP client, not ported yet.
+                    return json_status(
+                        StatusCode::NOT_IMPLEMENTED,
+                        &json!({ "error": "Pas encore disponible en Rust." }),
+                    );
+                }
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            if !mcp::read(&paths.data_dir)
+                .iter()
+                .any(|s| s.get("id").and_then(Value::as_str) == Some(id))
+            {
+                return json_status(
+                    StatusCode::NOT_FOUND,
+                    &json!({ "error": "Serveur MCP introuvable." }),
+                );
+            }
+            if method == Method::PUT {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                return match mcp::update(&paths.data_dir, id, &b) {
+                    Ok(r) => json_response(&with_servers(r)),
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
+            }
+            if method == Method::DELETE {
+                return match mcp::remove(&paths.data_dir, id) {
+                    Ok(r) => json_response(&with_servers(r)),
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
     // Backup routes.

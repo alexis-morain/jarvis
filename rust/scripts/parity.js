@@ -394,6 +394,44 @@ async function main() {
     await compare(fixture, "DELETE", "/api/connectors/zzzzzz999999", { origin: true, json: true, name: "delete unknown" });
     await compare(fixture, "GET", "/api/connectors", { json: true, maskIds: true, name: "after delete" });
 
+    // MCP servers (mcp.js): store, validation and secrets; connecting/testing is not ported yet.
+    {
+      const seeded = JSON.stringify({
+        servers: [
+          { id: "aaaaaa111111", name: "Notion", transport: "stdio", command: "npx", args: ["-y", "@notionhq/notion-mcp-server"], url: "", env: [{ name: "TOKEN", key: "TOKEN" }], headers: [], enabled: true, source: "", tools: [], toolsAt: "" },
+          { id: "bbbbbb222222", name: "Serveur", transport: "http", command: "", args: [], url: "https://example.test/mcp", env: [], headers: [{ name: "Authorization", key: "AUTHORIZATION" }], enabled: false, source: "", tools: [{ name: "lire", description: "Lit", readOnly: true }, { name: "ecrire", description: "Écrit", readOnly: false }], toolsAt: "", ask: ["ecrire"] },
+        ],
+      }, null, 2);
+      writeData(dataNode, "mcp.json", seeded);
+      writeData(dataRust, "mcp.json", seeded);
+    }
+    const page = { "x-jarvis": "1" };
+    await compare(fixture, "GET", "/api/mcp", { json: true, name: "without the page header" });
+    await compare(fixture, "GET", "/api/mcp", { headers: page, json: true });
+    await compare(fixture, "GET", "/api/mcp/BAD", { headers: page, json: true, name: "malformed server id" });
+    await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "  " }, json: true, name: "create without a name" });
+    await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "S", transport: "stdio" }, json: true, name: "stdio without a command" });
+    await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "S", transport: "http", url: "http://example.com" }, json: true, name: "http with a foreign url" });
+    await compare(fixture, "PUT", "/api/mcp/zzzzzz999999", { origin: true, headers: page, body: { name: "x" }, json: true, name: "update unknown" });
+    await compare(fixture, "PUT", "/api/mcp/aaaaaa111111", { origin: true, headers: page, body: { name: "Notion 2" }, json: true });
+    await compare(fixture, "PUT", "/api/mcp/aaaaaa111111", { origin: true, headers: page, body: { name: "  " }, json: true, name: "empty name" });
+    await compare(fixture, "PUT", "/api/mcp/bbbbbb222222", { origin: true, headers: page, body: { enabled: true, toolAsk: { ecrire: true } }, json: true });
+    await compare(fixture, "PUT", "/api/mcp/aaaaaa111111", { origin: true, headers: page, body: { command: "uvx", args: "a 'b c'" }, json: true, name: "change the command" });
+    await compare(fixture, "GET", "/api/mcp", { headers: page, json: true, name: "after updates" });
+    await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "Nouveau", command: "npx" }, json: true, maskIds: true, name: "create stdio" });
+    await compare(fixture, "DELETE", "/api/mcp/bbbbbb222222", { origin: true, headers: page, json: true, maskIds: true });
+    await compare(fixture, "DELETE", "/api/mcp/zzzzzz999999", { origin: true, headers: page, json: true, name: "delete unknown" });
+    await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "Avec clé", command: "npx", env: [{ name: "TOKEN", value: "s3cret" }, { name: "bad name", value: "x" }] }, json: true, name: "secret name refused" });
+    await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "Avec clé", command: "npx", env: [{ name: "TOKEN", value: "s3cret" }] }, json: true, maskIds: true, name: "create with a secret" });
+    {
+      const mask = (d) => {
+        const text = fs.readFileSync(path.join(d, "MES_CLES.txt"), "utf8");
+        return text.replace(/CONNECTOR_[A-Z0-9]+_/g, "CONNECTOR_<ID>_");
+      };
+      assert.strictEqual(mask(dataRust), mask(dataNode), "MES_CLES.txt after a secret");
+      checks++;
+    }
+
     console.log(`parity ok (${checks} checks)`);
   } finally {
     for (const p of [nodeProc, rustProc]) {
