@@ -82,13 +82,22 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
 - Recording a meeting: the recorder protocol (`/api/recorder/*`, the chunks, the silence count) and
   the transcription of the chunks (`transcribe.rs`, `stt.rs`: Gemini and the OpenAI-compatible
   services), with the AI clean-up at the end. The live WebSocket stream is not ported.
+- The agents screen (`/api/agents`), the seeded default agents, Jarvis's identity, and the Claude
+  Code agents of this computer (`/api/agents/claude-local`).
+- The harness folder screen (`/api/harnais`): the state and the environment each harness is started
+  with. The Claude Code agents scan (`claude-agents.js`).
 
 ## Not ported yet
 
 - The live WebSocket stream (`stt-live.js`) and the local whisper engine (`stt.js`'s `local`).
 - The recorder on Linux/macOS (`recorder.js`, which runs `parec`/`pw-record`/`arecord`).
+- The harness folder **move** (`/api/harnais/dir|redirect|restore|migrate`): the copy, the verify and
+  the junction of `harnais-store.js`. Rust's standard library has no Windows junction, so the read
+  side is ported and the move answers an honest error.
 - `mcp.js`: `onConnected` (the callback server.js uses to link a fresh Notion connection).
 - The Tauri host's native features (#607): the tray, the global shortcuts, the floating sphere, the
   screen capture, the native dictation, the meeting recorder's audio and the C# launcher tools. The
-  host crate is `crates/jarvis-tauri` (see its README).
-- The final switch-over and the removal of Node/C# (#608).
+  host crate is `crates/jarvis-tauri` (see its README); it builds and shows the page, the tray and
+  the shortcuts.
+- The final switch-over and the removal of Node/C# (#608). `rust.yml` publishes the release binary of
+  the server (`artifact` job) so the installers can take it from there.
