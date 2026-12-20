@@ -1695,14 +1695,13 @@ mod tests {
 
     #[test]
     fn file_names_and_versions() {
-        assert_eq!(
-            file_name(
-                DateTime::parse_from_rfc3339("2026-12-05T09:07:00+01:00")
-                    .unwrap()
-                    .with_timezone(&Local)
-            ),
-            "Jarvis-sauvegarde-2026-12-05-09h07.zip"
-        );
+        use chrono::TimeZone;
+        // Built in local time so the expectation does not depend on the runner's timezone.
+        let local = Local
+            .with_ymd_and_hms(2026, 12, 5, 9, 7, 0)
+            .single()
+            .expect("2026-12-05 09:07 is unambiguous");
+        assert_eq!(file_name(local), "Jarvis-sauvegarde-2026-12-05-09h07.zip");
         assert!(newer_than("1.60.0", "1.59.0"));
         assert!(!newer_than("1.59.0", "1.59.0"));
         assert!(!newer_than("n'importe quoi", "1.59.0"));
