@@ -25,6 +25,7 @@ pub mod history_summary;
 pub mod js;
 pub mod keys;
 pub mod languages;
+pub mod learning;
 pub mod local_files;
 pub mod local_shell;
 pub mod local_tools;

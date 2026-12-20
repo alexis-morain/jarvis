@@ -19,6 +19,7 @@ use jarvis_core::focus;
 use jarvis_core::history_search;
 use jarvis_core::js::string;
 use jarvis_core::keys::{read_keys, save_key};
+use jarvis_core::learning;
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
 use jarvis_core::mcp_oauth;
@@ -572,6 +573,47 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             )
             .await,
         );
+    }
+
+    // Learning (#221): the cards the user confirms, and the undo of a change. The end-of-session
+    // review and the clean-up call the AI, which is not ported yet: they answer "nothing to propose".
+    if method == Method::POST && path.starts_with("/api/learning/") {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        if path == "/api/learning/decide" {
+            let r = learning::decide(
+                &paths.data_dir,
+                b.get("id").and_then(Value::as_str).unwrap_or(""),
+                b.get("accept") == Some(&Value::Bool(true)),
+                b.get("agent").and_then(Value::as_str),
+            );
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/learning/undo" {
+            let r = learning::undo(b.get("token").and_then(Value::as_str).unwrap_or(""));
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/learning/review" || path == "/api/learning/cleanup" {
+            return json_response(&json!({ "skipped": "off" }));
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
     // The steps of a question (#520): the page that asked listens here while it waits.

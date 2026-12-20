@@ -209,7 +209,7 @@ fn spaces() -> &'static Regex {
 
 /// The letter a diacritic is dropped from (Node's `normalize("NFD")` + remove U+0300–U+036F).
 /// Only the Latin characters that really decompose; Œ, Ø, Æ, Ł, Đ… have no decomposition and stay.
-fn base_letter(c: char) -> Option<char> {
+pub fn base_letter(c: char) -> Option<char> {
     Some(match c {
         'À'..='Å' => 'A',
         'Ç' => 'C',

@@ -21,7 +21,7 @@ use crate::js::string;
 use crate::keys::read_keys;
 use crate::languages;
 use crate::meeting_context;
-use crate::memory::{AddOpts, FindOpts, Memory};
+use crate::memory::Memory;
 use crate::mood;
 use crate::profile_source::ProfileSource;
 use crate::prompts;
@@ -124,6 +124,7 @@ pub fn system_prompt(data_dir: &Path, settings: &Value, agent_id: &str) -> Strin
     }
     p += &Memory::new(data_dir).prompt_block(agent_id);
     p += &crate::skills_store::prompt_section(data_dir);
+    p += &crate::learning::prompt_section(settings.get("learnAsk") != Some(&Value::Bool(false)));
     // Not ported yet: skills.promptSection() (the savoir-faire the model may open).
     p += &agents::identity_prompt(settings, agent_id);
     p += TAIL;
@@ -233,67 +234,34 @@ fn parse_action(kind: &str, arg: &str) -> Option<Value> {
     None
 }
 
-/// `[[MEMOIRE: le fait | remplace: id | type: proches | fin: AAAA-MM-JJ | pour: agent]]`.
-fn fact_of(arg: &str) -> Value {
-    let mut parts = arg.split('|');
-    let mut text = parts.next().unwrap_or("").to_owned();
-    let mut replace: Vec<Value> = Vec::new();
-    let mut cat = String::new();
-    let mut until = String::new();
-    let mut agent = String::new();
-    for part in parts {
-        let part = part.trim();
-        let Some((key, value)) = part.split_once(':') else {
-            text += &format!("|{part}");
-            continue;
-        };
-        let key = crate::memory::norm(key.trim());
-        let value = value.trim();
-        if key == "remplace" {
-            replace = value
-                .split(',')
-                .map(str::trim)
-                .filter(|x| !x.is_empty())
-                .take(5)
-                .map(|x| json!(x))
-                .collect();
-        } else if key == "type" || key == "categorie" {
-            cat = value.to_owned();
-        } else if key == "fin" {
-            until = crate::memory::until_of(value);
-        } else if key == "pour" || key == "agent" {
-            agent = value.to_owned();
-        } else {
-            text += &format!("|{part}");
-        }
-    }
-    json!({ "text": crate::memory::clean(&text), "replace": replace, "cat": cat, "until": until, "agent": agent })
-}
-
-/// The memory tags of one answer: the fact is kept, the target is put aside. The cards and the
-/// "does the user want me to remember?" question of learning.js are not ported: here it is direct.
-pub fn apply_memory_tags(data_dir: &Path, raw: &str, agent_id: &str, user_text: &str) -> Value {
-    let mut facts: Vec<String> = Vec::new();
-    let mut forgets: Vec<String> = Vec::new();
+/// The memory tags of one answer: the fact is kept, the target is put aside. What was read outside
+/// never writes directly: it goes through a card the user confirms (#493, #221).
+pub fn apply_memory_tags(
+    data_dir: &Path,
+    raw: &str,
+    agent_id: &str,
+    user_text: &str,
+    untrusted: bool,
+    source: &str,
+    ask: bool,
+) -> Value {
+    let r = crate::learning::apply(
+        data_dir,
+        raw,
+        &crate::learning::ApplyOpts {
+            user_text: user_text.to_owned(),
+            reason: String::new(),
+            untrusted,
+            source: source.to_owned(),
+            agent_id: agent_id.to_owned(),
+            ask,
+        },
+    );
+    // the small actions of the page (a timer, a pomodoro) and the tags of actions that need a module
+    // which is not ported yet are simply removed
     let mut actions: Vec<Value> = Vec::new();
-    let mut text = re(r"(?i)\[\[\s*OUBLIER\s*:\s*([\s\S]+?)\]\]")
-        .replace_all(raw, |c: &regex::Captures| {
-            forgets.push(c[1].trim().to_owned());
-            String::new()
-        })
-        .to_string();
-    text = re(r"(?i)\[\[\s*MEMOIRE\s*:\s*([\s\S]+?)\]\]")
-        .replace_all(&text, |c: &regex::Captures| {
-            facts.push(c[1].trim().to_owned());
-            String::new()
-        })
-        .to_string();
-    // the tags of actions that need a module which is not ported yet are simply removed
-    text = re(r"(?i)\[\[\s*(CORRIGER[_ -]?SKILL|SAVOIR[_ -]?FAIRE)\s*:\s*[\s\S]+?\]\]")
-        .replace_all(&text, "")
-        .to_string();
-    text = re(r"(?i)\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES|CREER[_ -]?SKILL)\s*(?::\s*([\s\S]*?))?\]\]")
-        .replace_all(&text, |c: &regex::Captures| {
+    let text = re(r"(?i)\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES|CREER[_ -]?SKILL)\s*(?::\s*([\s\S]*?))?\]\]")
+        .replace_all(&string(r.get("text")), |c: &regex::Captures| {
             let kind = c[1].to_uppercase().replace([' ', '-'], "_");
             if let Some(a) = parse_action(&kind, c.get(2).map(|m| m.as_str()).unwrap_or("")) {
                 actions.push(a);
@@ -302,91 +270,16 @@ pub fn apply_memory_tags(data_dir: &Path, raw: &str, agent_id: &str, user_text: 
         })
         .trim()
         .to_owned();
-
-    let mut memory = Memory::new(data_dir);
-    let mut memorized: Vec<Value> = Vec::new();
-    let mut forgotten: Vec<Value> = Vec::new();
-    let mut refused: Vec<Value> = Vec::new();
-    let mut replaced: Vec<String> = Vec::new();
-    let _ = user_text;
-    for tag in &facts {
-        let f = fact_of(tag);
-        let fact = string(f.get("text"));
-        if fact.is_empty() {
-            continue;
-        }
-        let bad = crate::memory::check(&fact);
-        if !bad.is_empty() {
-            refused.push(json!({ "text": fact, "reason": bad }));
-            continue;
-        }
-        for id in f
-            .get("replace")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default()
-        {
-            if let Some(entry) = memory
-                .find(
-                    &string(Some(&id)),
-                    FindOpts {
-                        agent: agent_id.to_owned(),
-                    },
-                )
-                .get("entry")
-                .filter(|e| !e.is_null())
-                .and_then(|e| e.get("id"))
-                .and_then(Value::as_str)
-            {
-                replaced.push(entry.to_owned());
-            }
-        }
-        let cat = string(f.get("cat"));
-        let until = string(f.get("until"));
-        let agent = string(f.get("agent"));
-        let added = memory.add(
-            &fact,
-            AddOpts {
-                replace: std::mem::take(&mut replaced),
-                cat: if cat.is_empty() { None } else { Some(cat) },
-                until: if until.is_empty() { None } else { Some(until) },
-                agent: if agent.is_empty() { None } else { Some(agent) },
-            },
-        );
-        if added.get("error").is_none() {
-            memorized.push(json!(fact));
-        } else {
-            refused.push(json!({ "text": fact, "reason": string(added.get("error")) }));
-        }
-    }
-    let mut ids: Vec<String> = Vec::new();
-    for tag in &forgets {
-        let found = memory.find(
-            tag,
-            FindOpts {
-                agent: agent_id.to_owned(),
-            },
-        );
-        let entry = found.get("entry").filter(|e| !e.is_null()).cloned();
-        match entry {
-            Some(e) => {
-                let id = string(e.get("id"));
-                if !ids.contains(&id) {
-                    ids.push(id);
-                }
-            }
-            None => {
-                let many = found.get("many").and_then(Value::as_bool).unwrap_or(false);
-                refused.push(json!({ "text": tag.chars().take(120).collect::<String>(), "reason": if many { "ambiguous" } else { "unknown" } }));
-            }
-        }
-    }
-    for id in memory.put_aside(&ids, "forgotten") {
-        forgotten.push(json!(id));
-    }
-    json!({ "text": text, "memorized": memorized, "forgotten": forgotten, "refused": refused, "actions": actions })
+    json!({
+        "text": text,
+        "memorized": r.get("memorized").cloned().unwrap_or_else(|| json!([])),
+        "forgotten": r.get("forgotten").cloned().unwrap_or_else(|| json!([])),
+        "refused": r.get("refused").cloned().unwrap_or_else(|| json!([])),
+        "actions": actions,
+        "learn": r.get("learn").cloned().unwrap_or_else(|| json!([])),
+        "learned": r.get("learned").cloned().unwrap_or_else(|| json!([])),
+    })
 }
-
 // ---------- the walk of the model list ----------
 
 /// Models put aside after a failure: "provider:model" -> the time they may be tried again.
@@ -747,13 +640,25 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         overlay
     );
     let mut context = format!("{}{}", turn_context(data_dir, &settings), turn.extra);
+    // The user corrects Jarvis: offer to keep the correction (#221)
+    if crate::learning::detect_correction(&turn.user_text) {
+        context += &crate::learning::correction_hint(
+            data_dir,
+            settings.get("learnAsk") != Some(&Value::Bool(false)),
+            None,
+        );
+    }
     // Nothing about the meetings is sent unless the question is about them (#198, #200)
     let mut read_ids: Vec<String> = Vec::new();
     let mut last_words = turn.user_text.clone();
+    // Outside data already in the turn (an attached file, a meeting note): what the model wants to
+    // keep then goes through a card (#493)
+    let mut outside_data = !turn.extra.is_empty();
     {
         let (mlist, mread) = meeting_context::list_and_read(data_dir);
         let d = meeting_context::detect(&turn.user_text, &mlist);
         if d.get("about").and_then(Value::as_bool) == Some(true) {
+            outside_data = true;
             context += &meeting_context::memo(&mlist, &mread);
             let pick = d.get("pick").cloned().unwrap_or(Value::Null);
             if !pick.is_null() {
@@ -773,13 +678,15 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     // marked as such and confirmed again.
     let mut reads_out: Vec<Value> = Vec::new();
     let mut pending: Vec<Value> = Vec::new();
-    let mut tainted = false;
+    let mut tainted = outside_data;
     let mut source = String::new();
     let mut text = String::new();
     let mut actions = json!([]);
     let mut memorized = json!([]);
     let mut forgotten = json!([]);
     let mut refused = json!([]);
+    let mut learn = json!([]);
+    let mut learned = json!([]);
     let mut mood_out = String::new();
     let mut via = String::new();
     let mut sent = String::new();
@@ -837,7 +744,12 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             &string(without_mood.get("text")),
             &turn.agent_id,
             &turn.user_text,
+            tainted,
+            &source,
+            settings.get("learnAsk") != Some(&Value::Bool(false)),
         );
+        learn = cleaned.get("learn").cloned().unwrap_or_else(|| json!([]));
+        learned = cleaned.get("learned").cloned().unwrap_or_else(|| json!([]));
         memorized = cleaned
             .get("memorized")
             .cloned()
@@ -1021,8 +933,8 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     out.insert("memoryRefused".to_owned(), refused);
     out.insert("proposals".to_owned(), Value::Array(proposals));
     out.insert("actions".to_owned(), actions);
-    out.insert("learn".to_owned(), json!([]));
-    out.insert("learned".to_owned(), json!([]));
+    out.insert("learn".to_owned(), learn);
+    out.insert("learned".to_owned(), learned);
     out.insert(
         "reads".to_owned(),
         Value::Array(
@@ -1106,13 +1018,24 @@ mod tests {
             "C'est noté. [[MEMOIRE: Il s'appelle Alex. | type: identite]] [[MINUTEUR: 10 | pâtes]]",
             "jarvis",
             "retiens que je m'appelle Alex",
+            false,
+            "",
+            true,
         );
         assert_eq!(r["text"], "C'est noté.");
         assert_eq!(r["memorized"].as_array().unwrap().len(), 1);
         assert_eq!(r["actions"][0]["type"], "timer");
         assert_eq!(r["actions"][0]["minutes"], 10.0);
         // and it can be forgotten
-        let r = apply_memory_tags(&d, "D'accord. [[OUBLIER: Alex]]", "jarvis", "oublie Alex");
+        let r = apply_memory_tags(
+            &d,
+            "D'accord. [[OUBLIER: Alex]]",
+            "jarvis",
+            "oublie Alex",
+            false,
+            "",
+            true,
+        );
         assert_eq!(r["text"], "D'accord.");
         assert_eq!(r["forgotten"].as_array().unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(&d);

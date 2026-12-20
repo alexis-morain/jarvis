@@ -644,6 +644,10 @@ async function main() {
     // The steps of a question (#520): an unknown id is refused (a known one streams, so it is not compared).
     await compare(fixture, "GET", "/api/turn/x", { json: true, name: "bad turn id" });
 
+    // Learning (#221): an expired card and an unknown undo token.
+    await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
+    await compare(fixture, "POST", "/api/learning/undo", { origin: true, body: { token: "nope" }, json: true });
+
     // The update check (#20) and the release notes (#118). The setting is off and the cache is seeded,
     // so nothing reaches GitHub; "error" is masked (Node's startup check may have failed meanwhile).
     const version = require(path.join(ROOT, "package.json")).version;
