@@ -632,6 +632,10 @@ async function main() {
     await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "with notes" });
     await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "missing chosen folder" });
 
+    // What the AI was given for an answer (#522): the page guard, and nothing kept so far.
+    await compare(fixture, "GET", "/api/sent/abc123", { json: true, name: "sent without the page header" });
+    await compare(fixture, "GET", "/api/sent/abc123", { headers: page, json: true });
+
     // The update check (#20) and the release notes (#118). The setting is off and the cache is seeded,
     // so nothing reaches GitHub; "error" is masked (Node's startup check may have failed meanwhile).
     const version = require(path.join(ROOT, "package.json")).version;

@@ -46,6 +46,7 @@ pub mod stats;
 pub mod status;
 pub mod summary_templates;
 pub mod tools;
+pub mod turns;
 pub mod updater;
 pub mod usage;
 pub mod version;

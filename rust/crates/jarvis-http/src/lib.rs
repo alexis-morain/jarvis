@@ -35,6 +35,7 @@ use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
 use jarvis_core::summary_templates;
 use jarvis_core::tools;
+use jarvis_core::turns;
 use jarvis_core::updater;
 use jarvis_core::version::version;
 use percent_encoding::percent_decode_str;
@@ -1114,6 +1115,21 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // What the AI was given for an answer (#522); the header is what a foreign page cannot add.
+    if method == Method::GET && path.starts_with("/api/sent/") {
+        if headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let id = path.strip_prefix("/api/sent/").unwrap_or("");
+        return match turns::read(id) {
+            Some(s) => json_response(&s),
+            None => json_status(
+                StatusCode::NOT_FOUND,
+                &json!({ "error": "Cette information n'est plus gardée : elle disparaît quand Jarvis se ferme, et seules les 30 dernières réponses sont conservées." }),
+            ),
+        };
     }
 
     // Is there a newer Jarvis? (#20) and the release notes of the installed version (#118).

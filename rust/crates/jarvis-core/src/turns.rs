@@ -1,0 +1,279 @@
+// What Jarvis does during a question (#520) and what the AI was given to answer it (#522). Only the
+// "sent" store and the prompt cutting are here: the live steps of a question need the AI turn (#603).
+// Port of turns.js (the in-memory part; nothing is written to disk).
+
+use std::sync::Mutex;
+
+use regex::Regex;
+use serde_json::{json, Value};
+
+use crate::js::string;
+
+const SENT_MAX: usize = 30;
+
+static SENT: Mutex<Vec<Value>> = Mutex::new(Vec::new());
+
+fn kinds() -> &'static [(Regex, &'static str)] {
+    use std::sync::OnceLock;
+    static KINDS: OnceLock<Vec<(Regex, &'static str)>> = OnceLock::new();
+    KINDS.get_or_init(|| {
+        [
+            (r"^PROFIL DE L'UTILISATEUR", "Ton profil"),
+            (r"^SES PRÉFÉRENCES", "Tes préférences"),
+            (
+                r"^CE QUE TU AS RETENU|^CE QU'IL T'A DEMANDÉ DE RETENIR",
+                "Souvenirs",
+            ),
+            (
+                r"^(SES RÉUNIONS \(|NOTES? DE (LA )?RÉUNION|PASSAGES DE SES RÉUNIONS)",
+                "Réunions",
+            ),
+            (
+                r"^CONVERSATIONS PASSÉES QUE|^SOUVENIRS ARCHIVÉS",
+                "Conversations passées",
+            ),
+            (r"^SON AGENDA", "Agenda"),
+            (r"^DATE ET HEURE", "Date et heure"),
+            (
+                r"^FENÊTRE MONTRÉE|^L'utilisateur te montre son écran",
+                "Fenêtre montrée",
+            ),
+            (r"^TU PORTES LA CASQUETTE", "Casquette"),
+            (r"^SAVOIR-FAIRE QUE TU AS OUVERTS", "Savoir-faire lu"),
+            (r"^SES SAVOIR-FAIRE \(", "Savoir-faire connus"),
+            (r"^(TA PERSONNALITÉ|TON NOM)", "Agent"),
+            (
+                r"^RÉSULTATS? D|^RÉPONSE DE L'AGENT|^DÉTAIL DES OUTILS",
+                "Résultats lus",
+            ),
+        ]
+        .into_iter()
+        .map(|(p, n)| (Regex::new(p).unwrap(), n))
+        .collect()
+    })
+}
+
+fn head() -> &'static Regex {
+    crate::regex_once::optional_regex(r"^[A-ZÀ-Þ][A-ZÀ-Þ'’]{2,}[ ,:(]").unwrap()
+}
+
+fn marker() -> &'static Regex {
+    crate::regex_once::optional_regex(r"<<<(FIN)?[A-Z_]*>>>").unwrap()
+}
+
+/// A prompt cut at its headings, never inside outside data (<<<X>>> … <<<FIN>>>), which may hold
+/// capital letters too. Returns (name, text) in order.
+pub fn cut(text: &str, other: &str) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    let mut open = false;
+    let mut cur: Option<usize> = None;
+    for block in text.split("\n\n") {
+        let t = block.trim_start();
+        let kind = if open {
+            None
+        } else {
+            kinds()
+                .iter()
+                .find(|(re, _)| re.is_match(t))
+                .map(|(_, name)| *name)
+        };
+        if !open && (kind.is_some() || head().is_match(t) || cur.is_none()) {
+            out.push((kind.unwrap_or(other).to_owned(), String::new()));
+            cur = Some(out.len() - 1);
+        }
+        if let Some(i) = cur {
+            if !out[i].1.is_empty() {
+                out[i].1.push_str("\n\n");
+            }
+            out[i].1.push_str(block);
+        }
+        for m in marker().captures_iter(block) {
+            open = m.get(1).is_none();
+        }
+    }
+    out
+}
+
+fn add(merged: &mut Vec<(String, String)>, name: &str, text: &str) {
+    let t = text.trim();
+    if t.is_empty() {
+        return;
+    }
+    if let Some(slot) = merged.iter_mut().find(|(n, _)| n == name) {
+        slot.1.push_str("\n\n");
+        slot.1.push_str(t);
+    } else {
+        merged.push((name.to_owned(), t.to_owned()));
+    }
+}
+
+fn now_iso() -> String {
+    chrono::DateTime::<chrono::Utc>::from_timestamp_millis(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as i64)
+            .unwrap_or(0),
+    )
+    .unwrap_or_else(|| chrono::DateTime::<chrono::Utc>::from_timestamp(0, 0).unwrap())
+    .format("%Y-%m-%dT%H:%M:%S%.3fZ")
+    .to_string()
+}
+
+fn random_id() -> String {
+    const ABC: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+    let mut buf = [0u8; 10];
+    let _ = getrandom::getrandom(&mut buf);
+    buf.iter().map(|b| ABC[*b as usize % 36] as char).collect()
+}
+
+/// Keeps what the AI was given, masks the keys, and returns the id the page can read back.
+pub fn record(
+    system: &str,
+    context: &str,
+    history: &[Value],
+    model: &str,
+    secrets: &[String],
+) -> String {
+    let masks: Vec<&str> = secrets
+        .iter()
+        .filter(|s| s.chars().count() >= 8)
+        .map(String::as_str)
+        .collect();
+    let hide = |t: &str| -> String {
+        masks.iter().fold(t.to_owned(), |x, s| {
+            x.split(*s).collect::<Vec<_>>().join("•••")
+        })
+    };
+    let mut merged: Vec<(String, String)> = Vec::new();
+    let last = history.len().saturating_sub(1);
+    if let Some(m) = history.get(last) {
+        add(&mut merged, "Ta question", &string(m.get("text")));
+    }
+    for (name, text) in cut(context, "Autres informations du moment") {
+        add(&mut merged, &name, &text);
+    }
+    let parts = cut(system, "Consignes de Jarvis");
+    for (name, text) in &parts {
+        if name != "Consignes de Jarvis" {
+            add(&mut merged, name, text);
+        }
+    }
+    let conversation = history
+        .iter()
+        .take(last)
+        .map(|m| {
+            let who = if m.get("role").and_then(Value::as_str) == Some("assistant") {
+                "Jarvis : "
+            } else {
+                "Toi : "
+            };
+            format!("{who}{}", string(m.get("text")))
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    add(&mut merged, "Conversation en cours", &conversation);
+    for (name, text) in &parts {
+        if name == "Consignes de Jarvis" {
+            add(&mut merged, name, text);
+        }
+    }
+    let files: usize = history
+        .iter()
+        .map(|m| {
+            if let Some(f) = m.get("files").and_then(Value::as_array) {
+                f.len()
+            } else if m.get("image").is_some_and(|v| !v.is_null()) {
+                1
+            } else {
+                0
+            }
+        })
+        .sum();
+    let sections: Vec<Value> = merged
+        .into_iter()
+        .map(|(name, text)| {
+            json!({ "name": name, "size": text.encode_utf16().count(), "text": hide(&text) })
+        })
+        .collect();
+    let size: usize = sections
+        .iter()
+        .map(|s| s.get("size").and_then(Value::as_u64).unwrap_or(0) as usize)
+        .sum();
+    let id = random_id();
+    let entry = json!({
+        "id": id,
+        "at": now_iso(),
+        "model": model,
+        "files": files,
+        "size": size,
+        "sections": sections,
+    });
+    if let Ok(mut sent) = SENT.lock() {
+        sent.push(entry);
+        let len = sent.len();
+        if len > SENT_MAX {
+            sent.drain(0..len - SENT_MAX);
+        }
+    }
+    id
+}
+
+/// One kept answer, or nothing.
+pub fn read(id: &str) -> Option<Value> {
+    SENT.lock().ok().and_then(|sent| {
+        sent.iter()
+            .find(|s| s.get("id").and_then(Value::as_str) == Some(id))
+            .cloned()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cuts_a_prompt_at_its_headings() {
+        let text = "PROFIL DE L'UTILISATEUR : Alex\n\nIl aime le café.\n\nDATE ET HEURE : lundi\n\nSES RÉUNIONS (2)";
+        let parts = cut(text, "Autres");
+        assert_eq!(parts.len(), 3);
+        assert_eq!(parts[0].0, "Ton profil");
+        assert!(parts[0].1.contains("Il aime le café."));
+        assert_eq!(parts[1].0, "Date et heure");
+        assert_eq!(parts[2].0, "Réunions");
+    }
+
+    #[test]
+    fn never_cuts_inside_outside_data() {
+        let text = "SAVOIR-FAIRE QUE TU AS OUVERTS\n\n<<<SAVOIR>>>\nDANS CE BLOC\n\nENCORE\n<<<FIN>>>\n\nPROFIL DE L'UTILISATEUR : Alex";
+        let parts = cut(text, "Autres");
+        assert_eq!(parts.len(), 2);
+        assert!(parts[0].1.contains("ENCORE"));
+        assert_eq!(parts[1].0, "Ton profil");
+    }
+
+    #[test]
+    fn records_and_reads_what_was_sent() {
+        let history = vec![
+            json!({ "role": "user", "text": "Bonjour" }),
+            json!({ "role": "assistant", "text": "Salut" }),
+            json!({ "role": "user", "text": "Et la clé sk-secret-1234 ?" }),
+        ];
+        let id = record(
+            "CONSIGNES\n\nTu es Jarvis.",
+            "PROFIL DE L'UTILISATEUR : Alex",
+            &history,
+            "gemini-flash",
+            &["sk-secret-1234".to_owned()],
+        );
+        let s = read(&id).unwrap();
+        assert_eq!(s["model"], "gemini-flash");
+        let sections = s["sections"].as_array().unwrap();
+        assert_eq!(sections[0]["name"], "Ta question");
+        assert_eq!(sections[0]["text"], "Et la clé ••• ?");
+        assert!(sections
+            .iter()
+            .any(|x| x["name"] == "Conversation en cours"));
+        assert!(sections.iter().any(|x| x["name"] == "Consignes de Jarvis"));
+        assert!(read("inconnu").is_none());
+    }
+}
