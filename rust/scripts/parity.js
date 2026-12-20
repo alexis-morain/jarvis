@@ -479,6 +479,23 @@ async function main() {
     await compare(fixture, "DELETE", "/api/tools/brevo", { origin: true, json: true });
     await compare(fixture, "GET", "/api/tools", { json: true, name: "after brevo off" });
 
+    // Acting on the computer (local-tools.js, #162): the settings, the journal, the guards and the stop.
+    await compare(fixture, "GET", "/api/actions", { json: true });
+    await compare(fixture, "PUT", "/api/actions", { body: { enabled: true }, json: true, name: "save without the page guard" });
+    await compare(fixture, "PUT", "/api/actions", {
+      origin: true, headers: page, json: true,
+      body: { enabled: true, approval: "smart", engine: "brave", families: { shell: true }, never: ["https://x.test/a", "Site.com"] },
+    });
+    await compare(fixture, "GET", "/api/actions", { json: true, name: "after save" });
+    await compare(fixture, "PUT", "/api/actions", { origin: true, headers: page, body: { fileFolders: ["relative"] }, json: true, name: "refused file folder" });
+    await compare(fixture, "DELETE", "/api/actions/always", { origin: true, headers: page, body: { key: "*" }, json: true });
+    await compare(fixture, "POST", "/api/actions/cancel", { origin: true, headers: page, body: { id: "nope" }, json: true });
+    await compare(fixture, "GET", "/api/actions/log", { json: true, name: "empty journal" });
+    await compare(fixture, "GET", "/api/activity", { json: true, name: "activity without the header" });
+    await compare(fixture, "GET", "/api/activity", { headers: page, json: true });
+    await compare(fixture, "POST", "/api/actions/stop", { body: { source: "page" }, json: true, name: "stop without the page guard" });
+    await compare(fixture, "GET", "/api/actions", { json: true, name: "after stop" });
+
     // Opening a link in the default browser (open-url.js, #179): the guard and the address check.
     await compare(fixture, "POST", "/api/open-url", { body: { url: "https://example.com" }, json: true, name: "open-url without the page guard" });
     await compare(fixture, "POST", "/api/open-url", { origin: true, headers: page, body: { url: "file:///etc/passwd" }, json: true });

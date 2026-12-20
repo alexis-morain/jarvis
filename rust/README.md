@@ -57,12 +57,18 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
   small text file, plan, apply and undo (journal `fichiers-annulation.json`), as a library.
 - MCP client (stdio and streamable HTTP): starting a server, `tools/list`, `tools/call`, `Tester`
   (`POST /api/mcp/<id>/test`) and the untrusted-result fence of the prompt.
+- Acting on the computer (`/api/actions`, `/api/activity`): the settings (`actions.json`), the tool
+  catalogue, the plan/confirm/cancel flow, "always allow" and "never" lists, the journal
+  (`actions.log`), the emergency stop, the web tools (search, page, download) with the internal-address
+  guards, the shell tool (`pc-commande`, `local-shell.js`) and the file tools. The C# launcher tools
+  (keyboard, mouse, printer, screen, controls list, guide) and the piloted browser answer "pas encore
+  disponible" until the Tauri host (#607).
 
 ## Not ported yet
 
-- `local-tools.js` (acting on the computer) and its routes (`/api/actions`).
-- `tools.js`: `extract` (needs the local tool ids) and the SMTP / Notion-REST branches of `run`.
+- The C# launcher tools of `local-tools.js` (they need Jarvis.exe / the Tauri host, #607).
 - `browser-pilot.js` (Chrome).
+- `tools.js`: `extract` (the [[OUTIL:]] tags) and the SMTP / Notion-REST branches of `run`.
 - The Claude/ChatGPT/Mistral import and the one-click OAuth connection (`mcp-import.js`, `mcp-oauth.js`).
 - `skills-store.js` (savoir-faire) and `casquettes.js`.
 - The Tauri host, tray, global shortcuts, floating sphere, screen capture and the installers (#607).

@@ -5,12 +5,14 @@ use axum::body::{to_bytes, Body};
 use axum::extract::State;
 use axum::http::{header, HeaderMap, HeaderValue, Method, Request, Response, StatusCode};
 use axum::Router;
+use jarvis_core::activity;
 use jarvis_core::agenda::Agenda;
 use jarvis_core::backup::{Backup, Places};
 use jarvis_core::connectors;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::feedback;
 use jarvis_core::history_search;
+use jarvis_core::local_tools;
 use jarvis_core::mcp;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
 use jarvis_core::open_url;
@@ -748,6 +750,104 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // ---- acting on the computer (#162) ----
+    // Jarvis.exe posts results and the emergency stop without an Origin; anything that starts an action
+    // or changes the settings must come from Jarvis's own page: exact Origin plus a custom header.
+    if path.starts_with("/api/actions") {
+        if path == "/api/actions/result" && method == Method::POST {
+            let _ = read_body(body, MAX_BODY).await;
+            return json_response(&json!({ "ok": true }));
+        }
+        if path == "/api/actions/stop" && method == Method::POST {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let source = b.get("source").and_then(Value::as_str).unwrap_or("");
+            let source = if ["raccourci", "voix", "souris", "echap"].contains(&source) {
+                source
+            } else {
+                "page"
+            };
+            local_tools::stop(&paths.data_dir, source);
+            return json_response(&json!({ "ok": true }));
+        }
+        if method != Method::GET && !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        if path == "/api/actions" && method == Method::GET {
+            return json_response(&local_tools::public_state(&paths.data_dir));
+        }
+        if path == "/api/actions" && method == Method::PUT {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            return json_response(&local_tools::save(&paths.data_dir, &b));
+        }
+        if path == "/api/actions/log" && method == Method::GET {
+            return json_response(&json!({ "lines": local_tools::read_log(&paths.data_dir, 300) }));
+        }
+        if path == "/api/actions/confirm" && method == Method::POST {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let id = b.get("id").and_then(Value::as_str).unwrap_or("");
+            let by = if b.get("by").and_then(Value::as_str) == Some("voix") {
+                "voix"
+            } else {
+                "clic"
+            };
+            let always = b.get("always") == Some(&Value::Bool(true));
+            let r = local_tools::confirm(&paths.data_dir, id, by, always).await;
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/actions/cancel" && method == Method::POST {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let id = b.get("id").and_then(Value::as_str).unwrap_or("");
+            return json_response(&local_tools::cancel(id));
+        }
+        if path == "/api/actions/always" && method == Method::DELETE {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let key = b.get("key").and_then(Value::as_str).unwrap_or("");
+            return json_response(&local_tools::revoke_always(&paths.data_dir, key));
+        }
+        if path == "/api/actions/files-undo" && method == Method::POST {
+            let r = local_tools::undo_files(&paths.data_dir, "clic").await;
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/actions/pick-folder" && method == Method::POST {
+            return json_response(&json!({ "error": "Pas encore disponible en Rust." }));
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // what Jarvis and the agents did (#507)
+    if path == "/api/activity" && method == Method::GET {
+        if headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        return json_response(&json!({ "items": activity::read(&paths.data_dir, 2000) }));
     }
 
     // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.

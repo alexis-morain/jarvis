@@ -16,6 +16,7 @@ pub mod keys;
 pub mod languages;
 pub mod local_files;
 pub mod local_shell;
+pub mod local_tools;
 pub mod mcp;
 pub mod mcp_client;
 pub mod memory;

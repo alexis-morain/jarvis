@@ -94,27 +94,42 @@ pub fn lexical_abs(p: &Path) -> PathBuf {
     } else {
         std::env::current_dir().unwrap_or_default()
     };
-    let mut out: Vec<std::ffi::OsString> = Vec::new();
-    for comp in base.join(p).components() {
+    let joined = base.join(p);
+    let mut prefix = String::new();
+    let mut rooted = false;
+    let mut parts: Vec<String> = Vec::new();
+    for comp in joined.components() {
         match comp {
-            std::path::Component::RootDir | std::path::Component::Prefix(_) => {
-                out.clear();
-                out.push(comp.as_os_str().to_os_string());
+            std::path::Component::Prefix(pr) => {
+                prefix = pr.as_os_str().to_string_lossy().into_owned();
+                parts.clear();
+            }
+            std::path::Component::RootDir => {
+                rooted = true;
+                parts.clear();
             }
             std::path::Component::CurDir => {}
             std::path::Component::ParentDir => {
-                if out.len() > 1 {
-                    out.pop();
-                }
+                parts.pop();
             }
-            std::path::Component::Normal(s) => out.push(s.to_os_string()),
+            std::path::Component::Normal(s) => parts.push(s.to_string_lossy().into_owned()),
         }
     }
-    let mut path = PathBuf::new();
-    for part in out {
-        path.push(part);
+    let sep = std::path::MAIN_SEPARATOR;
+    let mut out = String::new();
+    if !prefix.is_empty() {
+        out.push_str(&prefix);
+        if rooted {
+            out.push(sep);
+        }
+    } else if rooted {
+        out.push(sep);
     }
-    path
+    out.push_str(&parts.join(&sep.to_string()));
+    if out.is_empty() {
+        out.push('.');
+    }
+    PathBuf::from(out)
 }
 
 /// `child` is `parent` or lives below it, compared lexically like Node's `path.relative`.
@@ -586,7 +601,7 @@ fn size_text(n: u64) -> String {
 }
 
 /// Node's `path.extname`: the last dot of the name, except a leading-dot-only name.
-fn ext_name(name: &str) -> String {
+pub fn ext_name(name: &str) -> String {
     let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
     let chars: Vec<char> = base.chars().collect();
     let Some(dot) = chars.iter().rposition(|c| *c == '.') else {
