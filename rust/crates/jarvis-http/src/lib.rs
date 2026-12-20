@@ -7,6 +7,7 @@ use axum::http::{header, HeaderMap, HeaderValue, Method, Request, Response, Stat
 use axum::Router;
 use jarvis_core::activity;
 use jarvis_core::agenda::Agenda;
+use jarvis_core::ai_settings;
 use jarvis_core::attachments;
 use jarvis_core::backup::{Backup, Places};
 use jarvis_core::casquettes;
@@ -972,6 +973,76 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(&startup_state());
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // Settings > AI (server.js `/api/ai`, `/api/apps`, `/api/engines`).
+    if method == Method::GET && path == "/api/ai" {
+        return json_response(&ai_settings::ai_state(&paths.data_dir).await);
+    }
+    if method == Method::GET && path == "/api/apps" {
+        let ai = ai_settings::ai_state(&paths.data_dir).await;
+        return json_response(&ai_settings::apps_state(&ai, ""));
+    }
+    if method == Method::GET && path == "/api/engines" {
+        return json_response(&ai_settings::engines_state(&paths.data_dir).await);
+    }
+    if let Some(rest) = path.strip_prefix("/api/apps/") {
+        let (id, is_models) = match rest.strip_suffix("/models") {
+            Some(id) => (id, true),
+            None => (rest, false),
+        };
+        if !chain::is_app(id) {
+            return json_status(StatusCode::NOT_FOUND, &json!({ "error": "App inconnue." }));
+        }
+        if is_models && method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = ai_settings::save_app_models(&paths.data_dir, id, &b).await;
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if !is_models && method == Method::GET {
+            let ai = ai_settings::ai_state(&paths.data_dir).await;
+            return json_response(&ai_settings::apps_state(&ai, id));
+        }
+    }
+    if method == Method::PUT && path == "/api/ai/chains" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let r = ai_settings::save_chains(&paths.data_dir, &b).await;
+        let is_err = r.get("error").is_some();
+        return json_status(
+            if is_err {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
+    if method == Method::PUT && path == "/api/ai/limits" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let r = ai_settings::save_limits(&paths.data_dir, &b).await;
+        let is_err = r.get("error").is_some();
+        return json_status(
+            if is_err {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
     }
 
     // The steps of a question (#520): the page that asked listens here while it waits.

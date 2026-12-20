@@ -661,6 +661,13 @@ async function main() {
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
     await compare(fixture, "POST", "/api/learning/undo", { origin: true, body: { token: "nope" }, json: true });
 
+    // Settings > AI (#603): the screen, the apps and the engines.
+    await compare(fixture, "GET", "/api/ai", { json: true });
+    await compare(fixture, "GET", "/api/apps", { json: true });
+    await compare(fixture, "GET", "/api/apps/dialogue", { json: true });
+    await compare(fixture, "GET", "/api/apps/nope", { json: true, name: "unknown app" });
+    await compare(fixture, "GET", "/api/engines", { json: true });
+
     // The Assistant (#251): the guards, the state and the options.
     await compare(fixture, "GET", "/api/assistant/state", { json: true, name: "state without the page header" });
     await compare(fixture, "GET", "/api/assistant/state", { headers: page, json: true });
