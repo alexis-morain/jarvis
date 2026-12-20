@@ -1,7 +1,9 @@
 pub mod agenda;
+pub mod agents;
 pub mod app_code;
 pub mod backup;
 pub mod chain;
+pub mod connectors;
 pub mod dictionary;
 pub mod harnais;
 pub mod history_search;
@@ -21,4 +23,3 @@ pub mod stats;
 pub mod status;
 pub mod usage;
 pub mod version;
-pub mod agents;

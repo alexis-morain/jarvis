@@ -104,6 +104,17 @@ async function compare(fixture, method, urlPath, options = {}) {
   if (options.json) {
     let rustJson = JSON.parse(rustRes.body.toString("utf8") || "null");
     let nodeJson = JSON.parse(nodeRes.body.toString("utf8") || "null");
+    if (options.maskIds) {
+      const mask = (v) => {
+        if (Array.isArray(v)) return v.map(mask);
+        if (!v || typeof v !== "object") return v;
+        return Object.fromEntries(Object.entries(v).map(([k, x]) =>
+          k === "id" && typeof x === "string" ? [k, "<id>"] : [k, mask(x)]
+        ));
+      };
+      rustJson = mask(rustJson);
+      nodeJson = mask(nodeJson);
+    }
     if (options.maskNow) {
       const seeded = new Set(["2026-12-01T10:00:00.000Z", "2026-12-02T10:00:00.000Z"]);
       const mask = (v) => {
@@ -350,6 +361,38 @@ async function main() {
       checks++;
     }
     await compare(fixture, "DELETE", "/api/sessions/sess-1", { origin: true, json: true });
+
+    // Connectors (connectors-store.js): seeded with fixed ids so both sides can be compared.
+    {
+      const seeded = JSON.stringify({
+        connectors: [
+          { id: "aaaaaa111111", type: "slack", name: "Équipe" },
+          { id: "bbbbbb222222", type: "webhook", name: "Hook", method: "GET" },
+          { id: "cccccc333333", type: "notion", name: "Notion", meetingsDb: "", tasksDb: "", hidden: [] },
+          { id: "dddddd444444", type: "email", name: "Boîte" },
+        ],
+      }, null, 2);
+      writeData(dataNode, "connectors.json", seeded);
+      writeData(dataRust, "connectors.json", seeded);
+    }
+    await compare(fixture, "GET", "/api/connectors", { json: true });
+    await compare(fixture, "GET", "/api/connectors/aaaaaa111111", { json: true });
+    await compare(fixture, "GET", "/api/connectors/dddddd444444", { json: true, name: "email view" });
+    await compare(fixture, "GET", "/api/connectors/cccccc333333", { json: true, name: "notion view" });
+    await compare(fixture, "GET", "/api/connectors/zzzzzz999999", { json: true, name: "unknown connector" });
+    await compare(fixture, "GET", "/api/connectors/BAD", { name: "malformed connector id" });
+    await compare(fixture, "PUT", "/api/connectors/aaaaaa111111", { origin: true, body: { name: "Équipe 2" }, json: true });
+    await compare(fixture, "PUT", "/api/connectors/zzzzzz999999", { origin: true, body: { name: "x" }, json: true, name: "update unknown" });
+    await compare(fixture, "PUT", "/api/connectors/aaaaaa111111", { origin: true, body: { name: "  " }, json: true, name: "empty name" });
+    await compare(fixture, "PUT", "/api/connectors/bbbbbb222222", { origin: true, body: { method: "POST" }, json: true });
+    await compare(fixture, "GET", "/api/connectors", { json: true, name: "after updates" });
+    await compare(fixture, "POST", "/api/connectors", { origin: true, body: { type: "nope", name: "x" }, json: true, name: "unknown type" });
+    await compare(fixture, "POST", "/api/connectors", { origin: true, body: { type: "slack", name: "   " }, json: true, name: "empty name on create" });
+    await compare(fixture, "POST", "/api/connectors", { origin: true, body: { type: "gchat", name: "Salon" }, json: true, maskIds: true, name: "create gchat" });
+    await compare(fixture, "GET", "/api/connectors", { json: true, maskIds: true, name: "after create" });
+    await compare(fixture, "DELETE", "/api/connectors/bbbbbb222222", { origin: true, json: true, maskIds: true });
+    await compare(fixture, "DELETE", "/api/connectors/zzzzzz999999", { origin: true, json: true, name: "delete unknown" });
+    await compare(fixture, "GET", "/api/connectors", { json: true, maskIds: true, name: "after delete" });
 
     console.log(`parity ok (${checks} checks)`);
   } finally {

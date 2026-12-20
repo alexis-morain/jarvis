@@ -7,13 +7,14 @@ use axum::http::{header, HeaderMap, HeaderValue, Method, Request, Response, Stat
 use axum::Router;
 use jarvis_core::agenda::Agenda;
 use jarvis_core::backup::{Backup, Places};
+use jarvis_core::connectors;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::history_search;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
 use jarvis_core::paths::JarvisPaths;
 use jarvis_core::profile_source::ProfileSource;
-use jarvis_core::providers;
 use jarvis_core::prompts;
+use jarvis_core::providers;
 use jarvis_core::sessions;
 use jarvis_core::settings::{read_raw_settings, read_settings, save_settings};
 use jarvis_core::stats::Stats;
@@ -412,7 +413,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let Ok(b) = read_body(body, MAX_BODY).await else {
             return internal_error();
         };
-        if b.get("history").and_then(|v| v.as_array()).map(|a| a.is_empty()).unwrap_or(true) {
+        if b.get("history")
+            .and_then(|v| v.as_array())
+            .map(|a| a.is_empty())
+            .unwrap_or(true)
+        {
             return json_status(
                 StatusCode::BAD_REQUEST,
                 &json!({ "error": "Message vide." }),
@@ -641,26 +646,37 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or_default();
         let current = if !custom.is_empty() {
             let p = std::path::PathBuf::from(&custom);
-            if p.is_dir() { custom } else { String::new() }
+            if p.is_dir() {
+                custom
+            } else {
+                String::new()
+            }
         } else {
             String::new()
         };
         if method == Method::GET {
             let mut count = 0usize;
-            let dir_path = if current.is_empty() { &default_dir } else { std::path::Path::new(&current) };
+            let dir_path = if current.is_empty() {
+                &default_dir
+            } else {
+                std::path::Path::new(&current)
+            };
             if let Ok(entries) = std::fs::read_dir(dir_path) {
                 for e in entries.flatten() {
                     if let Ok(meta) = e.metadata() {
                         if meta.is_dir() {
                             let name = e.file_name().to_string_lossy().to_string();
-                            if name.chars().count() >= 5 && std::fs::metadata(dir_path.join(&name).join("reunion.json")).is_ok() {
+                            if name.chars().count() >= 5
+                                && std::fs::metadata(dir_path.join(&name).join("reunion.json"))
+                                    .is_ok()
+                            {
                                 count += 1;
                             }
                         }
                     }
                 }
             }
-            let dir_value = if current.as_str().is_empty() {
+            let dir_value = if current.is_empty() {
                 default_dir.to_string_lossy().into_owned()
             } else {
                 current.clone()
@@ -678,22 +694,159 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let Ok(b) = read_body(body, MAX_BODY).await else {
                 return internal_error();
             };
-            let target: String = b.get("dir").and_then(Value::as_str).map(|s| s.trim().to_owned()).unwrap_or_default();
+            let target: String = b
+                .get("dir")
+                .and_then(Value::as_str)
+                .map(|s| s.trim().to_owned())
+                .unwrap_or_default();
             if target.is_empty() {
                 let _ = std::fs::remove_file(&conf);
             } else {
                 let p = std::path::PathBuf::from(&target);
                 if !p.is_absolute() {
-                    return json_status(StatusCode::BAD_REQUEST, &json!({ "error": "Indique le chemin complet du dossier." }));
+                    return json_status(
+                        StatusCode::BAD_REQUEST,
+                        &json!({ "error": "Indique le chemin complet du dossier." }),
+                    );
                 }
                 if std::fs::create_dir_all(&target).is_err() {
-                    return json_status(StatusCode::BAD_REQUEST, &json!({ "error": "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre." }));
+                    return json_status(
+                        StatusCode::BAD_REQUEST,
+                        &json!({ "error": "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre." }),
+                    );
                 }
-                let _ = std::fs::write(&conf, serde_json::to_string(&json!({ "dir": target })).unwrap());
+                let _ = std::fs::write(
+                    &conf,
+                    serde_json::to_string(&json!({ "dir": target })).unwrap(),
+                );
             }
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // Connectors (connectors-store.js): named services per app, secrets stay in MES_CLES.txt.
+    if path == "/api/connectors" || path.starts_with("/api/connectors/") {
+        let keys = jarvis_core::keys::read_keys(&paths.data_dir);
+        let has_secret = |id: &str, kind: &str| keys.contains_key(&connectors::key_name(id, kind));
+        if path == "/api/connectors" {
+            if method == Method::GET {
+                return json_response(
+                    &json!({ "connectors": connectors::list(&paths.data_dir, has_secret) }),
+                );
+            }
+            if method == Method::POST {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                return match connectors::create(&paths.data_dir, &b, has_secret) {
+                    Ok(r) => {
+                        let mut out = r;
+                        out.insert(
+                            "connectors".into(),
+                            Value::Array(
+                                connectors::list(&paths.data_dir, has_secret)
+                                    .into_iter()
+                                    .map(Value::Object)
+                                    .collect(),
+                            ),
+                        );
+                        json_response(&Value::Object(out))
+                    }
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        let id = path.strip_prefix("/api/connectors/").unwrap_or("");
+        // A malformed id falls through to the generic handler, exactly like Node's regex miss.
+        if connectors::is_connector_id(id) {
+            if !connectors::read(&paths.data_dir)
+                .iter()
+                .any(|c| c.get("id").and_then(Value::as_str) == Some(id))
+            {
+                return json_status(
+                    StatusCode::NOT_FOUND,
+                    &json!({ "error": "Connecteur introuvable." }),
+                );
+            }
+            if method == Method::GET {
+                let view = connectors::list(&paths.data_dir, has_secret)
+                    .into_iter()
+                    .find(|c| c.get("id").and_then(Value::as_str) == Some(id))
+                    .unwrap_or_default();
+                let mut out = Value::Object(view);
+                // A single Notion connector also carries its live status (connector.js status()).
+                if out.get("type").and_then(Value::as_str) == Some("notion") {
+                    let token = out
+                        .get("hasToken")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false);
+                    let meetings = out
+                        .get("meetingsDb")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_owned();
+                    let tasks = out
+                        .get("tasksDb")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_owned();
+                    if let Some(obj) = out.as_object_mut() {
+                        obj.insert(
+                            "notion".into(),
+                            json!({
+                                "connected": token,
+                                "meetingsDb": meetings,
+                                "tasksDb": tasks,
+                                "ready": token && !meetings.is_empty(),
+                            }),
+                        );
+                    }
+                }
+                return json_response(&out);
+            }
+            if method == Method::PUT {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                return match connectors::update(&paths.data_dir, id, &b, has_secret) {
+                    Ok(r) => {
+                        let mut out = r;
+                        out.insert(
+                            "connectors".into(),
+                            Value::Array(
+                                connectors::list(&paths.data_dir, has_secret)
+                                    .into_iter()
+                                    .map(Value::Object)
+                                    .collect(),
+                            ),
+                        );
+                        json_response(&Value::Object(out))
+                    }
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
+            }
+            if method == Method::DELETE {
+                return match connectors::remove(&paths.data_dir, id) {
+                    Ok(r) => {
+                        let mut out = r;
+                        out.insert(
+                            "connectors".into(),
+                            Value::Array(
+                                connectors::list(&paths.data_dir, has_secret)
+                                    .into_iter()
+                                    .map(Value::Object)
+                                    .collect(),
+                            ),
+                        );
+                        json_response(&Value::Object(out))
+                    }
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
     }
 
     // Backup routes.
