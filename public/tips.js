@@ -6,7 +6,9 @@
   const ALL_TIPS = [
     { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Jarvis te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
     { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Jarvis), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
+    { id: "shared-system-speech", text: "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système." },
     { id: "dictate-continuous", text: "Maintiens Ctrl et appuie deux fois sur Windows pour dicter en continu ; un simple Ctrl + Windows l'arrête." },
+    { id: "dictation-no-key", text: "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome." },
     { id: "new-session", text: "Dis « nouvelle session » pour repartir d'une conversation vierge." },
     { id: "interrupt-sphere", text: "Clique sur la sphère pendant que Jarvis parle pour l'interrompre." },
     { id: "history-drawer", text: "Le bouton ☰ en haut à gauche te rend tes anciennes conversations : reprends-les ou supprime-les." },
@@ -88,6 +90,8 @@
     { id: "connectors-many", text: "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte »." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
     { id: "show-me", text: "Jarvis peut te montrer où cliquer : demande « montre-moi comment créer un dossier », il entoure le bon bouton et tu cliques toi-même." },
+    { id: "sphere-mood", text: "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »)." },
+    { id: "mission", text: "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter." },
     { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser »." },
     { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis." },
     { id: "mcp-plugins", text: "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe." },
@@ -179,7 +183,15 @@
     if (busy()) return false;
     noteVersion = info.version;
     $("wn-title").textContent = "Nouveautés de la version " + info.version;
-    $("wn-text").textContent = notes;
+    // Release notes are written in French: outside French, show a translated pointer instead of the raw text (#595)
+    if (typeof LANG !== "undefined" && LANG !== "fr") {
+      const p = $("wn-text");
+      p.textContent = window.tr("Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur") + " ";
+      const a = document.createElement("a");
+      a.href = "https://github.com/jarvis-la-suite/jarvis/releases/tag/v" + info.version;
+      a.target = "_blank"; a.rel = "noopener"; a.textContent = "GitHub";
+      p.appendChild(a);
+    } else $("wn-text").textContent = notes;
     box.classList.add("whatsnew");
     box.hidden = false;
     return true;

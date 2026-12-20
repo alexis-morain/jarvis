@@ -43,7 +43,7 @@ Write-Host '2/4 Icon...'
 
 Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
-  /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
+  /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll /r:System.Speech.dll `
   "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
   "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Actions.cs') (Join-Path $PSScriptRoot 'Assistant.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
@@ -68,6 +68,8 @@ $res = @(
   "/resource:$root\backup.js,backup.js",
   "/resource:$root\gesture-risk.js,gesture-risk.js",
   "/resource:$root\quick-orders.js,quick-orders.js",
+  "/resource:$root\mood.js,mood.js",
+  "/resource:$root\mission.js,mission.js",
   "/resource:$root\activity.js,activity.js",
   "/resource:$root\history-summary.js,history-summary.js",
   "/resource:$root\skills-store.js,skills-store.js",
@@ -78,6 +80,7 @@ $res = @(
   "/resource:$root\disk-usage.js,disk-usage.js",
   "/resource:$root\recorder.js,recorder.js",
   "/resource:$root\stt.js,stt.js",
+  "/resource:$root\native-speech.js,native-speech.js",
   "/resource:$root\summary.js,summary.js",
   "/resource:$root\providers.js,providers.js",
   "/resource:$root\connector.js,connector.js",
@@ -106,6 +109,7 @@ $res = @(
   "/resource:$root\public\index.html,index.html",
   "/resource:$root\public\style.css,style.css",
   "/resource:$root\public\app.js,app.js",
+  "/resource:$root\public\native-speech.js,public-native-speech.js",
   "/resource:$root\public\turn-ui.js,turn-ui.js",
   "/resource:$root\public\local-models-ui.js,local-models-ui.js",
   "/resource:$root\public\backup-ui.js,backup-ui.js",

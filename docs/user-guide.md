@@ -22,6 +22,8 @@ For voice it uses **Google Chrome** (or Microsoft Edge, already on every Windows
 **Mac** (macOS 12 or later, Apple silicon or Intel): see [macOS and Linux](#macos-and-linux).
 **Linux**: see [macOS and Linux](#macos-and-linux).
 
+**Check the download**: every release publishes a [`SHA256SUMS.txt`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/SHA256SUMS.txt) file with the SHA-256 of each installer. Compare it with the one of your file: Windows, `certutil -hashfile Jarvis-Setup.exe SHA256`; Mac and Linux, `shasum -a 256 Jarvis-Setup.exe`. If they differ, the download is incomplete or corrupted: download again.
+
 ## First launch
 Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
 1. **Your language**: Jarvis picks your computer's language; change it here if needed. Its screens, voice, answers and notes follow.

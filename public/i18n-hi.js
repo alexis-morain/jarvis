@@ -503,7 +503,7 @@ I18N_PACKS.hi = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "कंप्यूटर नियंत्रण",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis आपके कंप्यूटर पर काम कर सकता है: ऐप या वेबसाइट खोलना, वेब पर खोजना, दस्तावेज़ डाउनलोड और प्रिंट करना, विंडो पढ़ना, कीबोर्ड चलाना, एक अलग ब्राउज़र चलाना। हर कार्य पहले आपको सुझाया जाता है: क्लिक या आवाज़ से आपकी पुष्टि के बिना कुछ नहीं होता।",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "सावधान: किसी वेब पेज या दस्तावेज़ में छल भरे निर्देश हो सकते हैं। Jarvis उन्हें केवल पाठ मानता है और हमेशा दोबारा पुष्टि माँगता है। केवल ज़रूरी ऐप और फ़ोल्डर की अनुमति दें।",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "सावधान: किसी वेब पेज या दस्तावेज़ में धोखाधड़ी वाली हिदायतें हो सकती हैं। Jarvis उन्हें साधारण पाठ मानता है और कभी नहीं मानता। «स्वायत्त» मोड के बाहर वह हमेशा दोबारा पुष्टि माँगता है। केवल वही ऐप और फ़ोल्डर की अनुमति दें जिनकी आपको ज़रूरत है।",
     "Activer le contrôle de l'ordinateur": "कंप्यूटर नियंत्रण चालू करें",
     "Ce que Jarvis peut faire": "Jarvis क्या कर सकता है",
     "Ouvrir une appli, un dossier, un fichier ou un site": "ऐप, फ़ोल्डर, फ़ाइल या वेबसाइट खोलना",
@@ -825,7 +825,7 @@ I18N_PACKS.hi = {
     "Revoir le mini-tuto": "मिनी-ट्यूटोरियल फिर से देखें",
     // guided first launch (welcome.js)
     "Bienvenue !": "स्वागत है!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "चार छोटे कदम, और Jarvis आपको जवाब देने के लिए तैयार है।",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "पाँच छोटे कदम, और Jarvis आपको जवाब देने के लिए तैयार है।",
     "Télécharger Google Chrome": "Google Chrome डाउनलोड करें",
     "Ta langue": "आपकी भाषा",
     "Continuer": "आगे बढ़ें",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "अनुमत फ़ोल्डरों में फ़ाइलें बनाने या बदलने वाला काम तुरंत चलता है; बाकी पूछा जाता है।",
   "Intelligent : demander pour les actions risquées": "स्मार्ट: जोखिम वाली कार्रवाइयों के लिए पूछें",
   "Autonome : tout autoriser": "स्वायत्त: सब कुछ अनुमति दें",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "कुछ नहीं पूछा जाता। केवल उन कामों के लिए जिन पर आप नज़र रखते हैं।",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "कुछ भी नहीं पूछा जाता, यहाँ तक कि पेज या विंडो पढ़ने के बाद भी। इसे केवल उन कामों के लिए रखें जिन पर आप नज़र रखते हैं।",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "स्वायत्त मोड: Jarvis और एजेंट बिना पूछे कमांड चला और काम कर सकते हैं। « कभी नहीं » सूची अद्यतन रखें।",
 });
 Object.assign(I18N_PACKS.hi.strings, {
@@ -2886,4 +2886,59 @@ Object.assign(I18N_PACKS.hi.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (सदस्यता) लॉग इन नहीं है। टर्मिनल में “codex” खोलो, एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (सदस्यता): CLI “claude” इस कंप्यूटर पर इंस्टॉल नहीं है। इसे इंस्टॉल करो, टर्मिनल में एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (सदस्यता): CLI “codex” इस कंप्यूटर पर इंस्टॉल नहीं है। इसे इंस्टॉल करो, टर्मिनल में एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
+  "Reconnaissance vocale de Windows": "Windows वाक् पहचान",
+  "Reconnaissance vocale de macOS": "macOS वाक् पहचान",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "इस भाषा के लिए Windows वाक् पहचान इंस्टॉल नहीं है। इसे Windows सेटिंग्स में इंस्टॉल करें।",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "माइक्रोफ़ोन की अनुमति नहीं मिली। अपने सिस्टम की गोपनीयता सेटिंग्स में इसकी अनुमति दें।",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "वाक् पहचान की अनुमति नहीं मिली। अपने सिस्टम की गोपनीयता सेटिंग्स में इसकी अनुमति दें।",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "सिस्टम वाक् पहचान काम नहीं कर पाई। माइक्रोफ़ोन जाँचें और फिर कोशिश करें।",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Windows और macOS पर डिक्टेशन, हैंड्स-फ़्री और Assistant एक ही सिस्टम वाक् पहचान का उपयोग करते हैं।",
+  "Chez Apple": "Apple पर",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.hi.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "जवाब का मसौदा बनाने के लिए उसे अपनी विंडो दिखाएँ।",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "किसी अन्य ऐप में Ctrl + Win दबाए रखें: Jarvis आपका बोला हुआ लिखकर साफ़ कर देगा।",
+  "Assistant personnel": "निजी सहायक",
+  "Recherche web": "वेब खोज",
+  "Rédaction": "लेखन",
+  "Bidouille": "जुगाड़",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "वेब पर खोजकर तथ्यों के साथ, स्रोत सहित जवाब देता है।",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "आपके अंदाज़ में कॉपी करने के लिए तैयार ईमेल, संदेश और दस्तावेज़ लिखता है।",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "आपके कंप्यूटर के टूल से आपकी फ़ाइलें बदलता और रूपांतरित करता है।",
+  "Réglages IA de l'app": "ऐप की AI सेटिंग",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis अपडेट हो गया है। रिलीज़ नोट्स फ्रेंच में हैं: आप उन्हें यहाँ पढ़ सकते हैं",
+  "Les autres": "अन्य लोग",
+  "Participants": "प्रतिभागी",
+  "participant": "प्रतिभागी",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Interlocuteur (\\d+)$": "वक्ता $1",
+});
+// #523
+Object.assign(I18N_PACKS.hi.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "गोले का रंग उत्तर के भाव के अनुसार बदलता है (शांत, खुश, जिज्ञासु, माफ़, सतर्क)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "गोला Jarvis के भाव का रंग लेता है: शांत, खुश, जिज्ञासु, माफ़, सतर्क (सेटिंग्स > सामान्य, «Assistant»)।",
+});
+// #529
+Object.assign(I18N_PACKS.hi.strings, {
+  "J'agis sur l'ordinateur…": "कंप्यूटर पर कार्य कर रहा हूँ…",
+});
+// #529
+Object.assign(I18N_PACKS.hi.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "«स्वायत्त» मोड में Assistant को कोई लक्ष्य दें: Jarvis विंडो पर काम करता है, उसे फिर से पढ़ता है और जाँचता है; माउस छूने पर रुकता है, दो बार Esc से बंद होता है।",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "तुरंत कोई AI जोड़ने का मन नहीं?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "आप बिना खाते और बिना कुंजी के Chrome की वाक् पहचान से एक वाक्य लिखवा सकते हैं।",
+  "Essayer la dictée": "डिक्टेशन आज़माएँ",
+  "Essaie tout de suite": "अभी आज़माएँ",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "न खाता, न कुंजी: क्लिक करें और एक वाक्य बोलें। Chrome की वाक् पहचान जो सुनती है उसे आपके कंप्यूटर पर लिखती है।",
+  "Dicter une phrase": "एक वाक्य बोलें",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "जब चाहें AI जोड़ सकते हैं (कुंजी, सदस्यता, इस PC पर Ollama या Whisper) सेटिंग्स > आर्टिफ़िशियल इंटेलिजेंस में: वह लिखे हुए पाठ को भी ठीक करेगा।",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ लिख गया: बिना खाते और कुंजी के डिक्टेशन का यही नतीजा है।",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "मैं सुन रहा हूँ… कोई वाक्य बोलें, जैसे: «कल सुबह 9 बजे प्लंबर को फ़ोन करने की याद दिलाना»।",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI जोड़े बिना भी डिक्टेशन चलता है: Jarvis Chrome की वाक् पहचान से आपकी बात लिखता है।",
 });

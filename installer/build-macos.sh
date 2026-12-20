@@ -56,14 +56,16 @@ cat >"$APP/Contents/Info.plist" <<EOF
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>LSUIElement</key><true/>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>NSMicrophoneUsageDescription</key><string>Jarvis records your microphone during the meetings you choose to record, to transcribe them.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Jarvis listens to your microphone when you dictate, use hands-free mode or record a meeting.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Jarvis uses Apple speech recognition to turn your speech into text.</string>
 </dict>
 </plist>
 EOF
 # The sentence macOS shows when Jarvis first asks for the microphone, in French on a French Mac.
 mkdir -p "$RES/fr.lproj"
 cat >"$RES/fr.lproj/InfoPlist.strings" <<'EOF'
-"NSMicrophoneUsageDescription" = "Jarvis enregistre ton micro pendant les réunions que tu choisis d'enregistrer, pour les transcrire.";
+"NSMicrophoneUsageDescription" = "Jarvis écoute ton micro quand tu dictes, utilises le mode mains libres ou enregistres une réunion.";
+"NSSpeechRecognitionUsageDescription" = "Jarvis utilise la reconnaissance vocale d'Apple pour transformer ta voix en texte.";
 EOF
 ICONSET="$BUILD/Jarvis.iconset"
 mkdir -p "$ICONSET"

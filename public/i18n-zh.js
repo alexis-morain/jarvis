@@ -503,7 +503,7 @@ I18N_PACKS.zh = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "电脑控制",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis 可以在你的电脑上操作：打开应用或网站、网页搜索、下载并打印文档、读取窗口、使用键盘、操控一个独立的浏览器。每个操作都会先向你提出：在你点击或语音确认之前，什么都不会发生。",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "注意：网页或文档可能含有陷阱指令。Jarvis 只把它们当作普通文本，并总会再次请你确认。只允许你需要的应用和文件夹。",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：网页或文档可能包含带有陷阱的指令。Jarvis 只把它们当作普通文本，绝不遵从。在「自主」模式之外，它总会再次要求你确认。只授权你需要的应用和文件夹。",
     "Activer le contrôle de l'ordinateur": "开启电脑控制",
     "Ce que Jarvis peut faire": "Jarvis 可以做的事",
     "Ouvrir une appli, un dossier, un fichier ou un site": "打开应用、文件夹、文件或网站",
@@ -825,7 +825,7 @@ I18N_PACKS.zh = {
     "Revoir le mini-tuto": "重新查看迷你教程",
     // guided first launch (welcome.js)
     "Bienvenue !": "欢迎！",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "只需四个简单步骤，Jarvis 就能回答你了。",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "只需五个简单步骤，Jarvis 就能回答你了。",
     "Télécharger Google Chrome": "下载 Google Chrome",
     "Ta langue": "你的语言",
     "Continuer": "继续",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "在允许的文件夹中创建或修改文件的操作立即执行，其余的会询问。",
   "Intelligent : demander pour les actions risquées": "智能：仅对有风险的操作询问",
   "Autonome : tout autoriser": "自主：全部允许",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "不再询问。仅用于你在旁监督的任务。",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "不会询问任何内容，即使在读完网页或窗口之后。仅用于你会盯着的任务。",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "自主模式：Jarvis 和智能体可以不经询问运行命令并执行操作。请及时更新“禁止”列表。",
 });
 Object.assign(I18N_PACKS.zh.strings, {
@@ -2886,4 +2886,59 @@ Object.assign(I18N_PACKS.zh.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT（订阅）未登录。请在终端中打开“codex”，登录一次，然后重试。",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude（订阅）：此电脑上未安装 CLI“claude”。请安装它，在终端中登录一次，然后重试。",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT（订阅）：此电脑上未安装 CLI“codex”。请安装它，在终端中登录一次，然后重试。",
+  "Reconnaissance vocale de Windows": "Windows 语音识别",
+  "Reconnaissance vocale de macOS": "macOS 语音识别",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Windows 未安装此语言的语音识别。请在 Windows 设置中安装。",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "麦克风访问被拒绝。请在系统隐私设置中允许访问。",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "语音识别访问被拒绝。请在系统隐私设置中允许访问。",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "系统语音识别失败。请检查麦克风后重试。",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "在 Windows 和 macOS 上，听写、免提模式和 Assistant 共用系统语音识别。",
+  "Chez Apple": "由 Apple 处理",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.zh.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "把你的窗口给他看，让他起草回复。",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "在其他应用中按住 Ctrl + Win：Jarvis 会输入并整理你口述的内容。",
+  "Assistant personnel": "个人助理",
+  "Recherche web": "网络搜索",
+  "Rédaction": "写作",
+  "Bidouille": "动手改造",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "在网上搜索，并带着来源用事实回答。",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "用你的语气写好可直接复制的邮件、消息和文档。",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "用你电脑上的工具转换和处理你的文件。",
+  "Réglages IA de l'app": "应用的 AI 设置",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis 已更新。版本说明是法语的：你可以在这里阅读",
+  "Les autres": "其他人",
+  "Participants": "参会者",
+  "participant": "参会者",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Interlocuteur (\\d+)$": "发言者 $1",
+});
+// #523
+Object.assign(I18N_PACKS.zh.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "球体颜色随回答的情绪变化（平静、开心、好奇、抱歉、警觉）",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "球体会呈现 Jarvis 情绪的颜色：平静、开心、好奇、抱歉或警觉（设置 > 通用，「Assistant」）。",
+});
+// #529
+Object.assign(I18N_PACKS.zh.strings, {
+  "J'agis sur l'ordinateur…": "正在操作电脑…",
+});
+// #529
+Object.assign(I18N_PACKS.zh.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "在「自主」模式下，给 Assistant 一个目标：Jarvis 会在窗口中操作、重新读取并核实；碰鼠标即暂停，双击 Esc 停止。",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "暂时不想接入 AI？",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "不用账号和密钥，直接用 Chrome 的语音识别听写一句话。",
+  "Essayer la dictée": "试试听写",
+  "Essaie tout de suite": "马上试试",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "无需账号，无需密钥：点击并说出一句话。Chrome 的语音识别会把它听到的内容写在你的电脑上。",
+  "Dicter une phrase": "听写一句话",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "以后可以在 设置 > 人工智能 中接入 AI（密钥、订阅、本机的 Ollama 或 Whisper）：它还会修正听写的文字。",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ 写好了：这就是听写的结果，无需账号和密钥。",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "我在听……说一句话试试，例如：“提醒我明天上午 9 点给水管工打电话”。",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "即使没有接入 AI，听写也能用：Jarvis 用 Chrome 的语音识别记下你说的话。",
 });

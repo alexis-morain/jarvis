@@ -119,6 +119,32 @@ Pour vérifier les mises à jour, Jarvis pose aussi une question anonyme à GitH
 **Avec une clé Gemini gratuite, Google peut utiliser ce que tu lui envoies pour améliorer ses produits.** Pour des sujets sensibles, transcris sur ton ordinateur,
 prends une clé payante, ou n'enregistre pas.
 
+## Combien ça coûte ?
+
+Jarvis est gratuit ; seuls les services d'IA que tu branches peuvent être payants. Montants en dollars, relevés en décembre 2026 aux adresses publiques de chaque
+fournisseur ([Gemini](https://ai.google.dev/gemini-api/docs/pricing), [Groq](https://console.groq.com/docs/models), [Mistral](https://mistral.ai/pricing/api/),
+[OpenAI](https://developers.openai.com/api/docs/pricing), [Claude](https://claude.com/pricing), [ChatGPT](https://chatgpt.com/pricing/)) — à revérifier à chaque
+changement de prix, les tarifs bougent souvent.
+
+| Fournisseur | 1 h de réunion | Une journée de dialogue |
+|---|---|---|
+| Gemini, clé gratuite | 0 $ (dans les quotas) | 0 $ (dans les quotas) |
+| Gemini, clé payante (`gemini-3.8-flash`) | ≈ 0,10 $ | ≈ 0,08 $ |
+| Groq (`whisper-large-v3-turbo` + `gpt-oss-120b`) | ≈ 0,04 $ | ≈ 0,01 $ |
+| Mistral (Voxtral + Small 4) | ≈ 0,21 $ | ≈ 0,01 $ |
+| OpenAI (`whisper-1` + GPT-6 Luna) | ≈ 0,37 $ | ≈ 0,01 $ |
+| Claude, clé API (Sonnet 5.5, transcription via Groq) | ≈ 0,09 $ | ≈ 0,20 $ |
+| Abonnement Claude Pro ou ChatGPT Plus (≈ 20 $/mois) | 0 $ par appel, dans les limites d'usage | idem |
+| Ollama ou Ce PC | 0 $ + électricité | 0 $ + électricité |
+
+**Les hypothèses** : une réunion d'une heure = une heure d'audio transcrit + un résumé (environ 15 000 tokens lus, 2 000 écrits) ; une journée de dialogue = 30 échanges
+(environ 50 000 tokens lus, 10 000 écrits) ; l'audio compte environ 32 tokens par seconde chez Gemini (une heure ≈ 115 000 tokens). Le tarif Gemini payant est le tarif
+d'introduction de `gemini-3.8-flash` (0,75 $ / 3,75 $ le million de tokens), double à partir de janvier 2027. Groq transcrit gratuitement dans la limite de ses quotas
+quotidiens. Claude ne transcrit pas l'audio : la transcription passe par un autre service (Groq ici, 0,04 $). Les abonnements se paient au mois : utilisés tous les
+jours, ils reviennent à ≈ 0,65 $ par jour. Sur ton ordinateur (Ollama pour répondre, Ce PC pour transcrire), l'électricité d'une heure de transcription revient à
+≈ 0,05–0,10 $ (0,3 kWh) ; le prix de l'ordinateur n'est pas compté. Les quotas gratuits et les modèles par défaut évoluent : Jarvis en utilise d'autres si l'un
+atteint sa limite.
+
 ## Et en plus, un assistant vocal
 
 Entre deux réunions, Jarvis reste à portée de voix :
@@ -191,7 +217,7 @@ Dans **Réglages > Intelligence artificielle**, tu ranges leurs modèles pour la
 ![Choisir l'IA dans les réglages](docs/screenshots/settings.png)
 
 **Faut-il savoir coder ?**
-Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, lis [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
+Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, lis [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais). Pour savoir quoi faire cette semaine : [ROADMAP.md](ROADMAP.md). Les rôles et le chemin pour devenir mainteneur sont dans [GOVERNANCE.md](GOVERNANCE.md).
 
 **Quelque chose ne marche pas ?**
 [Ouvre une issue](https://github.com/jarvis-la-suite/jarvis/issues/new/choose) et décris ce qui s'est passé.

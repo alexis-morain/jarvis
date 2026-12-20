@@ -178,6 +178,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Parle à Jarvis ou écris-lui : il répond et agit pour toi.": "Talk or write to Jarvis: it answers and acts for you.",
     "Écris ou dicte tes notes personnelles, rangées au même endroit.": "Write or dictate your personal notes, all kept in one place.",
     "Découpe une tâche en étapes et reste concentré, minuteur compris.": "Break a task into steps and stay focused, timer included.",
+    "Montre-lui ta fenêtre pour rédiger un brouillon.": "Show it your window to draft a reply.",
+    "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Hold Ctrl + Win in another app: Jarvis types and cleans up what you dictate.",
+    "Assistant personnel": "Personal assistant",
+    "Recherche web": "Web search", "Rédaction": "Writing", "Bidouille": "Tinkering",
+    "Cherche sur le web et répond avec les faits, sources à l'appui.": "Searches the web and answers with the facts, sources included.",
+    "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Writes e-mails, messages and documents ready to copy, in your tone.",
+    "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Converts and transforms your files with your computer's tools.",
+    "Réglages IA de l'app": "App AI settings",
+    "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis has been updated. The release notes are written in French: you can read them on",
     "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "The house button at the top left opens the home page: every tab as a card, with one sentence each.",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "For an agent, pick a time that comes back: “every day at 8:00”, “on weekdays at 18:00”…",
@@ -527,7 +536,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Computer control",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis can act on your computer: open an app or a website, search the web, download and print a document, read a window, use the keyboard, drive a separate browser. Each action is proposed to you first: nothing happens until you confirm, with a click or by voice.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Careful: a web page or a document can hide booby-trapped instructions. Jarvis treats them as plain text and always asks you to confirm again. Only allow the apps and folders you need.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Warning: a web page or a document may contain booby-trapped instructions. Jarvis treats them as plain text and never follows them. Outside the “Autonomous” mode, it always asks you to confirm again. Only allow the apps and folders you need.",
     "Activer le contrôle de l'ordinateur": "Turn on computer control",
     "Ce que Jarvis peut faire": "What Jarvis can do",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Open an app, a folder, a file or a website",
@@ -850,7 +859,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Revoir le mini-tuto": "Replay the mini-tutorial",
     // guided first launch (welcome.js)
     "Bienvenue !": "Welcome!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Four quick steps and Jarvis is ready to answer you.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Five quick steps and Jarvis is ready to answer you.",
     "Télécharger Google Chrome": "Download Google Chrome",
     "Ta langue": "Your language",
     "Continuer": "Continue",
@@ -952,7 +961,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune session pour l'instant. Parlez à Jarvis, vos conversations apparaîtront ici.": "No sessions yet. Talk to Jarvis and your conversations will appear here.",
     "Supprimer définitivement cette session ?": "Delete this session permanently?",
     "Nouvelle note": "New note", "Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.": "A note records your microphone (you) and your PC's sound (the others). Remember to tell the participants.",
-    "Moi": "Me", "La synthèse": "The summary", "La transcription": "The transcript", "Mes notes": "My notes", "Tout (synthèse, notes, transcription)": "Everything (summary, notes, transcript)",
+    "Moi": "Me", "Les autres": "The others", "Participants": "Participants", "participant": "participant",
+    "La synthèse": "The summary", "La transcription": "The transcript", "Mes notes": "My notes", "Tout (synthèse, notes, transcription)": "Everything (summary, notes, transcript)",
     "Envoyer vers": "Send to", "‹ Envoyer vers": "‹ Send to", "Envoyer vers…": "Send to…", "Destinataire": "Recipient", "Objet": "Subject",
     "Créer les tâches dans Notion": "Create the tasks in Notion", "Ranger cette réunion dans Notion": "File this meeting in Notion", "Nouvelle page": "New page",
     "Réunion déjà préparée": "Already prepared meeting", "Réunion préparée": "Prepared meeting", "ou colle son lien Notion": "or paste its Notion link",
@@ -1644,7 +1654,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "What creates or changes files in the allowed folders runs at once; the rest is asked.",
     "Intelligent : demander pour les actions risquées": "Smart: ask for risky actions",
     "Autonome : tout autoriser": "Autonomous: allow everything",
-    "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "Nothing is asked. Keep it for tasks you watch.",
+    "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "Nothing is asked, even after reading a page or a window. Keep it for tasks you are watching.",
     "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Autonomous mode: Jarvis and the agents can run commands and act without asking you. Keep the “Never” list up to date.",
     "Toujours là ? Rien n'est entendu depuis": "Still there? Nothing heard for",
     "l'écoute s'arrêtera seule à": "listening will stop by itself at",
@@ -1814,7 +1824,11 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je lis ce qu'il me faut…": "Reading what I need…",
     "Je cherche sur le web…": "Searching the web…",
     "Je lis une page web…": "Reading a web page…",
+    "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "The sphere's colour follows the mood of the answer (calm, happy, curious, sorry, alert)",
+    "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "The sphere takes the colour of Jarvis's mood: calm, happy, curious, sorry or alert (Settings > General, “Assistant”).",
+    "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "In “Autonomous” mode, give the Assistant an objective: Jarvis acts on the window, reads it again and checks; touch the mouse to pause, double Escape to stop.",
     "Je lis ta fenêtre…": "Reading your window…",
+    "J'agis sur l'ordinateur…": "Acting on the computer…",
     "Je lis le presse-papiers…": "Reading the clipboard…",
     "Je lis la page du navigateur…": "Reading the browser page…",
     "Je cherche dans tes réunions…": "Searching your meetings…",
@@ -2240,6 +2254,25 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (subscription) is not signed in. Open “codex” in a terminal, sign in once, then try again.",
     "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (subscription): the “claude” CLI is not installed on this computer. Install it, sign in once in the terminal, then try again.",
     "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (subscription): the “codex” CLI is not installed on this computer. Install it, sign in once in the terminal, then try again.",
+    "Reconnaissance vocale de Windows": "Windows speech recognition",
+    "Reconnaissance vocale de macOS": "macOS speech recognition",
+    "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Windows has no speech recognizer installed for this language. Install its speech recognition in Windows Settings.",
+    "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Microphone access was denied. Allow it in your system privacy settings.",
+    "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Speech recognition access was denied. Allow it in your system privacy settings.",
+    "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "System speech recognition failed. Check the microphone and try again.",
+    "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "On Windows and macOS, Dictation, hands-free mode and Assistant share the system speech recognizer.",
+    "Chez Apple": "At Apple",
+    // keyless first try: dictation through Chrome (#585)
+    "Pas envie de brancher une IA tout de suite ?": "Don't feel like connecting an AI right now?",
+    "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "You can already dictate a sentence with no account and no key, using Chrome's speech recognition.",
+    "Essayer la dictée": "Try dictation",
+    "Essaie tout de suite": "Try it right now",
+    "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "No account, no key: click, then dictate a sentence. Chrome's speech recognition writes down what it hears, on your computer.",
+    "Dicter une phrase": "Dictate a sentence",
+    "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Connect an AI whenever you like (key, subscription, Ollama or Whisper on this PC) in Settings > Artificial intelligence: it will also clean up dictated text.",
+    "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ There it is: that's what dictation gives you, with no account and no key.",
+    "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Listening… say a sentence, for example: “Remind me to call the plumber tomorrow at 9.”",
+    "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Even without an AI connected, dictation works: Jarvis writes down what you say using Chrome's speech recognition.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2418,6 +2451,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^(.+) · ([\d.,]+) (Go|Mo)$/, (m, a, n, u) => a + " · " + n + (u === "Go" ? " GB" : " MB")],
     [/^Rappel prévu à (.+?) : (.+) \(fenêtre de Jarvis ouverte\)$/, "Reminder set for $1: $2 (Jarvis window open)"],
     [/^Nouveautés de la version (.+)$/, "What's new in version $1"],
+    [/^Interlocuteur (\d+)$/, "Speaker $1"],
     [/^Rappel manqué : (.+)$/, "Missed reminder: $1"], [/^Rappel : (.+)$/, "Reminder: $1"], [/^Rappel (\d.+?) · (.+)$/, "Reminder $1 · $2"],
     [/^Minuteur lancé : (.+), (.+) min$/, "Timer started: $1, $2 min"],
     [/^C'est l'heure ! Le minuteur « (.+) » est terminé\.$/, "Time's up! The “$1” timer is done."],
@@ -2485,7 +2519,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
   if (LANG === "fr") return;
 
   // never translate the user's own content
-  const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #note-summary, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';
+  // #summary-body (the notes themselves) is skipped, not the whole card: its header and legend are interface text (#595)
+  const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';
   const ATTRS = ["placeholder", "title", "aria-label"];
   const skip = (el) => !el || (el.closest && el.closest(SKIP));
   // labels (placeholder, tooltip) are always interface text, even on a text box or inside the transcript;

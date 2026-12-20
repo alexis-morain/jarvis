@@ -30,10 +30,23 @@ create)
     echo "::warning title=No macOS installer::No earlier $DMG to attach: the macOS download link is broken until the macOS job succeeds."
   fi
   # the text of --notes goes above the generated notes
+  # One SHA-256 line per asset (#586): the names in the file are the asset names, so the
+  # `#label` of a reused .dmg is dropped.
+  : >dist/SHA256SUMS.txt
+  for f in "$@"; do
+    (cd "$(dirname "${f%%#*}")" && sha256sum "$(basename "${f%%#*}")") >>dist/SHA256SUMS.txt
+  done
+  set -- "$@" dist/SHA256SUMS.txt
   gh release create "$TAG" "$@" --generate-notes --notes "$notes"
   ;;
 macos)
   gh release upload "$TAG" "dist/$DMG" --clobber
+  # The .dmg of this release replaced the reused one: rewrite its line in the checksums file (#586).
+  gh release download "$TAG" --pattern SHA256SUMS.txt --dir dist --clobber >/dev/null 2>&1 || true
+  grep -vF "  $DMG" dist/SHA256SUMS.txt >dist/SHA256SUMS.tmp 2>/dev/null || : >dist/SHA256SUMS.tmp
+  (cd dist && sha256sum "$DMG") >>dist/SHA256SUMS.tmp
+  mv dist/SHA256SUMS.tmp dist/SHA256SUMS.txt
+  gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
   # two steps: a failed read must stop here, not empty the notes
   gh release view "$TAG" --json body --jq .body >dist/body.md
   grep -vF "$NOTE" dist/body.md >dist/notes.md || true

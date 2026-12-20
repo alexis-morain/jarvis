@@ -479,7 +479,7 @@ I18N_PACKS.it = {
     "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "Quota dell'IA raggiunta: vedi l'avviso sulla sua scheda, qui sopra",
     "Contrôle de l'ordinateur": "Controllo del computer",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis può agire sul tuo computer: aprire un'app o un sito, cercare sul web, scaricare e stampare un documento, leggere una finestra, usare la tastiera, pilotare un browser separato. Ogni azione ti viene prima proposta: non succede nulla prima della tua conferma, con un clic o a voce.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Attenzione: una pagina web o un documento può contenere istruzioni trappola. Jarvis le tratta come semplice testo e ti chiede sempre di confermare. Autorizza solo le app e le cartelle di cui hai bisogno.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Attenzione: una pagina web o un documento può contenere istruzioni trappola. Jarvis le tratta come semplice testo e non le segue mai. Al di fuori della modalità «Autonomo», ti chiede sempre di confermare. Autorizza solo le app e le cartelle di cui hai bisogno.",
     "Activer le contrôle de l'ordinateur": "Attiva il controllo del computer",
     "Ce que Jarvis peut faire": "Cosa può fare Jarvis",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Aprire un'app, una cartella, un file o un sito",
@@ -795,7 +795,7 @@ I18N_PACKS.it = {
     "Suivant": "Avanti",
     "Revoir le mini-tuto": "Rivedi il mini-tutorial",
     "Bienvenue !": "Benvenuto!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Quattro piccoli passaggi e Jarvis è pronto a risponderti.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Cinque piccoli passaggi e Jarvis è pronto a risponderti.",
     "Télécharger Google Chrome": "Scarica Google Chrome",
     "Ta langue": "La tua lingua",
     "Continuer": "Continua",
@@ -2132,7 +2132,7 @@ Object.assign(I18N_PACKS.it.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "Ciò che crea o modifica file nelle cartelle consentite parte subito; il resto viene chiesto.",
   "Intelligent : demander pour les actions risquées": "Intelligente: chiedere per le azioni rischiose",
   "Autonome : tout autoriser": "Autonomo: consentire tutto",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "Non viene chiesto nulla. Da riservare ai compiti che sorvegli.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "Non viene chiesto nulla, nemmeno dopo aver letto una pagina o una finestra. Riservalo alle attività che sorvegli.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Modalità autonoma: Jarvis e gli agenti possono eseguire comandi e agire senza chiederti. Tieni aggiornata la lista «Mai».",
 });
 Object.assign(I18N_PACKS.it.strings, {
@@ -2760,4 +2760,59 @@ Object.assign(I18N_PACKS.it.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (abbonamento) non è connesso. Apri «codex» in un terminale, accedi una volta, poi riprova.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (abbonamento): la CLI «claude» non è installata su questo computer. Installala, accedi una volta nel terminale, poi riprova.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (abbonamento): la CLI «codex» non è installata su questo computer. Installala, accedi una volta nel terminale, poi riprova.",
+  "Reconnaissance vocale de Windows": "Riconoscimento vocale di Windows",
+  "Reconnaissance vocale de macOS": "Riconoscimento vocale di macOS",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Per questa lingua non è installato alcun riconoscitore vocale di Windows. Installalo nelle Impostazioni di Windows.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "L’accesso al microfono è stato negato. Consentilo nelle impostazioni della privacy del sistema.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "L’accesso al riconoscimento vocale è stato negato. Consentilo nelle impostazioni della privacy del sistema.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "Il riconoscimento vocale del sistema non ha funzionato. Controlla il microfono e riprova.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Su Windows e macOS, Dettatura, vivavoce e Assistant condividono il riconoscimento vocale del sistema.",
+  "Chez Apple": "Da Apple",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.it.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "Mostragli la tua finestra per preparare una bozza di risposta.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Tieni premuto Ctrl + Win in un'altra app: Jarvis scrive e ripulisce ciò che detti.",
+  "Assistant personnel": "Assistente personale",
+  "Recherche web": "Ricerca web",
+  "Rédaction": "Scrittura",
+  "Bidouille": "Fai da te",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "Cerca sul web e risponde con i fatti, fonti incluse.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Scrive e-mail, messaggi e documenti pronti da copiare, nel tuo tono.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Converte e trasforma i tuoi file con gli strumenti del tuo computer.",
+  "Réglages IA de l'app": "Impostazioni IA dell'app",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis è stato aggiornato. Le note di versione sono in francese: puoi leggerle su",
+  "Les autres": "Gli altri",
+  "Participants": "Partecipanti",
+  "participant": "partecipante",
+});
+Object.assign(I18N_PACKS.it.rules, {
+  "^Interlocuteur (\\d+)$": "Interlocutore $1",
+});
+// #523
+Object.assign(I18N_PACKS.it.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "Il colore della sfera cambia in base all'umore della risposta (calmo, contento, curioso, dispiaciuto, allerta)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "La sfera prende il colore dell'umore di Jarvis: calmo, contento, curioso, dispiaciuto o allerta (Impostazioni > Generale, «Assistant»).",
+});
+// #529
+Object.assign(I18N_PACKS.it.strings, {
+  "J'agis sur l'ordinateur…": "Agisco sul computer…",
+});
+// #529
+Object.assign(I18N_PACKS.it.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "In modalità «Autonomo», dai un obiettivo all'Assistant: Jarvis agisce sulla finestra, la rilegge e verifica; tocca il mouse per mettere in pausa, doppio Esc per fermare.",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.it.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "Non hai voglia di collegare un'IA subito?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "Puoi già dettare una frase senza account né chiave, con il riconoscimento vocale di Chrome.",
+  "Essayer la dictée": "Prova la dettatura",
+  "Essaie tout de suite": "Provalo subito",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "Nessun account, nessuna chiave: fai clic e detta una frase. Il riconoscimento vocale di Chrome scrive ciò che sente, sul tuo computer.",
+  "Dicter une phrase": "Dettare una frase",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Collegherai un'IA quando vuoi (chiave, abbonamento, Ollama o Whisper su questo PC) in Impostazioni > Intelligenza artificiale: correggerà anche il testo dettato.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ Ecco fatto: questo è ciò che dà la dettatura, senza account né chiave.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Ti ascolto… di' una frase, per esempio: «Ricordami di chiamare l'idraulico domani alle 9».",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Anche senza un'IA collegata, la dettatura funziona: Jarvis scrive ciò che dici con il riconoscimento vocale di Chrome.",
 });

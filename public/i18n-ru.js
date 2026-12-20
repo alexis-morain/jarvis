@@ -503,7 +503,7 @@ I18N_PACKS.ru = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Управление компьютером",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis может действовать на вашем компьютере: открыть приложение или сайт, искать в интернете, скачать и распечатать документ, прочитать окно, пользоваться клавиатурой, управлять отдельным браузером. Каждое действие сначала предлагается вам: ничего не происходит без вашего подтверждения, щелчком или голосом.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Внимание: веб-страница или документ могут содержать ловушки-инструкции. Jarvis считает их обычным текстом и всегда просит подтвердить ещё раз. Разрешайте только нужные приложения и папки.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Внимание: веб-страница или документ могут содержать ловушки-инструкции. Jarvis считает их обычным текстом и никогда им не следует. Вне режима «Автономный» он всегда снова просит подтверждения. Разрешай только нужные тебе приложения и папки.",
     "Activer le contrôle de l'ordinateur": "Включить управление компьютером",
     "Ce que Jarvis peut faire": "Что может делать Jarvis",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Открыть приложение, папку, файл или сайт",
@@ -825,7 +825,7 @@ I18N_PACKS.ru = {
     "Revoir le mini-tuto": "Пройти мини-обучение ещё раз",
     // guided first launch (welcome.js)
     "Bienvenue !": "Добро пожаловать!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Четыре коротких шага — и Jarvis готов вам отвечать.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Пять коротких шагов — и Jarvis готов вам отвечать.",
     "Télécharger Google Chrome": "Скачать Google Chrome",
     "Ta langue": "Ваш язык",
     "Continuer": "Продолжить",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "То, что создаёт или меняет файлы в разрешённых папках, запускается сразу; остальное запрашивается.",
   "Intelligent : demander pour les actions risquées": "Умный: спрашивать о рискованных действиях",
   "Autonome : tout autoriser": "Автономный: разрешить всё",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "Ничего не спрашивается. Только для задач, за которыми ты следишь.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "Ничего не спрашивается, даже после чтения страницы или окна. Оставляй только для задач, за которыми следишь.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Автономный режим: Jarvis и агенты могут запускать команды и действовать без вопросов. Следи за списком «Никогда».",
 });
 Object.assign(I18N_PACKS.ru.strings, {
@@ -2886,4 +2886,59 @@ Object.assign(I18N_PACKS.ru.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (подписка): вход не выполнен. Открой «codex» в терминале, войди один раз и попробуй снова.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (подписка): CLI «claude» не установлен на этом компьютере. Установи его, войди один раз в терминале и попробуй снова.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (подписка): CLI «codex» не установлен на этом компьютере. Установи его, войди один раз в терминале и попробуй снова.",
+  "Reconnaissance vocale de Windows": "Распознавание речи Windows",
+  "Reconnaissance vocale de macOS": "Распознавание речи macOS",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Для этого языка не установлен модуль распознавания речи Windows. Установите его в параметрах Windows.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Доступ к микрофону запрещён. Разрешите его в настройках конфиденциальности системы.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Доступ к распознаванию речи запрещён. Разрешите его в настройках конфиденциальности системы.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "Системное распознавание речи не сработало. Проверьте микрофон и попробуйте снова.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "В Windows и macOS диктовка, режим громкой связи и Assistant используют одно системное распознавание речи.",
+  "Chez Apple": "У Apple",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.ru.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "Покажи ему своё окно, чтобы составить черновик ответа.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Удерживай Ctrl + Win в другом приложении: Jarvis напишет и приберёт продиктованное.",
+  "Assistant personnel": "Личный ассистент",
+  "Recherche web": "Поиск в интернете",
+  "Rédaction": "Тексты",
+  "Bidouille": "Мастер на все руки",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "Ищет в интернете и отвечает по фактам, с источниками.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Пишет письма, сообщения и документы, готовые к копированию, в твоём тоне.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Конвертирует и преобразует файлы инструментами твоего компьютера.",
+  "Réglages IA de l'app": "Настройки ИИ приложения",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis обновлён. Заметки о версии написаны по-французски: их можно прочитать на",
+  "Les autres": "Остальные",
+  "Participants": "Участники",
+  "participant": "участник",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Interlocuteur (\\d+)$": "Собеседник $1",
+});
+// #523
+Object.assign(I18N_PACKS.ru.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "Цвет сферы меняется в зависимости от настроения ответа (спокойно, радостно, любопытно, жаль, тревога)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "Сфера окрашивается в цвет настроения Jarvis: спокойно, радостно, любопытно, жаль или тревога (Настройки > Общие, «Assistant»).",
+});
+// #529
+Object.assign(I18N_PACKS.ru.strings, {
+  "J'agis sur l'ordinateur…": "Действую на компьютере…",
+});
+// #529
+Object.assign(I18N_PACKS.ru.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "В режиме «Автономный» дай Assistant задачу: Jarvis действует в окне, перечитывает его и проверяет; коснись мыши для паузы, двойной Esc для остановки.",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "Не хочется подключать ИИ прямо сейчас?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "Вы уже можете надиктовать фразу без аккаунта и ключа, с распознаванием речи Chrome.",
+  "Essayer la dictée": "Попробовать диктовку",
+  "Essaie tout de suite": "Попробуйте сейчас",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "Без аккаунта и ключа: нажмите и надиктуйте фразу. Распознавание речи Chrome записывает то, что слышит, на вашем компьютере.",
+  "Dicter une phrase": "Надиктовать фразу",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Подключить ИИ можно когда угодно (ключ, подписка, Ollama или Whisper на этом ПК) в разделе Настройки > Искусственный интеллект: он будет и исправлять надиктованный текст.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ Записано: вот что даёт диктовка, без аккаунта и ключа.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Слушаю… скажите фразу, например: «Напомни завтра в 9 позвонить сантехнику».",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Диктовка работает даже без подключённого ИИ: Jarvis записывает то, что вы говорите, с распознаванием речи Chrome.",
 });
