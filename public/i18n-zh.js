@@ -825,7 +825,7 @@ I18N_PACKS.zh = {
     "Revoir le mini-tuto": "重新查看迷你教程",
     // guided first launch (welcome.js)
     "Bienvenue !": "欢迎！",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "只需四个简单步骤，Jarvis 就能回答你了。",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "只需五个简单步骤，Jarvis 就能回答你了。",
     "Télécharger Google Chrome": "下载 Google Chrome",
     "Ta langue": "你的语言",
     "Continuer": "继续",
@@ -2915,4 +2915,17 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 Object.assign(I18N_PACKS.zh.rules, {
   "^Interlocuteur (\\d+)$": "发言者 $1",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "暂时不想接入 AI？",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "不用账号和密钥，直接用 Chrome 的语音识别听写一句话。",
+  "Essayer la dictée": "试试听写",
+  "Essaie tout de suite": "马上试试",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "无需账号，无需密钥：点击并说出一句话。Chrome 的语音识别会把它听到的内容写在你的电脑上。",
+  "Dicter une phrase": "听写一句话",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "以后可以在 设置 > 人工智能 中接入 AI（密钥、订阅、本机的 Ollama 或 Whisper）：它还会修正听写的文字。",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ 写好了：这就是听写的结果，无需账号和密钥。",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "我在听……说一句话试试，例如：“提醒我明天上午 9 点给水管工打电话”。",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "即使没有接入 AI，听写也能用：Jarvis 用 Chrome 的语音识别记下你说的话。",
 });

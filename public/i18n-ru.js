@@ -825,7 +825,7 @@ I18N_PACKS.ru = {
     "Revoir le mini-tuto": "Пройти мини-обучение ещё раз",
     // guided first launch (welcome.js)
     "Bienvenue !": "Добро пожаловать!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Четыре коротких шага — и Jarvis готов вам отвечать.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Пять коротких шагов — и Jarvis готов вам отвечать.",
     "Télécharger Google Chrome": "Скачать Google Chrome",
     "Ta langue": "Ваш язык",
     "Continuer": "Продолжить",
@@ -2915,4 +2915,17 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 Object.assign(I18N_PACKS.ru.rules, {
   "^Interlocuteur (\\d+)$": "Собеседник $1",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "Не хочется подключать ИИ прямо сейчас?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "Вы уже можете надиктовать фразу без аккаунта и ключа, с распознаванием речи Chrome.",
+  "Essayer la dictée": "Попробовать диктовку",
+  "Essaie tout de suite": "Попробуйте сейчас",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "Без аккаунта и ключа: нажмите и надиктуйте фразу. Распознавание речи Chrome записывает то, что слышит, на вашем компьютере.",
+  "Dicter une phrase": "Надиктовать фразу",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Подключить ИИ можно когда угодно (ключ, подписка, Ollama или Whisper на этом ПК) в разделе Настройки > Искусственный интеллект: он будет и исправлять надиктованный текст.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ Записано: вот что даёт диктовка, без аккаунта и ключа.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Слушаю… скажите фразу, например: «Напомни завтра в 9 позвонить сантехнику».",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Диктовка работает даже без подключённого ИИ: Jarvis записывает то, что вы говорите, с распознаванием речи Chrome.",
 });

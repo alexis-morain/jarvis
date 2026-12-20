@@ -859,7 +859,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Revoir le mini-tuto": "Replay the mini-tutorial",
     // guided first launch (welcome.js)
     "Bienvenue !": "Welcome!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Four quick steps and Jarvis is ready to answer you.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Five quick steps and Jarvis is ready to answer you.",
     "Télécharger Google Chrome": "Download Google Chrome",
     "Ta langue": "Your language",
     "Continuer": "Continue",
@@ -2258,6 +2258,17 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "System speech recognition failed. Check the microphone and try again.",
     "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "On Windows and macOS, Dictation, hands-free mode and Assistant share the system speech recognizer.",
     "Chez Apple": "At Apple",
+    // keyless first try: dictation through Chrome (#585)
+    "Pas envie de brancher une IA tout de suite ?": "Don't feel like connecting an AI right now?",
+    "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "You can already dictate a sentence with no account and no key, using Chrome's speech recognition.",
+    "Essayer la dictée": "Try dictation",
+    "Essaie tout de suite": "Try it right now",
+    "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "No account, no key: click, then dictate a sentence. Chrome's speech recognition writes down what it hears, on your computer.",
+    "Dicter une phrase": "Dictate a sentence",
+    "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Connect an AI whenever you like (key, subscription, Ollama or Whisper on this PC) in Settings > Artificial intelligence: it will also clean up dictated text.",
+    "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ There it is: that's what dictation gives you, with no account and no key.",
+    "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Listening… say a sentence, for example: “Remind me to call the plumber tomorrow at 9.”",
+    "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Even without an AI connected, dictation works: Jarvis writes down what you say using Chrome's speech recognition.",
   };
   // sentences with a variable part
   const RULES = [

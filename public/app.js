@@ -2321,8 +2321,11 @@ loadCurrentSession();
 connectHotkeys();
 refreshSttEngine();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSttEngine(); });
-// a fresh install gets the guided first launch (welcome.js) instead of the bare settings
-refreshKeyState().then((has) => { if (!has && localStorage.getItem("jarvis.welcome") === "done") openSetup("", "ia"); });
+// a fresh install gets the guided first launch (welcome.js) instead of the bare settings;
+// once the guide is done (or tried without a key, #585), the AI settings no longer open by themselves
+refreshKeyState().then((has) => {
+  if (!has && localStorage.getItem("jarvis.welcome") === "done" && localStorage.getItem("jarvis.tried") !== "1") openSetup("", "ia");
+});
 if (!SR) unsupported(); else idle();
 
 window.fmtMinutes = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : ""));
