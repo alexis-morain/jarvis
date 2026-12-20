@@ -38,7 +38,8 @@ jobs:
 
       - name: Refuse committed secrets
         run: |
-          if git grep -nIE '(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z]{20,}|xkeysib-[0-9A-Za-z-]{20,})' -- ':!*.example.*' ':!test/*' ':!*.md'; then
+          # a line ending with `ci-secret-ignore` is a fake value a test needs
+          if git grep -nIE '(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z]{20,}|xkeysib-[0-9A-Za-z-]{20,})' -- ':!*.example.*' ':!test/*' ':!*.md' | grep -v 'ci-secret-ignore'; then
             echo "A key looks committed."; exit 1
           fi
 

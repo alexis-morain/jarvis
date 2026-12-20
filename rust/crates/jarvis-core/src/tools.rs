@@ -811,7 +811,7 @@ mod tests {
         assert!(err.starts_with("Une clé API Brevo"));
         set_brevo(
             &d,
-            &json!({ "key": "xkeysib-abcdefghij0123456789", "senderEmail": "a@b.fr", "senderName": "Moi" }),
+            &json!({ "key": "xkeysib-abcdefghij0123456789", "senderEmail": "a@b.fr", "senderName": "Moi" }), // ci-secret-ignore: a fake key for the test
         )
         .unwrap();
         let out = list(&d);

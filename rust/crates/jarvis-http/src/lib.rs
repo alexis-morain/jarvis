@@ -1021,7 +1021,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             let turn = dialogue::Turn {
                 app: "assistant".to_owned(),
-                agent_id: "jarvis".to_owned(),
+                agent_id: b
+                    .get("agentId")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned(),
                 extra,
                 images: json!(images),
                 casquette: b

@@ -124,8 +124,10 @@ pub fn system_prompt(data_dir: &Path, settings: &Value, agent_id: &str) -> Strin
     p += &Memory::new(data_dir).prompt_block(agent_id);
     p += &crate::skills_store::prompt_section(data_dir);
     p += &crate::learning::prompt_section(settings.get("learnAsk") != Some(&Value::Bool(false)));
+    // the agents Jarvis may hand a task to (#479)
+    p += &agents::delegation_section(data_dir);
     // Not ported yet: skills.promptSection() (the savoir-faire the model may open).
-    p += &agents::identity_prompt(settings, agent_id);
+    p += &agents::identity_prompt(data_dir, agent_id, "auto", "");
     p += TAIL;
     p += &languages::answer_in(&string(settings.get("language")));
     p += CONTEXT_NOTE;
@@ -716,10 +718,44 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     if own.is_empty() {
         return json!({ "error": NO_CHAT_MODEL });
     }
-    let list = if turn.images == json!(false) {
+    // Who answers (#309): an added agent adds its orders, its tool families and its pinned model
+    let agent = if app == "dialogue" {
+        agents::for_chat(data_dir, &turn.agent_id, &turn.user_text, false)
+    } else {
+        agents::for_app(
+            data_dir,
+            &turn.agent_id,
+            &app,
+            "",
+            turn.images != json!(false),
+        )
+    };
+    if let Some(e) = agent.get("error") {
+        return json!({ "error": e });
+    }
+    let agent_extra = string(agent.get("extra"));
+    let agent_id_used = {
+        let s = string(agent.get("agent").and_then(|a| a.get("id")));
+        if s.is_empty() {
+            "jarvis".to_owned()
+        } else {
+            s
+        }
+    };
+    let agent_chain: Vec<Value> = agent
+        .get("chain")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let base = if agent_chain.is_empty() {
         own.clone()
     } else {
-        attachments::chain_for(&own, &turn.images)
+        agent_chain
+    };
+    let list = if turn.images == json!(false) {
+        base
+    } else {
+        attachments::chain_for(&base, &turn.images)
     };
     // "Refaire avec…" (#514): the chosen model goes first for this question only
     let list = crate::chain::pinned_first(list, turn.pinned.as_ref());
@@ -740,6 +776,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         }
     }
     overlay += &casquettes::prompt_section(data_dir, &turn.agent_id);
+    overlay += &agent_extra;
     let system_text = format!(
         "{}{}{}",
         system_prompt(data_dir, &settings, &turn.agent_id),
@@ -785,6 +822,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     // marked as such and confirmed again.
     let mut reads_out: Vec<Value> = Vec::new();
     let mut pending: Vec<Value> = Vec::new();
+    let mut delegated = false;
     let mut tainted = outside_data;
     let mut source = String::new();
     let mut text = String::new();
@@ -845,7 +883,11 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             cut = true;
         }
         // the sphere's mood goes first: it is never spoken, saved nor copied
-        let without_mood = mood::parse(&string(r.get("raw")));
+        let without_mood = mood::parse(&agents::strip_by_id(
+            data_dir,
+            &agent_id_used,
+            &string(r.get("raw")),
+        ));
         mood_out = string(without_mood.get("mood"));
         let cleaned = apply_memory_tags(
             data_dir,
@@ -875,6 +917,34 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             .cloned()
             .unwrap_or_default();
         text = string(ex.get("text"));
+        let mut added = String::new();
+        // A delegation (#479): Jarvis hands a task to an added agent, whose answer comes back as data
+        // for one more round. Never from an agent, and only once per turn.
+        if app == "dialogue" && agent_id_used == "jarvis" && !delegated {
+            let (stripped, delegate) = agents::parse_delegate(data_dir, &text);
+            text = stripped;
+            if !delegate.is_null() {
+                let id = string(delegate.get("id"));
+                let task = string(delegate.get("task"));
+                if !id.is_empty() && !task.is_empty() {
+                    delegated = true;
+                    let name = string(delegate.get("name"));
+                    turns::step(&format!("Je confie la tâche à {name}…"));
+                    let sub = Turn {
+                        app: "dialogue".to_owned(),
+                        agent_id: id,
+                        user_text: task.clone(),
+                        ..Default::default()
+                    };
+                    let sub_hist = vec![json!({ "role": "user", "text": task })];
+                    let r = Box::pin(answer(data_dir, &sub_hist, &sub)).await;
+                    let sub_text = string(r.get("text"));
+                    if !sub_text.is_empty() {
+                        added += &agents::delegation_result(&name, &sub_text);
+                    }
+                }
+            }
+        }
         sent = turns::record(&system_text, &context, &history, &via, &secrets);
         // Meetings: [[CHERCHER_REUNIONS: mots | du | au]] (#501) and [[LIRE_REUNION: id]] (#198, #200)
         let (mlist, mread) = meeting_context::list_and_read(data_dir);
@@ -889,7 +959,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             &crate::memory::today(),
         );
         text = string(search_tags.get("text"));
-        let mut added = String::new();
+        added.clear();
         for qv in search_tags
             .get("queries")
             .and_then(Value::as_array)
