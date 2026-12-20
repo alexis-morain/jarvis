@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use axum::body::{to_bytes, Body};
+use axum::body::{to_bytes, Body, Bytes};
 use axum::extract::State;
 use axum::http::{header, HeaderMap, HeaderValue, Method, Request, Response, StatusCode};
 use axum::Router;
@@ -544,6 +544,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 return json_response(&fast);
             }
         }
+        let turn_id = b
+            .get("turn")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned();
         let turn = dialogue::Turn {
             app: "dialogue".to_owned(),
             agent_id,
@@ -557,9 +562,56 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 .take(40)
                 .collect(),
             user_text,
+            pinned: b.get("model").filter(|m| m.is_object()).cloned(),
         };
         let prepared = attachments::attach(&history, &att);
-        return json_response(&dialogue::answer(&paths.data_dir, &prepared, &turn).await);
+        return json_response(
+            &turns::run(
+                &turn_id,
+                dialogue::answer(&paths.data_dir, &prepared, &turn),
+            )
+            .await,
+        );
+    }
+
+    // The steps of a question (#520): the page that asked listens here while it waits.
+    if method == Method::GET && path.starts_with("/api/turn/") {
+        let id = path.strip_prefix("/api/turn/").unwrap_or("").to_owned();
+        if !turns::ensure(&id) {
+            // like Node's res.writeHead(404) + res.end(): an empty body, no content type
+            let mut res = Response::new(Body::from(""));
+            *res.status_mut() = StatusCode::NOT_FOUND;
+            return res;
+        }
+        let stream =
+            futures_util::stream::unfold((id, 0usize, 0u64), |(id, sent, ticks)| async move {
+                let mut ticks = ticks;
+                loop {
+                    let evs = turns::events(&id);
+                    if sent < evs.len() {
+                        let data = serde_json::to_string(&evs[sent]).unwrap_or_default();
+                        return Some((
+                            Ok::<_, std::convert::Infallible>(Bytes::from(format!(
+                                "data: {data}\n\n"
+                            ))),
+                            (id, sent + 1, ticks),
+                        ));
+                    }
+                    if ticks >= 480 {
+                        return None;
+                    }
+                    ticks += 1;
+                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                }
+            });
+        let mut res = Response::new(Body::from_stream(stream));
+        res.headers_mut().insert(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("text/event-stream"),
+        );
+        res.headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        return res;
     }
 
     // Dictation: sends the typed text to the recorder.

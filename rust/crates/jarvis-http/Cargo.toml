@@ -7,6 +7,7 @@ license.workspace = true
 [dependencies]
 axum.workspace = true
 chrono.workspace = true
+futures-util = "0.3"
 jarvis-core = { path = "../jarvis-core" }
 percent-encoding.workspace = true
 serde_json.workspace = true

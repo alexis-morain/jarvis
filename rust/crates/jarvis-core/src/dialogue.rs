@@ -619,7 +619,13 @@ async fn run_chain(
             continue;
         }
         all_paused = false;
-        let r = if string(item.get("provider")) == "gemini" {
+        let provider_id = string(item.get("provider"));
+        turns::model(&chat::label(
+            &provider_id,
+            &string(item.get("baseUrl")),
+            &string(item.get("model")),
+        ));
+        let r = if provider_id == "gemini" {
             gemini_item(item, keys, &string(Some(system)), history, deadline).await
         } else {
             provider_item(item, keys, settings, system, history, deadline).await
@@ -678,6 +684,8 @@ pub struct Turn {
     pub images: Value,
     pub casquette: String,
     pub user_text: String,
+    /// "Refaire avec…" (#514): this model goes first for this question only.
+    pub pinned: Option<Value>,
 }
 
 impl Default for Turn {
@@ -689,6 +697,7 @@ impl Default for Turn {
             images: json!(false),
             casquette: String::new(),
             user_text: String::new(),
+            pinned: None,
         }
     }
 }
@@ -715,6 +724,8 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     } else {
         attachments::chain_for(&own, &turn.images)
     };
+    // "Refaire avec…" (#514): the chosen model goes first for this question only
+    let list = crate::chain::pinned_first(list, turn.pinned.as_ref());
     if list.is_empty() {
         let message = if turn.images == json!("pdf") {
             attachments::NO_PDF_MODEL
@@ -865,6 +876,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             .cloned()
             .unwrap_or_default()
         {
+            turns::step("Je cherche dans tes réunions…");
             let q = crate::history_search::Query {
                 words: string(qv.get("words")),
                 from: string(qv.get("from")),
@@ -885,6 +897,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             .take(meeting_context::READS_MAX)
             .collect();
         if !to_read.is_empty() {
+            turns::step("Je lis une réunion…");
             let find = json!({ "ts": crate::history_search::terms(&last_words) });
             let blocks: Vec<String> = to_read
                 .iter()
@@ -926,6 +939,14 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         }
         if !found_skills.is_empty() || !missing_skills.is_empty() {
             added += &crate::skills_store::context(&found_skills, &missing_skills);
+        }
+        for p in &all {
+            if p.get("local").and_then(Value::as_bool) == Some(true) {
+                let s = crate::local_tools::read_step(&string(p.get("tool")));
+                if !s.is_empty() {
+                    turns::step(s);
+                }
+            }
         }
         let res = crate::local_tools::run_reads(data_dir, &all).await;
         let done = res

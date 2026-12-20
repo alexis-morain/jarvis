@@ -2624,6 +2624,19 @@ pub fn read_source(reads: &[Value]) -> String {
         .collect()
 }
 
+/// What a read tool says while it runs (#520).
+pub fn read_step(tool: &str) -> &'static str {
+    match tool {
+        "pc-recherche" => "Je cherche sur le web…",
+        "pc-lire-page" => "Je lis une page web…",
+        "pc-lire-ecran" => "Je lis ta fenêtre…",
+        "pc-presse-papiers" => "Je lis le presse-papiers…",
+        "pc-boutons" => "Je regarde les boutons de ta fenêtre…",
+        "pc-navigateur" => "Je lis la page du navigateur…",
+        _ => "",
+    }
+}
+
 /// Runs the read-only proposals of a model answer; returns `{ reads, rest }`.
 pub async fn run_reads(data_dir: &Path, proposals: &[Value]) -> Value {
     let mut reads: Vec<Value> = Vec::new();

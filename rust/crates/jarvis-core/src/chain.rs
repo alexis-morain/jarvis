@@ -432,7 +432,8 @@ pub fn migrate(usage: &str, settings: &Value) -> Vec<Value> {
     }
 }
 
-fn pinned_first(list: Vec<Value>, item: Option<&Value>) -> Vec<Value> {
+/// Moves one model of the list to the head ("Refaire avec…", #514); an unknown model changes nothing.
+pub fn pinned_first(list: Vec<Value>, item: Option<&Value>) -> Vec<Value> {
     let Some(item) = item else {
         return list;
     };

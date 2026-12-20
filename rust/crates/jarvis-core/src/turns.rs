@@ -227,9 +227,118 @@ pub fn read(id: &str) -> Option<Value> {
     })
 }
 
+// ---------- the steps of a question (#520) ----------
+// The page draws the id and sends it with the question; it listens on GET /api/turn/<id>. In memory
+// only, like Node's AsyncLocalStorage: nothing is written to disk.
+
+use std::collections::HashMap;
+
+const KEEP_MS: i64 = 3 * 60 * 1000;
+const STEPS_MAX: usize = 60;
+
+#[derive(Default)]
+struct TurnEvents {
+    events: Vec<Value>,
+    at: i64,
+}
+
+static TURN_EVENTS: Mutex<Option<HashMap<String, TurnEvents>>> = Mutex::new(None);
+
+tokio::task_local! {
+    /// The turn the code running now belongs to, however deep (Node's AsyncLocalStorage).
+    static CURRENT: String;
+}
+
+fn id_ok(id: &str) -> bool {
+    (6..=40).contains(&id.len()) && id.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+/// Creates the turn if it is not known yet; false when the id is refused or there are too many.
+pub fn ensure(id: &str) -> bool {
+    if !id_ok(id) {
+        return false;
+    }
+    let mut g = TURN_EVENTS.lock().unwrap();
+    let m = g.get_or_insert_with(HashMap::new);
+    m.retain(|_, t| now_ms() - t.at <= KEEP_MS);
+    if m.len() > 100 && !m.contains_key(id) {
+        return false;
+    }
+    m.entry(id.to_owned()).or_default().at = now_ms();
+    true
+}
+
+pub fn events(id: &str) -> Vec<Value> {
+    TURN_EVENTS
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().and_then(|m| m.get(id).map(|t| t.events.clone())))
+        .unwrap_or_default()
+}
+
+fn emit(event: Value) {
+    let Ok(id) = CURRENT.try_with(|i| i.clone()) else {
+        return;
+    };
+    let mut g = TURN_EVENTS.lock().unwrap();
+    if let Some(t) = g.as_mut().and_then(|m| m.get_mut(&id)) {
+        if t.events.len() >= STEPS_MAX {
+            return;
+        }
+        t.at = now_ms();
+        t.events.push(event);
+    }
+}
+
+/// What Jarvis is doing right now, shown by the page while it waits.
+pub fn step(text: &str) {
+    emit(json!({ "step": text.chars().take(200).collect::<String>() }));
+}
+
+/// The AI being asked, to name it when it does not answer.
+pub fn model(label: &str) {
+    emit(json!({ "model": label.chars().take(160).collect::<String>() }));
+}
+
+/// Runs a question as part of its turn: everything inside, however deep, reports its steps.
+pub async fn run<F: std::future::Future>(id: &str, f: F) -> F::Output {
+    if ensure(id) {
+        CURRENT.scope(id.to_owned(), f).await
+    } else {
+        f.await
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keeps_the_steps_of_a_turn() {
+        assert!(!ensure("court"));
+        assert!(ensure("abc123def"));
+        step("Je cherche sur le web…");
+        assert!(events("abc123def").is_empty()); // outside a turn, nothing is recorded
+    }
+
+    #[tokio::test]
+    async fn records_a_step_inside_its_turn() {
+        let id = "turnabc123";
+        run(id, async {
+            step("Je lis une page web…");
+        })
+        .await;
+        let e = events(id);
+        assert_eq!(e.len(), 1);
+        assert_eq!(e[0]["step"], "Je lis une page web…");
+    }
 
     #[test]
     fn cuts_a_prompt_at_its_headings() {

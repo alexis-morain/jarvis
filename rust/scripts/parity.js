@@ -641,6 +641,8 @@ async function main() {
     // What the AI was given for an answer (#522): the page guard, and nothing kept so far.
     await compare(fixture, "GET", "/api/sent/abc123", { json: true, name: "sent without the page header" });
     await compare(fixture, "GET", "/api/sent/abc123", { headers: page, json: true });
+    // The steps of a question (#520): an unknown id is refused (a known one streams, so it is not compared).
+    await compare(fixture, "GET", "/api/turn/x", { json: true, name: "bad turn id" });
 
     // The update check (#20) and the release notes (#118). The setting is off and the cache is seeded,
     // so nothing reaches GitHub; "error" is masked (Node's startup check may have failed meanwhile).
