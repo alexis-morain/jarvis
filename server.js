@@ -30,6 +30,7 @@ const attachments = require("./attachments");
 const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
+const notify = require("./notify");
 const mood = require("./mood");
 const mission = require("./mission");
 const openUrl = require("./open-url");
@@ -76,6 +77,9 @@ activity.init({ dataDir: DATA_DIR, secrets: () => Object.values(readKeys()) });
 mcp.onConnected(({ id, service }) => (service === "notion" ? connectors.linkNotion(id).catch((e) => console.error("[Jarvis] Notion :", e.message)) : null));
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+notify.init({ readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+// Phone notifications (#524): a fixed, generic message when the event is turned on; never slows an answer.
+const phoneNotify = (event, ok = true) => { notify.notify(event, readSettings().notifyEvents, ok).catch(() => {}); };
 connectors.relink();
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
@@ -122,6 +126,9 @@ function readRawSettings() {
   }
 }
 
+// #524: which events send a phone notification; unknown values are false, nothing is on by default
+const notifyEventsSetting = (o) => ({ summary: !!o && o.summary === true, command: !!o && o.command === true, card: !!o && o.card === true });
+
 function readSettings() {
   const s = readRawSettings();
   return {
@@ -140,6 +147,8 @@ function readSettings() {
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
     learnCleanup: s.learnCleanup !== false,   // #498: monthly clean-up of the memory, proposals only
+    // #524: phone notifications on ntfy (Résumé prêt, tâche terminée, action à valider) — everything off at first
+    notifyEvents: notifyEventsSetting(s.notifyEvents),
     // #523: the sphere's colour follows the mood the AI picks in its answer (off by default)
     sphereMood: s.sphereMood === true,
     // App Code (#344): the harnesses and the folder cards
@@ -273,6 +282,7 @@ function saveSettings(patch) {
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
     learnCleanup: s.learnCleanup !== false,
+    notifyEvents: notifyEventsSetting({ ...prev.notifyEvents, ...(patch.notifyEvents && typeof patch.notifyEvents === "object" ? patch.notifyEvents : {}) }),
     sphereMood: s.sphereMood === true,
     // App Code (#344): the harnesses and the folder cards, re-normalized so an older or partial reglages.json heals
     ...appCodeSave(raw, patch),
@@ -714,6 +724,7 @@ async function quickAnswer(text) {
   if (!card) return null;
   console.log("[Jarvis] Ordre simple, sans IA : " + card.tool);
   const done = card.autoResult;
+  if (!done) phoneNotify("card");
   return { text: done ? (done.error ? "Je n'ai pas pu le faire." : "C'est fait.") : "Confirme, et je le fais.", proposals: [{ ...card, agent: "Jarvis" }], actions: [], memorized: [], forgotten: [], memoryRefused: [], learn: [], learned: [], reads: [], via: "" };
 }
 
@@ -1034,17 +1045,20 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
   if (tainted) untrusted = untrusted.concat(pendingMcp); else trusted = trusted.concat(pendingMcp);
   const source = [outsideSource, localTools.readSource(reads)].filter(Boolean).join(", ").slice(0, 200);
   proposals = [];
+  let waiting = 0;   // cards waiting for the user's confirmation (#524: "action à valider" on the phone)
   for (const [list, flagged] of [[trusted, false], [untrusted, true]]) {
     for (const p of list) {
-      if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
+      if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); waiting++; continue; }
       // p.untrusted: proposed after an MCP tool result (tools.js)
       const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, onScreen: !far && !p.untrusted, source: flagged ? source : p.source || "" });
       // a mission that stopped on its bounds leaves what the model still proposed as cards: no more automatic steps
       const auto = missionEnd ? null : await localTools.autoRun(card);
       if (auto) card.autoResult = auto;
+      else if (!card.error && !card.always && !card.auto) waiting++;
       proposals.push(card);
     }
   }
+  if (waiting) phoneNotify("card");
   proposals.push(...delegatedCards);
   // the mission's own actions first, in the order they were done (each card carries its result)
   if (missionCards.length) proposals.unshift(...missionCards);
@@ -1314,6 +1328,8 @@ localTools.init({
   toPage: (state) => { const data = `data: ${JSON.stringify({ action: "pc-actions", state })}\n\n`; for (const res of eventClients) res.write(data); },
   geminiModel: () => chain.CHAT_DEFAULTS.gemini[0],
   browser: require("./browser-pilot"),
+  // a background command finished (#524): "tâche terminée" on the phone, never the command nor its output
+  commandDone: (r) => { if (r && !r.stopped) phoneNotify("command", r.ok === true); },
 });
 
 // Agents (#161): agents.js, always with someone at the screen (#341).
@@ -2622,6 +2638,28 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET") { const mv = memory.view(); return sendJson(res, 200, { ...readSettings(), memories: mv.items, memoryInfo: mv.info }); }
       if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
     }
+    // Phone notifications on ntfy (#524, after #222): receive-only; server, topic and token stay in MES_CLES.txt
+    if (url.startsWith("/api/notify")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      if (req.method === "GET" && url === "/api/notify") return sendJson(res, 200, { ntfy: notify.view(), events: readSettings().notifyEvents });
+      if (req.method === "GET" && url === "/api/notify/ntfy/topic") return sendJson(res, 200, { topic: notify.randomTopic() });
+      if (req.method === "PUT" && url === "/api/notify/ntfy") {
+        const r = notify.save(await readBody(req).catch(() => ({})));
+        return sendJson(res, r.error ? 400 : 200, { ...r, events: readSettings().notifyEvents });
+      }
+      if (req.method === "DELETE" && url === "/api/notify/ntfy") return sendJson(res, 200, { ...notify.clear(), events: readSettings().notifyEvents });
+      if (req.method === "POST" && url === "/api/notify/ntfy/test") {
+        const r = await notify.test();
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (req.method === "PUT" && url === "/api/notify/settings") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = saveSettings({ notifyEvents: { ...readSettings().notifyEvents, ...(b.events && typeof b.events === "object" ? b.events : {}) } });
+        return sendJson(res, 200, { events: st.notifyEvents });
+      }
+      return sendJson(res, 404, { error: "Introuvable." });
+    }
     if (req.method === "POST" && url === "/api/profile-source/test") {
       // only reads the source saved in the settings; the page gets a short preview, never the whole file
       const st = readSettings();
@@ -2990,6 +3028,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         const { template, agentId } = await readBody(req);
         meetingAgent(ms[1], agentId);
         const r = await summary.generate(ms[1], String(template || ""));
+        if (!r.error) phoneNotify("summary");   // "compte rendu prêt" on the phone (#524)
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
