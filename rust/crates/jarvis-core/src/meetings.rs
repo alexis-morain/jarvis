@@ -49,12 +49,14 @@ pub fn folder_info(data_dir: &Path) -> Value {
         }
     }
     let is_default = dir == default;
+    // The chosen folder is kept even when it is missing, so the page can say so.
+    let missing = !custom.is_empty() && dir.as_os_str() != std::ffi::OsStr::new(custom.as_str());
     json!({
         "dir": dir.to_string_lossy(),
         "defaultDir": default.to_string_lossy(),
         "custom": custom,
         "isDefault": is_default,
-        "missing": !custom.is_empty() && !is_default,
+        "missing": missing,
         "count": count,
     })
 }
@@ -215,5 +217,21 @@ mod tests {
         let d = dir("bad");
         assert!(read(&d, "a!b").is_none());
         assert!(read(&d, "ab").is_none());
+    }
+
+    #[test]
+    fn keeps_a_chosen_folder_that_is_missing() {
+        let d = dir("missing");
+        let absent = std::env::temp_dir().join("jarvis-absent-xyz-12345");
+        let _ = std::fs::remove_dir_all(&absent);
+        std::fs::write(
+            d.join("dossier-notes.json"),
+            serde_json::to_string(&json!({ "dir": absent.to_string_lossy() })).unwrap(),
+        )
+        .unwrap();
+        let i = folder_info(&d);
+        assert_eq!(i["isDefault"], true);
+        assert_eq!(i["missing"], true);
+        assert_eq!(i["custom"], absent.to_string_lossy().as_ref());
     }
 }
