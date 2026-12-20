@@ -2983,3 +2983,9 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Слушаю… скажите фразу, например: «Напомни завтра в 9 позвонить сантехнику».",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Диктовка работает даже без подключённого ИИ: Jarvis записывает то, что вы говорите, с распознаванием речи Chrome.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "Перемещение папок харнессов пока недоступно.",
+  "L'installation de modèles locaux n'est pas encore disponible.": "Установка локальных моделей пока недоступна.",
+  "La dictée native n'est pas encore disponible.": "Нативная диктовка пока недоступна.",
+});

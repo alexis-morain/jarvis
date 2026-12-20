@@ -2983,3 +2983,9 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "मैं सुन रहा हूँ… कोई वाक्य बोलें, जैसे: «कल सुबह 9 बजे प्लंबर को फ़ोन करने की याद दिलाना»।",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI जोड़े बिना भी डिक्टेशन चलता है: Jarvis Chrome की वाक् पहचान से आपकी बात लिखता है।",
 });
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "हार्नेस फ़ोल्डर ले जाना अभी उपलब्ध नहीं है।",
+  "L'installation de modèles locaux n'est pas encore disponible.": "स्थानीय मॉडल इंस्टॉल करना अभी उपलब्ध नहीं है।",
+  "La dictée native n'est pas encore disponible.": "नेटिव डिक्टेशन अभी उपलब्ध नहीं है।",
+});

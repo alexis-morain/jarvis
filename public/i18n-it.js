@@ -2857,3 +2857,9 @@ Object.assign(I18N_PACKS.it.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Ti ascolto… di' una frase, per esempio: «Ricordami di chiamare l'idraulico domani alle 9».",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Anche senza un'IA collegata, la dettatura funziona: Jarvis scrive ciò che dici con il riconoscimento vocale di Chrome.",
 });
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "Spostare le cartelle degli harness non è ancora disponibile.",
+  "L'installation de modèles locaux n'est pas encore disponible.": "Installare modelli locali non è ancora disponibile.",
+  "La dictée native n'est pas encore disponible.": "La dettatura nativa non è ancora disponibile.",
+});

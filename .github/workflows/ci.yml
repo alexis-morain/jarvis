@@ -23,6 +23,17 @@ concurrency:
 # the installers, and start the engine on each system.
 
 jobs:
+  # The page's own checks (#249, the i18n files): they only need Node and the files of public/.
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Page tests
+        run: for f in test/*.js; do echo "$f"; node "$f" || exit 1; done
+
   windows:
     runs-on: windows-latest
     defaults:
@@ -96,6 +107,41 @@ jobs:
         with:
           name: Jarvis-Linux
           path: dist/*.deb
+          retention-days: 14
+
+  # The arm64 package: GitHub's arm64 runners are free for public repositories, but they may be
+  # unavailable, so a failure here never fails the run (the x64 package is enough to ship).
+  linux-arm64:
+    continue-on-error: true
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+
+      - name: Build the engine and answer /api/status
+        run: |
+          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
+          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server &
+          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          kill %1
+
+      - name: Install the desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Build the package
+        run: sh installer/build-app.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jarvis-Linux-arm64
+          path: dist/Jarvis-Linux-arm64.deb
           retention-days: 14
 
   macos:

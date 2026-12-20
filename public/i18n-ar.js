@@ -2983,3 +2983,9 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "أستمع… قل جملة، مثلًا: «ذكّرني بالاتصال بالسبّاك غدًا في التاسعة صباحًا».",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "حتى دون ربط ذكاء اصطناعي، الإملاء يعمل: يكتب Jarvis ما تقوله عبر التعرف الصوتي في Chrome.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "نقل مجلدات الأدوات غير متاح بعد.",
+  "L'installation de modèles locaux n'est pas encore disponible.": "تثبيت النماذج المحلية غير متاح بعد.",
+  "La dictée native n'est pas encore disponible.": "الإملاء الأصلي غير متاح بعد.",
+});

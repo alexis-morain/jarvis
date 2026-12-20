@@ -2983,3 +2983,9 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "聞いています… 一言どうぞ、例えば「明日の朝9時に配管工に電話するようリマインドして」。",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI をつないでいなくてもディクテーションは使えます：Jarvis は Chrome の音声認識であなたの言ったことを書きます。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "ハーネスフォルダーの移動はまだ利用できません。",
+  "L'installation de modèles locaux n'est pas encore disponible.": "ローカルモデルのインストールはまだ利用できません。",
+  "La dictée native n'est pas encore disponible.": "ネイティブ音声入力はまだ利用できません。",
+});

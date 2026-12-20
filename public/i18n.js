@@ -2299,6 +2299,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ There it is: that's what dictation gives you, with no account and no key.",
     "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Listening… say a sentence, for example: “Remind me to call the plumber tomorrow at 9.”",
     "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Even without an AI connected, dictation works: Jarvis writes down what you say using Chrome's speech recognition.",
+    "Le déplacement des dossiers de harnais n'est pas encore disponible.": "Moving the harness folders is not available yet.",
+    "L'installation de modèles locaux n'est pas encore disponible.": "Installing local models is not available yet.",
+    "La dictée native n'est pas encore disponible.": "Native dictation is not available yet.",
   };
   // sentences with a variable part
   const RULES = [
