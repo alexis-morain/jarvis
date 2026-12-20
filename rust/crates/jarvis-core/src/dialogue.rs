@@ -282,7 +282,7 @@ pub fn apply_memory_tags(
 // ---------- the walk of the model list ----------
 
 /// The kind of a failure, like chain.js's `classify`.
-fn kind_of(status: u16, missing: bool, too_long: bool) -> &'static str {
+pub(crate) fn kind_of(status: u16, missing: bool, too_long: bool) -> &'static str {
     if missing {
         return "missing";
     }
@@ -301,7 +301,7 @@ fn kind_of(status: u16, missing: bool, too_long: bool) -> &'static str {
 }
 
 /// Every kind but a plain refusal makes the walk try the next model.
-fn switches(kind: &str) -> bool {
+pub(crate) fn switches(kind: &str) -> bool {
     matches!(
         kind,
         "missing"
@@ -318,7 +318,7 @@ fn switches(kind: &str) -> bool {
     )
 }
 
-fn limits_only(kind: &str) -> bool {
+pub(crate) fn limits_only(kind: &str) -> bool {
     matches!(kind, "credit" | "minute" | "day" | "limit" | "overload")
 }
 

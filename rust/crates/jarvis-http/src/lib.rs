@@ -163,6 +163,7 @@ fn build_state(paths: JarvisPaths) -> AppState {
 }
 
 pub fn router(paths: JarvisPaths) -> Router {
+    jarvis_core::transcribe::init(&paths.data_dir);
     let state = build_state(paths);
     Router::new().fallback(handle).with_state(state)
 }
@@ -2814,7 +2815,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     if method == Method::GET && path == "/api/meeting/current" {
         let st = jarvis_core::recorder::public_state();
         let mut out = st;
-        out["transcription"] = jarvis_core::transcribe::health();
+        out["transcription"] = jarvis_core::transcribe::health_list();
         let id = string(out.get("id"));
         out["liveText"] = if id.is_empty() {
             Value::Null
@@ -2990,10 +2991,22 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     // A short clip to transcribe (dictation). The speech engines are not ported.
     if method == Method::POST && path == "/api/stt/clip" {
-        let _ = read_raw(body, 6_000_000).await;
+        let mime = headers
+            .get(header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("audio/webm")
+            .to_owned();
+        let Ok(buf) = read_raw(body, 6_000_000).await else {
+            return internal_error();
+        };
+        let r = jarvis_core::stt::transcribe_clip(&paths.data_dir, &buf, &mime).await;
         return json_status(
-            StatusCode::BAD_GATEWAY,
-            &json!({ "error": "La transcription n'est pas encore disponible." }),
+            if r.get("error").is_some() {
+                StatusCode::BAD_GATEWAY
+            } else {
+                StatusCode::OK
+            },
+            &r,
         );
     }
     // Native dictation of Windows / macOS (Jarvis.exe): not ported.
