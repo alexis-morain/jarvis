@@ -2000,6 +2000,7 @@ function openSetup(_msg = "", section = "") {
   // every section: the menu leads from one to the other, whatever the one it was opened on
   refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder();
   if (window.loadConnectors) window.loadConnectors();
+  if (window.loadNotify) window.loadNotify();   // phone notifications (#524): the ntfy state may have changed
   showSetupSection(section || localStorage.getItem("jarvis.setupSection") || "profil");
   refreshVoices();
   loadSettings();
