@@ -673,6 +673,41 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             "provider": "Gemini",
         }));
     }
+    // What the setup screens need to know about this computer.
+    if method == Method::GET && path == "/api/machine" {
+        let mut info = jarvis_core::machine::info(&paths.data_dir, 0).await;
+        if let Some(o) = info.as_object_mut() {
+            o.insert("local".to_owned(), ai_settings::local_status());
+        }
+        return json_response(&info);
+    }
+    // What Jarvis keeps on the disk (#409).
+    if method == Method::GET && path == "/api/disk-usage" {
+        let notes = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let places = jarvis_core::disk_usage::places(&paths.data_dir, &paths.public_dir, &notes);
+        return json_response(&jarvis_core::disk_usage::usage(&places));
+    }
+    if method == Method::POST && path == "/api/disk-usage/clean" {
+        let notes = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let places = jarvis_core::disk_usage::places(&paths.data_dir, &paths.public_dir, &notes);
+        let temp = std::env::temp_dir().to_string_lossy().to_string();
+        let cleaned = jarvis_core::disk_usage::clean_installers(
+            &temp,
+            "",
+            jarvis_core::code_sessions::now_ms(),
+            0,
+        );
+        let mut usage = jarvis_core::disk_usage::usage(&places);
+        if let Some(o) = usage.as_object_mut() {
+            o.insert("ok".to_owned(), json!(true));
+            if let Some(c) = cleaned.as_object() {
+                for (k, v) in c {
+                    o.insert(k.clone(), v.clone());
+                }
+            }
+        }
+        return json_response(&usage);
+    }
     if method == Method::GET && path == "/api/provider" {
         let st = read_settings(&paths.data_dir);
         let keys = read_keys(&paths.data_dir);

@@ -1,0 +1,214 @@
+// What the setup screens need to know about this computer: memory, free disk space, and whether
+// Ollama already runs. Port of machine.js (the whisper engine is not ported, so its stats are null).
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
+
+use serde_json::{json, Value};
+
+const OLLAMA: &str = "http://127.0.0.1:11434";
+
+fn system() -> &'static Mutex<sysinfo::System> {
+    static S: OnceLock<Mutex<sysinfo::System>> = OnceLock::new();
+    S.get_or_init(|| Mutex::new(sysinfo::System::new_all()))
+}
+
+/// Free space of the disk that holds `dir` (machine.js `diskInfo`).
+fn disk_info(dir: &Path) -> (Option<u64>, Option<u64>, Option<u64>) {
+    let disks = sysinfo::Disks::new_with_refreshed_list();
+    let mut target = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    // Windows canonical paths start with \\?\ : the mount points do not
+    let s = target.to_string_lossy().to_string();
+    if let Some(rest) = s.strip_prefix(r"\\?\") {
+        target = PathBuf::from(rest);
+    }
+    let mut best: Option<&sysinfo::Disk> = None;
+    let mut best_len = 0;
+    for d in disks.list() {
+        let mp = d.mount_point();
+        if target.starts_with(mp) {
+            let l = mp.as_os_str().len();
+            if l >= best_len {
+                best_len = l;
+                best = Some(d);
+            }
+        }
+    }
+    let Some(d) = best else {
+        return (None, None, None);
+    };
+    let total = d.total_space();
+    let free = d.available_space();
+    let free_gb = (free as f64 / 1e9).round() as u64;
+    let total_gb = (total as f64 / 1e9).round() as u64;
+    let used = if total > 0 {
+        Some((100.0 * (1.0 - free as f64 / total as f64)).round() as u64)
+    } else {
+        None
+    };
+    (Some(free_gb), Some(total_gb), used)
+}
+
+/// Processor load since the previous call (machine.js `getCpuUsage`); null on the first one.
+fn cpu_percent() -> Option<u64> {
+    static FIRST: AtomicBool = AtomicBool::new(true);
+    let mut sys = system().lock().ok()?;
+    sys.refresh_cpu_usage();
+    if FIRST.swap(false, Ordering::SeqCst) {
+        return None;
+    }
+    Some(sys.global_cpu_usage().round().clamp(0.0, 100.0) as u64)
+}
+
+fn run(cmd: &str, args: &[&str]) -> String {
+    let mut c = std::process::Command::new(cmd);
+    c.args(args);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000);
+    }
+    match c.output() {
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).to_string(),
+        _ => String::new(),
+    }
+}
+
+fn linux_battery() -> Option<u64> {
+    let base = PathBuf::from("/sys/class/power_supply");
+    for d in std::fs::read_dir(&base).ok()?.flatten() {
+        let p = d.path();
+        if std::fs::read_to_string(p.join("type")).ok()?.trim() != "Battery" {
+            continue;
+        }
+        let num = |f: &str| -> f64 {
+            std::fs::read_to_string(p.join(f))
+                .ok()
+                .and_then(|s| s.trim().parse::<f64>().ok())
+                .unwrap_or(f64::NAN)
+        };
+        let mut pct = num("capacity");
+        if pct < 0.0 || pct.is_nan() {
+            for (a, b) in [("energy_now", "energy_full"), ("charge_now", "charge_full")] {
+                let v = (num(a) / num(b)) * 100.0;
+                if v >= 0.0 {
+                    pct = v;
+                    break;
+                }
+            }
+        }
+        if (0.0..=100.0).contains(&pct) {
+            return Some(pct.round() as u64);
+        }
+    }
+    None
+}
+
+fn battery_percent() -> Option<u64> {
+    static CACHE: OnceLock<Mutex<(i64, Option<u64>)>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new((0, None)));
+    let now = crate::code_sessions::now_ms();
+    if let Ok(g) = cache.lock() {
+        if now - g.0 < 60_000 {
+            return g.1;
+        }
+    }
+    let out = if cfg!(target_os = "linux") {
+        linux_battery()
+    } else {
+        let text = if cfg!(target_os = "macos") {
+            run("pmset", &["-g", "batt"])
+        } else if cfg!(windows) {
+            run(
+                "powershell",
+                &[
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    "$b = Get-CimInstance Win32_Battery | Select-Object -First 1; if ($b) { $b.EstimatedChargeRemaining }",
+                ],
+            )
+        } else {
+            String::new()
+        };
+        let re = crate::regex_once::optional_regex(r"(\d+)%").unwrap();
+        let re_win = crate::regex_once::optional_regex(r"(?m)^\s*(\d+)\s*$").unwrap();
+        let m = if cfg!(target_os = "macos") {
+            re.captures(&text)
+        } else {
+            re_win.captures(&text)
+        };
+        m.and_then(|c| c[1].parse::<u64>().ok())
+            .filter(|n| *n <= 100)
+    };
+    if let Ok(mut g) = cache.lock() {
+        *g = (now, out);
+    }
+    out
+}
+
+async fn ollama_status() -> Value {
+    let client = reqwest::Client::new();
+    let Ok(res) = client
+        .get(format!("{OLLAMA}/api/tags"))
+        .timeout(std::time::Duration::from_millis(1500))
+        .send()
+        .await
+    else {
+        return json!({ "running": false, "models": [] });
+    };
+    if !res.status().is_success() {
+        return json!({ "running": false, "models": [] });
+    }
+    let d: Value = res.json().await.unwrap_or_else(|_| json!({}));
+    let models: Vec<String> = d
+        .get("models")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|m| {
+            let name = crate::js::string(m.get("name"));
+            if name.is_empty() {
+                crate::js::string(m.get("model"))
+            } else {
+                name
+            }
+        })
+        .filter(|s| !s.is_empty())
+        .collect();
+    json!({ "running": true, "models": models })
+}
+
+/// What the setup screens show (machine.js `info`). `engine_pid`: the whisper engine's, not ported.
+pub async fn info(data_dir: &Path, engine_pid: u64) -> Value {
+    let (free, total, used) = disk_info(data_dir);
+    let (ram_gb, ram_available_gb, cpus) = {
+        let mut sys = system().lock().unwrap_or_else(|e| e.into_inner());
+        sys.refresh_memory();
+        (
+            (sys.total_memory() as f64 / 1e9).round() as u64,
+            (sys.available_memory() as f64 / 1e9 * 10.0).round() / 10.0,
+            sys.cpus().len(),
+        )
+    };
+    let cpu = cpu_percent();
+    let battery = battery_percent();
+    let ollama = ollama_status().await;
+    // the whisper engine is not ported: its stats are always null
+    let _ = engine_pid;
+    let engine = Value::Null;
+    json!({
+        "ramGb": ram_gb,
+        "ramAvailableGb": ram_available_gb,
+        "cpuPercent": cpu,
+        "freeDiskGb": free,
+        "diskTotalGb": total,
+        "diskUsedPercent": used,
+        "cpus": cpus,
+        "batteryPercent": battery,
+        "engine": engine,
+        "ollama": ollama,
+    })
+}
