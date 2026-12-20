@@ -2916,3 +2916,23 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
   "^Interlocuteur (\\d+)$": "المتحدث $1",
 });
+// #524
+Object.assign(I18N_PACKS.ar.strings, {
+  "Notifications": "الإشعارات",
+  "Sur ton téléphone (ntfy)": "على هاتفك (ntfy)",
+  "Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.": "ثبّت تطبيق ntfy المجاني (Android، iPhone) واشترك في topic أدناه: يرسل Jarvis حينئذ رسالة قصيرة. لا يُرسل أي شيء خاص (لا عنوان ولا محتوى). كل شيء متوقف في البداية.",
+  "Site de ntfy ↗": "موقع ntfy ↗",
+  "Topic": "Topic",
+  "Jeton d'accès (facultatif)": "رمز الوصول (اختياري)",
+  "Générer": "إنشاء",
+  "Abonne-toi à ce topic dans l'appli ntfy, puis Enregistrer.": "اشترك في هذا الـ topic في تطبيق ntfy ثم احفظ.",
+  "✓ Envoyé : regarde ton téléphone.": "✓ أُرسل: انظر إلى هاتفك.",
+  "Quand m'envoyer une notification": "متى يُرسل إليّ إشعار",
+  "Quand un compte rendu de réunion est prêt": "عندما يكون ملخص الاجتماع جاهزًا",
+  "Quand une tâche sur l'ordinateur est terminée": "عندما تنتهي مهمة على الحاسوب",
+  "Quand une action attend ma confirmation": "عندما ينتظر إجراء تأكيدي",
+});
+// #524
+Object.assign(I18N_PACKS.ar.strings, {
+  "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "استلم رسالة قصيرة على هاتفك عندما يكون الملخص جاهزًا أو تنتهي مهمة أو ينتظرك إجراء: الإعدادات > الإشعارات (ntfy، دون حساب).",
+});

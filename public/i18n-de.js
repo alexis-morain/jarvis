@@ -2790,3 +2790,23 @@ Object.assign(I18N_PACKS.de.strings, {
 Object.assign(I18N_PACKS.de.rules, {
   "^Interlocuteur (\\d+)$": "Sprecher $1",
 });
+// #524
+Object.assign(I18N_PACKS.de.strings, {
+  "Notifications": "Benachrichtigungen",
+  "Sur ton téléphone (ntfy)": "Auf deinem Telefon (ntfy)",
+  "Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.": "Installiere die kostenlose ntfy-App (Android, iPhone) und abonniere das Topic unten: Jarvis sendet dir dann eine kurze Nachricht. Nichts Privates wird gesendet (weder Titel noch Inhalt). Alles ist zunächst ausgeschaltet.",
+  "Site de ntfy ↗": "ntfy-Website ↗",
+  "Topic": "Topic",
+  "Jeton d'accès (facultatif)": "Zugriffstoken (optional)",
+  "Générer": "Erzeugen",
+  "Abonne-toi à ce topic dans l'appli ntfy, puis Enregistrer.": "Abonniere dieses Topic in der ntfy-App und speichere dann.",
+  "✓ Envoyé : regarde ton téléphone.": "✓ Gesendet: schau auf dein Telefon.",
+  "Quand m'envoyer une notification": "Wann mich benachrichtigen",
+  "Quand un compte rendu de réunion est prêt": "Wenn eine Besprechungszusammenfassung fertig ist",
+  "Quand une tâche sur l'ordinateur est terminée": "Wenn eine Aufgabe am Computer erledigt ist",
+  "Quand une action attend ma confirmation": "Wenn eine Aktion auf meine Bestätigung wartet",
+});
+// #524
+Object.assign(I18N_PACKS.de.strings, {
+  "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "Erhalte eine kurze Nachricht auf deinem Telefon, wenn eine Zusammenfassung fertig ist, eine Aufgabe erledigt ist oder eine Aktion auf dich wartet: Einstellungen > Benachrichtigungen (ntfy, ohne Konto).",
+});

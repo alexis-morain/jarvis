@@ -2916,3 +2916,23 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Interlocuteur (\\d+)$": "話者 $1",
 });
+// #524
+Object.assign(I18N_PACKS.ja.strings, {
+  "Notifications": "通知",
+  "Sur ton téléphone (ntfy)": "スマートフォンで受け取る（ntfy）",
+  "Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.": "無料の ntfy アプリ（Android、iPhone）をインストールし、下の topic を購読すると、Jarvis が短いメッセージを送ります。プライベートな内容は送りません（タイトルも内容も）。最初はすべてオフです。",
+  "Site de ntfy ↗": "ntfy のサイト ↗",
+  "Topic": "Topic",
+  "Jeton d'accès (facultatif)": "アクセストークン（任意）",
+  "Générer": "生成",
+  "Abonne-toi à ce topic dans l'appli ntfy, puis Enregistrer.": "ntfy アプリでこの topic を購読してから保存してください。",
+  "✓ Envoyé : regarde ton téléphone.": "✓ 送信しました：スマートフォンを確認してください。",
+  "Quand m'envoyer une notification": "通知するタイミング",
+  "Quand un compte rendu de réunion est prêt": "会議の議事録ができたとき",
+  "Quand une tâche sur l'ordinateur est terminée": "パソコンのタスクが終わったとき",
+  "Quand une action attend ma confirmation": "操作が確認待ちのとき",
+});
+// #524
+Object.assign(I18N_PACKS.ja.strings, {
+  "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "議事録ができたとき、タスクが終わったとき、操作が確認待ちのときにスマートフォンへ短いメッセージを受け取れます：設定 > 通知（ntfy、アカウント不要）。",
+});

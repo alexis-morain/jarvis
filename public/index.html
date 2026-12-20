@@ -717,6 +717,7 @@
         <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
         <button type="button" data-sec="donnees"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span>Données et sauvegarde</span></button>
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
+        <button type="button" data-sec="notif"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.6 18 8a6 6 0 0 0-12 0c0 4.6-1.4 6-2.7 7.3"/></svg><span>Notifications</span></button>
       </nav>
       <div class="set-body">
       <section class="set-sec" data-sec="profil" hidden>
@@ -959,6 +960,21 @@
       <p class="muted small" id="about-version"></p>
       <p class="muted small" id="donate-row" hidden>Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif. <a id="donate-link" href="#" target="_blank" rel="noopener noreferrer">Soutenir Jarvis ♥</a></p>
       </section>
+      <!-- Phone notifications on ntfy (#524), receive only; settings, server and topic live in notify.js / MES_CLES.txt -->
+      <section class="set-sec" data-sec="notif" hidden>
+      <h3>Sur ton téléphone (ntfy)</h3>
+      <p class="muted">Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.</p>
+      <p class="small"><a href="https://ntfy.sh" target="_blank" rel="noopener">Site de ntfy ↗</a></p>
+      <p id="ntfy-state" class="muted small"></p>
+      <div class="field"><span class="field-label">Serveur</span><div class="row"><input id="ntfy-server" type="text" data-noi18n spellcheck="false" autocomplete="off" placeholder="https://ntfy.sh" /></div></div>
+      <div class="field"><span class="field-label">Topic</span><div class="row"><input id="ntfy-topic" type="password" spellcheck="false" autocomplete="off" placeholder="jarvis-…" /><button type="button" id="ntfy-gen" class="pill-btn">Générer</button></div></div>
+      <div class="field"><span class="field-label">Jeton d'accès (facultatif)</span><div class="row"><input id="ntfy-token" type="password" autocomplete="off" placeholder="tk_…" /></div></div>
+      <h3>Quand m'envoyer une notification</h3>
+      <label class="check-row"><input type="checkbox" id="ntfy-ev-summary" /> <span>Quand un compte rendu de réunion est prêt</span></label>
+      <label class="check-row"><input type="checkbox" id="ntfy-ev-command" /> <span>Quand une tâche sur l'ordinateur est terminée</span></label>
+      <label class="check-row"><input type="checkbox" id="ntfy-ev-card" /> <span>Quand une action attend ma confirmation</span></label>
+      <div class="row"><span id="ntfy-msg" class="ok-msg"></span><button type="button" id="ntfy-remove" class="link-btn danger-link" hidden>Retirer</button><button type="button" id="ntfy-test" class="pill-btn" hidden>Envoyer un test</button><button type="button" id="ntfy-save" class="pill-btn primary">Enregistrer</button></div>
+      </section>
       </div>
       </div>
       <div class="modal-foot">
@@ -1029,6 +1045,7 @@
   <script src="/learn-card.js"></script>
   <script src="/memory-ui.js"></script>
   <script src="/learning-ui.js"></script>
+<script src="/notify-ui.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>
   <script src="/harnais-ui.js"></script>

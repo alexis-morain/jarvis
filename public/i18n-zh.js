@@ -2916,3 +2916,23 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Interlocuteur (\\d+)$": "发言者 $1",
 });
+// #524
+Object.assign(I18N_PACKS.zh.strings, {
+  "Notifications": "通知",
+  "Sur ton téléphone (ntfy)": "在你的手机上（ntfy）",
+  "Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.": "安装免费的 ntfy 应用（Android、iPhone），订阅下面的 topic：Jarvis 会给你发一条简短消息。不会发送任何私密内容（不含标题和内容）。一开始全部关闭。",
+  "Site de ntfy ↗": "ntfy 网站 ↗",
+  "Topic": "Topic",
+  "Jeton d'accès (facultatif)": "访问令牌（可选）",
+  "Générer": "生成",
+  "Abonne-toi à ce topic dans l'appli ntfy, puis Enregistrer.": "在 ntfy 应用中订阅此 topic，然后保存。",
+  "✓ Envoyé : regarde ton téléphone.": "✓ 已发送：看看你的手机。",
+  "Quand m'envoyer une notification": "什么时候通知我",
+  "Quand un compte rendu de réunion est prêt": "当会议纪要准备好时",
+  "Quand une tâche sur l'ordinateur est terminée": "当电脑上的任务完成时",
+  "Quand une action attend ma confirmation": "当有操作等待我确认时",
+});
+// #524
+Object.assign(I18N_PACKS.zh.strings, {
+  "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "当纪要准备好、任务完成或有操作等你确认时，在手机上收到一条简短消息：设置 > 通知（ntfy，无需账号）。",
+});

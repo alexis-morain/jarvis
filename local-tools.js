@@ -20,6 +20,7 @@ const quick = require("./quick-orders");
 
 let DATA_DIR = "", SETTINGS = "", LOG = "";
 let toLauncher = () => {}, toPage = () => {}, readKeys = () => ({}), launcherReady = () => false, geminiModel = () => "gemini-flash-latest";
+let commandDone = () => {};   // called when a background command ends (#524: phone notification, generic)
 let browser = null;
 
 const IS_WIN = process.platform === "win32";
@@ -55,6 +56,7 @@ function init(o) {
   if (o.readKeys) readKeys = o.readKeys;
   if (o.launcherReady) launcherReady = o.launcherReady;
   if (o.geminiModel) geminiModel = o.geminiModel;
+  if (o.commandDone) commandDone = o.commandDone;
   if (o.browser !== undefined) browser = o.browser;
   files.init({ dataDir: DATA_DIR, log: (target, result) => log("pc-fichiers", target, result, "plan") });
   if (browser && browser.init) browser.init({ dataDir: DATA_DIR, checkUrl, allowedHost: (h) => hostAllowed(h, read().browserDomains) });
@@ -761,9 +763,13 @@ function planCommand(args, s, str, depth) {
       const r = await shell.run(command, cwd);
       const tail = r.output ? " · " + clip(r.output.split(/\r?\n/).filter(Boolean).slice(-1)[0], 160) : "";
       const out = { command, cwd, code: r.code, output: r.output, timedOut: r.timedOut, stopped: r.stopped, ms: r.ms };
-      if (r.stopped) return { ...out, error: "Commande arrêtée." };
-      if (r.timedOut) return { ...out, error: "Commande arrêtée : plus de " + Math.round(shell.TIMEOUT / 60000) + " minutes." };
-      return r.code === 0 ? { ...out, message: "Commande terminée." + tail } : { ...out, error: "La commande a échoué (code " + r.code + ")" + tail };
+      const res = r.stopped ? { ...out, error: "Commande arrêtée." }
+        : r.timedOut ? { ...out, error: "Commande arrêtée : plus de " + Math.round(shell.TIMEOUT / 60000) + " minutes." }
+        : r.code === 0 ? { ...out, message: "Commande terminée." + tail }
+        : { ...out, error: "La commande a échoué (code " + r.code + ")" + tail };
+      // a finished task may notify the phone (#524): success or failure only, never the command nor its output
+      try { commandDone({ ok: r.code === 0 && !r.timedOut && !r.stopped, stopped: !!r.stopped }); } catch (_) {}
+      return res;
     },
   };
 }

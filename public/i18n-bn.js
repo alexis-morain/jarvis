@@ -2916,3 +2916,23 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.rules, {
   "^Interlocuteur (\\d+)$": "বক্তা $1",
 });
+// #524
+Object.assign(I18N_PACKS.bn.strings, {
+  "Notifications": "বিজ্ঞপ্তি",
+  "Sur ton téléphone (ntfy)": "আপনার ফোনে (ntfy)",
+  "Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.": "বিনামূল্যের ntfy অ্যাপ (Android, iPhone) ইনস্টল করুন এবং নিচের topic-এ সাবস্ক্রাইব করুন: তখন Jarvis একটি ছোট বার্তা পাঠাবে। কোনো ব্যক্তিগত কিছু পাঠানো হয় না (না শিরোনাম, না বিষয়বস্তু)। শুরুতে সবকিছু বন্ধ থাকে।",
+  "Site de ntfy ↗": "ntfy ওয়েবসাইট ↗",
+  "Topic": "Topic",
+  "Jeton d'accès (facultatif)": "অ্যাক্সেস টোকেন (ঐচ্ছিক)",
+  "Générer": "তৈরি করুন",
+  "Abonne-toi à ce topic dans l'appli ntfy, puis Enregistrer.": "ntfy অ্যাপে এই topic-এ সাবস্ক্রাইব করুন, তারপর সংরক্ষণ করুন।",
+  "✓ Envoyé : regarde ton téléphone.": "✓ পাঠানো হয়েছে: আপনার ফোন দেখুন।",
+  "Quand m'envoyer une notification": "কখন আমাকে জানানো হবে",
+  "Quand un compte rendu de réunion est prêt": "যখন একটি সভার সারসংক্ষেপ প্রস্তুত হয়",
+  "Quand une tâche sur l'ordinateur est terminée": "যখন কম্পিউটারের একটি কাজ শেষ হয়",
+  "Quand une action attend ma confirmation": "যখন একটি কাজ আমার নিশ্চিতকরণের অপেক্ষায় থাকে",
+});
+// #524
+Object.assign(I18N_PACKS.bn.strings, {
+  "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "যখন সারসংক্ষেপ প্রস্তুত হয়, একটি কাজ শেষ হয় বা একটি কাজ আপনার অপেক্ষায় থাকে, তখন ফোনে ছোট বার্তা পান: সেটিংস > বিজ্ঞপ্তি (ntfy, অ্যাকাউন্ট ছাড়া)।",
+});

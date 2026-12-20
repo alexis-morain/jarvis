@@ -2916,3 +2916,23 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Interlocuteur (\\d+)$": "Собеседник $1",
 });
+// #524
+Object.assign(I18N_PACKS.ru.strings, {
+  "Notifications": "Уведомления",
+  "Sur ton téléphone (ntfy)": "На твоём телефоне (ntfy)",
+  "Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.": "Установи бесплатное приложение ntfy (Android, iPhone) и подпишись на topic ниже: Jarvis пришлёт короткое сообщение. Ничего личного не отправляется (ни заголовка, ни содержимого). Сначала всё выключено.",
+  "Site de ntfy ↗": "Сайт ntfy ↗",
+  "Topic": "Topic",
+  "Jeton d'accès (facultatif)": "Токен доступа (необязательно)",
+  "Générer": "Создать",
+  "Abonne-toi à ce topic dans l'appli ntfy, puis Enregistrer.": "Подпишись на этот topic в приложении ntfy, затем сохрани.",
+  "✓ Envoyé : regarde ton téléphone.": "✓ Отправлено: посмотри на телефон.",
+  "Quand m'envoyer une notification": "Когда присылать уведомление",
+  "Quand un compte rendu de réunion est prêt": "Когда готов итог встречи",
+  "Quand une tâche sur l'ordinateur est terminée": "Когда задача на компьютере завершена",
+  "Quand une action attend ma confirmation": "Когда действие ждёт моего подтверждения",
+});
+// #524
+Object.assign(I18N_PACKS.ru.strings, {
+  "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "Получай на телефон короткое сообщение, когда готов итог, завершена задача или действие ждёт тебя: Настройки > Уведомления (ntfy, без аккаунта).",
+});

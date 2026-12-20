@@ -2916,3 +2916,23 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.rules, {
   "^Interlocuteur (\\d+)$": "वक्ता $1",
 });
+// #524
+Object.assign(I18N_PACKS.hi.strings, {
+  "Notifications": "सूचनाएँ",
+  "Sur ton téléphone (ntfy)": "आपके फ़ोन पर (ntfy)",
+  "Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.": "मुफ़्त ntfy ऐप (Android, iPhone) इंस्टॉल करें और नीचे दिए topic की सदस्यता लें: तब Jarvis आपको एक छोटा संदेश भेजेगा। कोई निजी चीज़ नहीं भेजी जाती (न शीर्षक, न सामग्री)। शुरू में सब कुछ बंद है।",
+  "Site de ntfy ↗": "ntfy वेबसाइट ↗",
+  "Topic": "Topic",
+  "Jeton d'accès (facultatif)": "एक्सेस टोकन (वैकल्पिक)",
+  "Générer": "बनाएँ",
+  "Abonne-toi à ce topic dans l'appli ntfy, puis Enregistrer.": "ntfy ऐप में इस topic की सदस्यता लें, फिर सहेजें।",
+  "✓ Envoyé : regarde ton téléphone.": "✓ भेजा गया: अपना फ़ोन देखें।",
+  "Quand m'envoyer une notification": "मुझे कब सूचित करें",
+  "Quand un compte rendu de réunion est prêt": "जब बैठक का सारांश तैयार हो",
+  "Quand une tâche sur l'ordinateur est terminée": "जब कंप्यूटर पर कोई कार्य पूरा हो",
+  "Quand une action attend ma confirmation": "जब कोई कार्रवाई मेरी पुष्टि की प्रतीक्षा कर रही हो",
+});
+// #524
+Object.assign(I18N_PACKS.hi.strings, {
+  "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "जब सारांश तैयार हो, कोई कार्य पूरा हो या कोई कार्रवाई आपका इंतज़ार कर रही हो, तब फ़ोन पर छोटा संदेश पाएँ: सेटिंग्स > सूचनाएँ (ntfy, बिना खाते के)।",
+});
