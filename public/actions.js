@@ -56,7 +56,7 @@
     ["ask", "Demander à chaque fois", "Chaque action t'est proposée avant de partir (les lectures et recherches exceptées)."],
     ["edits", "Accepter les modifications de fichiers", "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé."],
     ["smart", "Intelligent : demander pour les actions risquées", "Tout part tout de suite, sauf ce qui supprime, envoie, paie, publie ou connecte, va sur internet, installe, touche au système ou sort des dossiers autorisés."],
-    ["auto", "Autonome : tout autoriser", "Rien n'est demandé. À réserver aux tâches que tu surveilles."],
+    ["auto", "Autonome : tout autoriser", "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles."],
   ];
   const KNOWN = { downloads: "Téléchargements", desktop: "Bureau", pictures: "Images", screenshots: "Captures d'écran", documents: "Documents" };
   let state = null;
@@ -101,7 +101,7 @@
     out = sec;
     out.append(el("h3", "", "Contrôle de l'ordinateur"));
     out.append(el("p", "muted", "Jarvis peut ouvrir, chercher, télécharger ou ranger à ta place sur cet ordinateur."), moreOf("Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
-    out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin."));
+    out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin."));
     const on = el("label", "check-row");
     const onBox = el("input"); onBox.type = "checkbox"; onBox.checked = state.enabled;
     onBox.addEventListener("change", () => save({ enabled: onBox.checked }));

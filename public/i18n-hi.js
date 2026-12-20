@@ -503,7 +503,7 @@ I18N_PACKS.hi = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "कंप्यूटर नियंत्रण",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis आपके कंप्यूटर पर काम कर सकता है: ऐप या वेबसाइट खोलना, वेब पर खोजना, दस्तावेज़ डाउनलोड और प्रिंट करना, विंडो पढ़ना, कीबोर्ड चलाना, एक अलग ब्राउज़र चलाना। हर कार्य पहले आपको सुझाया जाता है: क्लिक या आवाज़ से आपकी पुष्टि के बिना कुछ नहीं होता।",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "सावधान: किसी वेब पेज या दस्तावेज़ में छल भरे निर्देश हो सकते हैं। Jarvis उन्हें केवल पाठ मानता है और हमेशा दोबारा पुष्टि माँगता है। केवल ज़रूरी ऐप और फ़ोल्डर की अनुमति दें।",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "सावधान: किसी वेब पेज या दस्तावेज़ में धोखाधड़ी वाली हिदायतें हो सकती हैं। Jarvis उन्हें साधारण पाठ मानता है और कभी नहीं मानता। «स्वायत्त» मोड के बाहर वह हमेशा दोबारा पुष्टि माँगता है। केवल वही ऐप और फ़ोल्डर की अनुमति दें जिनकी आपको ज़रूरत है।",
     "Activer le contrôle de l'ordinateur": "कंप्यूटर नियंत्रण चालू करें",
     "Ce que Jarvis peut faire": "Jarvis क्या कर सकता है",
     "Ouvrir une appli, un dossier, un fichier ou un site": "ऐप, फ़ोल्डर, फ़ाइल या वेबसाइट खोलना",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "अनुमत फ़ोल्डरों में फ़ाइलें बनाने या बदलने वाला काम तुरंत चलता है; बाकी पूछा जाता है।",
   "Intelligent : demander pour les actions risquées": "स्मार्ट: जोखिम वाली कार्रवाइयों के लिए पूछें",
   "Autonome : tout autoriser": "स्वायत्त: सब कुछ अनुमति दें",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "कुछ नहीं पूछा जाता। केवल उन कामों के लिए जिन पर आप नज़र रखते हैं।",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "कुछ भी नहीं पूछा जाता, यहाँ तक कि पेज या विंडो पढ़ने के बाद भी। इसे केवल उन कामों के लिए रखें जिन पर आप नज़र रखते हैं।",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "स्वायत्त मोड: Jarvis और एजेंट बिना पूछे कमांड चला और काम कर सकते हैं। « कभी नहीं » सूची अद्यतन रखें।",
 });
 Object.assign(I18N_PACKS.hi.strings, {
@@ -2915,6 +2915,14 @@ Object.assign(I18N_PACKS.hi.strings, {
 });
 Object.assign(I18N_PACKS.hi.rules, {
   "^Interlocuteur (\\d+)$": "वक्ता $1",
+});
+// #529
+Object.assign(I18N_PACKS.hi.strings, {
+  "J'agis sur l'ordinateur…": "कंप्यूटर पर कार्य कर रहा हूँ…",
+});
+// #529
+Object.assign(I18N_PACKS.hi.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "«स्वायत्त» मोड में Assistant को कोई लक्ष्य दें: Jarvis विंडो पर काम करता है, उसे फिर से पढ़ता है और जाँचता है; माउस छूने पर रुकता है, दो बार Esc से बंद होता है।",
 });
 // keyless first try: dictation through Chrome (#585)
 Object.assign(I18N_PACKS.hi.strings, {

@@ -503,7 +503,7 @@ I18N_PACKS.es = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Control del ordenador",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis puede actuar en tu ordenador: abrir una app o un sitio web, buscar en la web, descargar e imprimir un documento, leer una ventana, usar el teclado, manejar un navegador aparte. Cada acción se te propone primero: no se hace nada hasta que confirmes, con un clic o con la voz.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Atención: una página web o un documento puede contener instrucciones trampa. Jarvis las trata como simple texto y siempre te pide que confirmes de nuevo. Autoriza solo las apps y carpetas que necesites.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Atención: una página web o un documento puede contener instrucciones trampa. Jarvis las trata como texto simple y nunca las sigue. Fuera del modo «Autónomo», siempre te vuelve a pedir que confirmes. Autoriza solo las aplicaciones y carpetas que necesites.",
     "Activer le contrôle de l'ordinateur": "Activar el control del ordenador",
     "Ce que Jarvis peut faire": "Lo que Jarvis puede hacer",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Abrir una app, una carpeta, un archivo o un sitio web",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.es.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "Lo que crea o modifica archivos en las carpetas permitidas se ejecuta al instante; lo demás se pregunta.",
   "Intelligent : demander pour les actions risquées": "Inteligente: preguntar en acciones de riesgo",
   "Autonome : tout autoriser": "Autónomo: permitirlo todo",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "No se pregunta nada. Resérvalo para tareas que supervisas.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "No se pide nada, ni siquiera tras leer una página o una ventana. Resérvalo para tareas que estés vigilando.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Modo autónomo: Jarvis y los agentes pueden ejecutar comandos y actuar sin preguntarte. Mantén al día la lista «Nunca».",
 });
 Object.assign(I18N_PACKS.es.strings, {
@@ -2915,6 +2915,14 @@ Object.assign(I18N_PACKS.es.strings, {
 });
 Object.assign(I18N_PACKS.es.rules, {
   "^Interlocuteur (\\d+)$": "Interlocutor $1",
+});
+// #529
+Object.assign(I18N_PACKS.es.strings, {
+  "J'agis sur l'ordinateur…": "Actuando en el ordenador…",
+});
+// #529
+Object.assign(I18N_PACKS.es.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "En modo «Autónomo», dale un objetivo al Assistant: Jarvis actúa en la ventana, la vuelve a leer y verifica; toca el ratón para pausar, doble Escape para detener.",
 });
 // keyless first try: dictation through Chrome (#585)
 Object.assign(I18N_PACKS.es.strings, {
