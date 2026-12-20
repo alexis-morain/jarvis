@@ -503,7 +503,7 @@ I18N_PACKS.zh = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "电脑控制",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis 可以在你的电脑上操作：打开应用或网站、网页搜索、下载并打印文档、读取窗口、使用键盘、操控一个独立的浏览器。每个操作都会先向你提出：在你点击或语音确认之前，什么都不会发生。",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "注意：网页或文档可能含有陷阱指令。Jarvis 只把它们当作普通文本，并总会再次请你确认。只允许你需要的应用和文件夹。",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：网页或文档可能包含带有陷阱的指令。Jarvis 只把它们当作普通文本，绝不遵从。在「自主」模式之外，它总会再次要求你确认。只授权你需要的应用和文件夹。",
     "Activer le contrôle de l'ordinateur": "开启电脑控制",
     "Ce que Jarvis peut faire": "Jarvis 可以做的事",
     "Ouvrir une appli, un dossier, un fichier ou un site": "打开应用、文件夹、文件或网站",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "在允许的文件夹中创建或修改文件的操作立即执行，其余的会询问。",
   "Intelligent : demander pour les actions risquées": "智能：仅对有风险的操作询问",
   "Autonome : tout autoriser": "自主：全部允许",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "不再询问。仅用于你在旁监督的任务。",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "不会询问任何内容，即使在读完网页或窗口之后。仅用于你会盯着的任务。",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "自主模式：Jarvis 和智能体可以不经询问运行命令并执行操作。请及时更新“禁止”列表。",
 });
 Object.assign(I18N_PACKS.zh.strings, {
@@ -2915,4 +2915,12 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 Object.assign(I18N_PACKS.zh.rules, {
   "^Interlocuteur (\\d+)$": "发言者 $1",
+});
+// #529
+Object.assign(I18N_PACKS.zh.strings, {
+  "J'agis sur l'ordinateur…": "正在操作电脑…",
+});
+// #529
+Object.assign(I18N_PACKS.zh.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "在「自主」模式下，给 Assistant 一个目标：Jarvis 会在窗口中操作、重新读取并核实；碰鼠标即暂停，双击 Esc 停止。",
 });

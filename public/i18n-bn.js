@@ -503,7 +503,7 @@ I18N_PACKS.bn = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "কম্পিউটার নিয়ন্ত্রণ",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis আপনার কম্পিউটারে কাজ করতে পারে: অ্যাপ বা ওয়েবসাইট খোলা, ওয়েবে খোঁজা, নথি ডাউনলোড ও প্রিন্ট করা, উইন্ডো পড়া, কীবোর্ড চালানো, আলাদা একটি ব্রাউজার চালানো। প্রতিটি কাজ আগে আপনাকে প্রস্তাব করা হয়: ক্লিক বা কণ্ঠে আপনার নিশ্চিতকরণ ছাড়া কিছুই হয় না।",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "সাবধান: কোনো ওয়েব পেজ বা নথিতে ফাঁদ-নির্দেশনা থাকতে পারে। Jarvis সেগুলোকে সাধারণ লেখা হিসেবে ধরে এবং সবসময় আবার নিশ্চিত করতে বলে। শুধু প্রয়োজনীয় অ্যাপ ও ফোল্ডারের অনুমতি দিন।",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "সতর্কতা: একটি ওয়েব পৃষ্ঠা বা নথিতে ফাঁদে ভরা নির্দেশ থাকতে পারে। Jarvis সেগুলোকে সাধারণ লেখা হিসেবে দেখে এবং কখনও মানে না। «স্বায়ত্তশাসিত» মোডের বাইরে সে সবসময় আবার নিশ্চিত করতে বলে। আপনার যেসব অ্যাপ ও ফোল্ডার দরকার শুধু সেগুলোই অনুমোদন করুন।",
     "Activer le contrôle de l'ordinateur": "কম্পিউটার নিয়ন্ত্রণ চালু করুন",
     "Ce que Jarvis peut faire": "Jarvis যা করতে পারে",
     "Ouvrir une appli, un dossier, un fichier ou un site": "অ্যাপ, ফোল্ডার, ফাইল বা ওয়েবসাইট খোলা",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "অনুমোদিত ফোল্ডারে ফাইল তৈরি বা পরিবর্তনের কাজ সঙ্গে সঙ্গে চলে; বাকিটা জিজ্ঞেস করা হয়।",
   "Intelligent : demander pour les actions risquées": "স্মার্ট: ঝুঁকিপূর্ণ কাজে জিজ্ঞেস করুন",
   "Autonome : tout autoriser": "স্বয়ংক্রিয়: সব অনুমতি দিন",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "কিছুই জিজ্ঞেস করা হয় না। শুধু যে কাজ আপনি নজরে রাখেন তার জন্য।",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "পৃষ্ঠা বা উইন্ডো পড়ার পরেও কিছুই জিজ্ঞাসা করা হয় না। শুধু আপনার নজরে রাখা কাজের জন্য এটি ব্যবহার করুন।",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "স্বয়ংক্রিয় মোড: Jarvis ও এজেন্টরা জিজ্ঞেস না করে কমান্ড চালাতে ও কাজ করতে পারে। « কখনো না » তালিকা হালনাগাদ রাখুন।",
 });
 Object.assign(I18N_PACKS.bn.strings, {
@@ -2915,4 +2915,12 @@ Object.assign(I18N_PACKS.bn.strings, {
 });
 Object.assign(I18N_PACKS.bn.rules, {
   "^Interlocuteur (\\d+)$": "বক্তা $1",
+});
+// #529
+Object.assign(I18N_PACKS.bn.strings, {
+  "J'agis sur l'ordinateur…": "কম্পিউটারে কাজ করছি…",
+});
+// #529
+Object.assign(I18N_PACKS.bn.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "«স্বায়ত্তশাসিত» মোডে Assistant-কে একটি লক্ষ্য দিন: Jarvis উইন্ডোতে কাজ করে, আবার পড়ে ও যাচাই করে; মাউস স্পর্শে বিরতি, দুবার Esc-এ বন্ধ।",
 });

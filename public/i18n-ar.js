@@ -503,7 +503,7 @@ I18N_PACKS.ar = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "التحكم في الحاسوب",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "يستطيع Jarvis التصرف على حاسوبك: فتح تطبيق أو موقع، البحث على الويب، تنزيل مستند وطباعته، قراءة نافذة، استخدام لوحة المفاتيح، قيادة متصفح منفصل. يُقترح عليك كل إجراء أولاً: لا يحدث شيء قبل تأكيدك بنقرة أو بالصوت.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "انتبه: قد تحتوي صفحة ويب أو مستند على تعليمات مفخخة. يعاملها Jarvis كنص عادي ويطلب منك التأكيد دائماً. لا تسمح إلا بالتطبيقات والمجلدات التي تحتاجها.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "تنبيه: قد تحتوي صفحة ويب أو مستند على تعليمات خادعة. يتعامل Jarvis معها كنص عادي ولا يتبعها أبدًا. خارج وضع «المستقل» يطلب منك التأكيد دائمًا. لا تسمح إلا بالتطبيقات والمجلدات التي تحتاجها.",
     "Activer le contrôle de l'ordinateur": "تفعيل التحكم في الحاسوب",
     "Ce que Jarvis peut faire": "ما يستطيع Jarvis فعله",
     "Ouvrir une appli, un dossier, un fichier ou un site": "فتح تطبيق أو مجلد أو ملف أو موقع",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "ما يُنشئ ملفات أو يعدّلها في المجلدات المسموح بها يُنفَّذ فورًا؛ والباقي يُطلب تأكيده.",
   "Intelligent : demander pour les actions risquées": "ذكي: السؤال عن الإجراءات الخطرة فقط",
   "Autonome : tout autoriser": "مستقل: السماح بكل شيء",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "لا يُطلب أي تأكيد. خصّصه للمهام التي تراقبها.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "لا يُطلب أي شيء حتى بعد قراءة صفحة أو نافذة. خصصه للمهام التي تراقبها.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "الوضع المستقل: يمكن لـ Jarvis والوكلاء تشغيل الأوامر والتصرف دون سؤالك. حافظ على قائمة «أبدًا» محدّثة.",
 });
 Object.assign(I18N_PACKS.ar.strings, {
@@ -2915,4 +2915,12 @@ Object.assign(I18N_PACKS.ar.strings, {
 });
 Object.assign(I18N_PACKS.ar.rules, {
   "^Interlocuteur (\\d+)$": "المتحدث $1",
+});
+// #529
+Object.assign(I18N_PACKS.ar.strings, {
+  "J'agis sur l'ordinateur…": "أعمل على الحاسوب…",
+});
+// #529
+Object.assign(I18N_PACKS.ar.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "في وضع «المستقل»، أعطِ Assistant هدفًا: يعمل Jarvis في النافذة ثم يعيد قراءتها ويتحقق؛ المس الفأرة للإيقاف المؤقت، وEsc مرتين للإيقاف.",
 });

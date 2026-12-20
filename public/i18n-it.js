@@ -479,7 +479,7 @@ I18N_PACKS.it = {
     "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "Quota dell'IA raggiunta: vedi l'avviso sulla sua scheda, qui sopra",
     "Contrôle de l'ordinateur": "Controllo del computer",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis può agire sul tuo computer: aprire un'app o un sito, cercare sul web, scaricare e stampare un documento, leggere una finestra, usare la tastiera, pilotare un browser separato. Ogni azione ti viene prima proposta: non succede nulla prima della tua conferma, con un clic o a voce.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Attenzione: una pagina web o un documento può contenere istruzioni trappola. Jarvis le tratta come semplice testo e ti chiede sempre di confermare. Autorizza solo le app e le cartelle di cui hai bisogno.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Attenzione: una pagina web o un documento può contenere istruzioni trappola. Jarvis le tratta come semplice testo e non le segue mai. Al di fuori della modalità «Autonomo», ti chiede sempre di confermare. Autorizza solo le app e le cartelle di cui hai bisogno.",
     "Activer le contrôle de l'ordinateur": "Attiva il controllo del computer",
     "Ce que Jarvis peut faire": "Cosa può fare Jarvis",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Aprire un'app, una cartella, un file o un sito",
@@ -2132,7 +2132,7 @@ Object.assign(I18N_PACKS.it.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "Ciò che crea o modifica file nelle cartelle consentite parte subito; il resto viene chiesto.",
   "Intelligent : demander pour les actions risquées": "Intelligente: chiedere per le azioni rischiose",
   "Autonome : tout autoriser": "Autonomo: consentire tutto",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "Non viene chiesto nulla. Da riservare ai compiti che sorvegli.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "Non viene chiesto nulla, nemmeno dopo aver letto una pagina o una finestra. Riservalo alle attività che sorvegli.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Modalità autonoma: Jarvis e gli agenti possono eseguire comandi e agire senza chiederti. Tieni aggiornata la lista «Mai».",
 });
 Object.assign(I18N_PACKS.it.strings, {
@@ -2789,4 +2789,12 @@ Object.assign(I18N_PACKS.it.strings, {
 });
 Object.assign(I18N_PACKS.it.rules, {
   "^Interlocuteur (\\d+)$": "Interlocutore $1",
+});
+// #529
+Object.assign(I18N_PACKS.it.strings, {
+  "J'agis sur l'ordinateur…": "Agisco sul computer…",
+});
+// #529
+Object.assign(I18N_PACKS.it.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "In modalità «Autonomo», dai un obiettivo all'Assistant: Jarvis agisce sulla finestra, la rilegge e verifica; tocca il mouse per mettere in pausa, doppio Esc per fermare.",
 });

@@ -503,7 +503,7 @@ I18N_PACKS.ru = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Управление компьютером",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis может действовать на вашем компьютере: открыть приложение или сайт, искать в интернете, скачать и распечатать документ, прочитать окно, пользоваться клавиатурой, управлять отдельным браузером. Каждое действие сначала предлагается вам: ничего не происходит без вашего подтверждения, щелчком или голосом.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Внимание: веб-страница или документ могут содержать ловушки-инструкции. Jarvis считает их обычным текстом и всегда просит подтвердить ещё раз. Разрешайте только нужные приложения и папки.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Внимание: веб-страница или документ могут содержать ловушки-инструкции. Jarvis считает их обычным текстом и никогда им не следует. Вне режима «Автономный» он всегда снова просит подтверждения. Разрешай только нужные тебе приложения и папки.",
     "Activer le contrôle de l'ordinateur": "Включить управление компьютером",
     "Ce que Jarvis peut faire": "Что может делать Jarvis",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Открыть приложение, папку, файл или сайт",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "То, что создаёт или меняет файлы в разрешённых папках, запускается сразу; остальное запрашивается.",
   "Intelligent : demander pour les actions risquées": "Умный: спрашивать о рискованных действиях",
   "Autonome : tout autoriser": "Автономный: разрешить всё",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "Ничего не спрашивается. Только для задач, за которыми ты следишь.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "Ничего не спрашивается, даже после чтения страницы или окна. Оставляй только для задач, за которыми следишь.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Автономный режим: Jarvis и агенты могут запускать команды и действовать без вопросов. Следи за списком «Никогда».",
 });
 Object.assign(I18N_PACKS.ru.strings, {
@@ -2915,4 +2915,12 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 Object.assign(I18N_PACKS.ru.rules, {
   "^Interlocuteur (\\d+)$": "Собеседник $1",
+});
+// #529
+Object.assign(I18N_PACKS.ru.strings, {
+  "J'agis sur l'ordinateur…": "Действую на компьютере…",
+});
+// #529
+Object.assign(I18N_PACKS.ru.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "В режиме «Автономный» дай Assistant задачу: Jarvis действует в окне, перечитывает его и проверяет; коснись мыши для паузы, двойной Esc для остановки.",
 });

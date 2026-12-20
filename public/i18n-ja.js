@@ -503,7 +503,7 @@ I18N_PACKS.ja = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "パソコンの操作",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis はパソコンを操作できます：アプリやサイトを開く、ウェブ検索、文書のダウンロードと印刷、ウィンドウの読み取り、キーボード操作、別のブラウザの操作。どの操作もまず提案され、クリックか音声で確認するまで何も実行されません。",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "注意：ウェブページや文書には罠の指示が含まれていることがあります。Jarvis はそれを単なるテキストとして扱い、必ず再確認を求めます。必要なアプリとフォルダーだけを許可してください。",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：Webページや文書には罠の指示が含まれていることがあります。Jarvisはそれを単なる文章として扱い、決して従いません。「自律」モード以外では必ず確認を求めます。必要なアプリとフォルダだけを許可してください。",
     "Activer le contrôle de l'ordinateur": "パソコンの操作を有効にする",
     "Ce que Jarvis peut faire": "Jarvis ができること",
     "Ouvrir une appli, un dossier, un fichier ou un site": "アプリ・フォルダー・ファイル・サイトを開く",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "許可フォルダー内のファイルを作成・変更する操作はすぐ実行し、それ以外は確認します。",
   "Intelligent : demander pour les actions risquées": "スマート：危険な操作だけ確認",
   "Autonome : tout autoriser": "自律：すべて許可",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "何も確認しません。見守っている作業だけに使ってください。",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "ページやウィンドウを読んだ後でも何も確認しません。見守っているタスクにだけ使ってください。",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "自律モード：Jarvis とエージェントは確認なしでコマンドを実行し操作できます。「禁止」リストを最新に保ってください。",
 });
 Object.assign(I18N_PACKS.ja.strings, {
@@ -2915,4 +2915,12 @@ Object.assign(I18N_PACKS.ja.strings, {
 });
 Object.assign(I18N_PACKS.ja.rules, {
   "^Interlocuteur (\\d+)$": "話者 $1",
+});
+// #529
+Object.assign(I18N_PACKS.ja.strings, {
+  "J'agis sur l'ordinateur…": "パソコンを操作しています…",
+});
+// #529
+Object.assign(I18N_PACKS.ja.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "「自律」モードで Assistant に目標を伝えると、Jarvis はウィンドウで操作し、読み直して確認します。マウスに触れると一時停止、Esc を2回押すと停止します。",
 });
