@@ -356,6 +356,11 @@ pub fn read_settings(data_dir: &Path) -> Value {
         "learnCleanup".to_owned(),
         Value::Bool(s.get("learnCleanup") != Some(&Value::Bool(false))),
     );
+    // #523: the sphere's colour follows the mood the AI picks in its answer (off by default).
+    out.insert(
+        "sphereMood".to_owned(),
+        Value::Bool(s.get("sphereMood") == Some(&Value::Bool(true))),
+    );
     out.insert("appCode".to_owned(), app_code::settings(&s));
     out.insert(
         "donationAskedAt".to_owned(),
@@ -585,6 +590,10 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
     clean.insert(
         "learnCleanup".to_owned(),
         Value::Bool(merged.get("learnCleanup") != Some(&Value::Bool(false))),
+    );
+    clean.insert(
+        "sphereMood".to_owned(),
+        Value::Bool(merged.get("sphereMood") == Some(&Value::Bool(true))),
     );
     for (k, v) in app_code::save_part(&raw, patch) {
         clean.insert(k, v);

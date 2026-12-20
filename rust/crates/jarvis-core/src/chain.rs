@@ -61,6 +61,8 @@ pub fn engine_name(id: &str) -> (&'static str, &'static str) {
     match id {
         "chrome" => ("Reconnaissance vocale de Chrome", "Chrome"),
         "local" => ("Transcription sur ce PC (whisper.cpp)", "Ce PC"),
+        "windows" => ("Reconnaissance vocale de Windows", "Windows"),
+        "apple" => ("Reconnaissance vocale de macOS", "macOS"),
         _ => ("", ""),
     }
 }
@@ -72,6 +74,12 @@ pub fn compatible(usage: &str, provider_id: &str) -> bool {
     }
     if usage == "dictation" && provider_id == "chrome" {
         return true;
+    }
+    if usage == "dictation" && provider_id == "windows" {
+        return cfg!(windows);
+    }
+    if usage == "dictation" && provider_id == "apple" {
+        return cfg!(target_os = "macos");
     }
     providers::get(provider_id).is_some()
         && matches!(
@@ -88,7 +96,7 @@ pub fn base_of_item(item: &Value) -> String {
     let provider_id = string(item.get("provider"));
     match provider_id.as_str() {
         "gemini" => GEMINI_BASE.to_owned(),
-        "local" | "chrome" => String::new(),
+        "local" | "chrome" | "windows" | "apple" => String::new(),
         id if needs_url(id) => {
             let own = string(item.get("baseUrl"));
             if !own.is_empty() {
@@ -107,7 +115,10 @@ pub fn host_of(item: &Value) -> String {
 
 pub fn is_local(item: &Value) -> bool {
     let provider_id = string(item.get("provider"));
-    if matches!(provider_id.as_str(), "local" | "chrome" | "ollama") {
+    if matches!(
+        provider_id.as_str(),
+        "local" | "chrome" | "windows" | "ollama"
+    ) {
         return true;
     }
     let base = base_of_item(item);
@@ -171,7 +182,10 @@ pub fn normalize_item(usage: &str, raw: &Value) -> Option<Value> {
     if !compatible(usage, &provider_id) {
         return None;
     }
-    let engine_only = provider_id == "chrome" || provider_id == "local";
+    let engine_only = matches!(
+        provider_id.as_str(),
+        "chrome" | "local" | "windows" | "apple"
+    );
     let model_raw = string(object.get("model"));
     let model = if engine_only {
         String::new()
@@ -349,6 +363,12 @@ fn legacy_dictation(settings: &Value) -> Vec<Value> {
     if engine == "local" {
         return vec![json!({ "provider": "local", "model": "" })];
     }
+    if engine == "windows" || engine == "apple" {
+        return vec![
+            json!({ "provider": engine, "model": "" }),
+            json!({ "provider": "chrome", "model": "" }),
+        ];
+    }
     if engine == "openai" {
         let base = string(settings.get("dictationBaseUrl"));
         let named = named_provider(&base);
@@ -376,10 +396,20 @@ fn legacy_dictation(settings: &Value) -> Vec<Value> {
             return list;
         }
     }
-    vec![
-        json!({ "provider": "chrome", "model": "" }),
-        json!({ "provider": "gemini", "model": "gemini-flash-latest" }),
-    ]
+    // Keep the live recognizer at the head; Windows and macOS supply their own native one.
+    let native = if cfg!(windows) {
+        "windows"
+    } else if cfg!(target_os = "macos") {
+        "apple"
+    } else {
+        "chrome"
+    };
+    let mut out = vec![json!({ "provider": native, "model": "" })];
+    if native != "chrome" {
+        out.push(json!({ "provider": "chrome", "model": "" }));
+    }
+    out.push(json!({ "provider": "gemini", "model": "gemini-flash-latest" }));
+    out
 }
 
 pub fn migrate(usage: &str, settings: &Value) -> Vec<Value> {
@@ -601,7 +631,10 @@ pub fn engine_of(item: Option<&Value>) -> Value {
     };
     let provider_id = string(item.get("provider"));
     let model = string(item.get("model"));
-    if matches!(provider_id.as_str(), "chrome" | "local" | "gemini") {
+    if matches!(
+        provider_id.as_str(),
+        "chrome" | "local" | "windows" | "apple" | "gemini"
+    ) {
         json!({ "engine": provider_id, "baseUrl": "", "model": model })
     } else {
         json!({ "engine": "openai", "baseUrl": base_of_item(item), "model": model })
@@ -622,7 +655,10 @@ pub fn key_for(
     settings: &Value,
 ) -> String {
     let provider_id = string(item.get("provider"));
-    if matches!(provider_id.as_str(), "chrome" | "local") {
+    if matches!(
+        provider_id.as_str(),
+        "chrome" | "local" | "windows" | "apple"
+    ) {
         return String::new();
     }
     let Some(p) = providers::get(&provider_id) else {
