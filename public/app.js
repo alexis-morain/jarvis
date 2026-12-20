@@ -580,10 +580,38 @@ async function refreshSttEngine() {
   } catch (_) {}
   try {
     const r = await fetch("/api/ai");
-    if (r.ok) sttFallback = (((await r.json()).chains || {}).dictation || []).some((e) => e.provider !== "chrome" && e.ready !== false);
+    if (r.ok) {
+      const chain = ((await r.json()).chains || {}).dictation || [];
+      sttFallback = chain.some((e) => e.provider !== "chrome" && e.ready !== false);
+      const selected = chain.find((e) => e.ready !== false);
+      if (selected) sttEngine = selected.provider;
+    }
   } catch (_) {}
   if (sttEngine === "chrome") clipRec.release();
   else whenVisible(() => clipRec.warm().then(() => clipRec.idleSoon(), () => {}));
+}
+
+let nativeSession = "", nativeUnsubscribe = null;
+function nativeSpeechStart(mode, onEvent) {
+  if (!window.JarvisSpeech) return Promise.resolve(null);
+  nativeUnsubscribe = window.JarvisSpeech.subscribe(onEvent);
+  return window.JarvisSpeech.start(mode).then((result) => {
+    if (result.error) { if (nativeUnsubscribe) nativeUnsubscribe(); nativeUnsubscribe = null; return null; }
+    nativeSession = result.id;
+    return result.id;
+  }).catch(() => { if (nativeUnsubscribe) nativeUnsubscribe(); nativeUnsubscribe = null; return null; });
+}
+function nativeSpeechStop() {
+  const id = nativeSession;
+  nativeSession = "";
+  if (nativeUnsubscribe) nativeUnsubscribe();
+  nativeUnsubscribe = null;
+  if (id && window.JarvisSpeech) window.JarvisSpeech.stop(id);
+}
+function nativeSpeechFinish() {
+  nativeSession = "";
+  if (nativeUnsubscribe) nativeUnsubscribe();
+  nativeUnsubscribe = null;
 }
 
 // Records the mic as 16 kHz mono WAV, which every engine reads without conversion on the server.
@@ -799,8 +827,34 @@ function pttStatus(dictate) {
   return dictTarget === "note" ? "Dictée dans la note… (relâche pour arrêter)" : dictTarget === "field" ? "Dictée dans le champ… (relâche pour arrêter)" : "Dictée… (relâche : j'écris dans ta fenêtre)";
 }
 
+function startNativePTT(dictate) {
+  stopSpeaking(); stopRecognition(); nativeSpeechStop();
+  pttDictate = dictate; pttClip = false; listenMode = "ptt"; pttBuffer = pttInterim = "";
+  setMode("listening", pttStatus(dictate));
+  nativeSpeechStart("dictation", (event) => {
+    if (!nativeSession || event.id !== nativeSession || listenMode !== "ptt") return;
+    if (event.type === "interim") pttInterim = event.text || "";
+    if (event.type === "final") {
+      const text = String(event.text || "").trim();
+      if (continuousDictation) dictSink(text, true);
+      else pttBuffer += (pttBuffer ? " " : "") + text;
+      pttInterim = "";
+    }
+    interimEl.textContent = (pttBuffer + " " + pttInterim).trim();
+    if (event.type === "interim" || event.type === "final") { sphere.kick(0.5); if (dictatingToApp()) relayLevel(0.2); }
+    if (event.type === "error") {
+      const error = T(window.JarvisSpeech.message(event.code));
+      nativeSpeechStop(); listenMode = null; addMsg("error", error);
+      if (SR) { sttEngine = "chrome"; startPTT(dictate); }
+      else finishPTT("", "mic");
+    }
+    if (event.type === "stopped" && listenMode === "ptt") { listenMode = null; nativeSpeechFinish(); finishPTT(); }
+  }).then((id) => { if (!id && listenMode === "ptt") { listenMode = null; sttEngine = "chrome"; startPTT(dictate); } });
+}
+
 function startPTT(dictate = false) {
   if (!dictate && busy && !isSpeaking()) return;
+  if (["windows", "apple"].includes(sttEngine)) return startNativePTT(dictate);
   if (useClip()) {
     stopSpeaking();
     stopRecognition();
@@ -862,6 +916,7 @@ function startPTT(dictate = false) {
 
 function stopPTT() {
   if (listenMode !== "ptt") return;
+  if (nativeSession) { window.JarvisSpeech.stop(nativeSession); return; }
   listenMode = null;
   if (pttClip) return void stopClipPTT();
   if (rec && rec._started) {
@@ -909,10 +964,11 @@ function finishPTT(clipText, error = "") {
 }
 
 function toggleHandsFree() {
-  if (!SR) return unsupported();
+  if (!SR && !["windows", "apple"].includes(sttEngine)) return unsupported();
   if (listenMode === "handsfree") {
     listenMode = null;
     stopRecognition();
+    nativeSpeechStop();
     speechSynthesis.cancel();
     interimEl.textContent = "";
     setMode("off", "Mode mains libres désactivé.");
@@ -927,6 +983,30 @@ function toggleHandsFree() {
 function listenHandsFree() {
   if (listenMode !== "handsfree" || busy) return;
   stopRecognition();
+  if (["windows", "apple"].includes(sttEngine)) {
+    nativeSpeechStart("handsfree", (event) => {
+      if (!nativeSession || event.id !== nativeSession || listenMode !== "handsfree") return;
+      if (event.type === "interim") { interimEl.textContent = event.text || ""; sphere.kick(0.5); }
+      if (event.type === "final" && String(event.text || "").trim()) {
+        const text = String(event.text).trim();
+        interimEl.textContent = "";
+        nativeSpeechStop();
+        if (isStopPhrase(text)) { if (window.actionsVoiceStop) window.actionsVoiceStop(text); toggleHandsFree(); return; }
+        const w = matchAgentName(text);
+        if (w && w.id !== "jarvis") return routeAgentName(w, "mains libres");
+        handleUserText(text);
+      }
+      if (event.type === "error") {
+        const error = T(window.JarvisSpeech.message(event.code));
+        nativeSpeechStop();
+        if (SR) { addMsg("error", error); sttEngine = "chrome"; listenHandsFree(); }
+        else { listenMode = null; setMode("off", error); }
+      }
+      if (event.type === "stopped" && listenMode === "handsfree" && !busy) { nativeSpeechFinish(); setTimeout(listenHandsFree, 250); }
+    }).then((id) => { if (!id && listenMode === "handsfree") { sttEngine = "chrome"; if (SR) listenHandsFree(); else { listenMode = null; setMode("off", T(window.JarvisSpeech.message("nativeSpeechUnavailable"))); } } });
+    setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Espace pour arrêter)");
+    return;
+  }
   const r = new SR();
   r.lang = SPEECH_LOCALE;
   r.continuous = false;

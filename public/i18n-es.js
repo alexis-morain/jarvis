@@ -2886,6 +2886,14 @@ Object.assign(I18N_PACKS.es.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (suscripción) no está conectado. Abre «codex» en un terminal, inicia sesión una vez y vuelve a intentarlo.",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (suscripción): el CLI «claude» no está instalado en este ordenador. Instálalo, inicia sesión una vez en el terminal y vuelve a intentarlo.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (suscripción): el CLI «codex» no está instalado en este ordenador. Instálalo, inicia sesión una vez en el terminal y vuelve a intentarlo.",
+  "Reconnaissance vocale de Windows": "Reconocimiento de voz de Windows",
+  "Reconnaissance vocale de macOS": "Reconocimiento de voz de macOS",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "No hay reconocimiento de voz de Windows instalado para este idioma. Instálalo en la Configuración de Windows.",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Se denegó el acceso al micrófono. Permítelo en la configuración de privacidad del sistema.",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Se denegó el acceso al reconocimiento de voz. Permítelo en la configuración de privacidad del sistema.",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "El reconocimiento de voz del sistema no funcionó. Comprueba el micrófono e inténtalo de nuevo.",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "En Windows y macOS, Dictado, manos libres y Assistant comparten el reconocimiento de voz del sistema.",
+  "Chez Apple": "En Apple",
 });
 
 // English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes

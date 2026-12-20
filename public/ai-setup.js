@@ -25,6 +25,8 @@
   const BUILTIN = {
     chrome: { name: "Chrome", short: "Chrome", logo: "chrome", zone: "google", who: "Google" },
     local: { name: "Ce PC", short: "Ce PC", logo: "pc", zone: "local" },
+    windows: { name: "Windows", short: "Windows", logo: "pc", zone: "local" },
+    apple: { name: "Apple", short: "Apple", logo: "apple", zone: "apple", who: "Apple" },
   };
   // Menu-only entry (#145): installs whisper.cpp on this PC; once installed it shows as BUILTIN.local.
   const WHISPER = { name: "Whisper (installer en local)", logo: "pc", sub: "Transcrire la voix sur cet ordinateur sans internet" };
@@ -52,6 +54,7 @@
     france: "En France (Scaleway)",
     europe: "En Europe (Mistral)",
     google: "Chez Google",
+    apple: "Chez Apple",
     openai: "Chez OpenAI (États-Unis)",
     anthropic: "Chez Anthropic (États-Unis)",
     openrouter: "Chez OpenRouter (États-Unis)",

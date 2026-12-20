@@ -15,7 +15,8 @@ const MIN = 60000;
   let l = chain.listsOf({ provider: "openai", model: "gpt-x" });
   assert.deepStrictEqual(l.chat, [{ provider: "openai", model: "gpt-x" }]);
   assert.deepStrictEqual(l.transcription, [{ provider: "gemini", model: "gemini-flash-latest" }, { provider: "gemini", model: "gemini-flash-lite-latest" }]);
-  assert.deepStrictEqual(l.dictation, [{ provider: "chrome", model: "" }, { provider: "gemini", model: "gemini-flash-latest" }]);
+  const nativeSpeech = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "apple" : "chrome";
+  assert.deepStrictEqual(l.dictation, [{ provider: nativeSpeech, model: "" }, ...(nativeSpeech === "chrome" ? [] : [{ provider: "chrome", model: "" }]), { provider: "gemini", model: "gemini-flash-latest" }]);
   assert.deepStrictEqual(chain.listsOf({}).chat, [{ provider: "gemini", model: "gemini-flash-latest" }, { provider: "gemini", model: "gemini-flash-lite-latest" }]);
   l = chain.listsOf({
     chain: [{ provider: "groq", models: ["m1", "bad model"], cap: 50 }, { provider: "openai", models: [] }, { provider: "nope" }],
@@ -35,7 +36,7 @@ const MIN = 60000;
   l = chain.listsOf({ provider: "openai", chains: { chat: [{ provider: "anthropic", model: "claude-x" }], transcription: [{ provider: "anthropic", model: "c" }, { provider: "chrome" }, { provider: "mistral", model: "voxtral-mini-latest" }] } });
   assert.deepStrictEqual(l.chat, [{ provider: "anthropic", model: "claude-x" }]);
   assert.deepStrictEqual(l.transcription, [{ provider: "mistral", model: "voxtral-mini-latest" }]);
-  assert.strictEqual(l.dictation[0].provider, "chrome");                       // not saved yet: migrated
+  assert.strictEqual(l.dictation[0].provider, nativeSpeech);                  // not saved yet: migrated
   // A new provider's models go before the local ones.
   assert.deepStrictEqual(chain.withItems([{ provider: "gemini", model: "a" }, { provider: "local", model: "" }], [{ provider: "groq", model: "w" }, { provider: "gemini", model: "a" }]).map((i) => i.provider), ["gemini", "groq", "local"]);
   assert.deepStrictEqual(chain.toOldChain([{ provider: "groq", model: "a" }, { provider: "groq", model: "b" }, { provider: "gemini", model: "c" }]).map((e) => [e.provider, e.models]), [["groq", ["a", "b"]], ["gemini", ["c"]]]);

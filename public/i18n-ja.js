@@ -2886,6 +2886,14 @@ Object.assign(I18N_PACKS.ja.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT（サブスクリプション）にログインしていません。ターミナルで「codex」を開いて一度ログインし、もう一度お試しください。",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude（サブスクリプション）：CLI「claude」がこのパソコンにインストールされていません。インストールしてターミナルで一度ログインし、もう一度お試しください。",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT（サブスクリプション）：CLI「codex」がこのパソコンにインストールされていません。インストールしてターミナルで一度ログインし、もう一度お試しください。",
+  "Reconnaissance vocale de Windows": "Windows 音声認識",
+  "Reconnaissance vocale de macOS": "macOS 音声認識",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "この言語の Windows 音声認識がインストールされていません。Windows の設定からインストールしてください。",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "マイクへのアクセスが拒否されました。システムのプライバシー設定で許可してください。",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "音声認識へのアクセスが拒否されました。システムのプライバシー設定で許可してください。",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "システム音声認識が動作しませんでした。マイクを確認して、もう一度お試しください。",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Windows と macOS では、音声入力、ハンズフリー、Assistant が同じシステム音声認識を使います。",
+  "Chez Apple": "Apple で処理",
 });
 
 // English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes

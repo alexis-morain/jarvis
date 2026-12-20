@@ -2886,6 +2886,14 @@ Object.assign(I18N_PACKS.hi.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (सदस्यता) लॉग इन नहीं है। टर्मिनल में “codex” खोलो, एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (सदस्यता): CLI “claude” इस कंप्यूटर पर इंस्टॉल नहीं है। इसे इंस्टॉल करो, टर्मिनल में एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (सदस्यता): CLI “codex” इस कंप्यूटर पर इंस्टॉल नहीं है। इसे इंस्टॉल करो, टर्मिनल में एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
+  "Reconnaissance vocale de Windows": "Windows वाक् पहचान",
+  "Reconnaissance vocale de macOS": "macOS वाक् पहचान",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "इस भाषा के लिए Windows वाक् पहचान इंस्टॉल नहीं है। इसे Windows सेटिंग्स में इंस्टॉल करें।",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "माइक्रोफ़ोन की अनुमति नहीं मिली। अपने सिस्टम की गोपनीयता सेटिंग्स में इसकी अनुमति दें।",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "वाक् पहचान की अनुमति नहीं मिली। अपने सिस्टम की गोपनीयता सेटिंग्स में इसकी अनुमति दें।",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "सिस्टम वाक् पहचान काम नहीं कर पाई। माइक्रोफ़ोन जाँचें और फिर कोशिश करें।",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Windows और macOS पर डिक्टेशन, हैंड्स-फ़्री और Assistant एक ही सिस्टम वाक् पहचान का उपयोग करते हैं।",
+  "Chez Apple": "Apple पर",
 });
 
 // English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes

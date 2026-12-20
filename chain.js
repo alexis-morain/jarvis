@@ -48,6 +48,8 @@ const STT_DEFAULTS = {
 const ENGINES = {
   chrome: { name: "Reconnaissance vocale de Chrome", short: "Chrome" },
   local: { name: "Transcription sur ce PC (whisper.cpp)", short: "Ce PC" },
+  windows: { name: "Reconnaissance vocale de Windows", short: "Windows" },
+  apple: { name: "Reconnaissance vocale de macOS", short: "macOS" },
 };
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -55,6 +57,8 @@ function compatible(usage, provider) {
   usage = kindOf(usage);
   if (usage === "chat") return !!PROVIDERS[provider];
   if (usage === "dictation" && provider === "chrome") return true;
+  if (usage === "dictation" && provider === "windows") return process.platform === "win32";
+  if (usage === "dictation" && provider === "apple") return process.platform === "darwin";
   return has(STT_DEFAULTS, provider);
 }
 const needsUrl = (id) => id === "custom" || id === "ollama";
@@ -62,7 +66,7 @@ const cleanUrl = (u) => (URL_RE.test(String(u || "")) ? String(u).trim().replace
 
 function baseOf(item) {
   if (item.provider === "gemini") return GEMINI_BASE;
-  if (item.provider === "local" || item.provider === "chrome") return "";
+  if (["local", "chrome", "windows", "apple"].includes(item.provider)) return "";
   if (needsUrl(item.provider)) return item.baseUrl || (PROVIDERS[item.provider] || {}).base || "";
   return (PROVIDERS[item.provider] || {}).base || "";
 }
@@ -71,7 +75,7 @@ function hostOf(item) {
 }
 // Never paused for a quota: whisper.cpp, the page's recognition, Ollama and any service on this PC.
 function isLocal(item) {
-  return item.provider === "local" || item.provider === "chrome" || item.provider === "ollama" || LOCAL_URL_RE.test(baseOf(item));
+  return ["local", "chrome", "windows"].includes(item.provider) || item.provider === "ollama" || LOCAL_URL_RE.test(baseOf(item));
 }
 function nameOf(id) {
   if (ENGINES[id] && !PROVIDERS[id]) return ENGINES[id].short;
@@ -87,7 +91,7 @@ function normalizeItem(usage, raw) {
   if (!raw || typeof raw !== "object") return null;
   const provider = String(raw.provider || "");
   if (!compatible(usage, provider)) return null;
-  const engineOnly = provider === "chrome" || provider === "local";
+  const engineOnly = ["chrome", "local", "windows", "apple"].includes(provider);
   const model = engineOnly ? "" : MODEL_RE.test(String(raw.model || "")) ? String(raw.model) : "";
   const baseUrl = needsUrl(provider) ? cleanUrl(raw.baseUrl) : "";
   if (provider === "custom" && !baseUrl) return null;
@@ -143,14 +147,16 @@ function legacyTranscription(s) {
 function legacyDictation(s) {
   const engine = s.dictationEngine;
   if (engine === "local") return [{ provider: "local", model: "" }];
+  if (engine === "windows" || engine === "apple") return [{ provider: engine, model: "" }, { provider: "chrome", model: "" }];
   if (engine === "openai") {
     const named = namedProvider(s.dictationBaseUrl);
     const model = MODEL_RE.test(String(s.dictationModel || "")) ? s.dictationModel : (STT_DEFAULTS[named] || [])[0] || "";
     const list = normalizeList("dictation", [{ provider: named || "custom", model, baseUrl: named ? "" : s.dictationBaseUrl }]);
     if (list.length) return list;
   }
-  // Chrome's recognition, and Gemini for clips sent to the server, as before the lists.
-  return [{ provider: "chrome", model: "" }, { provider: "gemini", model: "gemini-flash-latest" }];
+  // Keep the live recognizer at the head; Windows and macOS supply their own native one.
+  const native = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "apple" : "chrome";
+  return [{ provider: native, model: "" }, ...(native === "chrome" ? [] : [{ provider: "chrome", model: "" }]), { provider: "gemini", model: "gemini-flash-latest" }];
 }
 
 function migrate(usage, s) {
@@ -227,7 +233,7 @@ function toOldChain(list) {
 }
 function engineOf(item) {
   if (!item) return { engine: "", baseUrl: "", model: "" };
-  if (item.provider === "chrome" || item.provider === "local" || item.provider === "gemini") return { engine: item.provider, baseUrl: "", model: item.model };
+  if (["chrome", "local", "windows", "apple", "gemini"].includes(item.provider)) return { engine: item.provider, baseUrl: "", model: item.model };
   return { engine: "openai", baseUrl: baseOf(item), model: item.model };
 }
 
@@ -236,7 +242,7 @@ const customKeyName = (url) => "CUSTOM_API_KEY_" + crypto.createHash("sha256").u
 
 // Keys: the provider's own key; for audio, also the key saved by the old engines form for the same address.
 function keyFor(usage, item, keys, settings = {}) {
-  if (item.provider === "chrome" || item.provider === "local") return "";
+  if (["chrome", "local", "windows", "apple"].includes(item.provider)) return "";
   const p = PROVIDERS[item.provider];
   const legacy = kindOf(usage) === "chat" ? "" : keys[usage === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"] || "";
   const legacyUrl = cleanUrl(((settings.legacyUrls || {})[usage]) || "");
