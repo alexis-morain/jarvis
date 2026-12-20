@@ -2985,7 +2985,6 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 
 Object.assign(I18N_PACKS.ru.strings, {
-  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "Перемещение папок харнессов пока недоступно.",
   "L'installation de modèles locaux n'est pas encore disponible.": "Установка локальных моделей пока недоступна.",
   "La dictée native n'est pas encore disponible.": "Нативная диктовка пока недоступна.",
 });

@@ -2985,7 +2985,6 @@ Object.assign(I18N_PACKS.es.strings, {
 });
 
 Object.assign(I18N_PACKS.es.strings, {
-  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "Mover las carpetas de los harness todavía no está disponible.",
   "L'installation de modèles locaux n'est pas encore disponible.": "Instalar modelos locales todavía no está disponible.",
   "La dictée native n'est pas encore disponible.": "El dictado nativo todavía no está disponible.",
 });

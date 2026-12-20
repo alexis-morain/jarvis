@@ -2985,7 +2985,6 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 
 Object.assign(I18N_PACKS.zh.strings, {
-  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "暂不支持移动 harness 文件夹。",
   "L'installation de modèles locaux n'est pas encore disponible.": "暂不支持安装本地模型。",
   "La dictée native n'est pas encore disponible.": "暂不支持原生听写。",
 });

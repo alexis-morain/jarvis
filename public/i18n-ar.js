@@ -2985,7 +2985,6 @@ Object.assign(I18N_PACKS.ar.strings, {
 });
 
 Object.assign(I18N_PACKS.ar.strings, {
-  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "نقل مجلدات الأدوات غير متاح بعد.",
   "L'installation de modèles locaux n'est pas encore disponible.": "تثبيت النماذج المحلية غير متاح بعد.",
   "La dictée native n'est pas encore disponible.": "الإملاء الأصلي غير متاح بعد.",
 });

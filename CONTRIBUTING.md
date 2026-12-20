@@ -45,6 +45,8 @@ flowchart LR
    list cleans the transcript up (the raw transcript is kept in `transcriptRaw`).
    Settings > AI > Meeting transcription shows "Par morceaux" / "En direct" only when Gemini heads the
    list. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
+   The true live WebSocket stream (#159) is not ported: "En direct" only cuts shorter chunks. The local
+   whisper.cpp engine is not ported either (the screens say so, and the install answers an honest error).
 
 ### The Rust crates and modules
 
@@ -59,7 +61,7 @@ flowchart LR
 |---|---|
 | [settings.rs](rust/crates/jarvis-core/src/settings.rs), [keys.rs](rust/crates/jarvis-core/src/keys.rs) | `reglages.json` and `MES_CLES.txt` |
 | [agenda.rs](rust/crates/jarvis-core/src/agenda.rs) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
-| [harnais.rs](rust/crates/jarvis-core/src/harnais.rs) | The harnesses' common folder (#372, #518): the state and the environment each harness is started with |
+| [harnais.rs](rust/crates/jarvis-core/src/harnais.rs) | The harnesses' common folder (#372, #518): the state, the environment each harness is started with, and its move (copy → verify → switch → dated archive) |
 | [claude_agents.rs](rust/crates/jarvis-core/src/claude_agents.rs) | Lists the Claude Code agents of this computer (`~/.claude/agents`, each project's `.claude/agents`), read only |
 | [meetings.rs](rust/crates/jarvis-core/src/meetings.rs), [transcribe.rs](rust/crates/jarvis-core/src/transcribe.rs), [summary_templates.rs](rust/crates/jarvis-core/src/summary_templates.rs) | Meeting notes, chunk transcription, summaries and their templates |
 | [stt.rs](rust/crates/jarvis-core/src/stt.rs) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API |
@@ -336,7 +338,8 @@ sh installer/build-app.sh   # macOS: dist/Jarvis-macOS.dmg   Linux: dist/*.deb
 `--toggle`, `--stop`. The `.deb` and the `.dmg` run the same launcher. Windows uses `Jarvis.exe`, the
 same Tauri app.
 Meetings are recorded by the recorder of the desktop host; on Linux it uses `parec` / `pw-record` /
-`arecord` (package `pulseaudio-utils`).
+`arecord` (package `pulseaudio-utils`), on macOS the bundled helper, and on Windows WASAPI (the
+microphone and the loopback of the output).
 CI builds the engine on every system, answers `/api/status`, and builds the three installers.
 
 Never commit `MES_CLES.txt` or anything from your data folder.

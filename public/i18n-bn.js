@@ -2985,7 +2985,6 @@ Object.assign(I18N_PACKS.bn.strings, {
 });
 
 Object.assign(I18N_PACKS.bn.strings, {
-  "Le déplacement des dossiers de harnais n'est pas encore disponible.": "হার্নেস ফোল্ডার সরানো এখনও উপলব্ধ নয়।",
   "L'installation de modèles locaux n'est pas encore disponible.": "স্থানীয় মডেল ইনস্টল করা এখনও উপলব্ধ নয়।",
   "La dictée native n'est pas encore disponible.": "নেটিভ ডিক্টেশন এখনও উপলব্ধ নয়।",
 });
