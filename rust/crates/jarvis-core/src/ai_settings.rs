@@ -749,9 +749,9 @@ pub async fn engines_state(data_dir: &Path) -> Value {
             .map(|list| list.iter().any(|i| item_usable(u, i, &st, &keys)))
             .unwrap_or(false);
         json!({
-            "engine": string(st.get(&format!("{u}Engine"))),
-            "baseUrl": string(st.get(&format!("{u}BaseUrl"))),
-            "model": string(st.get(&format!("{u}Model"))),
+            "engine": string(st.get(format!("{u}Engine"))),
+            "baseUrl": string(st.get(format!("{u}BaseUrl"))),
+            "model": string(st.get(format!("{u}Model"))),
             "hasKey": keys.get(key_name).is_some_and(|k| !k.is_empty()),
             "ready": ready,
         })
