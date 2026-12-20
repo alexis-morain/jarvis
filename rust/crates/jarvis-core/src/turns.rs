@@ -316,9 +316,79 @@ pub async fn run<F: std::future::Future>(id: &str, f: F) -> F::Output {
     }
 }
 
+// ---------- the launcher's hotkeys and the page's event stream (#520) ----------
+// Jarvis.exe posts a hotkey, the page listens on GET /api/events (SSE) and acts on it.
+
+/// The actions the launcher may send.
+const HOTKEYS: [&str; 14] = [
+    "assistant-start",
+    "ptt-start",
+    "dictate-start",
+    "dictate-field",
+    "dictate-note",
+    "ptt-stop",
+    "ctrlwin-tap",
+    "handsfree-on",
+    "handsfree-toggle",
+    "continuous-dictation-on",
+    "continuous-dictation-off",
+    "open-ai-settings",
+    "open-connectors-settings",
+    "show",
+];
+
+fn events_tx() -> &'static tokio::sync::broadcast::Sender<String> {
+    use std::sync::OnceLock;
+    static TX: OnceLock<tokio::sync::broadcast::Sender<String>> = OnceLock::new();
+    TX.get_or_init(|| tokio::sync::broadcast::channel(64).0)
+}
+
+static PENDING_HOTKEY: Mutex<Option<(String, i64)>> = Mutex::new(None);
+
+pub fn is_hotkey(action: &str) -> bool {
+    HOTKEYS.contains(&action)
+}
+
+/// Sends a hotkey to every page listening, and remembers it for a page that connects just after.
+pub fn broadcast(action: &str) -> usize {
+    if let Ok(mut g) = PENDING_HOTKEY.lock() {
+        *g = Some((action.to_owned(), now_ms()));
+    }
+    let msg = format!("data: {}\n\n", json!({ "action": action }));
+    let tx = events_tx();
+    let _ = tx.send(msg);
+    tx.receiver_count()
+}
+
+/// What a page that connects now still needs to know (a hotkey pressed just before), as SSE data.
+pub fn take_pending() -> String {
+    let Some((action, at)) = PENDING_HOTKEY.lock().ok().and_then(|mut g| g.take()) else {
+        return String::new();
+    };
+    if now_ms() - at < 8000 && action != "ptt-stop" {
+        return format!("data: {}\n\n", json!({ "action": action, "late": true }));
+    }
+    String::new()
+}
+
+pub fn subscribe() -> tokio::sync::broadcast::Receiver<String> {
+    events_tx().subscribe()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keeps_a_hotkey_for_a_page_that_connects_late() {
+        assert!(is_hotkey("show"));
+        assert!(!is_hotkey("nope"));
+        broadcast("show");
+        let data = take_pending();
+        assert!(data.contains("\"late\":true"));
+        // only once
+        assert!(take_pending().is_empty());
+    }
 
     #[test]
     fn keeps_the_steps_of_a_turn() {

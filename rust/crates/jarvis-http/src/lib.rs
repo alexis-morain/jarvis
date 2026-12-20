@@ -433,6 +433,25 @@ fn set_startup(on: bool) -> bool {
     }
 }
 
+/// Opens a folder in the system file manager (server.js `openFolder`).
+fn open_folder(dir: &str) {
+    let cmd = if cfg!(windows) {
+        "explorer.exe"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    let mut c = std::process::Command::new(cmd);
+    c.arg(dir);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000);
+    }
+    let _ = c.spawn();
+}
+
 /// The models of the Assistant, its head and the casquettes of the agent (server.js `assistantOptions`).
 fn assistant_options(data_dir: &Path) -> Value {
     let st = read_settings(data_dir);
@@ -1045,6 +1064,72 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         );
     }
 
+    // The launcher's hotkeys (#520): the page listens on /api/events (SSE), Jarvis.exe posts them.
+    if method == Method::GET && path == "/api/events" {
+        let mut initial = String::from(": ok\n\n");
+        initial += &turns::take_pending();
+        let rx = turns::subscribe();
+        let stream = futures_util::stream::unfold(
+            (rx, Some(initial), 0u64),
+            |(mut rx, initial, ticks)| async move {
+                let mut ticks = ticks;
+                if let Some(text) = initial {
+                    return Some((
+                        Ok::<_, std::convert::Infallible>(Bytes::from(text)),
+                        (rx, None, ticks),
+                    ));
+                }
+                loop {
+                    if ticks >= 960 {
+                        return None;
+                    }
+                    match tokio::time::timeout(std::time::Duration::from_millis(250), rx.recv())
+                        .await
+                    {
+                        Ok(Ok(msg)) => return Some((Ok(Bytes::from(msg)), (rx, None, 0))),
+                        Ok(Err(tokio::sync::broadcast::error::RecvError::Closed)) => return None,
+                        Ok(Err(_)) => continue,
+                        Err(_) => {
+                            ticks += 1;
+                            if ticks % 100 == 0 {
+                                return Some((Ok(Bytes::from(": ping\n\n")), (rx, None, ticks)));
+                            }
+                        }
+                    }
+                }
+            },
+        );
+        let mut res = Response::new(Body::from_stream(stream));
+        res.headers_mut().insert(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("text/event-stream"),
+        );
+        res.headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        return res;
+    }
+    if method == Method::POST && path == "/api/hotkey" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let action = b.get("action").and_then(Value::as_str).unwrap_or("");
+        if !turns::is_hotkey(action) {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Action inconnue." }),
+            );
+        }
+        return json_response(&json!({ "ok": true, "clients": turns::broadcast(action) }));
+    }
+
+    // Opens the notes folder in the system file manager.
+    if method == Method::POST && path == "/api/notes-folder/open" {
+        let (dir, _) = meetings::folder(&paths.data_dir);
+        let _ = std::fs::create_dir_all(&dir);
+        open_folder(&dir.to_string_lossy());
+        return json_response(&json!({ "ok": true }));
+    }
+
     // The steps of a question (#520): the page that asked listens here while it waits.
     if method == Method::GET && path.starts_with("/api/turn/") {
         let id = path.strip_prefix("/api/turn/").unwrap_or("").to_owned();
@@ -1294,6 +1379,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
+    // The notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
     if path == "/api/notes-folder" {
         let conf = paths.data_dir.join("dossier-notes.json");
         if method == Method::GET {

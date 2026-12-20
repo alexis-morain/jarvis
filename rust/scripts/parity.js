@@ -656,6 +656,9 @@ async function main() {
     await compare(fixture, "GET", "/api/sent/abc123", { headers: page, json: true });
     // The steps of a question (#520): an unknown id is refused (a known one streams, so it is not compared).
     await compare(fixture, "GET", "/api/turn/x", { json: true, name: "bad turn id" });
+    // The launcher's hotkeys (#520): an unknown action, then one with no page listening.
+    await compare(fixture, "POST", "/api/hotkey", { origin: true, body: { action: "nope" }, json: true, name: "unknown hotkey" });
+    await compare(fixture, "POST", "/api/hotkey", { origin: true, body: { action: "show" }, json: true });
 
     // Learning (#221): an expired card and an unknown undo token.
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
