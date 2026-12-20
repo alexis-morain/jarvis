@@ -217,7 +217,7 @@ Dans **Réglages > Intelligence artificielle**, tu ranges leurs modèles pour la
 ![Choisir l'IA dans les réglages](docs/screenshots/settings.png)
 
 **Faut-il savoir coder ?**
-Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, lis [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
+Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, lis [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais). Pour savoir quoi faire cette semaine : [ROADMAP.md](ROADMAP.md). Les rôles et le chemin pour devenir mainteneur sont dans [GOVERNANCE.md](GOVERNANCE.md).
 
 **Quelque chose ne marche pas ?**
 [Ouvre une issue](https://github.com/jarvis-la-suite/jarvis/issues/new/choose) et décris ce qui s'est passé.

@@ -2,6 +2,8 @@
 
 Thanks for helping. This page explains how Jarvis works inside, how to run it from source, and the conventions the code follows.
 
+What to work on next: [ROADMAP.md](ROADMAP.md). Roles, decisions and the path to becoming a maintainer: [GOVERNANCE.md](GOVERNANCE.md).
+
 ## How Jarvis works
 
 Jarvis has no dependencies to install: a small Windows program, a Node.js server, and a web page shown in Chrome.

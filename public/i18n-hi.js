@@ -825,7 +825,7 @@ I18N_PACKS.hi = {
     "Revoir le mini-tuto": "मिनी-ट्यूटोरियल फिर से देखें",
     // guided first launch (welcome.js)
     "Bienvenue !": "स्वागत है!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "चार छोटे कदम, और Jarvis आपको जवाब देने के लिए तैयार है।",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "पाँच छोटे कदम, और Jarvis आपको जवाब देने के लिए तैयार है।",
     "Télécharger Google Chrome": "Google Chrome डाउनलोड करें",
     "Ta langue": "आपकी भाषा",
     "Continuer": "आगे बढ़ें",
@@ -2923,4 +2923,17 @@ Object.assign(I18N_PACKS.hi.strings, {
 // #529
 Object.assign(I18N_PACKS.hi.strings, {
   "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "«स्वायत्त» मोड में Assistant को कोई लक्ष्य दें: Jarvis विंडो पर काम करता है, उसे फिर से पढ़ता है और जाँचता है; माउस छूने पर रुकता है, दो बार Esc से बंद होता है।",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "तुरंत कोई AI जोड़ने का मन नहीं?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "आप बिना खाते और बिना कुंजी के Chrome की वाक् पहचान से एक वाक्य लिखवा सकते हैं।",
+  "Essayer la dictée": "डिक्टेशन आज़माएँ",
+  "Essaie tout de suite": "अभी आज़माएँ",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "न खाता, न कुंजी: क्लिक करें और एक वाक्य बोलें। Chrome की वाक् पहचान जो सुनती है उसे आपके कंप्यूटर पर लिखती है।",
+  "Dicter une phrase": "एक वाक्य बोलें",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "जब चाहें AI जोड़ सकते हैं (कुंजी, सदस्यता, इस PC पर Ollama या Whisper) सेटिंग्स > आर्टिफ़िशियल इंटेलिजेंस में: वह लिखे हुए पाठ को भी ठीक करेगा।",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ लिख गया: बिना खाते और कुंजी के डिक्टेशन का यही नतीजा है।",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "मैं सुन रहा हूँ… कोई वाक्य बोलें, जैसे: «कल सुबह 9 बजे प्लंबर को फ़ोन करने की याद दिलाना»।",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI जोड़े बिना भी डिक्टेशन चलता है: Jarvis Chrome की वाक् पहचान से आपकी बात लिखता है।",
 });
