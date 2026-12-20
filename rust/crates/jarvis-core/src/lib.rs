@@ -33,6 +33,7 @@ pub mod mcp;
 pub mod mcp_client;
 pub mod mcp_import;
 pub mod mcp_oauth;
+pub mod meeting_context;
 pub mod meetings;
 pub mod memory;
 pub mod mood;

@@ -20,6 +20,7 @@ use crate::clarify;
 use crate::js::string;
 use crate::keys::read_keys;
 use crate::languages;
+use crate::meeting_context;
 use crate::memory::{AddOpts, FindOpts, Memory};
 use crate::mood;
 use crate::profile_source::ProfileSource;
@@ -102,6 +103,7 @@ pub fn system_prompt(data_dir: &Path, settings: &Value, agent_id: &str) -> Strin
     }
     p += &crate::tools::prompt_section(data_dir, false);
     p += crate::history_search::prompt_section();
+    p += meeting_context::prompt_section();
     // Not ported yet: meetingCtx.promptSection() (#200) and learning.promptSection() (#221).
     let ext = ProfileSource::new(data_dir).prompt_text(settings);
     if !ext.is_empty() {
@@ -732,11 +734,31 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         system_prompt(data_dir, &settings, &turn.agent_id),
         overlay
     );
-    let context = format!("{}{}", turn_context(data_dir, &settings), turn.extra);
+    let mut context = format!("{}{}", turn_context(data_dir, &settings), turn.extra);
+    // Nothing about the meetings is sent unless the question is about them (#198, #200)
+    let mut read_ids: Vec<String> = Vec::new();
+    let mut last_words = turn.user_text.clone();
+    {
+        let (mlist, mread) = meeting_context::list_and_read(data_dir);
+        let d = meeting_context::detect(&turn.user_text, &mlist);
+        if d.get("about").and_then(Value::as_bool) == Some(true) {
+            context += &meeting_context::memo(&mlist, &mread);
+            let pick = d.get("pick").cloned().unwrap_or(Value::Null);
+            if !pick.is_null() {
+                let id = string(pick.get("id"));
+                let full = mread(&id).unwrap_or_else(|| json!({}));
+                let find = json!({ "ts": crate::history_search::terms(&turn.user_text) });
+                context += &meeting_context::notes_context(
+                    &[meeting_context::note_block(&pick, &full, 1, Some(&find))],
+                    false,
+                );
+                read_ids.push(id);
+            }
+        }
+    }
     // Up to 4 rounds, like server.js: the read-only tools run at once, their result comes back to the
     // model, which answers again. Everything read is outside data: the cards proposed afterwards are
     // marked as such and confirmed again.
-    let mut context = context;
     let mut reads_out: Vec<Value> = Vec::new();
     let mut pending: Vec<Value> = Vec::new();
     let mut tainted = false;
@@ -822,6 +844,68 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             .unwrap_or_default();
         text = string(ex.get("text"));
         sent = turns::record(&system_text, &context, history, &via, &secrets);
+        // Meetings: [[CHERCHER_REUNIONS: mots | du | au]] (#501) and [[LIRE_REUNION: id]] (#198, #200)
+        let (mlist, mread) = meeting_context::list_and_read(data_dir);
+        let read_tags = meeting_context::parse_read_tags(&text);
+        let wanted: Vec<String> = read_tags
+            .get("ids")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(|x| string(Some(x))).collect())
+            .unwrap_or_default();
+        let search_tags = meeting_context::parse_search_tags(
+            &string(read_tags.get("text")),
+            &crate::memory::today(),
+        );
+        text = string(search_tags.get("text"));
+        let mut added = String::new();
+        for qv in search_tags
+            .get("queries")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
+            let q = crate::history_search::Query {
+                words: string(qv.get("words")),
+                from: string(qv.get("from")),
+                to: string(qv.get("to")),
+                label: string(qv.get("label")),
+            };
+            let found = meeting_context::search(&mlist, &mread, &q, &crate::memory::today());
+            added += &meeting_context::search_context(&found, &q, &mlist);
+            if !q.words.is_empty() {
+                last_words = q.words.clone();
+            }
+            reads_out.push(json!({ "tool": "reunion", "label": format!("réunions {}", q.label), "outside": true }));
+        }
+        let to_read: Vec<Value> = wanted
+            .iter()
+            .filter_map(|id| meeting_context::resolve(id, &mlist))
+            .filter(|m| !read_ids.contains(&string(m.get("id"))))
+            .take(meeting_context::READS_MAX)
+            .collect();
+        if !to_read.is_empty() {
+            let find = json!({ "ts": crate::history_search::terms(&last_words) });
+            let blocks: Vec<String> = to_read
+                .iter()
+                .map(|m| {
+                    let full = mread(&string(m.get("id"))).unwrap_or_else(|| json!({}));
+                    meeting_context::note_block(m, &full, to_read.len(), Some(&find))
+                })
+                .collect();
+            added += &meeting_context::notes_context(&blocks, true);
+            for m in &to_read {
+                let id = string(m.get("id"));
+                read_ids.push(id);
+                reads_out.push(json!({
+                    "tool": "reunion",
+                    "label": format!("réunion « {} »", {
+                        let t = string(m.get("title"));
+                        if t.is_empty() { "Sans titre".to_owned() } else { t }
+                    }),
+                    "outside": true,
+                }));
+            }
+        }
         let res = crate::local_tools::run_reads(data_dir, &all).await;
         let done = res
             .get("reads")
@@ -834,13 +918,16 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
                 .cloned()
                 .unwrap_or_default(),
         );
-        if done.is_empty() || round == 3 {
+        if !done.is_empty() {
+            added += &crate::local_tools::reads_context(&done);
+            source = crate::local_tools::read_source(&done);
+            reads_out.extend(done);
+        }
+        if added.is_empty() || round == 3 {
             break;
         }
         tainted = true;
-        source = crate::local_tools::read_source(&done);
-        context = format!("{context}{}", crate::local_tools::reads_context(&done));
-        reads_out.extend(done);
+        context = format!("{context}{added}");
     }
     // the [[OUTIL: …]] tags become the cards the page shows (computer control, MCP): the ones already
     // allowed ("toujours", or the approval mode) run right away, the others wait for a click
