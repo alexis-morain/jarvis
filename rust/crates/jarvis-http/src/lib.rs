@@ -18,6 +18,7 @@ use jarvis_core::local_tools;
 use jarvis_core::mcp;
 use jarvis_core::mcp_oauth;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
+use jarvis_core::notify;
 use jarvis_core::open_url;
 use jarvis_core::paths::JarvisPaths;
 use jarvis_core::profile_source::ProfileSource;
@@ -1195,6 +1196,89 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 return json_response(&focus::remove_entry(&paths.data_dir, id));
             }
         }
+    }
+
+    // Phone notifications on ntfy (#524): receive-only; server, topic and token stay in MES_CLES.txt.
+    if path.starts_with("/api/notify") {
+        let from_page = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1")
+            && match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+                Some(o) => {
+                    o == format!("http://localhost:{port}")
+                        || o == format!("http://127.0.0.1:{port}")
+                }
+                None => method == Method::GET,
+            };
+        if !from_page {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let events = || {
+            read_settings(&paths.data_dir)
+                .get("notifyEvents")
+                .cloned()
+                .unwrap_or_else(|| json!({}))
+        };
+        if path == "/api/notify" && method == Method::GET {
+            return json_response(
+                &json!({ "ntfy": notify::view(&paths.data_dir), "events": events() }),
+            );
+        }
+        if path == "/api/notify/ntfy/topic" && method == Method::GET {
+            return json_response(&json!({ "topic": notify::random_topic() }));
+        }
+        if path == "/api/notify/ntfy" && method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = notify::save(&paths.data_dir, &b);
+            if let Some(e) = r.get("error").and_then(Value::as_str) {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": e, "events": events() }),
+                );
+            }
+            let mut out = r.as_object().cloned().unwrap_or_default();
+            out.insert("events".into(), events());
+            return json_response(&Value::Object(out));
+        }
+        if path == "/api/notify/ntfy" && method == Method::DELETE {
+            let mut out = notify::clear(&paths.data_dir)
+                .as_object()
+                .cloned()
+                .unwrap_or_default();
+            out.insert("events".into(), events());
+            return json_response(&Value::Object(out));
+        }
+        if path == "/api/notify/ntfy/test" && method == Method::POST {
+            let r = notify::test(&paths.data_dir).await;
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/notify/settings" && method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let mut merged = events().as_object().cloned().unwrap_or_default();
+            if let Some(e) = b.get("events").and_then(Value::as_object) {
+                for (k, v) in e {
+                    merged.insert(k.clone(), v.clone());
+                }
+            }
+            let saved = save_settings(
+                &paths.data_dir,
+                &json!({ "notifyEvents": Value::Object(merged) }),
+            );
+            return json_response(&json!({
+                "events": saved.get("notifyEvents").cloned().unwrap_or_else(|| json!({})),
+            }));
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
     // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.

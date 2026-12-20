@@ -493,6 +493,17 @@ async function main() {
     await compare(fixture, "DELETE", "/api/casquettes/redacteur-seo", { origin: true, headers: page, json: true, maskNow: true });
     await compare(fixture, "GET", "/api/casquettes", { headers: page, json: true, name: "after delete" });
 
+    // Phone notifications on ntfy (#524): page-only routes.
+    await compare(fixture, "GET", "/api/notify", { json: true, name: "without the page header" });
+    await compare(fixture, "GET", "/api/notify", { headers: page, json: true });
+    await compare(fixture, "PUT", "/api/notify/ntfy", { origin: true, headers: page, body: { server: "nope" }, json: true, name: "bad server" });
+    await compare(fixture, "PUT", "/api/notify/ntfy", { origin: true, headers: page, body: { server: "https://ntfy.sh", topic: "court" }, json: true, name: "short public topic" });
+    await compare(fixture, "PUT", "/api/notify/ntfy", { origin: true, headers: page, body: { server: "https://mon.ntfy", topic: "court", token: "abc" }, json: true });
+    await compare(fixture, "GET", "/api/notify", { headers: page, json: true, name: "after save" });
+    await compare(fixture, "DELETE", "/api/notify/ntfy", { origin: true, headers: page, json: true });
+    await compare(fixture, "PUT", "/api/notify/settings", { origin: true, headers: page, body: { events: { summary: true } }, json: true });
+    await compare(fixture, "GET", "/api/notify", { headers: page, json: true, name: "after settings" });
+
     // Focus mode (focus.js): the settings and the history (start/stop use the AI on Node, so only the
     // deterministic routes are compared here).
     await compare(fixture, "GET", "/api/focus", { json: true });
