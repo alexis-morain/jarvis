@@ -1234,6 +1234,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .to_owned();
         return json_response(&meetings::get(&paths.data_dir, &id));
     }
+    // No recording can run in this server (the recorder belongs to the desktop host, #607): both
+    // answer the same "nothing is recording" as Node does when idle.
+    if method == Method::POST && (path == "/api/meeting/keep" || path == "/api/meeting/stop") {
+        let _ = read_body(body, MAX_BODY).await;
+        return json_status(
+            StatusCode::CONFLICT,
+            &json!({ "error": "Aucun enregistrement en cours." }),
+        );
+    }
 
     // Meeting summary templates (#408): the built-in plans and the ones the user saved.
     if path == "/api/summary/templates" {
