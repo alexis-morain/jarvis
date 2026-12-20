@@ -709,6 +709,11 @@ async function main() {
     await compare(fixture, "POST", "/api/dictation/level", { origin: true, body: { level: 2 }, json: true });
     await compare(fixture, "POST", "/api/dictation/state", { origin: true, body: {}, json: true });
 
+    // One-click update (only the installed Windows app) and the local models (Ollama).
+    await compare(fixture, "POST", "/api/update/install", { origin: true, body: {}, json: true });
+    await compare(fixture, "GET", "/api/local-models", { json: true, maskData: true });
+    await compare(fixture, "POST", "/api/local-models/pull", { origin: true, body: { name: "x" }, json: true, name: "pull without the page header" });
+
     // Learning (#221): an expired card and an unknown undo token.
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
     await compare(fixture, "POST", "/api/learning/undo", { origin: true, body: { token: "nope" }, json: true });

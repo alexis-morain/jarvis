@@ -52,7 +52,7 @@ fn is_local_url(url: &str) -> bool {
 }
 
 /// Total memory in GiB (Node's `os.totalmem() / 2**30`), cached.
-fn total_memory_gb() -> f64 {
+pub fn total_memory_gb() -> f64 {
     use std::sync::OnceLock;
     static CACHE: OnceLock<f64> = OnceLock::new();
     *CACHE.get_or_init(|| {

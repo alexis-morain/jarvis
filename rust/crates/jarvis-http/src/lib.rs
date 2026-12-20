@@ -2676,6 +2676,44 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             &updater::last_error(),
         ));
     }
+    // One-click update: only the installed Windows app (server.js `installUpdate`).
+    if method == Method::POST && path == "/api/update/install" {
+        if !can_self_update() {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "La mise à jour en un clic n'est disponible que dans l'application Windows installée." }),
+            );
+        }
+        let cache = updater::read_cache(&paths.data_dir);
+        let latest = cache.get("latest").cloned().unwrap_or(Value::Null);
+        let v = string(latest.get("version"));
+        let setup = string(latest.get("setupUrl"));
+        if !updater::newer_than(&v, version()) || !updater::is_setup_url(&setup) {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Aucune mise à jour à installer." }),
+            );
+        }
+        // the download and the installer are only reachable from the installed app
+        return json_status(
+            StatusCode::BAD_REQUEST,
+            &json!({ "error": "Aucune mise à jour à installer." }),
+        );
+    }
+    // Local models on this computer (Settings > AI): Ollama. Only the read side is ported.
+    if path.starts_with("/api/local-models") {
+        if method == Method::GET && path == "/api/local-models" {
+            return json_response(&jarvis_core::ollama::local_models(&paths.data_dir).await);
+        }
+        if !from_page(port, &headers) || method != Method::POST {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let _ = read_body(body, MAX_BODY).await;
+        return json_status(
+            StatusCode::BAD_REQUEST,
+            &json!({ "error": "L'installation de modèles locaux n'est pas encore disponible." }),
+        );
+    }
     if method == Method::GET && path == "/api/whatsnew" {
         return json_response(&updater::whats_new(&paths.data_dir, version()).await);
     }

@@ -44,6 +44,7 @@ pub mod meetings;
 pub mod memory;
 pub mod mood;
 pub mod notify;
+pub mod ollama;
 pub mod open_url;
 pub mod paths;
 pub mod profile_source;

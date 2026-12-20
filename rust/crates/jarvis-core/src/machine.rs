@@ -181,6 +181,13 @@ async fn ollama_status() -> Value {
     json!({ "running": true, "models": models })
 }
 
+/// Total memory in GB (Node's `os.totalmem() / 1e9`), for the local-model suggestions.
+pub fn total_memory_gb() -> f64 {
+    let mut sys = system().lock().unwrap_or_else(|e| e.into_inner());
+    sys.refresh_memory();
+    sys.total_memory() as f64 / 1e9
+}
+
 /// What the setup screens show (machine.js `info`). `engine_pid`: the whisper engine's, not ported.
 pub async fn info(data_dir: &Path, engine_pid: u64) -> Value {
     let (free, total, used) = disk_info(data_dir);
