@@ -57,3 +57,48 @@ jobs:
       - name: Parity Node vs Rust
         if: runner.os == 'Linux'
         run: node rust/scripts/parity.js rust/target/debug/jarvis-server
+
+  # The release binary of the Rust server, kept ready for the switch-over (#608): the installers will
+  # take it from here instead of building it. Built on every push to dev/main, not on pull requests.
+  artifact:
+    if: github.event_name != 'pull_request'
+    needs: rust
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: jarvis-server-windows-x64.exe
+          - os: ubuntu-latest
+            name: jarvis-server-linux-x64
+          - os: macos-latest
+            name: jarvis-server-macos-arm64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+
+      - name: Build (release)
+        working-directory: rust
+        run: cargo build --release --locked -p jarvis-server
+
+      - name: Rename
+        working-directory: rust
+        run: |
+          ext=""
+          if [ "${{ runner.os }}" = "Windows" ]; then ext=".exe"; fi
+          mv "target/release/jarvis-server${ext}" "target/release/${{ matrix.name }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: rust/target/release/${{ matrix.name }}
+          if-no-files-found: error
