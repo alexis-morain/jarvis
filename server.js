@@ -7,6 +7,7 @@ const meetings = require("./meetings");
 const transcribe = require("./transcribe");
 const recorder = require("./recorder");
 const stt = require("./stt");
+const nativeSpeech = require("./native-speech");
 const machine = require("./machine");
 const summary = require("./summary");
 const ollama = require("./ollama");
@@ -29,6 +30,9 @@ const attachments = require("./attachments");
 const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
+const notify = require("./notify");
+const mood = require("./mood");
+const mission = require("./mission");
 const openUrl = require("./open-url");
 const claudeAgents = require("./claude-agents");
 const harnaisStore = require("./harnais-store");
@@ -46,13 +50,14 @@ const clarify = require("./clarify");
 const appCode = require("./app-code");
 const codeSessions = require("./code-sessions");
 const codeTerminal = require("./code-terminal");
+const github = require("./github").createGithub();   // issues and PRs of the session's repository (#570)
 // App Code (#437): the last turn of a session (its error; its messages when the harness cannot give them back), in memory
 // only, and the models of each harness
 const codeModels = new Map();
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.59.0";
+const VERSION = "1.60.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -72,6 +77,9 @@ activity.init({ dataDir: DATA_DIR, secrets: () => Object.values(readKeys()) });
 mcp.onConnected(({ id, service }) => (service === "notion" ? connectors.linkNotion(id).catch((e) => console.error("[Jarvis] Notion :", e.message)) : null));
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+notify.init({ readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+// Phone notifications (#524): a fixed, generic message when the event is turned on; never slows an answer.
+const phoneNotify = (event, ok = true) => { notify.notify(event, readSettings().notifyEvents, ok).catch(() => {}); };
 connectors.relink();
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
@@ -118,6 +126,9 @@ function readRawSettings() {
   }
 }
 
+// #524: which events send a phone notification; unknown values are false, nothing is on by default
+const notifyEventsSetting = (o) => ({ summary: !!o && o.summary === true, command: !!o && o.command === true, card: !!o && o.card === true });
+
 function readSettings() {
   const s = readRawSettings();
   return {
@@ -136,6 +147,10 @@ function readSettings() {
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
     learnCleanup: s.learnCleanup !== false,   // #498: monthly clean-up of the memory, proposals only
+    // #524: phone notifications on ntfy (Résumé prêt, tâche terminée, action à valider) — everything off at first
+    notifyEvents: notifyEventsSetting(s.notifyEvents),
+    // #523: the sphere's colour follows the mood the AI picks in its answer (off by default)
+    sphereMood: s.sphereMood === true,
     // App Code (#344): the harnesses and the folder cards
     appCode: appCode.settings(s),
     donationAskedAt: askedAt(s.donationAskedAt),   // #352: last showing of the donation banner (ms), 0 = never
@@ -267,6 +282,8 @@ function saveSettings(patch) {
     learnAsk: s.learnAsk !== false,
     learnReview: s.learnReview === true,
     learnCleanup: s.learnCleanup !== false,
+    notifyEvents: notifyEventsSetting({ ...prev.notifyEvents, ...(patch.notifyEvents && typeof patch.notifyEvents === "object" ? patch.notifyEvents : {}) }),
+    sphereMood: s.sphereMood === true,
     // App Code (#344): the harnesses and the folder cards, re-normalized so an older or partial reglages.json heals
     ...appCodeSave(raw, patch),
     donationAskedAt: askedAt(s.donationAskedAt),
@@ -341,6 +358,7 @@ function systemPrompt(agentId = agents.JARVIS) {
 Jarvis ne gère ni rappels, ni tâches planifiées, ni notifications : si on te le demande, dis-le simplement (un minuteur, lui, marche tant que la fenêtre est ouverte).
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += clarify.PROMPT;
+  if (st.sphereMood) p += mood.promptSection();
   p += tools.promptSection({ results: false });
   p += historySearch.promptSection();
   p += meetingCtx.promptSection();
@@ -706,6 +724,7 @@ async function quickAnswer(text) {
   if (!card) return null;
   console.log("[Jarvis] Ordre simple, sans IA : " + card.tool);
   const done = card.autoResult;
+  if (!done) phoneNotify("card");
   return { text: done ? (done.error ? "Je n'ai pas pu le faire." : "C'est fait.") : "Confirme, et je le fais.", proposals: [{ ...card, agent: "Jarvis" }], actions: [], memorized: [], forgotten: [], memoryRefused: [], learn: [], learned: [], reads: [], via: "" };
 }
 
@@ -723,7 +742,7 @@ function askGemini(...a) {
     return r;
   });
 }
-async function answerWith(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, onScreen = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0 } = {}) {
+async function answerWith(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = agents.JARVIS, casquette = "", chain: pinned = null, app = "dialogue", untrusted: outside = false, onScreen = false, source: outsideSource = "", openedFrom = "le Dialogue", delegated = false, learnFrom = "", overlay = "", confirmReads = false, summarized = 0, mission: missionMode = false } = {}) {
   // the user just gave the piloted browser back (#508): start from the page as it is now
   const back = delegated ? null : await localTools.takeHandedBack();
   if (back) {
@@ -755,6 +774,10 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
   }
   let r = await completeChat(history, { extra, overlay, images, ...chainOpt });
   if (r.error) return { error: r.error, ...(r.errorCode ? { errorCode: r.errorCode } : {}) };
+  // The sphere's mood (#523): taken out of the raw answer before anything else reads it (never spoken, saved nor copied)
+  let answerMood = "";
+  const takeMood = (raw) => { const m = mood.parse(raw); if (m.mood) answerMood = m.mood; return m.text; };
+  r.raw = takeMood(r.raw);
   // [[CHERCHER_REUNIONS]], [[LIRE_REUNION]], [[CHERCHER_CONVERSATIONS]], [[LIRE_CONVERSATION]], [[LIRE_SAVOIRFAIRE]] and [[DECRIRE_OUTIL]] are read in the same turn
   const parseAsks = (raw) => {
     const a = meetingCtx.parseReadTags(agent ? agent.strip(raw) : raw); const b = meetingCtx.parseSearchTags(a.text, historySearch.parseQuery); const h = historySearch.parseTags(b.text);
@@ -794,6 +817,28 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
   const freeMcp = async (list) => { const out = []; if (!guarded) for (const p of list) if (!p.local && mcp.isMcp(p.tool) && await mcp.runsInTurn(p.tool)) out.push(p); return out.slice(0, 3); };
   let pendingMcp = await freeMcp(trusted);
   trusted = trusted.filter((p) => !pendingMcp.includes(p));
+  // #529: in a mission ("auto" mode), the proposed actions run right away, the window is read again, and the model
+  // decides the next step on what it sees now. Bounded: 6 rounds, 2 minutes, same gesture; a real mouse move or a
+  // double Escape in Jarvis.exe stops it. Only the window on screen counts: a page, a mail file or a service read
+  // in the turn leaves its actions as cards for the user.
+  const missionRun = missionMode ? mission.create() : null;
+  const missionCards = [], missionResults = [];
+  const missionStarted = Date.now();
+  let missionPending = [], missionEnd = "";
+  const missionTool = (tool) => /^pc-/.test(String(tool)) && !["pc-guide", "pc-fenetre", "pc-navigateur"].includes(String(tool));
+  const takeMission = (list) => {
+    if (!missionMode || missionEnd) return [];
+    const out = [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      const p = list[i];
+      if (p.local && missionTool(p.tool) && !localTools.isRead(p.tool, p.args)) { out.unshift(p); list.splice(i, 1); }
+    }
+    return out;
+  };
+  if (missionMode) {
+    extra += "\n\n" + mission.PROMPT;
+    missionPending = [...takeMission(trusted), ...takeMission(untrusted)];
+  }
   const readIds = new Set(meetingsRead);
   const pendingMeetings = () => {
     if (!asked.ids.length) return [];
@@ -821,8 +866,11 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
   // one delegation per turn (#479): the agent's answer comes back as data, its cards join this turn's
   const delegations = [], delegatedCards = [];
   let toDelegate = asked.delegate;
-  // up to 4 rounds of reading (search the meetings, open one, ask a service…), 6 when commands go on (convert, check the file, fix…)
-  for (let round = 0; round < (pendingCmds.length ? 6 : 4) && (pendingReads.length || pendingCmds.length || pendingMcp.length || toSeek.length || toOpen.length || toDelegate || toRead.length || toSearch.length || toSkills.length || toDescribe.length || toWear); round++) {
+  // up to 4 rounds of reading (search the meetings, open one, ask a service…), 6 when commands go on (convert, check the file, fix…),
+  // up to 10 for a mission (one small step, a re-read and a decision at each round, #529)
+  const loopMax = missionMode ? 10 : pendingCmds.length ? 6 : 4;
+  try {
+  for (let round = 0; round < loopMax && (missionPending.length || pendingReads.length || pendingCmds.length || pendingMcp.length || toSeek.length || toOpen.length || toDelegate || toRead.length || toSearch.length || toSkills.length || toDescribe.length || toWear); round++) {
     if (toDelegate) {
       const dg = toDelegate;
       toDelegate = null;
@@ -921,11 +969,56 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
       for (const c of opened) reads.push({ tool: "conversations", label: `conversation « ${c.title || "Sans titre"} »`, outside: true });
       console.log(`[Jarvis] Contexte : ${opened.length} conversation(s) passée(s) ouverte(s)`);
     }
+    // #529: mission step — run the actions the model proposed, then read the window again
+    if (missionPending.length) {
+      const stopped = localTools.wasStoppedSince(missionStarted);
+      if (stopped) { missionEnd = stopped === "souris" ? "paused" : "stopped"; missionPending = []; }
+      else if (far) {
+        // a web page, a mail file or a service was read: never act on it by itself, the cards wait for the user
+        for (const p of missionPending) (tainted ? untrusted : trusted).push(p);
+        missionPending = [];
+        missionEnd = "untrusted";
+      }
+      let gesture = false;
+      if (!missionEnd) localTools.setMission(true);
+      for (const p of missionPending) {
+        const why = missionEnd || missionRun.allow(p.tool, p.args);
+        if (why) { missionEnd = why; break; }
+        const card = localTools.propose(p.tool, p.args, { untrusted: tainted || !!p.untrusted, onScreen: !far && !p.untrusted, source: tainted ? source : "" });
+        turns.step("J'agis sur l'ordinateur…");
+        let auto = null;
+        if (!card.error) auto = await localTools.autoRun(card);
+        const res = card.error ? { error: card.error } : auto || { error: "Action non exécutée." };
+        missionCards.push({ ...card, untrusted: false, agent: name, ...(auto ? { autoResult: auto } : {}) });
+        missionResults.push((res.error ? "Échec : " + res.error : "Fait : " + (card.summary || p.tool)) + (res.message ? " — " + res.message : ""));
+        missionRun.took(p.tool, p.args);
+        if (/^pc-(clavier|sequence)$/.test(p.tool)) gesture = true;
+        const st = localTools.wasStoppedSince(missionStarted);
+        if (st) { missionEnd = st === "souris" ? "paused" : "stopped"; break; }
+        if (missionRun.rounds >= mission.MAX_ROUNDS) { missionEnd = "rounds"; break; }
+      }
+      missionPending = [];
+      if (missionResults.length) {
+        const list = missionResults.splice(0).map((x) => "- " + x.replace(/\s+/g, " ").slice(0, 300)).join("\n");
+        extra += "\n\nACTIONS QUE TU VIENS DE FAIRE (résultats donnés par Jarvis) :\n" + list;
+      }
+      if (!missionEnd) {
+        turns.step("Je lis ta fenêtre…");
+        const list = (gesture ? ["pc-boutons", "pc-lire-ecran"] : ["pc-lire-ecran"]).map((tool) => ({ local: true, tool, args: {} }));
+        const rr = await localTools.runReads(list);
+        extra += localTools.readsContext(rr.reads);
+        reads.push(...rr.reads.map((x) => ({ ...x, outside: true })));
+        tainted = true;
+      } else {
+        extra += `\n\nLa mission s'arrête maintenant : ${mission.reasonText(missionEnd)}. Ne propose plus d'action ni d'outil sur l'ordinateur. Dis à l'utilisateur, dans sa langue, ce qui a été fait, puis termine par « Je n'ai pas pu vérifier. » (traduit dans sa langue) s'il n'a pas confirmé le résultat par la dernière lecture.`;
+      }
+    }
     turns.step("Je réfléchis à la réponse…");
     const r2 = await completeChat(history, { extra, overlay, images, ...chainOpt });
     pendingMcp = [];
     if (r2.error) { text = text || r2.error; break; }
     r = r2;
+    r2.raw = takeMood(r2.raw);
     asked = parseAsks(r2.raw);
     if (asked.openApp) openApp = asked.openApp;
     toRead = pendingMeetings();
@@ -942,23 +1035,33 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
     pendingCmds = tainted ? [] : next.filter((p) => localTools.runsInTurn(p, false));
     pendingMcp = await freeMcp(next);
     next = next.filter((p) => !pendingCmds.includes(p) && !pendingMcp.includes(p));
+    missionPending = takeMission(next);
     if (tainted) untrusted = untrusted.concat(next); else trusted = trusted.concat(next);
+  }
+  } finally {
+    if (missionMode) localTools.setMission(false);
   }
   // out of rounds: what was left to read becomes cards
   if (tainted) untrusted = untrusted.concat(pendingMcp); else trusted = trusted.concat(pendingMcp);
   const source = [outsideSource, localTools.readSource(reads)].filter(Boolean).join(", ").slice(0, 200);
   proposals = [];
+  let waiting = 0;   // cards waiting for the user's confirmation (#524: "action à valider" on the phone)
   for (const [list, flagged] of [[trusted, false], [untrusted, true]]) {
     for (const p of list) {
-      if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
+      if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); waiting++; continue; }
       // p.untrusted: proposed after an MCP tool result (tools.js)
       const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, onScreen: !far && !p.untrusted, source: flagged ? source : p.source || "" });
-      const auto = await localTools.autoRun(card);
+      // a mission that stopped on its bounds leaves what the model still proposed as cards: no more automatic steps
+      const auto = missionEnd ? null : await localTools.autoRun(card);
       if (auto) card.autoResult = auto;
+      else if (!card.error && !card.always && !card.auto) waiting++;
       proposals.push(card);
     }
   }
+  if (waiting) phoneNotify("card");
   proposals.push(...delegatedCards);
+  // the mission's own actions first, in the order they were done (each card carries its result)
+  if (missionCards.length) proposals.unshift(...missionCards);
   if (sessionId) {
     if (skillUsed) { if (lastSkill.size > 200) lastSkill.delete(lastSkill.keys().next().value); lastSkill.set(sessionId, { ...skillUsed, left: SKILL_TURNS }); }
     else if (last) last.left--;
@@ -978,6 +1081,7 @@ async function answerWith(history, extra = "", images = false, meetingsRead = []
     ask: q.ask, casquette: worn ? casquettes.badge(worn) : null, connect,
     via: r.via, sent: r.sent, ...(r.cut ? { cut: true } : {}),
     ...(openApp ? { openApp } : {}),
+    ...(answerMood ? { mood: answerMood } : {}),
   };
 }
 
@@ -1151,6 +1255,7 @@ meetings.init(DATA_DIR, {
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
   onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
+nativeSpeech.configure({ meetings, helper: process.env.JARVIS_AUDIO_HELPER || path.join(__dirname, "jarvis-audio") });
 // Usage counters (Settings side panel): seeded once from the meetings and sessions already on disk.
 const meetingSeconds = (m) => (m ? m.chunks.reduce((a, c) => a + (+c.duration || 0), 0) : 0);
 function recordMeetingStats(id) { try { stats.setMeeting(id, meetingSeconds(meetings.read(id))); } catch (_) {} }
@@ -1223,6 +1328,8 @@ localTools.init({
   toPage: (state) => { const data = `data: ${JSON.stringify({ action: "pc-actions", state })}\n\n`; for (const res of eventClients) res.write(data); },
   geminiModel: () => chain.CHAT_DEFAULTS.gemini[0],
   browser: require("./browser-pilot"),
+  // a background command finished (#524): "tâche terminée" on the phone, never the command nor its output
+  commandDone: (r) => { if (r && !r.stopped) phoneNotify("command", r.ok === true); },
 });
 
 // Agents (#161): agents.js, always with someone at the screen (#341).
@@ -1648,6 +1755,8 @@ async function aiState() {
   }
   list.push({ id: "chrome", name: chain.ENGINES.chrome.name, short: chain.ENGINES.chrome.short, local: true, hasKey: false, detected: true, configured: true, keyState: "none", usages: ["dictation"], host: "", credit: null });
   list.push({ id: "local", name: chain.ENGINES.local.name, short: chain.ENGINES.local.short, local: true, hasKey: false, detected: local.installed, configured: local.installed, installable: local.supported, keyState: "none", usages: ["dictation", "transcription"], host: "", credit: null });
+  for (const id of ["windows", "apple"]) if (chain.compatible("dictation", id))
+    list.push({ id, name: chain.ENGINES[id].name, short: chain.ENGINES[id].short, local: id === "windows", hasKey: false, detected: nativeSpeech.ready(id), configured: true, keyState: "none", usages: ["dictation"], host: "", credit: null });
 
   const view = (u) => st.chains[u].map((i) => ({ ...i, label: chain.labelOf(i), host: chain.hostOf(i), local: chain.isLocal(i), ready: itemUsable(u, i, st, keys), state: states.get(i, printOf(u, i)), paid: states.paid(i, printOf(u, i)) }));
   // chains.chat: the Dialogue's list, for the page until Settings > AI keeps only the dictation (#311)
@@ -1661,7 +1770,7 @@ async function aiState() {
   for (const prov of list) {
     if (!prov.configured) continue;
     for (const u of prov.usages) {
-      if (prov.id === "chrome" || prov.id === "local") { compatible[u].push({ provider: prov.id, model: "", label: chain.labelOf({ provider: prov.id, model: "" }) }); continue; }
+      if (["chrome", "local", "windows", "apple"].includes(prov.id)) { compatible[u].push({ provider: prov.id, model: "", label: chain.labelOf({ provider: prov.id, model: "" }) }); continue; }
       const p = providers.PROVIDERS[prov.id];
       // one catalogue per saved address, so several services keep their own models (#284)
       for (const inst of prov.instances || [{ baseUrl: "" }]) {
@@ -1999,11 +2108,13 @@ const server = http.createServer(async (req, res) => {
       const other = body.model && typeof body.model === "object" ? chain.pinnedFirst(ag.chain || st.chains.dialogue, { provider: String(body.model.provider || ""), model: String(body.model.model || "") }) : ag.chain;
       const fast = ag.builtin && !att.any && !body.model ? await quickAnswer(lastUser && lastUser.text) : null;
       if (fast) { stats.addDialogue(); return sendJson(res, 200, fast); }
+      const t0 = Date.now();   // the duration of every Dialogue answer, in jarvis.log like the Assistant's (#574)
       const hc = await longHistory(history, sid);   // after the simple orders: it may call the AI
       const answer = await turns.run(body.turn, () => askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { overlay: ag.extra, confirmReads: att.any, summarized: hc.summarized || 0, sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag.builtin ? null : ag, agentId: ag.agent.id, chain: other, app: "dialogue",
         learnFrom: [att.extra || att.need ? "pièces jointes" : "", mc.extra ? "réunions" : ""].filter(Boolean).join(", ") }));
       if (!ag.builtin && !answer.error) answer.agent = ag.agent;
-      if (!answer.error) stats.addDialogue();
+      if (answer.error) wakeLog(`Dialogue : échec de la réponse (${Date.now() - t0} ms)`);
+      else { stats.addDialogue(); wakeLog(`Dialogue : réponse en ${Date.now() - t0} ms${answer.via ? `, ${answer.via}` : ""}`); }
       return sendJson(res, 200, answer);
     }
     if (req.method === "GET" && url.startsWith("/api/turn/")) return turns.stream(req, res, url.slice(10));   // the steps of a question (#520)
@@ -2122,9 +2233,13 @@ const server = http.createServer(async (req, res) => {
         const t0 = Date.now();
         // the same loop as the Dialogue (#302): reads, savoir-faire, casquettes, tools to confirm, clarifying question;
         // the window is outside data, so a memory it inspires is a card with its source and every action is confirmed again
+        // #529: in "auto" mode with computer control on, an objective becomes a mission: Jarvis acts, re-reads the
+        // window and decides the next step on its own ("Tout automatique" means all automatic).
+        const pc = localTools.read();
         const r = await turns.run(b.turn, () => askGemini(h, extra, images, [], { overlay, sessionId: ID_RE.test(String(b.session || "")) ? String(b.session) : "",
           userText: h[h.length - 1].text, agentId: ag.agent.id, agent: ag.builtin ? null : ag, casquette: typeof b.casquette === "string" ? b.casquette.slice(0, 40) : "",
           chain: ag.chain, app: "assistant", untrusted: !!ctx, onScreen: true, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
+          mission: pc.enabled && pc.approval === "auto",
         }));
         if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error, errorCode: r.errorCode }); }
         const out = windowContext.parseDraft(r.text);
@@ -2336,6 +2451,13 @@ const server = http.createServer(async (req, res) => {
         codeModels.set(h.command, { at: Date.now(), list });
         return sendJson(res, 200, { models: list });
       }
+      // GitHub issues and PRs of the session's repository (#570): public API, no token, cached in github.js
+      if (req.method === "GET" && url === "/api/code/github") {
+        const q = new URL(req.url, "http://127.0.0.1").searchParams;
+        const s = sessionOf(q.get("session"));
+        if (!s) return sendJson(res, 400, { error: "Session introuvable." });
+        return sendJson(res, 200, await github.state(s.path, q.get("kind") || "issues", { title: s.title, refresh: q.has("refresh") }));
+      }
       if (req.method === "POST" && url === "/api/code/pick-folder") {
         const b = await readBody(req).catch(() => ({}));
         return sendJson(res, 200, await pickFolder(b.start, "Dossier sur lequel travailler"));
@@ -2516,6 +2638,28 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET") { const mv = memory.view(); return sendJson(res, 200, { ...readSettings(), memories: mv.items, memoryInfo: mv.info }); }
       if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
     }
+    // Phone notifications on ntfy (#524, after #222): receive-only; server, topic and token stay in MES_CLES.txt
+    if (url.startsWith("/api/notify")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      if (req.method === "GET" && url === "/api/notify") return sendJson(res, 200, { ntfy: notify.view(), events: readSettings().notifyEvents });
+      if (req.method === "GET" && url === "/api/notify/ntfy/topic") return sendJson(res, 200, { topic: notify.randomTopic() });
+      if (req.method === "PUT" && url === "/api/notify/ntfy") {
+        const r = notify.save(await readBody(req).catch(() => ({})));
+        return sendJson(res, r.error ? 400 : 200, { ...r, events: readSettings().notifyEvents });
+      }
+      if (req.method === "DELETE" && url === "/api/notify/ntfy") return sendJson(res, 200, { ...notify.clear(), events: readSettings().notifyEvents });
+      if (req.method === "POST" && url === "/api/notify/ntfy/test") {
+        const r = await notify.test();
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (req.method === "PUT" && url === "/api/notify/settings") {
+        const b = await readBody(req).catch(() => ({}));
+        const st = saveSettings({ notifyEvents: { ...readSettings().notifyEvents, ...(b.events && typeof b.events === "object" ? b.events : {}) } });
+        return sendJson(res, 200, { events: st.notifyEvents });
+      }
+      return sendJson(res, 404, { error: "Introuvable." });
+    }
     if (req.method === "POST" && url === "/api/profile-source/test") {
       // only reads the source saved in the settings; the page gets a short preview, never the whole file
       const st = readSettings();
@@ -2660,7 +2804,7 @@ const server = http.createServer(async (req, res) => {
     if (url.startsWith("/api/actions")) {
       const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
       if (req.method === "POST" && url === "/api/actions/result") { localTools.launcherResult(await readBody(req).catch(() => ({}))); return sendJson(res, 200, { ok: true }); }
-      if (req.method === "POST" && url === "/api/actions/stop") { const b = await readBody(req).catch(() => ({})); return sendJson(res, 200, localTools.stop(b.source === "raccourci" ? "raccourci" : b.source === "voix" ? "voix" : "page")); }
+      if (req.method === "POST" && url === "/api/actions/stop") { const b = await readBody(req).catch(() => ({})); return sendJson(res, 200, localTools.stop(["raccourci", "voix", "souris", "echap"].includes(b.source) ? b.source : "page")); }
       if (req.method !== "GET" && !fromPage) return sendJson(res, 403, { error: "Refusé." });
       if (url === "/api/actions" && req.method === "GET") return sendJson(res, 200, localTools.publicState());
       if (url === "/api/actions" && req.method === "PUT") return sendJson(res, 200, localTools.save(await readBody(req)));
@@ -2884,6 +3028,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         const { template, agentId } = await readBody(req);
         meetingAgent(ms[1], agentId);
         const r = await summary.generate(ms[1], String(template || ""));
+        if (!r.error) phoneNotify("summary");   // "compte rendu prêt" on the phone (#524)
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
@@ -2934,6 +3079,39 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
         meetings.removeRecorderClient(res);
       });
       return;
+    }
+    if (req.method === "GET" && url === "/api/native-speech/events") {
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
+      res.write(": ok\n\n");
+      nativeSpeech.addClient(res);
+      const ping = setInterval(() => res.write(": ping\n\n"), 20000);
+      req.on("close", () => { clearInterval(ping); nativeSpeech.removeClient(res); });
+      return;
+    }
+    if (url.startsWith("/api/native-speech/")) {
+      const fromPage = !!req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (req.method === "POST" && url === "/api/native-speech/ready") {
+        nativeSpeech.setWindowsReady((await readBody(req)).available === true);
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && url === "/api/native-speech/event") {
+        nativeSpeech.event(await readBody(req));
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && url === "/api/native-speech/start") {
+        if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+        const body = await readBody(req);
+        const head = chain.listsOf(readSettings()).dictation[0];
+        if (!head || !["windows", "apple"].includes(head.provider)) return sendJson(res, 409, { error: "nativeSpeechUnavailable", code: "nativeSpeechUnavailable" });
+        const r = await nativeSpeech.start(body.mode, body.language || "fr-FR");
+        return sendJson(res, r.error ? 503 : 200, r);
+      }
+      if (req.method === "POST" && url === "/api/native-speech/stop") {
+        if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+        nativeSpeech.stop(String((await readBody(req)).id || ""));
+        return sendJson(res, 200, { ok: true });
+      }
+      return sendJson(res, 405, { error: "Action inconnue." });
     }
 
     if (req.method === "GET" && url === "/api/sessions") return sendJson(res, 200, listSessions());

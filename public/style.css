@@ -1914,6 +1914,25 @@ html[data-view="code"]:has(.code-detail:not([hidden])) .tip-banner { display: no
 .code-recent button:hover { background: var(--fond-surface); }
 .code-recent strong { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .code-recent small { flex-shrink: 0; color: var(--muted); }
+/* GitHub menu (#570): the button of the left rail, then the drawer with Issues and PR tabs */
+#code-github-btn { display: none; }
+html[data-view="code"] #code-github-btn:not([hidden]) { display: inline-flex; }
+.code-gh-panel { width: min(420px, 92vw); }
+.code-gh-repo { flex: 1; min-width: 0; margin-inline: var(--espace-8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-gh-tabs { display: flex; gap: var(--espace-6); margin-bottom: var(--espace-8); }
+.code-gh-tab { flex: 1; font: inherit; font-size: var(--taille-14); color: var(--deep); background: var(--fond-surface-douce); border: 1px solid var(--line); border-radius: var(--arrondi-pilule); padding: var(--espace-6) var(--espace-12); cursor: pointer; }
+.code-gh-tab.on { background: var(--degrade-texte); color: var(--texte-sur-accent); border-color: transparent; }
+.code-gh-tab:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ombre-anneau-focus); }
+.code-gh-panel .code-load-error { color: var(--etat-erreur-texte); }
+.code-gh-list { display: flex; flex-direction: column; gap: var(--espace-4); }
+.code-gh-item { display: flex; flex-direction: column; gap: var(--espace-2); text-decoration: none; color: var(--ink); border: 1px solid transparent; border-radius: var(--arrondi-12); padding: var(--espace-8); }
+.code-gh-item:hover { border-color: var(--line); background: var(--fond-surface); }
+.code-gh-item:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--ombre-anneau-focus); }
+.code-gh-top { display: flex; align-items: baseline; gap: var(--espace-8); }
+.code-gh-top strong { flex: 1; min-width: 0; font-weight: 500; font-size: var(--taille-14); overflow-wrap: anywhere; }
+.code-gh-item.current strong { font-weight: 700; }
+.code-gh-top time { flex-shrink: 0; color: var(--muted); font-size: var(--taille-12); }
+.code-gh-sub { color: var(--muted); font-size: var(--taille-12); overflow-wrap: anywhere; }
 .code-composer { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-12); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); }
 .code-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
 .code-composer textarea { width: 100%; resize: vertical; font: inherit; font-size: var(--taille-16); color: var(--ink); background: none; border: 0; padding: 0; }

@@ -7,11 +7,13 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Management;
 using System.Net;
 using System.Net.Sockets;
+using System.Speech.Recognition;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -20,7 +22,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.59.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.60.0.0")]
 
 static class JarvisLauncher
 {
@@ -1188,6 +1190,7 @@ class HotkeyWatcher
     // talk / handsfree: dictation (hold, continuous); dialog / dialogfree: talking to Jarvis in Dialogue (#349).
     Shortcut talk, handsfree, dialog, dialogfree, assistant;
     DateTime configStamp = DateTime.MinValue, configCheckedAt = DateTime.MinValue;
+    DateTime missionEscAt = DateTime.MinValue;   // first Escape of a double Escape during a mission (#529)
     string configError;
 
     // Normalised keys held now (left and right Ctrl are both 0x11, both Windows keys 0x5B…).
@@ -1349,6 +1352,13 @@ class HotkeyWatcher
                     bool down = msg == 0x100 || msg == 0x104, up = msg == 0x101 || msg == 0x105;
                     if (down || up)
                     {
+                        // double Escape stops a running mission (#529), from any window
+                        if (down && kb.vkCode == 0x1B && Actions.MissionActive)
+                        {
+                            DateTime now = DateTime.UtcNow;
+                            if ((now - missionEscAt).TotalMilliseconds < 600) { missionEscAt = DateTime.MinValue; Actions.StopMission("echap"); }
+                            else missionEscAt = now;
+                        }
                         keys.TryAdd(new KeyEvt { Vk = (int)kb.vkCode, Down = down });
                         swallow = Swallow((int)kb.vkCode, down);
                     }
@@ -2184,6 +2194,7 @@ static class RecorderLink
                     using (var resp = req.GetResponse())
                     using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
                     {
+                        NativeSpeech.ReportReady();
                         string line;
                         while ((line = sr.ReadLine()) != null)
                         {
@@ -2222,6 +2233,8 @@ static class RecorderLink
                             else if (cmd == "view") HotkeyWatcher.PageView = Convert.ToString(msg.ContainsKey("view") ? msg["view"] : "") == "notes" ? "notes" : "dialog";
                             else if (cmd == "shortcuts-pause") HotkeyWatcher.Pause(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"]);
                             else if (cmd == "dictation-state") { if (!(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"])) HotkeyWatcher.PageStopped(); }
+                            else if (cmd == "speech-start") NativeSpeech.Start(Convert.ToString(msg["id"]), Convert.ToString(msg.ContainsKey("language") ? msg["language"] : "fr-FR"));
+                            else if (cmd == "speech-stop") NativeSpeech.Stop(Convert.ToString(msg.ContainsKey("id") ? msg["id"] : ""));
                             else if (cmd.StartsWith("act-")) Actions.Handle(cmd, msg);   // acting on the computer (#162, Actions.cs)
                         }
                     }
@@ -2230,6 +2243,87 @@ static class RecorderLink
                 Thread.Sleep(2000);
             }
         }) { IsBackground = true, Name = "ordres-moteur" }.Start();
+    }
+}
+
+static class NativeSpeech
+{
+    static readonly object Gate = new object();
+    static SpeechRecognitionEngine engine;
+    static string id = "";
+    static DateTime lastInterim = DateTime.MinValue;
+
+    public static bool Available
+    {
+        get { try { return SpeechRecognitionEngine.InstalledRecognizers().Count > 0; } catch { return false; } }
+    }
+
+    public static void ReportReady()
+    {
+        try
+        {
+            var bytes = Encoding.UTF8.GetBytes(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "available", Available } }));
+            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + "/api/native-speech/ready");
+            req.Method = "POST"; req.ContentType = "application/json"; req.Proxy = null; req.Timeout = 5000;
+            using (var stream = req.GetRequestStream()) stream.Write(bytes, 0, bytes.Length);
+            using (req.GetResponse()) { }
+        }
+        catch { }
+    }
+
+    public static void Start(string session, string language)
+    {
+        Stop("");
+        SpeechRecognitionEngine next = null;
+        try
+        {
+            var culture = CultureInfo.GetCultureInfo(String.IsNullOrEmpty(language) ? "fr-FR" : language);
+            var installed = SpeechRecognitionEngine.InstalledRecognizers();
+            var recognizer = installed.FirstOrDefault(x => x.Culture.Name.Equals(culture.Name, StringComparison.OrdinalIgnoreCase))
+                ?? installed.FirstOrDefault(x => x.Culture.TwoLetterISOLanguageName == culture.TwoLetterISOLanguageName);
+            if (recognizer == null) { Send(session, "error", "", "languageUnavailable"); return; }
+            next = new SpeechRecognitionEngine(recognizer);
+            next.LoadGrammar(new DictationGrammar());
+            next.SetInputToDefaultAudioDevice();
+            next.SpeechHypothesized += (s, e) => Interim(session, e.Result.Text);
+            next.SpeechRecognized += (s, e) => { if (!String.IsNullOrWhiteSpace(e.Result.Text)) Send(session, "final", e.Result.Text, ""); };
+            next.RecognizeCompleted += (s, e) => { lock (Gate) { if (id == session) { engine = null; id = ""; } } Send(session, e.Error == null ? "stopped" : "error", "", e.Error == null ? "" : "recognitionFailed"); next.Dispose(); };
+            lock (Gate) { id = session; engine = next; }
+            next.RecognizeAsync(RecognizeMode.Multiple);
+        }
+        catch (UnauthorizedAccessException) { if (next != null) next.Dispose(); Send(session, "error", "", "microphonePermission"); }
+        catch (Exception) { if (next != null) next.Dispose(); Send(session, "error", "", "nativeSpeechUnavailable"); }
+    }
+
+    public static void Stop(string session)
+    {
+        SpeechRecognitionEngine current;
+        lock (Gate) { if (engine == null || (!String.IsNullOrEmpty(session) && id != session)) return; current = engine; }
+        try { current.RecognizeAsyncStop(); } catch { }
+    }
+
+    static void Send(string session, string type, string text, string code)
+    {
+        try
+        {
+            var body = new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "id", session }, { "type", type }, { "text", text ?? "" }, { "code", code ?? "" } });
+            var bytes = Encoding.UTF8.GetBytes(body);
+            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + "/api/native-speech/event");
+            req.Method = "POST"; req.ContentType = "application/json"; req.Proxy = null; req.Timeout = 5000;
+            using (var stream = req.GetRequestStream()) stream.Write(bytes, 0, bytes.Length);
+            using (req.GetResponse()) { }
+        }
+        catch { }
+    }
+
+    static void Interim(string session, string text)
+    {
+        lock (Gate)
+        {
+            if ((DateTime.UtcNow - lastInterim).TotalMilliseconds < 180) return;
+            lastInterim = DateTime.UtcNow;
+        }
+        Send(session, "interim", text, "");
     }
 }
 

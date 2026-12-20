@@ -43,7 +43,7 @@ Write-Host '2/4 Icon...'
 
 Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
-  /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
+  /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll /r:System.Speech.dll `
   "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
   "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Actions.cs') (Join-Path $PSScriptRoot 'Assistant.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
@@ -68,6 +68,9 @@ $res = @(
   "/resource:$root\backup.js,backup.js",
   "/resource:$root\gesture-risk.js,gesture-risk.js",
   "/resource:$root\quick-orders.js,quick-orders.js",
+  "/resource:$root\notify.js,notify.js",
+  "/resource:$root\mood.js,mood.js",
+  "/resource:$root\mission.js,mission.js",
   "/resource:$root\activity.js,activity.js",
   "/resource:$root\history-summary.js,history-summary.js",
   "/resource:$root\skills-store.js,skills-store.js",
@@ -78,6 +81,7 @@ $res = @(
   "/resource:$root\disk-usage.js,disk-usage.js",
   "/resource:$root\recorder.js,recorder.js",
   "/resource:$root\stt.js,stt.js",
+  "/resource:$root\native-speech.js,native-speech.js",
   "/resource:$root\summary.js,summary.js",
   "/resource:$root\providers.js,providers.js",
   "/resource:$root\connector.js,connector.js",
@@ -106,6 +110,7 @@ $res = @(
   "/resource:$root\public\index.html,index.html",
   "/resource:$root\public\style.css,style.css",
   "/resource:$root\public\app.js,app.js",
+  "/resource:$root\public\native-speech.js,public-native-speech.js",
   "/resource:$root\public\turn-ui.js,turn-ui.js",
   "/resource:$root\public\local-models-ui.js,local-models-ui.js",
   "/resource:$root\public\backup-ui.js,backup-ui.js",
@@ -141,6 +146,7 @@ $res = @(
   "/resource:$root\public\services-catalog.js,services-catalog.js",
   "/resource:$root\public\mcp-ui.js,mcp-ui.js",
   "/resource:$root\public\learning-ui.js,learning-ui.js",
+  "/resource:$root\public\notify-ui.js,notify-ui.js",
   "/resource:$root\public\welcome.js,welcome.js",
   "/resource:$root\public\tutorial.js,tutorial.js",
   "/resource:$root\public\stats-ui.js,stats-ui.js",
@@ -183,6 +189,7 @@ $res = @(
   "/resource:$root\app-code.js,app-code.js",
   "/resource:$root\code-sessions.js,code-sessions.js",
   "/resource:$root\code-terminal.js,code-terminal.js",
+  "/resource:$root\github.js,github.js",
   "/resource:$build\jarvis-pty.exe,jarvis-pty.exe",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",

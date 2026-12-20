@@ -59,13 +59,14 @@ assert.strictEqual(sh.classify("Get-ChildItem", { cwd: path.dirname(outside), in
   assert.strictEqual(pl.key, null, "never always allowed by key");
   assert.ok(L.plan("pc-commande", { commande: "ls", dossier: path.dirname(outside) }).error, "working folder outside the allowed ones");
   assert.ok(L.plan("pc-commande", { commande: "" }).error);
-  // modes: ask < edits < smart < auto; never after untrusted content
+  // modes: ask < edits < smart < auto; the other modes ask again after untrusted content, "auto" does not (#529)
   const A = L.approvalOf;
   assert.deepStrictEqual(["read", "edit", "other", "risky"].map((c) => A("ask", c, false)), [false, false, false, false]);
   assert.deepStrictEqual(["read", "edit", "other", "risky"].map((c) => A("edits", c, false)), [true, true, false, false]);
   assert.deepStrictEqual(["read", "edit", "other", "risky"].map((c) => A("smart", c, false)), [true, true, true, false]);
   assert.deepStrictEqual(["read", "edit", "other", "risky"].map((c) => A("auto", c, false)), [true, true, true, true]);
-  assert.strictEqual(A("auto", "read", true), false, "untrusted always asks");
+  assert.strictEqual(A("auto", "read", true), true, "auto: everything runs at once, even after untrusted content (#529)");
+  assert.strictEqual(A("smart", "read", true), false, "the other modes still ask after untrusted content");
   const echo = sh.IS_WIN ? "Write-Output ok" : "echo ok";
   assert.strictEqual(L.runsInTurn({ local: true, tool: "pc-commande", args: { commande: echo } }, false), false, "ask: a card");
   let card = L.propose("pc-commande", { commande: "Remove-Item x.txt" });

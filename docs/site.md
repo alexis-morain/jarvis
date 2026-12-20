@@ -2,6 +2,12 @@
 
 The site lives in `site/`: plain HTML and CSS, a few lines of JavaScript for the French/English toggle, no build step.
 Pages: home, legal notice, privacy policy, license, contact. Screenshots in `site/img/` are copies of `docs/screenshots/`.
+For machines: `llms.txt` summarizes the product for LLMs and is linked from every footer, `sitemap.xml` lists the pages and `robots.txt` points to it.
+
+## Keeping the cost table honest
+
+The "What does it cost?" section (home page and both READMEs) shows amounts checked on the providers' public pricing pages in December 2026, with its assumptions
+written under the table. Re-check the prices on the linked pages at every release that touches a provider or a default model, and update the date.
 
 ## Enable it (once, manual)
 

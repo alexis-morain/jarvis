@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.59.0.0")]
+[assembly: AssemblyVersion("1.60.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.59.0";
+    public const string Version = "1.60.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -38,6 +38,9 @@ static class JarvisSetup
         { "backup.js", "backup.js" },
         { "gesture-risk.js", "gesture-risk.js" },
         { "quick-orders.js", "quick-orders.js" },
+        { "notify.js", "notify.js" },
+        { "mood.js", "mood.js" },
+        { "mission.js", "mission.js" },
         { "activity.js", "activity.js" },
         { "history-summary.js", "history-summary.js" },
         { "skills-store.js", "skills-store.js" },
@@ -48,6 +51,7 @@ static class JarvisSetup
         { "disk-usage.js", "disk-usage.js" },
         { "recorder.js", "recorder.js" },
         { "stt.js", "stt.js" },
+        { "native-speech.js", "native-speech.js" },
         { "summary.js", "summary.js" },
         { "providers.js", "providers.js" },
         { "connector.js", "connector.js" },
@@ -77,6 +81,7 @@ static class JarvisSetup
         { "index.html", @"public\index.html" },
         { "style.css", @"public\style.css" },
         { "app.js", @"public\app.js" },
+        { "public-native-speech.js", @"public\native-speech.js" },
         { "turn-ui.js", @"public\turn-ui.js" },
         { "local-models-ui.js", @"public\local-models-ui.js" },
         { "backup-ui.js", @"public\backup-ui.js" },
@@ -112,6 +117,7 @@ static class JarvisSetup
         { "services-catalog.js", @"public\services-catalog.js" },
         { "mcp-ui.js", @"public\mcp-ui.js" },
         { "learning-ui.js", @"public\learning-ui.js" },
+        { "notify-ui.js", @"public\notify-ui.js" },
         { "welcome.js", @"public\welcome.js" },
         { "tutorial.js", @"public\tutorial.js" },
         { "stats-ui.js", @"public\stats-ui.js" },
@@ -154,6 +160,7 @@ static class JarvisSetup
         { "app-code.js", "app-code.js" },
         { "code-sessions.js", "code-sessions.js" },
         { "code-terminal.js", "code-terminal.js" },
+        { "github.js", "github.js" },
         { "jarvis-pty.exe", "jarvis-pty.exe" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
