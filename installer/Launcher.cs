@@ -1190,6 +1190,7 @@ class HotkeyWatcher
     // talk / handsfree: dictation (hold, continuous); dialog / dialogfree: talking to Jarvis in Dialogue (#349).
     Shortcut talk, handsfree, dialog, dialogfree, assistant;
     DateTime configStamp = DateTime.MinValue, configCheckedAt = DateTime.MinValue;
+    DateTime missionEscAt = DateTime.MinValue;   // first Escape of a double Escape during a mission (#529)
     string configError;
 
     // Normalised keys held now (left and right Ctrl are both 0x11, both Windows keys 0x5B…).
@@ -1351,6 +1352,13 @@ class HotkeyWatcher
                     bool down = msg == 0x100 || msg == 0x104, up = msg == 0x101 || msg == 0x105;
                     if (down || up)
                     {
+                        // double Escape stops a running mission (#529), from any window
+                        if (down && kb.vkCode == 0x1B && Actions.MissionActive)
+                        {
+                            DateTime now = DateTime.UtcNow;
+                            if ((now - missionEscAt).TotalMilliseconds < 600) { missionEscAt = DateTime.MinValue; Actions.StopMission("echap"); }
+                            else missionEscAt = now;
+                        }
                         keys.TryAdd(new KeyEvt { Vk = (int)kb.vkCode, Down = down });
                         swallow = Swallow((int)kb.vkCode, down);
                     }

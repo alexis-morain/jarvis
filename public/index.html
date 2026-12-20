@@ -665,12 +665,12 @@
   <div id="welcome" class="modal" hidden>
     <div class="modal-box wel-box" role="dialog" aria-modal="true" aria-labelledby="wel-title-lang" aria-describedby="wel-count">
       <button type="button" id="wel-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <ol class="wel-dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      <ol class="wel-dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
       <p id="wel-count" class="sr-only" role="status"></p>
 
       <section class="wel-step" data-step="lang" hidden>
         <h2 id="wel-title-lang" tabindex="-1">Bienvenue !</h2>
-        <p class="muted">Quatre petites étapes et Jarvis est prêt à te répondre.</p>
+        <p class="muted">Cinq petites étapes et Jarvis est prêt à te répondre.</p>
         <p id="wel-browser" class="wel-alert" hidden></p>
         <a id="wel-chrome" class="pill-btn" href="https://www.google.com/chrome/" target="_blank" rel="noopener" hidden>Télécharger Google Chrome</a>
         <h3>Ta langue</h3>
@@ -681,10 +681,29 @@
       <section class="wel-step" data-step="ai" hidden>
         <h2 id="wel-title-ai" tabindex="-1">Ajoute ta première IA</h2>
         <div id="wel-ai"></div>
+        <div id="wel-try-offer" class="wel-trouve">
+          <p class="titre">Pas envie de brancher une IA tout de suite ?</p>
+          <p>Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.</p>
+          <div class="actions"><button type="button" class="pill-btn" data-go="try">Essayer la dictée</button></div>
+        </div>
         <div class="modal-foot wel-foot">
           <button type="button" class="link-btn" data-go="lang">← Retour</button>
           <button type="button" class="link-btn" data-go="mic">Plus tard</button>
           <button type="button" id="wel-ai-next" class="pill-btn primary" data-go="mic" disabled>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="try" hidden>
+        <h2 id="wel-title-try" tabindex="-1">Essaie tout de suite</h2>
+        <p class="muted">Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.</p>
+        <p id="wel-try-browser" class="wel-alert" hidden></p>
+        <div class="row"><button type="button" id="wel-try-btn" class="pill-btn primary">Dicter une phrase</button></div>
+        <p id="wel-try-msg" class="muted"></p>
+        <p id="wel-try-text" class="wel-said" data-noi18n></p>
+        <p class="muted">Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.</p>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-go="ai">← Retour</button>
+          <button type="button" class="pill-btn primary" data-go="mic">Continuer</button>
         </div>
       </section>
 
@@ -695,7 +714,7 @@
         <div class="wel-meter" aria-hidden="true"><span id="wel-meter-bar"></span></div>
         <p id="wel-mic-msg" class="muted"></p>
         <div class="modal-foot wel-foot">
-          <button type="button" class="link-btn" data-go="ai">← Retour</button>
+          <button type="button" class="link-btn" data-go="try">← Retour</button>
           <button type="button" class="link-btn" data-go="voice">Passer</button>
           <button type="button" id="wel-mic-next" class="pill-btn primary" data-go="voice" disabled>Continuer</button>
         </div>
@@ -950,6 +969,9 @@
       </div>
       <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
       <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
+
+      <h3>Assistant</h3>
+      <label class="check-row"><input type="checkbox" id="mood-check" /> <span>La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)</span></label>
 
       <h3>Astuces</h3>
       <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>

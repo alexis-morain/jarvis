@@ -503,7 +503,7 @@ I18N_PACKS.ar = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "التحكم في الحاسوب",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "يستطيع Jarvis التصرف على حاسوبك: فتح تطبيق أو موقع، البحث على الويب، تنزيل مستند وطباعته، قراءة نافذة، استخدام لوحة المفاتيح، قيادة متصفح منفصل. يُقترح عليك كل إجراء أولاً: لا يحدث شيء قبل تأكيدك بنقرة أو بالصوت.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "انتبه: قد تحتوي صفحة ويب أو مستند على تعليمات مفخخة. يعاملها Jarvis كنص عادي ويطلب منك التأكيد دائماً. لا تسمح إلا بالتطبيقات والمجلدات التي تحتاجها.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "تنبيه: قد تحتوي صفحة ويب أو مستند على تعليمات خادعة. يتعامل Jarvis معها كنص عادي ولا يتبعها أبدًا. خارج وضع «المستقل» يطلب منك التأكيد دائمًا. لا تسمح إلا بالتطبيقات والمجلدات التي تحتاجها.",
     "Activer le contrôle de l'ordinateur": "تفعيل التحكم في الحاسوب",
     "Ce que Jarvis peut faire": "ما يستطيع Jarvis فعله",
     "Ouvrir une appli, un dossier, un fichier ou un site": "فتح تطبيق أو مجلد أو ملف أو موقع",
@@ -825,7 +825,7 @@ I18N_PACKS.ar = {
     "Revoir le mini-tuto": "إعادة مشاهدة الدليل المصغّر",
     // guided first launch (welcome.js)
     "Bienvenue !": "مرحبًا بك!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "أربع خطوات سريعة ويصبح Jarvis جاهزًا للرد عليك.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "خمس خطوات سريعة ويصبح Jarvis جاهزًا للرد عليك.",
     "Télécharger Google Chrome": "تنزيل Google Chrome",
     "Ta langue": "لغتك",
     "Continuer": "متابعة",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "ما يُنشئ ملفات أو يعدّلها في المجلدات المسموح بها يُنفَّذ فورًا؛ والباقي يُطلب تأكيده.",
   "Intelligent : demander pour les actions risquées": "ذكي: السؤال عن الإجراءات الخطرة فقط",
   "Autonome : tout autoriser": "مستقل: السماح بكل شيء",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "لا يُطلب أي تأكيد. خصّصه للمهام التي تراقبها.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "لا يُطلب أي شيء حتى بعد قراءة صفحة أو نافذة. خصصه للمهام التي تراقبها.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "الوضع المستقل: يمكن لـ Jarvis والوكلاء تشغيل الأوامر والتصرف دون سؤالك. حافظ على قائمة «أبدًا» محدّثة.",
 });
 Object.assign(I18N_PACKS.ar.strings, {
@@ -2936,4 +2936,30 @@ Object.assign(I18N_PACKS.ar.rules, {
 // #570
 Object.assign(I18N_PACKS.ar.strings, {
   "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "في تطبيق Code، يفتح زر GitHub قضايا issues وطلبات PR لمستودع الجلسة؛ الخاص بالجلسة يظهر بخط عريض.",
+});
+// #523
+Object.assign(I18N_PACKS.ar.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "يتغير لون الكرة حسب مزاج الإجابة (هادئ، سعيد، فضولي، آسف، حذر)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "تأخذ الكرة لون مزاج Jarvis: هادئ أو سعيد أو فضولي أو آسف أو حذر (الإعدادات > عام، «Assistant»).",
+});
+// #529
+Object.assign(I18N_PACKS.ar.strings, {
+  "J'agis sur l'ordinateur…": "أعمل على الحاسوب…",
+});
+// #529
+Object.assign(I18N_PACKS.ar.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "في وضع «المستقل»، أعطِ Assistant هدفًا: يعمل Jarvis في النافذة ثم يعيد قراءتها ويتحقق؛ المس الفأرة للإيقاف المؤقت، وEsc مرتين للإيقاف.",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "لست في مزاج ربط ذكاء اصطناعي الآن؟",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "يمكنك بالفعل إملاء جملة دون حساب أو مفتاح، عبر التعرف الصوتي في Chrome.",
+  "Essayer la dictée": "تجربة الإملاء",
+  "Essaie tout de suite": "جرّب الآن",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "بلا حساب ولا مفتاح: انقر ثم أملِ جملة. يكتب التعرف الصوتي في Chrome ما يسمعه، على حاسوبك.",
+  "Dicter une phrase": "أملِ جملة",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "ستربط ذكاءً اصطناعيًا متى شئت (مفتاح، اشتراك، Ollama أو Whisper على هذا الحاسوب) في الإعدادات > الذكاء الاصطناعي: سيصحح النص المُملَى أيضًا.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ لقد كُتب: هذه نتيجة الإملاء بلا حساب ولا مفتاح.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "أستمع… قل جملة، مثلًا: «ذكّرني بالاتصال بالسبّاك غدًا في التاسعة صباحًا».",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "حتى دون ربط ذكاء اصطناعي، الإملاء يعمل: يكتب Jarvis ما تقوله عبر التعرف الصوتي في Chrome.",
 });

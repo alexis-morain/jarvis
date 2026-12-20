@@ -169,6 +169,7 @@ function setMode(mode, text) {
   document.body.className = "mode-" + mode;
   document.title = TITLES[mode] || "Jarvis";
   sphere.setMode(mode === "off" ? "idle" : mode);
+  if (mode === "listening" || mode === "thinking") sphere.setMood("");   // the answer's mood (#523) belongs to that answer
   if (mode === "listening" && !wasListening) listenStart = Date.now();
   if (mode === "listening") sphere.useMic(); else sphere.stopMic();
   if (text !== undefined) statusEl.textContent = text;
@@ -1311,6 +1312,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       // done for good, whatever happens to this exchange (#514)
       const did = (reply.reads || []).some((r) => r.kind === "commande") || (reply.proposals || []).some((p) => p.autoResult && !p.autoResult.error)
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
+      if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
       const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent });
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Jarvis is free
       if (reply.ask && window.AskCard) {
@@ -2021,8 +2023,16 @@ async function loadSettings() {
     showProfileSource();
     if (window.reloadMemories) window.reloadMemories();
     if (window.loadLearning) window.loadLearning(s);
+    if ($("mood-check")) $("mood-check").checked = s.sphereMood === true;
   } catch (_) {}
 }
+if ($("mood-check")) $("mood-check").addEventListener("change", async (e) => {
+  try {
+    const r = await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sphereMood: e.target.checked }) });
+    if (!r.ok) throw new Error();
+    if (!e.target.checked) sphere.setMood("");
+  } catch (_) { e.target.checked = !e.target.checked; }
+});
 
 // External profile source: file path or web address, tested through the server (it only returns a short preview)
 const profileSourceFields = () => ({ profileSource: $("profile-source").value, profileFile: $("profile-file").value, profileUrl: $("profile-url").value });
@@ -2321,8 +2331,11 @@ loadCurrentSession();
 connectHotkeys();
 refreshSttEngine();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSttEngine(); });
-// a fresh install gets the guided first launch (welcome.js) instead of the bare settings
-refreshKeyState().then((has) => { if (!has && localStorage.getItem("jarvis.welcome") === "done") openSetup("", "ia"); });
+// a fresh install gets the guided first launch (welcome.js) instead of the bare settings;
+// once the guide is done (or tried without a key, #585), the AI settings no longer open by themselves
+refreshKeyState().then((has) => {
+  if (!has && localStorage.getItem("jarvis.welcome") === "done" && localStorage.getItem("jarvis.tried") !== "1") openSetup("", "ia");
+});
 if (!SR) unsupported(); else idle();
 
 window.fmtMinutes = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : ""));
