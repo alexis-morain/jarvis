@@ -26,6 +26,7 @@ use jarvis_core::prompts;
 use jarvis_core::providers;
 use jarvis_core::sessions;
 use jarvis_core::settings::{read_raw_settings, read_settings, save_settings};
+use jarvis_core::shortcuts;
 use jarvis_core::skills_store;
 use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
@@ -1279,6 +1280,37 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }));
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // Keyboard shortcuts of Jarvis.exe (shortcuts.js).
+    if path == "/api/shortcuts" {
+        if method == Method::GET {
+            return json_response(&json!({
+                "shortcuts": shortcuts::read(&paths.data_dir),
+                "defaults": shortcuts::defaults(),
+                "available": cfg!(windows),
+            }));
+        }
+        if method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = shortcuts::save(&paths.data_dir, &b);
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+    if path == "/api/shortcuts/pause" && method == Method::POST {
+        let _ = read_body(body, MAX_BODY).await;
+        return json_response(&json!({ "ok": true }));
     }
 
     // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.

@@ -39,6 +39,7 @@ pub mod regex_once;
 pub mod services;
 pub mod sessions;
 pub mod settings;
+pub mod shortcuts;
 pub mod skills_store;
 pub mod stats;
 pub mod status;

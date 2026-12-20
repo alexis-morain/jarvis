@@ -493,6 +493,14 @@ async function main() {
     await compare(fixture, "DELETE", "/api/casquettes/redacteur-seo", { origin: true, headers: page, json: true, maskNow: true });
     await compare(fixture, "GET", "/api/casquettes", { headers: page, json: true, name: "after delete" });
 
+    // Keyboard shortcuts (shortcuts.js).
+    await compare(fixture, "GET", "/api/shortcuts", { json: true });
+    await compare(fixture, "PUT", "/api/shortcuts", { origin: true, body: { talk: "Ctrl+Alt+K" }, json: true });
+    await compare(fixture, "GET", "/api/shortcuts", { json: true, name: "after save" });
+    await compare(fixture, "PUT", "/api/shortcuts", { origin: true, body: { dialog: "Ctrl+Alt+K" }, json: true, name: "conflict" });
+    await compare(fixture, "PUT", "/api/shortcuts", { origin: true, body: { talk: "A" }, json: true, name: "bad key" });
+    await compare(fixture, "POST", "/api/shortcuts/pause", { origin: true, body: { on: true }, json: true });
+
     // Phone notifications on ntfy (#524): page-only routes.
     await compare(fixture, "GET", "/api/notify", { json: true, name: "without the page header" });
     await compare(fixture, "GET", "/api/notify", { headers: page, json: true });
