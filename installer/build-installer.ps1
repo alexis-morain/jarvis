@@ -185,6 +185,7 @@ $res = @(
   "/resource:$root\app-code.js,app-code.js",
   "/resource:$root\code-sessions.js,code-sessions.js",
   "/resource:$root\code-terminal.js,code-terminal.js",
+  "/resource:$root\github.js,github.js",
   "/resource:$build\jarvis-pty.exe,jarvis-pty.exe",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",

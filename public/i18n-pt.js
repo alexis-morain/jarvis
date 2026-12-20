@@ -2916,3 +2916,24 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.rules, {
   "^Interlocuteur (\\d+)$": "Interlocutor $1",
 });
+// #570
+Object.assign(I18N_PACKS.pt.strings, {
+  "brouillon": "rascunho",
+  "cette session": "esta sessão",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "Nenhuma PR aberta.",
+  "Aucune issue ouverte.": "Nenhuma issue aberta.",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "Repositório não encontrado ou privado: a API pública do GitHub não o mostra sem token.",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "Limite da API do GitHub atingido (60 pedidos por hora sem token): tenta mais tarde.",
+  "Impossible de joindre GitHub : vérifie la connexion.": "Não é possível contactar o GitHub: verifica a ligação.",
+  "Réponse de GitHub illisible.": "Resposta do GitHub ilegível.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "O GitHub respondeu com um erro ($1).",
+});
+// #570
+Object.assign(I18N_PACKS.pt.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "Na app Code, o botão GitHub abre as issues e PR do repositório da sessão; a da sessão fica a negrito.",
+});

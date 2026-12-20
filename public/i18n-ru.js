@@ -2916,3 +2916,24 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Interlocuteur (\\d+)$": "Собеседник $1",
 });
+// #570
+Object.assign(I18N_PACKS.ru.strings, {
+  "brouillon": "черновик",
+  "cette session": "эта сессия",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "Нет открытых PR.",
+  "Aucune issue ouverte.": "Нет открытых issues.",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "Репозиторий не найден или приватный: публичный API GitHub не показывает его без токена.",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "Достигнут лимит API GitHub (60 запросов в час без токена): попробуй позже.",
+  "Impossible de joindre GitHub : vérifie la connexion.": "Не удаётся связаться с GitHub: проверь подключение.",
+  "Réponse de GitHub illisible.": "Ответ GitHub нечитаем.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub ответил ошибкой ($1).",
+});
+// #570
+Object.assign(I18N_PACKS.ru.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "В приложении Code кнопка GitHub открывает issues и PR репозитория сессии; свои выделены жирным.",
+});
