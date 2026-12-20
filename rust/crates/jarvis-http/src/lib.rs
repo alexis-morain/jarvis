@@ -1709,7 +1709,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if !(flag && origin_ok) {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
         }
-        let code_env: std::collections::HashMap<String, String> = std::env::vars().collect();
+        let code_env = jarvis_core::harnais::process_env(&paths.data_dir);
         let platform = updater::platform();
         let home_dir = code_env
             .get("HOME")
@@ -2594,6 +2594,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // Casquettes (casquettes.js, #302): Jarvis's own page only.
+    // The harness folder (#372, #518): the state the settings screen shows, and the redirect.
+    if path.starts_with("/api/harnais") {
+        let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
+        let origin_ok = match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+            Some(o) => allowed_origins.iter().any(|a| a == o),
+            None => method == Method::GET,
+        };
+        if !(flag && origin_ok) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let st = read_settings(&paths.data_dir);
+        let env: std::collections::HashMap<String, String> = std::env::vars().collect();
+        if method == Method::GET && path == "/api/harnais" {
+            return json_response(&jarvis_core::harnais::state(&paths.data_dir, &st, &env));
+        }
+        // the redirect, the restore and the migration are not ported
+        if method == Method::POST {
+            let _ = read_body(body, MAX_BODY).await;
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Le déplacement des dossiers de harnais n'est pas encore disponible." }),
+            );
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
     // Agents (#161): Jarvis's identity and the added agents.
     if path.starts_with("/api/agents") {
         let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");

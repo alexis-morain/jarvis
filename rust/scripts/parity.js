@@ -676,6 +676,10 @@ async function main() {
     await compare(fixture, "GET", "/api/sent/abc123", { headers: page, json: true });
     // The steps of a question (#520): an unknown id is refused (a known one streams, so it is not compared).
     await compare(fixture, "GET", "/api/turn/x", { json: true, name: "bad turn id" });
+    // The harness folder (#372, #518): the state the settings screen shows, and the redirect.
+    await compare(fixture, "GET", "/api/harnais", { json: true, name: "harnais without the page header" });
+    await compare(fixture, "GET", "/api/harnais", { headers: page, json: true, maskData: true });
+
     // Agents (#161): the guards, the screen, the identity, the created agent.
     await compare(fixture, "GET", "/api/agents", { json: true, name: "agents without the page header" });
     await compare(fixture, "GET", "/api/agents", { headers: page, json: true, maskMcp: true });
