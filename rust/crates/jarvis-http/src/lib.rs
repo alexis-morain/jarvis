@@ -8,6 +8,7 @@ use axum::Router;
 use jarvis_core::activity;
 use jarvis_core::agenda::Agenda;
 use jarvis_core::backup::{Backup, Places};
+use jarvis_core::casquettes;
 use jarvis_core::connectors;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::feedback;
@@ -1040,6 +1041,61 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 );
             }
         }
+    }
+
+    // Casquettes (casquettes.js, #302): Jarvis's own page only.
+    if path.starts_with("/api/casquettes") {
+        if headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let send = |r: Value| -> Response<Body> {
+            if let Some(e) = r.get("error").and_then(Value::as_str) {
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            }
+            let mut out = r.as_object().cloned().unwrap_or_default();
+            out.insert(
+                "items".into(),
+                Value::Array(casquettes::view(&paths.data_dir)),
+            );
+            json_response(&Value::Object(out))
+        };
+        if path == "/api/casquettes" && method == Method::GET {
+            return json_response(&json!({ "items": casquettes::view(&paths.data_dir) }));
+        }
+        if path == "/api/casquettes/claude" && method == Method::GET {
+            return json_response(&casquettes::scan_claude());
+        }
+        if path == "/api/casquettes" && method == Method::POST {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            return send(casquettes::create(&paths.data_dir, &b));
+        }
+        if let Some(id) = path.strip_prefix("/api/casquettes/") {
+            let (id, restore) = match id.strip_suffix("/restore") {
+                Some(base) => (base, true),
+                None => (id, false),
+            };
+            let valid_id = (1..=40).contains(&id.len())
+                && id
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+            if restore && method == Method::POST {
+                return send(casquettes::restore(&paths.data_dir, id));
+            }
+            if valid_id {
+                if method == Method::PUT {
+                    let b = read_body(body, MAX_BODY)
+                        .await
+                        .unwrap_or_else(|_| json!({}));
+                    return send(casquettes::edit(&paths.data_dir, id, &b));
+                }
+                if method == Method::DELETE {
+                    return send(casquettes::remove(&paths.data_dir, id));
+                }
+            }
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
     // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.
