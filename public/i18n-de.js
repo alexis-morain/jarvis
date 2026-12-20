@@ -795,7 +795,7 @@ I18N_PACKS.de = {
     "Suivant": "Weiter",
     "Revoir le mini-tuto": "Mini-Tutorial erneut ansehen",
     "Bienvenue !": "Willkommen!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Vier kleine Schritte, und Jarvis ist bereit, dir zu antworten.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Fünf kleine Schritte, und Jarvis ist bereit, dir zu antworten.",
     "Télécharger Google Chrome": "Google Chrome herunterladen",
     "Ta langue": "Deine Sprache",
     "Continuer": "Weiter",
@@ -2789,4 +2789,17 @@ Object.assign(I18N_PACKS.de.strings, {
 });
 Object.assign(I18N_PACKS.de.rules, {
   "^Interlocuteur (\\d+)$": "Sprecher $1",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.de.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "Noch keine Lust, gleich eine KI anzubinden?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "Du kannst schon jetzt einen Satz diktieren, ohne Konto und ohne Schlüssel, mit der Spracherkennung von Chrome.",
+  "Essayer la dictée": "Diktat ausprobieren",
+  "Essaie tout de suite": "Jetzt ausprobieren",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "Kein Konto, kein Schlüssel: klicke und diktiere einen Satz. Die Spracherkennung von Chrome schreibt auf, was sie hört, auf deinem Computer.",
+  "Dicter une phrase": "Einen Satz diktieren",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Du bindest eine KI an, wann du willst (Schlüssel, Abo, Ollama oder Whisper auf diesem PC), unter Einstellungen > Künstliche Intelligenz: sie korrigiert auch den diktierten Text.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ Das steht jetzt da: so sieht das Diktat aus, ohne Konto und ohne Schlüssel.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Ich höre zu… sag einen Satz, zum Beispiel: „Erinnere mich morgen um 9 Uhr daran, den Klempner anzurufen“.",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Auch ohne angebundene KI funktioniert das Diktat: Jarvis schreibt auf, was du sagst, mit der Spracherkennung von Chrome.",
 });

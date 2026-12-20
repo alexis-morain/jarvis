@@ -825,7 +825,7 @@ I18N_PACKS.ar = {
     "Revoir le mini-tuto": "إعادة مشاهدة الدليل المصغّر",
     // guided first launch (welcome.js)
     "Bienvenue !": "مرحبًا بك!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "أربع خطوات سريعة ويصبح Jarvis جاهزًا للرد عليك.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "خمس خطوات سريعة ويصبح Jarvis جاهزًا للرد عليك.",
     "Télécharger Google Chrome": "تنزيل Google Chrome",
     "Ta langue": "لغتك",
     "Continuer": "متابعة",
@@ -2915,4 +2915,17 @@ Object.assign(I18N_PACKS.ar.strings, {
 });
 Object.assign(I18N_PACKS.ar.rules, {
   "^Interlocuteur (\\d+)$": "المتحدث $1",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "لست في مزاج ربط ذكاء اصطناعي الآن؟",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "يمكنك بالفعل إملاء جملة دون حساب أو مفتاح، عبر التعرف الصوتي في Chrome.",
+  "Essayer la dictée": "تجربة الإملاء",
+  "Essaie tout de suite": "جرّب الآن",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "بلا حساب ولا مفتاح: انقر ثم أملِ جملة. يكتب التعرف الصوتي في Chrome ما يسمعه، على حاسوبك.",
+  "Dicter une phrase": "أملِ جملة",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "ستربط ذكاءً اصطناعيًا متى شئت (مفتاح، اشتراك، Ollama أو Whisper على هذا الحاسوب) في الإعدادات > الذكاء الاصطناعي: سيصحح النص المُملَى أيضًا.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ لقد كُتب: هذه نتيجة الإملاء بلا حساب ولا مفتاح.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "أستمع… قل جملة، مثلًا: «ذكّرني بالاتصال بالسبّاك غدًا في التاسعة صباحًا».",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "حتى دون ربط ذكاء اصطناعي، الإملاء يعمل: يكتب Jarvis ما تقوله عبر التعرف الصوتي في Chrome.",
 });

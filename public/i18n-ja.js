@@ -825,7 +825,7 @@ I18N_PACKS.ja = {
     "Revoir le mini-tuto": "ミニチュートリアルをもう一度見る",
     // guided first launch (welcome.js)
     "Bienvenue !": "ようこそ！",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "4つの簡単なステップで、Jarvis があなたに答えられるようになります。",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "5つの簡単なステップで、Jarvis があなたに答えられるようになります。",
     "Télécharger Google Chrome": "Google Chrome をダウンロード",
     "Ta langue": "言語",
     "Continuer": "次へ",
@@ -2915,4 +2915,17 @@ Object.assign(I18N_PACKS.ja.strings, {
 });
 Object.assign(I18N_PACKS.ja.rules, {
   "^Interlocuteur (\\d+)$": "話者 $1",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "AI をすぐにつなぎたくないですか？",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "アカウントもキーもなしで、Chrome の音声認識で文章をディクテーションできます。",
+  "Essayer la dictée": "ディクテーションを試す",
+  "Essaie tout de suite": "今すぐ試す",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "アカウントもキーも不要：クリックして話すだけ。Chrome の音声認識が、聞こえた内容をあなたのパソコンに書き出します。",
+  "Dicter une phrase": "文章をディクテーション",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "AI はいつでもつなげます（キー、サブスクリプション、この PC の Ollama や Whisper）。設定 > 人工知能 から：ディクテーションしたテキストも修正してくれます。",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ 書けました：これがアカウントもキーもなしのディクテーションの結果です。",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "聞いています… 一言どうぞ、例えば「明日の朝9時に配管工に電話するようリマインドして」。",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI をつないでいなくてもディクテーションは使えます：Jarvis は Chrome の音声認識であなたの言ったことを書きます。",
 });

@@ -8,6 +8,7 @@
     { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Jarvis), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "shared-system-speech", text: "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système." },
     { id: "dictate-continuous", text: "Maintiens Ctrl et appuie deux fois sur Windows pour dicter en continu ; un simple Ctrl + Windows l'arrête." },
+    { id: "dictation-no-key", text: "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome." },
     { id: "new-session", text: "Dis « nouvelle session » pour repartir d'une conversation vierge." },
     { id: "interrupt-sphere", text: "Clique sur la sphère pendant que Jarvis parle pour l'interrompre." },
     { id: "history-drawer", text: "Le bouton ☰ en haut à gauche te rend tes anciennes conversations : reprends-les ou supprime-les." },

@@ -825,7 +825,7 @@ I18N_PACKS.pt = {
     "Revoir le mini-tuto": "Rever o mini-tutorial",
     // guided first launch (welcome.js)
     "Bienvenue !": "Boas-vindas!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Quatro passos rápidos e o Jarvis estará pronto para te responder.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Cinco passos rápidos e o Jarvis estará pronto para te responder.",
     "Télécharger Google Chrome": "Baixar o Google Chrome",
     "Ta langue": "Seu idioma",
     "Continuer": "Continuar",
@@ -2915,4 +2915,17 @@ Object.assign(I18N_PACKS.pt.strings, {
 });
 Object.assign(I18N_PACKS.pt.rules, {
   "^Interlocuteur (\\d+)$": "Interlocutor $1",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "Não está com vontade de conectar uma IA agora?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "Você já pode ditar uma frase sem conta nem chave, com o reconhecimento de voz do Chrome.",
+  "Essayer la dictée": "Experimentar o ditado",
+  "Essaie tout de suite": "Experimente agora",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "Sem conta, sem chave: clique e dite uma frase. O reconhecimento de voz do Chrome escreve o que ouve, no seu computador.",
+  "Dicter une phrase": "Ditar uma frase",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Você conecta uma IA quando quiser (chave, assinatura, Ollama ou Whisper neste PC) em Configurações > Inteligência artificial: ela também vai corrigir o texto ditado.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ Está escrito: é isso que o ditado dá, sem conta nem chave.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Estou ouvindo… diga uma frase, por exemplo: «Lembre-me de ligar para o encanador amanhã às 9 horas».",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Mesmo sem uma IA conectada, o ditado funciona: Jarvis escreve o que você diz com o reconhecimento de voz do Chrome.",
 });

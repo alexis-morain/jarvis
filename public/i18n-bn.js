@@ -825,7 +825,7 @@ I18N_PACKS.bn = {
     "Revoir le mini-tuto": "মিনি-টিউটোরিয়াল আবার দেখুন",
     // guided first launch (welcome.js)
     "Bienvenue !": "স্বাগতম!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "চারটি ছোট ধাপ, আর Jarvis আপনাকে উত্তর দিতে প্রস্তুত।",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "পাঁচটি ছোট ধাপ, আর Jarvis আপনাকে উত্তর দিতে প্রস্তুত।",
     "Télécharger Google Chrome": "Google Chrome ডাউনলোড করুন",
     "Ta langue": "আপনার ভাষা",
     "Continuer": "চালিয়ে যান",
@@ -2915,4 +2915,17 @@ Object.assign(I18N_PACKS.bn.strings, {
 });
 Object.assign(I18N_PACKS.bn.rules, {
   "^Interlocuteur (\\d+)$": "বক্তা $1",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "এখনই কোনো AI জুড়তে ইচ্ছা করছে না?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "অ্যাকাউন্ট ও কী ছাড়াই Chrome-এর ভয়েস রিকগনিশন দিয়ে একটি বাক্য ডিক্টেট করতে পারেন।",
+  "Essayer la dictée": "ডিক্টেশন চেষ্টা করুন",
+  "Essaie tout de suite": "এখনই চেষ্টা করুন",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "কোনো অ্যাকাউন্ট নেই, কী নেই: ক্লিক করুন, তারপর একটি বাক্য বলুন। Chrome-এর ভয়েস রিকগনিশন যা শোনে তা আপনার কম্পিউটারে লেখে।",
+  "Dicter une phrase": "একটি বাক্য বলুন",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "যখন খুশি AI জুড়তে পারবেন (কী, সাবস্ক্রিপশন, এই PC-তে Ollama বা Whisper) সেটিংস > কৃত্রিম বুদ্ধিমত্তা-তে: এটি ডিক্টেট করা লেখাও ঠিক করবে।",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ লেখা হয়ে গেল: অ্যাকাউন্ট ও কী ছাড়াই ডিক্টেশনের ফল এটাই।",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "আমি শুনছি… একটি বাক্য বলুন, যেমন: «কাল সকাল ৯টায় প্লাম্বারকে ফোন করার কথা মনে করিয়ে দিও»।",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI না জুড়েও ডিক্টেশন চলে: Jarvis Chrome-এর ভয়েস রিকগনিশন দিয়ে আপনার কথা লেখে।",
 });
