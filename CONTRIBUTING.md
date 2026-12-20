@@ -2,7 +2,7 @@
 
 Thanks for helping. This page explains how Jarvis works inside, how to run it from source, and the conventions the code follows.
 
-Roles, decisions and the path to becoming a maintainer: [GOVERNANCE.md](GOVERNANCE.md).
+What to work on next: [ROADMAP.md](ROADMAP.md). Roles, decisions and the path to becoming a maintainer: [GOVERNANCE.md](GOVERNANCE.md).
 
 ## How Jarvis works
 

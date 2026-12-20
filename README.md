@@ -214,7 +214,7 @@ In **Settings > AI**, you order their models for dictation, transcription and ch
 ![Choosing the AI in the settings](docs/screenshots/settings.png)
 
 **Do I need to know how to code?**
-No. If you are curious about how Jarvis works inside, or want to help, read [CONTRIBUTING.md](CONTRIBUTING.md). Roles and the path to becoming a maintainer are in [GOVERNANCE.md](GOVERNANCE.md).
+No. If you are curious about how Jarvis works inside, or want to help, read [CONTRIBUTING.md](CONTRIBUTING.md). For what to do this week: [ROADMAP.md](ROADMAP.md). Roles and the path to becoming a maintainer are in [GOVERNANCE.md](GOVERNANCE.md).
 
 **Something does not work?**
 [Open an issue](https://github.com/jarvis-la-suite/jarvis/issues/new/choose) and describe what happened.
