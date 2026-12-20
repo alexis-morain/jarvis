@@ -536,7 +536,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Computer control",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis can act on your computer: open an app or a website, search the web, download and print a document, read a window, use the keyboard, drive a separate browser. Each action is proposed to you first: nothing happens until you confirm, with a click or by voice.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Careful: a web page or a document can hide booby-trapped instructions. Jarvis treats them as plain text and always asks you to confirm again. Only allow the apps and folders you need.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Warning: a web page or a document may contain booby-trapped instructions. Jarvis treats them as plain text and never follows them. Outside the “Autonomous” mode, it always asks you to confirm again. Only allow the apps and folders you need.",
     "Activer le contrôle de l'ordinateur": "Turn on computer control",
     "Ce que Jarvis peut faire": "What Jarvis can do",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Open an app, a folder, a file or a website",
@@ -859,7 +859,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Revoir le mini-tuto": "Replay the mini-tutorial",
     // guided first launch (welcome.js)
     "Bienvenue !": "Welcome!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Four quick steps and Jarvis is ready to answer you.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Five quick steps and Jarvis is ready to answer you.",
     "Télécharger Google Chrome": "Download Google Chrome",
     "Ta langue": "Your language",
     "Continuer": "Continue",
@@ -1654,7 +1654,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "What creates or changes files in the allowed folders runs at once; the rest is asked.",
     "Intelligent : demander pour les actions risquées": "Smart: ask for risky actions",
     "Autonome : tout autoriser": "Autonomous: allow everything",
-    "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "Nothing is asked. Keep it for tasks you watch.",
+    "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "Nothing is asked, even after reading a page or a window. Keep it for tasks you are watching.",
     "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Autonomous mode: Jarvis and the agents can run commands and act without asking you. Keep the “Never” list up to date.",
     "Toujours là ? Rien n'est entendu depuis": "Still there? Nothing heard for",
     "l'écoute s'arrêtera seule à": "listening will stop by itself at",
@@ -1826,7 +1826,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je lis une page web…": "Reading a web page…",
     "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "The sphere's colour follows the mood of the answer (calm, happy, curious, sorry, alert)",
     "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "The sphere takes the colour of Jarvis's mood: calm, happy, curious, sorry or alert (Settings > General, “Assistant”).",
+    "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "In “Autonomous” mode, give the Assistant an objective: Jarvis acts on the window, reads it again and checks; touch the mouse to pause, double Escape to stop.",
     "Je lis ta fenêtre…": "Reading your window…",
+    "J'agis sur l'ordinateur…": "Acting on the computer…",
     "Je lis le presse-papiers…": "Reading the clipboard…",
     "Je lis la page du navigateur…": "Reading the browser page…",
     "Je cherche dans tes réunions…": "Searching your meetings…",
@@ -2260,6 +2262,17 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "System speech recognition failed. Check the microphone and try again.",
     "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "On Windows and macOS, Dictation, hands-free mode and Assistant share the system speech recognizer.",
     "Chez Apple": "At Apple",
+    // keyless first try: dictation through Chrome (#585)
+    "Pas envie de brancher une IA tout de suite ?": "Don't feel like connecting an AI right now?",
+    "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "You can already dictate a sentence with no account and no key, using Chrome's speech recognition.",
+    "Essayer la dictée": "Try dictation",
+    "Essaie tout de suite": "Try it right now",
+    "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "No account, no key: click, then dictate a sentence. Chrome's speech recognition writes down what it hears, on your computer.",
+    "Dicter une phrase": "Dictate a sentence",
+    "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Connect an AI whenever you like (key, subscription, Ollama or Whisper on this PC) in Settings > Artificial intelligence: it will also clean up dictated text.",
+    "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ There it is: that's what dictation gives you, with no account and no key.",
+    "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Listening… say a sentence, for example: “Remind me to call the plumber tomorrow at 9.”",
+    "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Even without an AI connected, dictation works: Jarvis writes down what you say using Chrome's speech recognition.",
   };
   // sentences with a variable part
   const RULES = [

@@ -503,7 +503,7 @@ I18N_PACKS.bn = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "কম্পিউটার নিয়ন্ত্রণ",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis আপনার কম্পিউটারে কাজ করতে পারে: অ্যাপ বা ওয়েবসাইট খোলা, ওয়েবে খোঁজা, নথি ডাউনলোড ও প্রিন্ট করা, উইন্ডো পড়া, কীবোর্ড চালানো, আলাদা একটি ব্রাউজার চালানো। প্রতিটি কাজ আগে আপনাকে প্রস্তাব করা হয়: ক্লিক বা কণ্ঠে আপনার নিশ্চিতকরণ ছাড়া কিছুই হয় না।",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "সাবধান: কোনো ওয়েব পেজ বা নথিতে ফাঁদ-নির্দেশনা থাকতে পারে। Jarvis সেগুলোকে সাধারণ লেখা হিসেবে ধরে এবং সবসময় আবার নিশ্চিত করতে বলে। শুধু প্রয়োজনীয় অ্যাপ ও ফোল্ডারের অনুমতি দিন।",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "সতর্কতা: একটি ওয়েব পৃষ্ঠা বা নথিতে ফাঁদে ভরা নির্দেশ থাকতে পারে। Jarvis সেগুলোকে সাধারণ লেখা হিসেবে দেখে এবং কখনও মানে না। «স্বায়ত্তশাসিত» মোডের বাইরে সে সবসময় আবার নিশ্চিত করতে বলে। আপনার যেসব অ্যাপ ও ফোল্ডার দরকার শুধু সেগুলোই অনুমোদন করুন।",
     "Activer le contrôle de l'ordinateur": "কম্পিউটার নিয়ন্ত্রণ চালু করুন",
     "Ce que Jarvis peut faire": "Jarvis যা করতে পারে",
     "Ouvrir une appli, un dossier, un fichier ou un site": "অ্যাপ, ফোল্ডার, ফাইল বা ওয়েবসাইট খোলা",
@@ -825,7 +825,7 @@ I18N_PACKS.bn = {
     "Revoir le mini-tuto": "মিনি-টিউটোরিয়াল আবার দেখুন",
     // guided first launch (welcome.js)
     "Bienvenue !": "স্বাগতম!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "চারটি ছোট ধাপ, আর Jarvis আপনাকে উত্তর দিতে প্রস্তুত।",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "পাঁচটি ছোট ধাপ, আর Jarvis আপনাকে উত্তর দিতে প্রস্তুত।",
     "Télécharger Google Chrome": "Google Chrome ডাউনলোড করুন",
     "Ta langue": "আপনার ভাষা",
     "Continuer": "চালিয়ে যান",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "অনুমোদিত ফোল্ডারে ফাইল তৈরি বা পরিবর্তনের কাজ সঙ্গে সঙ্গে চলে; বাকিটা জিজ্ঞেস করা হয়।",
   "Intelligent : demander pour les actions risquées": "স্মার্ট: ঝুঁকিপূর্ণ কাজে জিজ্ঞেস করুন",
   "Autonome : tout autoriser": "স্বয়ংক্রিয়: সব অনুমতি দিন",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "কিছুই জিজ্ঞেস করা হয় না। শুধু যে কাজ আপনি নজরে রাখেন তার জন্য।",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "পৃষ্ঠা বা উইন্ডো পড়ার পরেও কিছুই জিজ্ঞাসা করা হয় না। শুধু আপনার নজরে রাখা কাজের জন্য এটি ব্যবহার করুন।",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "স্বয়ংক্রিয় মোড: Jarvis ও এজেন্টরা জিজ্ঞেস না করে কমান্ড চালাতে ও কাজ করতে পারে। « কখনো না » তালিকা হালনাগাদ রাখুন।",
 });
 Object.assign(I18N_PACKS.bn.strings, {
@@ -2920,4 +2920,25 @@ Object.assign(I18N_PACKS.bn.rules, {
 Object.assign(I18N_PACKS.bn.strings, {
   "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "গোলকের রং উত্তরের ভাব অনুযায়ী বদলায় (শান্ত, খুশি, কৌতূহলী, দুঃখিত, সতর্ক)",
   "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "গোলকটি Jarvis-এর ভাবের রং নেয়: শান্ত, খুশি, কৌতূহলী, দুঃখিত, সতর্ক (সেটিংস > সাধারণ, «Assistant»)।",
+});
+// #529
+Object.assign(I18N_PACKS.bn.strings, {
+  "J'agis sur l'ordinateur…": "কম্পিউটারে কাজ করছি…",
+});
+// #529
+Object.assign(I18N_PACKS.bn.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "«স্বায়ত্তশাসিত» মোডে Assistant-কে একটি লক্ষ্য দিন: Jarvis উইন্ডোতে কাজ করে, আবার পড়ে ও যাচাই করে; মাউস স্পর্শে বিরতি, দুবার Esc-এ বন্ধ।",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "এখনই কোনো AI জুড়তে ইচ্ছা করছে না?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "অ্যাকাউন্ট ও কী ছাড়াই Chrome-এর ভয়েস রিকগনিশন দিয়ে একটি বাক্য ডিক্টেট করতে পারেন।",
+  "Essayer la dictée": "ডিক্টেশন চেষ্টা করুন",
+  "Essaie tout de suite": "এখনই চেষ্টা করুন",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "কোনো অ্যাকাউন্ট নেই, কী নেই: ক্লিক করুন, তারপর একটি বাক্য বলুন। Chrome-এর ভয়েস রিকগনিশন যা শোনে তা আপনার কম্পিউটারে লেখে।",
+  "Dicter une phrase": "একটি বাক্য বলুন",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "যখন খুশি AI জুড়তে পারবেন (কী, সাবস্ক্রিপশন, এই PC-তে Ollama বা Whisper) সেটিংস > কৃত্রিম বুদ্ধিমত্তা-তে: এটি ডিক্টেট করা লেখাও ঠিক করবে।",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ লেখা হয়ে গেল: অ্যাকাউন্ট ও কী ছাড়াই ডিক্টেশনের ফল এটাই।",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "আমি শুনছি… একটি বাক্য বলুন, যেমন: «কাল সকাল ৯টায় প্লাম্বারকে ফোন করার কথা মনে করিয়ে দিও»।",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI না জুড়েও ডিক্টেশন চলে: Jarvis Chrome-এর ভয়েস রিকগনিশন দিয়ে আপনার কথা লেখে।",
 });

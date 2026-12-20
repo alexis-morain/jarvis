@@ -93,7 +93,18 @@ for (const t of ["Descends la poubelle", "descends de 3 pages", "ouvre Word", "o
   assert.strictEqual(card("pc-ouvrir", { cible: "Excel" }, window).auto, false, "only gestures are excepted");
   L.save({ approval: "auto" });
   assert.ok(!asks(open, window) && !asks(del, window) && !asks(none) && !asks(enter));
-  assert.ok(asks(del, web));
+  assert.ok(!asks(del, web), "auto: tout automatique, même après une page web (#529)");
+  // auto also runs an untrusted proposal by itself (#529); smart keeps the card
+  reply = () => ({ ok: true, message: "ok" });
+  const mig = L.propose("pc-clavier", del, web);
+  assert.strictEqual(mig.auto, true);
+  assert.ok((await L.autoRun(mig)).ok, "auto runs the untrusted gesture");
+  L.save({ approval: "smart" });
+  const ask = L.propose("pc-clavier", del, web);
+  assert.strictEqual(ask.auto, false);
+  assert.strictEqual(await L.autoRun(ask), null, "smart leaves the card after web content");
+  L.cancel(ask.id);
+  L.save({ approval: "auto" });
   const seq = { titre: "t", etapes: [{ outil: "pc-clavier", ...open }, { outil: "pc-clavier", ...del }] };
   assert.strictEqual(card("pc-sequence", seq, window).auto, true);
   L.save({ approval: "smart" });

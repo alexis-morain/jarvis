@@ -1,16 +1,17 @@
-// Guided first launch: language, browser check, first AI (chain-ui.js fills the three lists), microphone, voice test.
-// Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
+// Guided first launch: language, browser check, first AI (chain-ui.js fills the three lists), a keyless dictation
+// try, microphone, voice test. Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
   const $ = (id) => document.getElementById(id);
   const box = $("welcome");
   if (!box) return;
-  const STEPS = ["lang", "ai", "mic", "voice"];
+  const STEPS = ["lang", "ai", "try", "mic", "voice"];
   let aiSetup = null;
+  let aiReady = false;
   const store = (v) => localStorage.setItem("jarvis.welcome", v);
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let micStream = null, micTimer = null, audioCtx = null, testRec = null;
+  let micStream = null, micTimer = null, audioCtx = null, testRec = null, tryRec = null;
 
   // ---------- navigation ----------
   function show(step) {
@@ -25,14 +26,24 @@
     $("wel-count").textContent = `Étape ${n} sur ${STEPS.length}`;
     title.focus({ preventScroll: true });   // the button that led here is gone
     if (step !== "mic") stopMic();
+    if (step !== "voice") stopTestRec();
+    if (step !== "try") stopTry();
     if (step === "lang") checkBrowser();
+    if (step === "try") checkTry();
     if (step === "voice") checkVoices();
-    if (step === "ai" && !aiSetup) aiSetup = ChainUi.mount($("wel-ai"), { welcome: true, onChange: (s) => { $("wel-ai-next").disabled = !s.ready; } });
+    if (step === "ai") {
+      $("wel-try-offer").hidden = aiReady;   // nothing left to try once an AI answers
+      if (!aiSetup) aiSetup = ChainUi.mount($("wel-ai"), { welcome: true, onChange: (s) => { aiReady = !!s.ready; $("wel-ai-next").disabled = !s.ready; $("wel-try-offer").hidden = !!s.ready; } });
+    }
   }
+  function stopTestRec() { if (testRec) { const r = testRec; testRec = null; try { r.abort(); } catch (_) {} } }
   function close() {
     stopMic();
     if (aiSetup) aiSetup.stop();
-    if (testRec) { try { testRec.abort(); } catch (_) {} testRec = null; }
+    stopTestRec();
+    stopTry();
+    // #585: the guide or a keyless trial is enough; the AI settings no longer pop up on their own at the next launch
+    localStorage.setItem("jarvis.tried", "1");
     store("done");
     box.hidden = true;
     document.documentElement.classList.remove("welcoming");
@@ -142,6 +153,50 @@
     }, 80);
   });
 
+  // ---------- 3b. keyless try (#585): dictate a phrase with Chrome's recognition, no account and no key ----------
+  function stopTry() { if (tryRec) { const r = tryRec; tryRec = null; try { r.abort(); } catch (_) {} } }
+  function checkTry() {
+    const warn = $("wel-try-browser"), btn = $("wel-try-btn");
+    warn.hidden = !!SRC;
+    btn.hidden = !SRC;
+    if (!SRC) warn.textContent = "Ce navigateur ne sait pas reconnaître la voix. Installe Google Chrome (gratuit), puis rouvre Jarvis : il s'ouvrira tout seul dans Chrome. En attendant, tu peux écrire à Jarvis.";
+  }
+  $("wel-try-btn").addEventListener("click", () => {
+    const msg = $("wel-try-msg"), out = $("wel-try-text");
+    out.textContent = "";
+    if (!SRC) return checkTry();
+    stopTry();
+    const r = new SRC();
+    tryRec = r;
+    r.lang = SPEECH_LOCALE;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    let text = "", failed = false;
+    r.onresult = (e) => { text = Array.from(e.results).map((x) => x[0].transcript).join(" "); out.textContent = text; };
+    r.onerror = (e) => {
+      if (e.error === "aborted") return;
+      failed = true;
+      msg.className = "warn";
+      msg.textContent = e.error === "no-speech" ? "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."
+        : e.error === "network" ? "La reconnaissance vocale a besoin d'Internet. Si tu es bien connecté, utilise Google Chrome : les autres navigateurs n'ont souvent pas la reconnaissance vocale de Google."
+        : e.error === "audio-capture" ? "Aucun micro détecté. Branches-en un, puis réessaie."
+        : e.error === "not-allowed" || e.error === "service-not-allowed" ? micHelp({ name: "NotAllowedError" })
+        : "La reconnaissance vocale n'a pas marché. Réessaie dans un instant.";
+    };
+    r.onend = () => {
+      if (failed || tryRec !== r) return;   // aborted on leaving the step
+      tryRec = null;
+      if (text.trim()) {
+        msg.className = "ok-msg";
+        msg.textContent = "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.";
+        localStorage.setItem("jarvis.tried", "1");   // app.js keeps the AI settings from popping up at the next launch
+      } else { msg.className = "warn"; msg.textContent = "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."; }
+    };
+    msg.className = "muted";
+    msg.textContent = "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».";
+    try { r.start(); } catch (_) {}
+  });
+
   // ---------- 4. voice ----------
   function checkVoices() {
     const note = $("wel-voices");
@@ -160,7 +215,7 @@
     const msg = $("wel-talk-msg"), said = $("wel-said");
     said.textContent = "";
     if (!SRC) { msg.className = "warn"; msg.textContent = "Ce navigateur ne sait pas reconnaître la voix. Installe Google Chrome (gratuit), puis rouvre Jarvis : il s'ouvrira tout seul dans Chrome. En attendant, tu peux écrire à Jarvis."; return; }
-    if (testRec) { try { testRec.abort(); } catch (_) {} }
+    if (testRec) { const old = testRec; testRec = null; try { old.abort(); } catch (_) {} }
     const r = new SRC();
     testRec = r;
     r.lang = SPEECH_LOCALE;
@@ -169,6 +224,7 @@
     let text = "", failed = false;
     r.onresult = (e) => { text = Array.from(e.results).map((x) => x[0].transcript).join(" "); said.textContent = text; };
     r.onerror = (e) => {
+      if (e.error === "aborted") return;   // left the step while listening
       failed = true;
       msg.className = "warn";
       msg.textContent = e.error === "no-speech" ? "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."
@@ -178,8 +234,8 @@
         : "La reconnaissance vocale n'a pas marché. Réessaie dans un instant.";
     };
     r.onend = () => {
-      if (testRec === r) testRec = null;
-      if (failed) return;
+      if (failed || testRec !== r) return;   // aborted on leaving the step
+      testRec = null;
       if (text.trim()) { msg.className = "ok-msg"; msg.textContent = "✓ J'ai bien entendu :"; }
       else { msg.className = "warn"; msg.textContent = "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."; }
     };

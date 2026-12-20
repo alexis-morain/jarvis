@@ -69,6 +69,7 @@ $res = @(
   "/resource:$root\gesture-risk.js,gesture-risk.js",
   "/resource:$root\quick-orders.js,quick-orders.js",
   "/resource:$root\mood.js,mood.js",
+  "/resource:$root\mission.js,mission.js",
   "/resource:$root\activity.js,activity.js",
   "/resource:$root\history-summary.js,history-summary.js",
   "/resource:$root\skills-store.js,skills-store.js",
