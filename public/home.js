@@ -20,6 +20,13 @@
   const grid = sec.querySelector("#home-apps"), agentsGrid = sec.querySelector("#home-agents");
 
   const span = (cls, text, mine) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; if (mine) s.dataset.noi18n = ""; return s; };
+  // Short home descriptions of the seeded agents, distinct from the persona sent to the AI (#595).
+  // Only while the agent still carries its default name: a renamed agent is the user's own text.
+  const DEFAULT_AGENTS = {
+    "recherche-web": { name: "Recherche web", text: "Cherche sur le web et répond avec les faits, sources à l'appui." },
+    "redaction": { name: "Rédaction", text: "Écrit mails, messages et documents prêts à copier, dans ton ton." },
+    "bidouille": { name: "Bidouille", text: "Convertit et transforme tes fichiers avec les outils de ton ordinateur." },
+  };
   // A card is a div: it holds the pencil button, and a button may not hold another one.
   function card({ face, name, role, text, mine, open, edit, editLabel, soon }) {
     const c = document.createElement("div");
@@ -32,7 +39,7 @@
     const who = document.createElement("span");
     who.className = "home-card-who";
     const b = document.createElement("b");
-    b.dataset.noi18n = "";
+    if (mine) b.dataset.noi18n = "";   // app names are interface text; agent names are the user's (#595)
     b.textContent = name;
     who.append(b);
     if (role) who.append(span("home-card-role", role));
@@ -77,20 +84,23 @@
     const I = window.Identity;
     for (const c of CARDS) {
       grid.appendChild(card({
-        face: appIcon(c.id, c.tab), name: c.name, role: c.soon ? T("À venir") : "", text: c.text, soon: c.soon,
+        face: appIcon(c.id, c.tab), name: T(c.name), role: c.soon ? T("À venir") : "", text: T(c.text), soon: c.soon,
         open: () => c.id === "dictee" ? window.openAppSettings("dictee") : c.id === "assistant" ? window.openAssistant() : c.id === "focus" ? window.openFocus && window.openFocus() : c.id === "code" ? window.showView("code") : window.showView(c.id === "reunion" ? "notes" : "dialog"),
         edit: c.id === "code" ? () => window.openCodeSettings && window.openCodeSettings() : () => window.openAppSettings && window.openAppSettings(c.id), editLabel: c.id === "code" ? T("Réglages de l'app Code") : T("Réglages IA de l'app"),
       }));
     }
     if (I) {
       const jarvis = I.get("jarvis");
-      agentsGrid.appendChild(card({ face: I.avatarEl(jarvis, 48), name: jarvis.name, text: jarvis.personality || "Assistant personnel", mine: true,
+      agentsGrid.appendChild(card({ face: I.avatarEl(jarvis, 48), name: jarvis.name, text: jarvis.personality || T("Assistant personnel"), mine: true,
         open: () => window.showView("dialog"), edit: () => I.edit("jarvis"), editLabel: T("Modifier l'agent") }));
     }
     for (const a of (I ? I.list().agents : [])) {
       const attended = a.triggers.some((t) => t.type === "manual" || t.type === "shortcut");
+      const dflt = DEFAULT_AGENTS[a.id];
+      const seeded = dflt && a.name === dflt.name;
       agentsGrid.appendChild(card({
-        face: I.avatarEl(a, 48), name: a.name, role: a.enabled ? "" : T("en pause"), text: a.persona.split(/(?<=[.!?])\s/)[0], mine: true,
+        face: I.avatarEl(a, 48), name: seeded ? T(a.name) : a.name, role: a.enabled ? "" : T("en pause"),
+        text: seeded ? T(dflt.text) : a.persona.split(/(?<=[.!?])\s/)[0], mine: !seeded,
         open: () => { if (attended && a.enabled) { window.showView("dialog"); if (window.activateAgent) window.activateAgent(a.id); } else if (window.openAgentForm) window.openAgentForm(a.id); },
         edit: () => window.openAgentForm && window.openAgentForm(a.id), editLabel: T("Modifier l'agent"),
       }));
@@ -98,7 +108,7 @@
     const add = document.createElement("button");
     add.type = "button";
     add.className = "home-card home-card-add";
-    add.append(span("home-card-ic", "+"), span("home-card-add-name", "Ajouter un agent"), span("home-card-text", "Pars d'un exemple pensé pour ton ordinateur, ou d'une page blanche."));
+    add.append(span("home-card-ic", "+"), span("home-card-add-name", T("Ajouter un agent")), span("home-card-text", T("Pars d'un exemple pensé pour ton ordinateur, ou d'une page blanche.")));
     add.addEventListener("click", () => window.openAgentExamples && window.openAgentExamples());
     agentsGrid.appendChild(add);
     renderSkills();
@@ -121,7 +131,7 @@
   window.openAppSettings = async (id) => {
     const modal = $("app-settings"); modal.hidden = false;
     const names = { dialogue: "Dialogue", reunion: "Réunion", focus: "Focus", assistant: "Assistant", dictee: "Dictée" };
-    $("app-settings-title").textContent = id === "reunion" ? "Réglages de l'app Réunions" : "Réglages IA de " + names[id];
+    $("app-settings-title").textContent = id === "reunion" ? T("Réglages de l'app Réunions") : T("Réglages IA de l'app") + " · " + T(names[id]);
     window.MeetingSend.show(id === "reunion");
     await window.ChainUi.mountAppSettings($("app-model-editor"), id);
   };

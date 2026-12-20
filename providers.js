@@ -287,7 +287,8 @@ function killTree(child) {
 // that chain.js has already checked against MODEL_RE. Anything else stays refused (never a shell issue).
 const CLI_ARG_RE = /^[a-z0-9._:/@-]+$/i;
 // The empty string passes (#574): it is the value of --setting-sources, meaning "no settings".
-const cliArg = (a) => { const s = String(a); return s === "" || CLI_ARG_RE.test(s) ? s : ""; };
+// On cmd.exe it has to be written as "" or the batch file drops it; null means a refused argument.
+const cliArg = (a) => { const s = String(a); return s === "" ? '""' : CLI_ARG_RE.test(s) ? s : null; };
 // A .cmd or .bat (what npm installs on Windows) needs cmd.exe: one clean line, the program quoted, the
 // arguments bare (they are only flags and checked values). app-code's cmdArg targets question texts,
 // not flags, and would quote-escape them (#565).
@@ -295,7 +296,7 @@ function cliSpawnSpec(command, args, platform = process.platform, env = process.
   const file = appCode.resolveInPath(command, platform, env);
   if (!file) return { error: "notfound" };
   if (platform === "win32" && /\.(cmd|bat)$/i.test(file)) {
-    const line = [`"${file}"`, ...args.map(cliArg).filter((a) => a !== "")].join(" ");
+    const line = [`"${file}"`, ...args.map(cliArg).filter((a) => a !== null)].join(" ");
     return { cmd: env.ComSpec || env.COMSPEC || "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true };
   }
   return { cmd: file, args: args.slice(), verbatim: false };

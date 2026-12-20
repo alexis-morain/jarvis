@@ -2886,4 +2886,33 @@ Object.assign(I18N_PACKS.ja.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT（サブスクリプション）にログインしていません。ターミナルで「codex」を開いて一度ログインし、もう一度お試しください。",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude（サブスクリプション）：CLI「claude」がこのパソコンにインストールされていません。インストールしてターミナルで一度ログインし、もう一度お試しください。",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT（サブスクリプション）：CLI「codex」がこのパソコンにインストールされていません。インストールしてターミナルで一度ログインし、もう一度お試しください。",
+  "Reconnaissance vocale de Windows": "Windows 音声認識",
+  "Reconnaissance vocale de macOS": "macOS 音声認識",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "この言語の Windows 音声認識がインストールされていません。Windows の設定からインストールしてください。",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "マイクへのアクセスが拒否されました。システムのプライバシー設定で許可してください。",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "音声認識へのアクセスが拒否されました。システムのプライバシー設定で許可してください。",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "システム音声認識が動作しませんでした。マイクを確認して、もう一度お試しください。",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Windows と macOS では、音声入力、ハンズフリー、Assistant が同じシステム音声認識を使います。",
+  "Chez Apple": "Apple で処理",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.ja.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "ウィンドウを見せて返信の下書きを作ってもらえます。",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "別のアプリで Ctrl + Win を押し続けると、Jarvis が口述を入力して整えます。",
+  "Assistant personnel": "パーソナルアシスタント",
+  "Recherche web": "ウェブ検索",
+  "Rédaction": "文章作成",
+  "Bidouille": "工作",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "ウェブで調べて、出典付きで事実を答えます。",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "あなたの口調で、コピーできるメールやメッセージ、文書を書きます。",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "あなたのコンピューターのツールでファイルを変換・加工します。",
+  "Réglages IA de l'app": "アプリの AI 設定",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis が更新されました。リリースノートはフランス語です。こちらで読めます：",
+  "Les autres": "他の人",
+  "Participants": "参加者",
+  "participant": "参加者",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Interlocuteur (\\d+)$": "話者 $1",
 });

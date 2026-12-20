@@ -247,11 +247,50 @@
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("asst-form").requestSubmit(); } });
   input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(140, input.scrollHeight) + "px"; });
 
-  // voice: one sentence with Chrome's recognition, sent as soon as it is final
+  // Voice input uses the same native recognition session as dictation and hands-free mode when available.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) $("asst-mic").hidden = true;
-  let rec = null;
-  $("asst-mic").addEventListener("click", () => {
+  if (!SR && !window.JarvisSpeech) $("asst-mic").hidden = true;
+  let rec = null, nativeId = "", nativeUnsubscribe = null, forceChrome = false;
+  $("asst-mic").addEventListener("click", async () => {
+    if (nativeId) { window.JarvisSpeech.stop(nativeId); return; }
+    const provider = forceChrome || !window.JarvisSpeech ? "chrome" : await window.JarvisSpeech.engine();
+    forceChrome = false;
+    if (["windows", "apple"].includes(provider)) {
+      const button = $("asst-mic");
+      button.classList.add("on");
+      nativeUnsubscribe = window.JarvisSpeech.subscribe((event) => {
+        if (!nativeId || event.id !== nativeId) return;
+        if (event.type === "interim") input.value = event.text || "";
+        if (event.type === "final" && String(event.text || "").trim()) {
+          const text = String(event.text).trim();
+          input.value = ""; saveDraft();
+          window.JarvisSpeech.stop(nativeId);
+          if (nativeUnsubscribe) nativeUnsubscribe();
+          nativeUnsubscribe = null; nativeId = ""; button.classList.remove("on");
+          ask(text);
+        }
+        if (event.type === "error" || event.type === "stopped") {
+          if (nativeUnsubscribe) nativeUnsubscribe();
+          nativeUnsubscribe = null; nativeId = ""; input.value = "";
+          button.classList.remove("on");
+          if (event.type === "error") {
+            if (SR) { forceChrome = true; button.click(); }
+            else $("asst-meta").textContent = T(window.JarvisSpeech.message(event.code));
+          }
+        }
+      });
+      const result = await window.JarvisSpeech.start("assistant");
+      if (result.error) {
+        if (nativeUnsubscribe) nativeUnsubscribe();
+        nativeUnsubscribe = null; button.classList.remove("on");
+        if (SR) return $("asst-mic").click();
+        $("asst-meta").textContent = T(window.JarvisSpeech.message(result.code));
+        return;
+      }
+      nativeId = result.id;
+      return;
+    }
+    if (!SR) return;
     if (rec) { rec.stop(); return; }
     rec = new SR();
     rec.lang = window.SPEECH_LOCALE || "fr-FR";

@@ -6,6 +6,7 @@
   const ALL_TIPS = [
     { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Jarvis te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
     { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Jarvis), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
+    { id: "shared-system-speech", text: "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système." },
     { id: "dictate-continuous", text: "Maintiens Ctrl et appuie deux fois sur Windows pour dicter en continu ; un simple Ctrl + Windows l'arrête." },
     { id: "new-session", text: "Dis « nouvelle session » pour repartir d'une conversation vierge." },
     { id: "interrupt-sphere", text: "Clique sur la sphère pendant que Jarvis parle pour l'interrompre." },
@@ -179,7 +180,15 @@
     if (busy()) return false;
     noteVersion = info.version;
     $("wn-title").textContent = "Nouveautés de la version " + info.version;
-    $("wn-text").textContent = notes;
+    // Release notes are written in French: outside French, show a translated pointer instead of the raw text (#595)
+    if (typeof LANG !== "undefined" && LANG !== "fr") {
+      const p = $("wn-text");
+      p.textContent = window.tr("Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur") + " ";
+      const a = document.createElement("a");
+      a.href = "https://github.com/jarvis-la-suite/jarvis/releases/tag/v" + info.version;
+      a.target = "_blank"; a.rel = "noopener"; a.textContent = "GitHub";
+      p.appendChild(a);
+    } else $("wn-text").textContent = notes;
     box.classList.add("whatsnew");
     box.hidden = false;
     return true;

@@ -178,6 +178,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Parle à Jarvis ou écris-lui : il répond et agit pour toi.": "Talk or write to Jarvis: it answers and acts for you.",
     "Écris ou dicte tes notes personnelles, rangées au même endroit.": "Write or dictate your personal notes, all kept in one place.",
     "Découpe une tâche en étapes et reste concentré, minuteur compris.": "Break a task into steps and stay focused, timer included.",
+    "Montre-lui ta fenêtre pour rédiger un brouillon.": "Show it your window to draft a reply.",
+    "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Hold Ctrl + Win in another app: Jarvis types and cleans up what you dictate.",
+    "Assistant personnel": "Personal assistant",
+    "Recherche web": "Web search", "Rédaction": "Writing", "Bidouille": "Tinkering",
+    "Cherche sur le web et répond avec les faits, sources à l'appui.": "Searches the web and answers with the facts, sources included.",
+    "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Writes e-mails, messages and documents ready to copy, in your tone.",
+    "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Converts and transforms your files with your computer's tools.",
+    "Réglages IA de l'app": "App AI settings",
+    "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis has been updated. The release notes are written in French: you can read them on",
     "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "The house button at the top left opens the home page: every tab as a card, with one sentence each.",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "For an agent, pick a time that comes back: “every day at 8:00”, “on weekdays at 18:00”…",
@@ -952,7 +961,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune session pour l'instant. Parlez à Jarvis, vos conversations apparaîtront ici.": "No sessions yet. Talk to Jarvis and your conversations will appear here.",
     "Supprimer définitivement cette session ?": "Delete this session permanently?",
     "Nouvelle note": "New note", "Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.": "A note records your microphone (you) and your PC's sound (the others). Remember to tell the participants.",
-    "Moi": "Me", "La synthèse": "The summary", "La transcription": "The transcript", "Mes notes": "My notes", "Tout (synthèse, notes, transcription)": "Everything (summary, notes, transcript)",
+    "Moi": "Me", "Les autres": "The others", "Participants": "Participants", "participant": "participant",
+    "La synthèse": "The summary", "La transcription": "The transcript", "Mes notes": "My notes", "Tout (synthèse, notes, transcription)": "Everything (summary, notes, transcript)",
     "Envoyer vers": "Send to", "‹ Envoyer vers": "‹ Send to", "Envoyer vers…": "Send to…", "Destinataire": "Recipient", "Objet": "Subject",
     "Créer les tâches dans Notion": "Create the tasks in Notion", "Ranger cette réunion dans Notion": "File this meeting in Notion", "Nouvelle page": "New page",
     "Réunion déjà préparée": "Already prepared meeting", "Réunion préparée": "Prepared meeting", "ou colle son lien Notion": "or paste its Notion link",
@@ -2240,6 +2250,14 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (subscription) is not signed in. Open “codex” in a terminal, sign in once, then try again.",
     "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (subscription): the “claude” CLI is not installed on this computer. Install it, sign in once in the terminal, then try again.",
     "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (subscription): the “codex” CLI is not installed on this computer. Install it, sign in once in the terminal, then try again.",
+    "Reconnaissance vocale de Windows": "Windows speech recognition",
+    "Reconnaissance vocale de macOS": "macOS speech recognition",
+    "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "Windows has no speech recognizer installed for this language. Install its speech recognition in Windows Settings.",
+    "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Microphone access was denied. Allow it in your system privacy settings.",
+    "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "Speech recognition access was denied. Allow it in your system privacy settings.",
+    "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "System speech recognition failed. Check the microphone and try again.",
+    "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "On Windows and macOS, Dictation, hands-free mode and Assistant share the system speech recognizer.",
+    "Chez Apple": "At Apple",
   };
   // sentences with a variable part
   const RULES = [
@@ -2418,6 +2436,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^(.+) · ([\d.,]+) (Go|Mo)$/, (m, a, n, u) => a + " · " + n + (u === "Go" ? " GB" : " MB")],
     [/^Rappel prévu à (.+?) : (.+) \(fenêtre de Jarvis ouverte\)$/, "Reminder set for $1: $2 (Jarvis window open)"],
     [/^Nouveautés de la version (.+)$/, "What's new in version $1"],
+    [/^Interlocuteur (\d+)$/, "Speaker $1"],
     [/^Rappel manqué : (.+)$/, "Missed reminder: $1"], [/^Rappel : (.+)$/, "Reminder: $1"], [/^Rappel (\d.+?) · (.+)$/, "Reminder $1 · $2"],
     [/^Minuteur lancé : (.+), (.+) min$/, "Timer started: $1, $2 min"],
     [/^C'est l'heure ! Le minuteur « (.+) » est terminé\.$/, "Time's up! The “$1” timer is done."],
@@ -2485,7 +2504,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
   if (LANG === "fr") return;
 
   // never translate the user's own content
-  const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #note-summary, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';
+  // #summary-body (the notes themselves) is skipped, not the whole card: its header and legend are interface text (#595)
+  const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';
   const ATTRS = ["placeholder", "title", "aria-label"];
   const skip = (el) => !el || (el.closest && el.closest(SKIP));
   // labels (placeholder, tooltip) are always interface text, even on a text box or inside the transcript;
