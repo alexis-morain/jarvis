@@ -665,6 +665,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
+ "tokio",
  "unicode-general-category",
  "unicode-normalization",
  "url",

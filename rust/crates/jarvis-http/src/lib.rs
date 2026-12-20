@@ -172,6 +172,23 @@ fn internal_error() -> Response<Body> {
     )
 }
 
+/// mcp.js `out()`: an error becomes { error } at its status, else the answer plus the server list.
+fn mcp_out(data_dir: &Path, r: Value) -> Response<Body> {
+    if let Some(e) = r.get("error").and_then(Value::as_str) {
+        let status = r.get("status").and_then(Value::as_u64).unwrap_or(400) as u16;
+        return json_status(
+            StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST),
+            &json!({ "error": e }),
+        );
+    }
+    let mut out = r.as_object().cloned().unwrap_or_default();
+    out.insert(
+        "servers".into(),
+        Value::Array(mcp::list(data_dir).into_iter().map(Value::Object).collect()),
+    );
+    json_response(&Value::Object(out))
+}
+
 fn decode_path(raw: &str) -> Result<String, ()> {
     percent_decode_str(raw)
         .decode_utf8()
@@ -963,11 +980,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if mcp::is_server_id(id) {
             if test {
                 if method == Method::POST {
-                    // Testing a server needs the stdio/HTTP client, not ported yet.
-                    return json_status(
-                        StatusCode::NOT_IMPLEMENTED,
-                        &json!({ "error": "Pas encore disponible en Rust." }),
-                    );
+                    let r = mcp::test(&paths.data_dir, id).await;
+                    return mcp_out(&paths.data_dir, r);
                 }
                 return empty(StatusCode::METHOD_NOT_ALLOWED);
             }

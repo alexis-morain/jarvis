@@ -346,7 +346,7 @@ pub fn remove_brevo(data_dir: &Path) -> Value {
 /// Run a confirmed tool. The MCP calls and the SMTP / Notion-REST sends come in later steps.
 pub async fn run(data_dir: &Path, id: &str, args: &Value) -> Value {
     if id.starts_with("mcp-") {
-        return json!({ "error": "Pas encore disponible en Rust." });
+        return crate::mcp::call(data_dir, id, args).await;
     }
     let tools = usable(data_dir);
     let Some(t) = tools
@@ -548,6 +548,88 @@ pub fn text_to_html(text: &str) -> String {
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('\n', "<br>")
+}
+
+/// The user's tools offered to the model, then the MCP section (local-tools.js comes later).
+pub fn prompt_section(data_dir: &Path, results: bool) -> String {
+    user_tools_section(data_dir) + &crate::mcp::prompt_section(data_dir, results)
+}
+
+fn user_tools_section(data_dir: &Path) -> String {
+    let tools = usable(data_dir);
+    let partial: Vec<String> = connectors::list(data_dir)
+        .iter()
+        .filter(|c| {
+            c.get("type").and_then(Value::as_str) == Some("notion")
+                && c.get("hasToken").and_then(Value::as_bool).unwrap_or(false)
+                && c.get("mcp")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .is_empty()
+        })
+        .map(|c| {
+            format!(
+                "« {} »",
+                c.get("name").and_then(Value::as_str).unwrap_or("")
+            )
+        })
+        .collect();
+    let mut limits = if partial.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "\n\nNOTION PAR CLÉ ({}) : il ne sert qu'à ranger les réunions et créer des tâches. Tu ne peux ni chercher, ni lire, ni modifier ses pages.",
+            partial.join(", ")
+        )
+    };
+    if !tools.is_empty() {
+        limits +=
+            "\nCes outils envoient seulement : ils ne te donnent pas accès aux messages reçus.";
+    }
+    if tools.is_empty() {
+        return limits;
+    }
+    let mut p = "\n\nOUTILS : tu peux PROPOSER une action avec les outils ci-dessous. Pour cela, ajoute tout à la fin de ta réponse
+une balise [[OUTIL: identifiant | {\"champ\": \"valeur\"}]] (un objet JSON valide sur une ligne). L'utilisateur verra la proposition
+et devra cliquer sur « Confirmer » : rien n'est fait avant. Dans ta réponse parlée, dis en une phrase ce que tu proposes et demande
+de confirmer à l'écran ; ne dis jamais que c'est déjà fait. Ne lis pas la balise à voix haute. Propose un outil seulement si
+l'utilisateur le demande ou si c'est clairement utile ; s'il manque une information indispensable (une adresse e-mail…), demande-la d'abord.
+N'invente jamais d'adresse e-mail.\nOutils disponibles :"
+        .to_owned();
+    for t in &tools {
+        let kind = t.get("kind").and_then(Value::as_str).unwrap_or("");
+        let (_, label, fields, use_) = KINDS
+            .iter()
+            .find(|(k, ..)| *k == kind)
+            .copied()
+            .unwrap_or(("", "", "", ""));
+        let _ = label;
+        let mut about = t
+            .get("description")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(use_)
+            .to_owned();
+        if !about.is_empty() && !about.ends_with(['.', '!', '?', '…']) {
+            about.push('.');
+        }
+        p += &format!(
+            "\n- {} — {}{}{}",
+            t.get("id").and_then(Value::as_str).unwrap_or(""),
+            t.get("name").and_then(Value::as_str).unwrap_or(""),
+            if about.is_empty() {
+                String::new()
+            } else {
+                format!(" : {about}")
+            },
+            if fields.is_empty() {
+                String::new()
+            } else {
+                format!(" Champs : {fields}.")
+            }
+        );
+    }
+    p + &limits
 }
 
 #[cfg(test)]

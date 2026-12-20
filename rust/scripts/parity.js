@@ -432,6 +432,32 @@ async function main() {
       checks++;
     }
 
+    // Starting a real (fake) MCP server over stdio and listing its tools (mcp-client.js, #174).
+    {
+      const fixture = path.join(ROOT, "test", "fixtures", "fake-mcp.js");
+      const create = (port) =>
+        request(port, "POST", "/api/mcp", {
+          origin: `http://127.0.0.1:${port}`,
+          headers: page,
+          body: { name: "Fake", command: "node", args: fixture, env: [{ name: "FAKE_SECRET", value: "s3cret" }] },
+        });
+      const [cN, cR] = await Promise.all([create(portNode), create(portRust)]);
+      const idNode = JSON.parse(cN.body.toString("utf8")).server.id;
+      const idRust = JSON.parse(cR.body.toString("utf8")).server.id;
+      const [tN, tR] = await Promise.all([
+        request(portNode, "POST", `/api/mcp/${idNode}/test`, { origin: `http://127.0.0.1:${portNode}`, headers: page }),
+        request(portRust, "POST", `/api/mcp/${idRust}/test`, { origin: `http://127.0.0.1:${portRust}`, headers: page }),
+      ]);
+      sameMeta(tN, tR, "POST /api/mcp/:id/test");
+      const jN = JSON.parse(tN.body.toString("utf8"));
+      const jR = JSON.parse(tR.body.toString("utf8"));
+      assert.strictEqual(jR.ok, true, tR.body.toString());
+      assert.strictEqual(jR.message, jN.message, "test message");
+      assert.deepStrictEqual(jR.server.tools, jN.server.tools, "tools cache");
+      assert.ok(jR.server.toolsAt && jN.server.toolsAt, "toolsAt set");
+      checks++;
+    }
+
     // The user's tools (tools.js): the catalogue and the Brevo sender.
     {
       const seeded = JSON.stringify({ connectors: [
