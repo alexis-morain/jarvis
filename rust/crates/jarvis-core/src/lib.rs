@@ -21,3 +21,4 @@ pub mod stats;
 pub mod status;
 pub mod usage;
 pub mod version;
+pub mod agents;
