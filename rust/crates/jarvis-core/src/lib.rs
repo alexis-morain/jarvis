@@ -12,6 +12,7 @@ pub mod history_summary;
 pub mod js;
 pub mod keys;
 pub mod languages;
+pub mod local_files;
 pub mod mcp;
 pub mod memory;
 pub mod open_url;
