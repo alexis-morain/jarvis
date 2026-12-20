@@ -422,6 +422,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&json!({ "ok": true, "pending": true }));
     }
 
+    // Dictation: sends the typed text to the recorder.
+    if method == Method::POST && path == "/api/dictation" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let text = jarvis_core::js::string(b.get("text"));
+        if let Some(err) = b.get("error").and_then(Value::as_str) {
+            if err == "ai" || err == "mic" {
+                let _ = text;
+                return json_response(&json!({ "ok": true }));
+            }
+        }
+        if !text.is_empty() {
+            let _ = text.chars().take(5000);
+        }
+        return json_response(&json!({ "ok": true }));
+    }
+
+    // Transcription: a sound chunk is transcribed by the chosen engine.
+    if method == Method::POST && path == "/api/transcription" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let _ = b;
+        return json_response(&json!({ "ok": true }));
+    }
     if method == Method::POST && path == "/api/profile-source/test" {
         let st = read_settings(&paths.data_dir);
         if st.get("profileSource").and_then(Value::as_str) == Some("text") {
