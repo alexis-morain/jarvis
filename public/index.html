@@ -58,6 +58,10 @@
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
       <span id="code-badge" class="code-badge" data-noi18n hidden></span>
     </button>
+    <!-- GitHub menu (#570): shown in the Code view only while the session's repository is on GitHub -->
+    <button type="button" id="code-github-btn" class="icon-btn" title="GitHub" aria-label="GitHub" aria-controls="code-gh-panel" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+    </button>
   </nav>
   <div class="workmain">
   <div id="tr-health" class="tr-health" role="alert" hidden>
@@ -450,6 +454,21 @@
     </label>
     <nav id="code-sessions" class="drawer-list code-sessions" aria-label="Sessions"></nav>
   </aside>
+  <!-- GitHub (#570): issues and pull requests of the session's repository, behind the GitHub button of the left rail -->
+  <aside id="code-gh-panel" class="drawer code-gh-panel" aria-label="GitHub" aria-hidden="true" inert>
+    <div class="drawer-head">
+      <h2>GitHub</h2>
+      <span id="code-gh-repo" class="code-gh-repo muted small" data-noi18n></span>
+      <button type="button" id="code-gh-refresh" class="icon-btn" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button type="button" id="code-gh-close" class="icon-btn" aria-label="Fermer">✕</button>
+    </div>
+    <div class="code-gh-tabs" role="tablist" aria-label="GitHub">
+      <button type="button" id="code-gh-issues" class="code-gh-tab on" role="tab" aria-selected="true" aria-controls="code-gh-list">Issues</button>
+      <button type="button" id="code-gh-pulls" class="code-gh-tab" role="tab" aria-selected="false" aria-controls="code-gh-list">PR</button>
+    </div>
+    <p id="code-gh-state" class="muted small" role="status" hidden></p>
+    <nav id="code-gh-list" class="drawer-list code-gh-list" role="tabpanel"></nav>
+  </aside>
   <div id="code-scrim" class="scrim" hidden></div>
 
   <div id="dictionary" class="modal" hidden>
@@ -646,12 +665,12 @@
   <div id="welcome" class="modal" hidden>
     <div class="modal-box wel-box" role="dialog" aria-modal="true" aria-labelledby="wel-title-lang" aria-describedby="wel-count">
       <button type="button" id="wel-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <ol class="wel-dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      <ol class="wel-dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
       <p id="wel-count" class="sr-only" role="status"></p>
 
       <section class="wel-step" data-step="lang" hidden>
         <h2 id="wel-title-lang" tabindex="-1">Bienvenue !</h2>
-        <p class="muted">Quatre petites étapes et Jarvis est prêt à te répondre.</p>
+        <p class="muted">Cinq petites étapes et Jarvis est prêt à te répondre.</p>
         <p id="wel-browser" class="wel-alert" hidden></p>
         <a id="wel-chrome" class="pill-btn" href="https://www.google.com/chrome/" target="_blank" rel="noopener" hidden>Télécharger Google Chrome</a>
         <h3>Ta langue</h3>
@@ -662,10 +681,29 @@
       <section class="wel-step" data-step="ai" hidden>
         <h2 id="wel-title-ai" tabindex="-1">Ajoute ta première IA</h2>
         <div id="wel-ai"></div>
+        <div id="wel-try-offer" class="wel-trouve">
+          <p class="titre">Pas envie de brancher une IA tout de suite ?</p>
+          <p>Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.</p>
+          <div class="actions"><button type="button" class="pill-btn" data-go="try">Essayer la dictée</button></div>
+        </div>
         <div class="modal-foot wel-foot">
           <button type="button" class="link-btn" data-go="lang">← Retour</button>
           <button type="button" class="link-btn" data-go="mic">Plus tard</button>
           <button type="button" id="wel-ai-next" class="pill-btn primary" data-go="mic" disabled>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="try" hidden>
+        <h2 id="wel-title-try" tabindex="-1">Essaie tout de suite</h2>
+        <p class="muted">Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.</p>
+        <p id="wel-try-browser" class="wel-alert" hidden></p>
+        <div class="row"><button type="button" id="wel-try-btn" class="pill-btn primary">Dicter une phrase</button></div>
+        <p id="wel-try-msg" class="muted"></p>
+        <p id="wel-try-text" class="wel-said" data-noi18n></p>
+        <p class="muted">Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.</p>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-go="ai">← Retour</button>
+          <button type="button" class="pill-btn primary" data-go="mic">Continuer</button>
         </div>
       </section>
 
@@ -676,7 +714,7 @@
         <div class="wel-meter" aria-hidden="true"><span id="wel-meter-bar"></span></div>
         <p id="wel-mic-msg" class="muted"></p>
         <div class="modal-foot wel-foot">
-          <button type="button" class="link-btn" data-go="ai">← Retour</button>
+          <button type="button" class="link-btn" data-go="try">← Retour</button>
           <button type="button" class="link-btn" data-go="voice">Passer</button>
           <button type="button" id="wel-mic-next" class="pill-btn primary" data-go="voice" disabled>Continuer</button>
         </div>
@@ -932,6 +970,9 @@
       </div>
       <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
       <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
+
+      <h3>Assistant</h3>
+      <label class="check-row"><input type="checkbox" id="mood-check" /> <span>La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)</span></label>
 
       <h3>Astuces</h3>
       <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>

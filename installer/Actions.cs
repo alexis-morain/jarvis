@@ -22,10 +22,21 @@ static class Actions
     static volatile IntPtr lastWindow = IntPtr.Zero;
     static System.Threading.Timer tracker;
     static volatile bool cancelled;
+    // A mission (#529) is armed by the server (act-mission): a real mouse move or click, or a double Escape in the
+    // keyboard hook (Launcher.cs), stops it. Our own events are injected (LLMHF_INJECTED).
+    static volatile bool missionActive;
+    static IntPtr mouseHook = IntPtr.Zero;
+    static LowLevelMouseProc mouseProc;
 
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hWnd, int id, uint mods, uint vk);
     [DllImport("user32.dll")] static extern int GetMessage(out MSG msg, IntPtr hWnd, uint min, uint max);
     [StructLayout(LayoutKind.Sequential)] struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam, lParam; public uint time; public int x, y; }
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int x, y; }
+    [StructLayout(LayoutKind.Sequential)] struct MSLLHOOKSTRUCT { public POINT pt; public uint mouseData, flags, time; public UIntPtr dwExtraInfo; }
+    delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetWindowsHookEx(int idHook, LowLevelMouseProc fn, IntPtr hMod, uint threadId);
+    [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("kernel32.dll", CharSet = CharSet.Auto)] static extern IntPtr GetModuleHandle(string name);
 
     [StructLayout(LayoutKind.Sequential)] struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public UIntPtr dwExtraInfo; }
     [StructLayout(LayoutKind.Sequential)] struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public UIntPtr dwExtraInfo; }
@@ -52,6 +63,55 @@ static class Actions
         }, null, 1000, 400);
         var th = new Thread(HotkeyLoop) { IsBackground = true, Name = "arret-urgence" };
         th.Start();
+        var mh = new Thread(MouseLoop) { IsBackground = true, Name = "souris-mission" };
+        mh.Start();
+    }
+
+    // ---- a mission armed (#529): pause as soon as the user touches the mouse ----
+    public static bool MissionActive { get { return missionActive; } }
+
+    static void MouseLoop()
+    {
+        try
+        {
+            mouseProc = MouseProc;
+            using (var cur = Process.GetCurrentProcess())
+            using (var mod = cur.MainModule)
+                mouseHook = SetWindowsHookEx(14 /*WH_MOUSE_LL*/, mouseProc, GetModuleHandle(mod.ModuleName), 0);
+            if (mouseHook == IntPtr.Zero) return;
+            MSG m;
+            while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) { }
+        }
+        catch (Exception e) { JarvisLauncher.Log("Mission (souris) : " + e.Message); }
+    }
+
+    static IntPtr MouseProc(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0 && missionActive)
+        {
+            int msg = wParam.ToInt32();
+            // move, buttons down/up, wheel
+            if (msg == 0x0200 || (msg >= 0x0201 && msg <= 0x020C))
+            {
+                MSLLHOOKSTRUCT ms = (MSLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(MSLLHOOKSTRUCT));
+                if ((ms.flags & 1u) == 0) StopMission("souris");
+            }
+        }
+        return CallNextHookEx(mouseHook, nCode, wParam, lParam);
+    }
+
+    // Stops a running mission from here (mouse, double Escape): releases the keys and tells the server why.
+    // Queued: it may be called from a low-level hook, where sending input would be unwise.
+    static readonly object missionGate = new object();
+    public static void StopMission(string source)
+    {
+        lock (missionGate) { if (!missionActive) return; missionActive = false; }
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            EmergencyStop();
+            Net.PostJson("/api/actions/stop", new Dictionary<string, object> { { "source", source } });
+            JarvisLauncher.Log(source == "souris" ? "Mission : pause (souris touchée)" : "Mission : arrêtée (" + source + ")");
+        });
     }
 
     static void HotkeyLoop()
@@ -126,7 +186,8 @@ static class Actions
 
     public static void Handle(string cmd, Dictionary<string, object> msg)
     {
-        if (cmd == "act-stop") { EmergencyStop(); return; }
+        if (cmd == "act-stop") { missionActive = false; EmergencyStop(); return; }
+        if (cmd == "act-mission") { missionActive = msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"]; cancelled = false; return; }
         cancelled = false;
         ThreadPool.QueueUserWorkItem(_ => Run(cmd, msg));
     }

@@ -16,6 +16,7 @@
   let folder = "";        // folder chosen on the arrival screen
   let harness = "";
   let model = "";
+  const gh = { session: "", checked: false, repo: null, kind: "issues", seq: 0, open: false };   // GitHub menu (#570)
 
   async function api(method, url, body) {
     try {
@@ -71,6 +72,80 @@
     $("code-start").hidden = !!chosen;
     $("code-detail").hidden = !chosen;
     if (chosen) renderHead(); else renderStart();
+    refreshGithubButton();
+  }
+
+  // ---- GitHub (#570): issues and open pull requests of the session's repository ----
+  // The button is hidden unless the session's folder has a GitHub remote (GET /api/code/github?kind=repo).
+  async function refreshGithubButton() {
+    const s = chosen ? sessionOf(chosen) : null, btn = $("code-github-btn");
+    if (!s) { gh.session = ""; gh.checked = false; gh.repo = null; btn.hidden = true; setGithubPanel(false); return; }
+    if (gh.session === s.id && gh.checked) return;
+    if (gh.open) setGithubPanel(false);
+    gh.session = s.id; gh.checked = false; gh.repo = null;
+    const d = await api("GET", "/api/code/github?session=" + encodeURIComponent(s.id) + "&kind=repo");
+    if (chosen !== s.id) return;
+    gh.repo = d && d.repo ? d.repo : null;
+    gh.checked = true;
+    btn.hidden = !gh.repo;
+    if (!gh.repo) { setGithubPanel(false); return; }
+    btn.title = "GitHub — " + gh.repo.fullName;
+    btn.setAttribute("aria-label", "GitHub — " + gh.repo.fullName);
+    if (gh.open) { $("code-gh-repo").textContent = gh.repo.fullName; loadGithub(false); }
+  }
+  function setGithubPanel(open) {
+    const p = $("code-gh-panel");
+    const on = !!open && !!gh.repo;
+    gh.open = on;
+    p.classList.toggle("open", on);
+    p.setAttribute("aria-hidden", String(!on));
+    p.inert = !on;
+    $("code-github-btn").setAttribute("aria-expanded", String(on));
+    if (on) {
+      if ($("code-panel").classList.contains("open")) setPanel(false);
+      $("code-scrim").hidden = false;
+      $("code-gh-repo").textContent = gh.repo.fullName;
+      $("code-gh-close").focus();
+      loadGithub(false);
+    } else if (!$("code-panel").classList.contains("open")) {
+      $("code-scrim").hidden = true;
+    }
+  }
+  async function loadGithub(refresh) {
+    const s = chosen ? sessionOf(chosen) : null;
+    if (!s || !gh.repo) return;
+    const seq = ++gh.seq, kind = gh.kind, sid = s.id;
+    $("code-gh-issues").classList.toggle("on", kind === "issues");
+    $("code-gh-pulls").classList.toggle("on", kind === "pulls");
+    $("code-gh-issues").setAttribute("aria-selected", String(kind === "issues"));
+    $("code-gh-pulls").setAttribute("aria-selected", String(kind === "pulls"));
+    flash("code-gh-state", T("Chargement…"));
+    $("code-gh-list").innerHTML = "";
+    const d = await api("GET", "/api/code/github?session=" + encodeURIComponent(sid) + "&kind=" + kind + (refresh ? "&refresh=1" : ""));
+    if (seq !== gh.seq || !gh.open) return;
+    if (d.failed || d.error) { flash("code-gh-state", d.failed || T(d.error)); return; }
+    flash("code-gh-state", "");
+    renderGithub(d.items || [], kind);
+  }
+  function renderGithub(items, kind) {
+    const box = $("code-gh-list");
+    box.innerHTML = "";
+    if (!items.length) { box.append(el("p", "muted small", T(kind === "pulls" ? "Aucune PR ouverte." : "Aucune issue ouverte."))); return; }
+    for (const it of items) {
+      // an item of GitHub is user content: the number and the title stay as they are, only the small line is translated
+      const a = el("a", "code-gh-item" + (it.current ? " current" : ""));   // the session's issue or PR: in bold, and first for a PR
+      a.href = it.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      const top = el("span", "code-gh-top"), sub = el("span", "code-gh-sub");
+      top.append(own("strong", "", "#" + it.number + " " + it.title), own("time", "", it.updatedAt ? when(it.updatedAt) : ""));
+      const bits = [];
+      if (it.author) bits.push("@" + it.author);
+      if (kind === "pulls" && it.draft) bits.push(T("brouillon"));
+      if (kind === "pulls" && it.branch) bits.push(it.branch);
+      if (it.current) bits.push(T("cette session"));
+      if (bits.length) { sub.textContent = bits.join(" · "); sub.dataset.noi18n = ""; }
+      a.append(top, sub);
+      box.append(a);
+    }
   }
 
   // ---- the panel: the sessions, grouped by folder, the latest first ----
@@ -121,6 +196,7 @@
   function setPanel(open) {
     const p = $("code-panel");
     if (open === p.classList.contains("open")) return;
+    if (open && gh.open) setGithubPanel(false);
     p.classList.toggle("open", open);
     p.setAttribute("aria-hidden", String(!open));
     p.inert = !open;
@@ -535,8 +611,14 @@
   if (agent) $("code-agent").append(agent.el);
   $("code-menu").addEventListener("click", () => setPanel(!$("code-panel").classList.contains("open")));
   $("code-panel-close").addEventListener("click", () => setPanel(false));
-  $("code-scrim").addEventListener("click", () => setPanel(false));
+  $("code-scrim").addEventListener("click", () => { setGithubPanel(false); setPanel(false); });
   $("code-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") setPanel(false); });
+  $("code-github-btn").addEventListener("click", () => setGithubPanel(!gh.open));
+  $("code-gh-close").addEventListener("click", () => { setGithubPanel(false); $("code-github-btn").focus(); });
+  $("code-gh-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setGithubPanel(false); $("code-github-btn").focus(); } });
+  $("code-gh-refresh").addEventListener("click", () => loadGithub(true));
+  $("code-gh-issues").addEventListener("click", () => { gh.kind = "issues"; loadGithub(false); });
+  $("code-gh-pulls").addEventListener("click", () => { gh.kind = "pulls"; loadGithub(false); });
   $("code-panel-new").addEventListener("click", () => { setPanel(false); openStart(); });
   $("code-search").addEventListener("input", renderSessions);
   $("code-new").addEventListener("click", openStart);
@@ -556,7 +638,7 @@
   document.addEventListener("click", (e) => { if (!$("code-more").contains(e.target)) $("code-more").open = false; });
   $("code-more").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("code-more").open = false; $("code-more").firstElementChild.focus(); } });
   // another view: the harnesses go on, the display is read again on the way back
-  new MutationObserver(() => { if ($("code").hidden) { detach(); setPanel(false); } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if ($("code").hidden) { detach(); setPanel(false); setGithubPanel(false); gh.session = ""; gh.checked = false; } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
   $("code-settings-x").addEventListener("click", () => { $("code-settings").hidden = true; });
   $("code-settings").addEventListener("click", (e) => { if (e.target === $("code-settings")) $("code-settings").hidden = true; });
   $("code-harness-add").addEventListener("click", () => { edit.push({ name: "", command: "", args: [] }); renderSettings(); });

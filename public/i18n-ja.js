@@ -503,7 +503,7 @@ I18N_PACKS.ja = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "パソコンの操作",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis はパソコンを操作できます：アプリやサイトを開く、ウェブ検索、文書のダウンロードと印刷、ウィンドウの読み取り、キーボード操作、別のブラウザの操作。どの操作もまず提案され、クリックか音声で確認するまで何も実行されません。",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "注意：ウェブページや文書には罠の指示が含まれていることがあります。Jarvis はそれを単なるテキストとして扱い、必ず再確認を求めます。必要なアプリとフォルダーだけを許可してください。",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：Webページや文書には罠の指示が含まれていることがあります。Jarvisはそれを単なる文章として扱い、決して従いません。「自律」モード以外では必ず確認を求めます。必要なアプリとフォルダだけを許可してください。",
     "Activer le contrôle de l'ordinateur": "パソコンの操作を有効にする",
     "Ce que Jarvis peut faire": "Jarvis ができること",
     "Ouvrir une appli, un dossier, un fichier ou un site": "アプリ・フォルダー・ファイル・サイトを開く",
@@ -825,7 +825,7 @@ I18N_PACKS.ja = {
     "Revoir le mini-tuto": "ミニチュートリアルをもう一度見る",
     // guided first launch (welcome.js)
     "Bienvenue !": "ようこそ！",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "4つの簡単なステップで、Jarvis があなたに答えられるようになります。",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "5つの簡単なステップで、Jarvis があなたに答えられるようになります。",
     "Télécharger Google Chrome": "Google Chrome をダウンロード",
     "Ta langue": "言語",
     "Continuer": "次へ",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "許可フォルダー内のファイルを作成・変更する操作はすぐ実行し、それ以外は確認します。",
   "Intelligent : demander pour les actions risquées": "スマート：危険な操作だけ確認",
   "Autonome : tout autoriser": "自律：すべて許可",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "何も確認しません。見守っている作業だけに使ってください。",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "ページやウィンドウを読んだ後でも何も確認しません。見守っているタスクにだけ使ってください。",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "自律モード：Jarvis とエージェントは確認なしでコマンドを実行し操作できます。「禁止」リストを最新に保ってください。",
 });
 Object.assign(I18N_PACKS.ja.strings, {
@@ -2935,4 +2935,51 @@ Object.assign(I18N_PACKS.ja.strings, {
 // #524
 Object.assign(I18N_PACKS.ja.strings, {
   "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "議事録ができたとき、タスクが終わったとき、操作が確認待ちのときにスマートフォンへ短いメッセージを受け取れます：設定 > 通知（ntfy、アカウント不要）。",
+});
+// #570
+Object.assign(I18N_PACKS.ja.strings, {
+  "brouillon": "下書き",
+  "cette session": "このセッション",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "開いている PR はありません。",
+  "Aucune issue ouverte.": "開いている issue はありません。",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "リポジトリが見つからないか非公開です。公開 GitHub API はトークンなしでは表示しません。",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "GitHub API の上限に達しました（トークンなしでは 1 時間に 60 リクエスト）：しばらくしてから再試行してください。",
+  "Impossible de joindre GitHub : vérifie la connexion.": "GitHub に接続できません：接続を確認してください。",
+  "Réponse de GitHub illisible.": "GitHub の応答を読み取れません。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub がエラーを返しました（$1）。",
+});
+// #570
+Object.assign(I18N_PACKS.ja.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "Code アプリの GitHub ボタンで、セッションのリポジトリの issue と PR を開けます。セッションのものは太字です。",
+});
+// #523
+Object.assign(I18N_PACKS.ja.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "球体の色が回答の気分に合わせて変わります（穏やか、うれしい、好奇心、ごめん、警戒）",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "球体が Jarvis の気分の色になります：穏やか、うれしい、好奇心、ごめん、警戒（設定 > 一般、「Assistant」）。",
+});
+// #529
+Object.assign(I18N_PACKS.ja.strings, {
+  "J'agis sur l'ordinateur…": "パソコンを操作しています…",
+});
+// #529
+Object.assign(I18N_PACKS.ja.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "「自律」モードで Assistant に目標を伝えると、Jarvis はウィンドウで操作し、読み直して確認します。マウスに触れると一時停止、Esc を2回押すと停止します。",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "AI をすぐにつなぎたくないですか？",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "アカウントもキーもなしで、Chrome の音声認識で文章をディクテーションできます。",
+  "Essayer la dictée": "ディクテーションを試す",
+  "Essaie tout de suite": "今すぐ試す",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "アカウントもキーも不要：クリックして話すだけ。Chrome の音声認識が、聞こえた内容をあなたのパソコンに書き出します。",
+  "Dicter une phrase": "文章をディクテーション",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "AI はいつでもつなげます（キー、サブスクリプション、この PC の Ollama や Whisper）。設定 > 人工知能 から：ディクテーションしたテキストも修正してくれます。",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ 書けました：これがアカウントもキーもなしのディクテーションの結果です。",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "聞いています… 一言どうぞ、例えば「明日の朝9時に配管工に電話するようリマインドして」。",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI をつないでいなくてもディクテーションは使えます：Jarvis は Chrome の音声認識であなたの言ったことを書きます。",
 });

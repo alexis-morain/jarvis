@@ -190,7 +190,8 @@
     const wait = note(T("Je regarde ta fenêtre…"));
     const turn = window.TurnUI.listen((step) => { wait.textContent = T(step); });   // each step as it starts (#520)
     let r;
-    const stop = AbortSignal.timeout(90000);
+    // a mission (#529) may take up to 2 minutes of actions plus the model's answers: wait longer than the Dialogue
+    const stop = AbortSignal.timeout(240000);
     try { r = await (await fetch("/api/assistant/chat", { method: "POST", headers: H, signal: stop, body: JSON.stringify({ history, session, turn: turn.id, agentId: agentPicker ? agentPicker.value : "" }) })).json(); }
     catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Jarvis ne répond pas : relance-le depuis le menu Démarrer." }; }
     turn.close();
@@ -332,7 +333,17 @@
     z.addEventListener("click", () => z.remove());
     document.body.append(z);
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const z = document.querySelector(".asst-zoom"); if (z) z.remove(); else if (pendingCard) $("asst-cancel").click(); } });
+  // Double Escape stops a running mission (#529): on Windows Jarvis.exe also sees it from any window; this covers
+  // the page on the other systems and when Jarvis.exe is not running.
+  let lastEsc = 0;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const now = Date.now();
+      if (now - lastEsc < 600 && busy) { lastEsc = 0; post("/api/actions/stop", { source: "echap" }); return; }
+      lastEsc = now;
+      const z = document.querySelector(".asst-zoom"); if (z) z.remove(); else if (pendingCard) $("asst-cancel").click();
+    }
+  });
 
   // "Réduire" in the Dialogue (#442): the conversation shown there, with what was written meanwhile, comes back here —
   // even another session the user opened in the Dialogue: the small window is the same Jarvis, reduced.

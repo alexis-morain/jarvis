@@ -503,7 +503,7 @@ I18N_PACKS.ru = {
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Управление компьютером",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis может действовать на вашем компьютере: открыть приложение или сайт, искать в интернете, скачать и распечатать документ, прочитать окно, пользоваться клавиатурой, управлять отдельным браузером. Каждое действие сначала предлагается вам: ничего не происходит без вашего подтверждения, щелчком или голосом.",
-    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin.": "Внимание: веб-страница или документ могут содержать ловушки-инструкции. Jarvis считает их обычным текстом и всегда просит подтвердить ещё раз. Разрешайте только нужные приложения и папки.",
+    "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Внимание: веб-страница или документ могут содержать ловушки-инструкции. Jarvis считает их обычным текстом и никогда им не следует. Вне режима «Автономный» он всегда снова просит подтверждения. Разрешай только нужные тебе приложения и папки.",
     "Activer le contrôle de l'ordinateur": "Включить управление компьютером",
     "Ce que Jarvis peut faire": "Что может делать Jarvis",
     "Ouvrir une appli, un dossier, un fichier ou un site": "Открыть приложение, папку, файл или сайт",
@@ -825,7 +825,7 @@ I18N_PACKS.ru = {
     "Revoir le mini-tuto": "Пройти мини-обучение ещё раз",
     // guided first launch (welcome.js)
     "Bienvenue !": "Добро пожаловать!",
-    "Quatre petites étapes et Jarvis est prêt à te répondre.": "Четыре коротких шага — и Jarvis готов вам отвечать.",
+    "Cinq petites étapes et Jarvis est prêt à te répondre.": "Пять коротких шагов — и Jarvis готов вам отвечать.",
     "Télécharger Google Chrome": "Скачать Google Chrome",
     "Ta langue": "Ваш язык",
     "Continuer": "Продолжить",
@@ -2258,7 +2258,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé.": "То, что создаёт или меняет файлы в разрешённых папках, запускается сразу; остальное запрашивается.",
   "Intelligent : demander pour les actions risquées": "Умный: спрашивать о рискованных действиях",
   "Autonome : tout autoriser": "Автономный: разрешить всё",
-  "Rien n'est demandé. À réserver aux tâches que tu surveilles.": "Ничего не спрашивается. Только для задач, за которыми ты следишь.",
+  "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles.": "Ничего не спрашивается, даже после чтения страницы или окна. Оставляй только для задач, за которыми следишь.",
   "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour.": "Автономный режим: Jarvis и агенты могут запускать команды и действовать без вопросов. Следи за списком «Никогда».",
 });
 Object.assign(I18N_PACKS.ru.strings, {
@@ -2935,4 +2935,51 @@ Object.assign(I18N_PACKS.ru.strings, {
 // #524
 Object.assign(I18N_PACKS.ru.strings, {
   "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte).": "Получай на телефон короткое сообщение, когда готов итог, завершена задача или действие ждёт тебя: Настройки > Уведомления (ntfy, без аккаунта).",
+});
+// #570
+Object.assign(I18N_PACKS.ru.strings, {
+  "brouillon": "черновик",
+  "cette session": "эта сессия",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "Нет открытых PR.",
+  "Aucune issue ouverte.": "Нет открытых issues.",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "Репозиторий не найден или приватный: публичный API GitHub не показывает его без токена.",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "Достигнут лимит API GitHub (60 запросов в час без токена): попробуй позже.",
+  "Impossible de joindre GitHub : vérifie la connexion.": "Не удаётся связаться с GitHub: проверь подключение.",
+  "Réponse de GitHub illisible.": "Ответ GitHub нечитаем.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub ответил ошибкой ($1).",
+});
+// #570
+Object.assign(I18N_PACKS.ru.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "В приложении Code кнопка GitHub открывает issues и PR репозитория сессии; свои выделены жирным.",
+});
+// #523
+Object.assign(I18N_PACKS.ru.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "Цвет сферы меняется в зависимости от настроения ответа (спокойно, радостно, любопытно, жаль, тревога)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "Сфера окрашивается в цвет настроения Jarvis: спокойно, радостно, любопытно, жаль или тревога (Настройки > Общие, «Assistant»).",
+});
+// #529
+Object.assign(I18N_PACKS.ru.strings, {
+  "J'agis sur l'ordinateur…": "Действую на компьютере…",
+});
+// #529
+Object.assign(I18N_PACKS.ru.strings, {
+  "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter.": "В режиме «Автономный» дай Assistant задачу: Jarvis действует в окне, перечитывает его и проверяет; коснись мыши для паузы, двойной Esc для остановки.",
+});
+// keyless first try: dictation through Chrome (#585)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Pas envie de brancher une IA tout de suite ?": "Не хочется подключать ИИ прямо сейчас?",
+  "Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.": "Вы уже можете надиктовать фразу без аккаунта и ключа, с распознаванием речи Chrome.",
+  "Essayer la dictée": "Попробовать диктовку",
+  "Essaie tout de suite": "Попробуйте сейчас",
+  "Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.": "Без аккаунта и ключа: нажмите и надиктуйте фразу. Распознавание речи Chrome записывает то, что слышит, на вашем компьютере.",
+  "Dicter une phrase": "Надиктовать фразу",
+  "Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.": "Подключить ИИ можно когда угодно (ключ, подписка, Ollama или Whisper на этом ПК) в разделе Настройки > Искусственный интеллект: он будет и исправлять надиктованный текст.",
+  "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.": "✓ Записано: вот что даёт диктовка, без аккаунта и ключа.",
+  "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Слушаю… скажите фразу, например: «Напомни завтра в 9 позвонить сантехнику».",
+  "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Диктовка работает даже без подключённого ИИ: Jarvis записывает то, что вы говорите, с распознаванием речи Chrome.",
 });
