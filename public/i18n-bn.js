@@ -2916,6 +2916,27 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.rules, {
   "^Interlocuteur (\\d+)$": "বক্তা $1",
 });
+// #570
+Object.assign(I18N_PACKS.bn.strings, {
+  "brouillon": "খসড়া",
+  "cette session": "এই সেশন",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "কোনো খোলা PR নেই।",
+  "Aucune issue ouverte.": "কোনো খোলা issue নেই।",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "রিপোজিটরি পাওয়া যায়নি বা ব্যক্তিগত: পাবলিক GitHub API টোকেন ছাড়া এটি দেখায় না।",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "GitHub API-এর সীমা পূর্ণ (টোকেন ছাড়া ঘণ্টায় 60টি অনুরোধ): পরে আবার চেষ্টা করুন।",
+  "Impossible de joindre GitHub : vérifie la connexion.": "GitHub-এ সংযোগ করা যাচ্ছে না: সংযোগ যাচাই করুন।",
+  "Réponse de GitHub illisible.": "GitHub-এর উত্তর পড়া যাচ্ছে না।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub একটি ত্রুটি ফিরিয়েছে ($1)।",
+});
+// #570
+Object.assign(I18N_PACKS.bn.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "Code অ্যাপে GitHub বোতামটি সেশনের রিপোজিটরির issue ও PR খোলে; সেশনেরটি মোটা অক্ষরে।",
+});
 // #523
 Object.assign(I18N_PACKS.bn.strings, {
   "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "গোলকের রং উত্তরের ভাব অনুযায়ী বদলায় (শান্ত, খুশি, কৌতূহলী, দুঃখিত, সতর্ক)",

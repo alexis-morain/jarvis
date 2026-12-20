@@ -2916,6 +2916,27 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Interlocuteur (\\d+)$": "話者 $1",
 });
+// #570
+Object.assign(I18N_PACKS.ja.strings, {
+  "brouillon": "下書き",
+  "cette session": "このセッション",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "開いている PR はありません。",
+  "Aucune issue ouverte.": "開いている issue はありません。",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "リポジトリが見つからないか非公開です。公開 GitHub API はトークンなしでは表示しません。",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "GitHub API の上限に達しました（トークンなしでは 1 時間に 60 リクエスト）：しばらくしてから再試行してください。",
+  "Impossible de joindre GitHub : vérifie la connexion.": "GitHub に接続できません：接続を確認してください。",
+  "Réponse de GitHub illisible.": "GitHub の応答を読み取れません。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub がエラーを返しました（$1）。",
+});
+// #570
+Object.assign(I18N_PACKS.ja.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "Code アプリの GitHub ボタンで、セッションのリポジトリの issue と PR を開けます。セッションのものは太字です。",
+});
 // #523
 Object.assign(I18N_PACKS.ja.strings, {
   "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "球体の色が回答の気分に合わせて変わります（穏やか、うれしい、好奇心、ごめん、警戒）",

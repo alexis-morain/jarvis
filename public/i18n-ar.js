@@ -2916,6 +2916,27 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
   "^Interlocuteur (\\d+)$": "المتحدث $1",
 });
+// #570
+Object.assign(I18N_PACKS.ar.strings, {
+  "brouillon": "مسودة",
+  "cette session": "هذه الجلسة",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "لا توجد طلبات PR مفتوحة.",
+  "Aucune issue ouverte.": "لا توجد issues مفتوحة.",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "المستودع غير موجود أو خاص: واجهة GitHub العامة لا تعرضه دون رمز.",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "تم بلوغ حد واجهة GitHub (60 طلبًا في الساعة دون رمز): أعد المحاولة لاحقًا.",
+  "Impossible de joindre GitHub : vérifie la connexion.": "تعذر الاتصال بـ GitHub: تحقق من الاتصال.",
+  "Réponse de GitHub illisible.": "استجابة GitHub غير قابلة للقراءة.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "أعاد GitHub خطأ ($1).",
+});
+// #570
+Object.assign(I18N_PACKS.ar.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "في تطبيق Code، يفتح زر GitHub قضايا issues وطلبات PR لمستودع الجلسة؛ الخاص بالجلسة يظهر بخط عريض.",
+});
 // #523
 Object.assign(I18N_PACKS.ar.strings, {
   "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "يتغير لون الكرة حسب مزاج الإجابة (هادئ، سعيد، فضولي، آسف، حذر)",

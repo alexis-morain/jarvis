@@ -2790,6 +2790,27 @@ Object.assign(I18N_PACKS.it.strings, {
 Object.assign(I18N_PACKS.it.rules, {
   "^Interlocuteur (\\d+)$": "Interlocutore $1",
 });
+// #570
+Object.assign(I18N_PACKS.it.strings, {
+  "brouillon": "bozza",
+  "cette session": "questa sessione",
+  "GitHub": "GitHub",
+  "Issues": "Issues",
+  "PR": "PR",
+  "Aucune PR ouverte.": "Nessuna PR aperta.",
+  "Aucune issue ouverte.": "Nessuna issue aperta.",
+  "Dépôt introuvable ou privé : l'API publique GitHub ne le montre pas sans jeton.": "Repository introvabile o privato: l'API pubblica di GitHub non lo mostra senza token.",
+  "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.": "Limite dell'API GitHub raggiunto (60 richieste all'ora senza token): riprova più tardi.",
+  "Impossible de joindre GitHub : vérifie la connexion.": "Impossibile contattare GitHub: verifica la connessione.",
+  "Réponse de GitHub illisible.": "Risposta di GitHub illeggibile.",
+});
+Object.assign(I18N_PACKS.it.rules, {
+  "^GitHub a répondu une erreur \\((\\d+)\\)\\.$": "GitHub ha risposto con un errore ($1).",
+});
+// #570
+Object.assign(I18N_PACKS.it.strings, {
+  "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras.": "Nell'app Code, il pulsante GitHub apre issue e PR del repository della sessione; quella della sessione è in grassetto.",
+});
 // #523
 Object.assign(I18N_PACKS.it.strings, {
   "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "Il colore della sfera cambia in base all'umore della risposta (calmo, contento, curioso, dispiaciuto, allerta)",

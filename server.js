@@ -49,6 +49,7 @@ const clarify = require("./clarify");
 const appCode = require("./app-code");
 const codeSessions = require("./code-sessions");
 const codeTerminal = require("./code-terminal");
+const github = require("./github").createGithub();   // issues and PRs of the session's repository (#570)
 // App Code (#437): the last turn of a session (its error; its messages when the harness cannot give them back), in memory
 // only, and the models of each harness
 const codeModels = new Map();
@@ -2433,6 +2434,13 @@ const server = http.createServer(async (req, res) => {
         const list = await codeSessions.models(h, codeEnv());
         codeModels.set(h.command, { at: Date.now(), list });
         return sendJson(res, 200, { models: list });
+      }
+      // GitHub issues and PRs of the session's repository (#570): public API, no token, cached in github.js
+      if (req.method === "GET" && url === "/api/code/github") {
+        const q = new URL(req.url, "http://127.0.0.1").searchParams;
+        const s = sessionOf(q.get("session"));
+        if (!s) return sendJson(res, 400, { error: "Session introuvable." });
+        return sendJson(res, 200, await github.state(s.path, q.get("kind") || "issues", { title: s.title, refresh: q.has("refresh") }));
       }
       if (req.method === "POST" && url === "/api/code/pick-folder") {
         const b = await readBody(req).catch(() => ({}));
