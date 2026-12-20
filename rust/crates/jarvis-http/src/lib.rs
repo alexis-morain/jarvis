@@ -23,6 +23,7 @@ use jarvis_core::prompts;
 use jarvis_core::providers;
 use jarvis_core::sessions;
 use jarvis_core::settings::{read_raw_settings, read_settings, save_settings};
+use jarvis_core::skills_store;
 use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
 use jarvis_core::tools;
@@ -960,6 +961,85 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             HeaderValue::from_static("default-src 'none'; style-src 'unsafe-inline'"),
         );
         return res;
+    }
+
+    // Savoir-faire (skills-store.js, #219): Settings > Profil et mémoire.
+    if path.starts_with("/api/skills") {
+        let valid_id = |id: &str| {
+            (1..=40).contains(&id.len())
+                && id
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        };
+        if path == "/api/skills" {
+            if method == Method::GET {
+                return json_response(&json!({ "items": skills_store::list(&paths.data_dir) }));
+            }
+            if method == Method::POST {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                let r = skills_store::save(&paths.data_dir, &b, "");
+                return match r.get("error").and_then(Value::as_str) {
+                    Some(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                    None => json_response(&json!({
+                        "ok": true,
+                        "skill": r.get("skill").cloned().unwrap_or(Value::Null),
+                        "items": skills_store::list(&paths.data_dir),
+                    })),
+                };
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if let Some(id) = path.strip_prefix("/api/skills/") {
+            let (id, restore) = match id.strip_suffix("/restore") {
+                Some(base) => (base, true),
+                None => (id, false),
+            };
+            if !valid_id(id) {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            if restore {
+                if method == Method::POST {
+                    let r = skills_store::restore(&paths.data_dir, id);
+                    return match r.get("error").and_then(Value::as_str) {
+                        Some(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                        None => json_response(&json!({
+                            "ok": true,
+                            "skill": r.get("skill").cloned().unwrap_or(Value::Null),
+                            "items": skills_store::list(&paths.data_dir),
+                        })),
+                    };
+                }
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            if method == Method::GET {
+                return match skills_store::get(&paths.data_dir, id) {
+                    Some(s) => json_response(&s),
+                    None => json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." })),
+                };
+            }
+            if method == Method::PUT {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                let r = skills_store::save(&paths.data_dir, &b, id);
+                return match r.get("error").and_then(Value::as_str) {
+                    Some(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                    None => json_response(&json!({
+                        "ok": true,
+                        "skill": r.get("skill").cloned().unwrap_or(Value::Null),
+                        "items": skills_store::list(&paths.data_dir),
+                    })),
+                };
+            }
+            if method == Method::DELETE {
+                skills_store::remove(&paths.data_dir, id);
+                return json_response(
+                    &json!({ "ok": true, "items": skills_store::list(&paths.data_dir) }),
+                );
+            }
+        }
     }
 
     // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.
