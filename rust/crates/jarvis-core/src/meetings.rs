@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use regex::Regex;
 use serde_json::{json, Map, Value};
 
-use crate::js::string;
+use crate::js::{string, truncate_chars};
 
 fn id_re() -> &'static Regex {
     crate::regex_once::optional_regex(r"^[0-9A-Za-z-]{5,60}$").unwrap()
@@ -165,6 +165,142 @@ pub fn list(data_dir: &Path) -> Value {
     Value::Array(keyed.into_iter().map(|(_, v)| v).collect())
 }
 
+fn iso_now() -> String {
+    chrono::DateTime::<chrono::Utc>::from_timestamp_millis(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as i64)
+            .unwrap_or(0),
+    )
+    .unwrap_or_else(|| chrono::DateTime::<chrono::Utc>::from_timestamp(0, 0).unwrap())
+    .format("%Y-%m-%dT%H:%M:%S%.3fZ")
+    .to_string()
+}
+
+/// A new note id: local date and time, then four random characters (meetings.js `newId`).
+fn new_id() -> String {
+    let mut buf = [0u8; 4];
+    let _ = getrandom::getrandom(&mut buf);
+    const ABC: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+    let suffix: String = buf.iter().map(|b| ABC[*b as usize % 36] as char).collect();
+    format!(
+        "{}-{}",
+        chrono::Local::now().format("%Y-%m-%d-%H%M"),
+        suffix
+    )
+}
+
+fn write_note(data_dir: &Path, m: &Value) {
+    let (dir, _) = folder(data_dir);
+    let d = dir.join(string(m.get("id")));
+    let _ = std::fs::create_dir_all(&d);
+    let file = d.join("reunion.json");
+    let tmp = d.join("reunion.json.tmp");
+    if let Ok(text) = serde_json::to_string_pretty(m) {
+        if std::fs::write(&tmp, text).is_ok() {
+            let _ = std::fs::rename(&tmp, &file);
+        }
+    }
+}
+
+/// Chunks whose audio is kept but not transcribed yet.
+fn missing_chunks(chunks: &[Value]) -> Vec<Value> {
+    chunks
+        .iter()
+        .filter(|c| truthy(c.get("audio")).is_some() && truthy(c.get("transcribed")).is_none())
+        .map(|c| {
+            let mut out = Map::new();
+            out.insert(
+                "rec".to_owned(),
+                truthy(c.get("rec")).cloned().unwrap_or_else(|| json!(1)),
+            );
+            put(&mut out, "index", c.get("index"));
+            out.insert(
+                "offset".to_owned(),
+                truthy(c.get("offset")).cloned().unwrap_or_else(|| json!(0)),
+            );
+            out.insert(
+                "duration".to_owned(),
+                truthy(c.get("duration"))
+                    .cloned()
+                    .unwrap_or_else(|| json!(30)),
+            );
+            Value::Object(out)
+        })
+        .collect()
+}
+
+/// A new note (meetings.js `create`).
+pub fn create(data_dir: &Path, b: &Value) -> Value {
+    let meet = string(b.get("meetLink"));
+    let attendees: Vec<Value> = b
+        .get("attendees")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .take(50)
+                .map(|x| {
+                    json!({
+                        "name": string(x.get("name")),
+                        "email": string(x.get("email")),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let now = iso_now();
+    let m = json!({
+        "id": new_id(),
+        "title": truncate_chars(&string(b.get("title")), 200),
+        "eventId": if truthy(b.get("eventId")).is_some() {
+            json!(truncate_chars(&string(b.get("eventId")), 300))
+        } else {
+            Value::Null
+        },
+        "eventStart": truthy(b.get("eventStart")).cloned().unwrap_or(Value::Null),
+        "eventEnd": truthy(b.get("eventEnd")).cloned().unwrap_or(Value::Null),
+        "meetLink": if crate::regex_once::optional_regex(r#"(?i)^https://[^\s"'<>]{4,500}$"#)
+            .unwrap()
+            .is_match(&meet)
+        {
+            json!(meet)
+        } else {
+            Value::Null
+        },
+        "attendees": attendees,
+        "createdAt": now,
+        "updatedAt": now,
+        "startedAt": Value::Null,
+        "endedAt": Value::Null,
+        "status": "note",
+        "recordings": [],
+        "chunks": [],
+        "transcript": [],
+        "notes": "",
+    });
+    write_note(data_dir, &m);
+    m
+}
+
+/// One note for the page: the chunks replaced by their counts (meetings.js `get`).
+pub fn get(data_dir: &Path, id: &str) -> Value {
+    let Some(m) = read(data_dir, id) else {
+        return Value::Null;
+    };
+    let chunks = m
+        .get("chunks")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut out = m.as_object().cloned().unwrap_or_default();
+    out.remove("chunks");
+    out.insert("chunks".to_owned(), json!(chunks.len()));
+    out.insert("pending".to_owned(), json!(missing_chunks(&chunks).len()));
+    out.insert("missing".to_owned(), json!(missing_chunks(&chunks)));
+    out.insert("recording".to_owned(), json!(false));
+    Value::Object(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -210,6 +346,28 @@ mod tests {
         assert_eq!(l[1]["createdAt"], "2026-01-01T10:00:00.000Z");
         assert_eq!(folder_info(&d)["count"], 2);
         assert_eq!(folder_info(&d)["isDefault"], true);
+    }
+
+    #[test]
+    fn creates_and_reads_a_note() {
+        let d = dir("create");
+        let m = create(
+            &d,
+            &json!({ "title": "Rendez-vous", "attendees": [{ "name": "Alex" }], "meetLink": "https://meet.example/abc" }),
+        );
+        let id = m["id"].as_str().unwrap().to_owned();
+        assert!(id.len() > 5);
+        assert_eq!(m["status"], "note");
+        assert_eq!(m["meetLink"], "https://meet.example/abc");
+        let g = get(&d, &id);
+        assert_eq!(g["title"], "Rendez-vous");
+        assert_eq!(g["chunks"], 0);
+        assert_eq!(g["pending"], 0);
+        assert_eq!(g["missing"], json!([]));
+        assert_eq!(g["recording"], false);
+        assert_eq!(g["attendees"][0]["name"], "Alex");
+        assert_eq!(g["attendees"][0]["email"], "");
+        assert!(get(&d, "note-zzzzz").is_null());
     }
 
     #[test]

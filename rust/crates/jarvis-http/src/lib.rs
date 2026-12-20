@@ -1222,6 +1222,18 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     if method == Method::GET && path == "/api/meetings" {
         return json_response(&meetings::list(&paths.data_dir));
     }
+    if method == Method::POST && path == "/api/meeting/new" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let created = meetings::create(&paths.data_dir, &b);
+        let id = created
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned();
+        return json_response(&meetings::get(&paths.data_dir, &id));
+    }
 
     // Meeting summary templates (#408): the built-in plans and the ones the user saved.
     if path == "/api/summary/templates" {

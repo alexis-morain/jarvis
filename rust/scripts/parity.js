@@ -625,6 +625,8 @@ async function main() {
       }
     }
     await compare(fixture, "GET", "/api/meetings", { json: true });
+    await compare(fixture, "POST", "/api/meeting/new", { origin: true, body: { title: "Rendez-vous client", attendees: [{ name: "Alex", email: "a@b.c" }], meetLink: "nope" }, json: true, maskIds: true, maskNow: true });
+    await compare(fixture, "GET", "/api/meetings", { json: true, maskIds: true, maskNow: true, name: "after a new meeting" });
     await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "with notes" });
     await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "missing chosen folder" });
 
