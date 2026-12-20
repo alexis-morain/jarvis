@@ -127,6 +127,16 @@ async function compare(fixture, method, urlPath, options = {}) {
       rustJson = mask(rustJson);
       nodeJson = mask(nodeJson);
     }
+    if (options.maskError) {
+      // the update check's "error" holds why the last GitHub request failed, which is not comparable
+      const mask = (v) => {
+        if (Array.isArray(v)) return v.map(mask);
+        if (!v || typeof v !== "object") return v;
+        return Object.fromEntries(Object.entries(v).map(([k, x]) => (k === "error" ? [k, "<masked>"] : [k, mask(x)])));
+      };
+      rustJson = mask(rustJson);
+      nodeJson = mask(nodeJson);
+    }
     assert.deepStrictEqual(rustJson, nodeJson, `${label}: JSON body`);
   } else {
     assert.deepStrictEqual(rustRes.body, nodeRes.body, `${label}: body`);
@@ -584,6 +594,26 @@ async function main() {
     await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "autre", message: "x" }, json: true, name: "unknown kind" });
     await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "envie" }, json: true, name: "empty message" });
     await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "envie", message: "x", email: "pas-un-email" }, json: true, name: "bad e-mail" });
+
+    // The update check (#20) and the release notes (#118). The setting is off and the cache is seeded,
+    // so nothing reaches GitHub; "error" is masked (Node's startup check may have failed meanwhile).
+    const version = require(path.join(ROOT, "package.json")).version;
+    writeData(dataNode, "reglages.json", JSON.stringify({ updateCheck: false }));
+    writeData(dataRust, "reglages.json", JSON.stringify({ updateCheck: false }));
+    const updateCache = JSON.stringify({
+      checkedAt: new Date().toISOString(),
+      latest: { version: "99.0.0", name: "Grande version", notes: "Des nouveautés", url: "https://github.com/jarvis-la-suite/jarvis/releases/tag/v99.0.0", setupUrl: "https://github.com/jarvis-la-suite/jarvis/releases/download/v99.0.0/Jarvis-Setup.exe", macVersion: "", publishedAt: "2026-01-01T00:00:00Z" },
+    });
+    writeData(dataNode, "mise-a-jour.json", updateCache);
+    writeData(dataRust, "mise-a-jour.json", updateCache);
+    writeData(dataNode, "nouveautes.json", JSON.stringify({ version, notes: "Notes de la version installée" }));
+    writeData(dataRust, "nouveautes.json", JSON.stringify({ version, notes: "Notes de la version installée" }));
+    await compare(fixture, "GET", "/api/update", { json: true, maskError: true });
+    await compare(fixture, "GET", "/api/whatsnew", { json: true });
+    await compare(fixture, "POST", "/api/update/skip", { origin: true, body: { version: "99.0.0" }, json: true, maskError: true });
+    await compare(fixture, "GET", "/api/update", { json: true, maskError: true, name: "after skip" });
+    await compare(fixture, "PUT", "/api/update/settings", { origin: true, body: { enabled: true }, json: true, maskError: true });
+    await compare(fixture, "PUT", "/api/update/settings", { origin: true, body: { enabled: false }, json: true, maskError: true });
 
     console.log(`parity ok (${checks} checks)`);
   } finally {

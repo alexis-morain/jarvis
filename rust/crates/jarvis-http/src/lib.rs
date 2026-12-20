@@ -15,7 +15,7 @@ use jarvis_core::dictionary::Dictionary;
 use jarvis_core::feedback;
 use jarvis_core::focus;
 use jarvis_core::history_search;
-use jarvis_core::keys::read_keys;
+use jarvis_core::keys::{read_keys, save_key};
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
 use jarvis_core::mcp_oauth;
@@ -34,6 +34,7 @@ use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
 use jarvis_core::summary_templates;
 use jarvis_core::tools;
+use jarvis_core::updater;
 use jarvis_core::version::version;
 use percent_encoding::percent_decode_str;
 use serde_json::{json, Map, Value};
@@ -332,6 +333,21 @@ fn from_page(port: u16, headers: &HeaderMap) -> bool {
         || origin == format!("http://127.0.0.1:{port}");
     let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
     allowed && flag
+}
+
+/// The one-click update is only offered by the installed Windows app (Jarvis.exe next to the binary).
+fn can_self_update() -> bool {
+    cfg!(windows)
+        && std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.join("Jarvis.exe")))
+            .is_some_and(|p| p.exists())
+}
+
+/// The view the page shows ("dialog" or "notes"); the launcher reads it to route Ctrl + Windows.
+fn page_view() -> &'static Mutex<String> {
+    static VIEW: Mutex<String> = Mutex::new(String::new());
+    &VIEW
 }
 
 async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<Body> {
@@ -1146,6 +1162,108 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // Is there a newer Jarvis? (#20) and the release notes of the installed version (#118).
+    if method == Method::GET && path == "/api/update" {
+        let st = read_settings(&paths.data_dir);
+        let force = query.split('&').any(|p| p == "refresh=1");
+        let cache = updater::check(&paths.data_dir, &st, force, updater::UPDATE_EVERY_MS).await;
+        return json_response(&updater::update_state(
+            &cache,
+            &st,
+            version(),
+            updater::platform(),
+            can_self_update(),
+            &updater::last_error(),
+        ));
+    }
+    if method == Method::GET && path == "/api/whatsnew" {
+        return json_response(&updater::whats_new(&paths.data_dir, version()).await);
+    }
+    if method == Method::PUT && path == "/api/update/settings" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let enabled = b.get("enabled") == Some(&Value::Bool(true));
+        save_settings(&paths.data_dir, &json!({ "updateCheck": enabled }));
+        let st = read_settings(&paths.data_dir);
+        let cache = if enabled {
+            updater::check(&paths.data_dir, &st, false, updater::UPDATE_EVERY_MS).await
+        } else {
+            updater::read_cache(&paths.data_dir)
+        };
+        return json_response(&updater::update_state(
+            &cache,
+            &st,
+            version(),
+            updater::platform(),
+            can_self_update(),
+            &updater::last_error(),
+        ));
+    }
+    if method == Method::POST && path == "/api/update/skip" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let v = b.get("version").and_then(Value::as_str).unwrap_or("");
+        let skip = if updater::parse_version(v).is_some() {
+            v.to_owned()
+        } else {
+            String::new()
+        };
+        save_settings(&paths.data_dir, &json!({ "skipVersion": skip }));
+        let st = read_settings(&paths.data_dir);
+        let cache = updater::read_cache(&paths.data_dir);
+        return json_response(&updater::update_state(
+            &cache,
+            &st,
+            version(),
+            updater::platform(),
+            can_self_update(),
+            &updater::last_error(),
+        ));
+    }
+
+    // The Gemini key pasted on the first-run page.
+    if method == Method::POST && path == "/api/key" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let clean = b
+            .get("key")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_owned();
+        let valid = (20..=200).contains(&clean.len())
+            && clean
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-');
+        if !valid {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Cette clé ne ressemble pas à une clé Gemini. Recopiez-la depuis Google AI Studio." }),
+            );
+        }
+        save_key(&paths.data_dir, "GEMINI_API_KEY", &clean);
+        return json_response(&json!({ "ok": true }));
+    }
+
+    // The view shown by the page (dialog or notes); the launcher routes Ctrl + Windows from it.
+    if method == Method::POST && path == "/api/view" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let view = if b.get("view").and_then(Value::as_str) == Some("notes") {
+            "notes"
+        } else {
+            "dialog"
+        };
+        if let Ok(mut v) = page_view().lock() {
+            *v = view.to_owned();
+        }
+        return json_response(&json!({ "ok": true }));
     }
 
     // Meeting summary templates (#408): the built-in plans and the ones the user saved.
