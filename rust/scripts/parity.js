@@ -493,6 +493,14 @@ async function main() {
     await compare(fixture, "DELETE", "/api/casquettes/redacteur-seo", { origin: true, headers: page, json: true, maskNow: true });
     await compare(fixture, "GET", "/api/casquettes", { headers: page, json: true, name: "after delete" });
 
+    // Focus mode (focus.js): the settings and the history (start/stop use the AI on Node, so only the
+    // deterministic routes are compared here).
+    await compare(fixture, "GET", "/api/focus", { json: true });
+    await compare(fixture, "PUT", "/api/focus/settings", { origin: true, body: { defaultMinutes: 45, distractions: "YouTube", durations: [25, 45, 60] }, json: true });
+    await compare(fixture, "GET", "/api/focus", { json: true, name: "after settings" });
+    await compare(fixture, "PUT", "/api/focus/settings", { origin: true, body: { defaultMinutes: 2, durations: [25] }, json: true, name: "bad duration" });
+    await compare(fixture, "DELETE", "/api/focus/history/unknown-12345", { origin: true, json: true });
+
     // Savoir-faire (skills-store.js, #219): create, read, list, edit, restore, delete.
     await compare(fixture, "GET", "/api/skills", { json: true });
     await compare(fixture, "POST", "/api/skills", { origin: true, body: { name: "Faire un devis", description: "3 étapes", body: "1. a\n2. b" }, json: true, maskNow: true });

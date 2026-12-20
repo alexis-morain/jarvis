@@ -10,6 +10,7 @@ pub mod connector;
 pub mod connectors;
 pub mod dictionary;
 pub mod feedback;
+pub mod focus;
 pub mod frontmatter;
 pub mod gesture;
 pub mod harnais;

@@ -12,6 +12,7 @@ use jarvis_core::casquettes;
 use jarvis_core::connectors;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::feedback;
+use jarvis_core::focus;
 use jarvis_core::history_search;
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
@@ -132,6 +133,8 @@ fn build_state(paths: JarvisPaths) -> AppState {
     let stats = Stats::new(&paths.data_dir);
     // The legacy tools of outils.json become connectors once, like tools.js at startup (#545).
     tools::migrate(&paths.data_dir);
+    // A focus session left running comes back (focus.js at startup).
+    focus::restore(&paths.data_dir);
     AppState {
         agenda: Agenda::new(&paths.data_dir),
         memory: Arc::new(Mutex::new(memory)),
@@ -1096,6 +1099,102 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // Focus mode (focus.js): a timed work session with its steps and its summary.
+    if path.starts_with("/api/focus") {
+        if path == "/api/focus" && method == Method::GET {
+            return json_response(&focus::info(&paths.data_dir));
+        }
+        if path == "/api/focus/settings" && method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = focus::save_settings(
+                &paths.data_dir,
+                b.get("defaultMinutes")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(0.0),
+                b.get("distractions").and_then(Value::as_str).unwrap_or(""),
+                b.get("durations").unwrap_or(&Value::Null),
+            );
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/focus/start" && method == Method::POST {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = focus::start(
+                &paths.data_dir,
+                b.get("task").and_then(Value::as_str).unwrap_or(""),
+                b.get("minutes").and_then(Value::as_f64).unwrap_or(0.0),
+                b.get("distractions").and_then(Value::as_str),
+                b.get("agentId").and_then(Value::as_str).unwrap_or(""),
+                None,
+            );
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/focus/step" && method == Method::POST {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = focus::set_step(
+                &paths.data_dir,
+                b.get("index").and_then(Value::as_i64).unwrap_or(0),
+                b.get("done") != Some(&Value::Bool(false)),
+            );
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if path == "/api/focus/distracted" && method == Method::POST {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            return json_response(&focus::distracted(
+                &paths.data_dir,
+                b.get("title").and_then(Value::as_str).unwrap_or(""),
+            ));
+        }
+        if path == "/api/focus/stop" && method == Method::POST {
+            let r = focus::finish(&paths.data_dir, "stop", None);
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        if let Some(id) = path.strip_prefix("/api/focus/history/") {
+            if method == Method::DELETE && (5..=60).contains(&id.len()) {
+                return json_response(&focus::remove_entry(&paths.data_dir, id));
+            }
+        }
     }
 
     // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.

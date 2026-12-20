@@ -1,0 +1,510 @@
+// Focus mode: a timed work session, its steps and the summary. The AI writes the steps and the
+// summary when it answers; without it the fallback steps and the plain summary are used. Port of
+// focus.js (without the launcher/page pushes, which belong to the desktop host, #607).
+
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+use regex::Regex;
+use serde_json::{json, Value};
+
+pub const DEFAULT_DISTRACTIONS: &str = "YouTube, Instagram, Facebook, TikTok, X, Twitter, Netflix, Reddit, Twitch, Prime Video, Disney+";
+
+fn file(data_dir: &Path) -> PathBuf {
+    data_dir.join("focus.json")
+}
+
+fn load(data_dir: &Path) -> Value {
+    std::fs::read_to_string(file(data_dir))
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .unwrap_or_else(|| json!({ "distractions": DEFAULT_DISTRACTIONS, "history": [] }))
+}
+
+fn store(data_dir: &Path, patch: Value) -> Value {
+    let mut d = load(data_dir);
+    if let (Some(base), Some(p)) = (d.as_object_mut(), patch.as_object()) {
+        for (k, v) in p {
+            base.insert(k.clone(), v.clone());
+        }
+    }
+    let _ = std::fs::create_dir_all(data_dir);
+    if let Ok(text) = serde_json::to_string_pretty(&d) {
+        let _ = std::fs::write(file(data_dir), text);
+    }
+    d
+}
+
+fn session() -> &'static Mutex<Option<Value>> {
+    static S: Mutex<Option<Value>> = Mutex::new(None);
+    &S
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+/// The distraction patterns the launcher watches for.
+pub fn patterns(list: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for w in list
+        .split([',', ';', '\n'])
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .take(40)
+    {
+        if w.eq_ignore_ascii_case("x") {
+            out.push(" / X".to_owned());
+            out.push("x.com".to_owned());
+        } else if w.eq_ignore_ascii_case("twitter") {
+            out.push("Twitter".to_owned());
+            out.push("twitter.com".to_owned());
+        } else if w.chars().count() >= 2 {
+            out.push(w.to_owned());
+        }
+    }
+    out
+}
+
+/// The state the page shows.
+pub fn public_state() -> Value {
+    let guard = session().lock().unwrap();
+    let Some(s) = guard.as_ref() else {
+        return json!({ "active": false });
+    };
+    let steps = s
+        .get("steps")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let current = steps
+        .iter()
+        .position(|x| x.get("done").and_then(Value::as_bool) != Some(true));
+    let distractions = s
+        .get("distractions")
+        .and_then(Value::as_array)
+        .map(|a| a.len())
+        .unwrap_or(0);
+    json!({
+        "active": s.get("active").and_then(Value::as_bool).unwrap_or(false),
+        "id": s.get("id").cloned().unwrap_or(Value::Null),
+        "task": s.get("task").cloned().unwrap_or(Value::Null),
+        "minutes": s.get("minutes").cloned().unwrap_or(Value::Null),
+        "agentId": s.get("agentId").and_then(Value::as_str).unwrap_or(""),
+        "startedAt": s.get("startedAt").cloned().unwrap_or(Value::Null),
+        "endsAt": s.get("endsAt").cloned().unwrap_or(Value::Null),
+        "endedAt": s.get("endedAt").cloned().unwrap_or(Value::Null),
+        "steps": steps,
+        "current": current.map(|i| i as i64).unwrap_or(-1),
+        "distractions": distractions,
+        "summary": s.get("summary").and_then(Value::as_str).unwrap_or(""),
+        "summaryPending": s.get("summaryPending").and_then(Value::as_bool).unwrap_or(false),
+        "reason": s.get("reason").and_then(Value::as_str).unwrap_or(""),
+    })
+}
+
+fn parse_steps(text: &str) -> Vec<String> {
+    if let Some(m) = Regex::new(r"(?s)\[[\s\S]*\]").unwrap().find(text) {
+        if let Ok(Value::Array(arr)) = serde_json::from_str::<Value>(m.as_str()) {
+            let steps: Vec<String> = arr
+                .iter()
+                .map(|x| match x {
+                    Value::String(s) => s.trim().to_owned(),
+                    other => other
+                        .get("text")
+                        .or_else(|| other.get("step"))
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned(),
+                })
+                .filter(|s| !s.is_empty())
+                .collect();
+            if !steps.is_empty() {
+                return steps.into_iter().take(6).collect();
+            }
+        }
+    }
+    let bullet = Regex::new(r"^\s*(?:[-*•]|\d+[.)])\s*").unwrap();
+    text.split('\n')
+        .map(|l| bullet.replace(l, "").trim().to_owned())
+        .filter(|l| !l.is_empty() && l.chars().count() < 160)
+        .take(5)
+        .collect()
+}
+/// Starts a session; the steps are the ones the AI wrote, or a simple fallback.
+pub fn start(
+    data_dir: &Path,
+    task: &str,
+    minutes: f64,
+    distractions: Option<&str>,
+    agent_id: &str,
+    ai_text: Option<&str>,
+) -> Value {
+    let task = task.trim().chars().take(500).collect::<String>();
+    let agent_id = if Regex::new(r"^[0-9a-z]{3,30}$").unwrap().is_match(agent_id) {
+        agent_id.to_owned()
+    } else {
+        String::new()
+    };
+    let minutes = minutes.round() as i64;
+    if task.is_empty() {
+        return json!({ "error": "Dis-moi sur quoi tu veux travailler." });
+    }
+    if !(5..=240).contains(&minutes) {
+        return json!({ "error": "Choisis une durée entre 5 minutes et 4 heures." });
+    }
+    if session()
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|s| s.get("active").and_then(Value::as_bool).unwrap_or(false))
+        .unwrap_or(false)
+    {
+        return json!({ "error": "Une session de focus est déjà en cours." });
+    }
+    if let Some(d) = distractions {
+        store(
+            data_dir,
+            json!({ "distractions": d.chars().take(1000).collect::<String>() }),
+        );
+    }
+    let mut steps: Vec<String> = ai_text.map(parse_steps).unwrap_or_default();
+    if steps.len() < 2 {
+        steps = vec![
+            "Préparer ce qu'il te faut".to_owned(),
+            if task.chars().count() < 70 {
+                task.clone()
+            } else {
+                "Avancer sur la tâche".to_owned()
+            },
+            "Relire et conclure".to_owned(),
+        ];
+    }
+    let now = now_ms();
+    let id = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(now)
+        .unwrap_or_else(|| chrono::DateTime::<chrono::Utc>::from_timestamp(0, 0).unwrap())
+        .format("%Y-%m-%dT%H-%M-%S-%3fZ")
+        .to_string();
+    let value = json!({
+        "id": id,
+        "active": true,
+        "task": task,
+        "minutes": minutes,
+        "agentId": agent_id,
+        "startedAt": now,
+        "endsAt": now + minutes * 60000,
+        "steps": steps.iter().map(|t| json!({ "text": t, "done": false, "at": Value::Null })).collect::<Vec<_>>(),
+        "distractions": [],
+    });
+    *session().lock().unwrap() = Some(value.clone());
+    store(data_dir, json!({ "current": value }));
+    json!({ "ok": true, "state": public_state() })
+}
+
+/// Checks or unchecks one step.
+pub fn set_step(data_dir: &Path, index: i64, done: bool) -> Value {
+    let mut guard = session().lock().unwrap();
+    let Some(s) = guard.as_mut() else {
+        return json!({ "error": "Aucune session en cours." });
+    };
+    if s.get("active").and_then(Value::as_bool) != Some(true) {
+        return json!({ "error": "Aucune session en cours." });
+    }
+    let Some(steps) = s.get_mut("steps").and_then(Value::as_array_mut) else {
+        return json!({ "error": "Étape inconnue." });
+    };
+    let Some(st) = steps.get_mut(index.max(0) as usize) else {
+        return json!({ "error": "Étape inconnue." });
+    };
+    st["done"] = json!(done);
+    st["at"] = if done { json!(now_ms()) } else { Value::Null };
+    let snapshot = s.clone();
+    drop(guard);
+    store(data_dir, json!({ "current": snapshot }));
+    json!({ "ok": true, "state": public_state() })
+}
+
+/// Records a distraction (the site or app opened while working).
+pub fn distracted(data_dir: &Path, title: &str) -> Value {
+    let mut guard = session().lock().unwrap();
+    let Some(s) = guard.as_mut() else {
+        return json!({ "ok": false });
+    };
+    if s.get("active").and_then(Value::as_bool) != Some(true) {
+        return json!({ "ok": false });
+    }
+    if let Some(list) = s.get_mut("distractions").and_then(Value::as_array_mut) {
+        list.push(json!({ "at": now_ms(), "title": title.chars().take(120).collect::<String>() }));
+    }
+    let snapshot = s.clone();
+    drop(guard);
+    store(data_dir, json!({ "current": snapshot }));
+    json!({ "ok": true })
+}
+
+/// The matched site name, never the full window title.
+fn site_of(data_dir: &Path, title: &str) -> String {
+    let list = load(data_dir)
+        .get("distractions")
+        .and_then(Value::as_str)
+        .unwrap_or(DEFAULT_DISTRACTIONS)
+        .to_owned();
+    let lower = title.to_lowercase();
+    let x_re = Regex::new(r" / X\b|x\.com").unwrap();
+    for w in list
+        .split([',', ';', '\n'])
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        let hit = if w.eq_ignore_ascii_case("x") {
+            x_re.is_match(title)
+        } else {
+            lower.contains(&w.to_lowercase())
+        };
+        if hit {
+            return w.to_owned();
+        }
+    }
+    "autre".to_owned()
+}
+
+/// Ends the session; the summary is the one the AI wrote, or a plain sentence.
+pub fn finish(data_dir: &Path, reason: &str, ai_summary: Option<String>) -> Value {
+    let mut guard = session().lock().unwrap();
+    let Some(s) = guard.as_mut() else {
+        return json!({ "error": "Aucune session en cours." });
+    };
+    if s.get("active").and_then(Value::as_bool) != Some(true) {
+        return json!({ "error": "Aucune session en cours." });
+    }
+    s["active"] = json!(false);
+    s["endedAt"] = json!(now_ms());
+    s["reason"] = json!(reason);
+    s["summaryPending"] = json!(true);
+    let snapshot = s.clone();
+    drop(guard);
+    store(data_dir, json!({ "current": Value::Null }));
+
+    let steps = snapshot
+        .get("steps")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let done = steps
+        .iter()
+        .filter(|x| x.get("done").and_then(Value::as_bool) == Some(true))
+        .count();
+    let distractions = snapshot
+        .get("distractions")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let ended = snapshot.get("endedAt").and_then(Value::as_i64).unwrap_or(0);
+    let started = snapshot
+        .get("startedAt")
+        .and_then(Value::as_i64)
+        .unwrap_or(0);
+    let real_min = std::cmp::max(1, ((ended - started) as f64 / 60000.0).round() as i64);
+    let summary = ai_summary
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| {
+            format!(
+                "Tu as fait {done} étape{} sur {} en {real_min} minutes, avec {} décrochage{}.",
+                if done > 1 { "s" } else { "" },
+                steps.len(),
+                distractions.len(),
+                if distractions.len() > 1 { "s" } else { "" }
+            )
+        });
+    let mut sites = serde_json::Map::new();
+    for d in &distractions {
+        let k = site_of(
+            data_dir,
+            d.get("title").and_then(Value::as_str).unwrap_or(""),
+        );
+        let n = sites.get(&k).and_then(Value::as_u64).unwrap_or(0) + 1;
+        sites.insert(k, json!(n));
+    }
+    let entry = json!({
+        "id": snapshot.get("id").cloned().unwrap_or(Value::Null),
+        "task": snapshot.get("task").cloned().unwrap_or(Value::Null),
+        "minutes": snapshot.get("minutes").cloned().unwrap_or(Value::Null),
+        "agentId": snapshot.get("agentId").and_then(Value::as_str).unwrap_or(""),
+        "realMinutes": real_min,
+        "startedAt": snapshot.get("startedAt").cloned().unwrap_or(Value::Null),
+        "endedAt": snapshot.get("endedAt").cloned().unwrap_or(Value::Null),
+        "reason": reason,
+        "steps": steps,
+        "distractions": distractions.len(),
+        "sites": Value::Object(sites),
+        "summary": summary,
+    });
+    let mut history: Vec<Value> = vec![entry];
+    history.extend(
+        load(data_dir)
+            .get("history")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default(),
+    );
+    history.truncate(200);
+    store(data_dir, json!({ "history": history }));
+    {
+        let mut g = session().lock().unwrap();
+        if let Some(s) = g.as_mut() {
+            s["active"] = json!(false);
+            s["endedAt"] = json!(ended);
+            s["reason"] = json!(reason);
+            s["summary"] = json!(summary);
+            s["summaryPending"] = json!(false);
+        }
+    }
+    json!({ "ok": true, "state": public_state() })
+}
+
+/// The state, the settings and the last sessions.
+pub fn info(data_dir: &Path) -> Value {
+    let d = load(data_dir);
+    json!({
+        "state": public_state(),
+        "distractions": d.get("distractions").and_then(Value::as_str).unwrap_or(DEFAULT_DISTRACTIONS),
+        "defaultMinutes": d.get("defaultMinutes").and_then(Value::as_i64).unwrap_or(45),
+        "durations": d.get("durations").cloned().unwrap_or_else(|| json!([25, 45, 60, 90])),
+        "history": d.get("history").and_then(Value::as_array).map(|a| a.iter().take(30).cloned().collect::<Vec<_>>()).unwrap_or_default(),
+    })
+}
+
+/// Saves the settings.
+pub fn save_settings(
+    data_dir: &Path,
+    default_minutes: f64,
+    distractions: &str,
+    durations: &Value,
+) -> Value {
+    let m = default_minutes.round() as i64;
+    if !(5..=240).contains(&m) {
+        return json!({ "error": "Choisis une durée entre 5 et 240 minutes." });
+    }
+    let mut list: Vec<i64> = durations
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .filter_map(Value::as_f64)
+        .map(|x| x.round() as i64)
+        .filter(|x| (5..=240).contains(x))
+        .collect();
+    list.sort_unstable();
+    list.dedup();
+    list.truncate(8);
+    if list.is_empty() {
+        return json!({ "error": "Garde au moins une durée." });
+    }
+    let d = if distractions.is_empty() {
+        DEFAULT_DISTRACTIONS.to_owned()
+    } else {
+        distractions.chars().take(1000).collect()
+    };
+    store(
+        data_dir,
+        json!({ "defaultMinutes": m, "durations": list, "distractions": d }),
+    );
+    json!({ "ok": true })
+}
+
+/// Removes one past session.
+pub fn remove_entry(data_dir: &Path, id: &str) -> Value {
+    let d = load(data_dir);
+    let kept: Vec<Value> = d
+        .get("history")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|h| h.get("id").and_then(Value::as_str) != Some(id))
+        .collect();
+    store(data_dir, json!({ "history": kept }));
+    json!({ "ok": true })
+}
+
+/// Restores the session saved in focus.json when it is still running.
+pub fn restore(data_dir: &Path) {
+    let d = load(data_dir);
+    if let Some(current) = d.get("current") {
+        if current.get("active").and_then(Value::as_bool) == Some(true) {
+            let ends = current.get("endsAt").and_then(Value::as_i64).unwrap_or(0);
+            if ends > now_ms() {
+                *session().lock().unwrap() = Some(current.clone());
+            } else {
+                *session().lock().unwrap() = Some(current.clone());
+                let _ = finish(data_dir, "temps", None);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("jarvis-focus-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn runs_a_session_with_fallback_steps() {
+        let d = dir("run");
+        *session().lock().unwrap() = None;
+        assert!(start(&d, "", 25.0, None, "", None).get("error").is_some());
+        assert!(start(&d, "Écrire le rapport", 3.0, None, "", None)
+            .get("error")
+            .is_some());
+        let r = start(&d, "Écrire le rapport", 25.0, None, "jarvis", None);
+        assert_eq!(r["ok"], true);
+        assert_eq!(r["state"]["active"], true);
+        assert_eq!(r["state"]["steps"].as_array().unwrap().len(), 3);
+        assert!(start(&d, "Autre", 25.0, None, "", None)
+            .get("error")
+            .is_some());
+        assert_eq!(set_step(&d, 0, true)["ok"], true);
+        assert_eq!(public_state()["current"], 1);
+        assert_eq!(distracted(&d, "YouTube - x")["ok"], true);
+        let r = finish(&d, "stop", None);
+        assert_eq!(r["ok"], true);
+        assert!(r["state"]["summary"].as_str().unwrap().contains("étape"));
+        assert_eq!(info(&d)["history"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn saves_settings_and_removes_an_entry() {
+        let d = dir("settings");
+        assert!(save_settings(&d, 2.0, "", &json!([25]))
+            .get("error")
+            .is_some());
+        assert!(save_settings(&d, 45.0, "", &json!([2]))
+            .get("error")
+            .is_some());
+        save_settings(&d, 45.0, "YouTube", &json!([25, 45, 45, 60])).get("ok");
+        let i = info(&d);
+        assert_eq!(i["defaultMinutes"], 45);
+        assert_eq!(i["durations"], json!([25, 45, 60]));
+        assert_eq!(i["distractions"], "YouTube");
+        assert_eq!(remove_entry(&d, "x")["ok"], true);
+    }
+
+    #[test]
+    fn expands_the_distraction_patterns() {
+        let p = patterns("X, Twitter, YouTube");
+        assert!(p.contains(&" / X".to_owned()));
+        assert!(p.contains(&"x.com".to_owned()));
+        assert!(p.contains(&"twitter.com".to_owned()));
+        assert!(p.contains(&"YouTube".to_owned()));
+    }
+}
