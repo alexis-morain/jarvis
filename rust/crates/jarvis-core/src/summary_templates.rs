@@ -5,7 +5,11 @@
 use std::path::{Path, PathBuf};
 
 use regex::Regex;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
+
+fn re(pattern: &str) -> &'static Regex {
+    crate::regex_once::optional_regex(pattern).unwrap()
+}
 
 use crate::js::{string, truncate_chars};
 
@@ -150,6 +154,285 @@ pub fn remove_template(data_dir: &Path, id: &str) -> Value {
         .collect();
     write_user(data_dir, &list);
     json!({ "ok": true, "templates": templates(data_dir) })
+}
+
+/// Rough token estimate (ollama.js `tokens`): about 3 characters a token in our languages, one in
+/// the scripts without spaces or with few merges.
+pub fn tokens(text: &str) -> f64 {
+    let wide = text
+        .chars()
+        .filter(|c| ('\u{0400}'..='\u{1fff}').contains(c) || ('\u{2e80}'..='\u{ffff}').contains(c))
+        .count();
+    let len = text.chars().count();
+    (((len - wide) as f64) / 3.0 + wide as f64 / 1.3).ceil()
+}
+
+const MONTHS_LONG: [&str; 12] = [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
+];
+
+const WEEKDAYS: [&str; 7] = [
+    "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
+];
+
+fn paris_time(iso: &str, fmt: &str) -> String {
+    match chrono::DateTime::parse_from_rfc3339(iso) {
+        Ok(d) => d
+            .with_timezone(&chrono_tz::Europe::Paris)
+            .format(fmt)
+            .to_string(),
+        Err(_) => String::new(),
+    }
+}
+
+/// "lundi 12 décembre 2026 à 14:30" (fr-FR, full date, short time, Paris).
+pub fn fr_full_datetime(iso: &str) -> String {
+    let Ok(d) = chrono::DateTime::parse_from_rfc3339(iso) else {
+        return iso.to_owned();
+    };
+    let d = d.with_timezone(&chrono_tz::Europe::Paris);
+    let weekday = WEEKDAYS
+        .get((chrono::Datelike::weekday(&d).num_days_from_monday() as usize).min(6))
+        .copied()
+        .unwrap_or("");
+    let month = MONTHS_LONG
+        .get((chrono::Datelike::month(&d) as usize).saturating_sub(1))
+        .copied()
+        .unwrap_or("");
+    format!(
+        "{weekday} {} {month} {} à {}",
+        chrono::Datelike::day(&d),
+        chrono::Datelike::year(&d),
+        d.format("%H:%M")
+    )
+}
+
+/// The transcript as "[14:30] Moi : …" lines.
+pub fn transcript_text(m: &Value) -> String {
+    m.get("transcript")
+        .and_then(Value::as_array)
+        .map(|t| {
+            t.iter()
+                .map(|s| {
+                    format!(
+                        "[{}] {} : {}",
+                        paris_time(&string(s.get("at")), "%H:%M"),
+                        string(s.get("speaker")),
+                        string(s.get("text"))
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        })
+        .unwrap_or_default()
+}
+
+/// The template a meeting's title suggests.
+pub fn guess_template(m: &Value) -> String {
+    let t = string(m.get("title")).to_lowercase();
+    if re(r"coach|séance|seance").is_match(&t) {
+        return "coaching".to_owned();
+    }
+    if re(r"découverte|decouverte|premier (rdv|rendez|échange|echange)").is_match(&t) {
+        return "decouverte".to_owned();
+    }
+    if re(r"client|projet|devis|offre|proposition|kick").is_match(&t) {
+        return "client".to_owned();
+    }
+    "reunion".to_owned()
+}
+
+const TRANSCRIPT_MAX: usize = 200000;
+const NOTES_MAX: usize = 40000;
+
+/// The prompt of the summary; `in_place` is what a model with little room is given instead (#515).
+pub fn build_prompt(
+    m: &Value,
+    plan: &str,
+    in_place: Option<(String, String)>,
+    lang: &str,
+) -> String {
+    let notes: String = match &in_place {
+        Some((n, _)) => n.clone(),
+        None => string(m.get("notes"))
+            .chars()
+            .take(NOTES_MAX)
+            .collect::<String>(),
+    };
+    let transcript: String = match &in_place {
+        Some((_, t)) => t.clone(),
+        None => {
+            let full = transcript_text(m);
+            let len = full.chars().count();
+            full.chars()
+                .skip(len.saturating_sub(TRANSCRIPT_MAX))
+                .collect()
+        }
+    };
+    let who: Vec<String> = m
+        .get("attendees")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .map(|x| {
+                    let n = string(x.get("name"));
+                    if n.is_empty() {
+                        string(x.get("email"))
+                    } else {
+                        n
+                    }
+                })
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    let when = {
+        let e = string(m.get("eventStart"));
+        if !e.is_empty() {
+            e
+        } else {
+            let s = string(m.get("startedAt"));
+            if !s.is_empty() {
+                s
+            } else {
+                string(m.get("createdAt"))
+            }
+        }
+    };
+    let language = if lang.is_empty() { "fr" } else { lang };
+    format!(
+        "Tu rédiges le compte rendu d'un rendez-vous, {}, pour l'utilisateur (« Moi » dans la transcription).
+
+Titre : {}
+Date : {}
+Participants : Moi{}
+
+RÈGLES
+- Les notes de l'utilisateur sont l'ossature : ce qu'il a noté est important, garde-le et complète-le avec la transcription.
+- REPÈRE : chaque ligne qui reprend une note de l'utilisateur (même reformulée ou complétée) commence par le symbole ◆ juste après le tiret (« - ◆ texte ») ou en début de ligne. Les lignes qui viennent seulement de la transcription n'ont pas ce symbole. Ne mets jamais ◆ dans les titres.
+- N'invente rien. Si une section n'a pas de contenu, écris « — » sous son titre.
+- Reste concis et concret : des phrases courtes, des puces, les chiffres, noms et dates exacts.
+- Format : markdown simple uniquement (## titres, - puces, **gras**). Pas de tableau, pas d'emoji, pas de titre principal.
+- Les interlocuteurs non identifiés s'appellent « Interlocuteur 1 », « Interlocuteur 2 » : garde ces noms, ou utilise un prénom s'il est clair dans la transcription.
+
+PLAN À SUIVRE
+{plan}
+
+NOTES DE L'UTILISATEUR
+\"\"\"
+{}
+\"\"\"
+
+TRANSCRIPTION{}
+\"\"\"
+{}
+\"\"\"",
+        if language != "fr" {
+            format!(
+                "EN {} : traduis aussi les titres de section du plan",
+                crate::languages::language_name(language).to_uppercase()
+            )
+        } else {
+            "en français".to_owned()
+        },
+        {
+            let t = string(m.get("title"));
+            if t.is_empty() { "Sans titre".to_owned() } else { t }
+        },
+        fr_full_datetime(&when),
+        if who.is_empty() {
+            String::new()
+        } else {
+            format!(", {}", who.join(", "))
+        },
+        if notes.trim().is_empty() {
+            "(aucune note)".to_owned()
+        } else {
+            notes
+        },
+        if in_place.is_some() {
+            " (notes prises au fil de la réunion, dans l'ordre : sers-toi de toutes, du début à la fin)"
+        } else {
+            ""
+        },
+        if transcript.trim().is_empty() {
+            "(aucune transcription)".to_owned()
+        } else {
+            transcript
+        }
+    )
+}
+
+fn strip_code_fence(text: &str) -> String {
+    let t = re(r"(?i)^```(?:markdown)?\s*")
+        .replace(text, "")
+        .to_string();
+    let t = re(r"```\s*$").replace(&t, "").to_string();
+    t.trim().to_owned()
+}
+
+/// Writes the summary of a meeting with the RÉUNION app's list; keeps it in the note (#408).
+pub async fn generate(data_dir: &Path, id: &str, template_id: &str) -> Value {
+    let Some(m) = crate::meetings::read(data_dir, id) else {
+        return json!({ "error": "Note introuvable." });
+    };
+    let transcript = transcript_text(&m);
+    let notes = string(m.get("notes"));
+    if transcript.is_empty() && notes.trim().is_empty() {
+        return json!({ "error": "Rien à synthétiser : la note et la transcription sont vides." });
+    }
+    let all: Map<String, Value> = all_templates(data_dir).into_iter().collect();
+    let saved = string(m.get("summaryTemplate"));
+    let tpl_id = if all.contains_key(template_id) {
+        template_id.to_owned()
+    } else if all.contains_key(&saved) {
+        saved
+    } else {
+        guess_template(&m)
+    };
+    let plan = all
+        .get(&tpl_id)
+        .map(|t| string(t.get("plan")))
+        .unwrap_or_default();
+    let settings = crate::settings::read_settings(data_dir);
+    let lang = string(settings.get("language"));
+    let prompt = build_prompt(&m, &plan, None, &lang);
+    let system = format!(
+        "Tu rédiges des comptes rendus de réunion fidèles et concis, en {}.",
+        crate::languages::language_name(if lang.is_empty() { "fr" } else { &lang })
+    );
+    let Some(raw) = crate::dialogue::complete(data_dir, "reunion", &system, &prompt, 12000).await
+    else {
+        return json!({ "error": "Réponse vide de l'IA." });
+    };
+    let text = strip_code_fence(&raw);
+    if text.is_empty() {
+        return json!({ "error": "Réponse vide de l'IA." });
+    }
+    let mut fresh = crate::meetings::read(data_dir, id).unwrap_or_else(|| json!({}));
+    fresh["summary"] = json!(text);
+    fresh["summaryTemplate"] = json!(tpl_id);
+    fresh["summaryAt"] = json!(crate::meetings::now_iso());
+    fresh["summaryCut"] =
+        json!(transcript.chars().count() > TRANSCRIPT_MAX || notes.chars().count() > NOTES_MAX);
+    crate::meetings::write(data_dir, &fresh);
+    json!({
+        "summary": text,
+        "summaryTemplate": tpl_id,
+        "summaryAt": fresh["summaryAt"],
+        "summaryCut": fresh["summaryCut"],
+    })
 }
 
 #[cfg(test)]

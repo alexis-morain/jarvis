@@ -165,7 +165,7 @@ pub fn list(data_dir: &Path) -> Value {
     Value::Array(keyed.into_iter().map(|(_, v)| v).collect())
 }
 
-fn iso_now() -> String {
+pub fn now_iso() -> String {
     chrono::DateTime::<chrono::Utc>::from_timestamp_millis(
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -188,6 +188,11 @@ fn new_id() -> String {
         chrono::Local::now().format("%Y-%m-%d-%H%M"),
         suffix
     )
+}
+
+/// Writes a note back to disk (reunion.json), like meetings.js's `write`.
+pub fn write(data_dir: &Path, m: &Value) {
+    write_note(data_dir, m);
 }
 
 fn write_note(data_dir: &Path, m: &Value) {
@@ -248,7 +253,7 @@ pub fn create(data_dir: &Path, b: &Value) -> Value {
                 .collect()
         })
         .unwrap_or_default();
-    let now = iso_now();
+    let now = now_iso();
     let m = json!({
         "id": new_id(),
         "title": truncate_chars(&string(b.get("title")), 200),
@@ -312,7 +317,7 @@ pub fn save(data_dir: &Path, id: &str, b: &Value) -> Value {
     if let Some(n) = b.get("notes").and_then(Value::as_str) {
         m["notes"] = json!(n.chars().take(500000).collect::<String>());
     }
-    m["updatedAt"] = json!(iso_now());
+    m["updatedAt"] = json!(now_iso());
     write_note(data_dir, &m);
     json!({ "ok": true, "updatedAt": m["updatedAt"] })
 }

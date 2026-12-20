@@ -645,6 +645,9 @@ async function main() {
     await compare(fixture, "POST", "/api/meeting/ask", { origin: true, body: { id: "note-zzzzz", history: [{ role: "user", text: "x" }] }, json: true, name: "unknown note" });
     await compare(fixture, "POST", "/api/meeting/ask", { origin: true, body: { id: "note-bbbbb", history: [] }, json: true, name: "empty question" });
     await compare(fixture, "POST", "/api/meeting/note-bbbbb/transcript/delete", { origin: true, body: { index: 0, at: "2026-01-01T10:00:00.000Z" }, json: true });
+    // The AI summary (#408): a note with nothing to summarize, and an unknown note.
+    await compare(fixture, "POST", "/api/meeting/note-aaaaa/summary", { origin: true, body: {}, json: true, name: "nothing to summarize" });
+    await compare(fixture, "POST", "/api/meeting/note-zzzzz/summary", { origin: true, body: {}, json: true, name: "unknown note" });
     await compare(fixture, "DELETE", "/api/meeting/note-aaaaa", { origin: true, json: true });
     await compare(fixture, "GET", "/api/meetings", { json: true, maskIds: true, maskNow: true, name: "after delete" });
 

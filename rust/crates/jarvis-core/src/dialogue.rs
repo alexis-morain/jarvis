@@ -434,6 +434,7 @@ async fn provider_item(
     system: &Value,
     history: &[Value],
     deadline: i64,
+    opts: &chat::ChatOpts,
 ) -> Value {
     let id = string(item.get("provider"));
     let Some(p) = providers::get(&id) else {
@@ -460,10 +461,8 @@ async fn provider_item(
         return json!({ "status": 404, "error": format!("Je ne trouve aucun modèle chez {}. Choisis-en un dans les réglages (Intelligence artificielle).", p.name) });
     }
     let left = (deadline - now_ms()).max(1_000) as u64;
-    let opts = chat::ChatOpts {
-        timeout_ms: std::cmp::min(120_000, left),
-        ..Default::default()
-    };
+    let mut opts = opts.clone();
+    opts.timeout_ms = std::cmp::min(120_000, left);
     let r = if p.kind == "cli" {
         chat::cli_chat(&id, &model, system, history, opts.timeout_ms).await
     } else {
@@ -491,6 +490,25 @@ async fn run_chain(
     list: &[Value],
     system: &Value,
     history: &[Value],
+) -> Value {
+    run_chain_opts(
+        settings,
+        keys,
+        list,
+        system,
+        history,
+        &chat::ChatOpts::default(),
+    )
+    .await
+}
+
+async fn run_chain_opts(
+    settings: &Value,
+    keys: &HashMap<String, String>,
+    list: &[Value],
+    system: &Value,
+    history: &[Value],
+    opts: &chat::ChatOpts,
 ) -> Value {
     if list.is_empty() {
         return json!({ "empty": true });
@@ -521,7 +539,7 @@ async fn run_chain(
         let r = if provider_id == "gemini" {
             gemini_item(item, keys, &string(Some(system)), history, deadline).await
         } else {
-            provider_item(item, keys, settings, system, history, deadline).await
+            provider_item(item, keys, settings, system, history, deadline, opts).await
         };
         if r.get("ok").and_then(Value::as_bool) == Some(true) {
             let mut out = r.as_object().cloned().unwrap_or_default();
@@ -619,6 +637,44 @@ async fn long_history(
         let _ = fresh;
     }
     messages
+}
+
+/// One call of an app's list, for the summaries and the corrections (no context, no tools).
+pub async fn complete(
+    data_dir: &Path,
+    app: &str,
+    system: &str,
+    text: &str,
+    max_tokens: i64,
+) -> Option<String> {
+    let settings = read_settings(data_dir);
+    let keys = read_keys(data_dir);
+    let list: Vec<Value> = settings
+        .get("chains")
+        .and_then(|c| c.get(app))
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if list.is_empty() {
+        return None;
+    }
+    let mut opts = chat::ChatOpts::default();
+    if max_tokens > 0 {
+        opts.max_tokens = max_tokens;
+    }
+    let r = run_chain_opts(
+        &settings,
+        &keys,
+        &list,
+        &json!(system),
+        &[json!({ "role": "user", "text": text })],
+        &opts,
+    )
+    .await;
+    if r.get("ok").and_then(Value::as_bool) != Some(true) {
+        return None;
+    }
+    Some(string(r.get("raw")))
 }
 
 /// One turn of the Dialogue: the orders, the context, the model list, then the mood, the clarifying

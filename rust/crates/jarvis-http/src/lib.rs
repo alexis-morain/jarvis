@@ -1706,6 +1706,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
     }
+    // The AI summary of a meeting (#408), written by the Réunion app's list.
+    if let Some(id) = path
+        .strip_prefix("/api/meeting/")
+        .and_then(|rest| rest.strip_suffix("/summary"))
+    {
+        if method == Method::POST && (5..=60).contains(&id.len()) {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = summary_templates::generate(
+                &paths.data_dir,
+                id,
+                b.get("template").and_then(Value::as_str).unwrap_or(""),
+            )
+            .await;
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+    }
     // A question about a meeting: the notes and the transcript, then the usual turn (app "reunion").
     if method == Method::POST && path == "/api/meeting/ask" {
         let b = read_body(body, MAX_BODY)
