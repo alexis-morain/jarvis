@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { languageName } = require("./languages");
+const nativeSpeech = require("./native-speech");
 const chain = require("./chain");
 const { rateHeaders } = require("./providers");
 const dictionary = require("./dictionary-store");
@@ -10,7 +11,7 @@ const liveStt = require("./stt-live");
 
 const GEMINI_API = chain.GEMINI_BASE;
 const TRANSCRIPTION_ENGINES = ["gemini", "openai", "local"];
-const DICTATION_ENGINES = ["chrome", "gemini", "openai", "local"];
+const DICTATION_ENGINES = ["chrome", "windows", "apple", "gemini", "openai", "local"];
 
 // states: the model states of chain.js; without them, no model is ever paused.
 let cfg = { dataDir: __dirname, getSettings: () => ({}), getKeys: () => ({}), states: null };
@@ -395,6 +396,7 @@ function transcriptionHost(settings = cfg.getSettings()) {
 // Whether one model of the list can be used now (key present, engine installed).
 function usable(usage, item, settings, keys) {
   if (item.provider === "chrome") return true;
+  if (item.provider === "windows" || item.provider === "apple") return nativeSpeech.ready(item.provider);
   if (item.provider === "local") return local.status().installed;
   if (item.provider === "gemini") return Boolean(keys.GEMINI_API_KEY);
   const base = chain.baseOf(item);

@@ -2886,4 +2886,33 @@ Object.assign(I18N_PACKS.hi.strings, {
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (सदस्यता) लॉग इन नहीं है। टर्मिनल में “codex” खोलो, एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (सदस्यता): CLI “claude” इस कंप्यूटर पर इंस्टॉल नहीं है। इसे इंस्टॉल करो, टर्मिनल में एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (सदस्यता): CLI “codex” इस कंप्यूटर पर इंस्टॉल नहीं है। इसे इंस्टॉल करो, टर्मिनल में एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
+  "Reconnaissance vocale de Windows": "Windows वाक् पहचान",
+  "Reconnaissance vocale de macOS": "macOS वाक् पहचान",
+  "Aucun moteur vocal Windows n'est installé pour cette langue. Installe sa reconnaissance vocale dans les paramètres Windows.": "इस भाषा के लिए Windows वाक् पहचान इंस्टॉल नहीं है। इसे Windows सेटिंग्स में इंस्टॉल करें।",
+  "L'accès au micro est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "माइक्रोफ़ोन की अनुमति नहीं मिली। अपने सिस्टम की गोपनीयता सेटिंग्स में इसकी अनुमति दें।",
+  "L'accès à la reconnaissance vocale est refusé. Autorise-le dans les réglages de confidentialité de ton système.": "वाक् पहचान की अनुमति नहीं मिली। अपने सिस्टम की गोपनीयता सेटिंग्स में इसकी अनुमति दें।",
+  "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.": "सिस्टम वाक् पहचान काम नहीं कर पाई। माइक्रोफ़ोन जाँचें और फिर कोशिश करें।",
+  "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système.": "Windows और macOS पर डिक्टेशन, हैंड्स-फ़्री और Assistant एक ही सिस्टम वाक् पहचान का उपयोग करते हैं।",
+  "Chez Apple": "Apple पर",
+});
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.hi.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "जवाब का मसौदा बनाने के लिए उसे अपनी विंडो दिखाएँ।",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "किसी अन्य ऐप में Ctrl + Win दबाए रखें: Jarvis आपका बोला हुआ लिखकर साफ़ कर देगा।",
+  "Assistant personnel": "निजी सहायक",
+  "Recherche web": "वेब खोज",
+  "Rédaction": "लेखन",
+  "Bidouille": "जुगाड़",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "वेब पर खोजकर तथ्यों के साथ, स्रोत सहित जवाब देता है।",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "आपके अंदाज़ में कॉपी करने के लिए तैयार ईमेल, संदेश और दस्तावेज़ लिखता है।",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "आपके कंप्यूटर के टूल से आपकी फ़ाइलें बदलता और रूपांतरित करता है।",
+  "Réglages IA de l'app": "ऐप की AI सेटिंग",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis अपडेट हो गया है। रिलीज़ नोट्स फ्रेंच में हैं: आप उन्हें यहाँ पढ़ सकते हैं",
+  "Les autres": "अन्य लोग",
+  "Participants": "प्रतिभागी",
+  "participant": "प्रतिभागी",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Interlocuteur (\\d+)$": "वक्ता $1",
 });

@@ -7,6 +7,7 @@ import CoreGraphics
 import CoreMedia
 import Foundation
 import ScreenCaptureKit
+import Speech
 
 let rate = 16000.0
 let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: rate, channels: 1, interleaved: true)!
@@ -150,12 +151,142 @@ func recordSystem() {
     capture.start()
 }
 
+final class LiveSpeech: NSObject {
+    private let audio = AVAudioEngine()
+    private let queue = DispatchQueue(label: "jarvis.live-speech")
+    private let lock = NSLock()
+    private var recognizer: SFSpeechRecognizer?
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var tasks: [SFSpeechRecognitionTask] = []
+    private var silence: DispatchWorkItem?
+    private var hasSpeech = false
+    private var ended = false
+    private var stopInput = ""
+
+    func start(locale: String) {
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable else { fail("speech-unavailable") }
+        SFSpeechRecognizer.requestAuthorization { status in
+            guard status == .authorized else { fail(status == .denied ? "speech-permission" : "speech-unavailable") }
+            AVCaptureDevice.requestAccess(for: .audio) { allowed in
+                guard allowed else { fail("permission-microphone") }
+                DispatchQueue.main.async { self.begin(recognizer) }
+            }
+        }
+    }
+
+    private func begin(_ recognizer: SFSpeechRecognizer) {
+        self.recognizer = recognizer
+        let input = audio.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.channelCount > 0 else { fail("microphone-unavailable") }
+        newRequest()
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
+            guard let self = self else { return }
+            self.queue.async { self.receive(buffer) }
+        }
+        do { audio.prepare(); try audio.start() } catch { fail("microphone-unavailable", error.localizedDescription) }
+        FileHandle.standardInput.readabilityHandler = { handle in
+            let data = handle.availableData
+            if !data.isEmpty {
+                self.stopInput += String(data: data, encoding: .utf8) ?? ""
+                if self.stopInput.contains("stop") { self.end() }
+                return
+            }
+            FileHandle.standardInput.readabilityHandler = nil
+            self.end()
+        }
+    }
+
+    private func newRequest() {
+        let next = SFSpeechAudioBufferRecognitionRequest()
+        next.shouldReportPartialResults = true
+        next.taskHint = .dictation
+        request = next
+        guard let recognizer = recognizer else { return }
+        let task = recognizer.recognitionTask(with: next) { [weak self] result, error in
+            guard let self = self else { return }
+            if let result = result {
+                self.write(["type": result.isFinal ? "final" : "interim", "text": result.bestTranscription.formattedString])
+                if result.isFinal && self.ended { self.finish() }
+            }
+            if error != nil {
+                if self.ended { self.finish() }
+                else { self.write(["type": "error", "code": "speech-unavailable"]); exit(1) }
+            }
+        }
+        tasks.append(task)
+    }
+
+    private func receive(_ buffer: AVAudioPCMBuffer) {
+        guard !ended else { return }
+        request?.append(buffer)
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
+        var energy = 0.0
+        for i in 0..<Int(buffer.frameLength) { energy += Double(samples[i] * samples[i]) }
+        let voiced = sqrt(energy / Double(buffer.frameLength)) > 0.012
+        if voiced {
+            hasSpeech = true
+            silence?.cancel()
+            silence = nil
+        } else if hasSpeech && silence == nil {
+            let work = DispatchWorkItem { [weak self] in self?.finishPhrase() }
+            silence = work
+            queue.asyncAfter(deadline: .now() + 0.8, execute: work)
+        }
+    }
+
+    private func finishPhrase() {
+        guard !ended, hasSpeech else { return }
+        hasSpeech = false
+        silence = nil
+        request?.endAudio()
+        newRequest()
+    }
+
+    private func end() {
+        queue.async {
+            guard !self.ended else { return }
+            self.ended = true
+            self.silence?.cancel()
+            self.silence = nil
+            FileHandle.standardInput.readabilityHandler = nil
+            self.audio.stop()
+            self.audio.inputNode.removeTap(onBus: 0)
+            self.request?.endAudio()
+            DispatchQueue.global().asyncAfter(deadline: .now() + 3) { self.finish() }
+        }
+    }
+
+    private func finish() {
+        queue.async {
+            guard self.ended else { return }
+            self.write(["type": "stopped"])
+            exit(0)
+        }
+    }
+
+    private func write(_ value: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: value), let line = String(data: data, encoding: .utf8) else { return }
+        lock.lock(); defer { lock.unlock() }
+        try? FileHandle.standardOutput.write(contentsOf: Data((line + "\n").utf8))
+    }
+}
+
+var liveSpeech: LiveSpeech?
+
+func startSpeech(_ locale: String) {
+    let speech = LiveSpeech()
+    liveSpeech = speech
+    speech.start(locale: locale)
+}
+
 // MARK: main
 
 signal(SIGPIPE, SIG_IGN)
 switch CommandLine.arguments.dropFirst().first ?? "" {
 case "mic": recordMic()
 case "system": recordSystem()
-default: fail("usage", "jarvis-audio mic | system")
+case "speech": startSpeech(CommandLine.arguments.dropFirst(2).first ?? "fr-FR")
+default: fail("usage", "jarvis-audio mic | system | speech [locale]")
 }
 dispatchMain()
