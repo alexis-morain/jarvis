@@ -89,6 +89,7 @@
     { id: "connectors-many", text: "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte »." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
     { id: "show-me", text: "Jarvis peut te montrer où cliquer : demande « montre-moi comment créer un dossier », il entoure le bon bouton et tu cliques toi-même." },
+    { id: "sphere-mood", text: "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »)." },
     { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser »." },
     { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis." },
     { id: "mcp-plugins", text: "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe." },

@@ -2916,3 +2916,8 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Interlocuteur (\\d+)$": "Собеседник $1",
 });
+// #523
+Object.assign(I18N_PACKS.ru.strings, {
+  "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "Цвет сферы меняется в зависимости от настроения ответа (спокойно, радостно, любопытно, жаль, тревога)",
+  "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "Сфера окрашивается в цвет настроения Jarvis: спокойно, радостно, любопытно, жаль или тревога (Настройки > Общие, «Assistant»).",
+});

@@ -1824,6 +1824,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je lis ce qu'il me faut…": "Reading what I need…",
     "Je cherche sur le web…": "Searching the web…",
     "Je lis une page web…": "Reading a web page…",
+    "La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)": "The sphere's colour follows the mood of the answer (calm, happy, curious, sorry, alert)",
+    "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »).": "The sphere takes the colour of Jarvis's mood: calm, happy, curious, sorry or alert (Settings > General, “Assistant”).",
     "Je lis ta fenêtre…": "Reading your window…",
     "Je lis le presse-papiers…": "Reading the clipboard…",
     "Je lis la page du navigateur…": "Reading the browser page…",
