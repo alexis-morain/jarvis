@@ -8,10 +8,13 @@ use axum::Router;
 use jarvis_core::activity;
 use jarvis_core::agenda::Agenda;
 use jarvis_core::ai_settings;
+use jarvis_core::app_code;
 use jarvis_core::attachments;
 use jarvis_core::backup::{Backup, Places};
 use jarvis_core::casquettes;
 use jarvis_core::chain;
+use jarvis_core::code_sessions;
+use jarvis_core::code_terminal;
 use jarvis_core::connectors;
 use jarvis_core::dialogue;
 use jarvis_core::dictionary::Dictionary;
@@ -1379,7 +1382,6 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
-    // The notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
     if path == "/api/notes-folder" {
         let conf = paths.data_dir.join("dossier-notes.json");
         if method == Method::GET {
@@ -1418,6 +1420,636 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // ---- App Code (#344, #457, #549): harnesses, sessions held in their terminals ----
+    // What a harness says of its session, from this computer only. A browser always sends an Origin
+    // here: refused. The answer is always empty, which decides nothing for the harness.
+    if path == "/api/code/hook" && method == Method::POST {
+        if headers.get(header::ORIGIN).is_some() {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let token = headers
+            .get("x-jarvis-session")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("")
+            .to_owned();
+        let name = query_param(&query, "e");
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let ok = code_terminal::hook(&token, &name, &b);
+        return empty(if ok {
+            StatusCode::OK
+        } else {
+            StatusCode::FORBIDDEN
+        });
+    }
+    // The other routes start programs and type in them, so only Jarvis's own page may call them
+    // (X-Jarvis header, plus the exact Origin). A same-origin GET carries no Origin (#427).
+    if path.starts_with("/api/code") {
+        let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
+        let origin_ok = match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+            Some(o) => allowed_origins.iter().any(|a| a == o),
+            None => method == Method::GET,
+        };
+        if !(flag && origin_ok) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let code_env: std::collections::HashMap<String, String> = std::env::vars().collect();
+        let platform = updater::platform();
+        let home_dir = code_env
+            .get("HOME")
+            .or_else(|| code_env.get("USERPROFILE"))
+            .cloned()
+            .unwrap_or_default();
+
+        let session_of = |id: &str| -> Option<Value> {
+            let st = app_code::state(&read_settings(&paths.data_dir));
+            st.get("sessions")
+                .and_then(Value::as_array)
+                .and_then(|a| a.iter().find(|x| string(x.get("id")) == id).cloned())
+        };
+        let harness_for = |s: &Value| -> Option<Value> {
+            let st = app_code::state(&read_settings(&paths.data_dir));
+            let harnesses = st
+                .get("harnesses")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            harnesses
+                .iter()
+                .find(|h| string(h.get("id")) == string(s.get("harnessId")))
+                .cloned()
+                .or_else(|| {
+                    // a card from before the sessions may point to a harness since removed
+                    if !string(s.get("sid")).is_empty() {
+                        return None;
+                    }
+                    let last = string(st.get("lastHarness"));
+                    harnesses.into_iter().find(|h| string(h.get("id")) == last)
+                })
+        };
+        let agent_instructions = |id: &str| -> Option<Value> {
+            if id.is_empty() || id == "jarvis" {
+                return None;
+            }
+            let text = std::fs::read_to_string(paths.data_dir.join("agents.json")).ok()?;
+            let v: Value = serde_json::from_str(&text).ok()?;
+            let a = v
+                .get("agents")?
+                .as_array()?
+                .iter()
+                .find(|a| string(a.get("id")) == id)?;
+            if a.get("enabled") == Some(&Value::Bool(false)) {
+                return None;
+            }
+            let persona = string(a.get("persona"));
+            if persona.is_empty() {
+                return None;
+            }
+            Some(json!({ "name": string(a.get("name")), "persona": persona }))
+        };
+        let patch_dir = paths.data_dir.clone();
+        let patch_session: code_sessions::PatchFn = Arc::new(move |id: &str, patch: Value| {
+            let st = read_settings(&patch_dir);
+            let list = st
+                .get("appCode")
+                .and_then(|a| a.get("sessions"))
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let mut out = Vec::with_capacity(list.len());
+            for mut s in list {
+                if string(s.get("id")) == id {
+                    if let (Some(obj), Some(p)) = (s.as_object_mut(), patch.as_object()) {
+                        for (k, v) in p {
+                            // a title is only kept once, the first thing asked
+                            if k == "title" && !string(obj.get("title")).is_empty() {
+                                continue;
+                            }
+                            obj.insert(k.clone(), v.clone());
+                        }
+                    }
+                }
+                out.push(s);
+            }
+            save_settings(&patch_dir, &json!({ "codeSessions": out }));
+        });
+        let code_state = || -> Value {
+            let st = app_code::state(&read_settings(&paths.data_dir));
+            let presets: Vec<Value> = app_code::PRESETS
+                .iter()
+                .map(|(id, name, command)| {
+                    json!({ "id": id, "name": name, "command": command, "args": [] })
+                })
+                .collect();
+            let harnesses: Vec<Value> = st
+                .get("harnesses")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .map(|h| {
+                    let mut o = h.as_object().cloned().unwrap_or_default();
+                    o.insert(
+                        "installed".to_owned(),
+                        json!(app_code::detect_in_path(
+                            &string(h.get("command")),
+                            platform,
+                            &code_env
+                        )),
+                    );
+                    o.insert(
+                        "follows".to_owned(),
+                        json!(code_sessions::driver_of(&h).is_some()),
+                    );
+                    Value::Object(o)
+                })
+                .collect();
+            let sessions: Vec<Value> = st
+                .get("sessions")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .map(|x| {
+                    let now = code_terminal::state_of(&string(x.get("id")));
+                    let mut o = x.as_object().cloned().unwrap_or_default();
+                    o.insert(
+                        "state".to_owned(),
+                        json!(now.clone().unwrap_or_else(|| string(x.get("state")))),
+                    );
+                    o.insert("live".to_owned(), json!(now.is_some()));
+                    Value::Object(o)
+                })
+                .collect();
+            json!({
+                "presets": presets,
+                "harnesses": harnesses,
+                "folders": st.get("folders").cloned().unwrap_or_else(|| json!([])),
+                "sessions": sessions,
+                "lastHarness": st.get("lastHarness").cloned().unwrap_or_else(|| json!("")),
+                "terminal": code_terminal::available(),
+            })
+        };
+        // Starts the harness of a session in its terminal, or resumes it. Never what is typed or shown.
+        let code_open = |s: &Value, size: &Value, text: &str| -> Value {
+            let Some(h) = harness_for(s) else {
+                return json!({ "error": "L'outil de code de cette session n'est plus dans les réglages de l'app Code." });
+            };
+            let folder = app_code::check_folder(&string(s.get("path")));
+            if folder.get("error").is_some() {
+                return folder;
+            }
+            let folder_path = string(folder.get("path"));
+            let agent = agent_instructions(&string(s.get("agentId")));
+            let prep = code_sessions::prepare(
+                &h,
+                text,
+                &string(s.get("sid")),
+                &string(s.get("model")),
+                agent.as_ref(),
+                &format!("http://127.0.0.1:{port}/api/code/hook"),
+                &home_dir,
+                &code_env,
+            );
+            let command = string(h.get("command"));
+            let Some(spec) = app_code::spawn_spec(&command, &prep.args, platform, &code_env) else {
+                return json!({ "error": "Impossible de lancer l'outil de code : commande introuvable." });
+            };
+            let mut env = code_env.clone();
+            env.extend(prep.env.clone());
+            env.insert("PWD".to_owned(), folder_path.clone());
+            env.insert("TERM".to_owned(), "xterm-256color".to_owned());
+            env.insert("COLORTERM".to_owned(), "truecolor".to_owned());
+            let watch = code_sessions::Watch {
+                driver: prep.driver.clone(),
+                token: prep.token.clone(),
+                sid: prep.sid.clone(),
+                id: prep.id.clone(),
+                cwd: folder_path.clone(),
+                home_dir: home_dir.clone(),
+                port: prep.port,
+                at_ms: code_sessions::now_ms(),
+                env: env.clone(),
+                patch: Some(patch_session.clone()),
+            };
+            let sid = string(s.get("id"));
+            let r = code_terminal::open(
+                &sid,
+                &spec.cmd,
+                &spec.args,
+                &folder_path,
+                &env,
+                size,
+                &prep.driver,
+                watch,
+            );
+            if r.get("error").is_none() {
+                if prep.driver == "opencode" && prep.port > 0 {
+                    code_sessions::spawn_opencode_follow(
+                        sid.clone(),
+                        prep.port,
+                        prep.token.clone(),
+                    );
+                }
+                patch_session(
+                    &sid,
+                    json!({ "harnessId": string(h.get("id")), "updatedAt": code_sessions::now_ms() }),
+                );
+            }
+            r
+        };
+
+        if method == Method::GET && path == "/api/code" {
+            return json_response(&code_state());
+        }
+        if method == Method::PUT && path == "/api/code/harnesses" {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = app_code::normalize_harnesses(b.get("harnesses"));
+            if b.get("harnesses")
+                .and_then(Value::as_array)
+                .is_some_and(|a| !a.is_empty())
+                && r.is_empty()
+            {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Outil de code refusé : nom ou commande invalide." }),
+                );
+            }
+            save_settings(&paths.data_dir, &json!({ "codeHarnesses": r }));
+            return json_response(&code_state());
+        }
+        if method == Method::GET && path == "/api/code/models" {
+            let id = query_param(&query, "harness");
+            let st = app_code::state(&read_settings(&paths.data_dir));
+            let Some(h) = st
+                .get("harnesses")
+                .and_then(Value::as_array)
+                .and_then(|a| a.iter().find(|x| string(x.get("id")) == id).cloned())
+            else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Outil de code inconnu." }),
+                );
+            };
+            let list = code_sessions::models(&h, &code_env);
+            return json_response(&json!({ "models": list }));
+        }
+        if method == Method::GET && path == "/api/code/github" {
+            let id = query_param(&query, "session");
+            let Some(s) = session_of(&id) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let kind = query_param(&query, "kind");
+            let kind = if kind == "pulls" || kind == "prs" {
+                "pulls"
+            } else if kind == "repo" {
+                "repo"
+            } else {
+                "issues"
+            };
+            let _ = s;
+            // the GitHub client is not ported yet: no repository, nothing to show
+            return json_response(&json!({
+                "repo": null, "kind": kind, "branch": "", "numbers": [], "items": [], "error": ""
+            }));
+        }
+        if method == Method::POST && path == "/api/code/pick-folder" {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let start = string(b.get("start"));
+            let env = code_env.clone();
+            let r = tokio::task::spawn_blocking(move || {
+                app_code::pick_folder(&start, "Dossier sur lequel travailler", false, &env)
+            })
+            .await
+            .unwrap_or_else(|_| json!({ "unsupported": true }));
+            return json_response(&r);
+        }
+        if method == Method::POST && path == "/api/code/pick-file" {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let s = session_of(&string(b.get("id")));
+            let start = s
+                .as_ref()
+                .map(|x| string(x.get("path")))
+                .unwrap_or_default();
+            let env = code_env.clone();
+            let r = tokio::task::spawn_blocking(move || {
+                app_code::pick_folder(&start, "Fichier à joindre", true, &env)
+            })
+            .await
+            .unwrap_or_else(|_| json!({ "unsupported": true }));
+            return json_response(&r);
+        }
+        if method == Method::POST && path == "/api/code/sessions" {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let st = app_code::state(&read_settings(&paths.data_dir));
+            let harnesses = st
+                .get("harnesses")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let Some(h) = harnesses
+                .iter()
+                .find(|x| string(x.get("id")) == string(b.get("harnessId")))
+                .cloned()
+            else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Outil de code inconnu." }),
+                );
+            };
+            let text = string(b.get("text"));
+            let q = if text.trim().is_empty() {
+                json!({ "text": "" })
+            } else {
+                app_code::check_question(&text)
+            };
+            let folder = app_code::check_folder(&string(b.get("path")));
+            if q.get("error").is_some() || folder.get("error").is_some() {
+                let err = q
+                    .get("error")
+                    .cloned()
+                    .or_else(|| folder.get("error").cloned())
+                    .unwrap_or_else(|| json!(""));
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": err }));
+            }
+            let folder_path = string(folder.get("path"));
+            let q_text = string(q.get("text"));
+            let now = code_sessions::now_ms();
+            let new = app_code::normalize_sessions(Some(&json!([{
+                "path": folder_path,
+                "title": app_code::title_of(&q_text),
+                "harnessId": string(h.get("id")),
+                "agentId": string(b.get("agentId")),
+                "model": string(b.get("model")),
+                "createdAt": now,
+            }])));
+            let Some(s) = new.first().cloned() else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Outil de code refusé : nom ou commande invalide." }),
+                );
+            };
+            let folders = st
+                .get("folders")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let known = folders
+                .iter()
+                .any(|x| string(x.get("path")).to_lowercase() == folder_path.to_lowercase());
+            let mut existing = st
+                .get("sessions")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            existing.sort_by(|a, b| {
+                let live = |x: &Value| {
+                    if code_terminal::is_live(&string(x.get("id"))) {
+                        1
+                    } else {
+                        0
+                    }
+                };
+                live(b).cmp(&live(a)).then_with(|| {
+                    b.get("updatedAt")
+                        .and_then(Value::as_i64)
+                        .unwrap_or(0)
+                        .cmp(&a.get("updatedAt").and_then(Value::as_i64).unwrap_or(0))
+                })
+            });
+            existing.truncate(app_code::MAX_SESSIONS.saturating_sub(1));
+            let mut list = vec![s.clone()];
+            list.extend(existing);
+            let mut patch = json!({
+                "codeSessions": list,
+                "codeLastHarness": string(h.get("id")),
+                "codeHarnesses": harnesses,
+            });
+            if !known {
+                let mut f = vec![json!({ "path": folder_path })];
+                f.extend(folders);
+                patch["codeFolders"] = json!(f);
+            }
+            save_settings(&paths.data_dir, &patch);
+            let r = if code_terminal::available() {
+                code_open(&s, &b, &q_text)
+            } else if app_code::detect_in_path(&string(h.get("command")), platform, &code_env) {
+                json!({})
+            } else {
+                json!({ "error": "Impossible de lancer l'outil de code : commande introuvable." })
+            };
+            if r.get("error").is_some() {
+                let keep: Vec<Value> = app_code::state(&read_settings(&paths.data_dir))
+                    .get("sessions")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|x| string(x.get("id")) != string(s.get("id")))
+                    .collect();
+                save_settings(
+                    &paths.data_dir,
+                    &json!({ "codeLastHarness": st.get("lastHarness"), "codeSessions": keep }),
+                );
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": r.get("error").cloned().unwrap_or_else(|| json!("")) }),
+                );
+            }
+            let mut out = code_state();
+            out["id"] = s.get("id").cloned().unwrap_or_else(|| json!(""));
+            return json_response(&out);
+        }
+        if method == Method::GET && path == "/api/code/terminal" {
+            let id = query_param(&query, "id");
+            let ok = session_of(&id).is_some();
+            let attached = if ok { code_terminal::attach(&id) } else { None };
+            let Some((replay, already, live, offset)) = attached else {
+                return json_status(
+                    StatusCode::NOT_FOUND,
+                    &json!({ "error": "L'outil de code de cette session est arrêté." }),
+                );
+            };
+            let stream_id = id.clone();
+            let stream = futures_util::stream::unfold(
+                (stream_id, offset, Some(replay), 0u64),
+                |(sid, offset, first, ticks)| async move {
+                    let mut ticks = ticks;
+                    if let Some(bytes) = first {
+                        return Some((
+                            Ok::<_, std::convert::Infallible>(Bytes::from(bytes)),
+                            (sid, offset, None, ticks),
+                        ));
+                    }
+                    loop {
+                        if ticks >= 9600 {
+                            return None;
+                        }
+                        match code_terminal::read_from(&sid, offset) {
+                            Some((bytes, new_off, live)) => {
+                                if !bytes.is_empty() {
+                                    return Some((Ok(Bytes::from(bytes)), (sid, new_off, None, 0)));
+                                }
+                                if !live {
+                                    return None;
+                                }
+                            }
+                            None => return None,
+                        }
+                        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                        ticks += 1;
+                    }
+                },
+            );
+            let mut res = Response::new(Body::from_stream(stream));
+            res.headers_mut().insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/octet-stream"),
+            );
+            res.headers_mut()
+                .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+            res.headers_mut().insert(
+                header::X_CONTENT_TYPE_OPTIONS,
+                HeaderValue::from_static("nosniff"),
+            );
+            if let Ok(v) = HeaderValue::from_str(&already.to_string()) {
+                res.headers_mut().insert("x-replay", v);
+            }
+            res.headers_mut().insert(
+                "x-live",
+                HeaderValue::from_static(if live { "1" } else { "0" }),
+            );
+            return res;
+        }
+        if method == Method::POST
+            && (path == "/api/code/terminal/open"
+                || path == "/api/code/terminal/input"
+                || path == "/api/code/terminal/size"
+                || path == "/api/code/sessions/stop"
+                || path == "/api/code/sessions/remove"
+                || path == "/api/code/open")
+        {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let Some(s) = session_of(&string(b.get("id"))) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let id = string(s.get("id"));
+            if path.ends_with("/input") {
+                let r = code_terminal::write(&id, &string(b.get("data")));
+                return json_status(
+                    if r.get("error").is_some() {
+                        StatusCode::BAD_REQUEST
+                    } else {
+                        StatusCode::OK
+                    },
+                    &r,
+                );
+            }
+            if path.ends_with("/size") {
+                let r = code_terminal::resize(&id, &b);
+                return json_status(
+                    if r.get("error").is_some() {
+                        StatusCode::BAD_REQUEST
+                    } else {
+                        StatusCode::OK
+                    },
+                    &r,
+                );
+            }
+            if path == "/api/code/terminal/open" {
+                let r = if code_terminal::is_live(&id) {
+                    json!({ "ok": true })
+                } else {
+                    code_open(&s, &b, "")
+                };
+                return if r.get("error").is_some() {
+                    json_status(
+                        StatusCode::BAD_REQUEST,
+                        &json!({ "error": r.get("error").cloned().unwrap_or_else(|| json!("")) }),
+                    )
+                } else {
+                    json_response(&code_state())
+                };
+            }
+            if path.ends_with("/stop") {
+                code_terminal::close(&id);
+                return json_response(&code_state());
+            }
+            if path.ends_with("/remove") {
+                code_terminal::close(&id);
+                code_terminal::forget(&id);
+                let keep: Vec<Value> = app_code::state(&read_settings(&paths.data_dir))
+                    .get("sessions")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|x| string(x.get("id")) != id)
+                    .collect();
+                save_settings(&paths.data_dir, &json!({ "codeSessions": keep }));
+                return json_response(&code_state());
+            }
+            // the same session in the computer's own terminal: one harness at a time on a session
+            let Some(h) = harness_for(&s) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "L'outil de code de cette session n'est plus dans les réglages de l'app Code." }),
+                );
+            };
+            let folder = app_code::check_folder(&string(s.get("path")));
+            if folder.get("error").is_some() {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": folder.get("error").cloned().unwrap_or_else(|| json!("")) }),
+                );
+            }
+            code_terminal::close(&id);
+            let folder_path = string(folder.get("path"));
+            let driver = code_sessions::driver_of(&h);
+            let sid = session_of(&id)
+                .map(|x| string(x.get("sid")))
+                .unwrap_or_else(|| string(s.get("sid")));
+            let extra = match driver {
+                Some(d) if !sid.is_empty() => code_sessions::resume_args(d, &sid),
+                _ => Vec::new(),
+            };
+            let r = app_code::launch_terminal(
+                &string(h.get("command")),
+                &folder_path,
+                &extra,
+                &code_env,
+            );
+            return if r.get("error").is_some() {
+                json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": r.get("error").cloned().unwrap_or_else(|| json!("")) }),
+                )
+            } else {
+                json_response(
+                    &json!({ "ok": true, "via": r.get("via").cloned().unwrap_or_else(|| json!("")) }),
+                )
+            };
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
     // ---- acting on the computer (#162) ----

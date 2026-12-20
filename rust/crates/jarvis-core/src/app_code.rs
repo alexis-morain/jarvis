@@ -1,4 +1,7 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
+
+use regex::Regex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -16,7 +19,7 @@ pub const PRESETS: [(&str, &str, &str); 5] = [
 ];
 const MAX_HARNESSES: usize = 12;
 const MAX_FOLDERS: usize = 50;
-const MAX_SESSIONS: usize = 200;
+pub const MAX_SESSIONS: usize = 200;
 const STATES: [&str; 3] = ["done", "error", "idle"];
 
 static SEQ: AtomicU64 = AtomicU64::new(0);
@@ -161,6 +164,427 @@ pub fn resolve_in_path(command: &str, platform: &str, env: &HashMap<String, Stri
 
 pub fn detect_in_path(command: &str, platform: &str, env: &HashMap<String, String>) -> bool {
     !resolve_in_path(command, platform, env).is_empty()
+}
+
+pub const MAX_QUESTION: usize = 20000;
+
+fn control_re() -> &'static Regex {
+    crate::regex_once::optional_regex(r"[\u0000-\u001f\u007f]").unwrap()
+}
+
+fn question_control_re() -> &'static Regex {
+    crate::regex_once::optional_regex(r"[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]").unwrap()
+}
+
+fn spaces_re() -> &'static Regex {
+    crate::regex_once::optional_regex(r"\s+").unwrap()
+}
+
+/// The title of a session started without a message.
+pub fn title_of(text: &str) -> String {
+    let t = spaces_re().replace_all(text, " ").trim().to_owned();
+    if t.chars().count() > 70 {
+        let cut: String = t.chars().take(69).collect();
+        format!("{}.", cut.trim())
+    } else {
+        t
+    }
+}
+
+/// A message: plain text — line breaks and tabs allowed, no other control character (#432).
+pub fn check_question(raw: &str) -> Value {
+    let s = raw.trim().to_owned();
+    if s.is_empty() {
+        return json!({ "error": "Écris d'abord ton message." });
+    }
+    let len = s.encode_utf16().count();
+    if len > MAX_QUESTION {
+        return json!({ "error": format!("Message trop long ({len} caractères, {MAX_QUESTION} au plus).") });
+    }
+    if question_control_re().is_match(&s) {
+        return json!({ "error": "Message refusé : caractères de contrôle interdits." });
+    }
+    json!({ "text": s })
+}
+
+/// The absolute path, `..` and `.` resolved, like `path.resolve`.
+pub fn absolutize(p: &str) -> PathBuf {
+    let path = PathBuf::from(p);
+    let abs = if path.is_absolute() {
+        path
+    } else {
+        std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(path)
+    };
+    let mut out = PathBuf::new();
+    for c in abs.components() {
+        match c {
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                out.pop();
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
+/// The folder a discussion may open: a real directory, no quote, no control character.
+pub fn check_folder(raw: &str) -> Value {
+    let p: String = raw.trim().chars().take(500).collect();
+    if p.is_empty() || control_re().is_match(&p) || p.contains('"') {
+        return json!({ "error": "Dossier refusé : chemin invalide." });
+    }
+    let Ok(meta) = std::fs::metadata(absolutize(&p)) else {
+        return json!({ "error": "Ce dossier n'existe pas sur cet ordinateur." });
+    };
+    if !meta.is_dir() {
+        return json!({ "error": "Ce chemin n'est pas un dossier." });
+    }
+    json!({ "path": absolutize(&p).to_string_lossy() })
+}
+
+fn cmd_meta_re() -> &'static Regex {
+    crate::regex_once::optional_regex(r#"([()\][%!^"`<>&|;, *?])"#).unwrap()
+}
+
+/// One argument for a cmd.exe line, quoted the way the C runtime reads it, then every cmd character
+/// escaped twice (an npm shim passes %* on to node, and that second line is read by cmd.exe again).
+fn cmd_arg(arg: &str) -> String {
+    let a = crate::regex_once::optional_regex(r#"(\\*)""#)
+        .unwrap()
+        .replace_all(arg, "$1$1\\\"");
+    let a = crate::regex_once::optional_regex(r"(\\*)$")
+        .unwrap()
+        .replace_all(&a, "$1$1");
+    let quoted = format!("\"{a}\"");
+    let once = cmd_meta_re().replace_all(&quoted, "^$1");
+    cmd_meta_re().replace_all(&once, "^$1").to_string()
+}
+
+/// How to start a harness (#433): its full path, never a lookup in the discussion's folder.
+pub fn spawn_spec(
+    command: &str,
+    args: &[String],
+    platform: &str,
+    env: &HashMap<String, String>,
+) -> Option<crate::chat::SpawnSpec> {
+    let file = resolve_in_path(command, platform, env);
+    if file.is_empty() {
+        return None;
+    }
+    if platform == "win32"
+        && crate::regex_once::optional_regex(r"(?i)\.(cmd|bat)$")
+            .unwrap()
+            .is_match(&file)
+    {
+        let mut parts = vec![cmd_meta_re().replace_all(&file, "^$1").to_string()];
+        for a in args {
+            let cleaned = crate::regex_once::optional_regex(r"\r?\n|\r")
+                .unwrap()
+                .replace_all(a, " ");
+            parts.push(cmd_arg(&cleaned));
+        }
+        let cmd = env
+            .get("ComSpec")
+            .or_else(|| env.get("COMSPEC"))
+            .cloned()
+            .unwrap_or_else(|| "cmd.exe".to_owned());
+        return Some(crate::chat::SpawnSpec {
+            cmd,
+            args: vec![
+                "/d".to_owned(),
+                "/s".to_owned(),
+                "/c".to_owned(),
+                format!("\"{}\"", parts.join(" ")),
+            ],
+            verbatim: true,
+        });
+    }
+    Some(crate::chat::SpawnSpec {
+        cmd: file,
+        args: args.to_vec(),
+        verbatim: false,
+    })
+}
+
+/// Where to open a terminal on this computer (voie A, #344).
+pub struct TerminalCommand {
+    pub cmd: String,
+    pub args: Vec<String>,
+    pub cwd: Option<String>,
+}
+
+pub fn terminal_command(
+    command: &str,
+    folder: &str,
+    platform: &str,
+    env: &HashMap<String, String>,
+    extra: &[String],
+) -> Result<TerminalCommand, String> {
+    let mut line = vec![command.to_owned()];
+    line.extend(extra.iter().cloned());
+    let line = line.join(" ");
+    if platform == "win32" {
+        if detect_in_path("wt", platform, env) {
+            let mut args = vec!["-d".to_owned(), folder.to_owned(), command.to_owned()];
+            args.extend(extra.iter().cloned());
+            return Ok(TerminalCommand {
+                cmd: "wt".to_owned(),
+                args,
+                cwd: None,
+            });
+        }
+        return Ok(TerminalCommand {
+            cmd: "cmd.exe".to_owned(),
+            args: vec!["/K".to_owned(), line],
+            cwd: Some(folder.to_owned()),
+        });
+    }
+    if platform == "darwin" {
+        let escaped = folder.replace('\\', "\\\\").replace('"', "");
+        let shell = format!("cd {escaped} && {line}");
+        let dirs: Vec<String> = [
+            env.get("JARVIS_APPS_DIR").cloned().unwrap_or_default(),
+            "/Applications".to_owned(),
+            "/System/Applications/Utilities".to_owned(),
+            "/Applications/Utilities".to_owned(),
+        ]
+        .into_iter()
+        .filter(|d| !d.is_empty())
+        .collect();
+        let has = |a: &str| {
+            dirs.iter()
+                .any(|d| std::path::Path::new(d).join(a).exists())
+        };
+        let app = if has("Terminal.app") {
+            "Terminal"
+        } else if has("iTerm.app") {
+            "iTerm"
+        } else {
+            ""
+        };
+        if app.is_empty() {
+            return Err("Aucun terminal trouvé sur cet ordinateur.".to_owned());
+        }
+        return Ok(TerminalCommand {
+            cmd: "osascript".to_owned(),
+            args: vec![
+                "-e".to_owned(),
+                format!("tell application \"{app}\" to do script \"{shell}\""),
+            ],
+            cwd: None,
+        });
+    }
+    let names: Vec<String> = [
+        env.get("TERMINAL")
+            .map(|s| s.trim().to_owned())
+            .unwrap_or_default(),
+        "gnome-terminal".to_owned(),
+        "konsole".to_owned(),
+        "xterm".to_owned(),
+    ]
+    .into_iter()
+    .filter(|n| !n.is_empty())
+    .collect();
+    let Some(found) = names.into_iter().find(|n| detect_in_path(n, platform, env)) else {
+        return Err("Aucun terminal trouvé sur cet ordinateur.".to_owned());
+    };
+    if found == "gnome-terminal" {
+        let mut args = vec![
+            format!("--working-directory={folder}"),
+            "--".to_owned(),
+            command.to_owned(),
+        ];
+        args.extend(extra.iter().cloned());
+        return Ok(TerminalCommand {
+            cmd: found,
+            args,
+            cwd: None,
+        });
+    }
+    if found == "konsole" {
+        let mut args = vec![
+            "--workdir".to_owned(),
+            folder.to_owned(),
+            "-e".to_owned(),
+            command.to_owned(),
+        ];
+        args.extend(extra.iter().cloned());
+        return Ok(TerminalCommand {
+            cmd: found,
+            args,
+            cwd: None,
+        });
+    }
+    let mut args = vec!["-e".to_owned(), command.to_owned()];
+    args.extend(extra.iter().cloned());
+    Ok(TerminalCommand {
+        cmd: found,
+        args,
+        cwd: Some(folder.to_owned()),
+    })
+}
+
+/// Launches that terminal, detached so it survives Jarvis (#344).
+pub fn launch_terminal(
+    command: &str,
+    folder: &str,
+    extra: &[String],
+    env: &HashMap<String, String>,
+) -> Value {
+    let platform = crate::updater::platform();
+    let tc = match terminal_command(command, folder, platform, env, extra) {
+        Ok(t) => t,
+        Err(e) => return json!({ "error": e }),
+    };
+    let mut c = std::process::Command::new(&tc.cmd);
+    c.args(&tc.args);
+    if let Some(cwd) = &tc.cwd {
+        c.current_dir(cwd);
+    }
+    c.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000);
+    }
+    match c.spawn() {
+        Ok(child) => {
+            let via = crate::app_code::base_name(&tc.cmd);
+            drop(child);
+            json!({ "ok": true, "via": via })
+        }
+        Err(_) => json!({ "error": "Impossible d'ouvrir le terminal.".to_owned() }),
+    }
+}
+
+/// A folder or file picker (server.js `pickFolder`). Blocking: the dialog is modal.
+pub fn pick_folder(start: &str, title: &str, file: bool, env: &HashMap<String, String>) -> Value {
+    let platform = crate::updater::platform();
+    let t: String = if title.trim().is_empty() {
+        "Dossier de tes notes".to_owned()
+    } else {
+        title.chars().take(200).collect()
+    };
+    let home = env
+        .get("USERPROFILE")
+        .or_else(|| env.get("HOME"))
+        .cloned()
+        .unwrap_or_default();
+    let from = if !start.is_empty() && std::path::Path::new(start).exists() {
+        start.to_owned()
+    } else {
+        home
+    };
+    if platform != "win32" {
+        if platform == "darwin" {
+            let kind = if file { "file" } else { "folder" };
+            let script = format!("POSIX path of (choose {kind} with prompt (item 1 of argv) default location (POSIX file (item 2 of argv)))");
+            return match std::process::Command::new("osascript")
+                .args([
+                    "-e",
+                    "on run argv",
+                    "-e",
+                    &script,
+                    "-e",
+                    "end run",
+                    &t,
+                    &from,
+                ])
+                .output()
+            {
+                Ok(o) => trim_dir(&String::from_utf8_lossy(&o.stdout), o.status.code()),
+                Err(_) => json!({ "unsupported": true }),
+            };
+        }
+        if detect_in_path("zenity", platform, env) {
+            let mut args = vec!["--file-selection".to_owned()];
+            if !file {
+                args.push("--directory".to_owned());
+            }
+            args.push(format!("--title={t}"));
+            args.push(format!("--filename={from}/"));
+            return run_picker("zenity", &args);
+        }
+        if detect_in_path("kdialog", platform, env) {
+            return run_picker(
+                "kdialog",
+                &[
+                    "--title".to_owned(),
+                    t,
+                    if file {
+                        "--getopenfilename".to_owned()
+                    } else {
+                        "--getexistingdirectory".to_owned()
+                    },
+                    from,
+                ],
+            );
+        }
+        return json!({ "unsupported": true });
+    }
+    // Windows: the values go through environment variables, never into the script text
+    let open = if file {
+        "$f=New-Object System.Windows.Forms.OpenFileDialog;$f.Title=$env:JARVIS_PICK_TITLE;$f.InitialDirectory=$env:JARVIS_PICK_START;"
+    } else {
+        "$f=New-Object System.Windows.Forms.FolderBrowserDialog;$f.Description=$env:JARVIS_PICK_TITLE;$f.ShowNewFolderButton=$true;if($env:JARVIS_PICK_START -and (Test-Path -LiteralPath $env:JARVIS_PICK_START)){$f.SelectedPath=$env:JARVIS_PICK_START};"
+    };
+    let pick = if file { "FileName" } else { "SelectedPath" };
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms;[Console]::OutputEncoding=[Text.Encoding]::UTF8;{open}$o=New-Object System.Windows.Forms.Form -Property @{{TopMost=$true}};if($f.ShowDialog($o) -eq 'OK'){{Write-Output $f.{pick}}}"
+    );
+    let mut c = std::process::Command::new("powershell.exe");
+    c.args([
+        "-NoProfile",
+        "-STA",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        &script,
+    ]);
+    c.env("JARVIS_PICK_START", start);
+    c.env("JARVIS_PICK_TITLE", &t);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000);
+    }
+    match c.output() {
+        Ok(o) => {
+            let dir = String::from_utf8_lossy(&o.stdout).trim().to_owned();
+            if dir.is_empty() {
+                json!({ "cancelled": true })
+            } else {
+                json!({ "dir": dir })
+            }
+        }
+        Err(_) => json!({ "cancelled": true }),
+    }
+}
+
+fn trim_dir(out: &str, code: Option<i32>) -> Value {
+    let mut dir = out.trim().to_owned();
+    if dir.ends_with('/') && dir.len() > 1 {
+        dir.pop();
+    }
+    if !dir.is_empty() {
+        json!({ "dir": dir })
+    } else if code == Some(1) {
+        json!({ "cancelled": true })
+    } else {
+        json!({ "unsupported": true })
+    }
+}
+
+fn run_picker(cmd: &str, args: &[String]) -> Value {
+    match std::process::Command::new(cmd).args(args).output() {
+        Ok(o) => trim_dir(&String::from_utf8_lossy(&o.stdout), o.status.code()),
+        Err(_) => json!({ "unsupported": true }),
+    }
 }
 
 pub fn clean_args(args: Option<&Value>) -> Option<Vec<String>> {
@@ -451,6 +875,15 @@ pub fn settings(s: &Value) -> Value {
         "sessions": sessions,
         "lastHarness": last_harness,
     })
+}
+
+/// The app Code part of the normalized settings (Node's `readSettings().appCode`).
+pub fn state(settings: &Value) -> Value {
+    settings
+        .get("appCode")
+        .filter(|v| v.is_object())
+        .cloned()
+        .unwrap_or_else(|| crate::app_code::settings(settings))
 }
 
 /// What the patch gives wins, otherwise what the file kept (server.js appCodeSave).

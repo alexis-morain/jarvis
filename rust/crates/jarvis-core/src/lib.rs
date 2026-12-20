@@ -12,6 +12,8 @@ pub mod casquettes;
 pub mod chain;
 pub mod chat;
 pub mod clarify;
+pub mod code_sessions;
+pub mod code_terminal;
 pub mod connector;
 pub mod connectors;
 pub mod dialogue;

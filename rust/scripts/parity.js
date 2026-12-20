@@ -137,6 +137,16 @@ async function compare(fixture, method, urlPath, options = {}) {
       rustJson = mask(rustJson);
       nodeJson = mask(nodeJson);
     }
+    if (options.maskTerminal) {
+      // the Rust port opens the pseudo-terminal itself, so it has no helper to look for: the flag is always true
+      const mask = (v) => {
+        if (Array.isArray(v)) return v.map(mask);
+        if (!v || typeof v !== "object") return v;
+        return Object.fromEntries(Object.entries(v).map(([k, x]) => (k === "terminal" ? [k, "<masked>"] : [k, mask(x)])));
+      };
+      rustJson = mask(rustJson);
+      nodeJson = mask(nodeJson);
+    }
     if (options.maskData) {
       // the two servers use different data folders, which some answers spell out
       const mask = (v, dir) => {
@@ -659,6 +669,16 @@ async function main() {
     // The launcher's hotkeys (#520): an unknown action, then one with no page listening.
     await compare(fixture, "POST", "/api/hotkey", { origin: true, body: { action: "nope" }, json: true, name: "unknown hotkey" });
     await compare(fixture, "POST", "/api/hotkey", { origin: true, body: { action: "show" }, json: true });
+
+    // App Code (#344, #549): the guards, the state, the harnesses, the harness's own signals.
+    await compare(fixture, "GET", "/api/code", { json: true, name: "code without the page header" });
+    await compare(fixture, "GET", "/api/code", { headers: page, json: true, maskTerminal: true });
+    await compare(fixture, "GET", "/api/code/models", { headers: page, json: true, name: "no harness" });
+    await compare(fixture, "GET", "/api/code/terminal", { headers: page, json: true, name: "unknown session" });
+    await compare(fixture, "PUT", "/api/code/harnesses", { origin: true, headers: page, body: { harnesses: [{ name: "", command: "" }] }, json: true, name: "invalid harnesses" });
+    await compare(fixture, "POST", "/api/code/sessions", { origin: true, headers: page, body: {}, json: true, name: "unknown harness" });
+    await compare(fixture, "POST", "/api/code/hook", { body: {}, name: "hook without a token" });
+    await compare(fixture, "POST", "/api/code/hook", { origin: true, body: {}, name: "hook with an origin" });
 
     // Learning (#221): an expired card and an unknown undo token.
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
