@@ -2761,3 +2761,24 @@ Object.assign(I18N_PACKS.de.strings, {
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (Abo): Das CLI „claude“ ist auf diesem Computer nicht installiert. Installiere es, melde dich einmal im Terminal an und versuche es dann erneut.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (Abo): Das CLI „codex“ ist auf diesem Computer nicht installiert. Installiere es, melde dich einmal im Terminal an und versuche es dann erneut.",
 });
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.de.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "Zeig ihm dein Fenster, um eine Antwort zu entwerfen.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Halte Ctrl + Win in einer anderen App: Jarvis schreibt und bereinigt dein Diktat.",
+  "Assistant personnel": "Persönlicher Assistent",
+  "Recherche web": "Websuche",
+  "Rédaction": "Schreiben",
+  "Bidouille": "Basteln",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "Sucht im Web und antwortet mit den Fakten, Quellen inklusive.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Schreibt E-Mails, Nachrichten und Dokumente zum Kopieren, in deinem Ton.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Konvertiert und verwandelt deine Dateien mit den Werkzeugen deines Computers.",
+  "Réglages IA de l'app": "KI-Einstellungen der App",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis wurde aktualisiert. Die Versionshinweise sind auf Französisch: Du kannst sie lesen auf",
+  "Les autres": "Die anderen",
+  "Participants": "Teilnehmer",
+  "participant": "Teilnehmer",
+});
+Object.assign(I18N_PACKS.de.rules, {
+  "^Interlocuteur (\\d+)$": "Sprecher $1",
+});

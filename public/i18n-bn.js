@@ -2887,3 +2887,24 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (সাবস্ক্রিপশন): CLI “claude” এই কম্পিউটারে ইনস্টল করা নেই। এটি ইনস্টল করো, টার্মিনালে একবার লগ ইন করো, তারপর আবার চেষ্টা করো।",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (সাবস্ক্রিপশন): CLI “codex” এই কম্পিউটারে ইনস্টল করা নেই। এটি ইনস্টল করো, টার্মিনালে একবার লগ ইন করো, তারপর আবার চেষ্টা করো।",
 });
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.bn.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "উত্তরের খসড়া তৈরি করতে তাকে তোমার উইন্ডো দেখাও।",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "অন্য অ্যাপে Ctrl + Win চেপে ধরো: Jarvis তোমার বলা কথা লিখে পরিষ্কার করে দেবে।",
+  "Assistant personnel": "ব্যক্তিগত সহকারী",
+  "Recherche web": "ওয়েব অনুসন্ধান",
+  "Rédaction": "লেখালেখি",
+  "Bidouille": "কারিগরি",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "ওয়েবে খুঁজে সূত্রসহ তথ্য দিয়ে উত্তর দেয়।",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "তোমার সুরে কপি করার মতো ইমেল, বার্তা ও নথি লেখে।",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "তোমার কম্পিউটারের টুল দিয়ে ফাইল রূপান্তর ও বদলায়।",
+  "Réglages IA de l'app": "অ্যাপের AI সেটিংস",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis আপডেট হয়েছে। রিলিজ নোট ফরাসিতে লেখা: তুমি এখানে পড়তে পারো",
+  "Les autres": "অন্যরা",
+  "Participants": "অংশগ্রহণকারী",
+  "participant": "অংশগ্রহণকারী",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Interlocuteur (\\d+)$": "বক্তা $1",
+});

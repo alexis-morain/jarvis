@@ -2887,3 +2887,24 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (подписка): CLI «claude» не установлен на этом компьютере. Установи его, войди один раз в терминале и попробуй снова.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (подписка): CLI «codex» не установлен на этом компьютере. Установи его, войди один раз в терминале и попробуй снова.",
 });
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.ru.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "Покажи ему своё окно, чтобы составить черновик ответа.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Удерживай Ctrl + Win в другом приложении: Jarvis напишет и приберёт продиктованное.",
+  "Assistant personnel": "Личный ассистент",
+  "Recherche web": "Поиск в интернете",
+  "Rédaction": "Тексты",
+  "Bidouille": "Мастер на все руки",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "Ищет в интернете и отвечает по фактам, с источниками.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Пишет письма, сообщения и документы, готовые к копированию, в твоём тоне.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Конвертирует и преобразует файлы инструментами твоего компьютера.",
+  "Réglages IA de l'app": "Настройки ИИ приложения",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis обновлён. Заметки о версии написаны по-французски: их можно прочитать на",
+  "Les autres": "Остальные",
+  "Participants": "Участники",
+  "participant": "участник",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Interlocuteur (\\d+)$": "Собеседник $1",
+});

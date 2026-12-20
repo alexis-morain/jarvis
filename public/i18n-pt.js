@@ -2887,3 +2887,24 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude (subscrição): a CLI «claude» não está instalada neste computador. Instala-a, inicia sessão uma vez no terminal e tenta de novo.",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT (subscrição): a CLI «codex» não está instalada neste computador. Instala-a, inicia sessão uma vez no terminal e tenta de novo.",
 });
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.pt.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "Mostra-lhe a tua janela para redigir uma resposta.",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "Mantém Ctrl + Win noutra aplicação: o Jarvis escreve e limpa o que ditas.",
+  "Assistant personnel": "Assistente pessoal",
+  "Recherche web": "Pesquisa web",
+  "Rédaction": "Escrita",
+  "Bidouille": "Desenrasque",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "Pesquisa na web e responde com os factos, com fontes.",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "Escreve e-mails, mensagens e documentos prontos a copiar, no teu tom.",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "Converte e transforma os teus ficheiros com as ferramentas do teu computador.",
+  "Réglages IA de l'app": "Definições de IA da aplicação",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "O Jarvis foi atualizado. As notas da versão estão em francês: podes lê-las no",
+  "Les autres": "Os outros",
+  "Participants": "Participantes",
+  "participant": "participante",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Interlocuteur (\\d+)$": "Interlocutor $1",
+});

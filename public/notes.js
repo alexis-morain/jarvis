@@ -325,7 +325,7 @@ function renderUpcoming() {
     const row = homeRow({
       time: tFmt(e.start), sub: tFmt(e.end), title: e.title, live,
       tag: live ? (started ? "En cours" : "Bientôt") : "",
-      meta: agendaDay(e.start) + (who.length ? ` · ${who.length} participant${who.length > 1 ? "s" : ""}` : ""),
+      meta: agendaDay(e.start) + (who.length ? ` · ${who.length} ${tr(who.length > 1 ? "participants" : "participant")}` : ""),
     });
     const btn = document.createElement("button");
     btn.type = "button";
@@ -353,9 +353,10 @@ function renderNotesList() {
     if (day !== lastDay) { card = sectionTitle(box, day); lastDay = day; }
     const rec = recState.active && recState.recording && recState.id === n.id;
     const row = homeRow({
-      time: tFmt(when), title: n.title || "Sans titre", live: rec,
+      time: tFmt(when), title: n.title || tr("Sans titre"), live: rec,
       tag: rec ? "Enregistrement" : "",
-      meta: [n.chunks ? "Enregistrée" : "Note", n.preview].filter(Boolean).join(" · "),
+      // the status is interface text, the preview is the user's: translate only the status (#595)
+      meta: [tr(n.chunks ? "Enregistrée" : "Note"), n.preview].filter(Boolean).join(" · "),
     });
     const badge = rec ? null : aiBadge(n);
     if (badge) row.querySelector(".home-title").appendChild(badge);
@@ -451,8 +452,8 @@ function showNote(note) {
 function renderPeople(note) {
   const who = othersOf(note.attendees);
   const chip = $("chip-people");
-  chip.lastElementChild.textContent = who.length ? "Moi, " + who.slice(0, 2).join(", ") + (who.length > 2 ? ` +${who.length - 2}` : "") : "Moi";
-  chip.title = who.length ? "Participants : Moi, " + who.join(", ") : "";
+  chip.lastElementChild.textContent = who.length ? tr("Moi") + ", " + who.slice(0, 2).join(", ") + (who.length > 2 ? ` +${who.length - 2}` : "") : tr("Moi");
+  chip.title = who.length ? tr("Participants") + " : " + tr("Moi") + ", " + who.join(", ") : "";
 }
 // the agenda may answer after the note opened: the owner's address is known only then (#452)
 window.renderNotePeople = () => { if (openNote) renderPeople(openNote); };
@@ -788,7 +789,8 @@ function renderTranscript(jump) {
     const head = document.createElement("span");
     head.className = "tseg-head";
     const who = document.createElement("b");
-    who.textContent = first.speaker || (me ? "Moi" : "Les autres");
+    // stored labels stay French in reunion.json; only their display is translated (#595)
+    who.textContent = tr(first.speaker || (me ? "Moi" : "Les autres"));
     head.append(who, " · " + hms(first.at));
     bubble.append(head);
     for (const s of segs) bubble.append(segmentPart(s));
@@ -1061,7 +1063,7 @@ function renderSummary() {
   const tpl = openNote.summaryTemplate && summaryTemplates.find((t) => t.id === openNote.summaryTemplate);
   if (tpl) $("summary-template").value = tpl.id;
   else if (!$("summary-template").value && summaryTemplates.length) $("summary-template").value = summaryTemplates[0].id;
-  $("summary-tpl-name").textContent = tpl && has && !gen ? "· " + tpl.name : "";
+  $("summary-tpl-name").textContent = tpl && has && !gen ? "· " + tr(tpl.name) : "";
   card.classList.toggle("busy", gen);
   const body = $("summary-body");
   if (gen) {

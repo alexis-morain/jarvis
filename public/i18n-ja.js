@@ -2887,3 +2887,24 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Claude (abonnement) : le CLI « claude » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "Claude（サブスクリプション）：CLI「claude」がこのパソコンにインストールされていません。インストールしてターミナルで一度ログインし、もう一度お試しください。",
   "ChatGPT (abonnement) : le CLI « codex » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.": "ChatGPT（サブスクリプション）：CLI「codex」がこのパソコンにインストールされていません。インストールしてターミナルで一度ログインし、もう一度お試しください。",
 });
+
+// English-interface leftovers (#595): home cards, seeded agents, speaker labels, release notes
+Object.assign(I18N_PACKS.ja.strings, {
+  "Montre-lui ta fenêtre pour rédiger un brouillon.": "ウィンドウを見せて返信の下書きを作ってもらえます。",
+  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.": "別のアプリで Ctrl + Win を押し続けると、Jarvis が口述を入力して整えます。",
+  "Assistant personnel": "パーソナルアシスタント",
+  "Recherche web": "ウェブ検索",
+  "Rédaction": "文章作成",
+  "Bidouille": "工作",
+  "Cherche sur le web et répond avec les faits, sources à l'appui.": "ウェブで調べて、出典付きで事実を答えます。",
+  "Écrit mails, messages et documents prêts à copier, dans ton ton.": "あなたの口調で、コピーできるメールやメッセージ、文書を書きます。",
+  "Convertit et transforme tes fichiers avec les outils de ton ordinateur.": "あなたのコンピューターのツールでファイルを変換・加工します。",
+  "Réglages IA de l'app": "アプリの AI 設定",
+  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur": "Jarvis が更新されました。リリースノートはフランス語です。こちらで読めます：",
+  "Les autres": "他の人",
+  "Participants": "参加者",
+  "participant": "参加者",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Interlocuteur (\\d+)$": "話者 $1",
+});
