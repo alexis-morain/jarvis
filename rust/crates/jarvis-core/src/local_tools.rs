@@ -30,6 +30,15 @@ const FAMILIES: [&str; 10] = [
     "open", "web", "download", "print", "screen", "input", "sequence", "browser", "files", "shell",
 ];
 const MODES: [&str; 4] = ["ask", "edits", "smart", "auto"];
+const BROWSER_OPS: [&str; 7] = [
+    "ouvrir",
+    "lire",
+    "cliquer",
+    "remplir",
+    "envoyer",
+    "fermer",
+    "passer la main",
+];
 const ENGINES: [&str; 3] = ["google", "duckduckgo", "brave"];
 pub const KEYS: [&str; 28] = [
     "ctrl+s",
@@ -1246,9 +1255,7 @@ fn plan_raw(data_dir: &Path, tool: &str, args: &Value) -> Value {
             json!({ "error": NOT_YET })
         }
         "pc-sequence" => plan_sequence(data_dir, &args, &s, 0),
-        "pc-navigateur" => {
-            json!({ "error": "Le navigateur piloté n'est pas disponible dans cette version." })
-        }
+        "pc-navigateur" => plan_browser(&args, &s),
         _ if tool.starts_with("pc-fichiers") => plan_files(data_dir, tool, &args, &s),
         _ => json!({ "error": "Action inconnue." }),
     }
@@ -1480,6 +1487,92 @@ fn plan_sequence(data_dir: &Path, args: &Value, s: &Value, depth: usize) -> Valu
         "_steps": plans,
         "_title": title,
     })
+}
+
+fn plan_browser(args: &Value, s: &Value) -> Value {
+    let op = norm(&str_arg(args, &["action", "op"]));
+    if !BROWSER_OPS.contains(&op.as_str()) {
+        return json!({ "error": "Action de navigateur inconnue." });
+    }
+    match op.as_str() {
+        "ouvrir" => {
+            let c = check_url(&str_arg(args, &["url", "adresse"]));
+            if c.get("error").is_some() {
+                return c;
+            }
+            let u = c["url"].as_str().unwrap_or("");
+            let host = c["host"].as_str().unwrap_or("");
+            if !host_allowed(host, s.get("browserDomains").unwrap_or(&Value::Null)) {
+                return json!({ "error": format!("Le site {host} n'est pas dans les domaines autorisés du navigateur piloté.") });
+            }
+            json!({
+                "summary": format!("Navigateur piloté : aller sur {u}"),
+                "target": log_url(u),
+                "key": format!("browser:site:{host}"),
+                "keyLabel": format!("Navigateur piloté : aller sur {host}"),
+            })
+        }
+        "passer la main" => {
+            if !crate::browser_pilot::open_now() {
+                return json!({ "error": "Le navigateur piloté n'est pas ouvert." });
+            }
+            let t = clip(&str_arg(args, &["texte", "text", "raison"]), 300);
+            json!({
+                "summary": if t.is_empty() { "Connecte-toi ou passe la vérification dans le navigateur piloté.".to_owned() } else { t },
+                "target": "passer la main",
+                "cls": "handover",
+                "handover": true,
+                "key": Value::Null,
+            })
+        }
+        "lire" => {
+            json!({ "summary": "Navigateur piloté : lire la page", "target": "page", "read": true })
+        }
+        "fermer" => json!({
+            "summary": "Fermer le navigateur piloté",
+            "target": "fermer",
+            "key": "browser:close:all",
+            "keyLabel": "Fermer le navigateur piloté",
+        }),
+        "cliquer" => {
+            let txt = clip(&str_arg(args, &["texte", "text", "bouton", "lien"]), 120);
+            if txt.is_empty() {
+                return json!({ "error": "Il manque le texte du bouton ou du lien." });
+            }
+            json!({
+                "summary": format!("Navigateur piloté : cliquer sur « {txt} »"),
+                "target": format!("cliquer · {txt}"),
+                "sensitive": true,
+                "key": Value::Null,
+            })
+        }
+        "remplir" => {
+            let field = clip(&str_arg(args, &["champ", "field"]), 120);
+            if field.is_empty() {
+                return json!({ "error": "Il manque le libellé du champ." });
+            }
+            let value: String = args
+                .get("valeur")
+                .or_else(|| args.get("value"))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .chars()
+                .take(2000)
+                .collect();
+            json!({
+                "summary": format!("Navigateur piloté : remplir « {field} » avec « {value} »"),
+                "target": format!("remplir · {field} ({} caractères)", value.chars().count()),
+                "sensitive": true,
+                "key": Value::Null,
+            })
+        }
+        _ => json!({
+            "summary": "Navigateur piloté : envoyer le formulaire",
+            "target": "envoyer",
+            "sensitive": true,
+            "key": Value::Null,
+        }),
+    }
 }
 
 fn plan_files(data_dir: &Path, tool: &str, args: &Value, s: &Value) -> Value {
@@ -1852,6 +1945,55 @@ pub async fn exec(data_dir: &Path, tool: &str, args: &Value) -> Value {
                 }
             }
             json!({ "ok": true, "message": format!("Séquence « {title} » terminée ({total} étapes).") })
+        }
+        "pc-navigateur" => {
+            let s = read(data_dir);
+            let domains = s.get("browserDomains").cloned().unwrap_or(Value::Null);
+            let allowed = move |h: &str| host_allowed(h, &domains);
+            let op = norm(&str_arg(args, &["action", "op"]));
+            match op.as_str() {
+                "ouvrir" => {
+                    let c = check_url(&str_arg(args, &["url", "adresse"]));
+                    if c.get("error").is_some() {
+                        return c;
+                    }
+                    crate::browser_pilot::open(data_dir, c["url"].as_str().unwrap_or(""), &allowed)
+                        .await
+                }
+                "lire" => crate::browser_pilot::read(data_dir, &allowed).await,
+                "cliquer" => {
+                    crate::browser_pilot::click(
+                        data_dir,
+                        &str_arg(args, &["texte", "text", "bouton", "lien"]),
+                        &allowed,
+                    )
+                    .await
+                }
+                "remplir" => {
+                    let v: String = args
+                        .get("valeur")
+                        .or_else(|| args.get("value"))
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .chars()
+                        .take(2000)
+                        .collect();
+                    crate::browser_pilot::fill(
+                        data_dir,
+                        &str_arg(args, &["champ", "field"]),
+                        &v,
+                        &allowed,
+                    )
+                    .await
+                }
+                "envoyer" => crate::browser_pilot::submit(data_dir, &allowed).await,
+                "fermer" => crate::browser_pilot::close().await,
+                "passer la main" => {
+                    crate::browser_pilot::resume().await;
+                    json!({ "ok": true, "message": "Jarvis reprend la main." })
+                }
+                _ => json!({ "error": "Action de navigateur inconnue." }),
+            }
         }
         _ => json!({ "error": "Action inconnue." }),
     }
@@ -2231,6 +2373,7 @@ pub fn prompt_section(data_dir: &Path) -> String {
                 == Some(true)
                 && !t.3
                 && (IS_WIN || !["print", "screen", "input"].contains(&t.1))
+                && (t.0 != "pc-navigateur" || crate::browser_pilot::find_chrome().is_some())
         })
         .map(|t| t.0)
         .collect();

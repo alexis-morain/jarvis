@@ -3,6 +3,7 @@ pub mod agenda;
 pub mod agents;
 pub mod app_code;
 pub mod backup;
+pub mod browser_pilot;
 pub mod chain;
 pub mod connector;
 pub mod connectors;

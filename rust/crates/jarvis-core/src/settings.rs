@@ -48,6 +48,16 @@ fn valid_semver(v: &str) -> bool {
         .unwrap_or(false)
 }
 
+/// Which events send a phone notification; unknown values are false, nothing is on by default (#524).
+fn notify_events(o: Option<&Value>) -> Value {
+    let get = |k: &str| {
+        o.and_then(|v| v.get(k))
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    };
+    json!({ "summary": get("summary"), "command": get("command"), "card": get("card") })
+}
+
 fn asked_at(value: Option<&Value>) -> i64 {
     let n = number(value);
     if n.is_finite() && n > 0.0 {
@@ -361,6 +371,10 @@ pub fn read_settings(data_dir: &Path) -> Value {
         "sphereMood".to_owned(),
         Value::Bool(s.get("sphereMood") == Some(&Value::Bool(true))),
     );
+    out.insert(
+        "notifyEvents".to_owned(),
+        notify_events(s.get("notifyEvents")),
+    );
     out.insert("appCode".to_owned(), app_code::settings(&s));
     out.insert(
         "donationAskedAt".to_owned(),
@@ -595,6 +609,22 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
         "sphereMood".to_owned(),
         Value::Bool(merged.get("sphereMood") == Some(&Value::Bool(true))),
     );
+    {
+        let mut notify = prev
+            .get("notifyEvents")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        if let Some(p) = patch.get("notifyEvents").and_then(Value::as_object) {
+            for (k, v) in p {
+                notify.insert(k.clone(), v.clone());
+            }
+        }
+        clean.insert(
+            "notifyEvents".to_owned(),
+            notify_events(Some(&Value::Object(notify))),
+        );
+    }
     for (k, v) in app_code::save_part(&raw, patch) {
         clean.insert(k, v);
     }

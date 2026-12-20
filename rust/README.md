@@ -58,7 +58,12 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
 - Local file guards (allow-list, symlinks, system folders) and the file actions: list, search, read a
   small text file, plan, apply and undo (journal `fichiers-annulation.json`), as a library.
 - MCP client (stdio and streamable HTTP): starting a server, `tools/list`, `tools/call`, `Tester`
-  (`POST /api/mcp/<id>/test`) and the untrusted-result fence of the prompt.
+  (`POST /api/mcp/<id>/test`), the untrusted-result fence of the prompt, the read-only in-turn calls,
+  the `[[DECRIRE_OUTIL]]` / `[[CONNECTER_MCP]]` tags, the import from Claude/ChatGPT/Mistral and the
+  one-click OAuth connection (`/api/mcp/import`, `/api/mcp/connect`, `/oauth/callback`).
+- The piloted browser (`browser-pilot.js`): a Chrome with its own profile driven over the DevTools
+  protocol through a small hand-written loopback WebSocket client (no extra crate); password and
+  payment fields are refused.
 - Acting on the computer (`/api/actions`, `/api/activity`): the settings (`actions.json`), the tool
   catalogue, the plan/confirm/cancel flow, "always allow" and "never" lists, the journal
   (`actions.log`), the emergency stop, the web tools (search, page, download) with the internal-address
@@ -68,10 +73,9 @@ node rust/scripts/parity.js rust/target/debug/jarvis-server
 
 ## Not ported yet
 
-- The C# launcher tools of `local-tools.js` (they need Jarvis.exe / the Tauri host, #607).
-- `browser-pilot.js` (Chrome).
-- The Claude/ChatGPT/Mistral import and the one-click OAuth connection (`mcp-import.js`, `mcp-oauth.js`).
-- `mcp.js`: the read-only in-turn calls, the describe tags and the connect cards.
+- The C# launcher tools of `local-tools.js` (they need Jarvis.exe / the Tauri host, #607): the
+  keyboard, mouse, printer, screen, controls list and guide.
+- `mcp.js`: `onConnected` (the callback server.js uses to link a fresh Notion connection).
 - `skills-store.js` (savoir-faire) and `casquettes.js`.
 - The Tauri host, tray, global shortcuts, floating sphere, screen capture and the installers (#607).
 - The final switch-over and the removal of Node/C# (#608).
