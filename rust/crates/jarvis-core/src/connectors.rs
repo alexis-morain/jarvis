@@ -340,6 +340,70 @@ pub fn fill_template(text: &str, values: &Map<String, Value>) -> String {
         .replace("{compte rendu}", get("compte rendu"))
 }
 
+/// Links a Notion connector to a fresh MCP server (connectors-store.js `linkNotion`). The
+/// `meetingsDb` check of notion-mcp.js needs a network call that is not ported: the first unlinked
+/// Notion connector is linked instead.
+pub fn link_notion(data_dir: &Path, server_id: &str) {
+    let mut list = read(data_dir);
+    let live: Vec<String> = crate::mcp::list(data_dir)
+        .iter()
+        .map(|s| crate::js::string(s.get("id")))
+        .collect();
+    if list
+        .iter()
+        .any(|c| crate::js::string(c.get("mcp")) == server_id)
+    {
+        return;
+    }
+    let unlinked = |c: &Map<String, Value>| {
+        c.get("type").and_then(Value::as_str) == Some("notion") && {
+            let mcp = crate::js::string(c.get("mcp"));
+            mcp.is_empty() || !live.contains(&mcp)
+        }
+    };
+    if let Some(i) = list.iter().position(unlinked) {
+        list[i].insert("mcp".to_owned(), json!(server_id));
+        let id = crate::js::string(list[i].get("id"));
+        write(data_dir, &list);
+        // the same bases are read without it: "Débrancher" must leave nothing behind
+        crate::keys::remove_key(data_dir, &key_name(&id, "notion"));
+        return;
+    }
+    let id = new_id(&list);
+    list.push(
+        json!({
+            "id": id,
+            "type": "notion",
+            "name": "Notion",
+            "meetingsDb": "",
+            "tasksDb": "",
+            "hidden": [],
+            "mcp": server_id,
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
+    );
+    write(data_dir, &list);
+}
+
+/// At start, a connection whose link failed (no network at that moment) is tried again
+/// (connectors-store.js `relink`).
+pub fn relink(data_dir: &Path) {
+    let linked: Vec<String> = read(data_dir)
+        .iter()
+        .map(|c| crate::js::string(c.get("mcp")))
+        .collect();
+    for s in crate::mcp::list(data_dir) {
+        if s.get("oauth").and_then(Value::as_bool) == Some(true)
+            && crate::js::string(s.get("service")) == "notion"
+            && !linked.contains(&crate::js::string(s.get("id")))
+        {
+            link_notion(data_dir, &crate::js::string(s.get("id")));
+        }
+    }
+}
+
 /// The settings with the secret, as connector.js / mailer.js take them (server side only).
 pub fn full(data_dir: &Path, id: &str) -> Option<Value> {
     let list = read(data_dir);
@@ -607,5 +671,34 @@ mod tests {
             &v,
         );
         assert_eq!(out, "Titre : Point\nTout va bien");
+    }
+
+    /// A Notion OAuth server, as the one-click connection leaves it in mcp.json.
+    const NOTION_SERVER: &str = r#"{"servers":[{"id":"srv123456","name":"Notion","transport":"http","url":"https://mcp.notion.com/mcp","service":"notion","oauth":{"expiresAt":0}}]}"#;
+
+    #[test]
+    fn links_a_notion_connector_to_its_server() {
+        let d = dir("notion-link");
+        create(&d, &json!({ "type": "notion", "name": "Notion" })).unwrap();
+        std::fs::write(d.join("mcp.json"), NOTION_SERVER).unwrap();
+        // the fresh server takes the connector that has none yet
+        link_notion(&d, "srv123456");
+        assert_eq!(crate::js::string(read(&d)[0].get("mcp")), "srv123456");
+        // a second server finds no free connector and creates one
+        link_notion(&d, "other12345");
+        assert_eq!(read(&d).len(), 2);
+        assert_eq!(crate::js::string(read(&d)[1].get("mcp")), "other12345");
+        // relink has nothing left to do
+        relink(&d);
+        assert_eq!(read(&d).len(), 2);
+    }
+
+    #[test]
+    fn relink_finishes_a_link_that_failed_earlier() {
+        let d = dir("notion-relink");
+        create(&d, &json!({ "type": "notion", "name": "Notion" })).unwrap();
+        std::fs::write(d.join("mcp.json"), NOTION_SERVER).unwrap();
+        relink(&d);
+        assert_eq!(crate::js::string(read(&d)[0].get("mcp")), "srv123456");
     }
 }

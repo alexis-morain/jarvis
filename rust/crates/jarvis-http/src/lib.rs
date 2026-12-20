@@ -164,6 +164,8 @@ fn build_state(paths: JarvisPaths) -> AppState {
 
 pub fn router(paths: JarvisPaths) -> Router {
     jarvis_core::transcribe::init(&paths.data_dir);
+    // server.js `connectors.relink()`: a Notion link that failed earlier is tried again at start
+    jarvis_core::connectors::relink(&paths.data_dir);
     let state = build_state(paths);
     Router::new().fallback(handle).with_state(state)
 }
@@ -2608,17 +2610,47 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if !(flag && origin_ok) {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
         }
-        let st = read_settings(&paths.data_dir);
         let env: std::collections::HashMap<String, String> = std::env::vars().collect();
+        let harnais = read_raw_settings(&paths.data_dir)
+            .get("harnais")
+            .cloned()
+            .unwrap_or_else(|| json!({}));
         if method == Method::GET && path == "/api/harnais" {
-            return json_response(&jarvis_core::harnais::state(&paths.data_dir, &st, &env));
+            return json_response(&jarvis_core::harnais::state(
+                &paths.data_dir,
+                &harnais,
+                &env,
+            ));
         }
-        // the redirect, the restore and the migration are not ported
         if method == Method::POST {
-            let _ = read_body(body, MAX_BODY).await;
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = match path.as_str() {
+                "/api/harnais/dir" => {
+                    jarvis_core::harnais::set_dir(&paths.data_dir, &env, &string(b.get("dir")))
+                }
+                "/api/harnais/redirect" => {
+                    jarvis_core::harnais::redirect(&paths.data_dir, &env, &string(b.get("id")))
+                }
+                "/api/harnais/restore" => {
+                    jarvis_core::harnais::restore(&paths.data_dir, &env, &string(b.get("id")))
+                }
+                "/api/harnais/migrate" => {
+                    jarvis_core::harnais::migrate_all(&paths.data_dir, &env, &string(b.get("dir")))
+                }
+                _ => {
+                    return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }))
+                }
+            };
+            let is_err = r.get("error").is_some();
             return json_status(
-                StatusCode::BAD_REQUEST,
-                &json!({ "error": "Le déplacement des dossiers de harnais n'est pas encore disponible." }),
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
             );
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));

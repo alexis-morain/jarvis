@@ -2088,6 +2088,10 @@ pub async fn save_connection(
     if let Some(e) = t.get("error").and_then(Value::as_str) {
         return json!({ "error": e });
     }
+    // server.js `onConnected`: a Notion connection links its connector right away
+    if service_id_of(&s) == "notion" {
+        crate::connectors::link_notion(data_dir, &id);
+    }
     json!({ "id": id, "name": s.get("name").and_then(Value::as_str).unwrap_or("") })
 }
 

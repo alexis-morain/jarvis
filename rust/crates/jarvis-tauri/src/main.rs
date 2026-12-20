@@ -6,6 +6,9 @@
 // Not ported here yet: the floating sphere, the screen capture, the native dictation, the meeting
 // recorder's audio and the C# launcher tools. The page degrades from each of them.
 
+mod audio;
+mod recorder;
+
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -87,6 +90,8 @@ fn main() {
             let paths = jarvis_core::paths::JarvisPaths::from_env();
             let port = paths.port;
             start_server(paths, port);
+            // the recorder stands in for Jarvis.exe: it answers the server's commands
+            recorder::spawn(port);
 
             // wait for the server to answer, then show the page
             for _ in 0..150 {
