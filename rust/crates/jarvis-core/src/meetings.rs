@@ -301,6 +301,82 @@ pub fn get(data_dir: &Path, id: &str) -> Value {
     Value::Object(out)
 }
 
+/// Saves the title and the notes of a note (meetings.js `save`).
+pub fn save(data_dir: &Path, id: &str, b: &Value) -> Value {
+    let Some(mut m) = read(data_dir, id) else {
+        return json!({ "error": "Note introuvable." });
+    };
+    if let Some(t) = b.get("title").and_then(Value::as_str) {
+        m["title"] = json!(t.chars().take(200).collect::<String>());
+    }
+    if let Some(n) = b.get("notes").and_then(Value::as_str) {
+        m["notes"] = json!(n.chars().take(500000).collect::<String>());
+    }
+    m["updatedAt"] = json!(iso_now());
+    write_note(data_dir, &m);
+    json!({ "ok": true, "updatedAt": m["updatedAt"] })
+}
+
+/// Removes one block of the transcript, matched on its position and its time (meetings.js
+/// `removeSegment`): a concurrent change cannot remove the wrong block.
+pub fn remove_segment(data_dir: &Path, id: &str, index: i64, at: &str) -> Value {
+    let Some(mut m) = read(data_dir, id) else {
+        return json!({ "error": "Note introuvable." });
+    };
+    let mut list: Vec<Value> = m
+        .get("transcript")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut i = index.max(0) as usize;
+    if !list
+        .get(i)
+        .map(|x| string(x.get("at")) == at)
+        .unwrap_or(false)
+    {
+        match list.iter().position(|x| string(x.get("at")) == at) {
+            Some(p) => i = p,
+            None => return json!({ "error": "Ce bloc n'existe plus." }),
+        }
+    }
+    if i < list.len() {
+        list.remove(i);
+    }
+    m["transcript"] = Value::Array(list.clone());
+    write_note(data_dir, &m);
+    json!({ "ok": true, "transcript": list })
+}
+
+/// Removes a note and its folder (meetings.js `remove`).
+pub fn remove(data_dir: &Path, id: &str) -> Value {
+    if read(data_dir, id).is_none() {
+        return json!({ "error": "Note introuvable." });
+    }
+    let (dir, _) = folder(data_dir);
+    let _ = std::fs::remove_dir_all(dir.join(id));
+    json!({ "ok": true })
+}
+
+/// "12 décembre 2026 à 14:30" (fr-FR, long date, short time, Paris).
+pub fn fr_long_datetime(iso: &str) -> String {
+    let Ok(d) = chrono::DateTime::parse_from_rfc3339(iso) else {
+        return iso.to_owned();
+    };
+    let d = d.with_timezone(&chrono_tz::Europe::Paris);
+    format!("{} à {}", crate::memory::fr_date(iso), d.format("%H:%M"))
+}
+
+/// "[HH:MM:SS]" in Paris time, for the transcript of a meeting.
+pub fn speech_time(iso: &str) -> String {
+    match chrono::DateTime::parse_from_rfc3339(iso) {
+        Ok(d) => d
+            .with_timezone(&chrono_tz::Europe::Paris)
+            .format("%H:%M:%S")
+            .to_string(),
+        Err(_) => String::new(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

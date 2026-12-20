@@ -638,6 +638,16 @@ async function main() {
     await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "with notes" });
     await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "missing chosen folder" });
 
+    // One meeting note (#604): read, rename, ask about it, remove a block, delete.
+    await compare(fixture, "GET", "/api/meeting/note-bbbbb", { json: true });
+    await compare(fixture, "PUT", "/api/meeting/note-bbbbb", { origin: true, body: { title: "Point budget revu", notes: "Deux lignes." }, json: true, maskNow: true });
+    await compare(fixture, "GET", "/api/meeting/note-bbbbb", { json: true, maskNow: true, name: "after rename" });
+    await compare(fixture, "POST", "/api/meeting/ask", { origin: true, body: { id: "note-zzzzz", history: [{ role: "user", text: "x" }] }, json: true, name: "unknown note" });
+    await compare(fixture, "POST", "/api/meeting/ask", { origin: true, body: { id: "note-bbbbb", history: [] }, json: true, name: "empty question" });
+    await compare(fixture, "POST", "/api/meeting/note-bbbbb/transcript/delete", { origin: true, body: { index: 0, at: "2026-01-01T10:00:00.000Z" }, json: true });
+    await compare(fixture, "DELETE", "/api/meeting/note-aaaaa", { origin: true, json: true });
+    await compare(fixture, "GET", "/api/meetings", { json: true, maskIds: true, maskNow: true, name: "after delete" });
+
     // What the AI was given for an answer (#522): the page guard, and nothing kept so far.
     await compare(fixture, "GET", "/api/sent/abc123", { json: true, name: "sent without the page header" });
     await compare(fixture, "GET", "/api/sent/abc123", { headers: page, json: true });
