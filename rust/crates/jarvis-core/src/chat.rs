@@ -836,6 +836,182 @@ pub fn cli_spawn_spec(
     })
 }
 
+/// The prompt: the system, then the conversation as a transcript. The joints (screens, PDFs) are
+/// written to the throw-away folder and given by path: the CLIs read their files from disk.
+pub fn cli_prompt(system: &Value, history: &[Value], dir: &std::path::Path) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    let sys = if let Some(arr) = system.as_array() {
+        arr.iter()
+            .map(|x| string(Some(x)))
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join("\n\n")
+    } else {
+        string(Some(system)).trim().to_owned()
+    };
+    if !sys.is_empty() {
+        parts.push(format!("Consignes que tu suis :\n{sys}"));
+    }
+    for m in history {
+        for f in attachments::files_of(m) {
+            let mime = string(f.get("mime"));
+            let ext = if mime == "application/pdf" {
+                ".pdf".to_owned()
+            } else {
+                let sub = mime.split('/').nth(1).unwrap_or("bin");
+                let clean: String = sub.chars().filter(char::is_ascii_alphanumeric).collect();
+                format!(".{clean}")
+            };
+            let file = dir.join(format!("joint-{}{ext}", parts.len()));
+            let _ = std::fs::write(&file, crate::base64::decode(&string(f.get("data"))));
+            parts.push(format!(
+                "Pièce jointe ({mime}), lis-la si la question en a besoin : {}",
+                file.to_string_lossy()
+            ));
+        }
+        let text = string(m.get("text")).trim().to_owned();
+        if !text.is_empty() {
+            let who = if m.get("role").and_then(Value::as_str) == Some("assistant") {
+                "Assistant"
+            } else {
+                "Utilisateur"
+            };
+            parts.push(format!("{who} :\n{text}"));
+        }
+    }
+    parts.push("Réponds maintenant, en une seule réponse en clair (pas de commande, pas d'écriture de fichier) : ton texte est donné tel quel à l'utilisateur.".to_owned());
+    parts.join("\n\n")
+}
+
+fn kill_tree(pid: u32) {
+    if pid == 0 {
+        return;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // killing cmd.exe alone would leave the CLI running
+        let _ = std::process::Command::new("taskkill")
+            .args(["/pid", &pid.to_string(), "/t", "/f"])
+            .creation_flags(0x0800_0000)
+            .status();
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = std::process::Command::new("kill")
+            .args(["-KILL", &format!("-{pid}")])
+            .status();
+        let _ = std::process::Command::new("kill")
+            .args(["-KILL", &pid.to_string()])
+            .status();
+    }
+}
+
+/// Asks the subscription's CLI, headless: one process per question, in a throw-away folder.
+pub async fn cli_chat(
+    id: &str,
+    model: &str,
+    system: &Value,
+    history: &[Value],
+    timeout_ms: u64,
+) -> Value {
+    let Some(p) = providers::get(id) else {
+        return json!({ "status": 0, "error": "Fournisseur inconnu." });
+    };
+    let platform = crate::updater::platform();
+    let env: HashMap<String, String> = std::env::vars().collect();
+    let args = cli_args(id, model);
+    let Some(spec) = cli_spawn_spec(p.command, &args, platform, &env) else {
+        return json!({ "status": 0, "error": cli_missing(id) });
+    };
+    let dir = std::env::temp_dir().join(format!(
+        "jarvis-cli-{}-{}",
+        std::process::id(),
+        crate::app_code::new_id()
+    ));
+    let _ = std::fs::create_dir_all(&dir);
+    let prompt = cli_prompt(system, history, &dir);
+    let mut command = tokio::process::Command::new(&spec.cmd);
+    command
+        .current_dir(&dir)
+        .env_clear()
+        .envs(cli_env(&env))
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.as_std_mut().creation_flags(0x0800_0000);
+        if spec.verbatim {
+            // cmd.exe needs the whole line as one raw argument, quotes included
+            if let Some((last, head)) = spec.args.split_last() {
+                command.args(head);
+                command.as_std_mut().raw_arg(last);
+            }
+        } else {
+            command.args(&spec.args);
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        command.args(&spec.args);
+    }
+    let mut child = match command.spawn() {
+        Ok(c) => c,
+        Err(_) => {
+            let _ = std::fs::remove_dir_all(&dir);
+            return json!({ "status": 0, "error": format!("{} : impossible de lancer « {} ».", p.name, p.command) });
+        }
+    };
+    let pid = child.id().unwrap_or(0);
+    if let Some(mut stdin) = child.stdin.take() {
+        tokio::spawn(async move {
+            use tokio::io::AsyncWriteExt;
+            let _ = stdin.write_all(prompt.as_bytes()).await;
+            let _ = stdin.shutdown().await;
+        });
+    }
+    let waited =
+        tokio::time::timeout(Duration::from_millis(timeout_ms), child.wait_with_output()).await;
+    if waited.is_err() {
+        kill_tree(pid);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    if waited.is_err() {
+        return json!({
+            "status": 0,
+            "timedOut": true,
+            "error": format!("{} : délai dépassé ({} s).", p.name, timeout_ms / 1000),
+        });
+    }
+    let output = match waited {
+        Ok(Ok(o)) => o,
+        _ => {
+            return json!({ "status": 0, "error": format!("{} : impossible de lancer « {} ».", p.name, p.command) });
+        }
+    };
+    let out = String::from_utf8_lossy(&output.stdout).to_string();
+    let err = String::from_utf8_lossy(&output.stderr).to_string();
+    let code = output.status.code().unwrap_or(0);
+    if out.trim().is_empty() {
+        return json!({ "status": 0, "error": cli_error(id, &err, "") });
+    }
+    let r = cli_parse(id, &out);
+    let text = string(r.get("text"));
+    let rerr = string(r.get("error"));
+    // an answer needs both a clean exit and a text: anything else lets the next AI of the list answer
+    if !rerr.is_empty() || code != 0 || text.is_empty() {
+        let (detail, tail) = if rerr.is_empty() {
+            (err.as_str(), text.as_str())
+        } else {
+            ("", rerr.as_str())
+        };
+        return json!({ "status": 0, "error": cli_error(id, detail, tail) });
+    }
+    json!({ "status": 200, "text": text })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -967,5 +1143,30 @@ mod tests {
     fn refuses_a_cli_that_is_not_there() {
         let env = HashMap::new();
         assert!(cli_spawn_spec("claude", &[], "linux", &env).is_none());
+    }
+
+    #[test]
+    fn writes_the_joints_and_the_transcript() {
+        let dir = std::env::temp_dir().join(format!("jarvis-cli-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let history = vec![
+            json!({ "role": "user", "text": "Bonjour" }),
+            json!({ "role": "user", "text": "Regarde", "files": [{ "name": "p.png", "mime": "image/png", "data": crate::base64::encode(b"PNG") }] }),
+        ];
+        let prompt = cli_prompt(&json!("Tu es Jarvis."), &history, &dir);
+        assert!(prompt.contains("Consignes que tu suis :\nTu es Jarvis."));
+        assert!(prompt.contains("Utilisateur :\nBonjour"));
+        assert!(prompt.contains("Pièce jointe (image/png)"));
+        assert!(prompt.contains("Réponds maintenant"));
+        let names: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .collect();
+        assert_eq!(names.len(), 1);
+        assert!(names[0].starts_with("joint-") && names[0].ends_with(".png"));
+        assert_eq!(std::fs::read(dir.join(&names[0])).unwrap(), b"PNG");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

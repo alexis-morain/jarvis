@@ -5,6 +5,7 @@ pub mod app_code;
 pub mod assistant;
 pub mod attachments;
 pub mod backup;
+pub mod base64;
 pub mod browser_pilot;
 pub mod casquettes;
 pub mod chain;
