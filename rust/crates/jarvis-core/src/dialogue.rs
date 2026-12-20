@@ -733,68 +733,138 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         overlay
     );
     let context = format!("{}{}", turn_context(data_dir, &settings), turn.extra);
-    let sent_history = with_context(history, &context);
-    let r = run_chain(&settings, &keys, &list, &json!(system_text), &sent_history).await;
-    if r.get("ok").and_then(Value::as_bool) != Some(true) {
-        let message = if r.get("empty").and_then(Value::as_bool) == Some(true) {
-            NO_CHAT_MODEL.to_owned()
-        } else if r.get("limited").and_then(Value::as_bool) == Some(true) {
-            OUT_OF_LIMITS.to_owned()
-        } else if r.get("paused").and_then(Value::as_bool) == Some(true) {
-            ALL_PAUSED.to_owned()
-        } else {
-            let e = string(r.get("error"));
-            if e.is_empty() {
-                "Je n'ai pas pu joindre l'IA. Réessaie dans un instant.".to_owned()
-            } else {
-                e
+    // Up to 4 rounds, like server.js: the read-only tools run at once, their result comes back to the
+    // model, which answers again. Everything read is outside data: the cards proposed afterwards are
+    // marked as such and confirmed again.
+    let mut context = context;
+    let mut reads_out: Vec<Value> = Vec::new();
+    let mut pending: Vec<Value> = Vec::new();
+    let mut tainted = false;
+    let mut source = String::new();
+    let mut text = String::new();
+    let mut actions = json!([]);
+    let mut memorized = json!([]);
+    let mut forgotten = json!([]);
+    let mut refused = json!([]);
+    let mut mood_out = String::new();
+    let mut via = String::new();
+    let mut sent = String::new();
+    let mut cut = false;
+    let secrets: Vec<String> = keys.values().cloned().collect();
+    for round in 0..4 {
+        let sent_history = with_context(history, &context);
+        let r = run_chain(
+            &settings,
+            &keys,
+            &list,
+            &json!(system_text.clone()),
+            &sent_history,
+        )
+        .await;
+        if r.get("ok").and_then(Value::as_bool) != Some(true) {
+            if round > 0 {
+                break;
             }
-        };
-        let mut out = Map::new();
-        out.insert("error".to_owned(), json!(message));
-        if r.get("limited").and_then(Value::as_bool) == Some(true) {
-            out.insert("errorCode".to_owned(), json!("outOfLimits"));
+            let message = if r.get("empty").and_then(Value::as_bool) == Some(true) {
+                NO_CHAT_MODEL.to_owned()
+            } else if r.get("limited").and_then(Value::as_bool) == Some(true) {
+                OUT_OF_LIMITS.to_owned()
+            } else if r.get("paused").and_then(Value::as_bool) == Some(true) {
+                ALL_PAUSED.to_owned()
+            } else {
+                let e = string(r.get("error"));
+                if e.is_empty() {
+                    "Je n'ai pas pu joindre l'IA. Réessaie dans un instant.".to_owned()
+                } else {
+                    e
+                }
+            };
+            let mut out = Map::new();
+            out.insert("error".to_owned(), json!(message));
+            if r.get("limited").and_then(Value::as_bool) == Some(true) {
+                out.insert("errorCode".to_owned(), json!("outOfLimits"));
+            }
+            return Value::Object(out);
         }
-        return Value::Object(out);
+        let item = r.get("item").cloned().unwrap_or_else(|| json!({}));
+        via = chat::label(
+            &string(item.get("provider")),
+            &string(item.get("baseUrl")),
+            &string(r.get("model")),
+        );
+        if r.get("cut").and_then(Value::as_bool) == Some(true) {
+            cut = true;
+        }
+        // the sphere's mood goes first: it is never spoken, saved nor copied
+        let without_mood = mood::parse(&string(r.get("raw")));
+        mood_out = string(without_mood.get("mood"));
+        let cleaned = apply_memory_tags(
+            data_dir,
+            &string(without_mood.get("text")),
+            &turn.agent_id,
+            &turn.user_text,
+        );
+        memorized = cleaned
+            .get("memorized")
+            .cloned()
+            .unwrap_or_else(|| json!([]));
+        forgotten = cleaned
+            .get("forgotten")
+            .cloned()
+            .unwrap_or_else(|| json!([]));
+        refused = cleaned.get("refused").cloned().unwrap_or_else(|| json!([]));
+        actions = cleaned.get("actions").cloned().unwrap_or_else(|| json!([]));
+        let ex = crate::tools::extract(data_dir, &string(cleaned.get("text")));
+        let all = ex
+            .get("proposals")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        text = string(ex.get("text"));
+        sent = turns::record(&system_text, &context, history, &via, &secrets);
+        let res = crate::local_tools::run_reads(data_dir, &all).await;
+        let done = res
+            .get("reads")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        pending.extend(
+            res.get("rest")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default(),
+        );
+        if done.is_empty() || round == 3 {
+            break;
+        }
+        tainted = true;
+        source = crate::local_tools::read_source(&done);
+        context = format!("{context}{}", crate::local_tools::reads_context(&done));
+        reads_out.extend(done);
     }
-    let item = r.get("item").cloned().unwrap_or_else(|| json!({}));
-    let model = string(r.get("model"));
-    let via = chat::label(
-        &string(item.get("provider")),
-        &string(item.get("baseUrl")),
-        &model,
-    );
-    // the sphere's mood goes first: it is never spoken, saved nor copied
-    let raw = r.get("raw").cloned().unwrap_or_else(|| json!(""));
-    let without_mood = mood::parse(&string(Some(&raw)));
-    let cleaned = apply_memory_tags(
-        data_dir,
-        &string(without_mood.get("text")),
-        &turn.agent_id,
-        &turn.user_text,
-    );
     // the [[OUTIL: …]] tags become the cards the page shows (computer control, MCP): the ones already
     // allowed ("toujours", or the approval mode) run right away, the others wait for a click
-    let ex = crate::tools::extract(data_dir, &string(cleaned.get("text")));
     let mut proposals: Vec<Value> = Vec::new();
-    for p in ex
-        .get("proposals")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default()
-    {
+    for p in &pending {
         if p.get("local").and_then(Value::as_bool) != Some(true) {
-            proposals.push(p);
+            proposals.push(p.clone());
             continue;
         }
-        let untrusted = p.get("untrusted").and_then(Value::as_bool).unwrap_or(false);
+        let own_untrusted = p.get("untrusted").and_then(Value::as_bool).unwrap_or(false);
+        let untrusted = tainted || own_untrusted;
+        let on_screen = !tainted && !own_untrusted;
+        let card_source = if tainted {
+            source.clone()
+        } else {
+            string(p.get("source"))
+        };
         let mut card = crate::local_tools::propose(
             data_dir,
             &string(p.get("tool")),
             p.get("args").unwrap_or(&json!({})),
             untrusted,
-            true,
-            &string(p.get("source")),
+            on_screen,
+            &card_source,
         );
         let auto = crate::local_tools::auto_run(data_dir, &card).await;
         if !auto.is_null() {
@@ -802,10 +872,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         }
         proposals.push(card);
     }
-    let actions = cleaned.get("actions").cloned().unwrap_or_else(|| json!([]));
-    let q = clarify::parse(&string(ex.get("text")));
-    let secrets: Vec<String> = keys.values().cloned().collect();
-    let sent = turns::record(&system_text, &context, history, &via, &secrets);
+    let q = clarify::parse(&text);
     let mut out = Map::new();
     let answer_text = string(q.get("text"));
     out.insert(
@@ -820,30 +887,37 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
             answer_text
         }),
     );
-    out.insert(
-        "memorized".to_owned(),
-        cleaned
-            .get("memorized")
-            .cloned()
-            .unwrap_or_else(|| json!([])),
-    );
-    out.insert(
-        "forgotten".to_owned(),
-        cleaned
-            .get("forgotten")
-            .cloned()
-            .unwrap_or_else(|| json!([])),
-    );
-    out.insert(
-        "memoryRefused".to_owned(),
-        cleaned.get("refused").cloned().unwrap_or_else(|| json!([])),
-    );
+    out.insert("memorized".to_owned(), memorized);
+    out.insert("forgotten".to_owned(), forgotten);
+    out.insert("memoryRefused".to_owned(), refused);
     out.insert("proposals".to_owned(), Value::Array(proposals));
     out.insert("actions".to_owned(), actions);
     out.insert("learn".to_owned(), json!([]));
     out.insert("learned".to_owned(), json!([]));
-    out.insert("reads".to_owned(), json!([]));
-    out.insert("tainted".to_owned(), json!(false));
+    out.insert(
+        "reads".to_owned(),
+        Value::Array(
+            reads_out
+                .iter()
+                .map(|x| {
+                    let mut o = Map::new();
+                    o.insert(
+                        "label".to_owned(),
+                        x.get("label").cloned().unwrap_or(json!("")),
+                    );
+                    o.insert(
+                        "error".to_owned(),
+                        x.get("error").cloned().unwrap_or(json!("")),
+                    );
+                    if x.get("tool").and_then(Value::as_str) == Some("pc-commande") {
+                        o.insert("kind".to_owned(), json!("commande"));
+                    }
+                    Value::Object(o)
+                })
+                .collect(),
+        ),
+    );
+    out.insert("tainted".to_owned(), json!(tainted));
     out.insert(
         "ask".to_owned(),
         q.get("ask").cloned().unwrap_or(Value::Null),
@@ -852,12 +926,11 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     out.insert("connect".to_owned(), Value::Null);
     out.insert("via".to_owned(), json!(via));
     out.insert("sent".to_owned(), json!(sent));
-    if r.get("cut").and_then(Value::as_bool) == Some(true) {
+    if cut {
         out.insert("cut".to_owned(), json!(true));
     }
-    let m = string(without_mood.get("mood"));
-    if !m.is_empty() {
-        out.insert("mood".to_owned(), json!(m));
+    if !mood_out.is_empty() {
+        out.insert("mood".to_owned(), json!(mood_out));
     }
     Value::Object(out)
 }
