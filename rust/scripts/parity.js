@@ -648,6 +648,14 @@ async function main() {
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
     await compare(fixture, "POST", "/api/learning/undo", { origin: true, body: { token: "nope" }, json: true });
 
+    // The Assistant (#251): the guards, the state and the options.
+    await compare(fixture, "GET", "/api/assistant/state", { json: true, name: "state without the page header" });
+    await compare(fixture, "GET", "/api/assistant/state", { headers: page, json: true });
+    await compare(fixture, "GET", "/api/assistant/options", { headers: page, json: true });
+    await compare(fixture, "POST", "/api/assistant/chat", { origin: true, body: { history: [{ role: "user", text: "Bonjour" }] }, json: true, name: "chat without the page header" });
+    await compare(fixture, "POST", "/api/assistant/context", { origin: true, body: { title: "x" }, json: true, name: "context with an origin" });
+    await compare(fixture, "POST", "/api/assistant/type", { origin: true, headers: page, body: { text: "Bonjour" }, json: true });
+
     // The update check (#20) and the release notes (#118). The setting is off and the cache is seeded,
     // so nothing reaches GitHub; "error" is masked (Node's startup check may have failed meanwhile).
     const version = require(path.join(ROOT, "package.json")).version;

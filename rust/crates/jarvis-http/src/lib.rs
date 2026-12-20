@@ -42,6 +42,7 @@ use jarvis_core::tools;
 use jarvis_core::turns;
 use jarvis_core::updater;
 use jarvis_core::version::version;
+use jarvis_core::window_context;
 use percent_encoding::percent_decode_str;
 use serde_json::{json, Map, Value};
 
@@ -356,6 +357,39 @@ fn page_view() -> &'static Mutex<String> {
     &VIEW
 }
 
+/// The models of the Assistant, its head and the casquettes of the agent (server.js `assistantOptions`).
+fn assistant_options(data_dir: &Path) -> Value {
+    let st = read_settings(data_dir);
+    let list: Vec<Value> = st
+        .get("chains")
+        .and_then(|c| c.get("assistant"))
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let models: Vec<Value> = list
+        .iter()
+        .map(|i| {
+            json!({
+                "provider": string(i.get("provider")),
+                "model": string(i.get("model")),
+                "label": jarvis_core::chat::label(&string(i.get("provider")), &string(i.get("baseUrl")), &string(i.get("model"))),
+            })
+        })
+        .collect();
+    let head = list.first();
+    json!({
+        "models": models,
+        "model": match head {
+            Some(h) => json!({ "provider": string(h.get("provider")), "model": string(h.get("model")) }),
+            None => Value::Null,
+        },
+        "casquettes": casquettes::for_agent(data_dir, "jarvis")
+            .iter()
+            .map(casquettes::badge)
+            .collect::<Vec<_>>(),
+    })
+}
+
 async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<Body> {
     let paths = &state.paths;
     let port = paths.port;
@@ -573,6 +607,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 })
                 .unwrap_or("")
                 .to_owned(),
+            overlay: String::new(),
+            untrusted: false,
+            on_screen: false,
         };
         let prepared = attachments::attach(&history, &att);
         return json_response(
@@ -621,6 +658,228 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         if path == "/api/learning/review" || path == "/api/learning/cleanup" {
             return json_response(&json!({ "skipped": "off" }));
+        }
+        return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // ---- the Assistant (#251): the captured window, its chat, its model ----
+    if path.starts_with("/api/assistant") {
+        if method == Method::POST && path == "/api/assistant/context" {
+            // from Jarvis.exe, never from a page
+            if headers.get(header::ORIGIN).is_some() {
+                return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+            }
+            let b = read_body(body, 16_000_000)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = window_context::from_launcher(&b);
+            match r.get("error").and_then(Value::as_str) {
+                Some(e) => window_context::fail(e),
+                None => {
+                    let ctx = r.get("ctx").cloned().unwrap_or_else(|| json!({}));
+                    window_context::put(&ctx);
+                }
+            }
+            return json_response(&json!({ "ok": true }));
+        }
+        if method == Method::GET && path == "/api/assistant/state" {
+            if headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
+                return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+            }
+            let mut st = window_context::state();
+            if let Some(o) = st.as_object_mut() {
+                o.insert("windows".to_owned(), json!(cfg!(windows)));
+            }
+            return json_response(&st);
+        }
+        if method == Method::GET && path == "/api/assistant/options" {
+            if headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
+                return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+            }
+            return json_response(&assistant_options(&paths.data_dir));
+        }
+        if method != Method::POST || !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        if path == "/api/assistant/forget" {
+            window_context::clear();
+            return json_response(&json!({ "ok": true }));
+        }
+        if path == "/api/assistant/settings" {
+            return json_response(&json!({ "ok": true }));
+        }
+        if path == "/api/assistant/open"
+            || path == "/api/assistant/dialogue"
+            || path == "/api/assistant/restore"
+        {
+            if !cfg!(windows) {
+                return json_response(&json!({ "ok": true, "popup": true }));
+            }
+            return json_response(
+                &json!({ "error": "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." }),
+            );
+        }
+        if path == "/api/assistant/capture" {
+            let shot = window_context::capture_desktop(15_000).await;
+            let r = if shot.get("error").is_some() {
+                shot
+            } else {
+                window_context::from_launcher(&shot)
+            };
+            if let Some(e) = r.get("error").and_then(Value::as_str) {
+                window_context::fail(e);
+                return json_response(&json!({ "error": e }));
+            }
+            let ctx = r.get("ctx").cloned().unwrap_or_else(|| json!({}));
+            window_context::put(&ctx);
+            return json_response(&json!({ "ok": true }));
+        }
+        if path == "/api/assistant/model" {
+            let m = b
+                .get("model")
+                .filter(|m| m.is_object())
+                .map(|m| {
+                    json!({
+                        "provider": string(m.get("provider")),
+                        "model": string(m.get("model")).chars().take(120).collect::<String>(),
+                    })
+                })
+                .filter(|m| {
+                    let p = string(m.get("provider"));
+                    (2..=20).contains(&p.len()) && p.chars().all(|c| c.is_ascii_lowercase())
+                });
+            let Some(m) = m else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Choisis un modèle de la liste." }),
+                );
+            };
+            let st = read_settings(&paths.data_dir);
+            let list = st
+                .get("chains")
+                .and_then(|c| c.get("assistant"))
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            save_settings(
+                &paths.data_dir,
+                &json!({ "chains": { "assistant": chain::pinned_first(list, Some(&m)) } }),
+            );
+            return json_response(&assistant_options(&paths.data_dir));
+        }
+        if path == "/api/assistant/type" {
+            let card = local_tools::propose(
+                &paths.data_dir,
+                "pc-fenetre",
+                &json!({ "texte": b.get("text").and_then(Value::as_str).unwrap_or("") }),
+                false,
+                true,
+                "",
+            );
+            return json_response(&card);
+        }
+        if path == "/api/assistant/chat" {
+            let ctx = window_context::get();
+            let hist_value = b.get("history").cloned().unwrap_or_else(|| json!([]));
+            let h = window_context::turn(
+                hist_value.as_array().map(Vec::as_slice).unwrap_or(&[]),
+                ctx.as_ref(),
+            );
+            if h.is_null() {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Message vide." }),
+                );
+            }
+            let history: Vec<Value> = h.as_array().cloned().unwrap_or_default();
+            let images = ctx.as_ref().is_some_and(|c| {
+                !string(c.get("image")).is_empty()
+                    || c.get("frames")
+                        .and_then(Value::as_array)
+                        .is_some_and(|f| !f.is_empty())
+            });
+            let (overlay, extra) = match ctx.as_ref() {
+                Some(c) => {
+                    let p = window_context::prompt(c, "");
+                    (string(p.get("system")), string(p.get("context")))
+                }
+                None => (
+                    String::new(),
+                    "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre.".to_owned(),
+                ),
+            };
+            let user_text = string(history.last().and_then(|m| m.get("text")));
+            // a simple order ("descends") is done without calling any AI (#528)
+            let fast = dialogue::quick_answer(&paths.data_dir, &user_text).await;
+            if !fast.is_null() {
+                let mut o = fast.as_object().cloned().unwrap_or_default();
+                o.insert(
+                    "agent".to_owned(),
+                    json!({ "id": "jarvis", "name": "Jarvis" }),
+                );
+                return json_response(&Value::Object(o));
+            }
+            let turn = dialogue::Turn {
+                app: "assistant".to_owned(),
+                agent_id: "jarvis".to_owned(),
+                extra,
+                images: json!(images),
+                casquette: b
+                    .get("casquette")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .chars()
+                    .take(40)
+                    .collect(),
+                user_text,
+                pinned: None,
+                session_id: b
+                    .get("session")
+                    .and_then(Value::as_str)
+                    .filter(|s| {
+                        (5..=40).contains(&s.len())
+                            && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+                    })
+                    .unwrap_or("")
+                    .to_owned(),
+                overlay,
+                untrusted: ctx.is_some(),
+                on_screen: true,
+            };
+            let turn_id = b
+                .get("turn")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
+            let r = turns::run(&turn_id, dialogue::answer(&paths.data_dir, &history, &turn)).await;
+            if let Some(e) = r.get("error") {
+                return json_response(&json!({
+                    "error": e,
+                    "errorCode": r.get("errorCode").cloned().unwrap_or(Value::Null),
+                }));
+            }
+            let out = window_context::parse_draft(&string(r.get("text")));
+            return json_response(&json!({
+                "text": out.get("text"),
+                "draft": out.get("draft"),
+                "agent": { "id": "jarvis", "name": "Jarvis" },
+                "via": r.get("via"),
+                "sent": r.get("sent"),
+                "ask": r.get("ask"),
+                "casquette": r.get("casquette"),
+                "proposals": r.get("proposals"),
+                "reads": r.get("reads"),
+                "learn": r.get("learn"),
+                "learned": r.get("learned"),
+                "memorized": r.get("memorized"),
+                "forgotten": r.get("forgotten"),
+                "memoryRefused": r.get("memoryRefused"),
+                "otherActions": r.get("actions").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false),
+                "mood": r.get("mood").cloned().unwrap_or(Value::Null),
+            }));
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }

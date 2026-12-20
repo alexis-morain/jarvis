@@ -114,6 +114,7 @@ pub const TOOLS: &[(&str, &str, bool, bool, &str, &str)] = &[
     ("pc-guide", "screen", false, false, "Montrer où cliquer", "app (facultatif : sinon la fenêtre active), etapes (liste de 1 à 8), suite (true si d'autres étapes viendront)"),
     ("pc-presse-papiers", "screen", true, false, "Lire le presse-papiers", "aucun"),
     ("pc-clavier", "input", false, false, "Clavier et clics dans une appli autorisée", "app, action (ecrire, touche, defiler, cliquer, remplir), texte, touche, numero, controle, sens"),
+    ("pc-fenetre", "input", false, true, "Écrire dans la fenêtre de l'Assistant", "texte"),
     ("pc-sequence", "sequence", false, false, "Séquence d'actions validée en une fois", "titre, etapes (liste de 2 à 15 étapes)"),
     ("pc-fichiers-lister", "files", true, false, "Lister un dossier", "dossier (dossier de fichiers autorisé ou sous-dossier)"),
     ("pc-fichiers-chercher", "files", true, false, "Chercher des fichiers", "dossier (facultatif), nom, extension, depuis"),
@@ -1197,6 +1198,19 @@ fn plan_raw(data_dir: &Path, tool: &str, args: &Value) -> Value {
     let Some(t) = tool_of(tool) else {
         return json!({ "error": "Action inconnue." });
     };
+    // Writing into the Assistant's window (#251): only Jarvis.exe knows the target window, and the
+    // "input" family must be allowed first.
+    if tool == "pc-fenetre" {
+        let s = read(data_dir);
+        if s.get("families")
+            .and_then(|f| f.get("input"))
+            .and_then(Value::as_bool)
+            != Some(true)
+        {
+            return json!({ "error": "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur." });
+        }
+        return json!({ "error": "Aucune fenêtre ciblée pour l'instant." });
+    }
     let s = read(data_dir);
     if s.get("enabled") != Some(&Value::Bool(true)) {
         return json!({ "error": OFF });

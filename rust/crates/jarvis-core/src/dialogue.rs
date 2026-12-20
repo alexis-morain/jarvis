@@ -634,6 +634,12 @@ pub struct Turn {
     pub pinned: Option<Value>,
     /// The conversation in progress (#218): its summary is kept in the session file.
     pub session_id: String,
+    /// What is added to the orders for this turn (the Assistant's window rules, an agent's).
+    pub overlay: String,
+    /// The turn carries outside data from the start (a captured window).
+    pub untrusted: bool,
+    /// The window Jarvis acts in: its actions are not "far" outside data.
+    pub on_screen: bool,
 }
 
 impl Default for Turn {
@@ -647,6 +653,9 @@ impl Default for Turn {
             user_text: String::new(),
             pinned: None,
             session_id: String::new(),
+            overlay: String::new(),
+            untrusted: false,
+            on_screen: false,
         }
     }
 }
@@ -693,8 +702,9 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     }
     overlay += &casquettes::prompt_section(data_dir, &turn.agent_id);
     let system_text = format!(
-        "{}{}",
+        "{}{}{}",
         system_prompt(data_dir, &settings, &turn.agent_id),
+        turn.overlay,
         overlay
     );
     let mut context = format!("{}{}", turn_context(data_dir, &settings), turn.extra);
@@ -711,7 +721,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     let mut last_words = turn.user_text.clone();
     // Outside data already in the turn (an attached file, a meeting note): what the model wants to
     // keep then goes through a card (#493)
-    let mut outside_data = !turn.extra.is_empty();
+    let mut outside_data = !turn.extra.is_empty() || turn.untrusted;
     {
         let (mlist, mread) = meeting_context::list_and_read(data_dir);
         let d = meeting_context::detect(&turn.user_text, &mlist);
@@ -951,7 +961,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         }
         let own_untrusted = p.get("untrusted").and_then(Value::as_bool).unwrap_or(false);
         let untrusted = tainted || own_untrusted;
-        let on_screen = !tainted && !own_untrusted;
+        let on_screen = !(tainted && !turn.on_screen) && !own_untrusted;
         let card_source = if tainted {
             source.clone()
         } else {
