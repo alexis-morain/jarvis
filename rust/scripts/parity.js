@@ -225,6 +225,20 @@ async function main() {
     writeData(dataRust, "MES_CLES.txt", "OPENAI_API_KEY=sk-test\n");
     await compare(fixture, "GET", "/api/status", { json: true, name: "saved chain with key" });
 
+    // The older backup-AI form (/api/chain) and the AI service in use (/api/provider).
+    await compare(fixture, "GET", "/api/chain", { json: true });
+    await compare(fixture, "GET", "/api/provider", { json: true });
+    await compare(fixture, "PUT", "/api/chain", { origin: true, body: { chat: [] }, json: true, name: "empty chain" });
+    await compare(fixture, "PUT", "/api/chain", { origin: true, body: { transcription: [{ provider: "custom", baseUrl: "nope" }] }, json: true, name: "custom without url" });
+    await compare(fixture, "PUT", "/api/chain", { origin: true, body: { keys: { nope: "abcdefgh" } }, json: true, name: "unknown provider key" });
+    await compare(fixture, "PUT", "/api/chain", { origin: true, body: { keys: { groq: "abc" } }, json: true, name: "short key" });
+    await compare(fixture, "PUT", "/api/chain", { origin: true, body: { chat: [{ provider: "groq", model: "m" }] }, json: true, name: "save chat chain" });
+    await compare(fixture, "GET", "/api/chain", { json: true, name: "after chat chain" });
+    await compare(fixture, "PUT", "/api/chain", { origin: true, body: { transcription: [{ provider: "groq", model: "whisper-large-v3" }] }, json: true, name: "save transcription chain" });
+    await compare(fixture, "PUT", "/api/chain", { origin: true, body: { keys: { groq: "gsk_abcdefgh" } }, json: true, name: "save groq key" });
+    await compare(fixture, "GET", "/api/chain", { json: true, name: "after chains and key" });
+    await compare(fixture, "GET", "/api/provider", { json: true, name: "after chains and key" });
+
     // Settings, prompts and profile source (step #602).
     await compare(fixture, "GET", "/api/settings", { json: true, name: "default settings" });
     await compare(fixture, "PUT", "/api/settings", { origin: true, body: { preferences: "Réponses courtes", language: "en" }, json: true });

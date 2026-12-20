@@ -9,11 +9,13 @@ use jarvis_core::activity;
 use jarvis_core::agenda::Agenda;
 use jarvis_core::backup::{Backup, Places};
 use jarvis_core::casquettes;
+use jarvis_core::chain;
 use jarvis_core::connectors;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::feedback;
 use jarvis_core::focus;
 use jarvis_core::history_search;
+use jarvis_core::keys::read_keys;
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
 use jarvis_core::mcp_oauth;
@@ -429,6 +431,48 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     // Providers: the list of AI services the Settings offer (#603).
     if method == Method::GET && path == "/api/providers" {
         return json_response(&providers::public_list());
+    }
+
+    // The older backup-AI form (/api/chain): the chat and transcription lists, grouped by provider.
+    if path == "/api/chain" {
+        if method == Method::GET {
+            let st = read_settings(&paths.data_dir);
+            let keys = read_keys(&paths.data_dir);
+            return json_response(&chain::state(&st, &keys));
+        }
+        if method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = chain::save(&paths.data_dir, &b);
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    // The AI service in use (Settings > AI): GET only, the PUT needs the model lists from the network.
+    if method == Method::GET && path == "/api/provider" {
+        let st = read_settings(&paths.data_dir);
+        let keys = read_keys(&paths.data_dir);
+        let mut has_key = serde_json::Map::new();
+        for p in providers::PROVIDERS.iter() {
+            let has = !p.key_name.is_empty() && keys.get(p.key_name).is_some_and(|k| !k.is_empty());
+            has_key.insert(p.id.to_owned(), json!(has));
+        }
+        return json_response(&json!({
+            "provider": st.get("provider").cloned().unwrap_or_else(|| json!("gemini")),
+            "baseUrl": st.get("baseUrl").cloned().unwrap_or_else(|| json!("")),
+            "providers": providers::public_list(),
+            "hasKey": has_key,
+        }));
     }
 
     // Models of the Dialogue app: "Refaire avec…" (#514).

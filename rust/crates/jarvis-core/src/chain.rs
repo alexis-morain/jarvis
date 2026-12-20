@@ -597,12 +597,16 @@ pub fn to_old_chain(list: &[Value]) -> Value {
         let provider_id = string(item.get("provider"));
         let base = string(item.get("baseUrl"));
         let model = string(item.get("model"));
-        if let Some(last) = out.iter_mut().find(|last| {
+        // Only the previous entry is merged, like chain.js (a repeated provider starts a new group).
+        let same = out.last().is_some_and(|last| {
             string(last.get("provider")) == provider_id && string(last.get("baseUrl")) == base
-        }) {
-            if !model.is_empty() {
-                if let Some(models) = last.get_mut("models").and_then(Value::as_array_mut) {
-                    models.push(Value::String(model));
+        });
+        if same {
+            if let Some(last) = out.last_mut() {
+                if !model.is_empty() {
+                    if let Some(models) = last.get_mut("models").and_then(Value::as_array_mut) {
+                        models.push(Value::String(model));
+                    }
                 }
             }
             continue;
@@ -738,4 +742,189 @@ pub fn chat_head_defaults(provider_id: &str) -> String {
 
 pub fn truncate_model_name(name: &str) -> String {
     truncate_chars(name, 200)
+}
+
+/// The chat providers that have default models (chain.js CHAT_DEFAULTS).
+pub const CHAT_IDS: [&str; 4] = ["gemini", "groq", "claude-sub", "openai-sub"];
+/// The services that can transcribe audio (chain.js STT_DEFAULTS).
+pub const STT_IDS: [&str; 6] = ["gemini", "groq", "openai", "mistral", "custom", "local"];
+
+fn defaults_map(ids: &[&str], defaults: fn(&str) -> &'static [&'static str]) -> Value {
+    let mut out = Map::new();
+    for id in ids {
+        out.insert((*id).to_owned(), json!(defaults(id)));
+    }
+    Value::Object(out)
+}
+
+/// Today's date, in local time, as the page shows it (server.js `today`).
+pub fn today() -> String {
+    chrono::Local::now().format("%Y-%m-%d").to_string()
+}
+
+/// The older backup-AI form (/api/chain): the chat and transcription lists grouped by provider.
+pub fn state(settings: &Value, keys: &HashMap<String, String>) -> Value {
+    let mut has_key = Map::new();
+    for p in providers::PROVIDERS.iter() {
+        let has = !p.key_name.is_empty() && keys.get(p.key_name).is_some_and(|k| !k.is_empty());
+        has_key.insert(p.id.to_owned(), json!(has));
+    }
+    let chains = settings.get("chains").cloned().unwrap_or_else(|| json!({}));
+    let list_of = |usage: &str| {
+        chains
+            .get(usage)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let chat = list_of("chat");
+    let transcription = list_of("transcription");
+    json!({
+        "day": today(),
+        "providers": providers::public_list(),
+        "transcriptionProviders": STT_IDS,
+        "defaults": {
+            "chat": defaults_map(&CHAT_IDS, chat_defaults),
+            "transcription": defaults_map(&STT_IDS, stt_defaults),
+        },
+        "hasKey": has_key,
+        "hasTranscriptionKey": keys.get("TRANSCRIPTION_API_KEY").is_some_and(|k| !k.is_empty()),
+        "chat": to_old_chain(&chat),
+        "transcription": to_old_chain(&transcription),
+    })
+}
+
+fn url_re() -> regex::Regex {
+    regex::Regex::new(r#"(?i)^https?://[^\s"'<>]{3,300}$"#).unwrap()
+}
+
+fn key_re() -> regex::Regex {
+    regex::Regex::new(r"^[\x21-\x7e]{8,400}$").unwrap()
+}
+
+/// Saves the keys the page sent; `Some(error)` when one is refused (server.js `saveKeys`).
+fn save_keys(data_dir: &std::path::Path, keys: Option<&Value>) -> Option<Value> {
+    let mut to_save: Vec<(String, String)> = Vec::new();
+    if let Some(map) = keys.and_then(Value::as_object) {
+        for (id, raw) in map {
+            let key = match raw {
+                Value::String(s) => s.trim().to_owned(),
+                Value::Null => String::new(),
+                other => other.to_string().trim().to_owned(),
+            };
+            if key.is_empty() {
+                continue;
+            }
+            let name = if id == "transcription" {
+                "TRANSCRIPTION_API_KEY".to_owned()
+            } else {
+                match providers::get(id) {
+                    Some(p) if !p.key_name.is_empty() => p.key_name.to_owned(),
+                    _ => return Some(json!({ "error": "Fournisseur inconnu." })),
+                }
+            };
+            if !key_re().is_match(&key) {
+                return Some(
+                    json!({ "error": "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." }),
+                );
+            }
+            to_save.push((name, key));
+        }
+    }
+    for (name, key) in to_save {
+        crate::keys::save_key(data_dir, &name, &key);
+    }
+    None
+}
+
+/// Saves the chat and transcription lists and the keys (/api/chain PUT, server.js `saveChain`).
+pub fn save(data_dir: &std::path::Path, body: &Value) -> Value {
+    let mut chains = Map::new();
+    for kind in ["chat", "transcription"] {
+        let Some(value) = body.get(kind) else {
+            continue;
+        };
+        if value.as_array().is_some_and(|a| {
+            a.iter().any(|e| {
+                e.get("provider").and_then(Value::as_str) == Some("custom")
+                    && !url_re().is_match(e.get("baseUrl").and_then(Value::as_str).unwrap_or(""))
+            })
+        }) {
+            return json!({ "error": "Indique l'adresse du service (elle commence par http:// ou https://, souvent terminée par /v1)." });
+        }
+        let list = from_old_entries(kind, Some(value));
+        if list.is_empty() {
+            return json!({ "error": "Garde au moins une IA dans la liste." });
+        }
+        chains.insert(kind.to_owned(), Value::Array(list));
+    }
+    if let Some(err) = save_keys(data_dir, body.get("keys")) {
+        return err;
+    }
+    crate::settings::save_settings(data_dir, &json!({ "chains": Value::Object(chains) }));
+    let st = crate::settings::read_settings(data_dir);
+    let keys = crate::keys::read_keys(data_dir);
+    let mut out = Map::new();
+    out.insert("ok".to_owned(), json!(true));
+    if let Value::Object(s) = state(&st, &keys) {
+        for (k, v) in s {
+            out.insert(k, v);
+        }
+    }
+    Value::Object(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn groups_the_old_chain_like_the_page() {
+        let list = vec![
+            json!({ "provider": "groq", "model": "a" }),
+            json!({ "provider": "groq", "model": "b" }),
+            json!({ "provider": "gemini", "model": "c" }),
+            json!({ "provider": "groq", "model": "d" }),
+        ];
+        let old = to_old_chain(&list);
+        assert_eq!(old.as_array().unwrap().len(), 3);
+        assert_eq!(old[0]["models"], json!(["a", "b"]));
+        assert_eq!(old[2]["models"], json!(["d"]));
+        assert_eq!(old[0]["cap"], 0);
+    }
+
+    #[test]
+    fn saves_and_refuses_a_chain() {
+        let d = std::env::temp_dir().join(format!("jarvis-chain-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        assert!(save(&d, &json!({ "chat": [] })).get("error").is_some());
+        assert!(save(
+            &d,
+            &json!({ "transcription": [{ "provider": "custom", "baseUrl": "nope" }] })
+        )
+        .get("error")
+        .is_some());
+        assert_eq!(
+            save(&d, &json!({ "keys": { "nope": "abcdefgh" } }))["error"],
+            "Fournisseur inconnu."
+        );
+        assert!(save(&d, &json!({ "keys": { "groq": "abc" } }))
+            .get("error")
+            .is_some());
+        let r = save(
+            &d,
+            &json!({ "chat": [{ "provider": "groq", "model": "m" }] }),
+        );
+        assert_eq!(r["ok"], true);
+        assert_eq!(r["hasKey"]["groq"], false);
+        let r = save(&d, &json!({ "keys": { "groq": "abcdefgh12345" } }));
+        assert_eq!(r["hasKey"]["groq"], true);
+        assert_eq!(r["chat"][0]["provider"], "groq");
+        assert_eq!(
+            r["defaults"]["transcription"]["groq"],
+            json!(["whisper-large-v3-turbo", "whisper-large-v3"])
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
