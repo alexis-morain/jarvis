@@ -14,6 +14,7 @@ use jarvis_core::feedback;
 use jarvis_core::history_search;
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
+use jarvis_core::mcp_oauth;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
 use jarvis_core::open_url;
 use jarvis_core::paths::JarvisPaths;
@@ -850,6 +851,117 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&json!({ "items": activity::read(&paths.data_dir, 2000) }));
     }
 
+    // The browser comes back from a service's consent page (#545): the state, known only to
+    // mcp-oauth.js, proves Jarvis asked for it.
+    if path == "/oauth/callback" && method == Method::GET {
+        let mut params: std::collections::HashMap<String, String> =
+            std::collections::HashMap::new();
+        for part in query.split('&') {
+            if let Some((k, v)) = part.split_once('=') {
+                params.insert(
+                    percent_decode_str(k).decode_utf8_lossy().into_owned(),
+                    percent_decode_str(&v.replace('+', " "))
+                        .decode_utf8_lossy()
+                        .into_owned(),
+                );
+            }
+        }
+        let state = params.get("state").cloned().unwrap_or_default();
+        let (ok, name, error) = match mcp_oauth::finish(&params).await {
+            Ok(f) => {
+                let r = mcp::save_connection(
+                    &paths.data_dir,
+                    &f.target,
+                    &f.oauth,
+                    &f.secret,
+                    &f.tokens,
+                )
+                .await;
+                match r.get("error").and_then(Value::as_str) {
+                    Some(e) => {
+                        mcp_oauth::mark_error(&state, e);
+                        (false, String::new(), e.to_owned())
+                    }
+                    None => {
+                        let id = r.get("id").and_then(Value::as_str).unwrap_or("");
+                        mcp_oauth::mark_done(&state, id);
+                        (
+                            true,
+                            r.get("name")
+                                .and_then(Value::as_str)
+                                .unwrap_or("")
+                                .to_owned(),
+                            String::new(),
+                        )
+                    }
+                }
+            }
+            Err(e) => {
+                mcp_oauth::mark_error(&state, &e.message);
+                (false, String::new(), e.message)
+            }
+        };
+        let fr = read_settings(&paths.data_dir)
+            .get("language")
+            .and_then(Value::as_str)
+            == Some("fr");
+        let title = if ok {
+            if fr {
+                format!("{name} est connecté")
+            } else {
+                format!("{name} is connected")
+            }
+        } else if fr {
+            "La connexion n'a pas abouti".to_owned()
+        } else {
+            "The connection did not go through".to_owned()
+        };
+        let text = if ok {
+            if fr {
+                "Tu peux fermer cet onglet et revenir dans Jarvis.".to_owned()
+            } else {
+                "You can close this tab and go back to Jarvis.".to_owned()
+            }
+        } else if fr {
+            error
+        } else {
+            "Go back to Jarvis and try again.".to_owned()
+        };
+        let esc = |s: &str| {
+            s.replace('&', "&amp;")
+                .replace('<', "&lt;")
+                .replace('>', "&gt;")
+                .replace('"', "&quot;")
+        };
+        let html = format!(
+            "<!DOCTYPE html><html lang=\"{}\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Jarvis</title><body style=\"font:17px/1.5 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:16px;background:#fbfaff;color:#1f1835;text-align:center\"><main><h1 style=\"font-weight:600;font-size:26px;color:#5a2fd6\">{}</h1><p>{}</p></main></body></html>",
+            if fr { "fr" } else { "en" },
+            esc(&title),
+            esc(&text)
+        );
+        let mut res = Response::new(Body::from(html));
+        *res.status_mut() = if ok {
+            StatusCode::OK
+        } else {
+            StatusCode::BAD_REQUEST
+        };
+        res.headers_mut().insert(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("text/html; charset=utf-8"),
+        );
+        res.headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        res.headers_mut().insert(
+            header::REFERRER_POLICY,
+            HeaderValue::from_static("no-referrer"),
+        );
+        res.headers_mut().insert(
+            header::CONTENT_SECURITY_POLICY,
+            HeaderValue::from_static("default-src 'none'; style-src 'unsafe-inline'"),
+        );
+        return res;
+    }
+
     // The user's tools (tools.js): the catalogue, the Brevo sender and a confirmed run.
     if path == "/api/tools" && method == Method::GET {
         return json_response(&tools::list(&paths.data_dir));
@@ -1076,12 +1188,33 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
-        if path == "/api/mcp/connect" || path.starts_with("/api/mcp/connect/") {
-            // The one-click OAuth connection is not ported yet.
-            return json_status(
-                StatusCode::NOT_IMPLEMENTED,
-                &json!({ "error": "Pas encore disponible en Rust." }),
-            );
+        if path == "/api/mcp/connect" {
+            if method == Method::POST {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                let redirect = format!("http://127.0.0.1:{port}/oauth/callback");
+                let r = mcp::start_connection(&paths.data_dir, &b, &redirect).await;
+                return mcp_out(&paths.data_dir, r);
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if let Some(state) = path.strip_prefix("/api/mcp/connect/") {
+            if method == Method::GET && (20..=60).contains(&state.len()) {
+                let mut out = mcp_oauth::progress(state);
+                if let Some(o) = out.as_object_mut() {
+                    o.insert(
+                        "servers".into(),
+                        Value::Array(
+                            mcp::list(&paths.data_dir)
+                                .into_iter()
+                                .map(Value::Object)
+                                .collect(),
+                        ),
+                    );
+                }
+                return json_response(&out);
+            }
         }
         let id = path.strip_prefix("/api/mcp/").unwrap_or("");
         let (id, test) = match id.strip_suffix("/test") {

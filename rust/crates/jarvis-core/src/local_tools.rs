@@ -2887,9 +2887,9 @@ mod tests {
     fn cleans_folders_apps_and_never_lists() {
         assert!(clean_folders(&json!(["/", "C:\\"])).is_empty());
         let apps = clean_apps(&json!([
-            { "name": "Excel", "exe": "C:\\Program Files\\Excel\\excel.exe" },
-            { "name": "Bad", "exe": "C:\\x\\cmd.exe" },
-            { "name": "Script", "exe": "C:\\x\\run.bat" }
+            { "name": "Excel", "exe": "/apps/excel.exe" },
+            { "name": "Bad", "exe": "/x/cmd.exe" },
+            { "name": "Script", "exe": "/x/run.bat" }
         ]));
         assert_eq!(apps.len(), 1);
         assert_eq!(apps[0]["name"], "Excel");

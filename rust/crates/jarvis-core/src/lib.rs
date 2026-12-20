@@ -22,6 +22,7 @@ pub mod mailer;
 pub mod mcp;
 pub mod mcp_client;
 pub mod mcp_import;
+pub mod mcp_oauth;
 pub mod memory;
 pub mod open_url;
 pub mod paths;

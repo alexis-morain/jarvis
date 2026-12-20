@@ -879,7 +879,13 @@ fn secret_values(data_dir: &Path, s: &Map<String, Value>, kind: &str) -> Vec<(St
 async fn connect_server(data_dir: &Path, s: &Map<String, Value>) -> Result<Client, McpError> {
     if s.get("transport").and_then(Value::as_str) == Some("http") {
         let url = s.get("url").and_then(Value::as_str).unwrap_or("");
-        let headers = secret_values(data_dir, s, "HEADER");
+        let mut headers = secret_values(data_dir, s, "HEADER");
+        if s.get("oauth").is_some() {
+            let id = s.get("id").and_then(Value::as_str).unwrap_or("");
+            if let Ok(t) = access_token(data_dir, id, false).await {
+                headers.push(("Authorization".to_owned(), format!("Bearer {t}")));
+            }
+        }
         let mut c = HttpClient::new(url, &headers, Duration::from_secs(30));
         c.connect().await?;
         Ok(Client::Http(c))
@@ -1887,6 +1893,278 @@ pub fn import_selected(data_dir: &Path, keys: &Value) -> Value {
         }
     }
     json!({ "ok": true, "added": added, "errors": errors })
+}
+
+// ---- one-click connection (mcp-oauth.js, #545) ----
+
+/// The MES_CLES.txt name of an OAuth token.
+fn token_key(id: &str, k: &str) -> String {
+    secret_name(id, "OAUTH", k)
+}
+
+fn b64_long(v: &str) -> String {
+    use base64::Engine;
+    format!(
+        "b64:{}",
+        base64::engine::general_purpose::STANDARD.encode(v.as_bytes())
+    )
+}
+
+fn save_tokens(data_dir: &Path, id: &str, t: &Value) {
+    let access = t.get("access").and_then(Value::as_str).unwrap_or("");
+    save_key(data_dir, &token_key(id, "ACCESS"), &b64_long(access));
+    if let Some(r) = t.get("refresh").and_then(Value::as_str) {
+        if !r.is_empty() {
+            save_key(data_dir, &token_key(id, "REFRESH"), &b64_long(r));
+        }
+    }
+}
+
+fn set_oauth_field(data_dir: &Path, id: &str, key: &str, value: Value) {
+    let mut servers = read(data_dir);
+    if let Some(s) = servers
+        .iter_mut()
+        .find(|s| s.get("id").and_then(Value::as_str) == Some(id))
+    {
+        if let Some(o) = s.get_mut("oauth").and_then(Value::as_object_mut) {
+            o.insert(key.to_owned(), value);
+            write(data_dir, &servers);
+        }
+    }
+}
+
+/// Starts a one-click connection; returns the address to open.
+pub async fn start_connection(data_dir: &Path, body: &Value, redirect: &str) -> Value {
+    let b = body.as_object().cloned().unwrap_or_default();
+    let (target, url) = if let Some(id) = b.get("id").and_then(Value::as_str) {
+        let servers = read(data_dir);
+        let Some(s) = servers.iter().find(|s| {
+            s.get("id").and_then(Value::as_str) == Some(id)
+                && s.get("transport").and_then(Value::as_str) == Some("http")
+        }) else {
+            return json!({ "error": "Serveur MCP introuvable.", "status": 404 });
+        };
+        (
+            json!({ "id": id }),
+            s.get("url")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned(),
+        )
+    } else {
+        let service = b.get("service").and_then(Value::as_str).unwrap_or("");
+        let Some((sid, name, surl)) = crate::services::get(service) else {
+            return json!({ "error": "Service inconnu." });
+        };
+        (
+            json!({ "service": sid, "name": name, "url": surl }),
+            surl.to_owned(),
+        )
+    };
+    match crate::mcp_oauth::start(&url, redirect, &target).await {
+        Ok(r) => {
+            let mut out = json!({ "ok": true });
+            if let Some(o) = r.as_object() {
+                for (k, v) in o {
+                    out[k] = v.clone();
+                }
+            }
+            out
+        }
+        Err(e) => json!({ "error": e.message }),
+    }
+}
+
+/// Saves a server connected in one click, then lists its tools.
+pub async fn save_connection(
+    data_dir: &Path,
+    target: &Value,
+    oauth: &Value,
+    secret: &str,
+    tokens: &Value,
+) -> Value {
+    let mut d = read(data_dir);
+    if let Some(service) = target.get("service").and_then(Value::as_str) {
+        for x in d.iter_mut() {
+            if x.get("oauth").is_none()
+                && x.get("enabled") != Some(&Value::Bool(false))
+                && service_id_of(x) == service
+            {
+                x.insert("enabled".into(), Value::Bool(false));
+                let name: String = x
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .chars()
+                    .take(40)
+                    .collect();
+                x.insert(
+                    "name".into(),
+                    Value::String(format!("{name} (ancienne clé)")),
+                );
+            }
+        }
+        write(data_dir, &d);
+    }
+    let target_id = target.get("id").and_then(Value::as_str).unwrap_or("");
+    let mut s = if !target_id.is_empty() {
+        let Some(s) = d
+            .iter()
+            .find(|x| x.get("id").and_then(Value::as_str) == Some(target_id))
+            .cloned()
+        else {
+            return json!({ "error": "Serveur MCP introuvable." });
+        };
+        s
+    } else {
+        let base_name = target
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned();
+        let mut name = base_name.clone();
+        let mut n = 2;
+        while d.iter().any(|x| {
+            x.get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_lowercase()
+                == name.to_lowercase()
+        }) {
+            name = format!("{base_name} {n}");
+            n += 1;
+        }
+        let body = json!({
+            "name": name,
+            "transport": "http",
+            "url": target.get("url").cloned().unwrap_or(json!("")),
+        });
+        match create(data_dir, &body) {
+            Ok(r) => {
+                let id = r
+                    .get("server")
+                    .and_then(|s| s.get("id"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned();
+                d = read(data_dir);
+                let mut s = d
+                    .iter()
+                    .find(|x| x.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                    .cloned()
+                    .unwrap_or_default();
+                if let Some(service) = target.get("service").and_then(Value::as_str) {
+                    s.insert("service".into(), json!(service));
+                }
+                s
+            }
+            Err(e) => return json!({ "error": e }),
+        }
+    };
+    let mut o = oauth.clone();
+    if let Some(exp) = tokens.get("expiresAt") {
+        o["expiresAt"] = exp.clone();
+    }
+    s.insert("oauth".into(), o);
+    s.insert("error".into(), json!(""));
+    let id = s.get("id").and_then(Value::as_str).unwrap_or("").to_owned();
+    if !secret.is_empty() {
+        save_key(data_dir, &token_key(&id, "SECRET"), &b64_long(secret));
+    } else {
+        remove_key(data_dir, &token_key(&id, "SECRET"));
+    }
+    remove_key(data_dir, &token_key(&id, "REFRESH"));
+    save_tokens(data_dir, &id, tokens);
+    if let Some(x) = d
+        .iter_mut()
+        .find(|x| x.get("id").and_then(Value::as_str) == Some(id.as_str()))
+    {
+        *x = s.clone();
+    } else {
+        d.push(s.clone());
+    }
+    write(data_dir, &d);
+    let t = test(data_dir, &id).await;
+    if let Some(e) = t.get("error").and_then(Value::as_str) {
+        return json!({ "error": e });
+    }
+    json!({ "id": id, "name": s.get("name").and_then(Value::as_str).unwrap_or("") })
+}
+
+/// The current access token of a server, renewing it when needed.
+pub async fn access_token(data_dir: &Path, id: &str, renew: bool) -> Result<String, McpError> {
+    let servers = read(data_dir);
+    let Some(s) = servers
+        .iter()
+        .find(|s| s.get("id").and_then(Value::as_str) == Some(id))
+    else {
+        return Err(McpError::new(
+            "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+            "auth",
+        ));
+    };
+    let keys = read_keys(data_dir);
+    let oauth = s.get("oauth").cloned().unwrap_or(Value::Null);
+    if oauth.is_null()
+        || oauth
+            .get("expired")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    {
+        return Err(McpError::new(
+            "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+            "auth",
+        ));
+    }
+    let token = decode(
+        keys.get(&token_key(id, "ACCESS"))
+            .map(String::as_str)
+            .unwrap_or(""),
+    );
+    let expires_at = oauth.get("expiresAt").and_then(Value::as_i64).unwrap_or(0);
+    if !renew && !token.is_empty() && !(expires_at > 0 && expires_at - now_ms() < 60000) {
+        return Ok(token);
+    }
+    let refresh_token = decode(
+        keys.get(&token_key(id, "REFRESH"))
+            .map(String::as_str)
+            .unwrap_or(""),
+    );
+    if refresh_token.is_empty() {
+        set_oauth_field(data_dir, id, "expired", json!(true));
+        return Err(McpError::new(
+            "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+            "auth",
+        ));
+    }
+    let secret = decode(
+        keys.get(&token_key(id, "SECRET"))
+            .map(String::as_str)
+            .unwrap_or(""),
+    );
+    match crate::mcp_oauth::refresh(&oauth, &secret, &refresh_token).await {
+        Ok(t) => {
+            save_tokens(data_dir, id, &t);
+            if let Some(exp) = t.get("expiresAt") {
+                set_oauth_field(data_dir, id, "expiresAt", exp.clone());
+            }
+            Ok(t.get("access")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned())
+        }
+        Err(e) => {
+            if e.code == "network" {
+                Err(McpError::new(e.message, "network"))
+            } else {
+                set_oauth_field(data_dir, id, "expired", json!(true));
+                Err(McpError::new(
+                    "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+                    "auth",
+                ))
+            }
+        }
+    }
 }
 
 #[cfg(test)]
