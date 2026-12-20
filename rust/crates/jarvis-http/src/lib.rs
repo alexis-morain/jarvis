@@ -612,8 +612,67 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
-
-    // The AI service in use (Settings > AI): GET only, the PUT needs the model lists from the network.
+    if method == Method::GET && path == "/api/chain/models" {
+        let kind = if query_param(&query, "kind") == "transcription" {
+            "transcription"
+        } else {
+            "chat"
+        };
+        let provider = query_param(&query, "provider");
+        let base_url = query_param(&query, "baseUrl");
+        let keys = read_keys(&paths.data_dir);
+        return json_response(&providers::chain_models(kind, &provider, &base_url, &keys).await);
+    }
+    // The models of the AI service in use (Settings > AI).
+    if method == Method::GET && path == "/api/models" {
+        let st = read_settings(&paths.data_dir);
+        let keys = read_keys(&paths.data_dir);
+        let provider = string(st.get("provider"));
+        if provider != "gemini" {
+            let Some(p) = providers::get(&provider) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Fournisseur inconnu." }),
+                );
+            };
+            let key = keys.get(p.key_name).cloned().unwrap_or_default();
+            let base = string(st.get("baseUrl"));
+            match providers::list_models(&provider, &base, &key, false).await {
+                Ok(models) => {
+                    let model = string(st.get("model"));
+                    let label = if model != "auto" {
+                        model
+                    } else {
+                        chain::chat_defaults(&provider)
+                            .first()
+                            .copied()
+                            .unwrap_or("")
+                            .to_owned()
+                    };
+                    return json_response(
+                        &json!({ "models": models, "label": label, "provider": p.name }),
+                    );
+                }
+                Err(e) => {
+                    return json_response(
+                        &json!({ "models": [], "label": "", "provider": p.name, "error": e }),
+                    );
+                }
+            }
+        }
+        let api_key = keys.get("GEMINI_API_KEY").cloned().unwrap_or_default();
+        let models = if api_key.is_empty() {
+            Vec::new()
+        } else {
+            providers::gemini_models(&api_key).await
+        };
+        let model = string(st.get("model"));
+        return json_response(&json!({
+            "models": models,
+            "label": if model != "auto" { model } else { String::new() },
+            "provider": "Gemini",
+        }));
+    }
     if method == Method::GET && path == "/api/provider" {
         let st = read_settings(&paths.data_dir);
         let keys = read_keys(&paths.data_dir);
@@ -1322,6 +1381,50 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return json_response(&json!({ "ok": true }));
     }
+    // An agent called by its name (#247): one line in jarvis.log, never what was said.
+    if method == Method::POST && path == "/api/wake-log" {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let id = string(b.get("agent"));
+        let valid = id.len() >= 3
+            && id.len() <= 30
+            && id
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+        let who = if valid {
+            agent_roster(&paths.data_dir)
+                .into_iter()
+                .find(|a| a.id == id)
+        } else {
+            None
+        };
+        let Some(who) = who else {
+            return json_status(
+                StatusCode::BAD_REQUEST,
+                &json!({ "error": "Agent introuvable." }),
+            );
+        };
+        let via = if string(b.get("via")) == "mains libres" {
+            "mains libres"
+        } else {
+            "nom"
+        };
+        let name: String = who
+            .name
+            .replace(['\r', '\n'], " ")
+            .chars()
+            .take(40)
+            .collect();
+        jarvis_core::wake_log::wake_log(
+            &paths.data_dir,
+            &format!("Mot d'appel reconnu : {id} ({name}), {via}"),
+        );
+        return json_response(&json!({ "ok": true }));
+    }
 
     // Agenda (iCal feed; the URL stays in agenda.json).
     if method == Method::GET && path == "/api/agenda" {
@@ -1420,6 +1523,21 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+    // Choosing the notes folder (Settings > Meetings): the picker of this computer.
+    if method == Method::POST && path == "/api/notes-folder/pick" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let start = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let title = string(b.get("title"));
+        let env: std::collections::HashMap<String, String> = std::env::vars().collect();
+        let r = tokio::task::spawn_blocking(move || {
+            jarvis_core::app_code::pick_folder(&start, &title, false, &env)
+        })
+        .await
+        .unwrap_or_else(|_| json!({ "unsupported": true }));
+        return json_response(&r);
     }
 
     // ---- App Code (#344, #457, #549): harnesses, sessions held in their terminals ----

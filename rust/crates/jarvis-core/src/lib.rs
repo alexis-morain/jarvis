@@ -62,4 +62,5 @@ pub mod turns;
 pub mod updater;
 pub mod usage;
 pub mod version;
+pub mod wake_log;
 pub mod window_context;

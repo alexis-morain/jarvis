@@ -680,6 +680,13 @@ async function main() {
     await compare(fixture, "POST", "/api/code/hook", { body: {}, name: "hook without a token" });
     await compare(fixture, "POST", "/api/code/hook", { origin: true, body: {}, name: "hook with an origin" });
 
+    // An agent called by its name (#247), and the model list of a service (Settings > AI).
+    await compare(fixture, "POST", "/api/wake-log", { body: { agent: "jarvis" }, json: true, name: "wake-log without the page header" });
+    await compare(fixture, "POST", "/api/wake-log", { origin: true, body: { agent: "nope" }, json: true, name: "unknown agent" });
+    await compare(fixture, "POST", "/api/wake-log", { origin: true, body: { agent: "jarvis", via: "mains libres" }, json: true });
+    await compare(fixture, "GET", "/api/chain/models?provider=nope", { json: true, name: "unknown provider" });
+    await compare(fixture, "GET", "/api/chain/models?kind=transcription&provider=local", { json: true, name: "local transcription" });
+
     // Learning (#221): an expired card and an unknown undo token.
     await compare(fixture, "POST", "/api/learning/decide", { origin: true, body: { id: "nope", accept: true }, json: true });
     await compare(fixture, "POST", "/api/learning/undo", { origin: true, body: { token: "nope" }, json: true });

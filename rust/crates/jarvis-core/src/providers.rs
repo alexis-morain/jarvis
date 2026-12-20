@@ -274,3 +274,302 @@ pub fn cli_models(id: &str) -> Vec<&'static str> {
         _ => Vec::new(),
     }
 }
+
+fn url_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r"^https?://").unwrap()
+}
+
+fn audio_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r"(?i)whisper|voxtral|transcribe").unwrap()
+}
+
+/// The Gemini chat models (server.js `listChatModels`), cached for an hour.
+pub async fn gemini_models(api_key: &str) -> Vec<Value> {
+    use std::sync::Mutex;
+    use std::sync::OnceLock;
+    static CACHE: OnceLock<Mutex<(i64, Vec<Value>)>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new((0, Vec::new())));
+    let now = crate::code_sessions::now_ms();
+    if let Ok(g) = cache.lock() {
+        if now - g.0 < 3_600_000 && !g.1.is_empty() {
+            return g.1.clone();
+        }
+    }
+    let url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200";
+    let client = reqwest::Client::new();
+    let Ok(res) = client
+        .get(url)
+        .header("x-goog-api-key", api_key)
+        .timeout(std::time::Duration::from_secs(15))
+        .send()
+        .await
+    else {
+        return Vec::new();
+    };
+    if !res.status().is_success() {
+        return Vec::new();
+    }
+    let data: Value = res.json().await.unwrap_or_else(|_| json!({}));
+    let keep = crate::regex_once::optional_regex(r"^models/gemini-.*(flash|pro)").unwrap();
+    let drop = crate::regex_once::optional_regex(
+        r"image|tts|audio|live|thinking|exp|omni|embedding|computer|robotics",
+    )
+    .unwrap();
+    let mut list: Vec<Value> = data
+        .get("models")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|m| {
+            m.get("supportedGenerationMethods")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().any(|x| x.as_str() == Some("generateContent")))
+                .unwrap_or(false)
+        })
+        .filter(|m| {
+            let name = crate::js::string(m.get("name"));
+            keep.is_match(&name) && !drop.is_match(&name)
+        })
+        .map(|m| {
+            let name = crate::js::string(m.get("name"));
+            let id = name.strip_prefix("models/").unwrap_or(&name).to_owned();
+            let display = crate::js::string(m.get("displayName"));
+            let name = if display.is_empty() {
+                id.clone()
+            } else {
+                display
+            };
+            json!({ "id": id, "name": name })
+        })
+        .collect();
+    let rank = |n: &str| -> f64 {
+        (if n.ends_with("-latest") { -1.0 } else { 0.0 })
+            + (if n.contains("preview") { 2.0 } else { 0.0 })
+            + (if n.contains("lite") { 1.0 } else { 0.0 })
+            + (if n.contains("pro") { 0.5 } else { 0.0 })
+    };
+    list.sort_by(|a, b| {
+        let (ai, bi) = (
+            crate::js::string(a.get("id")),
+            crate::js::string(b.get("id")),
+        );
+        rank(&ai)
+            .partial_cmp(&rank(&bi))
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| bi.cmp(&ai))
+    });
+    if let Ok(mut g) = cache.lock() {
+        *g = (now, list.clone());
+    }
+    list
+}
+
+/// The models a service offers (providers.js `listModels`). `audio`: only the ones that transcribe.
+pub async fn list_models(
+    id: &str,
+    base_url: &str,
+    key: &str,
+    audio: bool,
+) -> Result<Vec<Value>, String> {
+    let Some(p) = get(id) else {
+        return Ok(Vec::new());
+    };
+    if p.kind == "cli" {
+        return Ok(cli_models(id)
+            .into_iter()
+            .map(|m| json!({ "id": m, "name": m }))
+            .collect());
+    }
+    let base = base_of(id, base_url);
+    if base.is_empty() {
+        return Ok(Vec::new());
+    }
+    let url = format!(
+        "{base}/models{}",
+        if p.kind == "anthropic" {
+            "?limit=100"
+        } else {
+            ""
+        }
+    );
+    let client = reqwest::Client::new();
+    let mut req = client.get(&url).timeout(std::time::Duration::from_secs(15));
+    for (k, v) in crate::chat::headers_for(id, key) {
+        req = req.header(k, v);
+    }
+    let res = req.send().await.map_err(|e| {
+        if id == "ollama" {
+            let detail = if e.is_timeout() {
+                "(délai dépassé)"
+            } else {
+                "Vérifie qu'il est lancé et que son serveur local est démarré."
+            };
+            crate::chat::friendly(0, detail, &display_name(id, base_url))
+        } else {
+            e.to_string()
+        }
+    })?;
+    let status = res.status().as_u16();
+    if !res.status().is_success() {
+        let data: Value = res.json().await.unwrap_or_else(|_| json!({}));
+        let msg = match data.get("error") {
+            Some(Value::String(s)) => s.clone(),
+            Some(e) => {
+                let m = crate::js::string(e.get("message"));
+                if m.is_empty() {
+                    crate::js::string(Some(e))
+                } else {
+                    m
+                }
+            }
+            None => String::new(),
+        };
+        return Err(crate::chat::friendly(
+            status,
+            &msg,
+            &display_name(id, base_url),
+        ));
+    }
+    let data: Value = res.json().await.unwrap_or_else(|_| json!({}));
+    let raw = data
+        .get("data")
+        .or_else(|| data.get("models"))
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut list: Vec<Value> = raw
+        .iter()
+        .map(|m| {
+            let id = {
+                let i = crate::js::string(m.get("id"));
+                if i.is_empty() {
+                    crate::js::string(m.get("name"))
+                } else {
+                    i
+                }
+            };
+            let name = {
+                let d = crate::js::string(m.get("display_name"));
+                if !d.is_empty() {
+                    d
+                } else {
+                    let n = crate::js::string(m.get("name"));
+                    if n.is_empty() {
+                        id.clone()
+                    } else {
+                        n
+                    }
+                }
+            };
+            json!({ "id": id, "name": name })
+        })
+        .filter(|m| !crate::js::string(m.get("id")).is_empty())
+        .collect();
+    let id_of = |m: &Value| crate::js::string(m.get("id"));
+    if audio {
+        list.retain(|m| {
+            let i = id_of(m);
+            audio_re().is_match(&i)
+                && !crate::regex_once::optional_regex(r"realtime|tts|diarize")
+                    .unwrap()
+                    .is_match(&i)
+        });
+    } else if id == "openai" {
+        let keep = crate::regex_once::optional_regex(r"^(gpt|o\d|chatgpt)").unwrap();
+        let drop = crate::regex_once::optional_regex(
+            r"audio|realtime|tts|transcribe|image|search|embedding|instruct",
+        )
+        .unwrap();
+        list.retain(|m| {
+            let i = id_of(m);
+            keep.is_match(&i) && !drop.is_match(&i)
+        });
+    }
+    if id == "mistral" && !audio {
+        let drop = crate::regex_once::optional_regex(r"embed|moderation|ocr|voxtral").unwrap();
+        list.retain(|m| !drop.is_match(&id_of(m)));
+    }
+    if !audio && id == "groq" {
+        let drop = crate::regex_once::optional_regex(r"guard|orpheus|tts|playai").unwrap();
+        list.retain(|m| {
+            let i = id_of(m);
+            !audio_re().is_match(&i) && !drop.is_match(&i)
+        });
+    }
+    if id == "anthropic" {
+        // kept in the order the service gives
+    } else {
+        list.sort_by_key(id_of);
+    }
+    if id == "openrouter" {
+        let free = crate::regex_once::optional_regex(r":free$").unwrap();
+        list.sort_by_key(|m| if free.is_match(&id_of(m)) { 0 } else { 1 });
+    }
+    Ok(list)
+}
+
+/// The models and defaults of one service (server.js `chainModels`).
+pub async fn chain_models(
+    kind: &str,
+    id: &str,
+    base_url: &str,
+    keys: &std::collections::HashMap<String, String>,
+) -> Value {
+    if id == "gemini" {
+        let key = keys.get("GEMINI_API_KEY").cloned().unwrap_or_default();
+        let models = if key.is_empty() {
+            Vec::new()
+        } else {
+            gemini_models(&key).await
+        };
+        let mut out = json!({
+            "models": models,
+            "defaults": crate::chain::stt_defaults("gemini"),
+        });
+        if key.is_empty() {
+            out["error"] = json!("Il manque la clé Gemini : ajoute-la dans les réglages.");
+        }
+        return out;
+    }
+    if kind == "transcription" && id == "local" {
+        return json!({ "models": [], "defaults": [] });
+    }
+    let known = ["gemini", "groq", "openai", "mistral", "custom", "local"];
+    let Some(p) = get(id) else {
+        return json!({ "models": [], "defaults": [], "error": "Fournisseur inconnu." });
+    };
+    if kind == "transcription" && !known.contains(&id) {
+        return json!({ "models": [], "defaults": [], "error": "Fournisseur inconnu." });
+    }
+    let base = if url_re().is_match(base_url) {
+        base_url.trim_end_matches('/').to_owned()
+    } else {
+        String::new()
+    };
+    let key = if kind == "transcription" && id == "custom" {
+        keys.get("TRANSCRIPTION_API_KEY")
+            .cloned()
+            .unwrap_or_default()
+    } else {
+        keys.get(p.key_name).cloned().unwrap_or_default()
+    };
+    match list_models(id, &base, &key, kind == "transcription").await {
+        Ok(models) => {
+            let defaults: Vec<&str> = if kind == "transcription" {
+                crate::chain::stt_defaults(id).to_vec()
+            } else {
+                crate::chain::chat_defaults(id).to_vec()
+            };
+            json!({ "models": models, "defaults": defaults })
+        }
+        Err(e) => {
+            let defaults: Vec<&str> = if kind == "transcription" {
+                crate::chain::stt_defaults(id).to_vec()
+            } else {
+                crate::chain::chat_defaults(id).to_vec()
+            };
+            json!({ "models": [], "defaults": defaults, "error": e })
+        }
+    }
+}
