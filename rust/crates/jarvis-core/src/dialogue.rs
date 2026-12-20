@@ -123,6 +123,7 @@ pub fn system_prompt(data_dir: &Path, settings: &Value, agent_id: &str) -> Strin
         p += &format!("\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n{preferences}");
     }
     p += &Memory::new(data_dir).prompt_block(agent_id);
+    p += &crate::skills_store::prompt_section(data_dir);
     // Not ported yet: skills.promptSection() (the savoir-faire the model may open).
     p += &agents::identity_prompt(settings, agent_id);
     p += TAIL;
@@ -905,6 +906,26 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
                     "outside": true,
                 }));
             }
+        }
+        // The user's own procedures (savoir-faire, #219): [[LIRE_SAVOIRFAIRE: nom]]
+        let skill_tags = crate::skills_store::parse_read_tags(&text);
+        text = string(skill_tags.get("text"));
+        let mut found_skills: Vec<Value> = Vec::new();
+        let mut missing_skills: Vec<String> = Vec::new();
+        for name in skill_tags
+            .get("names")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
+            let name = string(Some(&name));
+            match crate::skills_store::resolve(data_dir, &name) {
+                Some(s) => found_skills.push(s),
+                None => missing_skills.push(name),
+            }
+        }
+        if !found_skills.is_empty() || !missing_skills.is_empty() {
+            added += &crate::skills_store::context(&found_skills, &missing_skills);
         }
         let res = crate::local_tools::run_reads(data_dir, &all).await;
         let done = res
