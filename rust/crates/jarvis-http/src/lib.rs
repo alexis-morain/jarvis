@@ -19,6 +19,7 @@ use jarvis_core::keys::{read_keys, save_key};
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
 use jarvis_core::mcp_oauth;
+use jarvis_core::meetings;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
 use jarvis_core::notify;
 use jarvis_core::open_url;
@@ -733,58 +734,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
     if path == "/api/notes-folder" {
-        let default_dir = paths.data_dir.join("reunions");
         let conf = paths.data_dir.join("dossier-notes.json");
-        let custom: String = std::fs::read_to_string(&conf)
-            .ok()
-            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-            .and_then(|v| v.get("dir").and_then(Value::as_str).map(|s| s.to_owned()))
-            .unwrap_or_default();
-        let current = if !custom.is_empty() {
-            let p = std::path::PathBuf::from(&custom);
-            if p.is_dir() {
-                custom
-            } else {
-                String::new()
-            }
-        } else {
-            String::new()
-        };
         if method == Method::GET {
-            let mut count = 0usize;
-            let dir_path = if current.is_empty() {
-                &default_dir
-            } else {
-                std::path::Path::new(&current)
-            };
-            if let Ok(entries) = std::fs::read_dir(dir_path) {
-                for e in entries.flatten() {
-                    if let Ok(meta) = e.metadata() {
-                        if meta.is_dir() {
-                            let name = e.file_name().to_string_lossy().to_string();
-                            if name.chars().count() >= 5
-                                && std::fs::metadata(dir_path.join(&name).join("reunion.json"))
-                                    .is_ok()
-                            {
-                                count += 1;
-                            }
-                        }
-                    }
-                }
-            }
-            let dir_value = if current.is_empty() {
-                default_dir.to_string_lossy().into_owned()
-            } else {
-                current.clone()
-            };
-            return json_response(&json!({
-                "dir": dir_value,
-                "defaultDir": default_dir.to_string_lossy().into_owned(),
-                "custom": current,
-                "isDefault": current.is_empty(),
-                "missing": false,
-                "count": count,
-            }));
+            return json_response(&meetings::folder_info(&paths.data_dir));
         }
         if method == Method::PUT {
             let Ok(b) = read_body(body, MAX_BODY).await else {
@@ -1264,6 +1216,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             *v = view.to_owned();
         }
         return json_response(&json!({ "ok": true }));
+    }
+
+    // The meeting notes, newest first.
+    if method == Method::GET && path == "/api/meetings" {
+        return json_response(&meetings::list(&paths.data_dir));
     }
 
     // Meeting summary templates (#408): the built-in plans and the ones the user saved.

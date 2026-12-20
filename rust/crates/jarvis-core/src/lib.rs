@@ -27,6 +27,7 @@ pub mod mcp;
 pub mod mcp_client;
 pub mod mcp_import;
 pub mod mcp_oauth;
+pub mod meetings;
 pub mod memory;
 pub mod notify;
 pub mod open_url;

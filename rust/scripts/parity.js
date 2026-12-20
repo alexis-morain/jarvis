@@ -137,6 +137,17 @@ async function compare(fixture, method, urlPath, options = {}) {
       rustJson = mask(rustJson);
       nodeJson = mask(nodeJson);
     }
+    if (options.maskData) {
+      // the two servers use different data folders, which some answers spell out
+      const mask = (v, dir) => {
+        if (Array.isArray(v)) return v.map((x) => mask(x, dir));
+        if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mask(x, dir)]));
+        if (typeof v === "string" && dir) return v.split(dir).join("<data>");
+        return v;
+      };
+      nodeJson = mask(nodeJson, fixture.node.data);
+      rustJson = mask(rustJson, fixture.rust.data);
+    }
     assert.deepStrictEqual(rustJson, nodeJson, `${label}: JSON body`);
   } else {
     assert.deepStrictEqual(rustRes.body, nodeRes.body, `${label}: body`);
@@ -151,6 +162,12 @@ async function main() {
   const dataRust = path.join(tmp, "rust");
   fs.mkdirSync(dataNode);
   fs.mkdirSync(dataRust);
+  // A notes folder chosen but not there: Node reads dossier-notes.json at startup only, so it must
+  // be written before the servers start for both sides to see the same thing.
+  const absentFolder = path.join(os.tmpdir(), "jarvis-absent-parity-xyz");
+  for (const d of [dataNode, dataRust]) {
+    fs.writeFileSync(path.join(d, "dossier-notes.json"), JSON.stringify({ dir: absentFolder }), "utf8");
+  }
 
   const portNode = await freePort();
   const portRust = await freePort();
@@ -594,6 +611,22 @@ async function main() {
     await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "autre", message: "x" }, json: true, name: "unknown kind" });
     await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "envie" }, json: true, name: "empty message" });
     await compare(fixture, "POST", "/api/feedback", { origin: true, headers: page, body: { type: "envie", message: "x", email: "pas-un-email" }, json: true, name: "bad e-mail" });
+
+    // Meeting notes (meetings.js): the list and the notes folder (#604, the read-only part).
+    const seededNotes = [
+      { id: "note-bbbbb", title: "Point budget", createdAt: "2026-02-01T10:00:00.000Z", status: "note", engines: ["gemini"], engineHosts: [], chunks: [{ index: 0 }], attendees: [{ name: "Alex", email: "a@b.c" }], notes: "# Compte rendu\n\nOn a parlé du **budget**." },
+      { id: "note-aaaaa", title: "Rétro", createdAt: "2026-01-01T10:00:00.000Z", startedAt: "2026-01-01T09:00:00.000Z", status: "done", chunks: [], attendees: [], notes: "" },
+    ];
+    for (const dir of [dataNode, dataRust]) {
+      for (const m of seededNotes) {
+        const file = path.join(dir, "reunions", m.id, "reunion.json");
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, JSON.stringify(m, null, 2), "utf8");
+      }
+    }
+    await compare(fixture, "GET", "/api/meetings", { json: true });
+    await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "with notes" });
+    await compare(fixture, "GET", "/api/notes-folder", { json: true, maskData: true, name: "missing chosen folder" });
 
     // The update check (#20) and the release notes (#118). The setting is off and the cache is seeded,
     // so nothing reaches GitHub; "error" is masked (Node's startup check may have failed meanwhile).
