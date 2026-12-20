@@ -20,7 +20,12 @@ case "$(uname -s)" in
     ;;
   *)
     cargo tauri build --bundles deb
-    cp target/release/bundle/deb/*.deb "$ROOT/dist/"
-    echo "Package: dist/"
+    case "$(uname -m)" in
+      aarch64|arm64) name="Jarvis-Linux-arm64.deb" ;;
+      *) name="Jarvis-Linux-x64.deb" ;;
+    esac
+    # a stable name: the README's download links must never change
+    cp target/release/bundle/deb/*.deb "$ROOT/dist/$name"
+    echo "Package: dist/$name"
     ;;
 esac
