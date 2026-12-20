@@ -1,0 +1,29 @@
+# Jarvis
+
+> Jarvis is a free, open-source voice assistant for Windows, macOS and Linux. It takes your meeting notes for you: it listens from your computer (your microphone and the computer's sound), so no bot joins the call, transcribes live, tells speakers apart, and hands you a summary with suggested tasks as soon as the meeting ends. Current version: 1.59.
+
+It also dictates anywhere on your computer (hold Ctrl + Windows and speak, Windows), answers spoken questions, connects to your Google calendar, and shares notes to Notion, Slack, Teams, Discord, Google Chat, e-mail or a webhook. Nothing is sent anywhere before you click.
+
+## Features
+
+- [Home page](https://jarvis-la-suite.github.io/jarvis/): what Jarvis does, screenshots, download links.
+- Meeting notes: live transcript, summary following the template you choose, suggested tasks.
+- 12 languages: English, French, Spanish, German, Italian, Portuguese, Russian, Chinese, Japanese, Hindi, Bengali, Arabic.
+
+## Download
+
+- [Windows](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe): Jarvis-Setup.exe.
+- [macOS](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-macOS.dmg): Jarvis-macOS.dmg.
+- [Linux](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-x64.deb): .deb x64, arm64 also published.
+- Every release publishes a [SHA256SUMS.txt](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/SHA256SUMS.txt) file to check the download.
+
+## Privacy
+
+- [Privacy policy](https://jarvis-la-suite.github.io/jarvis/confidentialite.html): notes, transcripts and keys stay on your computer; the voice goes through the browser, the thinking through the AI provider you choose (a free Gemini key by default, a paid key, or a local model with Ollama).
+
+## Links
+
+- [GitHub repository](https://github.com/jarvis-la-suite/jarvis): source code, MIT license, issues.
+- [User guide](https://github.com/jarvis-la-suite/jarvis/blob/main/README.fr.md): install, first steps, all features (English version also in the repository docs).
+- [License](https://jarvis-la-suite.github.io/jarvis/licence.html): MIT.
+- [Legal notice](https://jarvis-la-suite.github.io/jarvis/mentions-legales.html) and [contact](https://jarvis-la-suite.github.io/jarvis/contact.html).
