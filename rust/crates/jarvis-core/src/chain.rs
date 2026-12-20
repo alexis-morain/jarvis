@@ -1,4 +1,6 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Mutex;
 
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
@@ -875,8 +877,404 @@ pub fn save(data_dir: &std::path::Path, body: &Value) -> Value {
     Value::Object(out)
 }
 
+// ---------- the model states (#304, #145) ----------
+// Kept in memory and in etat-modeles.json: which model is paused (a limit) or blocked (a refused key,
+// an unknown model), and which key reached a paid model.
+
+pub const MINUTE_MS: i64 = 60_000;
+pub const OVERLOAD_MS: i64 = 2 * 60_000;
+pub const OVERLOAD_MAX_MS: i64 = 30 * 60_000;
+pub const CREDIT_MS: i64 = 60 * 60_000;
+pub const MAX_WAIT_MS: i64 = 36 * 3_600_000;
+pub const PAID_MS: i64 = 7 * 24 * 3_600_000;
+const MINUTE_WINDOW_MS: i64 = 30 * 60_000;
+
+fn states_now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+/// "2m59.56s", "7.66s", "1h0m0s", "6ms", an RFC 3339 date, seconds or an HTTP date (retry-after).
+pub fn parse_reset(v: &str, now: i64) -> Option<i64> {
+    let s = v.trim();
+    if s.is_empty() {
+        return None;
+    }
+    if let Ok(n) = s.parse::<f64>() {
+        return Some(now + (n * 1000.0).round() as i64);
+    }
+    let re = crate::regex_once::optional_regex(r"(\d+(?:\.\d+)?)(ms|h|m|s)").unwrap();
+    let parts: Vec<_> = re.captures_iter(s).collect();
+    if !parts.is_empty()
+        && parts
+            .iter()
+            .map(|c| c.get(0).unwrap().as_str())
+            .collect::<String>()
+            == s
+    {
+        let mut total = 0.0;
+        for c in &parts {
+            let n: f64 = c[1].parse().unwrap_or(0.0);
+            let unit = match &c[2] {
+                "ms" => 1.0,
+                "s" => 1000.0,
+                "m" => 60_000.0,
+                _ => 3_600_000.0,
+            };
+            total += n * unit;
+        }
+        return Some(now + total.round() as i64);
+    }
+    chrono::DateTime::parse_from_rfc3339(s)
+        .map(|d| d.timestamp_millis())
+        .or_else(|_| chrono::DateTime::parse_from_rfc2822(s).map(|d| d.timestamp_millis()))
+        .ok()
+}
+
+const REMAINING: [(&str, &str, bool); 6] = [
+    (
+        "x-ratelimit-remaining-requests",
+        "x-ratelimit-reset-requests",
+        true,
+    ),
+    (
+        "x-ratelimit-remaining-tokens",
+        "x-ratelimit-reset-tokens",
+        false,
+    ),
+    (
+        "anthropic-ratelimit-requests-remaining",
+        "anthropic-ratelimit-requests-reset",
+        false,
+    ),
+    (
+        "anthropic-ratelimit-tokens-remaining",
+        "anthropic-ratelimit-tokens-reset",
+        false,
+    ),
+    (
+        "anthropic-ratelimit-input-tokens-remaining",
+        "anthropic-ratelimit-input-tokens-reset",
+        false,
+    ),
+    (
+        "anthropic-ratelimit-output-tokens-remaining",
+        "anthropic-ratelimit-output-tokens-reset",
+        false,
+    ),
+];
+
+/// The provider says nothing is left: the kind and the time to pause until.
+pub fn exhausted(provider: &str, headers: &Value, now: i64) -> Option<(&'static str, i64)> {
+    let obj = headers.as_object()?;
+    if obj.is_empty() {
+        return None;
+    }
+    let mut until = 0i64;
+    let mut requests = false;
+    for (rem, reset, per_day_at_groq) in REMAINING {
+        let Some(v) = obj.get(rem).map(|v| crate::js::string(Some(v))) else {
+            continue;
+        };
+        if v.trim() != "0" {
+            continue;
+        }
+        if let Some(t) = obj
+            .get(reset)
+            .and_then(|v| parse_reset(&crate::js::string(Some(v)), now))
+        {
+            if t > until {
+                until = t;
+                requests = per_day_at_groq;
+            }
+        }
+    }
+    if until == 0 {
+        return None;
+    }
+    let per_day = provider == "groq" && requests && until - now > MINUTE_WINDOW_MS;
+    Some((
+        if per_day { "day" } else { "limit" },
+        until.min(now + MAX_WAIT_MS),
+    ))
+}
+
+/// The states of the models, kept in etat-modeles.json.
+pub struct States {
+    file: PathBuf,
+    data: Mutex<Option<Map<String, Value>>>,
+}
+
+impl States {
+    pub fn new(file: PathBuf) -> Self {
+        Self {
+            file,
+            data: Mutex::new(None),
+        }
+    }
+
+    fn load(&self) -> Map<String, Value> {
+        let mut g = self.data.lock().unwrap();
+        if let Some(d) = g.as_ref() {
+            return d.clone();
+        }
+        let d = std::fs::read_to_string(&self.file)
+            .ok()
+            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+            .and_then(|v| v.as_object().cloned())
+            .unwrap_or_default();
+        *g = Some(d.clone());
+        d
+    }
+
+    fn save(&self, d: &Map<String, Value>) {
+        *self.data.lock().unwrap() = Some(d.clone());
+        if let Some(dir) = self.file.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(text) = serde_json::to_string_pretty(&Value::Object(d.clone())) {
+            let _ = std::fs::write(&self.file, text);
+        }
+    }
+
+    fn current(&self, item: &Value, key_print: &str) -> Option<Value> {
+        let mut d = self.load();
+        let k = item_key(item);
+        let e = d.get(&k)?.clone();
+        let reason = string(e.get("reason"));
+        let ekey = string(e.get("key"));
+        let at = e.get("at").and_then(Value::as_i64).unwrap_or(0);
+        let stale = (reason == "key" && ekey != key_print)
+            || (reason == "paid" && (ekey != key_print || !(states_now() - at < PAID_MS)));
+        if stale {
+            d.remove(&k);
+            self.save(&d);
+            return None;
+        }
+        Some(e)
+    }
+
+    /// `{ state: "ok" | "paused" | "blocked", until, reason }`.
+    pub fn get(&self, item: &Value, key_print: &str) -> Value {
+        let Some(e) = self.current(item, key_print) else {
+            return json!({ "state": "ok", "until": Value::Null, "reason": "" });
+        };
+        let state = string(e.get("state"));
+        let until = e.get("until").and_then(Value::as_i64).unwrap_or(0);
+        if state == "ok" || (state == "paused" && until <= states_now()) {
+            return json!({ "state": "ok", "until": Value::Null, "reason": "" });
+        }
+        json!({
+            "state": state,
+            "until": if until > 0 {
+                chrono::DateTime::<chrono::Utc>::from_timestamp_millis(until)
+                    .map(|d| json!(d.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()))
+                    .unwrap_or(Value::Null)
+            } else {
+                Value::Null
+            },
+            "reason": string(e.get("reason")),
+        })
+    }
+
+    pub fn available(&self, item: &Value, key_print: &str) -> bool {
+        string(self.get(item, key_print).get("state")) == "ok"
+    }
+
+    pub fn pause(&self, item: &Value, until: i64, reason: &str) {
+        let mut d = self.load();
+        let k = item_key(item);
+        let mut e = d.get(&k).cloned().unwrap_or_else(|| json!({}));
+        e["state"] = json!("paused");
+        e["until"] = json!(until);
+        e["reason"] = json!(reason);
+        d.insert(k, e);
+        self.save(&d);
+    }
+
+    /// A success clears the state, and remembers a key that reached a paid model.
+    pub fn success(&self, item: &Value, headers: &Value, key_print: &str) {
+        let mut d = self.load();
+        let k = item_key(item);
+        let had = d.remove(&k).is_some();
+        let provider_id = string(item.get("provider"));
+        if providers::paid_only(&provider_id, &string(item.get("model")))
+            && !self.paid_plan(&provider_id, key_print)
+        {
+            d.insert(
+                format!("plan:{provider_id}"),
+                json!({ "key": key_print, "at": states_now() }),
+            );
+        }
+        if !is_local(item) {
+            if let Some((kind, until)) = exhausted(&provider_id, headers, states_now()) {
+                self.pause(item, until, kind);
+                return;
+            }
+        }
+        if had || d.contains_key(&format!("plan:{provider_id}")) {
+            self.save(&d);
+        }
+    }
+
+    /// Records a failure; `kind` is chain.js's classification, `until` its time when there is one.
+    pub fn failure(&self, item: &Value, kind: &str, until: i64, key_print: &str) {
+        if is_local(item) && kind != "model" {
+            return;
+        }
+        let mut d = self.load();
+        let k = item_key(item);
+        let provider_id = string(item.get("provider"));
+        let prev_fails = d
+            .get(&k)
+            .and_then(|e| e.get("fails"))
+            .and_then(Value::as_i64)
+            .unwrap_or(0);
+        if kind == "key" {
+            d.insert(k, json!({ "state": "blocked", "until": Value::Null, "reason": "key", "key": key_print }));
+        } else if kind == "paid" {
+            d.insert(k, json!({ "state": "blocked", "until": Value::Null, "reason": "paid", "key": key_print, "at": states_now() }));
+            let plan_key = format!("plan:{provider_id}");
+            let plan_ok = d
+                .get(&plan_key)
+                .and_then(|p| p.get("key"))
+                .and_then(Value::as_str)
+                == Some(key_print);
+            if plan_ok && providers::paid_only(&provider_id, &string(item.get("model"))) {
+                d.remove(&plan_key);
+            }
+        } else if kind == "model" {
+            d.insert(
+                k,
+                json!({ "state": "blocked", "until": Value::Null, "reason": "model" }),
+            );
+        } else if kind == "overload" {
+            let fails = prev_fails + 1;
+            let until = states_now()
+                + (OVERLOAD_MS * 2i64.pow((fails - 1).max(0) as u32)).min(OVERLOAD_MAX_MS);
+            d.insert(
+                k,
+                json!({ "state": "paused", "until": until, "reason": "overload", "fails": fails }),
+            );
+        } else if until > 0 {
+            d.insert(
+                k,
+                json!({ "state": "paused", "until": until, "reason": kind, "fails": prev_fails }),
+            );
+        } else {
+            return;
+        }
+        self.save(&d);
+    }
+
+    /// Models unknown to their service (404) are tried again once the lists are saved.
+    pub fn clear_models(&self) {
+        let mut d = self.load();
+        let before = d.len();
+        d.retain(|_, e| string(e.get("reason")) != "model");
+        if d.len() != before {
+            self.save(&d);
+        }
+    }
+
+    pub fn clear_provider(&self, provider: &str) {
+        let mut d = self.load();
+        let before = d.len();
+        let prefix = format!("{provider}:");
+        let plan = format!("plan:{provider}");
+        d.retain(|k, _| !k.starts_with(&prefix) && *k != plan);
+        if d.len() != before {
+            self.save(&d);
+        }
+    }
+
+    /// The key reached a model of the static paid list: that list is ignored for this key.
+    pub fn paid_plan(&self, provider: &str, key_print: &str) -> bool {
+        self.load()
+            .get(&format!("plan:{provider}"))
+            .and_then(|p| p.get("key"))
+            .and_then(Value::as_str)
+            == Some(key_print)
+    }
+
+    /// Greyed in Settings: the service said this key has no access, or the model is on the static paid
+    /// list and the key never reached one.
+    pub fn paid(&self, item: &Value, key_print: &str) -> bool {
+        if let Some(e) = self.current(item, key_print) {
+            if string(e.get("reason")) == "paid" {
+                return true;
+            }
+        }
+        let provider_id = string(item.get("provider"));
+        providers::paid_only(&provider_id, &string(item.get("model")))
+            && !self.paid_plan(&provider_id, key_print)
+    }
+}
+
+/// The states of a data folder, shared like chain.js's `statesFor`.
+pub fn states_for(data_dir: &std::path::Path) -> std::sync::Arc<States> {
+    use std::collections::HashMap;
+    use std::path::PathBuf;
+    use std::sync::Mutex;
+    use std::sync::OnceLock;
+    static SHARED: OnceLock<Mutex<HashMap<PathBuf, std::sync::Arc<States>>>> = OnceLock::new();
+    let file = data_dir.join("etat-modeles.json");
+    let map = SHARED.get_or_init(|| Mutex::new(HashMap::new()));
+    let mut g = map.lock().unwrap();
+    g.entry(file.clone())
+        .or_insert_with(|| std::sync::Arc::new(States::new(file)))
+        .clone()
+}
+
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    fn states(name: &str) -> States {
+        let d = std::env::temp_dir().join(format!("jarvis-states-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        States::new(d.join("etat-modeles.json"))
+    }
+
+    #[test]
+    fn pauses_and_frees_a_model() {
+        let s = states("pause");
+        let item = json!({ "provider": "groq", "model": "m" });
+        assert!(s.available(&item, ""));
+        s.pause(&item, states_now() + 60_000, "minute");
+        assert!(!s.available(&item, ""));
+        assert_eq!(s.get(&item, "")["reason"], "minute");
+        s.success(&item, &json!({}), "");
+        assert!(s.available(&item, ""));
+    }
+
+    #[test]
+    fn blocks_a_refused_key_but_tries_a_new_one() {
+        let s = states("key");
+        let item = json!({ "provider": "groq", "model": "m" });
+        s.failure(&item, "key", 0, "print-a");
+        assert!(!s.available(&item, "print-a"));
+        // a new key is tried again
+        assert!(s.available(&item, "print-b"));
+    }
+
+    #[test]
+    fn reads_the_rate_limit_headers() {
+        let now = 1_700_000_000_000i64;
+        let h =
+            json!({ "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "30s" });
+        assert_eq!(exhausted("groq", &h, now), Some(("limit", now + 30_000)));
+        assert_eq!(exhausted("groq", &json!({}), now), None);
+        assert_eq!(parse_reset("2m59.56s", now), Some(now + 179_560));
+        assert_eq!(parse_reset("7", now), Some(now + 7_000));
+    }
+}
+
+#[cfg(test)]
+mod old_tests {
     use super::*;
 
     #[test]

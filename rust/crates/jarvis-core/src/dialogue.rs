@@ -7,7 +7,6 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Mutex;
 
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -282,35 +281,6 @@ pub fn apply_memory_tags(
 }
 // ---------- the walk of the model list ----------
 
-/// Models put aside after a failure: "provider:model" -> the time they may be tried again.
-fn paused() -> &'static Mutex<Option<HashMap<String, i64>>> {
-    static P: Mutex<Option<HashMap<String, i64>>> = Mutex::new(None);
-    &P
-}
-
-fn paused_until(key: &str) -> i64 {
-    paused()
-        .lock()
-        .ok()
-        .and_then(|g| g.as_ref().and_then(|m| m.get(key).copied()))
-        .unwrap_or(0)
-}
-
-fn pause(key: &str, ms: i64) {
-    if let Ok(mut g) = paused().lock() {
-        g.get_or_insert_with(HashMap::new)
-            .insert(key.to_owned(), now_ms() + ms);
-    }
-}
-
-fn item_key(item: &Value) -> String {
-    format!(
-        "{}:{}",
-        string(item.get("provider")),
-        string(item.get("model"))
-    )
-}
-
 /// The kind of a failure, like chain.js's `classify`.
 fn kind_of(status: u16, missing: bool, too_long: bool) -> &'static str {
     if missing {
@@ -485,6 +455,7 @@ async fn provider_item(
 
 /// Walks the list: the first model that answers wins; the others are skipped while paused.
 async fn run_chain(
+    data_dir: &Path,
     settings: &Value,
     keys: &HashMap<String, String>,
     list: &[Value],
@@ -492,6 +463,7 @@ async fn run_chain(
     history: &[Value],
 ) -> Value {
     run_chain_opts(
+        data_dir,
         settings,
         keys,
         list,
@@ -503,6 +475,7 @@ async fn run_chain(
 }
 
 async fn run_chain_opts(
+    data_dir: &Path,
     settings: &Value,
     keys: &HashMap<String, String>,
     list: &[Value],
@@ -517,16 +490,19 @@ async fn run_chain_opts(
     let mut first: Option<Value> = None;
     let mut limited = true;
     let mut all_paused = true;
-    let mut paused_until_earliest = i64::MAX;
     for item in list {
         if now_ms() > deadline - 4000 {
             break;
         }
-        let key = item_key(item);
-        let until = paused_until(&key);
-        if until > now_ms() {
-            limited = limited && true;
-            paused_until_earliest = paused_until_earliest.min(until);
+        let key_print =
+            crate::chain::fingerprint(&crate::chain::key_for("chat", item, keys, settings));
+        let states = crate::chain::states_for(data_dir);
+        let state = states.get(item, &key_print);
+        if string(state.get("state")) != "ok" {
+            // blocked: a refused key or an unknown model; paused: a limit, waited for
+            if string(state.get("state")) != "paused" {
+                limited = false;
+            }
             continue;
         }
         all_paused = false;
@@ -542,6 +518,7 @@ async fn run_chain_opts(
             provider_item(item, keys, settings, system, history, deadline, opts).await
         };
         if r.get("ok").and_then(Value::as_bool) == Some(true) {
+            states.success(item, r.get("headers").unwrap_or(&json!({})), &key_print);
             let mut out = r.as_object().cloned().unwrap_or_default();
             out.insert("item".to_owned(), item.clone());
             return Value::Object(out);
@@ -553,18 +530,19 @@ async fn run_chain_opts(
         if !limits_only(kind) {
             limited = false;
         }
-        if kind != "refused" {
-            // chain.js records a state only for a limit, a refused key, an unknown model or an overload
-            let ms = match kind {
-                "key" | "model" => 600_000,
-                "overload" => 30_000,
-                "credit" | "minute" | "day" | "limit" => 60_000,
-                _ => 0,
-            };
-            if ms > 0 {
-                pause(&key, ms);
-            }
-        }
+        // the pause lasts as long as the service announced, else a minute
+        let until = if limits_only(kind) {
+            crate::chain::exhausted(
+                &provider_id,
+                r.get("headers").unwrap_or(&json!({})),
+                now_ms(),
+            )
+            .map(|(_, u)| u)
+            .unwrap_or_else(|| now_ms() + crate::chain::MINUTE_MS)
+        } else {
+            0
+        };
+        states.failure(item, kind, until, &key_print);
         if first.is_none() {
             first = Some(r);
         }
@@ -580,7 +558,6 @@ async fn run_chain_opts(
         return Value::Object(out);
     }
     if all_paused {
-        let _ = paused_until_earliest;
         return json!({ "paused": true });
     }
     json!({ "error": NO_CHAT_MODEL })
@@ -588,6 +565,7 @@ async fn run_chain_opts(
 
 /// One call of the dialogue chain, for the session summary (no steps of its own).
 async fn summarize(
+    data_dir: &Path,
     settings: &Value,
     keys: &HashMap<String, String>,
     list: &[Value],
@@ -595,6 +573,7 @@ async fn summarize(
     text: &str,
 ) -> Option<String> {
     let r = run_chain(
+        data_dir,
         settings,
         keys,
         list,
@@ -622,17 +601,20 @@ async fn long_history(
     } else {
         crate::sessions::read_session(data_dir, session_id)
     };
-    let (messages, summarized, fresh) = crate::history_summary::prepare(
-        history,
-        cached.as_ref(),
-        |system, text| async move { summarize(settings, keys, list, &system, &text).await },
-        |data| {
-            if !session_id.is_empty() {
-                crate::sessions::store_summary(data_dir, session_id, &data);
-            }
-        },
-    )
-    .await;
+    let (messages, summarized, fresh) =
+        crate::history_summary::prepare(
+            history,
+            cached.as_ref(),
+            |system, text| async move {
+                summarize(data_dir, settings, keys, list, &system, &text).await
+            },
+            |data| {
+                if !session_id.is_empty() {
+                    crate::sessions::store_summary(data_dir, session_id, &data);
+                }
+            },
+        )
+        .await;
     if summarized > 0 {
         let _ = fresh;
     }
@@ -663,6 +645,7 @@ pub async fn complete(
         opts.max_tokens = max_tokens;
     }
     let r = run_chain_opts(
+        data_dir,
         &settings,
         &keys,
         &list,
@@ -819,6 +802,7 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     for round in 0..4 {
         let sent_history = with_context(&history, &context);
         let r = run_chain(
+            data_dir,
             &settings,
             &keys,
             &list,
