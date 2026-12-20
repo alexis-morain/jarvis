@@ -408,6 +408,9 @@ async function main() {
     const page = { "x-jarvis": "1" };
     await compare(fixture, "GET", "/api/mcp", { json: true, name: "without the page header" });
     await compare(fixture, "GET", "/api/mcp", { headers: page, json: true });
+    // The import list depends on this machine's config files and their key order, so only the
+    // "nothing ticked" call is compared here; the Rust tests cover the scan itself.
+    await compare(fixture, "POST", "/api/mcp/import", { origin: true, headers: page, body: { keys: [] }, json: true });
     await compare(fixture, "GET", "/api/mcp/BAD", { headers: page, json: true, name: "malformed server id" });
     await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "  " }, json: true, name: "create without a name" });
     await compare(fixture, "POST", "/api/mcp", { origin: true, headers: page, body: { name: "S", transport: "stdio" }, json: true, name: "stdio without a command" });

@@ -1747,6 +1747,148 @@ Propose maintenant l'outil utile avec [[OUTIL: identifiant | {{…}}]], ou répo
     )
 }
 
+// ---- import from the other apps (mcp-import.js) ----
+
+/// A short key that identifies one scanned server.
+fn import_key(s: &Map<String, Value>) -> String {
+    use sha1::{Digest, Sha1};
+    let arr = json!([
+        s.get("source").and_then(Value::as_str).unwrap_or(""),
+        s.get("name").and_then(Value::as_str).unwrap_or(""),
+        s.get("command").cloned().unwrap_or(Value::Null),
+        s.get("args").cloned().unwrap_or(Value::Null),
+        s.get("url").cloned().unwrap_or(Value::Null),
+    ]);
+    let digest = Sha1::digest(arr.to_string().as_bytes());
+    digest
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>()
+        .chars()
+        .take(16)
+        .collect()
+}
+
+/// The other apps' servers, as the import list shows them.
+pub fn scan_for_page(data_dir: &Path) -> Vec<Value> {
+    let mine = read(data_dir);
+    crate::mcp_import::scan()
+        .into_iter()
+        .map(|src| {
+            let servers: Vec<Value> = src
+                .get("servers")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .map(|s| {
+                    let o = s.as_object().cloned().unwrap_or_default();
+                    let unsupported = o.get("unsupported").and_then(Value::as_str).unwrap_or("");
+                    let command = o.get("command").and_then(Value::as_str).unwrap_or("");
+                    let args = o.get("args").cloned().unwrap_or_else(|| json!([]));
+                    let url = o.get("url").and_then(Value::as_str).unwrap_or("");
+                    let already = unsupported.is_empty()
+                        && mine.iter().any(|m| {
+                            m.get("command").and_then(Value::as_str).unwrap_or("") == command
+                                && m.get("args").cloned().unwrap_or_else(|| json!([])) == args
+                                && m.get("url").and_then(Value::as_str).unwrap_or("") == url
+                        });
+                    json!({
+                        "key": import_key(&o),
+                        "name": o.get("name").and_then(Value::as_str).unwrap_or(""),
+                        "transport": o.get("transport").and_then(Value::as_str).unwrap_or(""),
+                        "command": command,
+                        "args": args,
+                        "url": url,
+                        "env": o.get("env").and_then(Value::as_object).map(|e| e.keys().cloned().collect::<Vec<_>>()).unwrap_or_default(),
+                        "headers": o.get("headers").and_then(Value::as_object).map(|e| e.keys().cloned().collect::<Vec<_>>()).unwrap_or_default(),
+                        "unsupported": unsupported,
+                        "disabled": o.get("disabled").and_then(Value::as_bool).unwrap_or(false),
+                        "already": already,
+                    })
+                })
+                .collect();
+            json!({
+                "id": src.get("id").cloned().unwrap_or(Value::Null),
+                "label": src.get("label").cloned().unwrap_or(Value::Null),
+                "files": src.get("files").cloned().unwrap_or(json!([])),
+                "error": src.get("error").cloned().unwrap_or(json!("")),
+                "servers": servers,
+            })
+        })
+        .collect()
+}
+
+/// Adds the servers the user ticked; the secrets are read again here, never from the page.
+pub fn import_selected(data_dir: &Path, keys: &Value) -> Value {
+    let want: Vec<String> = keys
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .map(|v| v.as_str().unwrap_or("").to_owned())
+        .collect();
+    let mut added: Vec<Value> = Vec::new();
+    let mut errors: Vec<Value> = Vec::new();
+    for src in crate::mcp_import::scan() {
+        let source = src.get("id").and_then(Value::as_str).unwrap_or("");
+        for s in src
+            .get("servers")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
+            let Some(o) = s.as_object() else { continue };
+            if !want.contains(&import_key(o))
+                || o.get("unsupported")
+                    .and_then(Value::as_str)
+                    .map(|x| !x.is_empty())
+                    .unwrap_or(false)
+            {
+                continue;
+            }
+            let name = o.get("name").and_then(Value::as_str).unwrap_or("");
+            let env: Vec<Value> = o
+                .get("env")
+                .and_then(Value::as_object)
+                .map(|e| {
+                    e.iter()
+                        .map(|(k, v)| json!({ "name": k, "value": v.as_str().unwrap_or("") }))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let headers: Vec<Value> = o
+                .get("headers")
+                .and_then(Value::as_object)
+                .map(|e| {
+                    e.iter()
+                        .map(|(k, v)| json!({ "name": k, "value": v.as_str().unwrap_or("") }))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let body = json!({
+                "name": name,
+                "transport": o.get("transport").cloned().unwrap_or(json!("")),
+                "command": o.get("command").cloned().unwrap_or(json!("")),
+                "args": o.get("args").cloned().unwrap_or(json!([])),
+                "url": o.get("url").cloned().unwrap_or(json!("")),
+                "source": source,
+                "env": env,
+                "headers": headers,
+            });
+            match create(data_dir, &body) {
+                Ok(r) => added.push(json!(r
+                    .get("server")
+                    .and_then(|s| s.get("name"))
+                    .and_then(Value::as_str)
+                    .unwrap_or(name))),
+                Err(e) => errors.push(json!(format!("{name} : {e}"))),
+            }
+        }
+    }
+    json!({ "ok": true, "added": added, "errors": errors })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

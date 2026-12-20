@@ -1062,11 +1062,22 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
-        if path == "/api/mcp/import"
-            || path == "/api/mcp/connect"
-            || path.starts_with("/api/mcp/connect/")
-        {
-            // Importing Claude/ChatGPT/Mistral and the one-click OAuth connection are not ported yet.
+        if path == "/api/mcp/import" {
+            if method == Method::GET {
+                return json_response(&json!({ "sources": mcp::scan_for_page(&paths.data_dir) }));
+            }
+            if method == Method::POST {
+                let Ok(b) = read_body(body, MAX_BODY).await else {
+                    return internal_error();
+                };
+                let r =
+                    mcp::import_selected(&paths.data_dir, b.get("keys").unwrap_or(&Value::Null));
+                return mcp_out(&paths.data_dir, r);
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if path == "/api/mcp/connect" || path.starts_with("/api/mcp/connect/") {
+            // The one-click OAuth connection is not ported yet.
             return json_status(
                 StatusCode::NOT_IMPLEMENTED,
                 &json!({ "error": "Pas encore disponible en Rust." }),
