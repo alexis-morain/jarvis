@@ -660,9 +660,14 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     }
                 }
             }
+            let dir_value = if current.as_str().is_empty() {
+                default_dir.to_string_lossy().into_owned()
+            } else {
+                current.clone()
+            };
             return json_response(&json!({
-                "dir": if current.is_empty() { default_dir.to_string_lossy() } else { current },
-                "defaultDir": default_dir.to_string_lossy(),
+                "dir": dir_value,
+                "defaultDir": default_dir.to_string_lossy().into_owned(),
                 "custom": current,
                 "isDefault": current.is_empty(),
                 "missing": false,
