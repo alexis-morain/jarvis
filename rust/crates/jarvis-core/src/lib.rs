@@ -43,6 +43,7 @@ pub mod shortcuts;
 pub mod skills_store;
 pub mod stats;
 pub mod status;
+pub mod summary_templates;
 pub mod tools;
 pub mod usage;
 pub mod version;

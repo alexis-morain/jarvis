@@ -32,6 +32,7 @@ use jarvis_core::shortcuts;
 use jarvis_core::skills_store;
 use jarvis_core::stats::Stats;
 use jarvis_core::status::status;
+use jarvis_core::summary_templates;
 use jarvis_core::tools;
 use jarvis_core::version::version;
 use percent_encoding::percent_decode_str;
@@ -1145,6 +1146,38 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    // Meeting summary templates (#408): the built-in plans and the ones the user saved.
+    if path == "/api/summary/templates" {
+        if method == Method::GET {
+            return json_response(&summary_templates::templates(&paths.data_dir));
+        }
+        if method == Method::PUT {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = summary_templates::save_template(&paths.data_dir, &b);
+            let is_err = r.get("error").is_some();
+            return json_status(
+                if is_err {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::OK
+                },
+                &r,
+            );
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+    if let Some(id) = path.strip_prefix("/api/summary/templates/") {
+        let valid = (2..=40).contains(&id.len())
+            && id
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+        if method == Method::DELETE && valid {
+            return json_response(&summary_templates::remove_template(&paths.data_dir, id));
+        }
     }
 
     // Focus mode (focus.js): a timed work session with its steps and its summary.

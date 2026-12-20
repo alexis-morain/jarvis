@@ -526,6 +526,15 @@ async function main() {
     await compare(fixture, "PUT", "/api/notify/settings", { origin: true, headers: page, body: { events: { summary: true } }, json: true });
     await compare(fixture, "GET", "/api/notify", { headers: page, json: true, name: "after settings" });
 
+    // Meeting summary templates (#408): the built-in plans and the saved ones.
+    await compare(fixture, "GET", "/api/summary/templates", { json: true });
+    await compare(fixture, "PUT", "/api/summary/templates", { origin: true, body: { name: "Perso", plan: "## Plan" }, json: true, maskIds: true });
+    await compare(fixture, "PUT", "/api/summary/templates", { origin: true, body: { id: "client", name: "Client à moi", plan: "## Mon plan" }, json: true, maskIds: true });
+    await compare(fixture, "GET", "/api/summary/templates", { json: true, maskIds: true, name: "after edits" });
+    await compare(fixture, "PUT", "/api/summary/templates", { origin: true, body: { name: "Sans plan" }, json: true, name: "missing plan" });
+    await compare(fixture, "DELETE", "/api/summary/templates/client", { origin: true, json: true, maskIds: true });
+    await compare(fixture, "GET", "/api/summary/templates", { json: true, maskIds: true, name: "after delete" });
+
     // Focus mode (focus.js): the settings and the history (start/stop use the AI on Node, so only the
     // deterministic routes are compared here).
     await compare(fixture, "GET", "/api/focus", { json: true });
