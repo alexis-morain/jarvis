@@ -37,7 +37,7 @@ SignPath Foundation fournit gratuitement un certificat de signature aux projets 
 
 - l'éditeur affiché par Windows sera **« SignPath Foundation »**, pas « Vianney » ni « Jarvis ». Le certificat est émis au nom de la fondation ;
 - le binaire doit être construit par GitHub Actions sur des runners hébergés par GitHub, à partir du dépôt public. C'est déjà le cas ;
-- le nom de produit doit rester « Jarvis » et la version identique d'un build à l'autre : `installer/Setup.cs` déclare déjà `AssemblyProduct("Jarvis")` ;
+- le nom de produit doit rester « Jarvis » et la version identique d'un build à l'autre : `rust/crates/jarvis-tauri/tauri.conf.json` déclare déjà `"productName": "Jarvis"` ;
 - SignPath signe un artefact GitHub (un zip), décrit par une « artifact configuration » à créer dans l'interface SignPath :
 
   ```xml
@@ -92,9 +92,7 @@ La notarisation est incluse dans le programme, sans surcoût. Le principe :
 2. envoyer le `.dmg` à Apple avec `xcrun notarytool`, qui l'analyse en quelques minutes ;
 3. agrafer le ticket au `.dmg` avec `xcrun stapler`, pour que macOS l'accepte même hors ligne.
 
-Ce qui est préparé dans `installer/build-macos.sh` : quand la variable `JARVIS_SIGN_IDENTITY` est définie, le script signe les deux `node` embarqués (avec les droits JIT dont V8 a besoin sous le hardened runtime), puis `Jarvis.app`, puis le `.dmg`. Sans la variable, rien ne change.
-
-**Risque à surveiller :** le programme principal de `Jarvis.app` est un script shell. `codesign` sait le signer, mais Apple déconseille ce montage. Si la notarisation ou Gatekeeper le refuse au premier essai, il faudra remplacer ce script par un petit lanceur compilé.
+Ce qui est préparé dans `installer/build-app.sh` : quand la variable `APPLE_SIGNING_IDENTITY` est définie, `cargo tauri build` signe `Jarvis.app`, puis le `.dmg`. Sans la variable, rien ne change. Il n'y a plus de script shell comme programme principal : `Jarvis.app` lance directement le binaire Tauri, donc le risque de la note précédente disparaît.
 
 ## Microsoft Store
 

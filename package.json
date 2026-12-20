@@ -1,8 +1,7 @@
 {
   "name": "jarvis",
   "version": "1.59.0",
-  "description": "Free voice assistant for Windows, macOS and Linux, in 10 languages: push-to-talk, meeting notes with live transcription, calendar, focus mode. Powered by Chrome speech recognition and Gemini.",
-  "main": "server.js",
+  "description": "Free voice assistant for Windows, macOS and Linux, in 10 languages: push-to-talk, meeting notes with live transcription, calendar, focus mode.",
   "private": true,
   "license": "MIT",
   "os": [
@@ -10,13 +9,9 @@
     "darwin",
     "linux"
   ],
-  "engines": {
-    "node": ">=18"
-  },
   "scripts": {
-    "start": "node server.js",
-    "check": "node -e \"const fs=require('fs'),{execFileSync:x}=require('child_process');for(const f of [...fs.readdirSync('.'),...fs.readdirSync('public').map(f=>'public/'+f)])if(f.endsWith('.js'))x(process.execPath,['--check',f],{stdio:'inherit'});const v=require('./package.json').version;if(!fs.readFileSync('server.js','utf8').includes('const VERSION = '+JSON.stringify(v)))throw new Error('server.js VERSION must be '+v)\"",
-    "install:unix": "sh install.sh",
-    "build:installer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build-installer.ps1"
+    "build:app": "cargo tauri build --manifest-path rust/crates/jarvis-tauri/Cargo.toml",
+    "build:installer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1",
+    "server": "cargo run --manifest-path rust/Cargo.toml -p jarvis-server"
   }
 }

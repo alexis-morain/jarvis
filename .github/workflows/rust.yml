@@ -26,10 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -53,10 +49,6 @@ jobs:
       - name: Build
         working-directory: rust
         run: cargo build --workspace --locked
-
-      - name: Parity Node vs Rust
-        if: runner.os == 'Linux'
-        run: node rust/scripts/parity.js rust/target/debug/jarvis-server
 
   # The release binary of the Rust server, kept ready for the switch-over (#608): the installers will
   # take it from here instead of building it. Built on every push to dev/main, not on pull requests.

@@ -1,7 +1,8 @@
-# Jarvis Rust server
+# Jarvis
 
-Progressive Rust port of Jarvis, tracked in epic #600. The Node server stays the shipped reference
-until parity is reached; this workspace only starts the replacement.
+The shipped Jarvis, in Rust: a Tauri v2 desktop host (`crates/jarvis-tauri`) around a local server
+(`jarvis-server` / `jarvis-http` / `jarvis-core`) that serves the page of `public/`. Node and the C#
+launcher are gone (#608).
 
 ## Crates
 
@@ -34,11 +35,10 @@ cargo test --workspace --all-targets --locked
 cargo build --workspace --locked
 ```
 
-From the repository root, the parity script starts both servers on temporary data folders and compares
-their answers:
+The desktop host is a separate workspace (it needs a desktop toolchain):
 
 ```sh
-node rust/scripts/parity.js rust/target/debug/jarvis-server
+cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
 ```
 
 ## Implemented for now
