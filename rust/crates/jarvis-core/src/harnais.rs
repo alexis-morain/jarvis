@@ -1,7 +1,7 @@
 // The harness folder (#372, #518): where Claude Code, OpenCode, Vibe and Antigravity keep their
-// files, and how Jarvis points them at one folder. Port of the read side of harnais-store.js: the
-// state the settings screen shows and the environment each harness is started with. The redirect,
-// the restore and the migration (copy, verify, junctions) are not ported: they are named in the README.
+// files, and how Jarvis points them at one folder. Port of harnais-store.js: the state the settings
+// screen shows, the environment each harness is started with, and the move of the folder
+// (copy → verify → switch → dated archive, a junction on Windows and a symlink elsewhere).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -652,7 +652,11 @@ pub fn redirect(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Val
     }
     // 4. the old location now points at the Jarvis folder
     if let Err(e) = create_link(&target, Path::new(&link_path), true) {
+        // roll back: the archive goes back where it was, and the old link too
         let _ = std::fs::rename(&archive, &from);
+        if repoint && had_link {
+            let _ = create_link(Path::new(&from), Path::new(&link_path), true);
+        }
         remove_tree(&target);
         return json!({ "error": format!("Lien impossible, retour en arrière fait : {e}") });
     }
