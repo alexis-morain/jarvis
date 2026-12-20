@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -77,6 +78,89 @@ pub fn clean_command(raw: &str) -> String {
         return String::new();
     }
     s
+}
+
+/// Is the path absolute for that platform? (path.win32/path.posix isAbsolute)
+fn is_abs(p: &str, win32: bool) -> bool {
+    let b = p.as_bytes();
+    if b.is_empty() {
+        return false;
+    }
+    if win32 {
+        if b[0] == b'/' || b[0] == b'\\' {
+            return true;
+        }
+        b.len() > 2 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'/' || b[2] == b'\\')
+    } else {
+        b[0] == b'/'
+    }
+}
+
+fn join_path(dir: &str, name: &str, win32: bool) -> String {
+    if dir.ends_with(['/', '\\']) {
+        format!("{dir}{name}")
+    } else {
+        format!("{dir}{}{name}", if win32 { '\\' } else { '/' })
+    }
+}
+
+/// The full path of the command: a plain walk of PATH (+ PATHEXT on Windows), no `where`, no shell,
+/// no exec. A command given as a full path is kept when the file exists. "" when not found.
+/// Port of app-code.js `resolveInPath` (platform and env are given so it can be tested anywhere).
+pub fn resolve_in_path(command: &str, platform: &str, env: &HashMap<String, String>) -> String {
+    let win32 = platform == "win32";
+    let raw = command.trim();
+    // a full path may hold spaces (C:\Program Files\…); a bare name must stay a clean program name
+    let c = if is_abs(raw, win32) && !has_control(raw) && !raw.contains('"') {
+        raw.to_owned()
+    } else {
+        clean_command(raw)
+    };
+    if c.is_empty() {
+        return String::new();
+    }
+    let is_file = |f: &str| std::fs::metadata(f).map(|m| m.is_file()).unwrap_or(false);
+    let exts: Vec<String> = if win32 {
+        env.get("PATHEXT")
+            .map(String::as_str)
+            .unwrap_or(".COM;.EXE;.BAT;.CMD")
+            .split(';')
+            .filter(|x| x.starts_with('.'))
+            .map(str::to_lowercase)
+            .collect()
+    } else {
+        vec![String::new()]
+    };
+    if is_abs(&c, win32) {
+        if is_file(&c) {
+            return c;
+        }
+        for ext in &exts {
+            if !ext.is_empty() && is_file(&format!("{c}{ext}")) {
+                return format!("{c}{ext}");
+            }
+        }
+        return String::new();
+    }
+    let path = env
+        .get("PATH")
+        .or_else(|| env.get("Path"))
+        .cloned()
+        .unwrap_or_default();
+    let sep = if win32 { ';' } else { ':' };
+    for dir in path.split(sep).filter(|d| !d.is_empty()) {
+        for ext in &exts {
+            let f = join_path(dir, &format!("{c}{ext}"), win32);
+            if is_file(&f) {
+                return f;
+            }
+        }
+    }
+    String::new()
+}
+
+pub fn detect_in_path(command: &str, platform: &str, env: &HashMap<String, String>) -> bool {
+    !resolve_in_path(command, platform, env).is_empty()
 }
 
 pub fn clean_args(args: Option<&Value>) -> Option<Vec<String>> {
@@ -403,4 +487,87 @@ pub fn save_part(raw: &Value, patch: &Value) -> Map<String, Value> {
     }
     out.insert("codeLastHarness".to_owned(), Value::String(last_harness));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_dir(name: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("jarvis-path-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn tells_an_absolute_path_per_platform() {
+        assert!(is_abs("/usr/bin", false));
+        assert!(!is_abs("usr/bin", false));
+        assert!(is_abs("C:\\bin", true));
+        assert!(is_abs("c:/bin", true));
+        assert!(is_abs("\\\\server\\share", true));
+        assert!(is_abs("/bin", true));
+        assert!(!is_abs("C:bin", true));
+        assert!(!is_abs("", true));
+    }
+
+    #[test]
+    fn joins_like_node() {
+        assert_eq!(join_path("C:\\bin", "x.cmd", true), "C:\\bin\\x.cmd");
+        assert_eq!(join_path("C:\\bin\\", "x.cmd", true), "C:\\bin\\x.cmd");
+        assert_eq!(join_path("/usr/bin", "claude", false), "/usr/bin/claude");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn walks_a_posix_path() {
+        let d = temp_dir("posix");
+        std::fs::write(d.join("claude"), "x").unwrap();
+        let base = d.to_string_lossy().replace('\\', "/");
+        let mut env = HashMap::new();
+        env.insert("PATH".to_owned(), base.clone());
+        assert_eq!(
+            resolve_in_path("claude", "linux", &env),
+            format!("{base}/claude")
+        );
+        assert!(detect_in_path("claude", "linux", &env));
+        assert!(resolve_in_path("absent", "linux", &env).is_empty());
+        assert!(!detect_in_path("absent", "linux", &env));
+        // a command with a space or a quote is refused
+        assert!(resolve_in_path("a b", "linux", &env).is_empty());
+        assert!(resolve_in_path("a\"b", "linux", &env).is_empty());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn keeps_a_full_path() {
+        let d = temp_dir("abs");
+        std::fs::write(d.join("claude"), "x").unwrap();
+        let file = d.join("claude");
+        let file = file.to_string_lossy().into_owned();
+        let env = HashMap::new();
+        assert_eq!(resolve_in_path(&file, "linux", &env), file);
+        assert!(resolve_in_path(&format!("{file}-absent"), "linux", &env).is_empty());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn walks_a_windows_path() {
+        let d = temp_dir("win");
+        std::fs::write(d.join("claude.exe"), "x").unwrap();
+        std::fs::write(d.join("codex.cmd"), "x").unwrap();
+        let mut env = HashMap::new();
+        env.insert("Path".to_owned(), d.to_string_lossy().into_owned());
+        env.insert("PATHEXT".to_owned(), ".COM;.EXE;.BAT;.CMD".to_owned());
+        assert_eq!(
+            resolve_in_path("claude", "win32", &env),
+            d.join("claude.exe").to_string_lossy()
+        );
+        assert!(resolve_in_path("codex", "win32", &env)
+            .to_lowercase()
+            .ends_with("codex.cmd"));
+        assert!(resolve_in_path("absent", "win32", &env).is_empty());
+        assert!(!detect_in_path("absent", "win32", &env));
+    }
 }

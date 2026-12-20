@@ -2,7 +2,7 @@
 // HTTP part of providers.js plus `callGemini`/`friendlyError` of server.js. The subscription CLIs
 // (#565) and Ollama's own API are not here yet; the prompt orchestration lives in server.js (#603).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -599,6 +599,243 @@ pub async fn chat(
     Value::Object(out)
 }
 
+// ---------- the subscription, through the headless CLI (#565) ----------
+// One process per question: the conversation goes to stdin, the answer comes from stdout. The work
+// happens in a throw-away folder so nothing of the user's is touched.
+
+/// The CLI's own name, for the messages.
+pub const CLI_NAMED: [(&str, &str); 2] = [("claude-sub", "Claude Code"), ("openai-sub", "Codex")];
+
+fn cli_named(id: &str) -> &'static str {
+    CLI_NAMED
+        .iter()
+        .find(|(i, _)| *i == id)
+        .map(|(_, n)| *n)
+        .unwrap_or("")
+}
+
+/// The command line of the question, per CLI.
+pub fn cli_args(id: &str, model: &str) -> Vec<String> {
+    let mut args: Vec<String> = match id {
+        // A light Claude Code (#574): JSON output, no settings, plan mode so nothing is written.
+        "claude-sub" => vec![
+            "-p",
+            "--output-format",
+            "json",
+            "--setting-sources",
+            "",
+            "--strict-mcp-config",
+            "--permission-mode",
+            "plan",
+            "--tools",
+            "Read",
+        ],
+        "openai-sub" => vec!["exec", "--json", "--skip-git-repo-check"],
+        _ => Vec::new(),
+    }
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    if !model.is_empty() {
+        if id == "claude-sub" {
+            args.push("--model".to_owned());
+        } else if id == "openai-sub" {
+            args.push("-m".to_owned());
+        }
+        args.push(model.to_owned());
+    }
+    args
+}
+
+/// The answer read from the CLI's output: `{ text }` or `{ error }`.
+pub fn cli_parse(id: &str, stdout: &str) -> Value {
+    if id == "openai-sub" {
+        let mut text = String::new();
+        let mut error = String::new();
+        let mut failed = false;
+        let mut events = false;
+        for line in stdout.split('\n') {
+            let s = line.trim();
+            if !s.starts_with('{') {
+                continue;
+            }
+            let Ok(e) = serde_json::from_str::<Value>(s) else {
+                continue;
+            };
+            let item = e.get("item").cloned().unwrap_or_else(|| json!({}));
+            events = true;
+            let kind = e.get("type").and_then(Value::as_str).unwrap_or("");
+            if kind == "error" || kind == "turn.failed" {
+                let m = string(e.get("message"));
+                let m = if m.is_empty() {
+                    string(e.get("error").and_then(|x| x.get("message")))
+                } else {
+                    m
+                };
+                if !m.is_empty() {
+                    error = m;
+                }
+            }
+            if kind == "turn.failed" {
+                failed = true;
+            }
+            if item.get("type").and_then(Value::as_str) == Some("agent_message") {
+                let t = string(item.get("text"));
+                if !t.is_empty() {
+                    text = t;
+                }
+            } else if kind == "agent_message" {
+                let m = string(e.get("message"));
+                if !m.is_empty() {
+                    text = m;
+                }
+            }
+        }
+        if failed || (events && text.is_empty()) {
+            return json!({ "error": if error.is_empty() { "erreur inconnue".to_owned() } else { error } });
+        }
+        let out = if text.is_empty() {
+            stdout.trim().to_owned()
+        } else {
+            text.trim().to_owned()
+        };
+        return json!({ "text": out });
+    }
+    match serde_json::from_str::<Value>(stdout.trim()) {
+        Ok(j) => {
+            let result = string(j.get("result")).trim().to_owned();
+            if j.get("is_error").and_then(Value::as_bool) == Some(true) {
+                let e = if result.is_empty() {
+                    string(j.get("subtype"))
+                } else {
+                    result
+                };
+                json!({ "error": if e.is_empty() { "erreur inconnue".to_owned() } else { e } })
+            } else {
+                json!({ "text": result })
+            }
+        }
+        Err(_) => json!({ "text": stdout.trim() }),
+    }
+}
+
+/// A readable message for the failures that matter to a subscription: quota, not connected, the rest.
+pub fn cli_error(id: &str, stderr: &str, stdout: &str) -> String {
+    let Some(p) = providers::get(id) else {
+        return String::new();
+    };
+    let t = format!("{stderr}\n{stdout}");
+    if re(r"(?i)usage limit|rate limit|limit reached|hit your .*limit|quota|exceeded").is_match(&t)
+    {
+        return format!(
+            "{} : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.",
+            p.name
+        );
+    }
+    if re(r"(?i)not logged in|please (log|sign) in|login|authentication|credentials|api key")
+        .is_match(&t)
+    {
+        return format!(
+            "{} n'est pas connecté. Ouvre « {} » dans un terminal, connecte-toi une fois, puis réessaie.",
+            p.name, p.command
+        );
+    }
+    let line = t
+        .split(['\n', '\r'])
+        .map(str::trim)
+        .rev()
+        .find(|s| !s.is_empty())
+        .unwrap_or("erreur inconnue");
+    format!(
+        "{} ({}) : {}",
+        p.name,
+        cli_named(id),
+        crate::js::truncate_chars(line, 300)
+    )
+}
+
+pub fn cli_missing(id: &str) -> String {
+    let Some(p) = providers::get(id) else {
+        return String::new();
+    };
+    format!(
+        "{} : le CLI « {} » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.",
+        p.name, p.command
+    )
+}
+
+/// With one of these in the environment the CLIs bill the API instead of using the subscription.
+pub fn cli_env(env: &HashMap<String, String>) -> HashMap<String, String> {
+    let filter = re(r"(?i)^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|OPENAI_API_KEY|CODEX_API_KEY)$");
+    env.iter()
+        .filter(|(k, _)| !filter.is_match(k))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+/// One argument on a CLI's command line: the flags and values come from this file or from a model name
+/// chain.js has already checked. The empty string passes (the value of --setting-sources); on cmd.exe
+/// it has to be written as "" or the batch file drops it.
+pub fn cli_arg(a: &str) -> Option<String> {
+    if a.is_empty() {
+        return Some("\"\"".to_owned());
+    }
+    if re(r"(?i)^[a-z0-9._:/@-]+$").is_match(a) {
+        Some(a.to_owned())
+    } else {
+        None
+    }
+}
+
+/// How to launch the CLI: the program, its arguments, and whether cmd.exe needs the line as it is.
+pub struct SpawnSpec {
+    pub cmd: String,
+    pub args: Vec<String>,
+    pub verbatim: bool,
+}
+
+/// A .cmd or .bat (what npm installs on Windows) needs cmd.exe: one clean line, the program quoted,
+/// the arguments bare (they are only flags and checked values).
+pub fn cli_spawn_spec(
+    command: &str,
+    args: &[String],
+    platform: &str,
+    env: &HashMap<String, String>,
+) -> Option<SpawnSpec> {
+    let file = crate::app_code::resolve_in_path(command, platform, env);
+    if file.is_empty() {
+        return None;
+    }
+    if platform == "win32" && re(r"(?i)\.(cmd|bat)$").is_match(&file) {
+        let mut line = vec![format!("\"{file}\"")];
+        for a in args {
+            if let Some(s) = cli_arg(a) {
+                line.push(s);
+            }
+        }
+        let cmd = env
+            .get("ComSpec")
+            .or_else(|| env.get("COMSPEC"))
+            .cloned()
+            .unwrap_or_else(|| "cmd.exe".to_owned());
+        return Some(SpawnSpec {
+            cmd,
+            args: vec![
+                "/d".to_owned(),
+                "/s".to_owned(),
+                "/c".to_owned(),
+                format!("\"{}\"", line.join(" ")),
+            ],
+            verbatim: true,
+        });
+    }
+    Some(SpawnSpec {
+        cmd: file,
+        args: args.to_vec(),
+        verbatim: false,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -673,5 +910,62 @@ mod tests {
             label("custom", "https://mon.service/v1", "m"),
             "mon.service · m"
         );
+    }
+
+    #[test]
+    fn builds_the_cli_command_line() {
+        let args = cli_args("claude-sub", "sonnet");
+        assert!(args.contains(&"--permission-mode".to_owned()));
+        assert!(args.contains(&"--model".to_owned()));
+        assert_eq!(args.last().unwrap(), "sonnet");
+        let args = cli_args("openai-sub", "");
+        assert_eq!(args, vec!["exec", "--json", "--skip-git-repo-check"]);
+    }
+
+    #[test]
+    fn reads_the_cli_answer() {
+        let r = cli_parse("claude-sub", r#"{"result":" Bonjour ","is_error":false}"#);
+        assert_eq!(r["text"], "Bonjour");
+        let r = cli_parse("claude-sub", r#"{"is_error":true,"result":"usage limit"}"#);
+        assert_eq!(r["error"], "usage limit");
+        let r = cli_parse("claude-sub", "un bandeau sans JSON");
+        assert_eq!(r["text"], "un bandeau sans JSON");
+        // codex: JSONL events, the answer is the last agent_message
+        let stdout = "{\"type\":\"started\"}\n{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"Salut\"}}\n";
+        assert_eq!(cli_parse("openai-sub", stdout)["text"], "Salut");
+        let failed = "{\"type\":\"turn.failed\",\"error\":{\"message\":\"quota\"}}\n";
+        assert_eq!(cli_parse("openai-sub", failed)["error"], "quota");
+    }
+
+    #[test]
+    fn explains_a_cli_failure() {
+        assert!(cli_error("claude-sub", "", "usage limit reached").contains("limite"));
+        assert!(cli_error("claude-sub", "not logged in", "").contains("n'est pas connecté"));
+        assert!(cli_error("openai-sub", "boom", "").contains("Codex"));
+        assert!(cli_missing("claude-sub").contains("n'est pas installé"));
+        let mut env = HashMap::new();
+        env.insert("OPENAI_API_KEY".to_owned(), "sk".to_owned());
+        env.insert("PATH".to_owned(), "/usr/bin".to_owned());
+        let clean = cli_env(&env);
+        assert!(!clean.contains_key("OPENAI_API_KEY"));
+        assert!(clean.contains_key("PATH"));
+    }
+
+    #[test]
+    fn quotes_a_cli_argument() {
+        assert_eq!(cli_arg(""), Some("\"\"".to_owned()));
+        assert_eq!(cli_arg("--model"), Some("--model".to_owned()));
+        assert_eq!(
+            cli_arg("openai/gpt-oss-120b"),
+            Some("openai/gpt-oss-120b".to_owned())
+        );
+        assert_eq!(cli_arg("a b"), None);
+        assert_eq!(cli_arg("a;rm"), None);
+    }
+
+    #[test]
+    fn refuses_a_cli_that_is_not_there() {
+        let env = HashMap::new();
+        assert!(cli_spawn_spec("claude", &[], "linux", &env).is_none());
     }
 }
