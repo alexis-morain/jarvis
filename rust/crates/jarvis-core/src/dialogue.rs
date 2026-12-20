@@ -773,16 +773,51 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         &turn.agent_id,
         &turn.user_text,
     );
-    let q = clarify::parse(&string(cleaned.get("text")));
+    // the [[OUTIL: …]] tags become the cards the page shows (computer control, MCP): the ones already
+    // allowed ("toujours", or the approval mode) run right away, the others wait for a click
+    let ex = crate::tools::extract(data_dir, &string(cleaned.get("text")));
+    let mut proposals: Vec<Value> = Vec::new();
+    for p in ex
+        .get("proposals")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+    {
+        if p.get("local").and_then(Value::as_bool) != Some(true) {
+            proposals.push(p);
+            continue;
+        }
+        let untrusted = p.get("untrusted").and_then(Value::as_bool).unwrap_or(false);
+        let mut card = crate::local_tools::propose(
+            data_dir,
+            &string(p.get("tool")),
+            p.get("args").unwrap_or(&json!({})),
+            untrusted,
+            true,
+            &string(p.get("source")),
+        );
+        let auto = crate::local_tools::auto_run(data_dir, &card).await;
+        if !auto.is_null() {
+            card["autoResult"] = auto;
+        }
+        proposals.push(card);
+    }
+    let actions = cleaned.get("actions").cloned().unwrap_or_else(|| json!([]));
+    let q = clarify::parse(&string(ex.get("text")));
     let secrets: Vec<String> = keys.values().cloned().collect();
     let sent = turns::record(&system_text, &context, history, &via, &secrets);
     let mut out = Map::new();
+    let answer_text = string(q.get("text"));
     out.insert(
         "text".to_owned(),
-        json!(if string(q.get("text")).is_empty() {
-            "Je n'ai pas de réponse à ça, désolé.".to_owned()
+        json!(if answer_text.is_empty() {
+            if !proposals.is_empty() || !actions.as_array().map(|a| a.is_empty()).unwrap_or(true) {
+                "C'est noté.".to_owned()
+            } else {
+                "Je n'ai pas de réponse à ça, désolé.".to_owned()
+            }
         } else {
-            string(q.get("text"))
+            answer_text
         }),
     );
     out.insert(
@@ -803,11 +838,8 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         "memoryRefused".to_owned(),
         cleaned.get("refused").cloned().unwrap_or_else(|| json!([])),
     );
-    out.insert("proposals".to_owned(), json!([]));
-    out.insert(
-        "actions".to_owned(),
-        cleaned.get("actions").cloned().unwrap_or_else(|| json!([])),
-    );
+    out.insert("proposals".to_owned(), Value::Array(proposals));
+    out.insert("actions".to_owned(), actions);
     out.insert("learn".to_owned(), json!([]));
     out.insert("learned".to_owned(), json!([]));
     out.insert("reads".to_owned(), json!([]));
@@ -828,6 +860,34 @@ pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
         out.insert("mood".to_owned(), json!(m));
     }
     Value::Object(out)
+}
+
+/// A simple order ("descends", "onglet suivant", "ouvre Excel") done without any AI (#528).
+pub async fn quick_answer(data_dir: &Path, text: &str) -> Value {
+    let card = crate::local_tools::quick_order(data_dir, text).await;
+    if card.is_null() {
+        return Value::Null;
+    }
+    let done = card.get("autoResult").cloned();
+    let mut proposal = card.as_object().cloned().unwrap_or_default();
+    proposal.insert("agent".to_owned(), json!("Jarvis"));
+    let answer = match &done {
+        Some(r) if r.get("error").is_some() => "Je n'ai pas pu le faire.",
+        Some(_) => "C'est fait.",
+        None => "Confirme, et je le fais.",
+    };
+    json!({
+        "text": answer,
+        "proposals": [Value::Object(proposal)],
+        "actions": [],
+        "memorized": [],
+        "forgotten": [],
+        "memoryRefused": [],
+        "learn": [],
+        "learned": [],
+        "reads": [],
+        "via": "",
+    })
 }
 
 #[cfg(test)]

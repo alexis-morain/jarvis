@@ -537,6 +537,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .filter(|a| *a == "jarvis")
             .unwrap_or("jarvis")
             .to_owned();
+        // a simple order (a keyboard shortcut, an app to open) is done without calling any AI (#528)
+        if att.get("any") != Some(&Value::Bool(true)) && b.get("model").is_none() {
+            let fast = dialogue::quick_answer(&paths.data_dir, &user_text).await;
+            if !fast.is_null() {
+                return json_response(&fast);
+            }
+        }
         let turn = dialogue::Turn {
             app: "dialogue".to_owned(),
             agent_id,
