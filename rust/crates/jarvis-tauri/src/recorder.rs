@@ -25,11 +25,54 @@ struct Session {
     mic: Option<Capture>,
     sys: Option<Capture>,
     live: bool,
+    /// What the two tracks captured since the last chunk.
+    mic_now: Vec<i16>,
+    sys_now: Vec<i16>,
+    /// The live stream (#159): the audio is also posted to the server every 250 ms.
     stream: bool,
+    /// Samples of the current chunk already sent, and since the start.
+    stream_pos: usize,
+    stream_at: i64,
     mic_tail: Vec<i16>,
     sys_tail: Vec<i16>,
     chunk_seconds: f64,
     stopping: bool,
+}
+
+impl Session {
+    /// Takes in what was captured since the last call; the length of the current chunk.
+    fn pull(&mut self) -> usize {
+        self.mic_now
+            .extend(self.mic.as_ref().map(|m| m.take()).unwrap_or_default());
+        self.sys_now
+            .extend(self.sys.as_ref().map(|m| m.take()).unwrap_or_default());
+        self.mic_now.len().max(self.sys_now.len())
+    }
+
+    /// Starts sending from now, so a stream switched on in the middle of a chunk sends no old audio.
+    fn stream_from_now(&mut self, on: bool) {
+        self.stream_pos = self.pull();
+        self.stream_at = (self.chunk_start * RATE as f64).round() as i64 + self.stream_pos as i64;
+        self.stream = on;
+    }
+
+    /// The new audio: where it starts, then the mic samples and the computer's, silence where one is missing.
+    fn take_stream(&mut self) -> Option<(i64, Vec<u8>)> {
+        let n = (self.pull() - self.stream_pos).min(RATE as usize * 5);
+        if !self.stream || n == 0 {
+            return None;
+        }
+        let from = self.stream_pos;
+        let body = [&self.mic_now, &self.sys_now]
+            .into_iter()
+            .flat_map(|t| (from..from + n).map(|i| t.get(i).copied().unwrap_or(0)))
+            .flat_map(i16::to_le_bytes)
+            .collect();
+        let at = self.stream_at;
+        self.stream_pos += n;
+        self.stream_at += n as i64;
+        Some((at, body))
+    }
 }
 
 fn session() -> &'static Mutex<Option<Session>> {
@@ -45,8 +88,28 @@ fn elapsed(s: &Session) -> f64 {
     s.t0.elapsed().as_secs_f64()
 }
 
+/// A meeting is being recorded.
+pub fn active() -> bool {
+    lock().is_some()
+}
+
+/// Quitting: the last piece of a recording is written and handed to the server first.
+pub async fn finish() {
+    let Some(port) = *PORT.lock().unwrap_or_else(|e| e.into_inner()) else {
+        return;
+    };
+    if active() {
+        stop(&reqwest::Client::new(), port).await;
+        // the last piece is posted in the background
+        tokio::time::sleep(Duration::from_millis(700)).await;
+    }
+}
+
+static PORT: Mutex<Option<u16>> = Mutex::new(None);
+
 /// Starts the recorder: it listens for the server's commands and answers them.
-pub fn spawn(port: u16) {
+pub fn spawn(app: tauri::AppHandle, port: u16) {
+    *PORT.lock().unwrap_or_else(|e| e.into_inner()) = Some(port);
     tauri::async_runtime::spawn(async move {
         let client = reqwest::Client::new();
         let url = format!("http://127.0.0.1:{port}/api/recorder/events");
@@ -66,7 +129,7 @@ pub fn spawn(port: u16) {
                             let Ok(msg) = serde_json::from_str::<Value>(data) else {
                                 continue;
                             };
-                            handle(&client, port, &msg).await;
+                            handle(&app, &client, port, &msg).await;
                         }
                     }
                 }
@@ -76,14 +139,23 @@ pub fn spawn(port: u16) {
     });
 }
 
-async fn handle(client: &reqwest::Client, port: u16, msg: &Value) {
+async fn handle(app: &tauri::AppHandle, client: &reqwest::Client, port: u16, msg: &Value) {
     let cmd = msg.get("cmd").and_then(Value::as_str).unwrap_or("");
     match cmd {
         "start" => {
-            let id = msg.get("id").and_then(Value::as_str).unwrap_or("").to_owned();
-            let dir = msg.get("dir").and_then(Value::as_str).unwrap_or("").to_owned();
+            let id = msg
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
+            let dir = msg
+                .get("dir")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
             let live = msg.get("live").and_then(Value::as_bool) == Some(true);
-            start(client, port, id, dir, live);
+            let stream = msg.get("stream").and_then(Value::as_bool) == Some(true);
+            start(client, port, id, dir, live, stream);
         }
         "stop" => stop(client, port).await,
         "chunking" => {
@@ -92,16 +164,16 @@ async fn handle(client: &reqwest::Client, port: u16, msg: &Value) {
             }
         }
         "stream" => {
-            // the true live stream (#159) is not ported: the chunks carry the transcript
-            if let Some(s) = lock().as_mut() {
-                s.stream = false;
+            let on = msg.get("on").and_then(Value::as_bool) == Some(true);
+            if let Some(s) = lock().as_mut().filter(|s| s.stream != on) {
+                s.stream_from_now(on);
             }
         }
-        _ => {}
+        _ => crate::ui::command(app, cmd, msg),
     }
 }
 
-fn start(client: &reqwest::Client, port: u16, id: String, dir: String, live: bool) {
+fn start(client: &reqwest::Client, port: u16, id: String, dir: String, live: bool, stream: bool) {
     {
         let mut g = lock();
         if let Some(old) = g.take() {
@@ -127,7 +199,11 @@ fn start(client: &reqwest::Client, port: u16, id: String, dir: String, live: boo
         mic: crate::audio::start("mic"),
         sys: crate::audio::start("sys"),
         live,
-        stream: false,
+        mic_now: Vec::new(),
+        sys_now: Vec::new(),
+        stream,
+        stream_pos: 0,
+        stream_at: 0,
         mic_tail: Vec::new(),
         sys_tail: Vec::new(),
         chunk_seconds: 60.0,
@@ -140,11 +216,12 @@ fn start(client: &reqwest::Client, port: u16, id: String, dir: String, live: boo
     tauri::async_runtime::spawn(async move {
         loop {
             tokio::time::sleep(Duration::from_millis(250)).await;
-            let (send_chunk, finished) = {
-                let g = lock();
-                let Some(s) = g.as_ref() else {
+            let (send_chunk, finished, live_audio) = {
+                let mut g = lock();
+                let Some(s) = g.as_mut() else {
                     break;
                 };
+                let live_audio = s.take_stream().map(|(at, body)| (s.id.clone(), at, body));
                 let limit = if s.live {
                     s.chunk_seconds.min(LIVE_SECONDS)
                 } else {
@@ -153,8 +230,19 @@ fn start(client: &reqwest::Client, port: u16, id: String, dir: String, live: boo
                 (
                     !s.stopping && elapsed(s) - s.chunk_start >= limit,
                     s.stopping,
+                    live_audio,
                 )
             };
+            if let Some((id, at, body)) = live_audio {
+                // one at a time: the pieces must arrive in order; a lost one only costs a moment of live text
+                let url = format!("http://127.0.0.1:{port}/api/recorder/pcm?id={id}&at={at}");
+                let _ = client
+                    .post(url)
+                    .timeout(Duration::from_secs(2))
+                    .body(body)
+                    .send()
+                    .await;
+            }
             send_status(&client, port).await;
             if send_chunk {
                 flush(&client, port, false).await;
@@ -292,8 +380,10 @@ async fn flush(client: &reqwest::Client, port: u16, last: bool) {
         // the tails are still there: they are taken just after
         let tail = s.mic_tail.len().max(s.sys_tail.len());
         let overlap = ((tail as f64 / RATE as f64) * 100.0).round() / 100.0;
-        let mic_now = s.mic.as_ref().map(|m| m.take()).unwrap_or_default();
-        let sys_now = s.sys.as_ref().map(|m| m.take()).unwrap_or_default();
+        // the chunk leaves: the position of the stream moves back with it
+        s.stream_pos = s.stream_pos.saturating_sub(s.pull());
+        let mic_now = std::mem::take(&mut s.mic_now);
+        let sys_now = std::mem::take(&mut s.sys_now);
         let mic = if s.mic_tail.is_empty() {
             mic_now
         } else {
@@ -350,4 +440,37 @@ async fn flush(client: &reqwest::Client, port: u16, last: bool) {
     };
     let _ = dir;
     post(client, port, "/api/recorder/chunk", body);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn streams_each_sample_once() {
+        let mut s = Session {
+            id: "x".into(),
+            dir: PathBuf::new(),
+            index: 1,
+            chunk_start: 0.0,
+            t0: Instant::now(),
+            mic: None,
+            sys: None,
+            live: false,
+            mic_now: vec![1, 2, 3],
+            sys_now: vec![9],
+            stream: true,
+            stream_pos: 0,
+            stream_at: 0,
+            mic_tail: Vec::new(),
+            sys_tail: Vec::new(),
+            chunk_seconds: 60.0,
+            stopping: false,
+        };
+        let bytes = |v: &[i16]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+        assert_eq!(s.take_stream(), Some((0, bytes(&[1, 2, 3, 9, 0, 0]))));
+        assert_eq!(s.take_stream(), None);
+        s.mic_now.push(4);
+        assert_eq!(s.take_stream(), Some((3, bytes(&[4, 0]))));
+    }
 }

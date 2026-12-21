@@ -2,9 +2,7 @@
 // confirmation. Port of mcp.js's store side: mcp.json keeps { id, name, transport, command, args,
 // url, env/header NAMES, enabled, tools cache }; every env value and header value stays in
 // MES_CLES.txt as CONNECTOR_<ID>_ENV_<NAME> / CONNECTOR_<ID>_HEADER_<NAME>.
-//
-// Not ported yet: starting a stdio/HTTP server, the tool calls, the Claude/ChatGPT/Mistral import
-// and the one-click OAuth connection (mcp-client.js, mcp-import.js, mcp-oauth.js).
+// The protocol, the import and the one-click connection are in mcp_client.rs, mcp_import.rs and mcp_oauth.rs.
 
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
@@ -1046,7 +1044,7 @@ pub async fn direct(data_dir: &Path, server_id: &str, name: &str, args: &Value) 
         .request(
             "tools/call",
             json!({ "name": name, "arguments": args }),
-            Duration::from_secs(90),
+            Duration::from_secs(120),
         )
         .await;
     c.close();
@@ -1392,7 +1390,8 @@ fn fence(t: &str) -> String {
         .replace("[[", "[ [")
 }
 
-fn results_context() -> String {
+/// The recent confirmed results, fenced as untrusted data.
+pub fn results_context() -> String {
     let list = fresh();
     if list.is_empty() {
         return String::new();
@@ -2090,7 +2089,7 @@ pub async fn save_connection(
     }
     // server.js `onConnected`: a Notion connection links its connector right away
     if service_id_of(&s) == "notion" {
-        crate::connectors::link_notion(data_dir, &id);
+        crate::connectors::link_notion(data_dir, &id).await;
     }
     json!({ "id": id, "name": s.get("name").and_then(Value::as_str).unwrap_or("") })
 }

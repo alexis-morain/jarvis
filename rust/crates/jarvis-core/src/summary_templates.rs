@@ -186,7 +186,7 @@ const WEEKDAYS: [&str; 7] = [
     "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
 ];
 
-fn paris_time(iso: &str, fmt: &str) -> String {
+pub(crate) fn paris_time(iso: &str, fmt: &str) -> String {
     match chrono::DateTime::parse_from_rfc3339(iso) {
         Ok(d) => d
             .with_timezone(&chrono_tz::Europe::Paris)
@@ -382,8 +382,27 @@ fn strip_code_fence(text: &str) -> String {
     t.trim().to_owned()
 }
 
+/// Who answers and writes for a meeting: the agent just chosen, kept in the note, else the note's, else Jarvis.
+pub fn meeting_agent(data_dir: &Path, id: &str, chosen: &str) -> String {
+    let m = crate::meetings::read(data_dir, id);
+    let kept = m
+        .as_ref()
+        .map(|m| string(m.get("agentId")))
+        .unwrap_or_default();
+    if chosen.is_empty() {
+        return kept;
+    }
+    let known = crate::agents::for_known(data_dir, chosen);
+    if let (Some(mut m), true) = (m, known && kept != chosen) {
+        m["agentId"] = json!(chosen);
+        crate::meetings::write(data_dir, &m);
+    }
+    chosen.to_owned()
+}
+
 /// Writes the summary of a meeting with the RÉUNION app's list; keeps it in the note (#408).
-pub async fn generate(data_dir: &Path, id: &str, template_id: &str) -> Value {
+/// `agent_id`: who writes it, the meeting's own agent when empty.
+pub async fn generate(data_dir: &Path, id: &str, template_id: &str, agent_id: &str) -> Value {
     let Some(m) = crate::meetings::read(data_dir, id) else {
         return json!({ "error": "Note introuvable." });
     };
@@ -412,7 +431,22 @@ pub async fn generate(data_dir: &Path, id: &str, template_id: &str) -> Value {
         "Tu rédiges des comptes rendus de réunion fidèles et concis, en {}.",
         crate::languages::language_name(if lang.is_empty() { "fr" } else { &lang })
     );
-    let Some(raw) = crate::dialogue::complete(data_dir, "reunion", &system, &prompt, 12000).await
+    // an agent removed, paused or at its daily cap since: Jarvis writes the summary rather than none
+    let who = meeting_agent(data_dir, id, agent_id);
+    let mut agent = crate::agents::for_app(data_dir, &who, "reunion", "app", false);
+    if agent.get("error").is_some() {
+        agent = crate::agents::for_app(data_dir, crate::agents::JARVIS, "reunion", "app", false);
+    }
+    let system = system
+        + &crate::agents::identity_prompt(
+            data_dir,
+            &string(agent["agent"].get("id")),
+            "never",
+            "reunion",
+        );
+    let list = agent["chain"].as_array().cloned().unwrap_or_default();
+    let Some(raw) =
+        crate::dialogue::complete_with(data_dir, &list, &system, &prompt, 12000, 300_000).await
     else {
         return json!({ "error": "Réponse vide de l'IA." });
     };

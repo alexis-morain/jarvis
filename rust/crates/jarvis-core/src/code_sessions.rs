@@ -246,8 +246,7 @@ pub fn resume_args(driver: &str, sid: &str) -> Vec<String> {
     }
 }
 
-/// The model names a harness offers without asking it (the CLIs that need a command are asked by the
-/// caller, which runs it: not ported yet).
+/// The model names a harness offers without asking it; `models` asks the others.
 pub fn models_of(driver: &str) -> Vec<&'static str> {
     match driver {
         "claude" => vec!["opus", "sonnet", "haiku"],

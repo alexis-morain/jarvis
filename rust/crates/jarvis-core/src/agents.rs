@@ -16,7 +16,7 @@ const VOICE_MAX: usize = 120;
 const DEFAULT_CALLS: usize = 20;
 const TRIGGERS: &[&str] = &["manual", "voice", "shortcut"];
 
-const JARVIS: &str = "jarvis";
+pub const JARVIS: &str = "jarvis";
 
 // --------------------------------------------------------------------------
 // Text helpers
@@ -462,6 +462,11 @@ pub fn roster(agents_json: &Value) -> Vec<Map<String, Value>> {
         }
     }
     out
+}
+
+/// Jarvis and the user's agents.
+pub fn all(data_dir: &Path) -> Vec<Map<String, Value>> {
+    roster(&read_agents(&data_dir.to_path_buf()))
 }
 
 // --------------------------------------------------------------------------
@@ -1278,6 +1283,12 @@ pub fn strip(data_dir: &Path, a: &AgentData, raw: &str) -> String {
             }
         })
         .to_string()
+}
+
+/// Jarvis, or an agent that exists.
+pub fn for_known(data_dir: &Path, id: &str) -> bool {
+    let id = agent_id_of(id);
+    is_builtin(&id) || find_agent(data_dir, &id).is_some()
 }
 
 /// Who answers in an app (#309): Jarvis by default, or an added agent chosen by its id.

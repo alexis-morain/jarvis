@@ -3,7 +3,9 @@ name: Rust
 on:
   push:
     branches: [main, dev]
+  # not on dev -> main: same files as dev, and GitHub shows a run without any job, in red, on a pull request opened by a workflow (#620)
   pull_request:
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
@@ -50,47 +52,15 @@ jobs:
         working-directory: rust
         run: cargo build --workspace --locked
 
-  # The release binary of the Rust server, kept ready for the switch-over (#608): the installers will
-  # take it from here instead of building it. Built on every push to dev/main, not on pull requests.
-  artifact:
-    if: github.event_name != 'pull_request'
-    needs: rust
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            name: jarvis-server-windows-x64.exe
-          - os: ubuntu-latest
-            name: jarvis-server-linux-x64
-          - os: macos-latest
-            name: jarvis-server-macos-arm64
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust -> target
-
-      - name: Build (release)
-        working-directory: rust
-        run: cargo build --release --locked -p jarvis-server
-
-      - name: Rename
-        working-directory: rust
+      - name: Start the engine and read /api/status
         run: |
-          ext=""
-          if [ "${{ runner.os }}" = "Windows" ]; then ext=".exe"; fi
-          mv "target/release/jarvis-server${ext}" "target/release/${{ matrix.name }}"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.name }}
-          path: rust/target/release/${{ matrix.name }}
-          if-no-files-found: error
+          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/debug/jarvis-server &
+          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          curl -fsS http://localhost:47821/api/status | grep -q '"version"'
+          if [ "$RUNNER_OS" = Linux ]; then
+            # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner).
+            R=$(curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start)
+            echo "$R" | grep -q "pulseaudio-utils" || { echo "Unexpected answer: $R"; exit 1; }
+          fi
+          kill %1

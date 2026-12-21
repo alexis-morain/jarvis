@@ -66,7 +66,10 @@ fn command_for(track: &str) -> Option<(String, Vec<String>)> {
     use std::path::PathBuf;
     let which = |cmd: &str| -> Option<String> {
         let path = std::env::var("PATH").unwrap_or_default();
-        for dir in path.split(':').chain(["/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin"]) {
+        for dir in
+            path.split(':')
+                .chain(["/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin"])
+        {
             if dir.is_empty() {
                 continue;
             }

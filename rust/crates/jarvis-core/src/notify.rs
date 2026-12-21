@@ -270,6 +270,13 @@ pub async fn notify(data_dir: &std::path::Path, event: &str, events: &Value, ok:
     send(data_dir, title, message, 3, Vec::new()).await
 }
 
+/// Tells the phone without waiting, when the user turned this event on (#524).
+pub fn phone(data_dir: &std::path::Path, event: &'static str, ok: bool) {
+    let dir = data_dir.to_path_buf();
+    let events = crate::settings::read_settings(data_dir)["notifyEvents"].clone();
+    tokio::spawn(async move { notify(&dir, event, &events, ok).await });
+}
+
 /// Sends the test message.
 pub async fn test(data_dir: &std::path::Path) -> Value {
     send(data_dir, TEST[0], TEST[1], 3, Vec::new()).await

@@ -15,14 +15,14 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 ## Branches et release
 
 1. PR de fonctionnalité → `dev` (jamais directement vers `main`). Description selon `.github/pull_request_template.md`, avec `Closes #n`.
-2. Release : branche `claude/release-X.Y.Z` depuis `dev`, version changée dans **3 fichiers** : `package.json`, `rust/Cargo.toml` (`[workspace.package]`) et `rust/crates/jarvis-tauri/tauri.conf.json`. PR → `dev`.
+2. Release : version changée dans **3 fichiers** (`package.json`, `rust/Cargo.toml` (`[workspace.package]`) et `rust/crates/jarvis-tauri/tauri.conf.json`), par un commit direct sur `dev` : le workflow ci-dessous s'en charge.
 3. PR `dev` → `main` intitulée « Release X.Y.Z : … », qui liste les PR incluses.
 4. Tag annoté `vX.Y.Z` sur le commit de fusion dans `main`, puis push du tag : `release.yml` construit et publie les installateurs (~6 min ; la signature SignPath peut attendre mon approbation).
-- Pour les releases suivantes, lancer **Actions → Release dev to main** et saisir `release` en confirmation. Le workflow incrémente par défaut le numéro mineur, ouvre et vérifie les PR de version et de release, fusionne, tague, puis attend la publication.
+- Pour les releases suivantes, lancer **Actions → Release dev to main** et saisir `release` en confirmation. Le workflow incrémente par défaut le numéro mineur, écrit la version sur `dev`, attend sa CI, ouvre la PR de release, fusionne, tague, puis attend la publication.
 - Depuis le CLI : `gh workflow run release-dev.yml --ref main -f confirm=release`. Pour choisir la version : ajouter `-f release_version=2.3.4` (le préfixe `v` est accepté).
 - Patch = corrections seules, mineure = nouveautés.
 - En CI, un job `macos` « annulé » est souvent un doublon (push + pull_request) : vérifie l'autre exécution avant de croire à un échec.
-- Une release ne demande qu'une machine macOS (#487) : la CI de `dev` juste avant la fusion dans `main`. `release.yml` publie le `.dmg` construit et testé là (`.github/scripts/reuse-dmg.js`, même arbre git), sinon il le construit lui-même. Les jobs `macos` « skipped » sur la branche de version et la PR `dev` → `main` sont normaux.
+- Une release ne demande qu'une machine macOS (#487) : la CI de `dev` juste avant la fusion dans `main`. `release.yml` publie les installateurs construits et testés là (`.github/scripts/reuse-installers.js`, même arbre git), sinon il les construit lui-même. Une PR vers `main` ne lance pas la CI : `dev` vient de la passer.
 - Pénurie de machines macOS (job `macos` annulé après 15 min, sans runner ni étape) : « Release dev to main » l'ignore pour les CI de test, avec un avertissement (`.github/scripts/ci-verdict.js`). La release publie Windows et Linux sans attendre macOS : sans `.dmg` de la CI, elle porte d'abord le `.dmg` de la version d'avant, puis `publish-macos` le remplace (`.github/scripts/publish-release.sh`). Si la machine a manqué, rouvrir le run « Release » et cliquer **Re-run failed jobs**, sans relancer « Release dev to main ».
 
 ## Vérifier

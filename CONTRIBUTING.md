@@ -325,7 +325,7 @@ cargo build --workspace --locked
 To build the desktop app and its installer:
 
 ```powershell
-npm run build:installer   # Windows: dist\Jarvis-Setup.exe (needs the Tauri CLI: cargo install tauri-cli)
+npm run build:installer   # Windows: dist\Jarvis-Setup.exe
 ```
 
 ```sh
@@ -352,8 +352,8 @@ The README's download buttons always point to the latest one (the file names nev
 version in `package.json`, `rust/Cargo.toml` (`[workspace.package]`) and
 `rust/crates/jarvis-tauri/tauri.conf.json` first.
 
-Usually, run **Actions > Release dev to main** (type `release`): it bumps the version, runs the CI on the version branch and on `dev`, merges `dev` into `main`, tags it and waits for the installers.
-A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. The CI of the version branch, of its pull request, of `dev` → `main` and of `main` skips the `macos` and `watch-macos` jobs (same files). The `reuse-dmg` job of `release.yml` ([reuse-dmg.js](.github/scripts/reuse-dmg.js)) then publishes the `Jarvis-macOS.dmg` that CI built, opened and started, if its `macos` job succeeded on the same git tree (push or manual runs, artifact kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds it on a Mac itself. A tag pushed by hand works the same way.
+Usually, run **Actions > Release dev to main** (type `release`): it writes the version on `dev`, waits for the CI of `dev`, merges `dev` into `main`, tags it and waits for the installers.
+A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. Pull requests to `main` do not run the CI again (same files). The `reuse` job of `release.yml` ([reuse-installers.js](.github/scripts/reuse-installers.js)) then publishes the installers that CI built and started, if their jobs succeeded on the same git tree (push or manual runs, artifacts kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds them itself. A tag pushed by hand works the same way.
 When GitHub has no macOS machine (the `watch-macos` job of `ci.yml` cancels the run once macOS has waited 8 minutes and the other jobs are done; otherwise GitHub cancels the job after 15 minutes, with no runner and no step), the **test** CI goes on without macOS and the run shows a warning; a real macOS failure, any other failure, or a run cancelled by hand still stops the release (`.github/scripts/ci-verdict.js`, tested by `test/ci-verdict.js`).
 The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). Without a `.dmg` from the CI, the release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Jarvis-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
 

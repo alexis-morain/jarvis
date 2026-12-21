@@ -6,20 +6,18 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT/rust/crates/jarvis-tauri"
 
-if ! command -v cargo-tauri >/dev/null 2>&1; then
-  echo "Installing the Tauri CLI..."
-  cargo install tauri-cli --version "^2"
-fi
+# the prebuilt CLI: compiling it with cargo install takes 8 minutes (#620)
+tauri() { npx --yes "@tauri-apps/cli@2" "$@"; }
 
 mkdir -p "$ROOT/dist"
 case "$(uname -s)" in
   Darwin)
-    cargo tauri build --bundles dmg
+    tauri build --bundles dmg
     cp target/release/bundle/dmg/*.dmg "$ROOT/dist/Jarvis-macOS.dmg"
     echo "Installer: dist/Jarvis-macOS.dmg"
     ;;
   *)
-    cargo tauri build --bundles deb
+    tauri build --bundles deb
     case "$(uname -m)" in
       aarch64|arm64) name="Jarvis-Linux-arm64.deb" ;;
       *) name="Jarvis-Linux-x64.deb" ;;
