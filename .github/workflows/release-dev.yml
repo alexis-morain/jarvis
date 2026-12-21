@@ -77,6 +77,24 @@ jobs:
             if (!pattern.test(source)) throw new Error(`Could not find version in ${file}`);
             fs.writeFileSync(file, source.replace(pattern, replacement));
           }
+          // the locks pin the version of each workspace crate: keep them in step, or --locked fails
+          const lockNames = {
+            'rust/Cargo.lock': ['jarvis-core', 'jarvis-http', 'jarvis-server'],
+            'rust/crates/jarvis-tauri/Cargo.lock': ['jarvis-core', 'jarvis-http'],
+          };
+          for (const [lockFile, names] of Object.entries(lockNames)) {
+            const lock = fs.readFileSync(lockFile, 'utf8');
+            const bumped = lock.replace(
+              /(\[\[package\]\]\nname = "jarvis-(?:core|http|server)"\nversion = ")[^"]+(")/g,
+              `$1${version}$2`,
+            );
+            for (const name of names) {
+              if (!bumped.includes(`name = "${name}"\nversion = "${version}"`)) {
+                throw new Error(`Could not update ${name} in ${lockFile}`);
+              }
+            }
+            fs.writeFileSync(lockFile, bumped);
+          }
           NODE
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
