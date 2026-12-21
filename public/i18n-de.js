@@ -2857,3 +2857,8 @@ Object.assign(I18N_PACKS.de.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Ich höre zu… sag einen Satz, zum Beispiel: „Erinnere mich morgen um 9 Uhr daran, den Klempner anzurufen“.",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Auch ohne angebundene KI funktioniert das Diktat: Jarvis schreibt auf, was du sagst, mit der Spracherkennung von Chrome.",
 });
+
+Object.assign(I18N_PACKS.de.strings, {
+  "L'installation de modèles locaux n'est pas encore disponible.": "Das Installieren lokaler Modelle ist noch nicht verfügbar.",
+  "La dictée native n'est pas encore disponible.": "Die native Diktierfunktion ist noch nicht verfügbar.",
+});

@@ -45,6 +45,6 @@ Not required to publish the site. Trade-offs:
 1. Create the organization (**github.com/organizations/plan**), free plan.
 2. In the repository: **Settings > General > Danger Zone > Transfer ownership** to the organization.
 3. Re-check **Settings > Pages**, Actions secrets/variables, branch protection and the SignPath / Microsoft Store configuration.
-4. Search the repository for `vianmora/jarvis` and update the links in a PR (README, `site/`, `server.js`, docs), then update the legal pages if the publisher changes.
+4. Search the repository for `vianmora/jarvis` and update the links in a PR (README, `site/`, `docs/`, `rust/`, docs), then update the legal pages if the publisher changes.
 
 Recommendation: do it before the first public announcement, when few installs depend on the old URL.

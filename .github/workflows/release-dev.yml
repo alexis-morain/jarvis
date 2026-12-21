@@ -69,20 +69,36 @@ jobs:
           const version = process.env.VERSION;
           const replacements = [
             ['package.json', /("version"\s*:\s*")[^"]+(")/, `$1${version}$2`],
-            ['server.js', /(const VERSION = ")[^"]+(")/, `$1${version}$2`],
-            ['installer/Launcher.cs', /(AssemblyVersion\(")[0-9.]+("\))/, `$1${version}.0$2`],
-            ['installer/Setup.cs', /(AssemblyVersion\(")[0-9.]+("\))/, `$1${version}.0$2`],
-            ['installer/Setup.cs', /(Version = ")[0-9.]+(";)/, `$1${version}$2`],
+            ['rust/crates/jarvis-tauri/tauri.conf.json', /("version"\s*:\s*")[^"]+(")/, `$1${version}$2`],
+            ['rust/Cargo.toml', /(\[workspace\.package\][\s\S]*?version = ")[^"]+(")/, `$1${version}$2`],
           ];
           for (const [file, pattern, replacement] of replacements) {
             const source = fs.readFileSync(file, 'utf8');
             if (!pattern.test(source)) throw new Error(`Could not find version in ${file}`);
             fs.writeFileSync(file, source.replace(pattern, replacement));
           }
+          // the locks pin the version of each workspace crate: keep them in step, or --locked fails
+          const lockNames = {
+            'rust/Cargo.lock': ['jarvis-core', 'jarvis-http', 'jarvis-server'],
+            'rust/crates/jarvis-tauri/Cargo.lock': ['jarvis-core', 'jarvis-http'],
+          };
+          for (const [lockFile, names] of Object.entries(lockNames)) {
+            const lock = fs.readFileSync(lockFile, 'utf8');
+            const bumped = lock.replace(
+              /(\[\[package\]\]\nname = "jarvis-(?:core|http|server)"\nversion = ")[^"]+(")/g,
+              `$1${version}$2`,
+            );
+            for (const name of names) {
+              if (!bumped.includes(`name = "${name}"\nversion = "${version}"`)) {
+                throw new Error(`Could not update ${name} in ${lockFile}`);
+              }
+            }
+            fs.writeFileSync(lockFile, bumped);
+          }
           NODE
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add package.json server.js installer/Launcher.cs installer/Setup.cs
+          git add package.json rust/Cargo.toml rust/Cargo.lock rust/crates/jarvis-tauri/tauri.conf.json rust/crates/jarvis-tauri/Cargo.lock
           git commit -m "chore(release): $version"
           git push origin "$branch"
           echo "version=$version" >> "$GITHUB_OUTPUT"

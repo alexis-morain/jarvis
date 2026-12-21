@@ -15,8 +15,9 @@ on:
 permissions:
   contents: write
 
-# Signing is optional: each signing step runs only when its secrets exist, so a fork or a repository
-# without them still publishes unsigned installers. Secrets and variables are listed in docs/code-signing.md.
+# The shipped app is the Tauri host: it embeds the Rust server and the page of public/. Node and the
+# C# launcher are gone (#608). Signing is optional: each signing step runs only when its secrets
+# exist, so a fork or a repository without them still publishes unsigned installers.
 
 jobs:
   windows:
@@ -29,8 +30,12 @@ jobs:
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
       - name: Build Jarvis-Setup.exe
-        run: npm run build:installer
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
       # SignPath signs a workflow artifact, not a file on the runner, and checks it was built on GitHub-hosted runners.
       - name: Upload the unsigned installer
         id: unsigned
@@ -109,6 +114,10 @@ jobs:
       APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
       - name: Import the Developer ID certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
         env:
@@ -127,8 +136,8 @@ jobs:
       - name: Build Jarvis-macOS.dmg
         env:
           # Empty when the certificate is absent: the build script then skips signing.
-          JARVIS_SIGN_IDENTITY: ${{ secrets.MACOS_CERTIFICATE_P12 != '' && secrets.MACOS_SIGN_IDENTITY || '' }}
-        run: sh installer/build-macos.sh
+          APPLE_SIGNING_IDENTITY: ${{ secrets.MACOS_CERTIFICATE_P12 != '' && secrets.MACOS_SIGN_IDENTITY || '' }}
+        run: sh installer/build-app.sh
       - name: Notarize and staple Jarvis-macOS.dmg
         if: env.MACOS_CERTIFICATE_P12 != '' && env.APPLE_API_KEY_P8 != ''
         env:
@@ -154,14 +163,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build the Debian / Ubuntu packages
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+      - name: Install the desktop libraries
         run: |
-          sh installer/build-deb.sh x64
-          sh installer/build-deb.sh arm64
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Build the Debian / Ubuntu package
+        run: sh installer/build-app.sh
       - uses: actions/upload-artifact@v7
         with:
           name: release-linux
-          path: dist/*.deb
+          path: dist/Jarvis-Linux-x64.deb
+
+  # The arm64 package (a Raspberry Pi, an ARM laptop). GitHub's arm64 runners may be unavailable: a
+  # failure here does not block the release, which then ships x64 only.
+  linux-arm64:
+    continue-on-error: true
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+      - name: Install the desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Build the Debian / Ubuntu package
+        run: sh installer/build-app.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-linux-arm64
+          path: dist/Jarvis-Linux-arm64.deb
 
   # Publishes the .dmg of the CI when there is one. Otherwise it does not wait for macOS, which GitHub sometimes has
   # no machine for: the .dmg of the latest release is attached meanwhile.

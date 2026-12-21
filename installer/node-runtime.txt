@@ -1,9 +1,0 @@
-# Node.js runtime shipped inside the installers, so nobody has to install Node.js by hand.
-# First line: the version. Then the SHA-256 of each archive, copied from https://nodejs.org/dist/<version>/SHASUMS256.txt
-# Every download is checked against these sums before use. To update: change the version and paste the matching lines.
-v26.14.0
-3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c  node-v26.14.0-win-x64.zip
-1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe  node-v26.14.0-darwin-arm64.tar.gz
-beb83702da2b17cef03a9b714ece776ccdc4cc424c21d6403e4f5d12d9a74ce8  node-v26.14.0-darwin-x64.tar.gz
-a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  node-v26.14.0-linux-x64.tar.gz
-206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7  node-v26.14.0-linux-arm64.tar.gz

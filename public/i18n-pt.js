@@ -2983,3 +2983,8 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "Estou ouvindo… diga uma frase, por exemplo: «Lembre-me de ligar para o encanador amanhã às 9 horas».",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "Mesmo sem uma IA conectada, o ditado funciona: Jarvis escreve o que você diz com o reconhecimento de voz do Chrome.",
 });
+
+Object.assign(I18N_PACKS.pt.strings, {
+  "L'installation de modèles locaux n'est pas encore disponible.": "Instalar modelos locais ainda não está disponível.",
+  "La dictée native n'est pas encore disponible.": "O ditado nativo ainda não está disponível.",
+});

@@ -8,94 +8,62 @@ on:
     inputs:
       macos:
         description: Also test on macOS and build Jarvis-macOS.dmg
-        required: false
-        default: true
         type: boolean
+        default: false
 
 permissions:
   contents: read
 
-# A new push cancels the previous run of the same branch or pull request, except on main and dev.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
 
+# The shipped app is the Tauri host: it embeds the Rust server and the page of public/. The Rust
+# checks (format, clippy, tests, parity, the server binary) live in rust.yml; here we build and test
+# the installers, and start the engine on each system.
+
 jobs:
-  check:
-    # The launcher and installer use the C# compiler that ships with .NET Framework on Windows.
-    runs-on: windows-latest
+  # The page's own checks (#249, the i18n files): they only need Node and the files of public/.
+  page:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-
-      - name: Refuse committed secrets
-        shell: bash
-        run: |
-          if git ls-files --error-unmatch MES_CLES.txt >/dev/null 2>&1; then
-            echo "MES_CLES.txt must never be committed"; exit 1
-          fi
-          if git grep -nIE 'AIza[0-9A-Za-z_-]{35}|xkeysib-[0-9a-f]{20,}|sk-[A-Za-z0-9]{32,}' -- . ':!*.md'; then
-            echo "Something that looks like an API key is committed"; exit 1
-          fi
-
-      - name: Check JavaScript syntax
-        shell: bash
-        run: npm run check
-
-      # Every plain node test in test/ (update check, transcription retry, Gemini fallback, page script order…).
-      - name: Node tests
-        shell: bash
+      - name: Page tests
         run: for f in test/*.js; do echo "$f"; node "$f" || exit 1; done
 
-      - name: Every interface file ships in the installer
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
         shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+
+      - name: Refuse committed secrets
         run: |
-          for f in public/*; do
-            [ -d "$f" ] && continue
-            n=$(basename "$f")
-            grep -q "\"$n\"" installer/Setup.cs || { echo "$n is missing from installer/Setup.cs"; exit 1; }
-            grep -q ",$n\"" installer/build-installer.ps1 || { echo "$n is missing from installer/build-installer.ps1"; exit 1; }
-          done
-          # the server's own .js files at the root too (the installer copies them one by one)
-          for n in *.js; do
-            grep -q "\"$n\"" installer/Setup.cs || { echo "$n is missing from installer/Setup.cs"; exit 1; }
-            grep -q ",$n\"" installer/build-installer.ps1 || { echo "$n is missing from installer/build-installer.ps1"; exit 1; }
-          done
-          # files in subfolders (public/logos/...) are checked by their Windows path
-          for f in public/*/*; do
-            w=$(echo "$f" | tr '/' '\\')
-            grep -qF "@\"$w\"" installer/Setup.cs || { echo "$f is missing from installer/Setup.cs"; exit 1; }
-            grep -qF "$w," installer/build-installer.ps1 || { echo "$f is missing from installer/build-installer.ps1"; exit 1; }
-          done
+          # a line ending with `ci-secret-ignore` is a fake value a test needs
+          if git grep -nIE '(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z]{20,}|xkeysib-[0-9A-Za-z-]{20,})' -- ':!*.example.*' ':!test/*' ':!*.md' | grep -v 'ci-secret-ignore'; then
+            echo "A key looks committed."; exit 1
+          fi
 
-      - name: Build the installer
-        run: npm run build:installer
-
-      - name: Terminals of the App Code (ConPTY)
-        shell: bash
-        env:
-          JARVIS_PTY_REQUIRED: 1
-        run: JARVIS_PTY_HELPER="$(cygpath -m "$PWD/build/jarvis-pty.exe")" node test/code-terminal.js
-
-      - name: Install silently and start the engine with the bundled Node.js
-        shell: pwsh
+      - name: Build the engine and answer /api/status
         run: |
-          $p = Start-Process dist/Jarvis-Setup.exe -ArgumentList '/S' -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "The installer failed ($($p.ExitCode))" }
-          $app = Join-Path $env:LOCALAPPDATA 'Programs\Jarvis'
-          $node = Join-Path $app 'node\node.exe'
-          $want = (Get-Content installer/node-runtime.txt | Where-Object { $_ -and -not $_.StartsWith('#') })[0].Trim()
-          $got = & $node --version
-          if ($got -ne $want) { throw "Bundled Node.js is $got, expected $want" }
-          $env:JARVIS_DATA = Join-Path $env:RUNNER_TEMP 'jarvis-data'
-          $server = Start-Process $node -ArgumentList 'server.js' -WorkingDirectory $app -PassThru
-          $ok = $false
-          for ($i = 0; $i -lt 50 -and -not $ok; $i++) { Start-Sleep -Milliseconds 200; try { $ok = (Invoke-WebRequest http://localhost:47821/ -UseBasicParsing).Content -match '<html' } catch { } }
-          Stop-Process -Id $server.Id
-          if (-not $ok) { throw 'The engine did not answer' }
+          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
+          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server.exe &
+          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          curl -fsS http://localhost:47821/api/status | grep -q '"version"'
+
+      - name: Build Jarvis-Setup.exe
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
 
       - uses: actions/upload-artifact@v7
         with:
@@ -104,59 +72,81 @@ jobs:
           retention-days: 14
 
   unix:
-    # Linux: check the scripts, install Jarvis from the zip and start its engine.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
         with:
-          node-version: 24
-
-      - name: Check JavaScript syntax
-        run: npm run check
+          workspaces: rust -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh install.sh start.sh start.command installer/*.sh; do sh -n "$f"; done
+        run: for f in jarvis.sh installer/*.sh; do sh -n "$f"; done
 
-      - name: Terminals of the App Code (script)
-        run: JARVIS_PTY_REQUIRED=1 node test/code-terminal.js
-
-      - name: Install, start, stop and uninstall
+      - name: Build the engine and answer /api/status
         run: |
-          sh install.sh --autostart
-          BIN="$HOME/.local/bin/jarvis"
-          "$BIN" --background
+          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
+          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server &
+          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
           curl -fsS http://localhost:47821/ | grep -qi "<html"
-          # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner) and on a Mac with the helper install.sh builds.
+          # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner).
           R=$(curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start)
-          WANT="pulseaudio-utils"
-          if [ "$(uname -s)" = Darwin ] || command -v parec || command -v pw-record || command -v arecord; then WANT="Note introuvable"; fi
-          echo "$R" | grep -q "$WANT" || { echo "Unexpected answer: $R"; exit 1; }
-          if [ "$(uname -s)" = Darwin ]; then test -x "$HOME/Library/Application Support/Jarvis/app/jarvis-audio"; fi
-          "$BIN" --stop
-          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
-          sh install.sh --uninstall
-          test ! -e "$BIN"
+          echo "$R" | grep -q "pulseaudio-utils" || { echo "Unexpected answer: $R"; exit 1; }
+          kill %1
 
-      - name: Install on a computer without Node.js (Jarvis downloads its own)
+      - name: Install the desktop libraries
         run: |
-          # A PATH without the Node.js that setup-node added: install.sh must fetch and check its own copy.
-          export PATH=/usr/bin:/bin
-          if command -v node >/dev/null; then echo "node is still on the PATH: nothing to test"; exit 0; fi
-          sh install.sh
-          case "$(uname -s)" in Darwin) BASE="$HOME/Library/Application Support/Jarvis" ;; *) BASE="$HOME/.local/share/jarvis" ;; esac
-          test -x "$BASE/node/node"
-          grep -q "JARVIS_NODE='$BASE/node/node'" "$HOME/.local/bin/jarvis"
-          "$HOME/.local/bin/jarvis" --background
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Build the package
+        run: sh installer/build-app.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jarvis-Linux
+          path: dist/*.deb
+          retention-days: 14
+
+  # The arm64 package: GitHub's arm64 runners are free for public repositories, but they may be
+  # unavailable, so a failure here never fails the run (the x64 package is enough to ship).
+  linux-arm64:
+    continue-on-error: true
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+
+      - name: Build the engine and answer /api/status
+        run: |
+          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
+          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server &
+          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
           curl -fsS http://localhost:47821/ | grep -qi "<html"
-          "$HOME/.local/bin/jarvis" --stop
-          sh install.sh --uninstall
-          test ! -e "$BASE/node"
+          kill %1
+
+      - name: Install the desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Build the package
+        run: sh installer/build-app.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jarvis-Linux-arm64
+          path: dist/Jarvis-Linux-arm64.deb
+          retention-days: 14
 
   macos:
-    # One macOS runner per run: the zip install first, then Jarvis-macOS.dmg (a self-contained Jarvis.app, Node.js included).
-    # GitHub is often short of them (#487): a release asks for one only, on dev, and publishes the .dmg built there.
+    # One macOS runner per run (#487): the .dmg built here is reused by the release.
+    # GitHub is often short of them: a release asks for one only, on dev.
     # Not for the version branch (only the number changes), nor for dev -> main and main (same files as dev).
     # Keep the same condition on watch-macos.
     if: >-
@@ -167,68 +157,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
         with:
-          node-version: 24
-
-      - name: Check JavaScript syntax
-        run: npm run check
+          workspaces: rust -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh install.sh start.sh start.command installer/*.sh; do sh -n "$f"; done
+        run: for f in jarvis.sh installer/*.sh; do sh -n "$f"; done
 
-      - name: Terminals of the App Code (jarvis-pty)
+      - name: Build the engine and answer /api/status
         run: |
-          sh installer/macos/build-pty.sh "$RUNNER_TEMP/jarvis-pty"
-          JARVIS_PTY_REQUIRED=1 JARVIS_PTY_HELPER="$RUNNER_TEMP/jarvis-pty" node test/code-terminal.js
-
-      - name: Install, start, stop and uninstall
-        run: |
-          sh install.sh --autostart
-          BIN="$HOME/.local/bin/jarvis"
-          "$BIN" --background
+          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
+          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server &
+          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
           curl -fsS http://localhost:47821/ | grep -qi "<html"
-          # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner) and on a Mac with the helper install.sh builds.
-          R=$(curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start)
-          WANT="pulseaudio-utils"
-          if [ "$(uname -s)" = Darwin ] || command -v parec || command -v pw-record || command -v arecord; then WANT="Note introuvable"; fi
-          echo "$R" | grep -q "$WANT" || { echo "Unexpected answer: $R"; exit 1; }
-          if [ "$(uname -s)" = Darwin ]; then test -x "$HOME/Library/Application Support/Jarvis/app/jarvis-audio"; fi
-          "$BIN" --stop
-          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
-          sh install.sh --uninstall
-          test ! -e "$BIN"
-
-      - name: Install on a computer without Node.js (Jarvis downloads its own)
-        run: |
-          # A PATH without the Node.js that setup-node added: install.sh must fetch and check its own copy.
-          export PATH=/usr/bin:/bin
-          if command -v node >/dev/null; then echo "node is still on the PATH: nothing to test"; exit 0; fi
-          sh install.sh
-          case "$(uname -s)" in Darwin) BASE="$HOME/Library/Application Support/Jarvis" ;; *) BASE="$HOME/.local/share/jarvis" ;; esac
-          test -x "$BASE/node/node"
-          grep -q "JARVIS_NODE='$BASE/node/node'" "$HOME/.local/bin/jarvis"
-          "$HOME/.local/bin/jarvis" --background
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          "$HOME/.local/bin/jarvis" --stop
-          sh install.sh --uninstall
-          test ! -e "$BASE/node"
-          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
+          kill %1
 
       - name: Build Jarvis-macOS.dmg
-        run: sh installer/build-macos.sh
-
-      - name: Open the app from the disk image and start its engine
-        run: |
-          hdiutil attach dist/Jarvis-macOS.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
-          APP=/tmp/jarvis-dmg/Jarvis.app/Contents/MacOS/Jarvis
-          test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/node/node-arm64
-          test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/node/node-x64
-          test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/app/jarvis-pty
-          "$APP" --background
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          "$APP" --stop
-          hdiutil detach /tmp/jarvis-dmg
+        run: sh installer/build-app.sh
 
       - uses: actions/upload-artifact@v7
         with:
@@ -272,32 +218,3 @@ jobs:
           echo "::warning title=macOS abandoned::No macOS machine after 8 min: CI goes on without macOS."
           gh api -X POST "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/cancel" >/dev/null || { echo "Could not cancel the run (read-only token?)"; exit 0; }
           sleep 60
-
-  linux-deb:
-    # Jarvis-Linux-x64.deb and Jarvis-Linux-arm64.deb, Node.js included.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Build the packages
-        run: |
-          sh installer/build-deb.sh x64
-          sh installer/build-deb.sh arm64
-          dpkg-deb --info dist/Jarvis-Linux-arm64.deb | grep -q "Architecture: arm64"
-
-      - name: Install the x64 package, start, stop and remove it
-        run: |
-          sudo apt-get install -y ./dist/Jarvis-Linux-x64.deb
-          test "$(/opt/jarvis/node/node --version)" = "$(grep -v '^#' installer/node-runtime.txt | head -n 1)"
-          jarvis --background
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          jarvis --stop
-          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
-          sudo apt-get remove -y jarvis
-          test ! -e /usr/bin/jarvis
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Jarvis-Linux
-          path: dist/*.deb
-          retention-days: 14
