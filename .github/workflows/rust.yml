@@ -56,8 +56,9 @@ jobs:
         run: |
           JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/debug/jarvis-server &
           for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          curl -fsS http://localhost:47821/api/status | grep -q '"version"'
+          # no grep -q: it stops at the first match and curl then fails to write the rest (exit 23)
+          curl -fsS http://localhost:47821/ | grep -i "<html" >/dev/null
+          curl -fsS http://localhost:47821/api/status | grep '"version"' >/dev/null
           if [ "$RUNNER_OS" = Linux ]; then
             # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner).
             R=$(curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start)
