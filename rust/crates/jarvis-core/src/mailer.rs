@@ -56,9 +56,7 @@ pub fn clean_conf(b: &Value) -> Result<Value, String> {
     }
     let port = b
         .get("port")
-        .and_then(|v| v.as_f64())
-        .map(|f| f.round() as i64)
-        .unwrap_or(0);
+        .map_or(0, |v| crate::js::number(Some(v)).round() as i64);
     if !(1..65536).contains(&port) {
         return Err("Port invalide.".to_owned());
     }
@@ -229,7 +227,7 @@ fn root_store() -> RootCertStore {
 }
 
 #[allow(deprecated)] // ring keeps the build free of the aws-lc-rs C dependency; the warning is about post-quantum support.
-fn tls_connector() -> TlsConnector {
+pub(crate) fn tls_connector() -> TlsConnector {
     use tokio_rustls::rustls;
     let provider = rustls::crypto::ring::default_provider();
     let config = ClientConfig::builder_with_provider(Arc::new(provider))

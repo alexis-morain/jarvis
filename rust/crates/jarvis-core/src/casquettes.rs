@@ -424,7 +424,7 @@ pub fn create(data_dir: &Path, b: &Value) -> Value {
     json!({ "casquette": item, "truncated": truncated })
 }
 
-fn rewrite(data_dir: &Path, id: &str, consigne: &str) -> Value {
+pub fn rewrite(data_dir: &Path, id: &str, consigne: &str) -> Value {
     match get(data_dir, id) {
         Some(c) => {
             let mut b = c;

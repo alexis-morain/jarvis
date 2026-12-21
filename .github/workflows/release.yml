@@ -20,7 +20,38 @@ permissions:
 # exist, so a fork or a repository without them still publishes unsigned installers.
 
 jobs:
+  # Takes the installers the CI built and tested on the same files (#487, #620). Each job below only runs for the one
+  # it did not find. A signed installer must come from this run: it is never reused.
+  # The name must not start with "macos": ci-verdict.js would take it for the macOS job.
+  reuse:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      windows: ${{ steps.uploaded.outcome == 'success' && steps.reuse.outputs.windows || '' }}
+      macos: ${{ steps.uploaded.outcome == 'success' && steps.reuse.outputs.macos || '' }}
+      unix: ${{ steps.uploaded.outcome == 'success' && steps.reuse.outputs.unix || '' }}
+      linux-arm64: ${{ steps.uploaded.outcome == 'success' && steps.reuse.outputs.linux-arm64 || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look for CI runs on the same files
+        id: reuse
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOT_REUSED: ${{ secrets.SIGNPATH_API_TOKEN != '' && 'windows' || '' }} ${{ secrets.MACOS_CERTIFICATE_P12 != '' && 'macos' || '' }}
+        run: node .github/scripts/reuse-installers.js "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v7
+        id: uploaded
+        with:
+          name: release-reused
+          path: dist/*
+          if-no-files-found: ignore
+
   windows:
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.windows != 'true' }}
     runs-on: windows-latest
     # SignPath reads this job's details and downloads its artifact with the workflow token.
     permissions:
@@ -33,7 +64,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
       - name: Build Jarvis-Setup.exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
       # SignPath signs a workflow artifact, not a file on the runner, and checks it was built on GitHub-hosted runners.
@@ -74,40 +107,9 @@ jobs:
           name: release-windows
           path: dist/Jarvis-Setup.exe
 
-  # Takes the .dmg the CI built and tested on the same files (#487). The name must not start with "macos":
-  # ci-verdict.js would take it for the macOS job. A signed .dmg (#32) must come from this run: nothing is reused then.
-  reuse-dmg:
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    env:
-      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
-    outputs:
-      found: ${{ steps.uploaded.outputs.found }}
-    steps:
-      - uses: actions/checkout@v7
-      - name: Look for a CI run on the same files
-        id: reuse
-        if: env.MACOS_CERTIFICATE_P12 == ''
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/reuse-dmg.js "$(git rev-parse HEAD)"
-      - uses: actions/upload-artifact@v7
-        if: steps.reuse.outputs.found == 'true'
-        with:
-          name: release-macos
-          path: dist/Jarvis-macOS.dmg
-          if-no-files-found: error
-      - id: uploaded
-        if: steps.reuse.outputs.found == 'true'
-        run: echo "found=true" >> "$GITHUB_OUTPUT"
-
-  # Only when no CI run has the .dmg.
   macos:
-    needs: reuse-dmg
-    if: ${{ !cancelled() && needs.reuse-dmg.outputs.found != 'true' }}
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.macos != 'true' }}
     runs-on: macos-latest
     env:
       MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
@@ -117,7 +119,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
       - name: Import the Developer ID certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
         env:
@@ -160,13 +164,17 @@ jobs:
           path: dist/Jarvis-macOS.dmg
 
   linux:
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.unix != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
       - name: Install the desktop libraries
         run: |
           sudo apt-get update
@@ -181,6 +189,8 @@ jobs:
   # The arm64 package (a Raspberry Pi, an ARM laptop). GitHub's arm64 runners may be unavailable: a
   # failure here does not block the release, which then ships x64 only.
   linux-arm64:
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.linux-arm64 != 'true' }}
     continue-on-error: true
     runs-on: ubuntu-24.04-arm
     steps:
@@ -188,7 +198,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
       - name: Install the desktop libraries
         run: |
           sudo apt-get update
@@ -203,9 +215,9 @@ jobs:
   # Publishes the .dmg of the CI when there is one. Otherwise it does not wait for macOS, which GitHub sometimes has
   # no machine for: the .dmg of the latest release is attached meanwhile.
   publish:
-    needs: [windows, linux, reuse-dmg]
-    # !cancelled(): a failed reuse-dmg only means the fallback, also for the jobs after it
-    if: ${{ !cancelled() && needs.windows.result == 'success' && needs.linux.result == 'success' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+    needs: [windows, linux, linux-arm64, reuse]
+    # !cancelled(): a skipped job is one whose installer was reused
+    if: ${{ !cancelled() && (needs.reuse.outputs.windows == 'true' || needs.windows.result == 'success') && (needs.reuse.outputs.unix == 'true' || needs.linux.result == 'success') && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -1,65 +1,113 @@
 // Jarvis desktop host (#607, #608): the whole app. It starts the Rust server in-process on the
-// loopback and shows the page of `public/` in the system webview (WebView2, WKWebView, WebKitGTK),
-// so neither Chrome nor the C# launcher is needed any more. It replaces Jarvis.exe: the window, the
-// tray icon and the global shortcuts.
-//
-// Not ported here yet: the floating sphere, the screen capture, the native dictation, the meeting
-// recorder's audio and the C# launcher tools. The page degrades from each of them.
+// loopback and shows the page of `public/` in the system webview (WebView2, WKWebView, WebKitGTK).
+// ui.rs holds the windows (main, small sphere, Assistant); hotkeys.rs and win.rs the Windows side.
 
+// no console window next to the app; a debug build keeps it for its messages
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+#[cfg(windows)]
+mod actions;
 mod audio;
+#[cfg(windows)]
+mod caret;
+#[cfg(windows)]
+mod focus;
+#[cfg(windows)]
+mod hotkeys;
 mod recorder;
+#[cfg(windows)]
+mod speech;
+mod ui;
+#[cfg(windows)]
+mod win;
 
-use std::path::PathBuf;
+use std::io::{Read, Write};
+use std::net::TcpStream;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use jarvis_core::paths::{JarvisPaths, DEFAULT_PORT};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::Manager;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
-/// Where `public/` is: the bundled resources in the shipped app, the repository next to it in dev.
+/// Where `public/` is: the bundled resources in the shipped app, the repository in dev.
 fn public_dir(app: &tauri::App) -> PathBuf {
-    let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(res) = app.path().resource_dir() {
-        // Tauri copies the resources as given, or under `_up_/` when the path climbs out of the crate
-        candidates.push(res.join("public"));
-        candidates.push(res.join("_up").join("_up").join("_up").join("public"));
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public");
+    // a debug build reads the page being edited, not the copy made when it was compiled
+    if cfg!(debug_assertions) && repo.is_dir() {
+        return repo;
     }
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("public"));
+    // Tauri copies the resources as given, or under `_up_/` when the path climbs out of the crate
+    app.path()
+        .resource_dir()
+        .map(|res| [res.join("public"), res.join("_up_/_up_/_up_/public")])
+        .into_iter()
+        .flatten()
+        .find(|p| p.join("index.html").is_file())
+        .unwrap_or(repo)
+}
+
+/// The data folder of the installed app, the one every version before Tauri used.
+fn data_dir(app: &tauri::App) -> tauri::Result<PathBuf> {
+    let base = app.path().data_dir()?;
+    Ok(if cfg!(windows) {
+        base.join("Jarvis")
+    } else if cfg!(target_os = "macos") {
+        base.join("Jarvis").join("data")
+    } else {
+        base.join("jarvis").join("data")
+    })
+}
+
+/// 1.61.0 wrote its data next to the program: a first installation of that version gets it back.
+/// Nothing is done when the data folder already holds settings.
+fn adopt_misplaced_data(from: &Path, to: &Path) -> std::io::Result<()> {
+    if to.join("reglages.json").exists() || !from.join("reglages.json").exists() {
+        return Ok(());
+    }
+    fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
+        if !from.is_dir() {
+            return std::fs::copy(from, to).map(|_| ());
+        }
+        std::fs::create_dir_all(to)?;
+        for e in std::fs::read_dir(from)? {
+            let e = e?;
+            copy(&e.path(), &to.join(e.file_name()))?;
+        }
+        Ok(())
+    }
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)? {
+        let path = e?.path();
+        let ext = path.extension().and_then(|x| x.to_str()).unwrap_or("");
+        let name = path.file_name().and_then(|x| x.to_str()).unwrap_or("");
+        let data = if path.is_dir() {
+            !matches!(name, "_up_" | "node" | "public")
+        } else {
+            matches!(ext, "json" | "txt" | "log" | "jsonl" | "md")
+        };
+        // the settings go last: they mark the copy as done
+        if data && name != "reglages.json" && !to.join(name).exists() {
+            copy(&path, &to.join(name))?;
         }
     }
-    candidates.push(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("..")
-            .join("..")
-            .join("..")
-            .join("public"),
-    );
-    candidates
-        .into_iter()
-        .find(|p| p.join("index.html").is_file())
-        .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("..")
-                .join("..")
-                .join("..")
-                .join("public")
-        })
+    copy(&from.join("reglages.json"), &to.join("reglages.json"))
 }
 
 /// Serves the API on the loopback, like `jarvis-server` does, on a thread of its own.
-fn start_server(paths: jarvis_core::paths::JarvisPaths, port: u16) {
+fn start_server(paths: JarvisPaths) {
     std::thread::spawn(move || {
-        let rt = match tokio::runtime::Runtime::new() {
-            Ok(rt) => rt,
-            Err(_) => return,
+        let Ok(rt) = tokio::runtime::Runtime::new() else {
+            return;
         };
         rt.block_on(async move {
-            let app = jarvis_http::router(paths.clone());
+            let port = paths.port;
             let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
             match tokio::net::TcpListener::bind(addr).await {
                 Ok(listener) => {
-                    let _ = axum::serve(listener, app).await;
+                    let _ = axum::serve(listener, jarvis_http::router(paths)).await;
                 }
                 Err(_) => eprintln!("Jarvis tourne déjà sur http://localhost:{port}"),
             }
@@ -67,78 +115,230 @@ fn start_server(paths: jarvis_core::paths::JarvisPaths, port: u16) {
     });
 }
 
+/// A plain local request, before any runtime exists. None when nothing answers.
+fn request(port: u16, head: &str, body: &str) -> Option<String> {
+    let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    let mut s = TcpStream::connect_timeout(&addr, Duration::from_millis(300)).ok()?;
+    s.set_read_timeout(Some(Duration::from_secs(3))).ok()?;
+    write!(
+        s,
+        "{head} HTTP/1.1\r\nHost: localhost:{port}\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    )
+    .ok()?;
+    let mut out = String::new();
+    s.read_to_string(&mut out).ok()?;
+    Some(out)
+}
+
+/// Jarvis already runs: it is asked to show itself, and this second copy has nothing to do.
+fn already_running(port: u16, tray_only: bool) -> bool {
+    if !request(port, "GET /api/status", "").is_some_and(|r| r.contains("\"version\"")) {
+        return false;
+    }
+    if !tray_only {
+        request(port, "POST /api/hotkey", "{\"action\":\"show\"}");
+    }
+    true
+}
+
+fn quit(app: &tauri::AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        // a meeting being recorded writes its last piece first
+        recorder::finish().await;
+        jarvis_core::local_engine::stop();
+        app.exit(0);
+    });
+}
+
 fn main() {
+    let tray_only = std::env::args().any(|a| a == "--tray");
+    let port = std::env::var("JARVIS_PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .filter(|p| *p > 0)
+        .unwrap_or(DEFAULT_PORT);
+    if already_running(port, tray_only) {
+        return;
+    }
     tauri::Builder::default()
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, _shortcut, event| {
+                .with_handler(|app, shortcut, event| {
                     if event.state() != ShortcutState::Pressed {
                         return;
                     }
-                    // the launcher's own shortcut: it shows the sphere, which the page listens for
-                    jarvis_core::turns::broadcast("show");
-                    if let Some(w) = app.get_webview_window("main") {
-                        let _ = w.show();
-                        let _ = w.set_focus();
+                    if shortcut.key == Code::Escape {
+                        // the emergency stop: the server tells the hands to let go
+                        let data = app.state::<ui::Host>().data.clone();
+                        jarvis_core::local_tools::stop(&data, "raccourci");
+                    } else {
+                        ui::show_main(app);
                     }
                 })
                 .build(),
         )
+        .on_window_event(ui::on_window_event)
         .setup(move |app| {
-            // the server serves the page from the bundled resources
             std::env::set_var("JARVIS_PUBLIC", public_dir(app));
-            let paths = jarvis_core::paths::JarvisPaths::from_env();
-            let port = paths.port;
-            start_server(paths, port);
-            // the recorder stands in for Jarvis.exe: it answers the server's commands
-            recorder::spawn(port);
+            if std::env::var_os("JARVIS_DATA").is_none() {
+                let dir = data_dir(app)?;
+                std::fs::create_dir_all(&dir)?;
+                if let Some(old) = std::env::current_exe()?.parent() {
+                    if let Err(e) = adopt_misplaced_data(old, &dir) {
+                        jarvis_core::wake_log::wake_log(
+                            &dir,
+                            &format!("Données de la 1.61.0 non reprises : {e}"),
+                        );
+                    }
+                }
+                std::env::set_var("JARVIS_DATA", dir);
+            }
+            let paths = JarvisPaths::from_env();
+            let data = paths.data_dir.clone();
+            app.manage(ui::Host::new(port, data.clone()));
+            start_server(paths);
+            let handle = app.handle().clone();
+            // the recorder stands in for the old Jarvis.exe: it answers the server's commands
+            recorder::spawn(handle.clone(), port);
 
             // wait for the server to answer, then show the page
             for _ in 0..150 {
-                if std::net::TcpStream::connect(("127.0.0.1", port)).is_ok() {
+                if TcpStream::connect(("127.0.0.1", port)).is_ok() {
                     break;
                 }
                 std::thread::sleep(Duration::from_millis(100));
             }
-            let url: tauri::Url = format!("http://127.0.0.1:{port}").parse().unwrap();
-            let _ = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
-                .title("Jarvis")
-                .inner_size(1100.0, 780.0)
-                .min_inner_size(720.0, 520.0)
-                .build();
+            ui::build_main(&handle, !tray_only)?;
+            ui::build_bubble(&handle)?;
+            ui::watch(&handle);
+            #[cfg(windows)]
+            {
+                focus::start(&handle, data.clone());
+                hotkeys::start(&handle, data);
+                std::thread::spawn(|| {
+                    jarvis_core::native_speech::set_ready(speech::available());
+                });
+            }
 
-            // the tray: the same "icône près de l'horloge" the C# launcher showed
-            let show =
-                tauri::menu::MenuItem::with_id(app, "show", "Ouvrir Jarvis", true, None::<&str>)?;
-            let quit = tauri::menu::MenuItem::with_id(app, "quit", "Quitter", true, None::<&str>)?;
-            let menu = tauri::menu::Menu::with_items(app, &[&show, &quit])?;
-            let _ = tauri::tray::TrayIconBuilder::new()
+            let l = |fr, en| ui::l(&handle, fr, en);
+            let open = MenuItem::with_id(
+                app,
+                "open",
+                l("Ouvrir Jarvis", "Open Jarvis"),
+                true,
+                None::<&str>,
+            )?;
+            let sphere = CheckMenuItem::with_id(
+                app,
+                "sphere",
+                l("Afficher la petite sphère", "Show the small sphere"),
+                true,
+                ui::bubble_enabled(&handle),
+                None::<&str>,
+            )?;
+            #[cfg(windows)]
+            let caret = CheckMenuItem::with_id(
+                app,
+                "caret",
+                l(
+                    "Sphère près du curseur pendant la dictée",
+                    "Sphere near the cursor while dictating",
+                ),
+                true,
+                caret::enabled(&handle),
+                None::<&str>,
+            )?;
+            let exit = MenuItem::with_id(
+                app,
+                "quit",
+                l("Quitter Jarvis", "Quit Jarvis"),
+                true,
+                None::<&str>,
+            )?;
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &open,
+                    &sphere,
+                    #[cfg(windows)]
+                    &caret,
+                    &exit,
+                ],
+            )?;
+            app.state::<ui::Host>().set_sphere_item(sphere);
+            let mut tray = TrayIconBuilder::new()
                 .tooltip("Jarvis")
                 .menu(&menu)
-                .on_menu_event(|app, event| match event.id.as_ref() {
-                    "show" => {
-                        if let Some(w) = app.get_webview_window("main") {
-                            let _ = w.show();
-                            let _ = w.set_focus();
-                        }
+                .show_menu_on_left_click(false)
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        ui::show_main(tray.app_handle());
                     }
-                    "quit" => app.exit(0),
-                    _ => {}
-                })
-                .build(app);
+                });
+            if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            tray.build(app)?;
+            // the menus of the tray and of the sphere share these entries
+            app.on_menu_event(|app, event| match event.id.as_ref() {
+                "open" => ui::show_main(app),
+                "assistant" => ui::start_assistant(app),
+                "sphere" => ui::toggle_bubble(app),
+                #[cfg(windows)]
+                "caret" => caret::toggle(app),
+                "quit" => quit(app),
+                _ => {}
+            });
 
-            // the launcher's shortcuts: Ctrl + Windows shows the sphere, Ctrl + Alt + J opens the window
-            let _ = app.global_shortcut().register(ctrl_win());
-            let _ = app
-                .global_shortcut()
-                .register(Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyJ));
+            // Ctrl + Alt + J opens Jarvis, Ctrl + Alt + Esc stops what it does on the computer
+            for key in [Code::KeyJ, Code::Escape] {
+                let keys = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), key);
+                if let Err(e) = app.global_shortcut().register(keys) {
+                    // taken by another program: Jarvis works without it
+                    ui::log(
+                        &handle,
+                        &format!("Raccourci Ctrl + Alt + {key} indisponible : {e}"),
+                    );
+                }
+            }
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error while running the Jarvis host");
 }
 
-/// Ctrl + Windows (the launcher's own shortcut for the sphere).
-fn ctrl_win() -> Shortcut {
-    Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SUPER), Code::KeyW)
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn data_left_next_to_the_program_is_taken_back_once() {
+        let root = std::env::temp_dir().join(format!("jarvis-adopt-{}", std::process::id()));
+        let (from, to) = (root.join("app"), root.join("data"));
+        std::fs::create_dir_all(from.join("reunions/a")).unwrap();
+        std::fs::create_dir_all(from.join("node")).unwrap();
+        std::fs::write(from.join("reunions/a/reunion.json"), "{}").unwrap();
+        std::fs::write(from.join("MES_CLES.txt"), "k").unwrap();
+        std::fs::write(from.join("Jarvis.exe"), "MZ").unwrap();
+        std::fs::write(from.join("reglages.json"), "1.61").unwrap();
+        adopt_misplaced_data(&from, &to).unwrap();
+        assert!(to.join("reunions/a/reunion.json").is_file());
+        assert!(to.join("MES_CLES.txt").is_file());
+        assert!(!to.join("node").exists() && !to.join("Jarvis.exe").exists());
+        // settings already there are never replaced
+        std::fs::write(to.join("reglages.json"), "mine").unwrap();
+        adopt_misplaced_data(&from, &to).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(to.join("reglages.json")).unwrap(),
+            "mine"
+        );
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 }

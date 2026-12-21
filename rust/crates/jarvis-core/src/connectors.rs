@@ -10,6 +10,8 @@ use serde_json::{json, Map, Value};
 
 use regex::Regex;
 
+use crate::connector;
+use crate::js::string;
 use crate::keys::read_keys;
 
 pub const TYPES: &[&str] = &[
@@ -105,8 +107,27 @@ fn clean_name(v: Option<&Value>) -> String {
         .collect()
 }
 
+/// The working server behind a Notion connected in one click, if any.
+fn server_of(c: &Map<String, Value>, servers: &[Map<String, Value>]) -> String {
+    let id = string(c.get("mcp"));
+    let live = |s: &&Map<String, Value>| {
+        s.get("id") == c.get("mcp")
+            && s.get("enabled") == Some(&json!(true))
+            && s.get("expired") != Some(&json!(true))
+    };
+    if !id.is_empty() && servers.iter().any(|s| live(&s)) {
+        id
+    } else {
+        String::new()
+    }
+}
+
 /// What the page may see: never a secret, only whether it is set.
-fn view(c: &Map<String, Value>, keys: &HashMap<String, String>) -> Map<String, Value> {
+fn view(
+    c: &Map<String, Value>,
+    keys: &HashMap<String, String>,
+    servers: &[Map<String, Value>],
+) -> Map<String, Value> {
     let id = c.get("id").and_then(Value::as_str).unwrap_or("");
     let kind = c.get("type").and_then(Value::as_str).unwrap_or("");
     let has_secret = keys.contains_key(&key_name(id, kind));
@@ -138,7 +159,8 @@ fn view(c: &Map<String, Value>, keys: &HashMap<String, String>) -> Map<String, V
             );
         }
         "notion" => {
-            let on = has_secret;
+            let server = server_of(c, servers);
+            let on = has_secret || !server.is_empty();
             let meetings = c.get("meetingsDb").and_then(Value::as_str).unwrap_or("");
             let tasks = c.get("tasksDb").and_then(Value::as_str).unwrap_or("");
             out.insert("meetingsDb".into(), Value::String(meetings.to_owned()));
@@ -148,7 +170,7 @@ fn view(c: &Map<String, Value>, keys: &HashMap<String, String>) -> Map<String, V
                 c.get("hidden").cloned().unwrap_or_else(|| json!([])),
             );
             out.insert("hasToken".into(), Value::Bool(has_secret));
-            out.insert("mcp".into(), Value::String(String::new()));
+            out.insert("mcp".into(), Value::String(server));
             out.insert("connected".into(), Value::Bool(on));
             out.insert("ready".into(), Value::Bool(on && !meetings.is_empty()));
             out.insert("tasks".into(), Value::Bool(on && !tasks.is_empty()));
@@ -180,7 +202,11 @@ fn email_defaults() -> Vec<(&'static str, Value)> {
 /// The list shown to the page; the secrets are read once, like Node's `const keys = readKeys()`.
 pub fn list(data_dir: &Path) -> Vec<Map<String, Value>> {
     let keys = read_keys(data_dir);
-    read(data_dir).iter().map(|c| view(c, &keys)).collect()
+    let servers = crate::mcp::list(data_dir);
+    read(data_dir)
+        .iter()
+        .map(|c| view(c, &keys, &servers))
+        .collect()
 }
 
 /// Create a connector from `{ type, name }`; the secret comes later.
@@ -212,7 +238,7 @@ pub fn create(data_dir: &Path, body: &Value) -> Result<Map<String, Value>, Strin
     }
     list.push(c);
     write(data_dir, &list);
-    let out = view(&list[list.len() - 1], &read_keys(data_dir));
+    let out = view(&list[list.len() - 1], &read_keys(data_dir), &[]);
     Ok(json!({ "ok": true, "connector": out })
         .as_object()
         .unwrap()
@@ -220,7 +246,22 @@ pub fn create(data_dir: &Path, body: &Value) -> Result<Map<String, Value>, Strin
 }
 
 /// Update a connector's name, description, template or webhook method.
-pub fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<String, Value>, String> {
+pub async fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<String, Value>, String> {
+    // Notion is asked before anything is read or written: the file may change meanwhile
+    let token = body
+        .get("token")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    if !token.is_empty() {
+        if !connector::token_ok(token) {
+            return Err(
+                "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_)."
+                    .to_owned(),
+            );
+        }
+        connector::ok(connector::check_token(token).await)?;
+    }
     let mut list = read(data_dir);
     let Some(c) = list
         .iter_mut()
@@ -254,30 +295,137 @@ pub fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<String, Val
         };
         c.insert("template".into(), cleaned);
     }
-    if c.get("type").and_then(Value::as_str) == Some("webhook") {
-        if let Some(m) = body.get("method").and_then(Value::as_str) {
-            let method = if m == "GET" { "GET" } else { "POST" };
-            c.insert("method".into(), Value::String(method.to_owned()));
+    let kind = string(c.get("type"));
+    let mut secret = String::new();
+    match kind.as_str() {
+        "notion" => {
+            c.extend(connector::clean_conf(body)?);
+            secret = token.to_owned();
         }
+        "email" => {
+            if body.get("host").is_some() || body.get("fromEmail").is_some() {
+                let conf = crate::mailer::clean_conf(body)?;
+                c.extend(conf.as_object().cloned().unwrap_or_default());
+            }
+            let password = string(body.get("password"));
+            if !password.is_empty() {
+                secret = encode(&password);
+            }
+        }
+        _ => {
+            let url = string(body.get("url")).trim().to_owned();
+            if !url.is_empty() {
+                check_url(&kind, &url)?;
+                secret = url;
+            }
+            if let (Some(m), "webhook") = (body.get("method"), kind.as_str()) {
+                let method = if m == "GET" { "GET" } else { "POST" };
+                c.insert("method".into(), json!(method));
+            }
+        }
+    }
+    if !secret.is_empty() {
+        crate::keys::save_key(data_dir, &key_name(id, &kind), &secret);
     }
     let snapshot = c.clone();
     write(data_dir, &list);
-    let out = view(&snapshot, &read_keys(data_dir));
+    crate::notion::clear_cache();
+    let out = view(&snapshot, &read_keys(data_dir), &crate::mcp::list(data_dir));
     Ok(json!({ "ok": true, "connector": out })
         .as_object()
         .unwrap()
         .clone())
 }
 
+/// Each chat gives an address of its own shape; a webhook goes over https, or to this computer.
+fn check_url(kind: &str, url: &str) -> Result<(), String> {
+    let (pattern, error) = match kind {
+        "slack" => (r"^https://hooks\.slack\.com/(services|workflows|triggers)/", "Une adresse Slack commence par https://hooks.slack.com/…"),
+        "discord" => (r"^https://([a-z]+\.)?discord(app)?\.com/api/webhooks/", "Une adresse Discord commence par https://discord.com/api/webhooks/…"),
+        "teams" => (r"^https://[a-z0-9.-]+\.(logic\.azure\.com|webhook\.office\.com|powerplatform\.com)(:\d+)?/", "Colle l'adresse donnée par le workflow Teams (elle contient logic.azure.com, powerplatform.com ou webhook.office.com)."),
+        "gchat" => (r"^https://chat\.googleapis\.com/v1/spaces/", "Une adresse Google Chat commence par https://chat.googleapis.com/v1/spaces/…"),
+        _ => (r"^(https://|http://(localhost|127\.0\.0\.1)[:/])", "L'adresse du webhook doit commencer par https://"),
+    };
+    let ok = Regex::new(&format!(r#"(?i){pattern}[^\s"'<>]{{6,1500}}$"#))
+        .unwrap()
+        .is_match(url);
+    if ok {
+        Ok(())
+    } else {
+        Err(error.to_owned())
+    }
+}
+
+/// Sends a message (text) or, to a webhook, the given fields.
+pub async fn post(c: &Value, text: &str, args: &Value) -> Value {
+    let (kind, url) = (string(c.get("type")), string(c.get("url")));
+    if url.is_empty() {
+        return json!({ "error": "Colle d'abord l'adresse." });
+    }
+    if CHAT.contains(&kind.as_str()) {
+        return post_chat(
+            &kind,
+            &url,
+            text,
+            "Recrée-la et colle-la dans le connecteur.",
+        )
+        .await;
+    }
+    let method = if c.get("method") == Some(&json!("GET")) {
+        "GET"
+    } else {
+        "POST"
+    };
+    post_webhook(&url, method, args).await
+}
+
+/// "Tester": a real message, or a question to Notion.
+pub async fn test(data_dir: &Path, id: &str) -> Result<Value, String> {
+    let c = full(data_dir, id).ok_or("Connecteur introuvable.")?;
+    let kind = string(c.get("type"));
+    let done = |message: String| Ok(json!({ "ok": true, "message": message }));
+    if kind == "notion" {
+        return done(crate::notion::check(data_dir, &c).await?);
+    }
+    if kind == "email" {
+        let to = string(c.get("fromEmail"));
+        let html =
+            "<p>Bonjour,</p><p>Si tu lis ce message, Jarvis sait envoyer des e-mails. 🎉</p>";
+        let password = string(c.get("password"));
+        let r = crate::mailer::send(
+            &c,
+            &password,
+            &json!([to]),
+            &json!([]),
+            "Test d'envoi depuis Jarvis",
+            html,
+        )
+        .await;
+        connector::ok(r)?;
+        return done(format!("E-mail de test envoyé à {to} : vérifie ta boîte."));
+    }
+    let said = "Test depuis Jarvis : ce connecteur fonctionne.";
+    let r = connector::ok(post(&c, said, &json!({ "event": "test", "text": said })).await)?;
+    if CHAT.contains(&kind.as_str()) {
+        Ok(r)
+    } else {
+        done("Le webhook a bien reçu le test.".to_owned())
+    }
+}
+
 /// Remove a connector.
 pub fn remove(data_dir: &Path, id: &str) -> Result<Map<String, Value>, String> {
     let mut list = read(data_dir);
-    let before = list.len();
-    list.retain(|c| c.get("id").and_then(Value::as_str) != Some(id));
-    if list.len() == before {
+    let Some(at) = list
+        .iter()
+        .position(|c| c.get("id").and_then(Value::as_str) == Some(id))
+    else {
         return Err("Connecteur introuvable.".to_owned());
-    }
+    };
+    let gone = list.remove(at);
     write(data_dir, &list);
+    crate::keys::remove_key(data_dir, &key_name(id, &string(gone.get("type"))));
+    crate::notion::clear_cache();
     Ok(json!({ "ok": true }).as_object().unwrap().clone())
 }
 
@@ -340,56 +488,58 @@ pub fn fill_template(text: &str, values: &Map<String, Value>) -> String {
         .replace("{compte rendu}", get("compte rendu"))
 }
 
-/// Links a Notion connector to a fresh MCP server (connectors-store.js `linkNotion`). The
-/// `meetingsDb` check of notion-mcp.js needs a network call that is not ported: the first unlinked
-/// Notion connector is linked instead.
-pub fn link_notion(data_dir: &Path, server_id: &str) {
-    let mut list = read(data_dir);
+/// Notion was just connected in one click: the meetings and tasks now go through it. The bases already chosen stay when
+/// this connection sees them; else the old key keeps working and a second entry is made.
+pub async fn link_notion(data_dir: &Path, server_id: &str) {
+    crate::notion::clear_cache();
     let live: Vec<String> = crate::mcp::list(data_dir)
         .iter()
-        .map(|s| crate::js::string(s.get("id")))
+        .map(|s| string(s.get("id")))
         .collect();
-    if list
-        .iter()
-        .any(|c| crate::js::string(c.get("mcp")) == server_id)
-    {
+    let start = read(data_dir);
+    if start.iter().any(|c| string(c.get("mcp")) == server_id) {
         return;
     }
-    let unlinked = |c: &Map<String, Value>| {
-        c.get("type").and_then(Value::as_str) == Some("notion") && {
-            let mcp = crate::js::string(c.get("mcp"));
-            mcp.is_empty() || !live.contains(&mcp)
+    let mut linked = None;
+    for c in start
+        .iter()
+        .filter(|c| string(c.get("type")) == "notion" && !live.contains(&string(c.get("mcp"))))
+    {
+        let base = string(c.get("meetingsDb"));
+        let conf = json!({ "id": c.get("id"), "mcp": server_id, "meetingsDb": base });
+        if base.is_empty()
+            || crate::notion::status(data_dir, &conf)
+                .await
+                .get("error")
+                .is_none()
+        {
+            linked = Some(string(c.get("id")));
+            break;
         }
-    };
-    if let Some(i) = list.iter().position(unlinked) {
-        list[i].insert("mcp".to_owned(), json!(server_id));
-        let id = crate::js::string(list[i].get("id"));
+    }
+    // read again: Notion took its time to answer
+    let mut list = read(data_dir);
+    if let Some(c) = list
+        .iter_mut()
+        .find(|c| linked.as_deref() == Some(string(c.get("id")).as_str()))
+    {
+        c.insert("mcp".to_owned(), json!(server_id));
         write(data_dir, &list);
         // the same bases are read without it: "Débrancher" must leave nothing behind
-        crate::keys::remove_key(data_dir, &key_name(&id, "notion"));
+        crate::keys::remove_key(data_dir, &key_name(&linked.unwrap_or_default(), "notion"));
         return;
     }
-    let id = new_id(&list);
-    list.push(
-        json!({
-            "id": id,
-            "type": "notion",
-            "name": "Notion",
-            "meetingsDb": "",
-            "tasksDb": "",
-            "hidden": [],
-            "mcp": server_id,
-        })
-        .as_object()
-        .unwrap()
-        .clone(),
-    );
+    let c = json!({
+        "id": new_id(&list), "type": "notion", "name": "Notion",
+        "meetingsDb": "", "tasksDb": "", "hidden": [], "mcp": server_id,
+    });
+    list.extend(c.as_object().cloned());
     write(data_dir, &list);
 }
 
 /// At start, a connection whose link failed (no network at that moment) is tried again
 /// (connectors-store.js `relink`).
-pub fn relink(data_dir: &Path) {
+pub async fn relink(data_dir: &Path) {
     let linked: Vec<String> = read(data_dir)
         .iter()
         .map(|c| crate::js::string(c.get("mcp")))
@@ -399,7 +549,7 @@ pub fn relink(data_dir: &Path) {
             && crate::js::string(s.get("service")) == "notion"
             && !linked.contains(&crate::js::string(s.get("id")))
         {
-            link_notion(data_dir, &crate::js::string(s.get("id")));
+            link_notion(data_dir, &crate::js::string(s.get("id"))).await;
         }
     }
 }
@@ -423,10 +573,22 @@ pub fn full(data_dir: &Path, id: &str) -> Option<Value> {
         out.insert("password".into(), Value::String(decode(&secret)));
     } else if kind == "notion" {
         out.insert("token".into(), Value::String(secret));
+        out.insert(
+            "mcp".into(),
+            Value::String(server_of(c, &crate::mcp::list(data_dir))),
+        );
     } else {
         out.insert("url".into(), Value::String(secret));
     }
     Some(Value::Object(out))
+}
+
+fn encode(v: &str) -> String {
+    use base64::Engine;
+    format!(
+        "b64:{}",
+        base64::engine::general_purpose::STANDARD.encode(v)
+    )
 }
 
 /// The SMTP password is stored base64-encoded so that any character survives in MES_CLES.txt.
@@ -620,8 +782,8 @@ mod tests {
         d
     }
 
-    #[test]
-    fn creates_lists_updates_and_removes() {
+    #[tokio::test]
+    async fn creates_lists_updates_and_removes() {
         let d = dir("crud");
         assert!(create(&d, &json!({ "type": "nope", "name": "x" })).is_err());
         assert!(create(&d, &json!({ "type": "slack", "name": "  " })).is_err());
@@ -630,9 +792,11 @@ mod tests {
         assert!(is_connector_id(&id), "id {id} should look like Node's");
         assert_eq!(list(&d).len(), 1);
         assert_eq!(list(&d)[0]["name"], "Équipe");
-        update(&d, &id, &json!({ "name": "Équipe 2" })).unwrap();
+        update(&d, &id, &json!({ "name": "Équipe 2" }))
+            .await
+            .unwrap();
         assert_eq!(list(&d)[0]["name"], "Équipe 2");
-        assert!(update(&d, "missing0", &json!({})).is_err());
+        assert!(update(&d, "missing0", &json!({})).await.is_err());
         remove(&d, &id).unwrap();
         assert!(list(&d).is_empty());
         assert!(remove(&d, &id).is_err());
@@ -676,29 +840,29 @@ mod tests {
     /// A Notion OAuth server, as the one-click connection leaves it in mcp.json.
     const NOTION_SERVER: &str = r#"{"servers":[{"id":"srv123456","name":"Notion","transport":"http","url":"https://mcp.notion.com/mcp","service":"notion","oauth":{"expiresAt":0}}]}"#;
 
-    #[test]
-    fn links_a_notion_connector_to_its_server() {
+    #[tokio::test]
+    async fn links_a_notion_connector_to_its_server() {
         let d = dir("notion-link");
         create(&d, &json!({ "type": "notion", "name": "Notion" })).unwrap();
         std::fs::write(d.join("mcp.json"), NOTION_SERVER).unwrap();
         // the fresh server takes the connector that has none yet
-        link_notion(&d, "srv123456");
+        link_notion(&d, "srv123456").await;
         assert_eq!(crate::js::string(read(&d)[0].get("mcp")), "srv123456");
         // a second server finds no free connector and creates one
-        link_notion(&d, "other12345");
+        link_notion(&d, "other12345").await;
         assert_eq!(read(&d).len(), 2);
         assert_eq!(crate::js::string(read(&d)[1].get("mcp")), "other12345");
         // relink has nothing left to do
-        relink(&d);
+        relink(&d).await;
         assert_eq!(read(&d).len(), 2);
     }
 
-    #[test]
-    fn relink_finishes_a_link_that_failed_earlier() {
+    #[tokio::test]
+    async fn relink_finishes_a_link_that_failed_earlier() {
         let d = dir("notion-relink");
         create(&d, &json!({ "type": "notion", "name": "Notion" })).unwrap();
         std::fs::write(d.join("mcp.json"), NOTION_SERVER).unwrap();
-        relink(&d);
+        relink(&d).await;
         assert_eq!(crate::js::string(read(&d)[0].get("mcp")), "srv123456");
     }
 }

@@ -1,7 +1,6 @@
 // The recorder side of a meeting (#159, #477): the state the page shows, the commands sent to the
 // recorder (Jarvis.exe, or the Tauri host later), and the chunks it posts back. Port of the recorder
-// part of meetings.js. The live stream (WebSocket) and the transcription itself are not ported: the
-// chunks are stored, and transcribe.rs keeps them waiting.
+// part of meetings.js. The chunks are stored, and transcribe.rs turns them into text.
 
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
@@ -79,7 +78,7 @@ pub fn send_recorder(cmd: &Value) -> usize {
     tx.receiver_count()
 }
 
-/// Sets what the settings say: "En direct" and whether a true stream could run (not ported).
+/// Sets what the settings say: "En direct" and whether a true stream can run now.
 pub fn configure(live_mode: bool, stream_ready: bool) {
     let mut st = lock();
     st.live_mode = live_mode;
@@ -185,8 +184,8 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
     m["transcriptFinal"] = json!(false);
     meetings::write(data_dir, &m);
     let title = string(m.get("title"));
-    let audio_dir = data_dir
-        .join("reunions")
+    let audio_dir = meetings::folder(data_dir)
+        .0
         .join(&mid)
         .join("audio")
         .join(format!("r{rec}"));
@@ -214,6 +213,9 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
         last_beat: crate::code_sessions::now_ms(),
     });
     drop(st);
+    if stream {
+        crate::stt_live::start(&mid, rec);
+    }
     send_recorder(&json!({
         "cmd": "start", "id": mid, "dir": audio_dir.to_string_lossy(), "live": live && !stream, "stream": stream
     }));
@@ -237,23 +239,35 @@ pub fn stop() -> Value {
     json!({ "ok": true })
 }
 
-/// "En direct" on or off (meetings.js `setLive`). The stream is not ported, so only the chunk length changes.
+/// "En direct" on or off (meetings.js `setLive`): a stream when one can run, short chunks otherwise.
 pub fn set_live(on: bool, reason: &str) -> bool {
     let mut st = lock();
+    let stream = on && st.stream_ready;
     let Some(c) = st.current.as_mut() else {
         return false;
     };
     if !c.recording || c.stopping || c.live == on {
         return false;
     }
-    let id = c.id.clone();
+    let (id, rec) = (c.id.clone(), c.rec);
     c.live = on;
-    c.stream = false;
+    c.stream = stream;
     c.live_fallback = if on { String::new() } else { reason.to_owned() };
     drop(st);
-    send_recorder(&json!({ "cmd": "chunking", "id": id, "live": on }));
+    if stream {
+        crate::stt_live::start(&id, rec);
+    } else {
+        crate::stt_live::stop();
+    }
+    send_recorder(&json!({ "cmd": "chunking", "id": id, "live": on && !stream }));
+    send_recorder(&json!({ "cmd": "stream", "id": id, "on": stream }));
     notify_page();
     true
+}
+
+/// Short chunks only: the backlog and failure checks of transcribe.rs apply to them, never to a stream.
+pub fn is_live(id: &str) -> bool {
+    matches!(&lock().current, Some(c) if c.id == id && c.recording && c.live && !c.stream)
 }
 
 /// The recorder's own status (meetings.js `status`).
@@ -324,6 +338,7 @@ fn finish(data_dir: &Path) {
             c.stream = false;
         }
     }
+    crate::stt_live::stop();
     notify_page();
     crate::transcribe::on_recording_ended(&id);
     // the state stays a few seconds, so the page can show "terminé"
@@ -346,7 +361,7 @@ pub fn chunk(data_dir: &Path, c: &Value) -> Value {
     let Some(mut m) = meetings::read(data_dir, &id) else {
         return json!({ "error": "Réunion inconnue." });
     };
-    let audio_root = data_dir.join("reunions").join(&id).join("audio");
+    let audio_root = meetings::folder(data_dir).0.join(&id).join("audio");
     let inside = |f: &str| -> bool {
         if f.is_empty() {
             return false;
@@ -464,10 +479,13 @@ fn idle(entry: &Value) -> Option<&'static str> {
     None
 }
 
-/// Raw audio for the live stream (meetings.js `pcm`). The stream is not ported: always refused.
-pub fn pcm(id: &str, _at: i64, _mic: &[u8], _sys: &[u8]) -> bool {
-    let st = lock();
-    matches!(&st.current, Some(c) if c.id == id && c.recording && c.stream)
+/// Raw audio for the live stream (meetings.js `pcm`): 16 kHz mono 16-bit, both tracks; `at` = first sample since the start.
+pub fn pcm(id: &str, at: i64, mic: &[u8], sys: &[u8]) {
+    let rec = match &lock().current {
+        Some(c) if c.id == id && c.recording && c.stream => c.rec,
+        _ => return,
+    };
+    crate::stt_live::pcm(id, rec, at, mic, sys);
 }
 
 /// The stream gave up (meetings.js `streamFailed`).

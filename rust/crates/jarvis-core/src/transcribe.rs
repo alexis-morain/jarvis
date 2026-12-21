@@ -1,6 +1,6 @@
 // The transcription of a meeting's chunks (#363): a queue, one chunk at a time, the assembly of the
 // segments into the meeting's transcript, the overlap between chunks, and the AI clean-up at the end.
-// Port of transcribe.js. The live WebSocket stream is not ported (liveView stays null).
+// Port of transcribe.js. The live stream is in stt_live.rs.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -120,13 +120,29 @@ fn now() -> i64 {
     crate::code_sessions::now_ms()
 }
 
-/// The meeting is being recorded right now (for the live mode's "slow" fallback).
-fn is_live(_id: &str) -> bool {
-    false
+/// Where the meetings live, for the live stream.
+pub(crate) fn data_dir() -> PathBuf {
+    lock().data_dir.clone()
+}
+
+/// A line of the log about the live stream of a recording.
+pub(crate) fn log_live(
+    data_dir: &Path,
+    event: &str,
+    id: &str,
+    rec: i64,
+    fields: &[(&str, String)],
+) {
+    let j = Job {
+        id: id.to_owned(),
+        rec,
+        index: 0,
+    };
+    log(data_dir, event, Some(&j), fields);
 }
 
 /// Tells the page that a meeting's transcript changed (server.js `sendTranscript`).
-fn notify(id: &str, payload: Value) {
+pub(crate) fn notify(id: &str, payload: Value) {
     let mut base = json!({ "action": "transcript", "id": id });
     if let (Some(o), Some(p)) = (base.as_object_mut(), payload.as_object()) {
         for (k, v) in p {
@@ -165,11 +181,6 @@ pub fn health_list() -> Value {
         }));
     }
     json!(out)
-}
-
-/// The live text of a recording. The stream is not ported.
-pub fn live_view(_id: &str) -> Value {
-    Value::Null
 }
 
 /// The chunks still waiting, per meeting (transcribe.js `pendingCount`).
@@ -235,7 +246,7 @@ pub fn enqueue(id: &str, entry: &Value) {
     );
     let pending = pending_count(&data_dir, id);
     notify(id, json!({ "pending": pending }));
-    if pending as usize > LIVE_BACKLOG && is_live(id) {
+    if pending as usize > LIVE_BACKLOG && crate::recorder::is_live(id) {
         crate::recorder::set_live(false, "slow");
     }
     spawn_pump();
@@ -367,7 +378,7 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
     if c.get("transcribed").and_then(Value::as_bool) == Some(true) {
         return json!({ "ok": true });
     }
-    let dir = data_dir.join("reunions").join(&job.id).join("audio");
+    let dir = meetings::folder(data_dir).0.join(&job.id).join("audio");
     let has_mic = crate::js::number(c.get("micPeak")) >= SILENCE;
     let has_pc = crate::js::number(c.get("sysPeak")) >= SILENCE;
     let mic = if has_mic {
@@ -572,7 +583,7 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
     if lock().health.remove(&job.id).is_some() {
         notify_health();
     }
-    let lv = live_view(&job.id);
+    let lv = crate::stt_live::view(&job.id);
     let mut payload = json!({
         "segments": fresh.get("transcript").cloned().unwrap_or_else(|| json!([])),
         "pending": pending_count(data_dir, &job.id),
@@ -602,7 +613,7 @@ fn silent_phrase(text: &str) -> bool {
     .is_match(text.trim())
 }
 
-fn covered_until(m: &Value, rec: i64) -> f64 {
+pub(crate) fn covered_until(m: &Value, rec: i64) -> f64 {
     let mut chunks: Vec<Value> = m
         .get("chunks")
         .and_then(Value::as_array)
@@ -750,8 +761,8 @@ fn drop_overlapped(existing: &[Value], added: &[Value], fc: &Value) -> Vec<Value
 }
 
 fn cleanup_audio(data_dir: &Path, m: &mut Value, rec: i64, index: i64) {
-    let dir = data_dir
-        .join("reunions")
+    let dir = meetings::folder(data_dir)
+        .0
         .join(string(m.get("id")))
         .join("audio");
     if let Some(arr) = m.get_mut("chunks").and_then(Value::as_array_mut) {
@@ -856,7 +867,7 @@ pub fn on_recording_ended(id: &str) {
         return;
     };
     m["transcriptFinal"] = json!(false);
-    let dir = data_dir.join("reunions").join(id).join("audio");
+    let dir = meetings::folder(&data_dir).0.join(id).join("audio");
     prune_audio_dirs(&dir);
     let final_ = final_pass(&mut m);
     meetings::write(&data_dir, &m);
@@ -1139,7 +1150,8 @@ async fn fix_meeting_pass(data_dir: &Path, id: &str) {
     let mut fixes: HashMap<String, String> = HashMap::new();
     for (b, batch) in batches.iter().enumerate() {
         let user = fix_user_prompt(&m, batch, &transcript);
-        let answer = crate::dialogue::complete(data_dir, "reunion", &system, &user, 12000).await;
+        let answer =
+            crate::dialogue::complete(data_dir, "reunion", &system, &user, 12000, 300_000).await;
         let Some(answer) = answer else {
             log(
                 data_dir,

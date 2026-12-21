@@ -2,9 +2,6 @@
 // a connected service, the model only writes a [[OUTIL: …]] tag and nothing happens before the user
 // confirms. The catalogue is built from the connectors (connectors-store.js) plus a Brevo key; the
 // tools become connectors (#545), so outils.json only keeps the Brevo sender and legacy entries.
-//
-// Not ported yet: `promptSection` (needs local-tools.js and the MCP client), `extract` (needs the MCP
-// tool registry and the local tool ids) and the SMTP / Notion-REST branches of `run`.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -343,7 +340,7 @@ pub fn remove_brevo(data_dir: &Path) -> Value {
     json!({ "ok": true })
 }
 
-/// Run a confirmed tool. The MCP calls and the SMTP / Notion-REST sends come in later steps.
+/// Run a confirmed tool.
 pub async fn run(data_dir: &Path, id: &str, args: &Value) -> Value {
     if id.starts_with("mcp-") {
         return crate::mcp::call(data_dir, id, args).await;
@@ -418,11 +415,11 @@ pub async fn run(data_dir: &Path, id: &str, args: &Value) -> Value {
             "due": args.get("due").and_then(Value::as_str).unwrap_or(""),
             "description": args.get("description").and_then(Value::as_str).unwrap_or(""),
         }]);
-        let r = crate::connector::create_tasks(&c, &tasks, &json!({}), "").await;
-        return if r.get("ok").and_then(Value::as_bool).unwrap_or(false) {
-            json!({ "ok": true, "message": format!("Tâche « {} » créée dans Notion.", title.chars().take(120).collect::<String>()) })
-        } else {
-            json!({ "error": r.get("error").cloned().unwrap_or(json!("Notion n'a pas créé la tâche.")) })
+        return match crate::notion::create_tasks(data_dir, &c, &tasks, &json!({}), "").await {
+            Ok(_) => {
+                json!({ "ok": true, "message": format!("Tâche « {} » créée dans Notion.", title.chars().take(120).collect::<String>()) })
+            }
+            Err(e) => json!({ "error": e }),
         };
     }
     let Some(key) = read_keys(data_dir).get("BREVO_API_KEY").cloned() else {

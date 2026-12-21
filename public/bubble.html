@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Jarvis</title>
+  <!-- The small floating sphere, shown by the desktop host while the main window is closed (rust/crates/jarvis-tauri/src/ui.rs) -->
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+    #sphere { display: block; width: 100vw; height: 100vh; cursor: pointer; border-radius: 50%; touch-action: none; }
+    body.dictating #sphere { box-shadow: inset 0 0 0 3px #26c6a0; }
+  </style>
+</head>
+<body>
+  <canvas id="sphere"></canvas>
+  <script src="/sphere.js"></script>
+  <script src="/bubble.js"></script>
+</body>
+</html>

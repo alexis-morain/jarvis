@@ -26,6 +26,16 @@ pub const TYPES: [&str; 7] = [
 
 static PURGED_AT: AtomicI64 = AtomicI64::new(0);
 
+tokio::task_local! {
+    /// The agent answering now: whatever its turn starts, however deep, is noted under its name.
+    static ACTING: String;
+}
+
+/// Runs a turn under the name of the agent that answers.
+pub async fn acting<F: std::future::Future>(name: &str, f: F) -> F::Output {
+    ACTING.scope(name.to_owned(), f).await
+}
+
 fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -90,9 +100,11 @@ pub fn add(data_dir: &Path, e: &Entry) {
     }
     let secrets = secrets_of(data_dir);
     let agent = if e.agent.is_empty() {
-        "Jarvis"
+        ACTING
+            .try_with(|a| a.clone())
+            .unwrap_or_else(|_| "Jarvis".to_owned())
     } else {
-        e.agent
+        e.agent.to_owned()
     };
     let type_ = if TYPES.contains(&e.type_) {
         e.type_
@@ -101,7 +113,7 @@ pub fn add(data_dir: &Path, e: &Entry) {
     };
     let line = json!({
         "at": iso_of_ms(now),
-        "agent": clean(&secrets, agent, 60),
+        "agent": clean(&secrets, &agent, 60),
         "type": type_,
         "what": clean(&secrets, e.what, 80),
         "target": clean(&secrets, e.target, 200),

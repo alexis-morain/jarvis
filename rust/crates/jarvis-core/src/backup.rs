@@ -685,7 +685,7 @@ fn read_archive<R: Read + Seek>(
     let mut manifest_index: Option<usize> = None;
     for i in 0..zip.len() {
         let is_manifest = match zip.by_index(i) {
-            Ok(file) => file.name() == MANIFEST,
+            Ok(file) => file.name().is_ok_and(|n| n == MANIFEST),
             Err(_) => return Err(BackupError::user(DAMAGED)),
         };
         if is_manifest {
@@ -726,10 +726,10 @@ fn read_archive<R: Read + Seek>(
         if i == manifest_index {
             continue;
         }
-        let name = match zip.by_index(i) {
-            Ok(file) => file.name().to_owned(),
-            Err(_) => return Err(BackupError::user(DAMAGED)),
-        };
+        let name = zip
+            .by_index(i)
+            .and_then(|file| Ok(file.name()?.into_owned()))
+            .map_err(|_| BackupError::user(DAMAGED))?;
         if !allowed(&name) {
             continue;
         }

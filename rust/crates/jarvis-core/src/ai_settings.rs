@@ -1,7 +1,6 @@
 // Settings > AI (server.js `aiState`, `appView`, `appsState`): the services, their keys, their
-// catalogues, the apps' model lists and the models that can be added. What is not ported yet is
-// named where it is used: the whisper engine (so `local` is never installed), the native dictation
-// and the model catalogues of the services (only their defaults are offered).
+// catalogues, the apps' model lists and the models that can be added.
+// The model catalogues are asked to the services and kept for a while.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -19,122 +18,11 @@ use crate::usage::Usage;
 /// Services with several saved addresses, each with its own key state (#284).
 const INSTANCE_IDS: [&str; 2] = ["custom", "ollama"];
 
-const WHISPER_BUILDS: [&str; 5] = [
-    "win32-x64",
-    "linux-x64",
-    "linux-arm64",
-    "darwin-arm64",
-    "darwin-x64",
-];
-
-const LOCAL_MODELS: [(&str, &str, u64, u64); 3] = [
-    ("base", "Rapide", 82, 0),
-    ("small", "Équilibré", 265, 8),
-    ("large-v3-turbo", "Précis", 574, 16),
-];
-
-fn platform_key() -> String {
-    let arch = if cfg!(target_arch = "x86_64") {
-        "x64"
-    } else if cfg!(target_arch = "aarch64") {
-        "arm64"
-    } else {
-        "other"
-    };
-    format!("{}-{arch}", crate::updater::platform())
-}
-
 /// A local address ("127.", "localhost", "[::1]").
 fn is_local_url(url: &str) -> bool {
     crate::regex_once::optional_regex(r"^(127\.|localhost$|\[::1\]$)")
         .unwrap()
         .is_match(crate::providers::hostname_of(url).as_str())
-}
-
-/// Total memory in GiB (Node's `os.totalmem() / 2**30`), cached.
-pub fn total_memory_gb() -> f64 {
-    use std::sync::OnceLock;
-    static CACHE: OnceLock<f64> = OnceLock::new();
-    *CACHE.get_or_init(|| {
-        if let Ok(text) = std::fs::read_to_string("/proc/meminfo") {
-            if let Some(kb) = text
-                .lines()
-                .find(|l| l.starts_with("MemTotal:"))
-                .and_then(|l| l.split_whitespace().nth(1))
-                .and_then(|v| v.parse::<f64>().ok())
-            {
-                return kb / 1024.0 / 1024.0;
-            }
-        }
-        if cfg!(target_os = "macos") {
-            if let Ok(out) = std::process::Command::new("sysctl")
-                .args(["-n", "hw.memsize"])
-                .output()
-            {
-                if let Ok(bytes) = String::from_utf8_lossy(&out.stdout).trim().parse::<f64>() {
-                    return bytes / 1_073_741_824.0;
-                }
-            }
-        }
-        if cfg!(windows) {
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                if let Ok(out) = std::process::Command::new("powershell")
-                    .args([
-                        "-NoProfile",
-                        "-Command",
-                        "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
-                    ])
-                    .creation_flags(0x0800_0000)
-                    .output()
-                {
-                    if let Ok(bytes) = String::from_utf8_lossy(&out.stdout).trim().parse::<f64>() {
-                        return bytes / 1_073_741_824.0;
-                    }
-                }
-            }
-        }
-        0.0
-    })
-}
-
-/// The model that suits this computer (stt.js `recommended`).
-fn recommended_model() -> &'static str {
-    let ram = total_memory_gb();
-    let cores = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(1);
-    if ram >= 15.0 && cores >= 8 {
-        "large-v3-turbo"
-    } else if ram >= 7.5 {
-        "small"
-    } else {
-        "base"
-    }
-}
-
-/// The whisper engine on this computer (stt.js `local.status`). Installing it is not ported yet, so
-/// `installed` is always false and no model is downloaded.
-pub fn local_status() -> Value {
-    let supported = WHISPER_BUILDS.contains(&platform_key().as_str()) || cfg!(target_os = "macos");
-    let models: Vec<Value> = LOCAL_MODELS
-        .iter()
-        .map(|(id, name, size, ram)| {
-            json!({ "id": id, "name": name, "sizeMb": size, "minRamGb": ram, "installed": false })
-        })
-        .collect();
-    json!({
-        "installed": false,
-        "running": false,
-        "model": "",
-        "sizeMb": 0,
-        "progress": Value::Null,
-        "error": "",
-        "supported": supported,
-        "recommended": recommended_model(),
-        "models": models,
-    })
 }
 
 fn url_of(st: &Value, id: &str) -> String {
@@ -162,7 +50,80 @@ fn url_of(st: &Value, id: &str) -> String {
 
 /// The models a service offers for a usage. The service's own catalogue is not fetched yet: only
 /// the defaults of chain.js are offered.
-fn catalog(id: &str, usage_kind: &str) -> Vec<String> {
+/// The models a service offers for a usage: the usual ones, then what it lists. Kept 30 minutes, they rarely change.
+async fn catalog(id: &str, usage_kind: &str, base_url: &str, key: &str) -> Vec<String> {
+    type Cache = HashMap<String, (std::time::Instant, bool, Vec<String>)>;
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<Cache>> = std::sync::OnceLock::new();
+    let cache = CACHE.get_or_init(Default::default);
+    let k = [id, usage_kind, base_url, key].join("|");
+    if let Some((at, full, list)) = cache.lock().unwrap().get(&k) {
+        if at.elapsed().as_secs() < if *full { 1800 } else { 60 } {
+            return list.clone();
+        }
+    }
+    let audio = usage_kind != "chat";
+    let found: Vec<Value> = if id == "gemini" {
+        if key.is_empty() {
+            Vec::new()
+        } else {
+            providers::gemini_models(key).await
+        }
+    } else {
+        let ask = providers::list_models(id, base_url, key, audio);
+        tokio::time::timeout(std::time::Duration::from_secs(8), ask)
+            .await
+            .unwrap_or_else(|_| Ok(Vec::new()))
+            .unwrap_or_default()
+    };
+    let mut list = usual_models(id, usage_kind);
+    for m in &found {
+        let m = string(m.get("id"));
+        if !list.contains(&m) && (id != "gemini" || !audio || m.contains("flash")) {
+            list.push(m);
+        }
+    }
+    let entry = (std::time::Instant::now(), !found.is_empty(), list.clone());
+    cache.lock().unwrap().insert(k, entry);
+    list
+}
+
+/// OpenRouter's remaining credit and free requests of the day, shown with its models. Kept 5 minutes.
+async fn openrouter_credit(key: &str) -> Value {
+    static CACHE: std::sync::Mutex<Option<(std::time::Instant, String, Value)>> =
+        std::sync::Mutex::new(None);
+    if let Some((at, k, v)) = &*CACHE.lock().unwrap() {
+        if k == key && at.elapsed().as_secs() < 300 {
+            return v.clone();
+        }
+    }
+    let ask = async {
+        let res = reqwest::Client::new()
+            .get("https://openrouter.ai/api/v1/key")
+            .bearer_auth(key)
+            .timeout(std::time::Duration::from_secs(8))
+            .send()
+            .await
+            .ok()?;
+        res.error_for_status().ok()?.json::<Value>().await.ok()
+    };
+    let credit = ask.await.map_or(Value::Null, |v| credit_of(&v["data"]));
+    let entry = (std::time::Instant::now(), key.to_owned(), credit.clone());
+    *CACHE.lock().unwrap() = Some(entry);
+    credit
+}
+
+fn credit_of(d: &Value) -> Value {
+    let number = |v: &Value| v.is_number().then(|| v.clone());
+    json!({
+        "limit": number(&d["limit"]),
+        "remaining": number(&d["limit_remaining"]),
+        "usage": number(&d["usage"]),
+        "freeTier": d["is_free_tier"] == json!(true),
+        "freeRequestsLeft": number(&d["free_model_daily_requests"]["remaining"]),
+    })
+}
+
+fn usual_models(id: &str, usage_kind: &str) -> Vec<String> {
     let list = if usage_kind == "chat" {
         chain::chat_defaults(id)
     } else {
@@ -198,12 +159,12 @@ fn cli_detected(id: &str) -> bool {
 }
 
 /// stt.js `usable`: can this speech engine answer now?
-fn stt_usable(item: &Value, st: &Value, keys: &HashMap<String, String>) -> bool {
+fn stt_usable(data_dir: &Path, item: &Value, st: &Value, keys: &HashMap<String, String>) -> bool {
     let id = string(item.get("provider"));
     match id.as_str() {
         "chrome" => true,
-        // the native dictation and the whisper engine are not ported yet
-        "windows" | "apple" | "local" => false,
+        "windows" | "apple" => crate::native_speech::ready(&id),
+        "local" => crate::local_engine::installed(data_dir),
         "gemini" => keys.get("GEMINI_API_KEY").is_some_and(|k| !k.is_empty()),
         _ => {
             let base = chain::base_of_item(item);
@@ -216,10 +177,16 @@ fn stt_usable(item: &Value, st: &Value, keys: &HashMap<String, String>) -> bool 
 }
 
 /// server.js `itemUsable`: the chat lists only need a key, the speech engines go through stt.
-fn item_usable(usage: &str, item: &Value, st: &Value, keys: &HashMap<String, String>) -> bool {
+fn item_usable(
+    data_dir: &Path,
+    usage: &str,
+    item: &Value,
+    st: &Value,
+    keys: &HashMap<String, String>,
+) -> bool {
     let kind = chain::kind_of(usage);
     if kind != "chat" {
-        return stt_usable(item, st, keys);
+        return stt_usable(data_dir, item, st, keys);
     }
     let id = string(item.get("provider"));
     if id == "gemini" {
@@ -320,7 +287,7 @@ pub async fn ai_state(data_dir: &Path) -> Value {
     let keys = read_keys(data_dir);
     let states = chain::states_for(data_dir);
     let mut usage_count = Usage::new(data_dir);
-    let local = local_status();
+    let local = crate::local_engine::status(data_dir);
     let ollama_base = providers::get("ollama")
         .map(|p| p.base.to_owned())
         .unwrap_or_default();
@@ -471,8 +438,12 @@ pub async fn ai_state(data_dir: &Path) -> Value {
                 .filter(|u| chain::compatible(u, id))
                 .collect::<Vec<_>>()),
         );
-        // OpenRouter's credit is a network call: not ported
-        entry.insert("credit".to_owned(), Value::Null);
+        let credit = if id == "openrouter" && has_key {
+            openrouter_credit(keys.get(p.key_name).map_or("", String::as_str)).await
+        } else {
+            Value::Null
+        };
+        entry.insert("credit".to_owned(), credit);
         list.push(Value::Object(entry));
     }
     let engine_name = |id: &str| chain::engine_name(id);
@@ -494,8 +465,7 @@ pub async fn ai_state(data_dir: &Path) -> Value {
             list.push(json!({
                 "id": id, "name": engine_name(id).0, "short": engine_name(id).1,
                 "local": id == "windows", "hasKey": false,
-                // the native dictation is not ported
-                "detected": false, "configured": true,
+                "detected": crate::native_speech::ready(id), "configured": true,
                 "keyState": "none", "usages": ["dictation"], "host": "", "credit": Value::Null,
             }));
         }
@@ -509,7 +479,10 @@ pub async fn ai_state(data_dir: &Path) -> Value {
                 o.insert("label".to_owned(), json!(chain::label_of(i)));
                 o.insert("host".to_owned(), json!(chain::host_of(i)));
                 o.insert("local".to_owned(), json!(chain::is_local(i)));
-                o.insert("ready".to_owned(), json!(item_usable(u, i, &st, &keys)));
+                o.insert(
+                    "ready".to_owned(),
+                    json!(item_usable(data_dir, u, i, &st, &keys)),
+                );
                 o.insert("state".to_owned(), states.get(i, &key_print(u, i)));
                 o.insert("paid".to_owned(), json!(states.paid(i, &key_print(u, i))));
                 Value::Object(o)
@@ -529,6 +502,40 @@ pub async fn ai_state(data_dir: &Path) -> Value {
     let mut compatible: Map<String, Value> = Map::new();
     for u in chain::USAGES {
         compatible.insert(u.to_owned(), json!([]));
+    }
+    // every service is asked at the same time, the answers are taken below in the order of the list
+    let mut asked: HashMap<String, tokio::task::JoinHandle<Vec<String>>> = HashMap::new();
+    for prov in &list {
+        let id = string(prov.get("id"));
+        let Some(p) = providers::get(&id) else {
+            continue;
+        };
+        if prov.get("configured").and_then(Value::as_bool) != Some(true) {
+            continue;
+        }
+        let bases: Vec<String> = match prov.get("instances").and_then(Value::as_array) {
+            Some(a) => a.iter().map(|i| string(i.get("baseUrl"))).collect(),
+            None => vec![String::new()],
+        };
+        for u in chain::USAGES.iter().filter(|u| chain::compatible(u, &id)) {
+            for base in &bases {
+                let key = if id == "custom" {
+                    let item = json!({ "provider": "custom", "model": "", "baseUrl": base });
+                    chain::key_for("chat", &item, &keys, &st)
+                } else {
+                    keys.get(p.key_name).cloned().unwrap_or_default()
+                };
+                let (id, u, base) = (id.clone(), (*u).to_owned(), base.clone());
+                asked.insert(
+                    [id.as_str(), &u, &base].join("|"),
+                    tokio::spawn(async move { catalog(&id, &u, &base, &key).await }),
+                );
+            }
+        }
+    }
+    let mut models: HashMap<String, Vec<String>> = HashMap::new();
+    for (k, job) in asked {
+        models.insert(k, job.await.unwrap_or_default());
     }
     let mut push = |u: &str, item: Value| {
         if let Some(arr) = compatible.get_mut(u).and_then(Value::as_array_mut) {
@@ -564,7 +571,8 @@ pub async fn ai_state(data_dir: &Path) -> Value {
                 } else {
                     base_url.as_str()
                 };
-                for model in catalog(&id, &u) {
+                let known = [id.as_str(), &u, &base_url].join("|");
+                for model in models.remove(&known).unwrap_or_default() {
                     let item = if item_url.is_empty() {
                         json!({ "provider": id, "model": model })
                     } else {
@@ -746,7 +754,7 @@ pub async fn engines_state(data_dir: &Path) -> Value {
             .get("chains")
             .and_then(|c| c.get(u))
             .and_then(Value::as_array)
-            .map(|list| list.iter().any(|i| item_usable(u, i, &st, &keys)))
+            .map(|list| list.iter().any(|i| item_usable(data_dir, u, i, &st, &keys)))
             .unwrap_or(false);
         json!({
             "engine": string(st.get(format!("{u}Engine"))),
@@ -762,10 +770,10 @@ pub async fn engines_state(data_dir: &Path) -> Value {
         "chat": {
             "provider": string(st.get("provider")),
             "ready": head_of("dialogue")
-                .map(|h| item_usable("chat", &h, &st, &keys))
+                .map(|h| item_usable(data_dir, "chat", &h, &st, &keys))
                 .unwrap_or(false),
         },
-        "local": local_status(),
+        "local": crate::local_engine::status(data_dir),
     })
 }
 
@@ -831,11 +839,7 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
     let st = read_settings(data_dir);
     let keys = read_keys(data_dir);
     if id == "local" {
-        if !local_status()
-            .get("installed")
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
-        {
+        if !crate::local_engine::installed(data_dir) {
             return json!({ "error": "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer." });
         }
         let items = vec![json!({ "provider": "local", "model": "" })];

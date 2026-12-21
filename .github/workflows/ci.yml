@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main, dev]
+  # not on dev -> main: same files as dev, and GitHub shows a run without any job, in red, on a pull request opened by a workflow (#620)
   pull_request:
+    branches-ignore: [main]
   workflow_dispatch:
     inputs:
       macos:
@@ -19,8 +21,8 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
 
 # The shipped app is the Tauri host: it embeds the Rust server and the page of public/. The Rust
-# checks (format, clippy, tests, parity, the server binary) live in rust.yml; here we build and test
-# the installers, and start the engine on each system.
+# checks (format, clippy, tests, the engine started on each system) live in rust.yml; here we build the
+# installers. A release publishes the ones built here (reuse-installers.js).
 
 jobs:
   # The page's own checks (#249, the i18n files): they only need Node and the files of public/.
@@ -45,7 +47,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
 
       - name: Refuse committed secrets
         run: |
@@ -54,13 +58,9 @@ jobs:
             echo "A key looks committed."; exit 1
           fi
 
-      - name: Build the engine and answer /api/status
-        run: |
-          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
-          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server.exe &
-          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          curl -fsS http://localhost:47821/api/status | grep -q '"version"'
+      # the sphere, the shortcuts and the data folder: only this crate has them, and rust.yml leaves it out
+      - name: Test the desktop host
+        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
 
       - name: Build Jarvis-Setup.exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
@@ -79,21 +79,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
 
       - name: Check shell scripts
         run: for f in jarvis.sh installer/*.sh; do sh -n "$f"; done
-
-      - name: Build the engine and answer /api/status
-        run: |
-          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
-          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server &
-          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner).
-          R=$(curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start)
-          echo "$R" | grep -q "pulseaudio-utils" || { echo "Unexpected answer: $R"; exit 1; }
-          kill %1
 
       - name: Install the desktop libraries
         run: |
@@ -120,15 +111,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
-
-      - name: Build the engine and answer /api/status
-        run: |
-          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
-          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server &
-          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          kill %1
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
 
       - name: Install the desktop libraries
         run: |
@@ -147,12 +132,9 @@ jobs:
   macos:
     # One macOS runner per run (#487): the .dmg built here is reused by the release.
     # GitHub is often short of them: a release asks for one only, on dev.
-    # Not for the version branch (only the number changes), nor for dev -> main and main (same files as dev).
+    # Not for main (same files as dev).
     # Keep the same condition on watch-macos.
-    if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && inputs.macos)
-      || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
-      || (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'claude/release-') && !(github.base_ref == 'main' && github.head_ref == 'dev')) }}
+    if: ${{ inputs.macos || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -160,18 +142,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust -> target
+          workspaces: |
+            rust -> target
+            rust/crates/jarvis-tauri -> target
 
       - name: Check shell scripts
         run: for f in jarvis.sh installer/*.sh; do sh -n "$f"; done
-
-      - name: Build the engine and answer /api/status
-        run: |
-          cargo build --release --locked --manifest-path rust/Cargo.toml -p jarvis-server
-          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/release/jarvis-server &
-          for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
-          curl -fsS http://localhost:47821/ | grep -qi "<html"
-          kill %1
 
       - name: Build Jarvis-macOS.dmg
         run: sh installer/build-app.sh
@@ -186,10 +162,7 @@ jobs:
     # GitHub sometimes finds no macOS machine and only gives up after 15 min: stop waiting after 8 (#416).
     # Once the other jobs are done, the run is cancelled; ci-verdict.js counts that macOS job as abandoned.
     # The name must not start with "macos": ci-verdict.js would take it for the macOS job.
-    if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && inputs.macos)
-      || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
-      || (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'claude/release-') && !(github.base_ref == 'main' && github.head_ref == 'dev')) }}
+    if: ${{ inputs.macos || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

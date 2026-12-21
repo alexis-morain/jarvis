@@ -107,6 +107,21 @@ pub fn headers_for(id: &str, key: &str) -> Vec<(String, String)> {
     out
 }
 
+fn request(
+    c: &reqwest::Client,
+    url: &str,
+    id: &str,
+    key: &str,
+    body: &Value,
+) -> reqwest::RequestBuilder {
+    let mut req = c.post(url);
+    for (k, v) in headers_for(id, key) {
+        req = req.header(k, v);
+    }
+    // the body last: before the headers, Content-Type would be sent twice, which Scaleway refuses
+    req.json(body)
+}
+
 /// The rate-limit headers chain.js reads to pause a model, lowercased.
 pub fn rate_headers(headers: &reqwest::header::HeaderMap) -> Value {
     let mut out = Map::new();
@@ -357,6 +372,13 @@ pub async fn chat_once(
     if key.is_empty() && !optional {
         return json!({ "status": 0, "error": format!("Il me faut ta clé {shown} : ajoute-la dans les réglages (Intelligence artificielle).") });
     }
+    if id == "ollama" && crate::ollama::is(&base, key).await {
+        let system = match system.as_array() {
+            Some(a) => a.iter().map(|x| string(Some(x))).collect(),
+            None => string(Some(system)),
+        };
+        return crate::ollama::chat(&base, key, model, &system, history, opts).await;
+    }
     let Some(c) = client(opts.timeout_ms) else {
         return json!({ "status": 0, "error": friendly(0, "", &shown) });
     };
@@ -464,10 +486,7 @@ pub async fn chat_once(
             json!({ "model": model, "messages": messages, "max_tokens": opts.max_tokens }),
         )
     };
-    let mut req = c.post(&url).json(&body);
-    for (k, v) in headers_for(id, key) {
-        req = req.header(k, v);
-    }
+    let req = request(&c, &url, id, key, &body);
     let res = match req.send().await {
         Ok(r) => r,
         Err(e) => {
@@ -1015,6 +1034,21 @@ pub async fn cli_chat(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sends_one_content_type() {
+        for id in ["custom", "anthropic"] {
+            let r = request(
+                &reqwest::Client::new(),
+                "http://x.test",
+                id,
+                "k",
+                &json!({}),
+            );
+            let sent = r.build().unwrap();
+            assert_eq!(sent.headers().get_all("content-type").iter().count(), 1);
+        }
+    }
 
     #[test]
     fn explains_a_status_in_french() {
