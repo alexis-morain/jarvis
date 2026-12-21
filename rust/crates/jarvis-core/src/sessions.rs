@@ -1,0 +1,283 @@
+use std::fs;
+use std::path::Path;
+
+use regex::Regex;
+use serde_json::{json, Map, Value};
+
+use crate::history_summary;
+use crate::js::{string, truncate_chars};
+
+pub fn valid_id(id: &str) -> bool {
+    Regex::new(r"^[0-9A-Za-z-]{5,40}$")
+        .map(|re| re.is_match(id))
+        .unwrap_or(false)
+}
+
+pub fn session_file(data_dir: &Path, id: &str) -> std::path::PathBuf {
+    data_dir.join("sessions").join(format!("{id}.json"))
+}
+
+pub fn clean_tags(list: Option<&Value>) -> Vec<String> {
+    let Some(items) = list.and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let bad = Regex::new(r"[\u{0000}-\u{001f}\u{007f}<>]").unwrap();
+    for t in items {
+        let Some(s) = t.as_str() else {
+            continue;
+        };
+        let cleaned = bad.replace_all(s, "");
+        let tag: String = cleaned
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .chars()
+            .take(30)
+            .collect();
+        let key = tag.to_lowercase();
+        if tag.is_empty() || !seen.insert(key) {
+            continue;
+        }
+        out.push(tag);
+        if out.len() >= 8 {
+            break;
+        }
+    }
+    out
+}
+
+pub fn read_session(data_dir: &Path, id: &str) -> Option<Value> {
+    if !valid_id(id) {
+        return None;
+    }
+    let text = fs::read_to_string(session_file(data_dir, id)).ok()?;
+    serde_json::from_str::<Value>(&text).ok()
+}
+
+pub fn list_sessions(data_dir: &Path) -> Value {
+    let dir = data_dir.join("sessions");
+    let Ok(read_dir) = fs::read_dir(dir) else {
+        return Value::Array(Vec::new());
+    };
+    let mut out: Vec<Value> = Vec::new();
+    for entry in read_dir.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if !name.ends_with(".json") {
+            continue;
+        }
+        let Ok(text) = fs::read_to_string(entry.path()) else {
+            continue;
+        };
+        let Ok(s) = serde_json::from_str::<Value>(&text) else {
+            continue;
+        };
+        let messages = s
+            .get("messages")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let mut agents: Vec<String> = Vec::new();
+        for m in &messages {
+            if let Some(a) = m.get("agent").and_then(Value::as_str) {
+                if !a.is_empty()
+                    && a != "dialogue"
+                    && a != "jarvis"
+                    && !agents.iter().any(|x| x == a)
+                {
+                    agents.push(a.to_owned());
+                }
+            }
+        }
+        let tags: Vec<Value> = clean_tags(s.get("tags"))
+            .into_iter()
+            .map(Value::String)
+            .collect();
+        out.push(json!({
+            "id": s.get("id").cloned().unwrap_or(Value::Null),
+            "title": s.get("title").cloned().unwrap_or(Value::Null),
+            "startedAt": s.get("startedAt").cloned().unwrap_or(Value::Null),
+            "updatedAt": s.get("updatedAt").cloned().unwrap_or(Value::Null),
+            "count": messages.len(),
+            "tags": tags,
+            "agents": agents,
+        }));
+    }
+    out.sort_by(|a, b| {
+        let au = string(a.get("updatedAt"));
+        let bu = string(b.get("updatedAt"));
+        bu.cmp(&au)
+    });
+    Value::Array(out)
+}
+
+pub fn make_title(messages: &[Value]) -> String {
+    let Some(first) = messages.iter().find(|m| string(m.get("role")) == "user") else {
+        return "Session vide".to_owned();
+    };
+    let t = string(first.get("text")).trim().to_owned();
+    if t.chars().count() > 60 {
+        format!("{}…", t.chars().take(57).collect::<String>())
+    } else {
+        t
+    }
+}
+
+fn clean_messages(messages: &[Value]) -> Vec<Value> {
+    let agent_re = Regex::new(r"^[\w-]{1,40}$").unwrap();
+    let mut out = Vec::new();
+    for m in messages {
+        let role = string(m.get("role"));
+        if role != "user" && role != "assistant" {
+            continue;
+        }
+        let Some(text) = m.get("text").and_then(Value::as_str) else {
+            continue;
+        };
+        let mut obj = Map::new();
+        obj.insert("role".to_owned(), Value::String(role.clone()));
+        obj.insert(
+            "text".to_owned(),
+            Value::String(truncate_chars(text, 20000)),
+        );
+        obj.insert("at".to_owned(), m.get("at").cloned().unwrap_or(Value::Null));
+        if role == "assistant" {
+            if let Some(via) = m
+                .get("via")
+                .and_then(Value::as_str)
+                .filter(|v| !v.is_empty())
+            {
+                obj.insert("via".to_owned(), Value::String(truncate_chars(via, 160)));
+            }
+            if let Some(agent) = m.get("agent").and_then(Value::as_str) {
+                let ok = agent_re.is_match(agent);
+                if ok {
+                    obj.insert("agent".to_owned(), Value::String(agent.to_owned()));
+                }
+            }
+            if m.get("did") == Some(&Value::Bool(true)) {
+                obj.insert("did".to_owned(), Value::Bool(true));
+            }
+        } else if m.get("failed") == Some(&Value::Bool(true)) {
+            obj.insert("failed".to_owned(), Value::Bool(true));
+        }
+        out.push(Value::Object(obj));
+    }
+    out
+}
+
+pub fn write_session(data_dir: &Path, id: &str, messages: &Value) -> bool {
+    let Some(items) = messages.as_array() else {
+        return false;
+    };
+    if !valid_id(id) {
+        return false;
+    }
+    let clean = clean_messages(items);
+    if clean.is_empty() {
+        return true;
+    }
+    let _ = fs::create_dir_all(data_dir.join("sessions"));
+    let old = read_session(data_dir, id);
+    let now = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let mut s = Map::new();
+    s.insert("id".to_owned(), Value::String(id.to_owned()));
+    s.insert(
+        "startedAt".to_owned(),
+        old.as_ref()
+            .and_then(|o| o.get("startedAt").cloned())
+            .unwrap_or_else(|| Value::String(now.clone())),
+    );
+    s.insert("updatedAt".to_owned(), Value::String(now));
+    s.insert("title".to_owned(), Value::String(make_title(&clean)));
+    s.insert("messages".to_owned(), Value::Array(clean.clone()));
+    for (k, v) in history_summary::keep(old.as_ref(), &clean) {
+        s.insert(k, v);
+    }
+    let tags = clean_tags(old.as_ref().and_then(|o| o.get("tags")));
+    if !tags.is_empty() {
+        s.insert(
+            "tags".to_owned(),
+            Value::Array(tags.into_iter().map(Value::String).collect()),
+        );
+    }
+    let text = serde_json::to_string_pretty(&Value::Object(s)).unwrap_or_else(|_| "{}".to_owned());
+    fs::write(session_file(data_dir, id), text).is_ok()
+}
+
+pub fn write_tags(data_dir: &Path, id: &str, tags: Option<&Value>) -> Option<Vec<String>> {
+    let mut s = read_session(data_dir, id)?;
+    let clean = clean_tags(tags);
+    if let Some(obj) = s.as_object_mut() {
+        if clean.is_empty() {
+            obj.remove("tags");
+        } else {
+            obj.insert(
+                "tags".to_owned(),
+                Value::Array(clean.iter().cloned().map(Value::String).collect()),
+            );
+        }
+    }
+    let text = serde_json::to_string_pretty(&s).ok()?;
+    fs::write(session_file(data_dir, id), text).ok()?;
+    Some(clean)
+}
+
+pub fn delete_session(data_dir: &Path, id: &str) {
+    if valid_id(id) {
+        let _ = fs::remove_file(session_file(data_dir, id));
+    }
+}
+
+pub fn store_summary(data_dir: &Path, id: &str, data: &Value) -> bool {
+    if !valid_id(id) {
+        return false;
+    }
+    let path = session_file(data_dir, id);
+    let Ok(text) = fs::read_to_string(&path) else {
+        return false;
+    };
+    let Ok(mut s) = serde_json::from_str::<Value>(&text) else {
+        return false;
+    };
+    if let (Some(target), Some(source)) = (s.as_object_mut(), data.as_object()) {
+        for (k, v) in source {
+            target.insert(k.clone(), v.clone());
+        }
+    }
+    let Ok(out) = serde_json::to_string_pretty(&s) else {
+        return false;
+    };
+    fs::write(path, out).is_ok()
+}
+
+pub fn log_assistant_turn(
+    data_dir: &Path,
+    id: &str,
+    question: &str,
+    answer: &str,
+    via: &str,
+    agent: &str,
+) {
+    if !valid_id(id) || question.is_empty() || answer.is_empty() {
+        return;
+    }
+    let old = read_session(data_dir, id);
+    let at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let mut messages = old
+        .as_ref()
+        .and_then(|o| o.get("messages"))
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    messages.push(json!({ "role": "user", "text": question, "at": at }));
+    messages
+        .push(json!({ "role": "assistant", "text": answer, "at": at, "via": via, "agent": agent }));
+    write_session(data_dir, id, &Value::Array(messages));
+}
+
+pub fn sessions_dir(data_dir: &Path) -> std::path::PathBuf {
+    data_dir.join("sessions")
+}

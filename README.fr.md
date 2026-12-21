@@ -104,8 +104,8 @@ leurs modèles pour chaque usage : si l'un atteint sa limite, Jarvis passe au su
 
 | Quand tu… | Ce qui part | Où ça part | Ce que tu peux choisir |
 |---|---|---|---|
-| **Dictes** (Ctrl + Windows maintenus) | Le son de ta voix | Selon ton choix : la reconnaissance vocale de Chrome (Google, par défaut), **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway en France, Mistral en Europe, OpenAI…) | Le moteur de dictée |
-| **Parles en mode mains libres ou dis « Jarvis »** | Le son de ta voix | Toujours la reconnaissance vocale de Chrome, chez Google, quel que soit ton choix | Écrire au clavier, ou maintenir Ctrl + Windows pour passer par ton moteur de dictée |
+| **Dictes** (Ctrl + Windows maintenus) | Le son de ta voix | Selon ton choix : **ton ordinateur** (rien ne sort), ou le service choisi (Gemini par défaut), **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway en France, Mistral en Europe, OpenAI…) | Le moteur de dictée |
+| **Parles en mode mains libres ou dis « Jarvis »** | Le son de ta voix | L'engin de dictée que tu as choisi | Écrire au clavier, ou maintenir Ctrl + Windows pour passer par ton moteur de dictée |
 | **Discutes avec Jarvis, améliores tes notes, poses une question sur une réunion** | Ta question, avec ton profil, tes souvenirs, tes rendez-vous à venir et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut. Rien ne sort **seulement avec Ollama**, une IA qui tourne sur ton ordinateur | Ollama (Jarvis s'y connecte tout seul s'il tourne déjà), Scaleway (France), Mistral (Europe), OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Infomaniak, hébergé en Suisse) |
 | **Enregistres une réunion** | L'audio, une minute à la fois, effacé dès qu'il est transcrit | Selon ton choix : **Gemini (Google)** par défaut, **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway, Mistral, OpenAI…). Chaque note indique où son audio a été transcrit | Le moteur de transcription |
 | **Relies ton agenda** | Rien de tes notes : Jarvis lit ton agenda | Google Agenda, par ton lien secret iCal | Ne pas relier d'agenda |
@@ -177,24 +177,24 @@ Jarvis parle **10 langues** : français, anglais, espagnol, portugais, russe, ch
    ton micro et un essai de la voix.
 3. **Prends ta première note** : passe en mode **Notes** et clique sur **+ Nouvelle note** à ta prochaine réunion.
 
-C'est tout : Jarvis apporte tout ce dont il a besoin (Node.js compris). Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent sur tous les PC Windows) :
-si ton ordinateur n'a ni l'un ni l'autre, Jarvis te le dit et te donne le lien. Sous Windows, Jarvis démarre ensuite avec ton PC et attend discrètement près de l'horloge.
+C'est tout : Jarvis apporte tout ce dont il a besoin (ni Node.js, ni Chrome : l'appli affiche sa propre fenêtre).
+La reconnaissance vocale passe par l'IA que tu as choisie (Gemini par défaut) ou par la dictée de ton système.
+Sous Windows, Jarvis démarre ensuite avec ton PC et attend discrètement près de l'horloge.
 Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](docs/user-guide-fr.md).
 
 ## Sur macOS ou Linux
 
 **Les réunions s'enregistrent aussi sur Mac et Linux** (ton micro et le son de l'ordinateur). Sur Mac et Linux, tu peux aussi écrire tes notes,
 les faire mettre au propre par Jarvis, les partager, et utiliser l'assistant vocal (en cliquant sur la sphère ou en disant « Jarvis »), l'agenda et le mode focus.
-Pas encore là non plus : le raccourci **Ctrl + Windows**, la dictée dans les autres applis et le partage d'écran. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
+Pas encore là non plus : la dictée dans les autres applis et le partage d'écran. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
 
-**Autres distributions Linux** (Fedora, Arch…) : [télécharge le zip](https://github.com/jarvis-la-suite/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
-Il télécharge sa propre copie de Node.js si ton ordinateur n'en a pas, et la vérifie. Ajoute `--autostart` pour que Jarvis démarre à l'ouverture de ta session ;
-`sh install.sh --uninstall` le désinstalle (tes notes sont gardées).
+**Autres distributions Linux** (Fedora, Arch…) : le `.deb` est pour Debian et Ubuntu ; ailleurs, [construis l'appli depuis les sources](CONTRIBUTING.md#run-from-source)
+(`cargo tauri build`), ou lance le moteur seul avec `cargo run -p jarvis-server`.
 
 ## Questions
 
 **C'est vraiment gratuit ?**
-Oui. Par défaut, Jarvis utilise une clé Gemini gratuite de Google pour transcrire et résumer, et la reconnaissance vocale de Chrome. Transcrire sur ton ordinateur est gratuit aussi ;
+Oui. Par défaut, Jarvis utilise une clé Gemini gratuite de Google pour transcrire et résumer, et ton engin de dictée. Transcrire sur ton ordinateur est gratuit aussi ;
 l'hébergement en France est payant à l'usage, facturé par le fournisseur. La clé Gemini gratuite a des limites par jour :
 si l'une est atteinte pendant une réunion, l'audio est gardé et la transcription reprend toute seule plus tard.
 
@@ -206,7 +206,7 @@ En face à face, il suffit du micro de ton ordinateur.
 Non, aucun robot ne rejoint l'appel. C'est pour ça qu'il faut les prévenir toi-même et demander leur accord.
 
 **Où vont mes données ?**
-Tes notes, tes transcriptions et tes clés restent sur ton ordinateur. Par défaut, l'audio des réunions passe par Gemini et ta voix par Chrome (Google).
+Tes notes, tes transcriptions et tes clés restent sur ton ordinateur. Par défaut, l'audio des réunions passe par Gemini et ta voix par l'IA que tu as choisie (Google).
 Avec **Ce PC** en tête des listes, ta dictée et tes réunions ne sortent plus ; la conversation aussi, si tu utilises Ollama.
 Le détail est dans [Où vont tes données](#où-vont-tes-données).
 

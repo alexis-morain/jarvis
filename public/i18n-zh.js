@@ -2983,3 +2983,8 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "我在听……说一句话试试，例如：“提醒我明天上午 9 点给水管工打电话”。",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "即使没有接入 AI，听写也能用：Jarvis 用 Chrome 的语音识别记下你说的话。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "L'installation de modèles locaux n'est pas encore disponible.": "暂不支持安装本地模型。",
+  "La dictée native n'est pas encore disponible.": "暂不支持原生听写。",
+});

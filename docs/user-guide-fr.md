@@ -1,13 +1,13 @@
 # Guide d'utilisation de Jarvis
 
-Assistant vocal personnel, gratuit : la voix passe par Google Chrome, la réflexion par Gemini (clé gratuite Google AI Studio) ou l'IA de ton choix, sur ton ordinateur, hébergée en France ou ailleurs.
+Assistant vocal personnel, gratuit : la voix passe par ton moteur de dictée, la réflexion par Gemini (clé gratuite Google AI Studio) ou l'IA de ton choix, sur ton ordinateur, hébergée en France ou ailleurs.
 Tes notes et tes réglages sont enregistrés sur ton ordinateur ; ce qui part en ligne, et où, est détaillé dans [Où vont tes données](#où-vont-tes-données).
 
 [Read in English](user-guide.md)
 
 ## Installer Jarvis
-Jarvis apporte tout ce dont il a besoin, Node.js compris : il n'y a rien d'autre à installer à la main.
-Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent sur tous les PC Windows) ; si ton ordinateur n'a ni l'un ni l'autre, Jarvis te le dit et te donne le lien.
+Jarvis apporte tout ce dont il a besoin : il n'y a rien d'autre à installer à la main.
+Pour la voix, il utilise le moteur de dictée que tu as choisitre, Jarvis te le dit et te donne le lien.
 
 **Windows**
 1. Télécharge **[`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe)**, puis double-clique dessus.
@@ -228,7 +228,7 @@ Sous les statistiques, **Un problème, une envie ?** déplie un petit formulaire
 Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Notes, Dialogue, Réunion) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
 - **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Jarvis… » se ferme toute seule) ; Jarvis redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Jarvis est déjà installé fait pareil.
 - **Versions 1.48 et 1.49** : le bouton « Mettre à jour » ne peut plus installer (le dépôt a changé d'adresse) et ouvre la page de téléchargement. Télécharge [`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe) et lance-le une fois : à partir de la 1.50, le bouton fonctionne de nouveau.
-- **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
+- **macOS et Linux** : « Ouvrir la page de téléchargement » et installe le nouveau `.dmg` ou `.deb` de la même façon (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.
 Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé. Sous le bouton « Vérifier maintenant », Jarvis affiche la version installée et l'heure de la dernière vérification réussie ; si une vérification échoue, il dit pourquoi (pas de connexion, GitHub trop lent, erreur type HTTP 403…). Si l'API de GitHub est saturée, Jarvis se rabat sur la page publique des versions.
@@ -283,19 +283,18 @@ Si macOS demande si Chrome peut utiliser le micro, clique sur **OK**.
 ([arm64](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb) pour un Raspberry Pi ou un portable ARM), double-clique dessus et clique sur **Installer**
 (ou tape `sudo apt install ./Jarvis-Linux-x64.deb`). Jarvis apparaît dans le menu des applications.
 
-**Autres distributions Linux** : [télécharge le zip](https://github.com/jarvis-la-suite/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
-Si ton ordinateur n'a pas Node.js 18 ou plus récent, l'installeur télécharge sa propre copie depuis nodejs.org et la vérifie.
+**Autres distributions Linux** : le `.deb` est pour Debian et Ubuntu ; ailleurs, [construis l'appli depuis les sources](../../CONTRIBUTING.md#run-from-source) (`cargo tauri build`).
 
 Pour mettre à jour, installe la nouvelle version de la même façon : ta clé et tes notes sont conservées. Ouvre ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Jarvis te prévient quand une nouvelle version sort (voir [Mises à jour](#mises-à-jour)).
 
 | Quoi | Comment |
 |---|---|
-| Lancer Jarvis à l'ouverture de session | Mac : Réglages Système > Général > Ouverture > **+** > Jarvis. Paquet Ubuntu/Debian : ajoute `jarvis --background` aux applications au démarrage. Installation par le zip : `sh install.sh --autostart`. |
+| Lancer Jarvis à l'ouverture de session | Mac : Réglages Système > Général > Ouverture > **+** > Jarvis. Paquet Ubuntu/Debian : ajoute `jarvis --background` aux applications au démarrage. |
 | Parler | Clique sur la sphère, ou active le mode mains libres et dis « Jarvis ». |
 | Mode mains libres depuis n'importe où | Dans les réglages clavier de ton système, crée un raccourci qui lance la commande ci-dessous avec `--toggle`. |
 | Quitter Jarvis | La commande ci-dessous avec `--stop` (sous Linux, aussi dans le menu clic droit de l'icône Jarvis) |
-| Désinstaller | Mac : glisse Jarvis d'Applications à la Corbeille. Ubuntu/Debian : `sudo apt remove jarvis`. Installation par le zip : `sh install.sh --uninstall`. Ta clé et tes notes sont gardées : supprime le dossier de données ci-dessous pour les effacer. |
-| Essayer sans installer | `sh start.sh` dans le dossier (sur Mac, double-clique sur `start.command`) : clés et notes restent alors dans ce dossier. |
+| Désinstaller | Mac : glisse Jarvis d'Applications à la Corbeille. Ubuntu/Debian : `sudo apt remove jarvis`. Ta clé et tes notes sont gardées : supprime le dossier de données ci-dessous pour les effacer. |
+| Essayer sans installer | `cargo run -p jarvis-server` dans `rust/` (clés et notes restent alors dans ce dossier). |
 
 **Enregistrer une réunion** marche comme sous Windows : ton micro (« Moi ») et le son de l'ordinateur (« Les autres ») sont transcrits minute par minute.
 - **Mac** : au premier enregistrement, macOS demande deux autorisations pour Jarvis : le **micro**, et l'**enregistrement de l'écran**. Accepte les deux. L'écran sert seulement à entendre les autres participants : Jarvis ne filme rien. Si tu as refusé, ouvre **Réglages Système > Confidentialité et sécurité**, active Jarvis dans **Micro** et dans **Enregistrement de l'écran**, puis relance l'enregistrement. Le son de l'ordinateur demande macOS 13 ou plus récent ; avant, seul le micro est enregistré.
@@ -303,14 +302,14 @@ Pour mettre à jour, installe la nouvelle version de la même façon : ta clé e
 
 **Pas encore disponible** sur macOS et Linux : le raccourci Ctrl + Windows, la dictée dans une autre appli, le partage d'écran, la petite sphère flottante et le blocage des sites qui distraient en mode focus.
 
-**La voix a besoin de Google Chrome** (ou Microsoft Edge). Chromium, Brave et Firefox ne savent pas faire de reconnaissance vocale : Jarvis propose alors de télécharger Chrome, s'ouvre dans ton navigateur par défaut, et tu peux toujours écrire.
+La voix passe par le moteur de dictée choisi dans Réglages > IA. propose alors de télécharger Chrome, s'ouvre dans ton navigateur par défaut, et tu peux toujours écrire.
 Sous Linux, si tu n'entends pas Jarvis, installe le paquet `speech-dispatcher` (Chrome s'en sert pour les voix).
 
 | Quoi | macOS | Linux |
 |---|---|---|
-| L'application | `/Applications/Jarvis.app` (installation par le zip : `~/Library/Application Support/Jarvis/app` et `~/Applications/Jarvis.app`) | `/opt/jarvis` (installation par le zip : `~/.local/share/jarvis/app`) |
+| L'application | `/Applications/Jarvis.app` | `/opt/jarvis` |
 | Ta clé, conversations, notes, journal | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
-| La commande | `/Applications/Jarvis.app/Contents/MacOS/Jarvis` (installation par le zip : `~/.local/bin/jarvis`) | `jarvis` (installation par le zip : `~/.local/bin/jarvis`) |
+| La commande | `/Applications/Jarvis.app/Contents/MacOS/Jarvis` | `jarvis` |
 
 ## Pour faire évoluer Jarvis (partie « développeur »)
 Voir [CONTRIBUTING.md](../CONTRIBUTING.md) (en anglais) : le fonctionnement interne de Jarvis, le lancement depuis le code et la fabrication de l'installeur.

@@ -1,6 +1,6 @@
 # Jarvis user guide
 
-A free personal voice assistant: Google Chrome handles the voice, Gemini does the thinking (free Google AI Studio key) or the AI of your choice, on your computer, hosted in France or elsewhere.
+A free personal voice assistant: your chosen transcription engine handles the voice, Gemini does the thinking (free Google AI Studio key) or the AI of your choice, on your computer, hosted in France or elsewhere.
 Your notes and settings are saved on your computer; what goes online, and where, is detailed in [Where your data goes](#where-your-data-goes).
 
 > Jarvis speaks English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic: choose in Settings > General (« Langue » on a fresh install). The Windows installer speaks French on a French Windows and English everywhere else.
@@ -8,8 +8,8 @@ Your notes and settings are saved on your computer; what goes online, and where,
 [Lire en français](user-guide-fr.md)
 
 ## Install Jarvis
-Jarvis brings everything it needs, Node.js included: there is nothing else to install by hand.
-For voice it uses **Google Chrome** (or Microsoft Edge, already on every Windows PC); if your computer has neither, Jarvis tells you and gives you the link.
+Jarvis brings everything it needs: there is nothing else to install by hand.
+For voice it uses the dictation engine you chose (your system, or the AI service) link.
 
 **Windows**
 1. Download **[`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe)**, then double-click it.
@@ -227,7 +227,7 @@ Under the statistics, **Got a problem or an idea?** unfolds a small form: pick *
 When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Notes, Dialog, Réunion); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
 - **Windows** (installed app): **Update** downloads the new installer, which runs without asking anything (a small "Updating Jarvis…" window closes by itself); Jarvis restarts on its own, with your key, settings, notes and desktop shortcut choice kept. Running the installer by hand on a PC where Jarvis is already installed does the same.
 - **Versions 1.48 and 1.49**: the **Update** button can no longer install (the repository moved) and opens the download page instead. Download [`Jarvis-Setup.exe`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe) and run it once: from 1.50 on, the button works again.
-- **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
+- **macOS and Linux**: **Open the download page** and install the new `.dmg` or `.deb` the same way (see [macOS and Linux](#macos-and-linux)).
 
 The **×** (or a click elsewhere, or Esc) just closes the panel; **Skip this version** hides the button until an even newer version comes out.
 To turn the check off, or check right away: **Settings > General > Updates**. Jarvis asks GitHub for the latest version at startup, then every 12 hours at most; nothing about you is sent. Under the **Check now** button, Jarvis shows the installed version and the time of the last successful check; if a check fails, it says why (no connection, GitHub too slow, error such as HTTP 403…). If GitHub's API is rate-limited, Jarvis falls back on the public release page.
@@ -282,19 +282,18 @@ If macOS asks whether Chrome may use the microphone, click **OK**.
 ([arm64](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb) for a Raspberry Pi or an ARM laptop), double-click it and click **Install**
 (or type `sudo apt install ./Jarvis-Linux-x64.deb`). Jarvis appears in your applications menu.
 
-**Other Linux distributions**: [download the zip](https://github.com/jarvis-la-suite/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
-If your computer has no Node.js 18 or later, the installer downloads its own copy from nodejs.org and checks it.
+**Other Linux distributions**: the `.deb` is for Debian and Ubuntu; elsewhere, [build the app from source](../../CONTRIBUTING.md#run-from-source) (`cargo tauri build`).
 
 To update, install the new version the same way: your key and notes are kept. Then open **Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux). Jarvis tells you when a new version is out (see [Updates](#updates)).
 
 | What | How |
 |---|---|
-| Start Jarvis when you log in | Mac: System Settings > General > Login Items > **+** > Jarvis. Ubuntu/Debian package: add `jarvis --background` to Startup Applications. Zip install: `sh install.sh --autostart`. |
+| Start Jarvis when you log in | Mac: System Settings > General > Login Items > **+** > Jarvis. Ubuntu/Debian package: add `jarvis --background` to Startup Applications. |
 | Talk | Click the sphere, or turn on hands-free mode and say "Jarvis". |
 | Hands-free mode on/off from anywhere | In your system's keyboard settings, create a shortcut that runs the command below with `--toggle`. |
 | Quit Jarvis | The command below with `--stop` (on Linux, also in the right-click menu of the Jarvis icon) |
-| Uninstall | Mac: drag Jarvis from Applications to the Bin. Ubuntu/Debian: `sudo apt remove jarvis`. Zip install: `sh install.sh --uninstall`. Your key and notes are kept: delete the data folder below to erase them. |
-| Try it without installing | `sh start.sh` in the folder (on a Mac, double-click `start.command`): keys and notes then stay in that folder. |
+| Uninstall | Mac: drag Jarvis from Applications to the Bin. Ubuntu/Debian: `sudo apt remove jarvis`. Your key and notes are kept: delete the data folder below to erase them. |
+| Try it without installing | `cargo run -p jarvis-server` in `rust/`: keys and notes then stay in that folder. |
 
 **Recording a meeting** works as on Windows: your microphone ("Me") and the computer sound ("the others") are transcribed minute by minute.
 - **Mac**: the first time you record, macOS asks for two permissions for Jarvis: the **microphone** and **screen recording**. Accept both. The screen is only used to hear the other participants: Jarvis doesn't film anything. If you said no, open **System Settings > Privacy & Security**, turn on Jarvis under **Microphone** and **Screen Recording**, then start the recording again. The computer sound needs macOS 13 or later; before that, only the microphone is recorded.
@@ -302,14 +301,14 @@ To update, install the new version the same way: your key and notes are kept. Th
 
 **Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
 
-**Voice needs Google Chrome** (or Microsoft Edge). Chromium, Brave and Firefox can't do speech recognition: Jarvis then offers to download Chrome, opens in your default browser, and you can still type.
+Voice goes through the dictation engine you chose in Settings > AIns in your default browser, and you can still type.
 On Linux, if you can't hear Jarvis, install the `speech-dispatcher` package (Chrome uses it for voices).
 
 | What | macOS | Linux |
 |---|---|---|
-| The app | `/Applications/Jarvis.app` (zip install: `~/Library/Application Support/Jarvis/app` and `~/Applications/Jarvis.app`) | `/opt/jarvis` (zip install: `~/.local/share/jarvis/app`) |
+| The app | `/Applications/Jarvis.app` | `/opt/jarvis` |
 | Your key, conversations, notes, log | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
-| The command | `/Applications/Jarvis.app/Contents/MacOS/Jarvis` (zip install: `~/.local/bin/jarvis`) | `jarvis` (zip install: `~/.local/bin/jarvis`) |
+| The command | `/Applications/Jarvis.app/Contents/MacOS/Jarvis` | `jarvis` |
 
 ## For developers
 See [CONTRIBUTING.md](../CONTRIBUTING.md): how Jarvis works inside, how to run it from source and how to build the installer.

@@ -2983,3 +2983,8 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».": "আমি শুনছি… একটি বাক্য বলুন, যেমন: «কাল সকাল ৯টায় প্লাম্বারকে ফোন করার কথা মনে করিয়ে দিও»।",
   "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome.": "AI না জুড়েও ডিক্টেশন চলে: Jarvis Chrome-এর ভয়েস রিকগনিশন দিয়ে আপনার কথা লেখে।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "L'installation de modèles locaux n'est pas encore disponible.": "স্থানীয় মডেল ইনস্টল করা এখনও উপলব্ধ নয়।",
+  "La dictée native n'est pas encore disponible.": "নেটিভ ডিক্টেশন এখনও উপলব্ধ নয়।",
+});
