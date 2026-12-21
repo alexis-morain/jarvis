@@ -14,7 +14,9 @@ NOTE="> **macOS :**"
 
 case "$ACTION" in
 create)
-  set -- dist/Jarvis-Setup.exe dist/Jarvis-Linux-x64.deb dist/Jarvis-Linux-arm64.deb
+  set -- dist/Jarvis-Setup.exe dist/Jarvis-Linux-x64.deb
+  # GitHub's arm64 machines may be missing: the release then ships x64 only
+  if [ -f dist/Jarvis-Linux-arm64.deb ]; then set -- "$@" dist/Jarvis-Linux-arm64.deb; fi
   notes=""
   prev=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
   if [ -f "dist/$DMG" ]; then

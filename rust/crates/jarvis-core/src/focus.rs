@@ -1,6 +1,6 @@
 // Focus mode: a timed work session, its steps and the summary. The AI writes the steps and the
 // summary when it answers; without it the fallback steps and the plain summary are used. Port of
-// focus.js (without the launcher/page pushes, which belong to the desktop host, #607).
+// focus.js. The desktop host reads the state every second (jarvis-tauri, focus.rs).
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -67,6 +67,133 @@ pub fn patterns(list: &str) -> Vec<String> {
         }
     }
     out
+}
+
+/// The patterns of the user's own list.
+pub fn watched(data_dir: &Path) -> Vec<String> {
+    let d = load(data_dir);
+    let list = d.get("distractions").and_then(Value::as_str);
+    patterns(list.unwrap_or(DEFAULT_DISTRACTIONS))
+}
+
+/// Shows the state on every open page.
+fn push() {
+    crate::turns::broadcast_value(&json!({ "action": "focus", "state": public_state() }));
+}
+
+/// Ends the session when its time is up, or just after its last step.
+fn arm(data_dir: &Path, after_last_step: bool) {
+    // no runtime: a plain test
+    let Ok(rt) = tokio::runtime::Handle::try_current() else {
+        return;
+    };
+    let state = public_state();
+    let wait = if after_last_step {
+        1500
+    } else {
+        (state["endsAt"].as_i64().unwrap_or(0) - now_ms()).max(0)
+    };
+    let dir = data_dir.to_owned();
+    rt.spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(wait as u64)).await;
+        let now = public_state();
+        // stopped, replaced, or a step unticked meanwhile
+        if now["id"] == state["id"] && (!after_last_step || now["current"] == json!(-1)) {
+            finish_with_ai(&dir, if after_last_step { "fini" } else { "temps" }).await;
+        }
+    });
+}
+
+async fn ask(data_dir: &Path, prompt: &str) -> Option<String> {
+    let language = crate::settings::read_settings(data_dir)
+        .get("language")
+        .and_then(Value::as_str)
+        .unwrap_or("fr")
+        .to_owned();
+    let prompt = if language == "fr" {
+        prompt.to_owned()
+    } else {
+        format!(
+            "{prompt}\n\nIMPORTANT : écris tous les textes (étapes, bilan) en {}, et non en français.",
+            crate::languages::language_name(&language)
+        )
+    };
+    // a session never waits longer for the AI: simple texts replace it
+    let ask = crate::dialogue::complete(data_dir, "dialogue", "", &prompt, 1024, 15_000);
+    tokio::time::timeout(std::time::Duration::from_secs(15), ask)
+        .await
+        .ok()
+        .flatten()
+}
+
+/// Starts a session with the steps the AI writes.
+pub async fn start_with_ai(
+    data_dir: &Path,
+    task: &str,
+    minutes: f64,
+    distractions: Option<&str>,
+    agent_id: &str,
+) -> Value {
+    let valid = !task.trim().is_empty() && (5.0..=240.0).contains(&minutes.round());
+    let steps = if valid && public_state()["active"] != json!(true) {
+        let task: String = task.trim().chars().take(500).collect();
+        ask(data_dir, &format!("Découpe cette tâche de travail en 3 à 5 petites étapes concrètes, faisables en {minutes} minutes au total.
+Tâche : « {task} »
+Règles : étapes courtes (moins de 70 caractères), verbe d'action au début, en français, tutoiement implicite, dans l'ordre où les faire. La dernière étape peut être de relire ou conclure.
+Réponds UNIQUEMENT par un tableau JSON de chaînes, sans aucun autre texte. Exemple : [\"Ouvrir le document et relire le plan\", \"Rédiger l'introduction\"]")).await
+    } else {
+        None
+    };
+    start(
+        data_dir,
+        task,
+        minutes,
+        distractions,
+        agent_id,
+        steps.as_deref(),
+    )
+}
+
+/// Ends the session at once, then adds the summary the AI writes.
+pub async fn finish_with_ai(data_dir: &Path, reason: &str) -> Value {
+    let s = match close(data_dir, reason) {
+        Ok(s) => s,
+        Err(e) => return e,
+    };
+    let list = |done: bool| {
+        let steps = s["steps"].as_array().cloned().unwrap_or_default();
+        let names: Vec<String> = steps
+            .iter()
+            .filter(|x| (x["done"] == json!(true)) == done)
+            .filter_map(|x| x["text"].as_str().map(str::to_owned))
+            .collect();
+        if names.is_empty() {
+            "aucune".to_owned()
+        } else {
+            names.join(" ; ")
+        }
+    };
+    let why = match reason {
+        "fini" => "toutes les étapes cochées",
+        "temps" => "temps écoulé",
+        _ => "arrêtée avant la fin",
+    };
+    let prompt = format!("Fais un petit bilan bienveillant d'une session de travail en mode focus, en français, en tutoyant.
+Tâche : « {} »
+Durée prévue : {} min ; durée réelle : {} min ({why}).
+Étapes faites : {}
+Étapes non faites : {}
+Décrochages (site ou appli qui distrait ouvert) : {}
+Écris 3 à 5 phrases courtes : ce qui est accompli, les décrochages sans juger, et un conseil concret pour la prochaine fois (par exemple par où reprendre). Texte simple, pas de titre, pas de liste, pas d'emoji.",
+        s["task"].as_str().unwrap_or(""),
+        s["minutes"],
+        real_minutes(&s),
+        list(true),
+        list(false),
+        s["distractions"].as_array().map_or(0, Vec::len),
+    );
+    let summary = ask(data_dir, &prompt).await;
+    conclude(data_dir, s, reason, summary)
 }
 
 /// The state the page shows.
@@ -202,6 +329,8 @@ pub fn start(
     });
     *session().lock().unwrap() = Some(value.clone());
     store(data_dir, json!({ "current": value }));
+    arm(data_dir, false);
+    push();
     json!({ "ok": true, "state": public_state() })
 }
 
@@ -225,7 +354,12 @@ pub fn set_step(data_dir: &Path, index: i64, done: bool) -> Value {
     let snapshot = s.clone();
     drop(guard);
     store(data_dir, json!({ "current": snapshot }));
-    json!({ "ok": true, "state": public_state() })
+    push();
+    let state = public_state();
+    if state["current"] == json!(-1) {
+        arm(data_dir, true);
+    }
+    json!({ "ok": true, "state": state })
 }
 
 /// Records a distraction (the site or app opened while working).
@@ -243,6 +377,7 @@ pub fn distracted(data_dir: &Path, title: &str) -> Value {
     let snapshot = s.clone();
     drop(guard);
     store(data_dir, json!({ "current": snapshot }));
+    push();
     json!({ "ok": true })
 }
 
@@ -274,13 +409,25 @@ fn site_of(data_dir: &Path, title: &str) -> String {
 
 /// Ends the session; the summary is the one the AI wrote, or a plain sentence.
 pub fn finish(data_dir: &Path, reason: &str, ai_summary: Option<String>) -> Value {
-    let mut guard = session().lock().unwrap();
-    let Some(s) = guard.as_mut() else {
-        return json!({ "error": "Aucune session en cours." });
-    };
-    if s.get("active").and_then(Value::as_bool) != Some(true) {
-        return json!({ "error": "Aucune session en cours." });
+    match close(data_dir, reason) {
+        Ok(s) => conclude(data_dir, s, reason, ai_summary),
+        Err(e) => e,
     }
+}
+
+fn real_minutes(s: &Value) -> i64 {
+    let at = |k: &str| s.get(k).and_then(Value::as_i64).unwrap_or(0);
+    let ms = at("endedAt") - at("startedAt");
+    std::cmp::max(1, (ms as f64 / 60000.0).round() as i64)
+}
+
+/// The clock stops; the summary is still to come.
+fn close(data_dir: &Path, reason: &str) -> Result<Value, Value> {
+    let mut guard = session().lock().unwrap();
+    let running = |s: &&mut Value| s.get("active").and_then(Value::as_bool) == Some(true);
+    let Some(s) = guard.as_mut().filter(running) else {
+        return Err(json!({ "error": "Aucune session en cours." }));
+    };
     s["active"] = json!(false);
     s["endedAt"] = json!(now_ms());
     s["reason"] = json!(reason);
@@ -288,7 +435,11 @@ pub fn finish(data_dir: &Path, reason: &str, ai_summary: Option<String>) -> Valu
     let snapshot = s.clone();
     drop(guard);
     store(data_dir, json!({ "current": Value::Null }));
+    push();
+    Ok(snapshot)
+}
 
+fn conclude(data_dir: &Path, snapshot: Value, reason: &str, ai_summary: Option<String>) -> Value {
     let steps = snapshot
         .get("steps")
         .and_then(Value::as_array)
@@ -303,12 +454,7 @@ pub fn finish(data_dir: &Path, reason: &str, ai_summary: Option<String>) -> Valu
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
-    let ended = snapshot.get("endedAt").and_then(Value::as_i64).unwrap_or(0);
-    let started = snapshot
-        .get("startedAt")
-        .and_then(Value::as_i64)
-        .unwrap_or(0);
-    let real_min = std::cmp::max(1, ((ended - started) as f64 / 60000.0).round() as i64);
+    let real_min = real_minutes(&snapshot);
     let summary = ai_summary
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| {
@@ -355,14 +501,13 @@ pub fn finish(data_dir: &Path, reason: &str, ai_summary: Option<String>) -> Valu
     store(data_dir, json!({ "history": history }));
     {
         let mut g = session().lock().unwrap();
-        if let Some(s) = g.as_mut() {
-            s["active"] = json!(false);
-            s["endedAt"] = json!(ended);
-            s["reason"] = json!(reason);
+        // a new session may have started while the AI was writing
+        if let Some(s) = g.as_mut().filter(|s| s["id"] == snapshot["id"]) {
             s["summary"] = json!(summary);
             s["summaryPending"] = json!(false);
         }
     }
+    push();
     json!({ "ok": true, "state": public_state() })
 }
 
@@ -439,6 +584,7 @@ pub fn restore(data_dir: &Path) {
             let ends = current.get("endsAt").and_then(Value::as_i64).unwrap_or(0);
             if ends > now_ms() {
                 *session().lock().unwrap() = Some(current.clone());
+                arm(data_dir, false);
             } else {
                 *session().lock().unwrap() = Some(current.clone());
                 let _ = finish(data_dir, "temps", None);

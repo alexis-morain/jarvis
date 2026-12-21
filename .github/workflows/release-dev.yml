@@ -35,7 +35,7 @@ jobs:
           ref: dev
           fetch-depth: 0
 
-      - name: Choose version and prepare release branch
+      - name: Choose the version and write it on dev
         id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,8 +62,6 @@ jobs:
             echo "Tag v$version already exists"; exit 1
           fi
 
-          branch="claude/release-$version"
-          git checkout -b "$branch" origin/dev
           VERSION="$version" node <<'NODE'
           const fs = require('node:fs');
           const version = process.env.VERSION;
@@ -99,60 +97,12 @@ jobs:
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add package.json rust/Cargo.toml rust/Cargo.lock rust/crates/jarvis-tauri/tauri.conf.json rust/crates/jarvis-tauri/Cargo.lock
-          git commit -m "chore(release): $version"
-          git push origin "$branch"
+          # nothing to commit: an earlier attempt stopped after this step
+          git diff --cached --quiet || git commit -m "chore(release): $version"
+          git push origin HEAD:dev
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          echo "release_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
-
-      - name: Open version pull request to dev
-        id: version_pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.prepare.outputs.version }}
-          BRANCH: ${{ steps.prepare.outputs.branch }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          pr=$(gh pr create --base dev --head "$BRANCH" \
-            --title "Release $VERSION" \
-            --body "Automated version bump for release v$VERSION. This workflow will run CI on the exact branch commit, then merge into dev.")
-          echo "number=${pr##*/}" >> "$GITHUB_OUTPUT"
-
-      - name: Run CI on the version branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ steps.prepare.outputs.branch }}
-          RELEASE_SHA: ${{ steps.prepare.outputs.release_sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          # no macOS here: only the version number changed, dev is tested on a Mac right after (#487)
-          gh workflow run ci.yml --ref "$BRANCH" -f macos=false
-          for _ in {1..30}; do
-            run_id=$(gh run list --workflow ci.yml --branch "$BRANCH" --event workflow_dispatch --commit "$RELEASE_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')
-            [[ -n "$run_id" ]] && break
-            sleep 3
-          done
-          [[ -n "${run_id:-}" ]] || { echo "Could not find CI run for $BRANCH at $RELEASE_SHA"; exit 1; }
-          # a macOS job GitHub found no machine for is abandoned with a warning; any other failure stops here
-          gh run watch "$run_id" >/dev/null || true
-          node .github/scripts/ci-verdict.js "$run_id"
-
-      - name: Merge version pull request into dev
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ steps.version_pr.outputs.number }}
-          RELEASE_SHA: ${{ steps.prepare.outputs.release_sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          head_sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
-          [[ "$head_sha" == "$RELEASE_SHA" ]] || { echo 'Release branch changed after CI passed'; exit 1; }
-          gh pr merge "$PR_NUMBER" --merge
-          git fetch origin dev
-          echo "dev_sha=$(git rev-parse origin/dev)" >> "$GITHUB_ENV"
+          echo "dev_sha=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Run CI on the updated dev branch
         env:
@@ -161,7 +111,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # the only macOS machine of the release: release.yml publishes the .dmg built and tested here (#487)
+          # the only build of the release: release.yml publishes the installers built and tested here (#487, #620)
           gh workflow run ci.yml --ref dev -f macos=true
           for _ in {1..30}; do
             run_id=$(gh run list --workflow ci.yml --branch dev --event workflow_dispatch --commit "$DEV_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')

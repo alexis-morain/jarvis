@@ -1,3 +1,5 @@
+mod screen;
+
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -20,16 +22,22 @@ use jarvis_core::dialogue;
 use jarvis_core::dictionary::Dictionary;
 use jarvis_core::feedback;
 use jarvis_core::focus;
+use jarvis_core::github;
 use jarvis_core::history_search;
 use jarvis_core::js::string;
 use jarvis_core::keys::{read_keys, save_key};
 use jarvis_core::learning;
+use jarvis_core::local_engine;
 use jarvis_core::local_tools;
 use jarvis_core::mcp;
 use jarvis_core::mcp_oauth;
+use jarvis_core::meeting_send;
 use jarvis_core::meetings;
 use jarvis_core::memory::{Agent, EditOpts, Memory};
+use jarvis_core::native_speech;
 use jarvis_core::notify;
+use jarvis_core::notion;
+use jarvis_core::ollama;
 use jarvis_core::open_url;
 use jarvis_core::paths::JarvisPaths;
 use jarvis_core::profile_source::ProfileSource;
@@ -165,7 +173,10 @@ fn build_state(paths: JarvisPaths) -> AppState {
 pub fn router(paths: JarvisPaths) -> Router {
     jarvis_core::transcribe::init(&paths.data_dir);
     // server.js `connectors.relink()`: a Notion link that failed earlier is tried again at start
-    jarvis_core::connectors::relink(&paths.data_dir);
+    if let Ok(rt) = tokio::runtime::Handle::try_current() {
+        let dir = paths.data_dir.clone();
+        rt.spawn(async move { jarvis_core::connectors::relink(&dir).await });
+    }
     let state = build_state(paths);
     Router::new().fallback(handle).with_state(state)
 }
@@ -682,9 +693,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     // What the setup screens need to know about this computer.
     if method == Method::GET && path == "/api/machine" {
-        let mut info = jarvis_core::machine::info(&paths.data_dir, 0).await;
+        let mut info = jarvis_core::machine::info(&paths.data_dir, local_engine::pid()).await;
         if let Some(o) = info.as_object_mut() {
-            o.insert("local".to_owned(), ai_settings::local_status());
+            o.insert("local".to_owned(), local_engine::status(&paths.data_dir));
         }
         return json_response(&info);
     }
@@ -765,27 +776,19 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .rev()
             .find(|m| m.get("role").and_then(Value::as_str) == Some("user"));
         let user_text = last_user.map(|m| string(m.get("text"))).unwrap_or_default();
-        let agent_id = b
-            .get("agentId")
-            .and_then(Value::as_str)
-            .filter(|a| *a == "jarvis")
-            .unwrap_or("jarvis")
-            .to_owned();
-        // a simple order (a keyboard shortcut, an app to open) is done without calling any AI (#528)
-        if att.get("any") != Some(&Value::Bool(true)) && b.get("model").is_none() {
-            let fast = dialogue::quick_answer(&paths.data_dir, &user_text).await;
-            if !fast.is_null() {
-                return json_response(&fast);
-            }
-        }
+        let any = att.get("any") == Some(&Value::Bool(true));
         let turn_id = b
             .get("turn")
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_owned();
+        let pinned = b.get("model").filter(|m| m.is_object()).cloned();
         let turn = dialogue::Turn {
-            app: "dialogue".to_owned(),
-            agent_id,
+            agent_id: string(b.get("agentId")),
+            by_name: b.get("byName") == Some(&Value::Bool(true)),
+            confirm_reads: any,
+            learn_from: if any { "pièces jointes" } else { "" }.to_owned(),
+            quick: !any && pinned.is_none(),
             extra: string(att.get("extra")),
             images: att.get("need").cloned().unwrap_or(Value::Bool(false)),
             casquette: b
@@ -796,7 +799,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 .take(40)
                 .collect(),
             user_text,
-            pinned: b.get("model").filter(|m| m.is_object()).cloned(),
+            pinned,
             session_id: b
                 .get("sessionId")
                 .and_then(Value::as_str)
@@ -806,22 +809,21 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 })
                 .unwrap_or("")
                 .to_owned(),
-            overlay: String::new(),
-            untrusted: false,
-            on_screen: false,
+            ..Default::default()
         };
         let prepared = attachments::attach(&history, &att);
-        return json_response(
-            &turns::run(
-                &turn_id,
-                dialogue::answer(&paths.data_dir, &prepared, &turn),
-            )
-            .await,
-        );
+        let r = turns::run(
+            &turn_id,
+            dialogue::answer(&paths.data_dir, &prepared, &turn),
+        )
+        .await;
+        if r.get("error").is_none() {
+            Stats::new(&paths.data_dir).add_dialogue();
+        }
+        return json_response(&r);
     }
 
-    // Learning (#221): the cards the user confirms, and the undo of a change. The end-of-session
-    // review and the clean-up call the AI, which is not ported yet: they answer "nothing to propose".
+    // Learning (#221): the cards the user confirms, the undo of a change, the review and the clean-up.
     if method == Method::POST && path.starts_with("/api/learning/") {
         let b = read_body(body, MAX_BODY)
             .await
@@ -855,8 +857,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &r,
             );
         }
-        if path == "/api/learning/review" || path == "/api/learning/cleanup" {
-            return json_response(&json!({ "skipped": "off" }));
+        if path == "/api/learning/review" {
+            let id = string(b.get("sessionId"));
+            return json_response(&learning::review(&paths.data_dir, &id).await);
+        }
+        if path == "/api/learning/cleanup" {
+            return json_response(&learning::cleanup(&paths.data_dir).await);
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
@@ -908,18 +914,33 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(&json!({ "ok": true }));
         }
         if path == "/api/assistant/settings" {
+            jarvis_core::recorder::send_recorder(&json!({ "cmd": "open" }));
+            turns::broadcast("open-connectors-settings");
             return json_response(&json!({ "ok": true }));
         }
         if path == "/api/assistant/open"
             || path == "/api/assistant/dialogue"
             || path == "/api/assistant/restore"
         {
-            if !cfg!(windows) {
+            if let Some(q) = b.get("question").and_then(Value::as_str) {
+                if path == "/api/assistant/open" && !q.trim().is_empty() {
+                    window_context::ask(q);
+                }
+            }
+            // a plain browser on the server, without the desktop host: the page opens the window itself
+            if !jarvis_core::recorder::recorder_ready() {
                 return json_response(&json!({ "ok": true, "popup": true }));
             }
-            return json_response(
-                &json!({ "error": "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." }),
-            );
+            let cmd = match path.as_str() {
+                "/api/assistant/open" => "assistant",
+                "/api/assistant/dialogue" => "open",
+                _ => "assistant-restore",
+            };
+            jarvis_core::recorder::send_recorder(&json!({ "cmd": cmd }));
+            if path == "/api/assistant/dialogue" {
+                turns::broadcast("assistant-session");
+            }
+            return json_response(&json!({ "ok": true }));
         }
         if path == "/api/assistant/capture" {
             let shot = window_context::capture_desktop(15_000).await;
@@ -1011,16 +1032,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 ),
             };
             let user_text = string(history.last().and_then(|m| m.get("text")));
-            // a simple order ("descends") is done without calling any AI (#528)
-            let fast = dialogue::quick_answer(&paths.data_dir, &user_text).await;
-            if !fast.is_null() {
-                let mut o = fast.as_object().cloned().unwrap_or_default();
-                o.insert(
-                    "agent".to_owned(),
-                    json!({ "id": "jarvis", "name": "Jarvis" }),
-                );
-                return json_response(&Value::Object(o));
-            }
+            let pc = local_tools::read(&paths.data_dir);
             let turn = dialogue::Turn {
                 app: "assistant".to_owned(),
                 agent_id: b
@@ -1037,8 +1049,20 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     .chars()
                     .take(40)
                     .collect(),
-                user_text,
-                pinned: None,
+                user_text: user_text.clone(),
+                quick: true,
+                // "tout automatique" with computer control on: an objective becomes a mission (#529)
+                mission: pc.get("enabled") == Some(&Value::Bool(true))
+                    && pc.get("approval") == Some(&json!("auto")),
+                source: ctx.as_ref().map_or(String::new(), |c| {
+                    let title = string(c.get("title"));
+                    let shown = if title.is_empty() {
+                        string(c.get("app"))
+                    } else {
+                        title
+                    };
+                    format!("fenêtre « {} »", shown.chars().take(80).collect::<String>())
+                }),
                 session_id: b
                     .get("session")
                     .and_then(Value::as_str)
@@ -1051,6 +1075,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 overlay,
                 untrusted: ctx.is_some(),
                 on_screen: true,
+                ..Default::default()
             };
             let turn_id = b
                 .get("turn")
@@ -1065,10 +1090,24 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 }));
             }
             let out = window_context::parse_draft(&string(r.get("text")));
+            let agent = r.get("agent").cloned().unwrap_or(Value::Null);
+            let shown = [string(out.get("text")), string(out.get("draft"))]
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join("\n\n");
+            jarvis_core::sessions::log_assistant_turn(
+                &paths.data_dir,
+                &turn.session_id,
+                &user_text,
+                &shown,
+                &string(r.get("via")),
+                &string(agent.get("id")),
+            );
             return json_response(&json!({
                 "text": out.get("text"),
                 "draft": out.get("draft"),
-                "agent": { "id": "jarvis", "name": "Jarvis" },
+                "agent": agent,
                 "via": r.get("via"),
                 "sent": r.get("sent"),
                 "ask": r.get("ask"),
@@ -1332,15 +1371,23 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return internal_error();
         };
         let text = jarvis_core::js::string(b.get("text"));
-        if let Some(err) = b.get("error").and_then(Value::as_str) {
-            if err == "ai" || err == "mic" {
-                let _ = text;
-                return json_response(&json!({ "ok": true }));
-            }
-        }
-        if !text.is_empty() {
-            let _ = text.chars().take(5000);
-        }
+        let error = b
+            .get("error")
+            .and_then(Value::as_str)
+            .filter(|e| matches!(*e, "ai" | "mic"))
+            .unwrap_or("");
+        let raw: String = text.chars().take(5000).collect();
+        let typed = if error.is_empty() {
+            dialogue::clean_dictation(&paths.data_dir, &raw).await
+        } else {
+            String::new()
+        };
+        jarvis_core::recorder::send_recorder(&json!({
+            "cmd": "type",
+            "text": if typed.is_empty() { raw } else { typed + " " },
+            "more": b.get("more") == Some(&Value::Bool(true)),
+            "error": error,
+        }));
         return json_response(&json!({ "ok": true }));
     }
     // Voice level (0 to 1) of a dictation into another app, relayed to the recorder.
@@ -1361,10 +1408,18 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     // Seeing the screen goes through the recorder (Jarvis.exe). The screenshot result comes back on
     // /api/screen/result; without a recorder, the same error as Node after its wait.
     if method == Method::POST && path == "/api/screen/result" {
-        let _ = read_body(body, MAX_BODY).await;
+        // from the desktop host, never from a page
+        if headers.get(header::ORIGIN).is_some() {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let b = read_body(body, 16_000_000)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        screen::result(b);
         return json_response(&json!({ "ok": true }));
     }
     if method == Method::POST && path == "/api/screen/drop" {
+        screen::drop_shot();
         return json_response(&json!({ "ok": true }));
     }
     if method == Method::POST && path == "/api/screen" {
@@ -1386,9 +1441,59 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &json!({ "error": "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant." }),
             );
         }
-        return json_response(
-            &json!({ "error": "Je n'arrive pas à voir ton écran : Jarvis.exe (l'icône près de l'horloge) doit être lancé. Relance Jarvis depuis le menu Démarrer." }),
+        let shot = screen::take(b.get("fromShortcut") == Some(&Value::Bool(true))).await;
+        if let Some(e) = shot.get("error") {
+            return json_response(&json!({ "error": e }));
+        }
+        let mut history: Vec<Value> = b
+            .get("history")
+            .and_then(Value::as_array)
+            .map(|h| {
+                h[h.len().saturating_sub(20)..]
+                    .iter()
+                    .map(|m| json!({ "role": m.get("role"), "text": m.get("text") }))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let user_text = string(history.last().and_then(|m| m.get("text")));
+        if let Some(last) = history.last_mut() {
+            last["image"] = shot["image"].clone();
+        }
+        let title = string(shot.get("title"));
+        let app = string(shot.get("app"));
+        let clean: String = title
+            .replace("<<<", " ")
+            .replace(">>>", " ")
+            .replace("[[", " ")
+            .chars()
+            .take(120)
+            .collect();
+        let extra = format!(
+            "\n\nL'utilisateur te montre son écran : l'image jointe à son dernier message est une capture de la fenêtre « {} »{}. Réponds à sa question à partir de ce que tu vois. Décris seulement ce qui est utile, sans lire tout l'écran à voix haute. Ne répète pas d'informations sensibles visibles (mots de passe, numéros de carte, codes).",
+            if clean.is_empty() { "sans titre" } else { &clean },
+            if app.is_empty() { String::new() } else { format!(" ({app})") },
         );
+        let turn = dialogue::Turn {
+            app: "dialogue".to_owned(),
+            agent_id: string(b.get("agentId")),
+            extra,
+            images: json!(true),
+            user_text,
+            untrusted: true,
+            on_screen: true,
+            source: "l'écran".to_owned(),
+            ..Default::default()
+        };
+        let turn_id = string(b.get("turn"));
+        let mut r = turns::run(&turn_id, dialogue::answer(&paths.data_dir, &history, &turn)).await;
+        if r.get("error").is_none() {
+            r["seen"] = json!(if title.is_empty() {
+                "fenêtre active"
+            } else {
+                &title
+            });
+        }
+        return json_response(&r);
     }
 
     // Transcription: a sound chunk is transcribed by the chosen engine.
@@ -1974,11 +2079,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             } else {
                 "issues"
             };
-            let _ = s;
-            // the GitHub client is not ported yet: no repository, nothing to show
-            return json_response(&json!({
-                "repo": null, "kind": kind, "branch": "", "numbers": [], "items": [], "error": ""
-            }));
+            let (folder, title) = (string(s.get("path")), string(s.get("title")));
+            let refresh = query.split('&').any(|p| p.starts_with("refresh"));
+            return json_response(
+                &github::state(std::path::Path::new(&folder), kind, &title, refresh).await,
+            );
         }
         if method == Method::POST && path == "/api/code/pick-folder" {
             let b = read_body(body, MAX_BODY)
@@ -2316,7 +2421,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     // or changes the settings must come from Jarvis's own page: exact Origin plus a custom header.
     if path.starts_with("/api/actions") {
         if path == "/api/actions/result" && method == Method::POST {
-            let _ = read_body(body, MAX_BODY).await;
+            // answered in-process by the desktop host (pc.rs); nobody else has a result to give
             return json_response(&json!({ "ok": true }));
         }
         if path == "/api/actions/stop" && method == Method::POST {
@@ -2396,7 +2501,20 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             );
         }
         if path == "/api/actions/pick-folder" && method == Method::POST {
-            return json_response(&json!({ "error": "Pas encore disponible en Rust." }));
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let title = if string(b.get("kind")) == "files" {
+                "Dossier où Jarvis peut gérer les fichiers"
+            } else {
+                "Dossier que Jarvis peut ouvrir"
+            };
+            let env: std::collections::HashMap<String, String> = std::env::vars().collect();
+            let r =
+                tokio::task::spawn_blocking(move || app_code::pick_folder("", title, false, &env))
+                    .await
+                    .unwrap_or_else(|_| json!({ "unsupported": true }));
+            return json_response(&r);
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
@@ -2870,25 +2988,57 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &json!({ "error": "Aucune mise à jour à installer." }),
             );
         }
-        // the download and the installer are only reachable from the installed app
-        return json_status(
-            StatusCode::BAD_REQUEST,
-            &json!({ "error": "Aucune mise à jour à installer." }),
+        return match updater::install(&setup, &v).await {
+            Ok(()) => json_response(&json!({ "ok": true })),
+            Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+        };
+    }
+    if method == Method::POST && path == "/api/local-engine/install" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let r = local_engine::install(&paths.data_dir, &string(b.get("model")));
+        if r.get("error").is_some() {
+            return json_status(StatusCode::BAD_REQUEST, &r);
+        }
+        return json_response(
+            &json!({ "ok": true, "local": local_engine::status(&paths.data_dir) }),
         );
     }
-    // Local models on this computer (Settings > AI): Ollama. Only the read side is ported.
+    // The models on this computer (Settings > AI): Ollama's and whisper.cpp's.
     if path.starts_with("/api/local-models") {
         if method == Method::GET && path == "/api/local-models" {
-            return json_response(&jarvis_core::ollama::local_models(&paths.data_dir).await);
+            return json_response(&ollama::local_models(&paths.data_dir).await);
         }
         if !from_page(port, &headers) || method != Method::POST {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
         }
-        let _ = read_body(body, MAX_BODY).await;
-        return json_status(
-            StatusCode::BAD_REQUEST,
-            &json!({ "error": "L'installation de modèles locaux n'est pas encore disponible." }),
-        );
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let (dir, name) = (&paths.data_dir, string(b.get("name")));
+        let r = match path.trim_start_matches("/api/local-models/") {
+            "pull" => ollama::pull(dir, &name).await,
+            "cancel" => ollama::cancel_pull(&name),
+            "remove" if b.get("engine") == Some(&json!("whisper")) => {
+                let r = local_engine::remove_model(dir, &name).await;
+                if r.get("error").is_none() && !local_engine::installed(dir) {
+                    ai_settings::remove_provider(dir, "local", "").await;
+                }
+                r
+            }
+            "remove" => ollama::remove_model(dir, &name).await,
+            "use" => ollama::add_model(dir, &name, true),
+            "install" => ollama::install(dir),
+            "open" => ollama::open(),
+            _ => json!({ "error": "Refusé." }),
+        };
+        if let Some(e) = r.get("error") {
+            return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+        }
+        let mut now = ollama::local_models(dir).await;
+        now["ok"] = json!(true);
+        return json_response(&now);
     }
     if method == Method::GET && path == "/api/whatsnew" {
         return json_response(&updater::whats_new(&paths.data_dir, version()).await);
@@ -2985,7 +3135,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     // ---- recording a meeting (#159, #477): the state, the commands, the chunks ----
     {
         let live = string(read_settings(&paths.data_dir).get("transcriptionMode")) == "live";
-        jarvis_core::recorder::configure(live, false);
+        let stream = live && jarvis_core::stt_live::ready(&paths.data_dir);
+        jarvis_core::recorder::configure(live, stream);
     }
     if method == Method::GET && path == "/api/meeting/current" {
         let st = jarvis_core::recorder::public_state();
@@ -2995,7 +3146,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         out["liveText"] = if id.is_empty() {
             Value::Null
         } else {
-            jarvis_core::transcribe::live_view(&id)
+            jarvis_core::stt_live::view(&id)
         };
         out["meetingLanguage"] = read_settings(&paths.data_dir)
             .get("meetingLanguage")
@@ -3067,6 +3218,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             "chunks"
         };
         save_settings(&paths.data_dir, &json!({ "transcriptionMode": mode }));
+        let stream = mode == "live" && jarvis_core::stt_live::ready(&paths.data_dir);
+        jarvis_core::recorder::configure(mode == "live", stream);
         jarvis_core::recorder::set_live(mode == "live", "");
         return json_response(&json!({ "ok": true, "mode": mode }));
     }
@@ -3164,7 +3317,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
         return res;
     }
-    // A short clip to transcribe (dictation). The speech engines are not ported.
+    // A short clip to transcribe (dictation).
     if method == Method::POST && path == "/api/stt/clip" {
         let mime = headers
             .get(header::CONTENT_TYPE)
@@ -3184,60 +3337,66 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             &r,
         );
     }
-    // Native dictation of Windows / macOS (Jarvis.exe): not ported.
+    // Native dictation of Windows (jarvis-tauri/src/speech.rs).
     if path.starts_with("/api/native-speech/") {
         let from_page = from_page(port, &headers);
-        if method == Method::POST && path == "/api/native-speech/ready" {
-            let _ = read_body(body, MAX_BODY).await;
-            return json_response(&json!({ "ok": true }));
-        }
-        if method == Method::POST && path == "/api/native-speech/event" {
-            let _ = read_body(body, MAX_BODY).await;
-            return json_response(&json!({ "ok": true }));
-        }
         if method == Method::POST && path == "/api/native-speech/start" {
             if !from_page {
                 return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
             }
-            let _ = read_body(body, MAX_BODY).await;
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
             let st = read_settings(&paths.data_dir);
-            let head = st
-                .get("chains")
-                .and_then(|c| c.get("dictation"))
-                .and_then(Value::as_array)
-                .and_then(|a| a.first())
-                .map(|i| string(i.get("provider")))
-                .unwrap_or_default();
-            if head != "windows" && head != "apple" {
-                return json_status(
-                    StatusCode::CONFLICT,
+            let head = string(st["chains"]["dictation"][0].get("provider"));
+            let wanted = head == "windows" || head == "apple";
+            let id = wanted
+                .then(|| native_speech::start(&string(b.get("mode")), &string(b.get("language"))))
+                .flatten();
+            return match id {
+                Some(id) => json_response(&json!({ "id": id })),
+                None => json_status(
+                    if wanted {
+                        StatusCode::SERVICE_UNAVAILABLE
+                    } else {
+                        StatusCode::CONFLICT
+                    },
                     &json!({ "error": "nativeSpeechUnavailable", "code": "nativeSpeechUnavailable" }),
-                );
-            }
-            return json_status(
-                StatusCode::SERVICE_UNAVAILABLE,
-                &json!({ "error": "La dictée native n'est pas encore disponible." }),
-            );
+                ),
+            };
         }
         if method == Method::POST && path == "/api/native-speech/stop" {
             if !from_page {
                 return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
             }
-            let _ = read_body(body, MAX_BODY).await;
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            native_speech::stop(&string(b.get("id")));
             return json_response(&json!({ "ok": true }));
         }
         if method == Method::GET && path == "/api/native-speech/events" {
-            let stream = futures_util::stream::unfold(0u64, |ticks| async move {
-                if ticks >= 9600 {
-                    return None;
-                }
-                tokio::time::sleep(std::time::Duration::from_millis(250)).await;
-                let text = if ticks == 0 { ": ok\n\n" } else { "" };
-                if text.is_empty() && ticks % 80 != 0 {
-                    return Some((Ok::<_, std::convert::Infallible>(Bytes::new()), ticks + 1));
-                }
-                Some((Ok(Bytes::from(text.to_owned())), ticks + 1))
-            });
+            let (listener, now) = native_speech::listen();
+            let first = Some(format!(": ok\n\n{now}"));
+            let stream =
+                futures_util::stream::unfold((listener, first), |(mut page, first)| async move {
+                    use tokio::sync::broadcast::error::RecvError;
+                    let text = match first {
+                        Some(t) => t,
+                        None => {
+                            let wait = std::time::Duration::from_secs(20);
+                            match tokio::time::timeout(wait, page.rx.recv()).await {
+                                Ok(Ok(m)) => m,
+                                Ok(Err(RecvError::Closed)) => return None,
+                                _ => ": ping\n\n".to_owned(),
+                            }
+                        }
+                    };
+                    Some((
+                        Ok::<_, std::convert::Infallible>(Bytes::from(text)),
+                        (page, None),
+                    ))
+                });
             let mut res = Response::new(Body::from_stream(stream));
             res.headers_mut().insert(
                 header::CONTENT_TYPE,
@@ -3252,7 +3411,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             &json!({ "error": "Action inconnue." }),
         );
     }
-    // One note: read, rename (title, notes), or delete. The AI summary is not ported: summaryRunning
+    // One note: read, rename (title, notes), or delete. No summary runs in the background: summaryRunning
     // stays false.
     if let Some(id) = path.strip_prefix("/api/meeting/") {
         if !id.contains('/') && (5..=60).contains(&id.len()) {
@@ -3321,6 +3480,29 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
     }
+    // A meeting's report to Notion, by e-mail or to a chat, and its tasks.
+    if let (&Method::POST, Some((id, action))) = (
+        &method,
+        path.strip_prefix("/api/meeting/")
+            .and_then(|rest| rest.split_once('/')),
+    ) {
+        if (5..=60).contains(&id.len())
+            && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+            && ["export", "email", "tasks", "tasks/extract", "send"].contains(&action)
+        {
+            let action = action.to_owned();
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            return match meeting_send::run(&paths.data_dir, id, &action, &b).await {
+                Ok(v) => json_response(&v),
+                Err((code, e)) => json_status(
+                    StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST),
+                    &json!({ "error": e }),
+                ),
+            };
+        }
+    }
     // The AI summary of a meeting (#408), written by the Réunion app's list.
     if let Some(id) = path
         .strip_prefix("/api/meeting/")
@@ -3334,9 +3516,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &paths.data_dir,
                 id,
                 b.get("template").and_then(Value::as_str).unwrap_or(""),
+                b.get("agentId").and_then(Value::as_str).unwrap_or(""),
             )
             .await;
             let is_err = r.get("error").is_some();
+            if !is_err {
+                notify::phone(&paths.data_dir, "summary", true);
+            }
             return json_status(
                 if is_err {
                     StatusCode::BAD_REQUEST
@@ -3463,13 +3649,16 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 })
             })
             .collect();
-        let said = string(h[0].get("text"));
-        h[0]["text"] = json!(format!("{ctx}{said}"));
+        // what is asked now, before the notes are put in front of the first message
+        let said = string(h[h.len() - 1].get("text"));
+        h[0]["text"] = json!(format!("{ctx}{}", string(h[0].get("text"))));
+        let id = string(m.get("id"));
+        let agent = string(b.get("agentId"));
         let turn = dialogue::Turn {
             app: "reunion".to_owned(),
-            agent_id: "jarvis".to_owned(),
+            agent_id: summary_templates::meeting_agent(&paths.data_dir, &id, &agent),
             user_text: said,
-            untrusted: true,
+            learn_from: format!("réunion « {title} »"),
             ..Default::default()
         };
         return json_response(&dialogue::answer(&paths.data_dir, &h, &turn).await);
@@ -3559,14 +3748,14 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let b = read_body(body, MAX_BODY)
                 .await
                 .unwrap_or_else(|_| json!({}));
-            let r = focus::start(
+            let r = focus::start_with_ai(
                 &paths.data_dir,
                 b.get("task").and_then(Value::as_str).unwrap_or(""),
                 b.get("minutes").and_then(Value::as_f64).unwrap_or(0.0),
                 b.get("distractions").and_then(Value::as_str),
                 b.get("agentId").and_then(Value::as_str).unwrap_or(""),
-                None,
-            );
+            )
+            .await;
             let is_err = r.get("error").is_some();
             return json_status(
                 if is_err {
@@ -3606,7 +3795,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             ));
         }
         if path == "/api/focus/stop" && method == Method::POST {
-            let r = focus::finish(&paths.data_dir, "stop", None);
+            let r = focus::finish_with_ai(&paths.data_dir, "stop").await;
             let is_err = r.get("error").is_some();
             return json_status(
                 if is_err {
@@ -3707,6 +3896,33 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
+    // The small sphere (bubble.html) and the Focus panels (panel.html): what the user did, handled by the desktop host.
+    if path == "/api/bubble" && method == Method::POST {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let action = match b.get("action").and_then(Value::as_str) {
+            Some("open") => "open",
+            Some("assistant") => "assistant",
+            Some("drag") => "bubble-drag",
+            Some("menu") => "bubble-menu",
+            Some("focus-drag") => "focus-drag",
+            Some("focus-back") => "focus-back",
+            Some("caret-click") => "caret-click",
+            Some("focus-snooze") => "focus-snooze",
+            _ => {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Action inconnue." }),
+                )
+            }
+        };
+        jarvis_core::recorder::send_recorder(&json!({ "cmd": action }));
+        return json_response(&json!({ "ok": true }));
+    }
     // Keyboard shortcuts of Jarvis.exe (shortcuts.js).
     if path == "/api/shortcuts" {
         if method == Method::GET {
@@ -3734,7 +3950,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
     if path == "/api/shortcuts/pause" && method == Method::POST {
-        let _ = read_body(body, MAX_BODY).await;
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        jarvis_core::recorder::send_recorder(
+            &json!({ "cmd": "shortcuts-pause", "on": b.get("on") == Some(&Value::Bool(true)) }),
+        );
         return json_response(&json!({ "ok": true }));
     }
 
@@ -3818,17 +4039,43 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
-        let id = path.strip_prefix("/api/connectors/").unwrap_or("");
+        let rest = path.strip_prefix("/api/connectors/").unwrap_or("");
+        let (id, sub) = rest.split_once('/').unwrap_or((rest, ""));
         // A malformed id falls through to the generic handler, exactly like Node's regex miss.
         if connectors::is_connector_id(id) {
-            if !connectors::read(&paths.data_dir)
-                .iter()
-                .any(|c| c.get("id").and_then(Value::as_str) == Some(id))
-            {
+            let Some(conf) = connectors::full(&paths.data_dir, id) else {
                 return json_status(
                     StatusCode::NOT_FOUND,
                     &json!({ "error": "Connecteur introuvable." }),
                 );
+            };
+            let is_notion = conf.get("type").and_then(Value::as_str) == Some("notion");
+            if !sub.is_empty() {
+                let q = query_param(&query, "q");
+                let r = match (sub, &method) {
+                    ("test", &Method::POST) => connectors::test(&paths.data_dir, id).await,
+                    ("databases", &Method::GET) if is_notion => {
+                        notion::databases(&paths.data_dir, &conf, &q).await
+                    }
+                    ("search", &Method::GET) if is_notion => {
+                        let field = query_param(&query, "field");
+                        notion::search_relation(&paths.data_dir, &conf, &field, &q).await
+                    }
+                    ("options", &Method::GET) if is_notion => {
+                        let force = query_param(&query, "refresh") == "1";
+                        notion::options(&paths.data_dir, &conf, force).await
+                    }
+                    _ => {
+                        return json_status(
+                            StatusCode::METHOD_NOT_ALLOWED,
+                            &json!({ "error": "Action inconnue." }),
+                        )
+                    }
+                };
+                return match r {
+                    Ok(v) => json_response(&v),
+                    Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+                };
             }
             if method == Method::GET {
                 let view = connectors::list(&paths.data_dir)
@@ -3837,32 +4084,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     .unwrap_or_default();
                 let mut out = Value::Object(view);
                 // A single Notion connector also carries its live status (connector.js status()).
-                if out.get("type").and_then(Value::as_str) == Some("notion") {
-                    let token = out
-                        .get("hasToken")
-                        .and_then(Value::as_bool)
-                        .unwrap_or(false);
-                    let meetings = out
-                        .get("meetingsDb")
-                        .and_then(Value::as_str)
-                        .unwrap_or("")
-                        .to_owned();
-                    let tasks = out
-                        .get("tasksDb")
-                        .and_then(Value::as_str)
-                        .unwrap_or("")
-                        .to_owned();
-                    if let Some(obj) = out.as_object_mut() {
-                        obj.insert(
-                            "notion".into(),
-                            json!({
-                                "connected": token,
-                                "meetingsDb": meetings,
-                                "tasksDb": tasks,
-                                "ready": token && !meetings.is_empty(),
-                            }),
-                        );
-                    }
+                if is_notion {
+                    out["notion"] = notion::status(&paths.data_dir, &conf).await;
                 }
                 return json_response(&out);
             }
@@ -3870,9 +4093,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 let Ok(b) = read_body(body, MAX_BODY).await else {
                     return internal_error();
                 };
-                return match connectors::update(&paths.data_dir, id, &b) {
+                return match connectors::update(&paths.data_dir, id, &b).await {
                     Ok(r) => {
                         let mut out = r;
+                        if let (true, Some(c)) = (is_notion, connectors::full(&paths.data_dir, id))
+                        {
+                            out.insert("notion".into(), notion::status(&paths.data_dir, &c).await);
+                        }
                         out.insert(
                             "connectors".into(),
                             Value::Array(
@@ -3909,7 +4136,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
     }
 
-    // MCP servers (mcp.js, #174): the store side; starting a server and calling its tools come later.
+    // MCP servers (mcp.js, #174).
     if path == "/api/mcp" || path.starts_with("/api/mcp/") {
         // Jarvis's own page only: an Origin must be allowed when present, and x-jarvis is always required.
         let origin_ok = match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {

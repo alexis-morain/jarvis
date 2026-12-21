@@ -1,6 +1,6 @@
-// The speech engines (stt.js): transcribing a meeting chunk or a short dictation clip. The local
-// whisper engine and the live WebSocket stream are not ported, so only Gemini and the
-// OpenAI-compatible services (OpenAI, Groq, Mistral, Scaleway, a local whisper-server) are used.
+// The speech engines (stt.js): transcribing a meeting chunk or a short dictation clip. Gemini,
+// the OpenAI-compatible services (OpenAI, Groq, Mistral, Scaleway…) and whisper.cpp on this computer
+// (local_engine.rs). The live stream is in stt_live.rs.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -27,6 +27,7 @@ fn msg(code: &str) -> &'static str {
         "localDown" => "La transcription sur ce PC ne répond pas pour le moment. Réessaie dans un instant.",
         "localMissing" => "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.",
         "allPaused" => "Toutes les IA de transcription sont en pause pour le moment : la transcription reprendra toute seule.",
+        "localStart" => "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages.",
         "noKey" => "Il manque la clé du service de transcription : ajoute-la dans les réglages.",
         "noModel" => "Aucune IA n'est choisie pour la transcription : ajoute-en une dans les réglages.",
         "noClipEngine" => "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.",
@@ -728,6 +729,7 @@ async fn openai_per_track(
 /// One model of the transcription list (stt.js `chunkWith`).
 #[allow(clippy::too_many_arguments)]
 async fn chunk_with(
+    data_dir: &Path,
     item: &Value,
     mic: Option<&[u8]>,
     pc: Option<&[u8]>,
@@ -750,7 +752,16 @@ async fn chunk_with(
         };
     }
     if provider == "local" {
-        return as_step(fail("localMissing", json!({})));
+        let url = match crate::local_engine::ensure_running(data_dir).await {
+            Ok(url) => url,
+            Err(code) => return as_step(fail(code, json!({}))),
+        };
+        let r = openai_per_track(mic, pc, &url, "", "", language, true, duration).await;
+        return if r.get("retry").is_some() {
+            as_step(r)
+        } else {
+            r
+        };
     }
     let base_url = crate::chain::base_of_item(item);
     if base_url.is_empty() {
@@ -821,7 +832,6 @@ pub async fn transcribe_chunk(
     }
     let states = crate::chain::states_for(data_dir);
     let mut first: Option<Value> = None;
-    let mut limited = true;
     let mut all_paused = true;
     for item in &list {
         let key_print = crate::chain::fingerprint(&crate::chain::key_for(
@@ -832,13 +842,11 @@ pub async fn transcribe_chunk(
         ));
         let state = states.get(item, &key_print);
         if string(state.get("state")) != "ok" {
-            if string(state.get("state")) != "paused" {
-                limited = false;
-            }
             continue;
         }
         all_paused = false;
         let r = chunk_with(
+            data_dir,
             item,
             mic,
             pc,
@@ -850,8 +858,8 @@ pub async fn transcribe_chunk(
             duration,
         )
         .await;
-        if r.get("ok").and_then(Value::as_bool) == Some(true) {
-            states.success(item, r.get("headers").unwrap_or(&json!({})), &key_print);
+        let kind = crate::chain::settle(data_dir, item, &r, &key_print);
+        if kind.is_empty() {
             return json!({
                 "segments": r.get("segments").cloned().unwrap_or_else(|| json!([])),
                 "used": used_by(item),
@@ -859,33 +867,11 @@ pub async fn transcribe_chunk(
                 "language": r.get("language").cloned().unwrap_or_else(|| json!(""))
             });
         }
-        let status = r.get("status").and_then(Value::as_u64).unwrap_or(0) as u16;
-        let missing = r.get("missing").and_then(Value::as_bool).unwrap_or(false);
-        let kind = crate::dialogue::kind_of(status, missing, false);
-        if !crate::dialogue::limits_only(kind) {
-            limited = false;
-        }
-        let until = if crate::dialogue::limits_only(kind) {
-            crate::chain::exhausted(
-                &string(item.get("provider")),
-                r.get("headers").unwrap_or(&json!({})),
-                crate::code_sessions::now_ms(),
-            )
-            .map(|(_, u)| u)
-            .unwrap_or_else(|| crate::code_sessions::now_ms() + crate::chain::MINUTE_MS)
-        } else {
-            0
-        };
-        states.failure(item, kind, until, &key_print);
         if first.is_none() {
             first = Some(r.clone());
         }
-        if !crate::dialogue::switches(kind) {
-            break;
-        }
     }
     if let Some(r) = first {
-        let _ = limited;
         return json!({ "retry": true, "error": r.get("error").cloned().unwrap_or(json!("")), "code": r.get("code").cloned().unwrap_or(json!("")) });
     }
     if all_paused {
@@ -934,6 +920,7 @@ pub async fn transcribe_clip(data_dir: &Path, buf: &[u8], mime: &str) -> Value {
         }
         all_paused = false;
         let r = clip_with(
+            data_dir,
             item,
             buf,
             &settings,
@@ -944,30 +931,12 @@ pub async fn transcribe_clip(data_dir: &Path, buf: &[u8], mime: &str) -> Value {
             timeout,
         )
         .await;
-        if r.get("ok").and_then(Value::as_bool) == Some(true) {
-            states.success(item, r.get("headers").unwrap_or(&json!({})), &key_print);
+        let kind = crate::chain::settle(data_dir, item, &r, &key_print);
+        if kind.is_empty() {
             return json!({ "text": string(r.get("text")), "via": crate::chain::label_of(item) });
         }
-        let status = r.get("status").and_then(Value::as_u64).unwrap_or(0) as u16;
-        let missing = r.get("missing").and_then(Value::as_bool).unwrap_or(false);
-        let kind = crate::dialogue::kind_of(status, missing, false);
-        let until = if crate::dialogue::limits_only(kind) {
-            crate::chain::exhausted(
-                &string(item.get("provider")),
-                r.get("headers").unwrap_or(&json!({})),
-                crate::code_sessions::now_ms(),
-            )
-            .map(|(_, u)| u)
-            .unwrap_or_else(|| crate::code_sessions::now_ms() + crate::chain::MINUTE_MS)
-        } else {
-            0
-        };
-        states.failure(item, kind, until, &key_print);
         if first.is_none() {
             first = Some(r.clone());
-        }
-        if !crate::dialogue::switches(kind) {
-            break;
         }
     }
     if let Some(r) = first {
@@ -984,6 +953,7 @@ pub async fn transcribe_clip(data_dir: &Path, buf: &[u8], mime: &str) -> Value {
 
 #[allow(clippy::too_many_arguments)]
 async fn clip_with(
+    data_dir: &Path,
     item: &Value,
     buf: &[u8],
     settings: &Value,
@@ -1027,10 +997,14 @@ async fn clip_with(
         }
         return json!({ "ok": true, "text": string(r.get("text")).trim().to_owned(), "headers": r.get("headers").cloned().unwrap_or(json!({})), "audioSeconds": 0 });
     }
-    if provider == "local" {
-        return as_step(fail("localMissing", json!({})));
-    }
-    let base_url = crate::chain::base_of_item(item);
+    let base_url = if provider == "local" {
+        match crate::local_engine::ensure_running(data_dir).await {
+            Ok(url) => url,
+            Err(code) => return as_step(fail(code, json!({}))),
+        }
+    } else {
+        crate::chain::base_of_item(item)
+    };
     if base_url.is_empty() {
         return as_step(fail("noUrl", json!({})));
     }
@@ -1074,7 +1048,7 @@ async fn clip_with(
             t
         }
     };
-    json!({ "ok": true, "text": text.trim().to_owned(), "headers": r.get("headers").cloned().unwrap_or(json!({})), "audioSeconds": wav_seconds(buf) })
+    json!({ "ok": true, "text": text.trim().to_owned(), "headers": r.get("headers").cloned().unwrap_or(json!({})), "audioSeconds": if provider == "gemini" { 0.0 } else { wav_seconds(buf) } })
 }
 
 #[cfg(test)]

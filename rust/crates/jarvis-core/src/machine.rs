@@ -1,5 +1,5 @@
 // What the setup screens need to know about this computer: memory, free disk space, and whether
-// Ollama already runs. Port of machine.js (the whisper engine is not ported, so its stats are null).
+// Ollama already runs. Port of machine.js.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -188,7 +188,21 @@ pub fn total_memory_gb() -> f64 {
     sys.total_memory() as f64 / 1e9
 }
 
-/// What the setup screens show (machine.js `info`). `engine_pid`: the whisper engine's, not ported.
+/// What the local engine costs: its memory and its share of the whole processor.
+fn engine_stats(pid: u64) -> Value {
+    if pid == 0 {
+        return Value::Null;
+    }
+    let pid = sysinfo::Pid::from_u32(pid as u32);
+    let mut sys = system().lock().unwrap_or_else(|e| e.into_inner());
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+    let cores = sys.cpus().len().max(1) as f32;
+    sys.process(pid).map_or(Value::Null, |p| {
+        json!({ "rssMb": p.memory() / 1_048_576, "cpuPercent": (p.cpu_usage() / cores).round() })
+    })
+}
+
+/// What the setup screens show (machine.js `info`). `engine_pid`: the whisper engine's, 0 when it does not run.
 pub async fn info(data_dir: &Path, engine_pid: u64) -> Value {
     let (free, total, used) = disk_info(data_dir);
     let (ram_gb, ram_available_gb, cpus) = {
@@ -203,9 +217,7 @@ pub async fn info(data_dir: &Path, engine_pid: u64) -> Value {
     let cpu = cpu_percent();
     let battery = battery_percent();
     let ollama = ollama_status().await;
-    // the whisper engine is not ported: its stats are always null
-    let _ = engine_pid;
-    let engine = Value::Null;
+    let engine = engine_stats(engine_pid);
     json!({
         "ramGb": ram_gb,
         "ramAvailableGb": ram_available_gb,

@@ -180,6 +180,45 @@ pub fn update_state(
     })
 }
 
+/// Downloads the installer of `version` and starts it: it stops this Jarvis, replaces it and restarts it.
+pub async fn install(url: &str, version: &str) -> Result<(), String> {
+    const OFFLINE: &str = "Téléchargement impossible : vérifie ta connexion.";
+    let res = reqwest::Client::builder()
+        .timeout(Duration::from_secs(300))
+        .build()
+        .map_err(|_| OFFLINE)?
+        .get(url)
+        .header("User-Agent", "Jarvis-update-check")
+        .send()
+        .await
+        .map_err(|_| OFFLINE)?;
+    // GitHub sends the file from its own download servers
+    let host = res.url().host_str().unwrap_or("").to_owned();
+    let trusted = ["github.com", "githubusercontent.com"]
+        .iter()
+        .any(|d| host == *d || host.ends_with(&format!(".{d}")));
+    if !res.status().is_success() || !trusted {
+        return Err(OFFLINE.to_owned());
+    }
+    let bytes = res.bytes().await.map_err(|_| OFFLINE)?;
+    if !is_program(&bytes) {
+        return Err("Le fichier téléchargé n'est pas valide.".to_owned());
+    }
+    let file = std::env::temp_dir().join(format!("Jarvis-Setup-{version}.exe"));
+    std::fs::write(&file, &bytes).map_err(|e| e.to_string())?;
+    // Tauri's NSIS installer: /P = progress window only, /R = start the app again, /UPDATE = keep the shortcuts
+    std::process::Command::new(&file)
+        .args(["/P", "/R", "/UPDATE"])
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// "MZ", and not a short error page: a Windows program.
+fn is_program(bytes: &[u8]) -> bool {
+    bytes.len() >= 100 * 1024 && bytes.starts_with(b"MZ")
+}
+
 fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
@@ -401,6 +440,15 @@ mod tests {
         assert!(!newer_than("1.2", "1.2.3"));
         assert!(parse_version("v12.0.5").is_some());
         assert!(parse_version("nope").is_none());
+    }
+
+    #[test]
+    fn refuses_a_download_that_is_not_a_program() {
+        let mut exe = vec![0u8; 100 * 1024];
+        assert!(!is_program(&exe));
+        exe[..2].copy_from_slice(b"MZ");
+        assert!(is_program(&exe));
+        assert!(!is_program(b"MZ"));
     }
 
     #[test]

@@ -11,12 +11,15 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tokio::io::{AsyncReadExt, AsyncWriteExt, ReadHalf, WriteHalf};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadHalf, WriteHalf};
 use tokio::net::TcpStream;
 use tokio::sync::oneshot;
 
 /// A WebSocket message written to, or read from, the loopback debugging socket.
-async fn ws_write_text(w: &mut WriteHalf<TcpStream>, text: &str) -> std::io::Result<()> {
+pub(crate) async fn ws_write_text<S: AsyncWrite>(
+    w: &mut WriteHalf<S>,
+    text: &str,
+) -> std::io::Result<()> {
     let payload = text.as_bytes();
     let mut frame = Vec::with_capacity(payload.len() + 14);
     frame.push(0x81); // FIN + text
@@ -36,17 +39,21 @@ async fn ws_write_text(w: &mut WriteHalf<TcpStream>, text: &str) -> std::io::Res
     for (i, b) in payload.iter().enumerate() {
         frame.push(b ^ mask[i % 4]);
     }
-    w.write_all(&frame).await
+    w.write_all(&frame).await?;
+    w.flush().await
 }
 
-async fn read_exact_opt(r: &mut ReadHalf<TcpStream>, n: usize) -> std::io::Result<Vec<u8>> {
+async fn read_exact_opt<S: AsyncRead>(r: &mut ReadHalf<S>, n: usize) -> std::io::Result<Vec<u8>> {
     let mut buf = vec![0u8; n];
     r.read_exact(&mut buf).await?;
     Ok(buf)
 }
 
-/// Reads one whole message, following continuation frames and answering pings.
-async fn ws_read_message(r: &mut ReadHalf<TcpStream>) -> std::io::Result<Option<String>> {
+/// Reads one whole message, following continuation frames. The other side's reason for closing comes as an error.
+// shortcut: pings get no answer; a service that insists on one closes the line, and the caller opens it again
+pub(crate) async fn ws_read_message<S: AsyncRead>(
+    r: &mut ReadHalf<S>,
+) -> std::io::Result<Option<String>> {
     let mut data: Vec<u8> = Vec::new();
     loop {
         let head = read_exact_opt(r, 2).await?;
@@ -77,6 +84,11 @@ async fn ws_read_message(r: &mut ReadHalf<TcpStream>) -> std::io::Result<Option<
         }
         match opcode {
             0x9 => continue, // ping
+            0x8 if payload.len() > 2 => {
+                let code = u16::from_be_bytes([payload[0], payload[1]]);
+                let reason = String::from_utf8_lossy(&payload[2..]);
+                return Err(std::io::Error::other(format!("{code} {reason}")));
+            }
             0x8 => return Ok(None),
             _ => {
                 data.extend_from_slice(&payload);

@@ -496,10 +496,8 @@ fn now_ms() -> i64 {
         .unwrap_or(0)
 }
 
-/// Keeps the last outputs for the next turns.
-pub fn remember(command: &str, cwd: Option<&str>, r: &Value) {
-    let mut v = results().lock().unwrap();
-    v.push(ShellResult {
+fn result_of(command: &str, cwd: Option<&str>, r: &Value) -> ShellResult {
+    ShellResult {
         at: now_ms(),
         command: command.to_owned(),
         cwd: cwd.unwrap_or("").to_owned(),
@@ -517,7 +515,13 @@ pub fn remember(command: &str, cwd: Option<&str>, r: &Value) {
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_owned(),
-    });
+    }
+}
+
+/// Keeps the last outputs for the next turns.
+pub fn remember(command: &str, cwd: Option<&str>, r: &Value) {
+    let mut v = results().lock().unwrap();
+    v.push(result_of(command, cwd, r));
     if v.len() > 5 {
         let start = v.len() - 5;
         v.drain(0..start);
@@ -602,6 +606,21 @@ sinon corrige et relance une autre commande, ou explique simplement le problème
         p += &block(r);
     }
     p
+}
+
+/// The commands run inside the turn (`{ command, cwd, … }`), for the next model call.
+pub fn turn_context(done: &[Value]) -> String {
+    let list: Vec<ShellResult> = done
+        .iter()
+        .map(|r| {
+            result_of(
+                r.get("command").and_then(Value::as_str).unwrap_or(""),
+                r.get("cwd").and_then(Value::as_str),
+                r,
+            )
+        })
+        .collect();
+    context(&list, false)
 }
 
 /// The kept outputs, fenced as untrusted data.

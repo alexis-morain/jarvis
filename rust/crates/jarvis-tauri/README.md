@@ -13,7 +13,7 @@ Windows (needs the WebView2 runtime, present on Windows 10+):
 
 ```sh
 cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
-./target/debug/jarvis-tauri.exe
+./crates/jarvis-tauri/target/debug/jarvis-tauri.exe
 ```
 
 Linux (needs the WebKitGTK development packages):
@@ -29,24 +29,18 @@ macOS: Xcode command line tools.
 The same environment variables as `server.js` are honoured (`JARVIS_PORT`, `JARVIS_DATA`,
 `JARVIS_PUBLIC`): the host starts the server on `127.0.0.1:$JARVIS_PORT` and opens the page on it.
 
-## What is ported here
+## What it does
 
-- The server (all of `jarvis-http`) runs in-process, on the loopback only.
-- The window shows `public/` unchanged.
-- The tray icon: "Ouvrir Jarvis", "Quitter".
-- The global shortcuts: Ctrl + Windows (shows the window and broadcasts `show`, which the page
-  listens for on `/api/events`), Ctrl + Alt + J.
+- The server (all of `jarvis-http`) runs in-process, on the loopback only; the window shows `public/`.
+- `ui.rs`: the main window, the small sphere (`bubble.html`), the Assistant's window, and the panels drawn
+  over the other windows (`panel.html`). The tray icon and Ctrl + Alt + J are in `main.rs`.
+- `recorder.rs`, `audio.rs`: the meeting recorder.
+- Windows only: `hotkeys.rs` (push-to-talk and dictation into the other apps), `win.rs` (windows, typing,
+  captures), `actions.rs` (print, read, list the buttons, guide, click and type, for `jarvis-core`'s `pc.rs`;
+  Ctrl + Alt + Esc stops everything), `focus.rs` (the Focus timer and its reminder).
 
-## Not ported yet (named honestly)
+## Not ported yet
 
-- The floating sphere next to the cursor, and the `Assistant` overlay of `Assistant.cs`.
-- The screen capture (`ScreenCaptureKit`, `Graphics.CopyFromScreen`): `/api/screen` still answers the
-  "Jarvis.exe doit être lancé" error, and the Assistant falls back to the page's own capture.
-- The native dictation engines (`Speech` on Windows/macOS): `/api/native-speech/*` answers
-  `nativeSpeechUnavailable`.
-- The meeting recorder (`mic`/`system` audio): `/api/meeting/start` still answers that recording is
-  not available.
-- The C# launcher tools of `local-tools.js` (`pc-clavier`, `pc-imprimer`, `pc-lire-ecran`,
-  `pc-presse-papiers`, `pc-boutons`, `pc-guide`, `pc-fenetre`).
-
-Each of these is a native feature that the page degrades from gracefully: the rest of Jarvis works.
+- The dictation engines of Windows and macOS (#569): `/api/native-speech/*` answers `nativeSpeechUnavailable`.
+- The sphere next to the text cursor, and the missions of the Assistant.
+- On macOS and Linux: the shortcuts, dictation and computer control listed above as Windows only.

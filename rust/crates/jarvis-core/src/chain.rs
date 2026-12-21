@@ -1001,6 +1001,209 @@ pub fn exhausted(provider: &str, headers: &Value, now: i64) -> Option<(&'static 
     ))
 }
 
+/// Gemini's daily quotas reset at midnight, Pacific time.
+fn next_pacific_midnight(now: i64) -> i64 {
+    use chrono::TimeZone;
+    let tz = chrono_tz::America::Los_Angeles;
+    chrono::DateTime::from_timestamp_millis(now)
+        .and_then(|d| d.with_timezone(&tz).date_naive().succ_opt())
+        .and_then(|d| {
+            tz.from_local_datetime(&d.and_time(chrono::NaiveTime::MIN))
+                .earliest()
+        })
+        .map_or(now + CREDIT_MS, |d| d.timestamp_millis())
+}
+
+fn matches(pattern: &str, text: &str) -> bool {
+    crate::regex_once::optional_regex(pattern).is_some_and(|re| re.is_match(text))
+}
+
+/// Sorts one failure into a kind, with the time to pause until (0: none). `r` is what an attempt
+/// returned: { status, headers, body, timedOut, missing }.
+pub fn classify(item: &Value, r: &Value, now: i64) -> (&'static str, i64) {
+    use crate::js::string;
+    let yes = |k: &str| r.get(k).and_then(Value::as_bool).unwrap_or(false);
+    if yes("missing") {
+        return ("missing", 0);
+    }
+    let status = r.get("status").and_then(Value::as_i64).unwrap_or(0);
+    let provider = string(item.get("provider"));
+    let none = Value::Null;
+    let body = r.get("body").unwrap_or(&none);
+    let err = body.get("error").unwrap_or(body);
+    let msg = match err {
+        Value::String(s) => s.clone(),
+        _ => string(err.get("message")),
+    };
+    let code = string(err.get("code"));
+    let details = err
+        .get("details")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let violations: Vec<Value> = details
+        .iter()
+        .filter(|d| string(d.get("@type")).contains("QuotaFailure"))
+        .flat_map(|d| {
+            d.get("violations")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+        })
+        .collect();
+    // "your plan does not include this model" (#145), as opposed to a refused key or a used-up quota
+    let paid = match (provider.as_str(), status) {
+        ("gemini", 429) => {
+            matches(r"\blimit: ?0\b", &msg)
+                || violations
+                    .iter()
+                    .any(|v| string(v.get("quotaValue")) == "0")
+        }
+        ("gemini", 403) => {
+            let key_issue = matches(
+                r"(?i)API[ _]?key|SERVICE_DISABLED|leaked|has not been used|is disabled",
+                &msg,
+            ) || details.iter().any(|d| {
+                matches(
+                    r"API_KEY|SERVICE_DISABLED|CONSUMER|BILLING_DISABLED",
+                    &string(d.get("reason")),
+                )
+            });
+            !key_issue && matches("(?i)model", &msg)
+        }
+        ("groq", 403) => {
+            matches("(?i)model_permission|permission_denied", &code)
+                || (matches("(?i)model", &msg)
+                    && matches("(?i)access|permission|plan|blocked", &msg))
+        }
+        _ => false,
+    };
+    if paid {
+        return ("paid", 0);
+    }
+    if status == 401 || status == 403 || (status == 400 && matches("(?i)API key", &msg)) {
+        return ("key", 0);
+    }
+    if status == 404 {
+        return ("model", 0);
+    }
+    // The question does not fit this model (#494): nothing is wrong with it, so no pause.
+    let said = [
+        msg.clone(),
+        code.clone(),
+        string(err.get("type")),
+        string(r.get("error")),
+    ]
+    .join(" ");
+    let too_long = yes("tooLong")
+        || status == 413
+        || (status == 429 && matches("(?i)request too large", &said))
+        || ([400, 422, 500].contains(&status)
+            && matches(
+                r"(?i)context_length_exceeded|maximum context length|context (length|window|size|limit)|exceed_context_size|prompt is too long|request too large|request_too_large|request entity too large|payload too large|input token count.{0,40}exceeds|too large for model|too many (input )?tokens|reduce the length of the (messages|input|prompt)|tokens to keep from the initial prompt",
+                &said,
+            ));
+    if too_long {
+        return ("toolong", 0);
+    }
+    if status == 402 {
+        return ("credit", now + CREDIT_MS);
+    }
+    let headers = r.get("headers").unwrap_or(&none);
+    let head = |k: &str| string(headers.get(k));
+    if status == 429 {
+        let retry = parse_reset(&head("retry-after"), now);
+        if provider == "gemini" {
+            let day = code == "quota_exceeded"
+                || matches("(?i)per ?day|daily", &msg)
+                || violations.iter().any(|v| {
+                    matches(
+                        "(?i)PerDay",
+                        &(string(v.get("quotaId")) + &string(v.get("quotaMetric"))),
+                    )
+                });
+            if day {
+                return ("day", next_pacific_midnight(now));
+            }
+            let delay = details
+                .iter()
+                .find(|d| string(d.get("@type")).contains("RetryInfo"))
+                .and_then(|d| parse_reset(&string(d.get("retryDelay")), now));
+            let t = delay.or(retry).unwrap_or(now + MINUTE_MS);
+            return ("minute", t.min(now + MAX_WAIT_MS));
+        }
+        let ex = exhausted(&provider, headers, now);
+        if let Some(("day", until)) = ex {
+            return ("day", until);
+        }
+        // OpenRouter's own limits send X-RateLimit-Reset in milliseconds since the epoch
+        let reset = (provider == "openrouter")
+            .then(|| head("x-ratelimit-reset").parse::<i64>().ok())
+            .flatten()
+            .filter(|t| *t > 100_000_000_000);
+        let t = retry
+            .or(reset)
+            .or(ex.map(|(_, u)| u))
+            .filter(|t| *t > now)
+            .unwrap_or(now + MINUTE_MS);
+        return ("minute", t.min(now + MAX_WAIT_MS));
+    }
+    if yes("timedOut") || status == 0 || status == 408 || status >= 500 {
+        return ("overload", 0);
+    }
+    if yes("noImage") {
+        return ("vision", 0);
+    }
+    ("other", 0)
+}
+
+/// Every kind but a plain refusal makes the walk try the next model.
+pub fn switches(kind: &str) -> bool {
+    kind != "other"
+}
+
+/// Kinds that only say "too many requests right now" (#304).
+pub fn limits_only(kind: &str) -> bool {
+    matches!(kind, "credit" | "minute" | "day" | "limit" | "overload")
+}
+
+/// What one attempt says: the model's state and the usage counter (#286, #365) are updated. Returns
+/// the kind of the failure, "" for an answer.
+pub fn settle(
+    data_dir: &std::path::Path,
+    item: &Value,
+    r: &Value,
+    key_print: &str,
+) -> &'static str {
+    let ok = r.get("ok").and_then(Value::as_bool) == Some(true);
+    let states = states_for(data_dir);
+    let answered = r.get("status").and_then(Value::as_i64).unwrap_or(0) != 0;
+    let missing = r.get("missing").and_then(Value::as_bool) == Some(true);
+    if (ok || answered) && !missing {
+        // read, changed and written back: one at a time
+        static COUNTER: Mutex<()> = Mutex::new(());
+        let _one = COUNTER.lock().unwrap_or_else(|e| e.into_inner());
+        let count = |k: &str| {
+            r.get("usage")
+                .and_then(|u| u.get(k))
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0)
+        };
+        crate::usage::Usage::new(data_dir).record(item, count("prompt") + count("out"), r);
+    }
+    if ok {
+        states.success(
+            item,
+            r.get("headers").unwrap_or(&serde_json::json!({})),
+            key_print,
+        );
+        return "";
+    }
+    let (kind, until) = classify(item, r, states_now());
+    states.failure(item, kind, until, key_print);
+    kind
+}
+
 /// The states of the models, kept in etat-modeles.json.
 pub struct States {
     file: PathBuf,
@@ -1231,6 +1434,36 @@ pub fn states_for(data_dir: &std::path::Path) -> std::sync::Arc<States> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sorts_the_failures() {
+        use serde_json::json;
+        let kind =
+            |provider: &str, r: Value| classify(&json!({ "provider": provider }), &r, 1_000_000).0;
+        let said = |status: u16, m: &str| json!({ "status": status, "body": { "error": { "message": m } } });
+        assert_eq!(
+            kind("gemini", json!({ "status": 0, "missing": true })),
+            "missing"
+        );
+        assert_eq!(kind("compat", said(400, "bad")), "other");
+        assert_eq!(
+            kind("compat", said(400, "maximum context length is 8192")),
+            "toolong"
+        );
+        assert_eq!(kind("gemini", said(429, "Quota, limit: 0")), "paid");
+        let day = json!({ "status": 429, "body": { "error": { "message": "x", "details": [{ "@type": "QuotaFailure", "violations": [{ "quotaId": "RequestsPerDay" }] }] } } });
+        assert_eq!(kind("gemini", day), "day");
+        let refused =
+            json!({ "status": 403, "body": { "error": { "code": "model_permission_blocked" } } });
+        assert_eq!(kind("groq", refused), "paid");
+        assert_eq!(kind("groq", json!({ "status": 401 })), "key");
+        assert_eq!(kind("groq", json!({ "status": 503 })), "overload");
+        // 2026-12-21 12:00 UTC: the next midnight in Los Angeles is 08:00 UTC the day after
+        let noon = chrono::DateTime::parse_from_rfc3339("2026-12-21T12:00:00Z")
+            .unwrap()
+            .timestamp_millis();
+        assert_eq!(next_pacific_midnight(noon), noon + 20 * 3_600_000);
+    }
 
     fn states(name: &str) -> States {
         let d = std::env::temp_dir().join(format!("jarvis-states-{}-{name}", std::process::id()));
