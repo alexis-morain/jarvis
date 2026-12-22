@@ -425,12 +425,12 @@ mod tests {
         let d = dir("old-assistant");
         std::fs::write(
             d.join(FILE),
-            r#"{ "talk": "Ctrl+Win", "assistant": "Alt+Win", "dialog": "Ctrl+Space" }"#,
+            r#"{ "talk": "Ctrl+Alt+K", "assistant": "Alt+Win", "dialog": "Ctrl+Space" }"#,
         )
         .unwrap();
         let r = read(&d);
         assert!(r.get("assistant").is_none());
-        assert_eq!(r["talk"], "Ctrl+Win");
+        assert_eq!(r["talk"], "Ctrl+Alt+K");
         // saving writes the file again without it, and Alt + Windows is free for another shortcut
         let r = save(&d, &json!({ "assistant": "Alt+Win" }));
         assert!(r["shortcuts"].get("assistant").is_none());
