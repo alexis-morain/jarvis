@@ -3539,10 +3539,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     // WKWebView ignores window.print(): the desktop host opens the print dialog of its window.
     if method == Method::POST && path == "/api/print" {
-        if !jarvis_core::recorder::recorder_ready() {
+        if !nemos_core::recorder::recorder_ready() {
             return json_response(&json!({ "browser": true }));
         }
-        jarvis_core::recorder::send_recorder(&json!({ "cmd": "print" }));
+        nemos_core::recorder::send_recorder(&json!({ "cmd": "print" }));
         return json_response(&json!({ "ok": true }));
     }
     // The names given to a meeting's speakers, kept apart from the segments.
@@ -3554,7 +3554,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let b = read_body(body, MAX_BODY)
                 .await
                 .unwrap_or_else(|_| json!({}));
-            let r = jarvis_core::speakers::rename(&paths.data_dir, id, &b);
+            let r = nemos_core::speakers::rename(&paths.data_dir, id, &b);
             let status = if r.get("error").is_some() {
                 StatusCode::BAD_REQUEST
             } else {
@@ -3646,7 +3646,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .await
             .unwrap_or_else(|_| json!({}));
         let id = b.get("id").and_then(Value::as_str).unwrap_or("");
-        let m = jarvis_core::speakers::named(&meetings::get(&paths.data_dir, id));
+        let m = nemos_core::speakers::named(&meetings::get(&paths.data_dir, id));
         if m.is_null() {
             return json_status(
                 StatusCode::NOT_FOUND,
@@ -4888,7 +4888,7 @@ mod tests {
     #[tokio::test]
     async fn names_the_speakers_of_a_meeting() {
         let f = fixture();
-        jarvis_core::meetings::write(
+        nemos_core::meetings::write(
             &f.data,
             &json!({ "id": "2026-12-22-1000-spkr", "transcript": [{ "speaker": "Les autres", "text": "Salut" }] }),
         );

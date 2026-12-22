@@ -57,4 +57,26 @@ assert.strictEqual(X.fileName({ createdAt: "2026-12-21T08:00:00Z", title: "  " }
 assert.strictEqual(X.fileName({ createdAt: "2026-12-21T08:00:00Z", title: "CON" }, "md"), "2026-12-21 CON.md");
 assert.ok(X.fileName({ createdAt: "2026-12-21T08:00:00Z", title: "x".repeat(300) }, "vtt").length <= 120);
 
+// A name or a sentence never turns into Markdown or HTML in the exported file (#667)
+const trap = "<img src=x onerror=alert(1)>";
+assert.strictEqual(X.mdText(trap + " *a* _b_ [c](d) `e` # f \\"),
+  "\\<img src=x onerror=alert(1)\\> \\*a\\* \\_b\\_ \\[c\\](d) \\`e\\` \\# f \\\\");
+const tricky = { speakerNames: { "Les autres": trap, "Moi": "**Moi**" }, transcript: [
+  { speaker: "Moi", at: "2026-12-22T09:00:00Z", text: "Je *pense* que" },
+  { speaker: "Les autres", at: "2026-12-22T09:00:05Z", text: "1 < 2" },
+] };
+assert.strictEqual(X.transcriptMd(tricky, () => "10:00"),
+  "**\\*\\*Moi\\*\\*** (10:00) : Je \\*pense\\* que\n\n**\\<img src=x onerror=alert(1)\\>** (10:00) : 1 \\< 2");
+assert.strictEqual(X.plainText(X.transcriptMd(tricky, () => "10:00")),
+  "**Moi** (10:00) : Je *pense* que\n\n" + trap + " (10:00) : 1 < 2");
+assert.ok(X.srt(tricky, (s) => s).includes("&lt;img src=x onerror=alert(1)&gt; : 1 &lt; 2"), "SRT players read tags");
+assert.ok(!X.vtt(tricky, (s) => s).includes("<img"), "WebVTT escapes tags");
+
+// The summary's headings go under its own "## Notes améliorées" section
+assert.strictEqual(X.nestHeadings("## Décisions\n- x\n### Détail", 3), "### Décisions\n- x\n#### Détail");
+assert.strictEqual(X.nestHeadings("# A\ntexte\n## B", 3), "### A\ntexte\n#### B");
+assert.strictEqual(X.nestHeadings("### Déjà\n#### Plus bas", 3), "### Déjà\n#### Plus bas");
+assert.strictEqual(X.nestHeadings("- rien\nde titre", 3), "- rien\nde titre");
+assert.strictEqual(X.nestHeadings("##### Cinq\n# Un", 3), "###### Cinq\n### Un");
+
 console.log("note-export: ok");

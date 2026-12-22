@@ -1,7 +1,7 @@
 // "Prévenir les participants": while a note records, a line offers the message to paste in the call's chat.
 // The text and whether to offer it live in reglages.json (meetingConsent), set in the Réunions app's settings.
 (() => {
-  const DEFAULT = "Pour information, je prends des notes de cette réunion avec Jarvis, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.";
+  const DEFAULT = "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.";
   const t = (s) => (window.tr ? window.tr(s) : s);
   const $ = (id) => document.getElementById(id);
   let conf = { text: "", hide: false };
@@ -57,7 +57,7 @@
     offerRow.append(offer, " ", el("span", "", "Le proposer quand j'enregistre une réunion"));
     const msg = el("span", "ok-msg");
     msg.setAttribute("role", "status");
-    const say = (ok) => { msg.className = ok ? "ok-msg" : "warn"; msg.textContent = ok ? "✓ Enregistré" : "Impossible de joindre le moteur de Jarvis."; };
+    const say = (ok) => { msg.className = ok ? "ok-msg" : "warn"; msg.textContent = ok ? "✓ Enregistré" : "Impossible de joindre le moteur de Nemos."; };
     const save = el("button", "pill-btn primary", "Enregistrer");
     save.type = "button";
     save.addEventListener("click", async () => {
@@ -65,7 +65,7 @@
       say(await put({ text: text === t(DEFAULT) ? "" : text, hide: !offer.checked }));
       render();
     });
-    const reset = el("button", "link-btn", "Revenir au texte de Jarvis");
+    const reset = el("button", "link-btn", "Revenir au texte de Nemos");
     reset.type = "button";
     reset.addEventListener("click", async () => { say(await put({ text: "" })); body.value = message(); });
     const foot = el("div", "svc-foot");

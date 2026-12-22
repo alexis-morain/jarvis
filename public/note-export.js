@@ -30,8 +30,10 @@
   }
 
   // label(text): how the page shows a stored label ("Moi" in the user's language); chosen names stay as typed.
+  // SRT has no escape of its own; players read <i>, <font>… as tags and decode &lt;
+  const srtText = (t) => t.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function srt(note, label) {
-    return cues(note, label).map((c, i) => [i + 1, clock(c.start, ",") + " --> " + clock(c.end, ","), (c.who ? c.who + " : " : "") + c.text, ""].join("\r\n")).join("\r\n");
+    return cues(note, label).map((c, i) => [i + 1, clock(c.start, ",") + " --> " + clock(c.end, ","), srtText((c.who ? c.who + " : " : "") + c.text), ""].join("\r\n")).join("\r\n");
   }
 
   function vtt(note, label) {
@@ -49,5 +51,23 @@
     return `${day} ${title}.${ext}`;
   }
 
-  window.NoteExport = { speakerOf, srt, vtt, fileName };
+  // Words the user or the transcription wrote, kept as text in Markdown: no emphasis, link, heading nor HTML tag.
+  const mdText = (t) => String(t).replace(/[\\`*_[\]<>#]/g, "\\$&");
+
+  // "**Claire** (10:00) : …", one paragraph per segment. time(at) formats the hour.
+  function transcriptMd(note, time) {
+    return (note.transcript || []).map((s) => `**${mdText(speakerOf(s, note.speakerNames))}** (${time(s.at)}) : ${mdText(s.text)}`).join("\n\n");
+  }
+
+  // The Markdown made above as plain text: no bold marks, no escapes.
+  const plainText = (md) => md.replace(/\*\*((?:\\.|[^*\\])+)\*\*/g, "$1").replace(/\\([\\`*_[\]<>#])/g, "$1");
+
+  // Moves a block's headings down so the highest one sits at `top` (### under a ## section), at most ######.
+  function nestHeadings(md, top) {
+    const levels = [...String(md).matchAll(/^(#{1,6})\s/gm)].map((m) => m[1].length);
+    const shift = levels.length ? Math.max(0, top - Math.min(...levels)) : 0;
+    return shift ? md.replace(/^(#{1,6})(?=\s)/gm, (h) => "#".repeat(Math.min(6, h.length + shift))) : md;
+  }
+
+  window.NoteExport = { speakerOf, srt, vtt, fileName, mdText, transcriptMd, plainText, nestHeadings };
 })();

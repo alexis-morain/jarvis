@@ -3,16 +3,20 @@
 const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function mdInline(s) {
-  const codes = [];
+  const codes = [], kept = [];
+  // a backslash keeps the next character as text (names and words escaped by NoteExport.mdText)
+  s = s.replace(/\\([\\`*_[\]<>#])/g, (_, c) => { kept.push(c); return "\u0001" + (kept.length - 1) + "\u0001"; });
   let t = escHtml(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
   t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   t = t.replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
   t = t.replace(/(^|[^\w])_([^_\s][^_]*?)_(?![\w])/g, "$1<em>$2</em>");
-  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => "<code>" + codes[i] + "</code>");
+  t = t.replace(/\u0000(\d+)\u0000/g, (_, i) => "<code>" + codes[i] + "</code>");
+  return t.replace(/\u0001(\d+)\u0001/g, (_, i) => escHtml(kept[i]));
 }
 
-function mdToHtml(md) {
+// deep: headings down to ###### (exports nest the summary under a section); the editor keeps three levels.
+function mdToHtml(md, deep) {
   const lines = String(md || "").replace(/\r/g, "").split("\n");
   let html = "";
   const stack = [];
@@ -33,7 +37,7 @@ function mdToHtml(md) {
     }
     closeAll();
     let h;
-    if ((h = line.match(/^(#{1,3})\s+(.*)$/))) html += `<h${h[1].length}>${mdInline(h[2]) || "<br>"}</h${h[1].length}>`;
+    if ((h = line.match(deep ? /^(#{1,6})\s+(.*)$/ : /^(#{1,3})\s+(.*)$/))) html += `<h${h[1].length}>${mdInline(h[2]) || "<br>"}</h${h[1].length}>`;
     else if ((h = line.match(/^>\s?(.*)$/))) html += `<blockquote>${mdInline(h[1]) || "<br>"}</blockquote>`;
     else html += `<p>${mdInline(line) || "<br>"}</p>`;
   }
@@ -866,7 +870,7 @@ const openSpeakerPop = (() => {
     const r = await fetch(`/api/meeting/${encodeURIComponent(openNote.id)}/speakers`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ speakerNames: { [label]: name } }), signal: AbortSignal.timeout(10000),
-    }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
+    }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Nemos." }));
     if (r.error) { msg.textContent = tr(r.error); return; }
     openNote.speakerNames = r.speakerNames || {};
     close();
@@ -1284,18 +1288,19 @@ async function deleteSegment(index, seg) {
 // Copy as HTML too, so formatting survives pasting into Notion.
 const hm = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 function transcriptMd(note) {
-  return (note.transcript || []).map((s) => `**${window.NoteExport.speakerOf(s, note.speakerNames)}** (${hm(s.at)}) : ${s.text}`).join("\n\n");
+  return window.NoteExport.transcriptMd(note, hm);
 }
 function copyParts(kind) {
   const n = openNote;
   const notes = kind === "notes" || kind === "all" ? (dirty ? htmlToMd(editor) : String(n.notes || "")).trim() : "";
   const parts = [];
   const enh = String(n.summary || "").replace(/◆\s?/g, "");
-  if ((kind === "summary" || kind === "all") && enh) parts.push(kind === "all" ? "## Notes améliorées\n\n" + enh : enh);
-  if (notes) parts.push(kind === "all" ? "## Mes notes\n\n" + notes : notes);
+  const under = (md) => window.NoteExport.nestHeadings(md, 3);
+  if ((kind === "summary" || kind === "all") && enh) parts.push(kind === "all" ? "## Notes améliorées\n\n" + under(enh) : enh);
+  if (notes) parts.push(kind === "all" ? "## Mes notes\n\n" + under(notes) : notes);
   if ((kind === "transcript" || kind === "all") && (n.transcript || []).length) parts.push(kind === "all" ? "## Transcription\n\n" + transcriptMd(n) : transcriptMd(n));
   let md = parts.join("\n\n");
-  if (kind === "all" && md) md = `# ${n.title || "Sans titre"}\n\n` + md;
+  if (kind === "all" && md) md = `# ${window.NoteExport.mdText(n.title || "Sans titre")}\n\n` + md;
   return md;
 }
 async function copyNote(kind) {
@@ -1303,11 +1308,11 @@ async function copyNote(kind) {
   const md = copyParts(kind);
   const label = { summary: "la synthèse", transcript: "la transcription", notes: "tes notes", all: "la note" }[kind];
   if (!md) { $("note-saved").textContent = `Rien à copier pour ${label}.`; return; }
-  const plain = md.replace(/\*\*([^*]+)\*\*/g, "$1");
+  const plain = window.NoteExport.plainText(md);
   try {
     if (window.ClipboardItem) {
       await navigator.clipboard.write([new ClipboardItem({
-        "text/html": new Blob([mdToHtml(md)], { type: "text/html" }),
+        "text/html": new Blob([mdToHtml(md, true)], { type: "text/html" }),
         "text/plain": new Blob([plain], { type: "text/plain" }),
       })]);
     } else await navigator.clipboard.writeText(plain);
@@ -1369,7 +1374,7 @@ async function copyNote(kind) {
   async function printNote() {
     const n = openNote, when = n.eventStart || n.createdAt;
     const s = sheet();
-    s.innerHTML = mdToHtml(copyParts("all"));
+    s.innerHTML = mdToHtml(copyParts("all"), true);
     for (const p of s.querySelectorAll("p")) if (!p.textContent.trim()) p.remove();
     const meta = document.createElement("p");
     meta.className = "print-meta";

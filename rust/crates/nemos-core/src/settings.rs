@@ -437,7 +437,7 @@ pub fn read_settings(data_dir: &Path) -> Value {
     Value::Object(out)
 }
 
-/// The message that warns a meeting's participants: "" means Jarvis's own text.
+/// The message that warns a meeting's participants: "" means Nemos's own text.
 fn meeting_consent(v: Option<&Value>) -> Value {
     let v = v.cloned().unwrap_or_default();
     json!({
