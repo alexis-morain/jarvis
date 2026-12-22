@@ -1,4 +1,4 @@
-// Opens a web link in the system's default browser (open-url.js, #179), not in the window Jarvis
+// Opens a web link in the system's default browser (open-url.js, #179), not in the window Nemos
 // runs in. Only plain http(s) addresses; the page posts them to POST /api/open-url.
 
 use serde_json::{json, Map, Value};

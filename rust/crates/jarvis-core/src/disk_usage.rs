@@ -1,4 +1,4 @@
-// What Jarvis keeps on the disk (#409): old update installers to clean up, and the space used per
+// What Nemos keeps on the disk (#409): old update installers to clean up, and the space used per
 // category. Port of disk-usage.js.
 
 use std::path::{Path, PathBuf};
@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 fn installer_re() -> &'static regex::Regex {
-    crate::regex_once::optional_regex(r"(?i)^Jarvis-Setup-.*\.exe$").unwrap()
+    crate::regex_once::optional_regex(r"(?i)^(?:Nemos-Desktop|Jarvis)-Setup-.*\.exe$").unwrap()
 }
 
 fn mtime_ms(p: &Path) -> i64 {
@@ -18,7 +18,7 @@ fn mtime_ms(p: &Path) -> i64 {
         .unwrap_or(0)
 }
 
-/// Deletes the Jarvis-Setup-*.exe left in a folder by one-click updates. `keep` is a file name never
+/// Deletes the Nemos-Desktop-Setup-*.exe left in a folder by one-click updates. `keep` is a file name never
 /// to delete; a file newer than `keep_recent_ms` may still be running.
 pub fn clean_installers(dir: &str, keep: &str, now_ms: i64, keep_recent_ms: i64) -> Value {
     let mut removed = 0u64;

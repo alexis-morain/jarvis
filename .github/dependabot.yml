@@ -1,4 +1,4 @@
-# Jarvis has no npm dependency: only the GitHub Actions of the workflows are followed (#503)
+# Nemos has no npm dependency: only the GitHub Actions of the workflows are followed (#503)
 version: 2
 updates:
   - package-ecosystem: github-actions

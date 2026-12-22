@@ -234,7 +234,7 @@ pub fn minimize(h: Win) {
     }
 }
 
-/// macOS counts in points, Jarvis in pixels, as Tauri does: by the scale of the screen they are on.
+/// macOS counts in points, Nemos in pixels, as Tauri does: by the scale of the screen they are on.
 fn scale_at(p: CGPoint) -> f64 {
     let on = CGDisplay::displays_with_point(p, 1).ok();
     let id = on.and_then(|(ids, _)| ids.first().copied());
@@ -537,8 +537,8 @@ pub fn prepare(_typing: bool) -> Result<(), (&'static str, &'static str)> {
         return Ok(());
     }
     Err((
-        "macOS n'autorise pas encore Jarvis à lire et à écrire dans les autres applis : active Jarvis dans Réglages Système > Confidentialité et sécurité > Accessibilité, puis redemande-moi.",
-        "macOS doesn't let Jarvis read or type in other apps yet: turn Jarvis on in System Settings > Privacy & Security > Accessibility, then ask again.",
+        "macOS n'autorise pas encore Nemos à lire et à écrire dans les autres applis : active Nemos dans Réglages Système > Confidentialité et sécurité > Accessibilité, puis redemande-moi.",
+        "macOS doesn't let Nemos read or type in other apps yet: turn Nemos on in System Settings > Privacy & Security > Accessibility, then ask again.",
     ))
 }
 

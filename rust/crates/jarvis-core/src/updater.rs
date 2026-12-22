@@ -1,4 +1,4 @@
-// "Is there a newer Jarvis?" (issues #20, #84): asks GitHub for the latest release, remembers why a
+// "Is there a newer Nemos?" (issues #20, #84): asks GitHub for the latest release, remembers why a
 // check failed, and keeps the release notes of the installed version (#118). Port of updater.js.
 
 use std::path::{Path, PathBuf};
@@ -10,18 +10,20 @@ use serde_json::{json, Value};
 
 use crate::js::{string, truncate_chars};
 
-pub const RELEASES_API: &str =
-    "https://api.github.com/repos/jarvis-la-suite/jarvis/releases/latest";
-pub const RELEASES_PAGE: &str = "https://github.com/jarvis-la-suite/jarvis/releases/";
-pub const ASSET_PREFIX: &str = "https://github.com/jarvis-la-suite/jarvis/releases/download/";
+/// By its number, which survives a rename of the repository or of the organization.
+pub const RELEASES_API: &str = "https://api.github.com/repositories/1482080671/releases/latest";
+pub const RELEASES_PAGE: &str = "https://github.com/nemos-suite/nemos-desktop/releases/";
+pub const ASSET_PREFIX: &str = "https://github.com/nemos-suite/nemos-desktop/releases/download/";
 /// Every address the repository has had (#406): a link refused here silently turns the "Update"
 /// button into "Open the download page".
-pub const ASSET_PREFIXES: [&str; 2] = [
+pub const ASSET_PREFIXES: [&str; 3] = [
     ASSET_PREFIX,
+    "https://github.com/jarvis-la-suite/jarvis/releases/download/",
     "https://github.com/vianmora/jarvis/releases/download/",
 ];
-pub const PAGE_PREFIXES: [&str; 2] = [
+pub const PAGE_PREFIXES: [&str; 3] = [
     RELEASES_PAGE,
+    "https://github.com/jarvis-la-suite/jarvis/releases/",
     "https://github.com/vianmora/jarvis/releases/",
 ];
 /// A release published this morning must show up the same day.
@@ -180,7 +182,7 @@ pub fn update_state(
     })
 }
 
-/// Downloads the installer of `version` and starts it: it stops this Jarvis, replaces it and restarts it.
+/// Downloads the installer of `version` and starts it: it stops this Nemos, replaces it and restarts it.
 pub async fn install(url: &str, version: &str) -> Result<(), String> {
     const OFFLINE: &str = "Téléchargement impossible : vérifie ta connexion.";
     let res = reqwest::Client::builder()
@@ -188,7 +190,7 @@ pub async fn install(url: &str, version: &str) -> Result<(), String> {
         .build()
         .map_err(|_| OFFLINE)?
         .get(url)
-        .header("User-Agent", "Jarvis-update-check")
+        .header("User-Agent", "Nemos-update-check")
         .send()
         .await
         .map_err(|_| OFFLINE)?;
@@ -204,7 +206,7 @@ pub async fn install(url: &str, version: &str) -> Result<(), String> {
     if !is_program(&bytes) {
         return Err("Le fichier téléchargé n'est pas valide.".to_owned());
     }
-    let file = std::env::temp_dir().join(format!("Jarvis-Setup-{version}.exe"));
+    let file = std::env::temp_dir().join(format!("Nemos-Desktop-Setup-{version}.exe"));
     std::fs::write(&file, &bytes).map_err(|e| e.to_string())?;
     // Tauri's NSIS installer: /P = progress window only, /R = start the app again, /UPDATE = keep the shortcuts
     std::process::Command::new(&file)
@@ -232,7 +234,7 @@ async fn via_api() -> Result<Value, (String, u16)> {
     let res = client
         .get(RELEASES_API)
         .header("Accept", "application/vnd.github+json")
-        .header("User-Agent", "Jarvis-update-check")
+        .header("User-Agent", "Nemos-update-check")
         .send()
         .await
         .map_err(|e| (transport_reason(&e), 0))?;
@@ -264,12 +266,12 @@ async fn via_api() -> Result<Value, (String, u16)> {
         .cloned()
         .unwrap_or_default();
     let asset = assets.iter().find(|a| {
-        string(a.get("name")) == "Jarvis-Setup.exe"
+        string(a.get("name")) == "Nemos-Desktop-Setup.exe"
             && is_setup_url(&string(a.get("browser_download_url")))
     });
     let dmg = assets
         .iter()
-        .find(|a| string(a.get("name")) == "Jarvis-macOS.dmg");
+        .find(|a| string(a.get("name")) == "Nemos-Desktop-macOS.dmg");
     let reused = dmg.map(|d| string(d.get("label"))).and_then(|label| {
         Regex::new(r"\((\d{1,5}\.\d{1,5}\.\d{1,5})\)")
             .ok()
@@ -304,7 +306,7 @@ async fn via_redirect() -> Result<Value, (String, u16)> {
         .map_err(|e| (e.to_string(), 0))?;
     let res = client
         .get(format!("{RELEASES_PAGE}latest"))
-        .header("User-Agent", "Jarvis-update-check")
+        .header("User-Agent", "Nemos-update-check")
         .send()
         .await
         .map_err(|e| (transport_reason(&e), 0))?;
@@ -326,7 +328,7 @@ async fn via_redirect() -> Result<Value, (String, u16)> {
         "name": "",
         "notes": "",
         "url": format!("{RELEASES_PAGE}tag/v{version}"),
-        "setupUrl": format!("{ASSET_PREFIX}v{version}/Jarvis-Setup.exe"),
+        "setupUrl": format!("{ASSET_PREFIX}v{version}/Nemos-Desktop-Setup.exe"),
         "macVersion": "",
         "publishedAt": "",
     }))
@@ -402,10 +404,10 @@ pub async fn whats_new(data_dir: &Path, version: &str) -> Value {
     };
     let Ok(res) = client
         .get(format!(
-            "https://api.github.com/repos/jarvis-la-suite/jarvis/releases/tags/v{version}"
+            "https://api.github.com/repositories/1482080671/releases/tags/v{version}"
         ))
         .header("Accept", "application/vnd.github+json")
-        .header("User-Agent", "Jarvis-update-check")
+        .header("User-Agent", "Nemos-update-check")
         .send()
         .await
     else {
@@ -454,11 +456,16 @@ mod tests {
     #[test]
     fn accepts_only_the_official_setup_url() {
         assert!(is_setup_url(&format!(
-            "{ASSET_PREFIX}v1.0.0/Jarvis-Setup.exe"
+            "{ASSET_PREFIX}v1.0.0/Nemos-Desktop-Setup.exe"
         )));
-        assert!(!is_setup_url("https://evil.example/Jarvis-Setup.exe"));
+        assert!(is_setup_url(
+            "https://github.com/jarvis-la-suite/jarvis/releases/download/v1.63.0/Jarvis-Setup.exe"
+        ));
+        assert!(!is_setup_url(
+            "https://evil.example/Nemos-Desktop-Setup.exe"
+        ));
         assert!(!is_setup_url(&format!(
-            "{ASSET_PREFIX}../x/Jarvis-Setup.exe"
+            "{ASSET_PREFIX}../x/Nemos-Desktop-Setup.exe"
         )));
     }
 

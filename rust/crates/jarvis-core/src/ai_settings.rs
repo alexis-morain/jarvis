@@ -629,7 +629,7 @@ pub async fn ai_state(data_dir: &Path) -> Value {
 }
 
 /// The system's dictation tool (#625): `{ available, os, languageMissing }`. Under Windows,
-/// `languageMissing`: no recognizer for the language of Jarvis.
+/// `languageMissing`: no recognizer for the language of Nemos.
 fn system_dictation(st: &Value) -> Value {
     let os = match chain::system_dictation() {
         Some("windows") => "windows",

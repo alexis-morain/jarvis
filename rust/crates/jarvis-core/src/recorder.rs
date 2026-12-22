@@ -1,5 +1,5 @@
 // The recorder side of a meeting (#159, #477): the state the page shows, the commands sent to the
-// recorder (Jarvis.exe, or the Tauri host later), and the chunks it posts back. Port of the recorder
+// recorder (Nemos.exe, or the Tauri host later), and the chunks it posts back. Port of the recorder
 // part of meetings.js. The chunks are stored, and transcribe.rs turns them into text.
 
 use std::path::Path;
@@ -62,7 +62,7 @@ fn clients_tx() -> &'static tokio::sync::broadcast::Sender<String> {
     TX.get_or_init(|| tokio::sync::broadcast::channel(64).0)
 }
 
-/// A recorder (Jarvis.exe) listening for commands. The SSE handler holds one.
+/// A recorder (Nemos.exe) listening for commands. The SSE handler holds one.
 pub fn subscribe() -> tokio::sync::broadcast::Receiver<String> {
     clients_tx().subscribe()
 }
@@ -143,7 +143,7 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
     if recorder_ready() {
         // a recorder is listening: the real start is the recorder's job, driven below
     } else {
-        return json!({ "error": "L'enregistrement passe par l'application Jarvis (icône près de l'horloge). Lance Jarvis depuis le Bureau, puis réessaie." });
+        return json!({ "error": "L'enregistrement passe par l'application Nemos (icône près de l'horloge). Lance Nemos depuis le Bureau, puis réessaie." });
     }
     let mut st = lock();
     if let Some(c) = &st.current {
@@ -526,16 +526,16 @@ pub fn first_use_notice(data_dir: &Path) -> &'static str {
         return "";
     }
     let _ = std::fs::write(shown, "{}");
-    "macOS va te demander deux autorisations pour Jarvis : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Jarvis ne filme rien."
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien."
 }
 
 /// Why recording is unavailable on this system (recorder.js `unavailableMessage`); "" on Windows,
 /// where the launcher records.
 pub fn unavailable_message() -> String {
     if cfg!(target_os = "linux") {
-        "Pour enregistrer les réunions, Jarvis a besoin du paquet « pulseaudio-utils ». Installe-le (sudo apt install pulseaudio-utils), puis réessaie.".to_owned()
+        "Pour enregistrer les réunions, Nemos a besoin du paquet « pulseaudio-utils ». Installe-le (sudo apt install pulseaudio-utils), puis réessaie.".to_owned()
     } else if cfg!(target_os = "macos") {
-        "Pour enregistrer les réunions sur Mac, installe Jarvis avec le fichier Jarvis-macOS.dmg."
+        "Pour enregistrer les réunions sur Mac, installe Nemos avec le fichier Nemos-Desktop-macOS.dmg."
             .to_owned()
     } else {
         String::new()

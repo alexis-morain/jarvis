@@ -1,5 +1,5 @@
 // "Récupérer depuis…": finds the MCP servers already set up in other apps on this computer and turns
-// them into Jarvis's shape. Read only: nothing is ever written to these files.
+// them into Nemos's shape. Read only: nothing is ever written to these files.
 //  - Claude Desktop: claude_desktop_config.json (mcpServers)
 //  - Claude Code: ~/.claude.json (mcpServers, and projects.<path>.mcpServers) and the .mcp.json of
 //    those projects
@@ -381,7 +381,7 @@ pub fn parse_toml(src: &str) -> Result<Value, String> {
     Ok(Value::Object(root))
 }
 
-// ---- turning one entry into Jarvis's shape ----
+// ---- turning one entry into Nemos's shape ----
 
 /// `${VAR}` and `${VAR:-default}`: the value from this computer's environment, "" when unknown.
 fn expand(v: &Value) -> String {

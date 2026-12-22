@@ -1,5 +1,5 @@
 // Is a click sensitive? (#527) Fixed rules, never an AI: sending, deleting, paying, publishing,
-// signing in and confirming are, in every language Jarvis speaks, and so is what cannot be judged
+// signing in and confirming are, in every language Nemos speaks, and so is what cannot be judged
 // (a button without a name, Enter in a form). A false "sensitive" costs one confirmation, a false
 // "ordinary" costs a file: in doubt, add the word. Port of gesture-risk.js.
 

@@ -50,7 +50,7 @@ pub async fn take(from_shortcut: bool) -> Value {
         Ok(Ok(shot)) => shot,
         _ => {
             WAITS.lock().unwrap().remove(&id);
-            json!({ "error": "Je n'arrive pas à voir ton écran : Jarvis.exe (l'icône près de l'horloge) doit être lancé. Relance Jarvis depuis le menu Démarrer." })
+            json!({ "error": "Je n'arrive pas à voir ton écran : Nemos.exe (l'icône près de l'horloge) doit être lancé. Relance Nemos depuis le menu Démarrer." })
         }
     }
 }

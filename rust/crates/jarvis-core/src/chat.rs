@@ -102,7 +102,7 @@ pub fn headers_for(id: &str, key: &str) -> Vec<(String, String)> {
     }
     if id == "openrouter" {
         out.push(("HTTP-Referer".to_owned(), "http://localhost".to_owned()));
-        out.push(("X-Title".to_owned(), "Jarvis".to_owned()));
+        out.push(("X-Title".to_owned(), "Nemos".to_owned()));
     }
     out
 }
@@ -1188,8 +1188,8 @@ mod tests {
             json!({ "role": "user", "text": "Bonjour" }),
             json!({ "role": "user", "text": "Regarde", "files": [{ "name": "p.png", "mime": "image/png", "data": crate::base64::encode(b"PNG") }] }),
         ];
-        let prompt = cli_prompt(&json!("Tu es Jarvis."), &history, &dir);
-        assert!(prompt.contains("Consignes que tu suis :\nTu es Jarvis."));
+        let prompt = cli_prompt(&json!("Tu es Nemos."), &history, &dir);
+        assert!(prompt.contains("Consignes que tu suis :\nTu es Nemos."));
         assert!(prompt.contains("Utilisateur :\nBonjour"));
         assert!(prompt.contains("Pièce jointe (image/png)"));
         assert!(prompt.contains("Réponds maintenant"));

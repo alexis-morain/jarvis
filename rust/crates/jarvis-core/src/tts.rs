@@ -500,7 +500,7 @@ where
     }
     if all_paused {
         return Spoken::Failed(json!({ "code": "allPaused", "status": 0,
-            "error": "Les modèles de voix sont en pause : ils ont atteint leur limite. Jarvis reprend la voix du système." }));
+            "error": "Les modèles de voix sont en pause : ils ont atteint leur limite. Nemos reprend la voix du système." }));
     }
     Spoken::Failed(json!({ "code": "noModel", "status": 0,
         "error": "Aucun modèle de voix n'est choisi. Choisis-en un dans Réglages > Choix des modèles." }))

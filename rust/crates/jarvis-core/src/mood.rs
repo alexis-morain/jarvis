@@ -316,7 +316,7 @@ pub fn parse(raw: &str) -> Value {
     json!({ "text": text.trim(), "mood": mood })
 }
 
-/// Added to Jarvis's orders only when the switch is on (Réglages > Général).
+/// Added to Nemos's orders only when the switch is on (Réglages > Général).
 pub fn prompt_section() -> &'static str {
     PROMPT
 }

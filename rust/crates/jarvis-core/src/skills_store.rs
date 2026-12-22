@@ -317,7 +317,7 @@ pub fn save(data_dir: &Path, input: &Value, old_id: &str) -> Value {
         let message = match reason {
             "link" => "Refusé : le savoir-faire contient une adresse web suspecte.",
             "invisible" => "Refusé : le savoir-faire contient des caractères invisibles.",
-            _ => "Refusé : le savoir-faire ressemble à une consigne pour contourner les règles de Jarvis.",
+            _ => "Refusé : le savoir-faire ressemble à une consigne pour contourner les règles de Nemos.",
         };
         return json!({ "error": message, "reason": reason });
     }
@@ -423,7 +423,7 @@ pub fn prompt_section(data_dir: &Path) -> String {
     }
     format!(
         "\n\nSES SAVOIR-FAIRE (procédures qu'il t'a apprises) : quand sa demande correspond à l'un d'eux, écris SEULEMENT la balise
-[[LIRE_SAVOIRFAIRE: nom]], sans rien d'autre : Jarvis te renverra aussitôt les étapes, puis tu réponds en les suivant. Ne parle jamais de la balise.{idx}"
+[[LIRE_SAVOIRFAIRE: nom]], sans rien d'autre : Nemos te renverra aussitôt les étapes, puis tu réponds en les suivant. Ne parle jamais de la balise.{idx}"
     )
 }
 

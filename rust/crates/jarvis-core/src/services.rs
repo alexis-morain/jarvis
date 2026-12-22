@@ -1,4 +1,4 @@
-// The services Jarvis connects in one click (services.js, #545): their official MCP server.
+// The services Nemos connects in one click (services.js, #545): their official MCP server.
 // The page only sends the id; the addresses stay here.
 
 pub const SERVICES: &[(&str, &str, &str)] = &[

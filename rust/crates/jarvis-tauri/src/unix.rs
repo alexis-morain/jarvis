@@ -36,14 +36,14 @@ pub fn from_id(id: isize) -> Win {
     Win(id)
 }
 
-/// The app window the user is on: not Jarvis's.
+/// The app window the user is on: not Nemos's.
 pub fn app_window(h: Win) -> Option<Win> {
     (h.0 != 0 && win::is_app(h) && win::pid(h) != std::process::id()).then_some(h)
 }
 
 static LAST: AtomicIsize = AtomicIsize::new(0);
 
-/// The window in front, or the last one used before Jarvis.
+/// The window in front, or the last one used before Nemos.
 pub fn target() -> Option<Win> {
     app_window(win::foreground()).or_else(|| {
         let h = Win(LAST.load(Ordering::Relaxed));

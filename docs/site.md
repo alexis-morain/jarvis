@@ -13,9 +13,7 @@ written under the table. Re-check the prices on the linked pages at every releas
 
 1. On GitHub: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
 2. Merge to `main`. The [Pages workflow](../.github/workflows/pages.yml) runs on every push to `main` that touches `site/**`, or by hand from the **Actions** tab (**Run workflow**).
-3. The site is then at `https://<owner>.github.io/jarvis/` (all links are relative, so it works under that sub-path).
-
-A custom domain is optional: **Settings > Pages > Custom domain**, plus a DNS record. Nothing in the repository depends on it.
+3. **Settings > Pages > Custom domain**: `nemos-suite.com`, with the DNS records GitHub asks for, then **Enforce HTTPS**. All links are relative, so the site also works under `<owner>.github.io/nemos-desktop/`.
 
 ## Before going public: fill in the placeholders
 
@@ -27,24 +25,11 @@ Yellow `[...]` markers in the HTML are placeholders for the publisher's personal
 
 Edit the HTML files directly (each text has a `data-l="fr"` and a `data-l="en"` version).
 
-## Should the repository move to a GitHub organization?
+## Address and organization
 
-Not required to publish the site. Trade-offs:
+The site is at **https://nemos-suite.com**, the code at **github.com/nemos-suite/nemos-desktop** (before: `jarvis-la-suite/jarvis`, and `vianmora/jarvis` at the start).
 
-**For**
-- A neutral address (`<org>.github.io/jarvis`, `github.com/<org>/jarvis`) instead of a personal account, more credible for a public tool and for SignPath/Microsoft Store listings.
-- Several maintainers, finer permissions, and the project survives a change of owner.
-- Pages, Sponsors and Actions settings are managed in one place.
-
-**Against**
-- Manual work and a short disruption: GitHub redirects the old repository URL, but the hard-coded links (README badges, `releases/latest/download/...`, the updater's releases API URL in `server.js`, the SignPath project and Store submission settings, the site) should be updated.
-- Existing installs check the old repository for updates: the redirect covers this for a while, but do not delete or reuse the old name.
-- Secrets, variables and environments must be checked after the transfer.
-
-**Manual steps if you decide to move**
-1. Create the organization (**github.com/organizations/plan**), free plan.
-2. In the repository: **Settings > General > Danger Zone > Transfer ownership** to the organization.
-3. Re-check **Settings > Pages**, Actions secrets/variables, branch protection and the SignPath / Microsoft Store configuration.
-4. Search the repository for `vianmora/jarvis` and update the links in a PR (README, `site/`, `docs/`, `rust/`, docs), then update the legal pages if the publisher changes.
-
-Recommendation: do it before the first public announcement, when few installs depend on the old URL.
+- GitHub redirects the old addresses as long as nobody takes the old names again: keep them.
+- The app asks for updates by the repository's number (`RELEASES_API` in [updater.rs](../rust/crates/jarvis-core/src/updater.rs)), so a rename never cuts it off. The addresses it accepts for a download are listed next to it.
+- Every release also publishes its files under their former names (`Jarvis-Setup.exe`…), for the versions up to 1.63 and the old links ([publish-release.sh](../.github/scripts/publish-release.sh)).
+- After a rename, check **Settings > Pages** (custom domain), the Actions secrets and variables, the branch protection, and the SignPath and Microsoft Store configuration.

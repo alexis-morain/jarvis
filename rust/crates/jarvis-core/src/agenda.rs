@@ -872,7 +872,7 @@ async fn download(url: &str) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let res = client
         .get(url)
-        .header("User-Agent", "Jarvis")
+        .header("User-Agent", "Nemos")
         .send()
         .await
         .map_err(|e| e.to_string())?;

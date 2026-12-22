@@ -1,4 +1,4 @@
-// Jarvis's shortcuts, from any window: hold to talk or dictate, double press for hands-free (#347, #349).
+// Nemos's shortcuts, from any window: hold to talk or dictate, double press for hands-free (#347, #349).
 // `keys` (hook.rs on Windows, grab.rs elsewhere) queues the keys; `Machine` decides, on its own thread, what they mean.
 // The shortcuts come from raccourcis.json, read again when it changes.
 
@@ -29,7 +29,7 @@ static HOLDING: AtomicBool = AtomicBool::new(false);
 static PAUSED: Mutex<Option<Instant>> = Mutex::new(None);
 /// The window dictated text goes to.
 static TARGET: Mutex<Option<isize>> = Mutex::new(None);
-/// Text is being dictated into an app: the sphere shows it even when Jarvis is open.
+/// Text is being dictated into an app: the sphere shows it even when Nemos is open.
 pub fn dictating() -> bool {
     CONTINUOUS.load(Ordering::Relaxed)
         || (HOLDING.load(Ordering::Relaxed) && TARGET.lock().unwrap().is_some())
@@ -129,7 +129,7 @@ struct Machine {
     combo: Option<Kind>,
     armed: Option<(Kind, Instant)>,
     holding: bool,
-    /// Another key was pressed with these: a Windows or app shortcut, not Jarvis.
+    /// Another key was pressed with these: a Windows or app shortcut, not Nemos.
     used: bool,
     last_tap: Option<Instant>,
 }
@@ -352,12 +352,12 @@ pub fn start(app: &AppHandle, data: PathBuf) {
     });
 }
 
-// ---- what Jarvis does ----
+// ---- what Nemos does ----
 
 enum Place {
     /// An app, or the Assistant's window: the text is typed there.
     App(Win),
-    /// Jarvis's own page writes in its focused field.
+    /// Nemos's own page writes in its focused field.
     Page,
     Nowhere,
 }
@@ -435,7 +435,7 @@ fn run(app: &AppHandle, fx: Fx) {
                     turns::broadcast("dictate-field");
                     turns::broadcast("dictate-start");
                 }
-                // talking to Jarvis; also when there is nowhere to write (desktop, taskbar)
+                // talking to Nemos; also when there is nowhere to write (desktop, taskbar)
                 _ => {
                     turns::broadcast("ptt-start");
                     ui::show_main(app);
@@ -445,7 +445,7 @@ fn run(app: &AppHandle, fx: Fx) {
     }
 }
 
-/// Posts to Jarvis's own server and waits; a failure is written in jarvis.log. Never on the main thread.
+/// Posts to Nemos's own server and waits; a failure is written in jarvis.log. Never on the main thread.
 pub fn post(app: &AppHandle, path: &str, body: &Value) {
     let url = format!("http://127.0.0.1:{}{path}", ui::port(app));
     let sent = tauri::async_runtime::block_on(
@@ -543,7 +543,7 @@ fn type_dictation(app: &AppHandle, text: &str, more: bool) -> bool {
     if text.is_empty() {
         return true;
     }
-    // the system does not let Jarvis type: the text is not lost, the user pastes it
+    // the system does not let Nemos type: the text is not lost, the user pastes it
     if win::prepare(true).is_err() {
         win::copy(app, text);
         return false;

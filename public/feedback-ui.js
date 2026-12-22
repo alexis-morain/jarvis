@@ -34,7 +34,7 @@
         say(j.error || "L'envoi a échoué. Réessaie plus tard.", true);
       }
     } catch (_) {
-      say("Impossible de joindre Jarvis. Réessaie dans un instant.", true);
+      say("Impossible de joindre Nemos. Réessaie dans un instant.", true);
     }
     btn.disabled = false;
   });

@@ -1,5 +1,5 @@
 // Minimal MCP client (mcp-client.js), Rust: stdio (a spawned command, one JSON-RPC message per line)
-// and streamable HTTP (JSON-RPC POSTs, answered in JSON or as a short event stream). Only what Jarvis
+// and streamable HTTP (JSON-RPC POSTs, answered in JSON or as a short event stream). Only what Nemos
 // needs: initialize, tools/list, tools/call. The server's own requests are refused, except ping.
 
 use std::collections::HashMap;
@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::oneshot;
 
-/// The protocol version Jarvis announces.
+/// The protocol version Nemos announces.
 pub const PROTOCOL: &str = "2025-06-18";
 
 #[derive(Debug, Clone)]

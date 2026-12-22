@@ -2,11 +2,11 @@
 
 *Français plus bas.*
 
-How decisions are made in Jarvis, and how a contributor becomes a maintainer. For how to run the project and write code, read [CONTRIBUTING.md](CONTRIBUTING.md).
+How decisions are made in Nemos, and how a contributor becomes a maintainer. For how to run the project and write code, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roles
 
-Jarvis is today maintained by one person (Vianney Morain), on free time. The roles below describe the real path, not a fiction: a role exists when someone holds it.
+Nemos is today maintained by one person (Vianney Morain), on free time. The roles below describe the real path, not a fiction: a role exists when someone holds it.
 
 | Role | What they do | What they can merge |
 |---|---|---|
@@ -50,11 +50,11 @@ Donations are optional and pay-what-you-want ([docs/funding.md](docs/funding.md)
 
 # Gouvernance
 
-Comment les décisions se prennent dans Jarvis, et comment un contributeur devient mainteneur. Pour le fonctionnement du projet et le code, lis [CONTRIBUTING.md](CONTRIBUTING.md).
+Comment les décisions se prennent dans Nemos, et comment un contributeur devient mainteneur. Pour le fonctionnement du projet et le code, lis [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Les rôles
 
-Jarvis est aujourd'hui maintenu par une seule personne (Vianney Morain), sur son temps libre. Les rôles ci-dessous décrivent le chemin réel, pas une fiction : un rôle existe quand quelqu'un l'occupe.
+Nemos est aujourd'hui maintenu par une seule personne (Vianney Morain), sur son temps libre. Les rôles ci-dessous décrivent le chemin réel, pas une fiction : un rôle existe quand quelqu'un l'occupe.
 
 | Rôle | Ce qu'il fait | Ce qu'il peut fusionner |
 |---|---|---|

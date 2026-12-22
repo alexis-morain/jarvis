@@ -77,7 +77,7 @@ async fn fetch(owner: &str, repo: &str, kind: &str) -> Result<Vec<Value>, String
     let res = reqwest::Client::new()
         .get(url)
         .header("Accept", "application/vnd.github+json")
-        .header("User-Agent", "Jarvis")
+        .header("User-Agent", "Nemos")
         .header("X-GitHub-Api-Version", "2022-11-28")
         .timeout(Duration::from_secs(10))
         .send()
@@ -186,12 +186,12 @@ mod tests {
 
     #[test]
     fn finds_the_repository_and_the_numbers() {
-        let ok = Some(("jarvis-la-suite".to_owned(), "jarvis".to_owned()));
+        let ok = Some(("nemos-suite".to_owned(), "nemos-desktop".to_owned()));
         for url in [
-            "https://github.com/jarvis-la-suite/jarvis.git",
-            "https://token@github.com/jarvis-la-suite/jarvis",
-            "git@github.com:jarvis-la-suite/jarvis.git",
-            "ssh://git@github.com/jarvis-la-suite/jarvis/",
+            "https://github.com/nemos-suite/nemos-desktop.git",
+            "https://token@github.com/nemos-suite/nemos-desktop",
+            "git@github.com:nemos-suite/nemos-desktop.git",
+            "ssh://git@github.com/nemos-suite/nemos-desktop/",
         ] {
             assert_eq!(parse_repo(url), ok, "{url}");
         }

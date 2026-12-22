@@ -1,4 +1,4 @@
-// Plain node check of #625 (session D): Jarvis speaks with the "Pour te parler" list through POST /api/tts, and falls
+// Plain node check of #625 (session D): Nemos speaks with the "Pour te parler" list through POST /api/tts, and falls
 // back to the system voice whenever the API cannot read the answer; the Assistant writes the words live when the
 // engine says it can. Run: node test/page-voice-live.js
 const assert = require("assert");
@@ -57,7 +57,7 @@ const audio = () => ({ ok: true, status: 200, headers: { get: () => "audio/mpeg"
   p = page(json(502, { error: "Le service de voix ne répond pas", system: true }));
   await p.speak("Bonjour");
   assert.strictEqual(p.calls.system, 1);
-  // Jarvis is not running
+  // Nemos is not running
   p = page(() => { throw new Error("offline"); });
   await p.speak("Bonjour");
   assert.strictEqual(p.calls.system, 1);

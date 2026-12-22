@@ -6,7 +6,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   const sentence = (connect) => T(connect.kind === "missing"
-    ? "Jarvis n'a pas encore accès à « " + connect.name + " ». Connecte-le, puis reprends ta demande."
+    ? "Nemos n'a pas encore accès à « " + connect.name + " ». Connecte-le, puis reprends ta demande."
     : "« " + connect.name + " » n'est pas connecté. Tu peux le reconnecter ou l'activer dans Réglages > Services.");
 
   // connect: { name, kind }; onOpen() opens the settings, onRetry() (optional) sends the request again

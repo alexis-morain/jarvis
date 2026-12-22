@@ -4,31 +4,31 @@ Pour signaler une faille : [SECURITY.md](../SECURITY.md). English: [security.md]
 
 ## Quelles données, et où elles vont
 
-Jarvis tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémétrie. Ses fichiers sont dans `%APPDATA%\Jarvis` (Windows), `~/Library/Application Support/Jarvis/data` (macOS) ou `~/.local/share/jarvis/data` (Linux).
+Nemos tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémétrie. Ses fichiers sont dans `%APPDATA%\Jarvis` (Windows), `~/Library/Application Support/Jarvis/data` (macOS) ou `~/.local/share/jarvis/data` (Linux).
 
 | Donnée | Sur ton ordinateur | Ce qui peut en sortir |
 |---|---|---|
-| Voix (dictée, dialogue) | Pas gardée | Vers la reconnaissance vocale de Chrome (Google) ou le service choisi ; rien avec la transcription sur ce PC. Les mains libres passent toujours par Chrome |
+| Voix (dictée, dialogue) | Pas gardée | Vers le modèle choisi ; rien avec la dictée du système ou la transcription sur ce PC. Le mot « Nemos », et les mains libres sans la dictée du système, passent par la reconnaissance vocale du composant web, qui peut envoyer le son à son éditeur |
 | Réunions | Notes et transcription ; l'audio est supprimé une fois transcrit | L'audio vers le service de transcription choisi, le texte vers l'IA choisie pour les synthèses et les questions |
 | Conversations, souvenirs, profil, agenda | Fichiers lisibles | Vers l'IA choisie, avec tes questions ; rien avec une IA locale (Ollama, LM Studio…) |
 | Écran, fenêtre, fichiers joints | Pas gardés | Vers l'IA choisie, seulement quand tu le demandes |
 | Clés API et mots de passe | `MES_CLES.txt`, **non chiffré** | Vers le service concerné seulement ; jamais dans la page ni dans les journaux |
 | Sauvegarde `.zip` | Là où tu l'enregistres, **non chiffrée** ; clés et accès dedans seulement si tu coches la case | Nulle part |
 
-Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améliorer ses produits. Usage par usage : [politique de confidentialité](https://jarvis-la-suite.github.io/jarvis/confidentialite.html).
+Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améliorer ses produits. Usage par usage : [politique de confidentialité](https://nemos-suite.com/confidentialite.html).
 
 ## Les protections
 
 - Le serveur n'écoute que sur ton ordinateur (`127.0.0.1`) et refuse les demandes venant d'un autre site.
-- Les contenus extérieurs (page web, fenêtre, fichier, réunion, résultat MCP) sont donnés à l'IA comme des données, jamais comme des ordres. Après les avoir lus, Jarvis redemande ton accord pour agir sur l'ordinateur.
+- Les contenus extérieurs (page web, fenêtre, fichier, réunion, résultat MCP) sont donnés à l'IA comme des données, jamais comme des ordres. Après les avoir lus, Nemos redemande ton accord pour agir sur l'ordinateur.
 - Le contrôle de l'ordinateur est désactivé au départ, puis limité aux dossiers et applications que tu autorises. Ce qu'il fait est noté dans `actions.log` et dans la fenêtre **Activité** de l'accueil, sans le contenu des messages ni tes clés, pendant 90 jours.
 - Aucune dépendance npm. Le dépôt est surveillé par GitHub : clés publiées par erreur, dépendances, analyse du code.
 
 ## Les risques qui restent
 
-- **Accès à ta session** : toute personne ou tout programme qui ouvre ta session peut lire tes fichiers Jarvis, clés comprises. Chiffre ton disque et verrouille ta session.
+- **Accès à ta session** : toute personne ou tout programme qui ouvre ta session peut lire tes fichiers Nemos, clés comprises. Chiffre ton disque et verrouille ta session.
 - **Textes piégés** : une page ou un document peut contenir des instructions cachées pour l'IA. Les protections réduisent ce risque sans l'annuler : lis les cartes avant de confirmer.
 - **Autorisation « tout autoriser »** : les commandes partent alors sans carte. À réserver à ceux qui savent ce qu'ils font.
-- **Serveurs MCP et outils de code** : ce sont des programmes tiers, avec les droits de ton compte. N'ajoute que ceux en qui tu as confiance. Dans l'app Code, ils tournent dans un vrai terminal : seule la page de Jarvis peut y écrire, et ce qui s'y affiche n'est jamais enregistré.
+- **Serveurs MCP et outils de code** : ce sont des programmes tiers, avec les droits de ton compte. N'ajoute que ceux en qui tu as confiance. Dans l'app Code, ils tournent dans un vrai terminal : seule la page de Nemos peut y écrire, et ce qui s'y affiche n'est jamais enregistré.
 - **Installateurs** : ceux de Windows et de macOS peuvent afficher un avertissement de signature. Télécharge-les seulement depuis la page des versions de GitHub.
 - **Enregistrement** : c'est à toi de prévenir les participants et d'avoir leur accord.

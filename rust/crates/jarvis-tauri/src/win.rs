@@ -39,7 +39,7 @@ use crate::actions::PrintError;
 use crate::screen::{encode, looks_blank, TEXT_MAX};
 use crate::ui;
 
-/// Marks the keys Jarvis sends, so its own keyboard hook ignores them.
+/// Marks the keys Nemos sends, so its own keyboard hook ignores them.
 pub const MARKER: usize = 0x4A52_5653;
 
 // ---- windows ----
@@ -137,14 +137,14 @@ pub fn exists(h: HWND) -> bool {
     !h.is_invalid() && unsafe { IsWindow(Some(h)).as_bool() }
 }
 
-/// The app window the user is on: not the desktop, the taskbar nor Jarvis.
+/// The app window the user is on: not the desktop, the taskbar nor Nemos.
 pub fn app_window(h: HWND) -> Option<HWND> {
     (!h.is_invalid() && !is_shell(h) && !is_desktop(h) && !is_ours(h)).then_some(h)
 }
 
 static LAST: AtomicIsize = AtomicIsize::new(0);
 
-/// The window in front, or the last one used before Jarvis when Jarvis (or the desktop) is in front.
+/// The window in front, or the last one used before Nemos when Nemos (or the desktop) is in front.
 pub fn target() -> Option<HWND> {
     app_window(foreground()).or_else(|| {
         let h = HWND(LAST.load(Ordering::Relaxed) as *mut c_void);
@@ -152,7 +152,7 @@ pub fn target() -> Option<HWND> {
     })
 }
 
-/// A no-op key: it lets Jarvis take the foreground, and hides the Start menu opened by the Windows key.
+/// A no-op key: it lets Nemos take the foreground, and hides the Start menu opened by the Windows key.
 pub fn mask_key() {
     send(&[
         key(0xE8, 0, KEYBD_EVENT_FLAGS(0)),
@@ -170,14 +170,14 @@ pub fn activate(h: HWND) {
     }
 }
 
-/// Brings one of Jarvis's windows to the front.
+/// Brings one of Nemos's windows to the front.
 pub fn front(w: &WebviewWindow) {
     if let Ok(h) = w.hwnd() {
         activate(h);
     }
 }
 
-/// One of Jarvis's windows is in front.
+/// One of Nemos's windows is in front.
 pub fn is_front(w: &WebviewWindow) -> bool {
     w.hwnd().is_ok_and(|h| h == foreground())
 }
@@ -247,7 +247,7 @@ fn covers(top: RECT, below: RECT) -> bool {
     w > 0 && h > 0 && w as f64 * h as f64 / area > 0.03
 }
 
-/// A capture tool covers everything while selecting: Jarvis stays, so that it can be captured.
+/// A capture tool covers everything while selecting: Nemos stays, so that it can be captured.
 const CAPTURE_TOOLS: [&str; 9] = [
     "snippingtool",
     "screenclippinghost",
@@ -262,7 +262,7 @@ const CAPTURE_TOOLS: [&str; 9] = [
 
 static WAS_ACTIVE: AtomicBool = AtomicBool::new(false);
 
-/// Every 400 ms: remembers the last app window, and minimises Jarvis once another window covers it.
+/// Every 400 ms: remembers the last app window, and minimises Nemos once another window covers it.
 pub fn watch(app: &AppHandle) {
     let fg = foreground();
     if let Some(h) = app_window(fg) {
@@ -954,7 +954,7 @@ pub fn clipboard(_app: &AppHandle) -> String {
 /// Only for a system that refuses `prepare`: never Windows.
 pub fn copy(_app: &AppHandle, _text: &str) {}
 
-/// Nothing to ask for on Windows: Jarvis may read and type at once.
+/// Nothing to ask for on Windows: Nemos may read and type at once.
 pub fn prepare(_typing: bool) -> Result<(), (&'static str, &'static str)> {
     Ok(())
 }

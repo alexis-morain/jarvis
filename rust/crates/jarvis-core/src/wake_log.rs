@@ -1,4 +1,4 @@
-// jarvis.log: the app's own log, one line per event, next to Jarvis.exe's own (never what was said).
+// jarvis.log: the app's own log, one line per event, next to Nemos.exe's own (never what was said).
 // Port of server.js `wakeLog`.
 
 use std::io::Write;

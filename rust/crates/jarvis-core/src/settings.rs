@@ -497,7 +497,7 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
     }
 
     // chains: what the file holds is kept (an older dictation list, the apps' old lists: #625), the
-    // lists Jarvis uses are written from the previous state, updated by the patch. The dictation list
+    // lists Nemos uses are written from the previous state, updated by the patch. The dictation list
     // is computed: a patch of it is ignored.
     let mut chains = raw
         .get("chains")

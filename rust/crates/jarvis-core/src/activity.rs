@@ -1,4 +1,4 @@
-// Activity (#507): what Jarvis and the agents did on this computer and outside, for the "Activité"
+// Activity (#507): what Nemos and the agents did on this computer and outside, for the "Activité"
 // window of the home page. One JSON line per action in activite.log: when, who, what, on what, how it
 // was allowed, how it ended. Never the content nor a key. Entries older than 90 days go, here and in
 // the two older journals (actions.log, agents.log). Port of activity.js.
@@ -102,7 +102,7 @@ pub fn add(data_dir: &Path, e: &Entry) {
     let agent = if e.agent.is_empty() {
         ACTING
             .try_with(|a| a.clone())
-            .unwrap_or_else(|_| "Jarvis".to_owned())
+            .unwrap_or_else(|_| "Nemos".to_owned())
     } else {
         e.agent.to_owned()
     };
@@ -275,7 +275,7 @@ mod tests {
                 target: "https://x.test/?q=secret",
                 auto: true,
                 status: "ok",
-                agent: "Jarvis",
+                agent: "Nemos",
             },
         );
         local(&d, "pc-commande", "Lister", "/tmp", "ok", "clic");

@@ -140,7 +140,7 @@ jobs:
           # GitHub closes an issue only when the PR that says "Closes #n" lands on main; feature PRs land on dev,
           # so this release PR repeats their closing keywords
           closes=$(for n in $prs; do gh pr view "$n" --json body --jq '.body // ""' 2>/dev/null || true; done \
-            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(jarvis-la-suite/jarvis)?#[0-9]+' \
+            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(nemos-suite/nemos-desktop|jarvis-la-suite/jarvis)?#[0-9]+' \
             | grep -oE '[0-9]+$' | sort -nu || true)
           {
             printf 'Automated release of dev commit %s (version %s). CI passed on the exact dev commit.\n\n' "$DEV_SHA" "$VERSION"
@@ -193,7 +193,7 @@ jobs:
           fi
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git tag -a "v$VERSION" "$merge_sha" -m "Jarvis $VERSION"
+          git tag -a "v$VERSION" "$merge_sha" -m "Nemos $VERSION"
           git push origin "refs/tags/v$VERSION"
           gh workflow run release.yml --ref "v$VERSION" -f publish=true
 

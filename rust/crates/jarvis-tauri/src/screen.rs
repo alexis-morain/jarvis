@@ -1,4 +1,4 @@
-// What Jarvis sees of a window, on every system: its picture and its text, never those of a sensitive one.
+// What Nemos sees of a window, on every system: its picture and its text, never those of a sensitive one.
 // win.rs, mac.rs or linux.rs finds the window and reads it.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -61,7 +61,7 @@ pub fn screenshot(app: &AppHandle, id: &str, target: Option<Win>) -> Value {
     }
 }
 
-/// Programs and titles Jarvis never reads.
+/// Programs and titles Nemos never reads.
 const BLOCKED_PROCESSES: [&str; 49] = [
     "keepass",
     "keepassxc",
@@ -138,8 +138,8 @@ pub fn blocked(app: &AppHandle, h: Win) -> Option<String> {
     {
         return Some(ui::l(
             app,
-            "Refusé : Jarvis ne lit ni n'écrit dans cette fenêtre (application sensible).",
-            "Refused: Jarvis never reads or types in this window (sensitive app).",
+            "Refusé : Nemos ne lit ni n'écrit dans cette fenêtre (application sensible).",
+            "Refused: Nemos never reads or types in this window (sensitive app).",
         ));
     }
     let t = win::title(h).to_lowercase();

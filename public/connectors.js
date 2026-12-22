@@ -1,4 +1,4 @@
-// Settings > Services (#545): the services connected to Jarvis, then the ones to connect (services-catalog.js).
+// Settings > Services (#545): the services connected to Nemos, then the ones to connect (services-catalog.js).
 // A service is connected once, for every app. Behind a card there is an MCP server (one click, or added by hand: mcp-ui.js)
 // or a connector (a mailbox, a channel's address: connectors-store.js). Secrets are never sent back by the server.
 (() => {
@@ -71,7 +71,7 @@
   function home() {
     screen();
     const top = el("div", "svc-head"), left = el("div"), q = el("input", "svc-search"), a = el("div"), b = el("div");
-    left.append(el("h3", "", "Services"), el("p", "muted", "Connecte un service une fois : toutes les apps de Jarvis peuvent s'en servir."));
+    left.append(el("h3", "", "Services"), el("p", "muted", "Connecte un service une fois : toutes les apps de Nemos peuvent s'en servir."));
     q.type = "search"; q.placeholder = t("Rechercher…"); q.value = query; q.setAttribute("aria-label", t("Rechercher un service"));
     top.append(left, q);
     root.append(top, a, b);
@@ -145,7 +145,7 @@
     const c = CATALOG[id];
     if (!c) return home();
     if (serverId || c.how === "login") return login(c, serverId);
-    if (c.how === "zapier") { login(CATALOG.zapier); return say("Ce service passe par Zapier : connecte Zapier, puis choisis-y ce que Jarvis peut utiliser."); }
+    if (c.how === "zapier") { login(CATALOG.zapier); return say("Ce service passe par Zapier : connecte Zapier, puis choisis-y ce que Nemos peut utiliser."); }
     head(id, c.name, !["mcp", "import", "email"].includes(id));
     const box = el("div", "svc-panel");
     root.append(box);
@@ -178,7 +178,7 @@
         await load();
         if (view !== now) return;
         service("m" + s.id);
-        return say("✓ C'est connecté. Toutes les apps de Jarvis peuvent s'en servir.");
+        return say("✓ C'est connecté. Toutes les apps de Nemos peuvent s'en servir.");
       }
     });
     box.append(el("p", "muted", "Une page de ce service s'ouvre dans ton navigateur. Tu acceptes, et c'est fini."), go);
@@ -213,7 +213,7 @@
     if (s.type === "brevo") return brevoPanel(box, true);
     const c = s.connector;
     if (c.type === "notion") {
-      box.append(el("p", "", "Cette clé sert seulement à ranger tes réunions et à créer des tâches. En un clic, Jarvis pourra aussi chercher, lire et compléter tes pages."));
+      box.append(el("p", "", "Cette clé sert seulement à ranger tes réunions et à créer des tâches. En un clic, Nemos pourra aussi chercher, lire et compléter tes pages."));
       box.append(btn("pill-btn primary", "Passer à la connexion en un clic", () => connect("notion")));
       toMeetings(box);
     } else if (c.type === "email") emailPanel(box, c);
@@ -352,7 +352,7 @@
     const desc = own(el("textarea")); desc.rows = 3; desc.value = c.description || "";
     if (hook) desc.placeholder = t("Exemple : quand je demande d'ajouter une tâche. Champs : titre, échéance (AAAA-MM-JJ), projet.");
     const method = el("select"); method.append(new Option(t("POST (les informations dans le corps, en JSON)"), "POST"), new Option(t("GET (les informations dans l'adresse)"), "GET")); method.value = c.method || "POST";
-    box.append(ol, field("Adresse du webhook", url), field("Quand Jarvis doit-il s'en servir ?", desc));
+    box.append(ol, field("Adresse du webhook", url), field("Quand Nemos doit-il s'en servir ?", desc));
     if (hook) { box.append(field("Méthode", method)); if (window.richSelect) window.richSelect(method); }
     box.append(btn("pill-btn primary svc-save", c.id ? "Enregistrer" : "Connecter", () => {
       if (!url.value.trim() && !c.hasUrl) return say("Colle d'abord l'adresse.", true);

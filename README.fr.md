@@ -1,130 +1,150 @@
 <div align="center">
 
-<img src="docs/screenshots/sphere.png" alt="Jarvis" width="200">
+<img src="docs/screenshots/sphere.png" alt="Nemos" width="160">
 
-# Jarvis
+# Nemos Desktop
 
-**Prise de notes et synthèse de réunion, sans bot dans la visio**
+### Ton IA, tes données, tes règles.
 
-Jarvis écoute la réunion depuis ton ordinateur, note qui a dit quoi, et propose un compte rendu clair à la fin
+L'assistant personnel et le preneur de notes de réunion qui remplacent les apps d'IA qui n'ont aucune raison de ranger ta vie sur leur cloud.<br>
+Gratuit et open source, c'est l'alternative à Granola, à Skydive (OpenAI) et à Duet. Aucun compte à créer : viens avec tes clés d'API, ton abonnement Claude ou ChatGPT, ou un modèle qui tourne chez toi.
 
-<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
+<a href="https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Le projet Jarvis est complètement gratuit, à considérer comme un commun numérique. Il est développé sur mon temps libre, pour un usage personnel, je le mets à disposition de tous.
+<a href="https://github.com/nemos-suite/nemos-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/nemos-suite/nemos-desktop?color=6c3fe8&label=version" alt="Dernière version"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-6c3fe8" alt="Licence MIT"></a>
+<img src="https://img.shields.io/badge/donn%C3%A9es-sur%20ton%20disque-2ea44f" alt="Données sur ton disque">
 
-Fonctionne avec Zoom, Meet, Teams… et même en présentiel ! Tes notes sont enregistrées sur ton ordinateur, avec les bons réglages d'IA, tu peux compter sur une totale confidentialité ([où vont tes données](#où-vont-tes-données))
-
-
-
-[Read in English](README.md)
+[Les six apps](#six-apps-sur-ton-ordinateur) · [Démarrer](#démarrer) · [Où vont tes données](#où-vont-tes-données) · [La suite Nemos](#la-suite-nemos) · [Questions](#questions) · [Site](https://nemos-suite.com) · [Read in English](README.md)
 
 </div>
 
-![Des notes de réunion complétées par Jarvis à partir de la transcription](docs/screenshots/note.png)
+<p align="center">
+  <img src="docs/screenshots/fr/home.png" width="760" alt="L'accueil : les six apps (Réunion, Dialogue, Focus, Assistant, Dictée, Code) et les agents">
+</p>
 
-## Écouter ou prendre des notes : tu n'as plus à choisir
+## Pourquoi en local ?
 
-En réunion, tu fais deux choses à la fois. Tu écoutes, tu réponds, tu réfléchis… et tu essaies d'écrire.
-Résultat : soit tu notes et tu décroches, soit tu suis et tes notes ont des trous.
-Après, il faut encore une demi-heure pour remettre tout ça au propre, retrouver qui a promis quoi, et envoyer le compte rendu.
+Avec la plupart des outils d'IA, tes réunions clients et ce que tu dictes dans la journée finissent sur les serveurs d'une poignée de grands groupes, dans un compte que tu ne contrôles pas. Le jour où l'un d'eux change ses prix ou ses conditions, ton historique est chez lui.
 
-Les outils qui font ça pour toi envoient souvent un **robot dans l'appel** : « Assistant de prise de notes a rejoint la réunion ».
-Ça refroidit tes interlocuteurs, certaines entreprises le bloquent, ça ne marche pas autour d'une table, et ça coûte vite 15 à 30 € par mois.
+Nemos range tout sur ton disque et te laisse choisir qui réfléchit : un modèle sur ton PC avec Ollama, un hébergeur français comme Scaleway, Mistral, OpenAI, Anthropic, ou Gemini si tu veux commencer sans payer. Tu peux changer d'avis demain, tes notes et tes souvenirs ne bougent pas.
 
-**Jarvis fait autrement.** Il tourne sur ton ordinateur et écoute ce que tu entends déjà : ton micro et le son de ton PC.
-Personne de plus dans la réunion. Tu restes avec les gens, Jarvis s'occupe du reste.
+Depuis la version 1.61, l'application est écrite en Rust et n'a plus besoin de Chrome pour s'afficher.
 
-## Pour qui ?
+## Six apps, sur ton ordinateur
 
-Pour toutes celles et ceux dont les journées sont faites de rendez-vous :
+| App | Ce qu'elle fait | À la place de |
+|---|---|---|
+| **Réunion** | Écoute ta visio depuis ton ordinateur (ou la table, en présentiel), sépare ta voix de celle des autres et complète tes notes à la fin. Aucun bot ne rejoint l'appel. | Granola, Otter, Fireflies |
+| **Assistant** | Regarde la fenêtre où tu travailles pour t'aider à répondre ou à rédiger. Si tu actives le contrôle de l'ordinateur, Nemos ouvre aussi tes applis, remplit des champs et clique sur les boutons. | Skydive, Duet |
+| **Dictée** | Maintiens un raccourci (Ctrl + Windows sous Windows) dans n'importe quelle appli et parle ; le texte arrive nettoyé de ses « euh ». | Wispr Flow |
+| **Dialogue** | Le chat, à l'écrit ou à la voix. Il peut consulter tes réunions, ton agenda et les outils que tu as branchés. | ChatGPT, Claude |
+| **Code** | Pilote Claude Code, Codex, OpenCode, Vibe ou Antigravity dans tes dossiers, avec un vrai terminal. | Jongler entre trois fenêtres |
+| **Focus** | Découpe ta tâche en petites étapes et lance le chrono. | Un minuteur et un post-it |
 
-- **Indépendants, consultants, coachs** : tu enchaînes les clients, tu veux être pleinement présent et retrouver ce qui s'est dit la dernière fois.
-- **Managers et chefs de projet** : réunions d'équipe, points individuels, comités. Les décisions et les tâches ne se perdent plus.
-- **Commerciaux et recruteurs** : chaque appel finit avec un compte rendu propre, prêt à coller dans ton CRM ou ton Notion.
-- **Associations, élus, étudiants** : un compte rendu de réunion sans désigner de secrétaire de séance.
+Chaque app a son usage, et tu peux très bien n'en ouvrir qu'une. Elles partagent les services que tu branches une seule fois : Notion, Slack, Teams, Discord, Google Chat, Brevo, ta messagerie, Google Agenda. Pour tout le reste, il y a les webhooks et les plugins MCP, que Nemos sait récupérer depuis Claude Desktop, Claude Code, ChatGPT ou Mistral Vibe.
 
-## Ce que ça change pour toi
+Tu peux aussi créer tes agents, chacun avec son rôle et ses outils.
 
-| Avant | Avec Jarvis |
-|---|---|
-| Tu écris pendant que l'autre parle, et tu perds le fil | Tu regardes la personne, tu notes juste trois mots-clés si tu veux |
-| Des notes à trous, que toi seul peux relire | Un compte rendu clair : décisions, prochaines étapes, qui fait quoi |
-| 30 minutes de mise au propre après chaque réunion | Un clic sur **Améliorer mes notes** quand tu raccroches |
-| « Qu'est-ce qu'on avait décidé, déjà ? » | Tu poses la question à Jarvis, il retrouve la réponse dans tes réunions |
-| Un robot inconnu dans la liste des participants | Personne de plus dans l'appel |
-| Un abonnement de plus | Gratuit |
+## Réunion, sans bot dans l'appel
 
-## Comment ça marche
+La plupart des outils de notes envoient un robot dans la visio, et tout le monde voit « Assistant de prise de notes a rejoint la réunion ». Nemos écoute ce que tu entends déjà : ton micro pour toi, le son de ton PC pour les autres. Ça marche donc avec Zoom, Meet, Teams, un appel WhatsApp, et autour d'une vraie table avec le seul micro de ton portable.
 
-1. **Lance une note** au début de la réunion, en un clic depuis ton agenda ou avec **+ Nouvelle note**.
-   Jarvis enregistre deux pistes : ton micro (toi) et le son de ton ordinateur (les autres). Ça marche avec n'importe quelle application de visio, et en face à face avec le seul micro.
-2. **Reste dans la conversation.** La transcription s'écrit en direct, en distinguant les personnes qui parlent.
-   Si tu veux, tape quelques mots-clés : Jarvis s'en servira pour savoir ce qui compte pour toi.
-3. **À la fin, clique sur Améliorer mes notes.** Jarvis complète tes notes avec la transcription, selon le modèle de ton choix
-   (réunion, point client, séance de coaching, entretien découverte… ou le tien). Ce qui vient de toi reste en noir, ce qu'il ajoute est en gris.
-4. **Partage en un clic** : vers Notion, Slack, Teams, Discord, Google Chat, par e-mail ou vers ton CRM. Jarvis te propose aussi les tâches à créer.
+Pendant la réunion, note trois mots si tu veux. Quand tu raccroches, **Améliorer mes notes** remplit le compte rendu : ce que tu as écrit reste en foncé, ce que l'IA ajoute depuis la transcription apparaît en gris.
+
+<p align="center">
+  <img src="docs/screenshots/fr/note.png" width="760" alt="Notes de réunion améliorées : ce que tu as écrit reste foncé, ce que l'IA ajoute est en gris">
+</p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/notes-home.png" alt="Les prochaines réunions et les notes passées"><br><b>Toutes tes réunions au même endroit</b> : les prochaines depuis ton agenda, les passées avec leurs notes.</td>
-<td width="50%"><img src="docs/screenshots/transcript.png" alt="Transcription en direct d'une réunion"><br><b>Une transcription en direct</b>, que tu peux chercher, copier ou interroger.</td>
+<td width="50%"><img src="docs/screenshots/fr/transcript.png" alt="Transcription d'une réunion"><br>La transcription, à fouiller ou à interroger.</td>
+<td width="50%"><img src="docs/screenshots/fr/chat.png" alt="Réponse à une question sur la réunion du matin"><br>« On a décidé quoi avec l'Atelier Lumen ? », posé dans Dialogue le lendemain.</td>
 </tr>
 </table>
 
-## Exemple : tes rendez-vous clients deviennent ton contenu
+Tu choisis le modèle de compte rendu (point client, séance de coaching, entretien découverte, ou le tien), puis tu l'envoies vers Notion, Slack, Teams ou par mail.
 
-Camille est coach. Elle enchaîne les séances et lance une note Jarvis à chaque rendez-vous.
+Comme personne ne voit de robot dans la liste des participants, c'est à toi de prévenir : dis au début que tu prends des notes avec Nemos, et demande si ça va. Dans beaucoup de pays c'est obligatoire, et partout c'est la moindre des politesses.
 
-- **Pendant la séance**, elle écoute vraiment, sans écrire. Jarvis garde tout, mot pour mot.
-- **Après**, elle a créé son propre modèle de synthèse avec une rubrique **« Verbatims »** : à chaque compte rendu, Jarvis relève les phrases exactes de sa cliente,
-  ses mots pour dire ce qui la bloque, ce qu'elle veut, ce qui a changé.
-- **En fin de mois**, elle demande à Jarvis : « Quels mots mes clientes utilisent-elles pour parler de leur manque de confiance ? »
-  Il les retrouve dans ses réunions, et elle s'en sert pour écrire ses posts LinkedIn et Instagram, avec les mots de ses clientes plutôt que son jargon.
+<details>
+<summary><b>Une idée pour les coachs : réutiliser les mots de tes clients</b></summary>
 
-Ses clientes se reconnaissent dans ses posts, parce que ce sont leurs propres mots.
-Le même principe marche pour une page de vente, une newsletter ou un argumentaire commercial.
-*(Garde les verbatims anonymes, et demande l'accord de tes clients avant de les citer.)*
+<br>
 
-## Sans robot, mais pas en cachette
+Imagine Camille, coach. Son modèle de compte rendu a une rubrique « Verbatims », où Nemos relève à chaque séance les mots exacts de sa cliente. En fin de mois, elle demande dans Dialogue : « Quels mots mes clientes utilisent pour parler de leur manque de confiance ? » Elle récupère leurs formulations, et ses posts LinkedIn parlent comme ses clientes plutôt que comme un manuel de coaching.
 
-Jarvis n'apparaît pas dans la liste des participants. C'est plus confortable pour tout le monde, mais ça veut dire que c'est à toi de prévenir.
-**Dis simplement en début de réunion que tu prends des notes avec Jarvis**, et demande leur accord : dans beaucoup de pays, c'est obligatoire.
+Garde les verbatims anonymes, et demande l'accord avant de citer quelqu'un.
 
-Ce qui se passe avec le son : chaque minute d'audio est transcrite, puis **effacée aussitôt** de ton ordinateur. Il ne reste que le texte, enregistré chez toi.
-Par défaut, l'audio est transcrit par Gemini (Google) ; avec une clé gratuite, Google peut l'utiliser pour améliorer ses produits.
-Pour des échanges confidentiels, mets **Ce PC** en tête de la transcription (**Réglages > Intelligence artificielle**) : l'audio de tes réunions ne quitte plus ton ordinateur. Le détail, usage par usage, est juste en dessous.
+</details>
+
+## Un assistant qui demande avant d'agir
+
+Le contrôle de l'ordinateur est coupé tant que tu ne l'actives pas, et au départ Nemos te demande ton accord pour chaque action. Il ne touche qu'aux applis et aux dossiers que tu as autorisés, jamais aux mots de passe, aux paiements ni aux installations. **Ctrl + Alt + Échap** arrête tout.
+
+Tu peux ensuite lui lâcher la bride, action par action. L'écran Activité garde 90 jours de ce qu'il a fait.
+
+## Démarrer
+
+Télécharge l'application avec le bouton de ton système, puis laisse-toi guider : langue (il y en a 12), modèles, micro et raccourcis. Gemini est proposé en premier parce qu'il est gratuit avec un compte Google ; un abonnement Claude ou ChatGPT déjà connecté sur ton ordinateur marche aussi. Commence ensuite par Réunion à ton prochain rendez-vous, ou par Dictée si tu veux juste essayer.
+
+Petit avertissement : l'application n'est pas encore signée, donc Windows et macOS te mettent en garde au premier lancement.
+
+<details>
+<summary><b>Passer les avertissements, et ce qui change sur Mac et Linux</b></summary>
+
+<br>
+
+- **Windows** : clique sur **Installer**. Si Windows dit qu'il a protégé ton PC, clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+- **Mac** : glisse **Nemos Desktop** dans **Applications** et ouvre-le. Quand macOS dit qu'il ne peut pas le vérifier, clique sur **OK**, ouvre **Réglages Système > Confidentialité et sécurité** et clique sur **Ouvrir quand même** (sur macOS 14 ou avant : clic droit sur Nemos Desktop, puis **Ouvrir**).
+- **Linux** (Ubuntu, Debian, Mint) : double-clique sur le fichier et clique sur **Installer**, ou tape `sudo apt install ./Nemos-Desktop-Linux-x64.deb`. Pour un Raspberry Pi ou un portable ARM, prends le [paquet arm64](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Linux-arm64.deb).
+- **Autres Linux** (Fedora, Arch) : [construis l'application depuis les sources](CONTRIBUTING.md#run-from-source).
+
+Windows est le système le mieux rodé. Sur Mac, les raccourcis, la dictée dans les autres applis et le contrôle de l'ordinateur sont arrivés récemment et je n'ai pas de Mac pour les essayer : [dis-moi ce qui coince](https://github.com/nemos-suite/nemos-desktop/issues/new/choose). Sous Linux avec Wayland, les raccourcis ne marchent que dans la fenêtre de l'application.
+
+Le pas à pas complet est dans le [guide d'utilisation](docs/user-guide-fr.md).
+
+</details>
 
 ## Où vont tes données
 
-Jarvis n'a pas de serveur à lui et tu n'as pas de compte à créer. Tes notes, tes transcriptions, tes conversations, ce que Jarvis a retenu sur toi et tes clés
-sont enregistrés **sur ton ordinateur**, et nulle part ailleurs.
+Tes notes, transcriptions, conversations, souvenirs et clés restent sur ton ordinateur. Nemos n'a pas de serveur qui les reçoit.
 
-Au premier lancement, tu ajoutes une IA (Gemini, gratuite, est proposée en premier). Dans **Réglages > Intelligence artificielle**, tu en ajoutes d'autres et tu ranges
-leurs modèles pour chaque usage : si l'un atteint sa limite, Jarvis passe au suivant. L'encadré « Où vont tes données » résume tout. Voici ce qui part, et où :
+Ce qui sort, c'est ce que tu envoies à l'IA que tu as choisie. Avec une clé Gemini gratuite, Google peut s'en servir pour améliorer ses produits ; pour une réunion confidentielle, choisis autre chose.
 
-| Quand tu… | Ce qui part | Où ça part | Ce que tu peux choisir |
+Pour tout garder chez toi, prends **Ce PC** pour la transcription et **Ollama** pour la conversation. Il faut un ordinateur assez récent, et les réponses seront plus lentes qu'en ligne.
+
+<details>
+<summary><b>Le détail, usage par usage</b></summary>
+
+<br>
+
+| Quand tu… | Ce qui part | Où ça part | Pour que rien ne sorte |
 |---|---|---|---|
-| **Dictes** (Ctrl + Windows maintenus) | Le son de ta voix | Selon ton choix : **ton ordinateur** (rien ne sort), ou le service choisi (Gemini par défaut), **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway en France, Mistral en Europe, OpenAI…) | Le moteur de dictée |
-| **Parles en mode mains libres ou dis « Jarvis »** | Le son de ta voix | L'engin de dictée que tu as choisi | Écrire au clavier, ou maintenir Ctrl + Windows pour passer par ton moteur de dictée |
-| **Discutes avec Jarvis, améliores tes notes, poses une question sur une réunion** | Ta question, avec ton profil, tes souvenirs, tes rendez-vous à venir et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut. Rien ne sort **seulement avec Ollama**, une IA qui tourne sur ton ordinateur | Ollama (Jarvis s'y connecte tout seul s'il tourne déjà), Scaleway (France), Mistral (Europe), OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Infomaniak, hébergé en Suisse) |
-| **Enregistres une réunion** | L'audio, une minute à la fois, effacé dès qu'il est transcrit | Selon ton choix : **Gemini (Google)** par défaut, **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway, Mistral, OpenAI…). Chaque note indique où son audio a été transcrit | Le moteur de transcription |
-| **Relies ton agenda** | Rien de tes notes : Jarvis lit ton agenda | Google Agenda, par ton lien secret iCal | Ne pas relier d'agenda |
-| **Partages une note ou confirmes une action** | Ce que tu as choisi d'envoyer, après ton clic | Le service que tu as branché : Notion, Slack, Teams, Discord, Google Chat, ta messagerie, Brevo ou ton webhook | Rien ne part tant que tu n'as pas cliqué sur **Envoyer** ou **Confirmer** |
+| **Dictes** | Le son de ta voix | Le modèle choisi dans **Pour t'écouter** | **Ce PC**, ou l'outil de dictée de Windows ou macOS |
+| **Enregistres une réunion** | L'audio, effacé de ton ordinateur dès qu'il est transcrit | Le modèle choisi ; chaque note indique lequel a servi | **Ce PC** |
+| **Discutes, améliores tes notes, interroges une réunion** | Ta question avec ton profil, tes souvenirs, tes rendez-vous et des extraits de tes notes ; pour un compte rendu, tes notes et la transcription | L'IA choisie | **Ollama**, ou un autre modèle qui tourne sur ton ordinateur |
+| **Montres une fenêtre à l'Assistant** | Une capture de cette fenêtre, avec ta question | L'IA choisie | Un modèle local capable de lire les images |
+| **Utilises un plugin MCP** | Les paramètres de l'outil ; son résultat part ensuite à l'IA choisie | Le serveur MCP que tu as ajouté | Un serveur MCP local |
+| **Relies ton agenda** | Rien : Nemos le lit | Google Agenda, par ton lien secret iCal | Ne pas le relier |
+| **Partages une note** | Ce que tu as choisi d'envoyer | Le service que tu as branché | Ne pas cliquer sur **Envoyer** |
 
-**Ce PC** (le moteur de transcription de Jarvis, à installer dans **Réglages > Intelligence artificielle**) transcrit ta dictée et tes réunions sans rien envoyer. La conversation et les synthèses ne restent chez toi qu'avec Ollama :
-si tu choisis Gemini ou Scaleway pour te répondre, elles partent chez eux. La première fois, Jarvis télécharge le moteur de transcription (depuis GitHub) et son modèle (depuis Hugging Face) ; rien sur toi n'est envoyé.
+L'application demande aussi à GitHub, sans rien dire de toi, s'il existe une mise à jour. Tu peux couper ça dans **Réglages > Général**.
 
-Pour vérifier les mises à jour, Jarvis pose aussi une question anonyme à GitHub (ni clé, ni note). Tu peux la couper dans **Réglages > Général**.
+</details>
 
-**Avec une clé Gemini gratuite, Google peut utiliser ce que tu lui envoies pour améliorer ses produits.** Pour des sujets sensibles, transcris sur ton ordinateur,
-prends une clé payante, ou n'enregistre pas.
+## Combien ça coûte
 
-## Combien ça coûte ?
+L'application est gratuite, sans version bridée. Tu ne paies que l'IA que tu branches, si elle est payante, et tu la paies directement à son fournisseur.
 
-Jarvis est gratuit ; seuls les services d'IA que tu branches peuvent être payants. Montants en dollars, relevés en décembre 2026 aux adresses publiques de chaque
+<details>
+<summary><b>Le prix d'une heure de réunion, par fournisseur</b></summary>
+
+<br>
+
+Montants en dollars, relevés en décembre 2026 aux adresses publiques de chaque
 fournisseur ([Gemini](https://ai.google.dev/gemini-api/docs/pricing), [Groq](https://console.groq.com/docs/models), [Mistral](https://mistral.ai/pricing/api/),
-[OpenAI](https://developers.openai.com/api/docs/pricing), [Claude](https://claude.com/pricing), [ChatGPT](https://chatgpt.com/pricing/)) — à revérifier à chaque
-changement de prix, les tarifs bougent souvent.
+[OpenAI](https://developers.openai.com/api/docs/pricing), [Claude](https://claude.com/pricing), [ChatGPT](https://chatgpt.com/pricing/)) ; les tarifs bougent souvent, vérifie avant de t'y fier.
 
 | Fournisseur | 1 h de réunion | Une journée de dialogue |
 |---|---|---|
@@ -142,94 +162,36 @@ changement de prix, les tarifs bougent souvent.
 d'introduction de `gemini-3.8-flash` (0,75 $ / 3,75 $ le million de tokens), double à partir de janvier 2027. Groq transcrit gratuitement dans la limite de ses quotas
 quotidiens. Claude ne transcrit pas l'audio : la transcription passe par un autre service (Groq ici, 0,04 $). Les abonnements se paient au mois : utilisés tous les
 jours, ils reviennent à ≈ 0,65 $ par jour. Sur ton ordinateur (Ollama pour répondre, Ce PC pour transcrire), l'électricité d'une heure de transcription revient à
-≈ 0,05–0,10 $ (0,3 kWh) ; le prix de l'ordinateur n'est pas compté. Les quotas gratuits et les modèles par défaut évoluent : Jarvis en utilise d'autres si l'un
+≈ 0,05–0,10 $ (0,3 kWh) ; le prix de l'ordinateur n'est pas compté. Les quotas gratuits et les modèles par défaut évoluent : Nemos en utilise d'autres si l'un
 atteint sa limite.
 
-## Et en plus, un assistant vocal
+</details>
 
-Entre deux réunions, Jarvis reste à portée de voix :
+## La suite Nemos
 
-- **Parle-lui comme à quelqu'un** : maintiens **Ctrl + Windows**, pose ta question, relâche. Il répond à voix haute.
-- **La dictée reste la dictée** : dans Notes, maintiens **Ctrl + Windows** pour écrire dans la note ouverte. Maintiens **Ctrl** et appuie **deux fois sur Windows** dans une autre appli ou dans Notes pour dicter en continu jusqu'au prochain appui sur Ctrl + Windows ; dans Dialogue, le même double appui active le mode mains libres.
-- **Prépare tes réunions** : connecte ton agenda Google, il te prévient quand un rendez-vous commence et ouvre la note au bon moment.
-- **Retrouve tout** : « qu'est-ce qu'on a décidé à ma dernière réunion avec Marc ? »
-- **Dicte n'importe où** : dans un e-mail, Notion, Word…
-- **Bonus, le mode focus** : dis sur quoi tu veux travailler, Jarvis découpe la tâche en petites étapes et lance un minuteur.
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/dialog.png" alt="Une discussion avec Jarvis sur les rendez-vous du jour"></td>
-<td width="50%"><img src="docs/screenshots/agenda.png" alt="L'agenda avec les prochains rendez-vous"></td>
-</tr>
-</table>
-
-Jarvis parle **10 langues** : français, anglais, espagnol, portugais, russe, chinois mandarin, japonais, hindi, bengali et arabe. Tes notes de réunion suivent la langue choisie.
-
-## Démarrer en trois étapes
-
-1. **Télécharge Jarvis** avec le bouton de ton ordinateur, plus haut, et ouvre le fichier.
-   - **Windows** : clique sur **Installer**. Windows peut dire qu'il a protégé ton PC, parce que Jarvis n'est pas signé par une grande entreprise : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
-   - **Mac** : fais glisser **Jarvis** dans **Applications**, puis ouvre-le. La première fois, macOS dit qu'il ne peut pas vérifier Jarvis, parce que Jarvis n'est pas signé par Apple :
-     clique sur **OK**, ouvre **Réglages Système > Confidentialité et sécurité**, descends et clique sur **Ouvrir quand même** à côté de Jarvis (sur macOS 14 ou plus ancien : clic droit sur Jarvis > **Ouvrir**).
-   - **Linux** (Ubuntu, Debian, Mint…) : double-clique sur le fichier et clique sur **Installer** (ou tape `sudo apt install ./Jarvis-Linux-x64.deb`).
-     Pour un Raspberry Pi ou un portable ARM, prends le [paquet arm64](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
-2. **Ouvre Jarvis**. Un petit guide t'accompagne : ta langue, ta première IA (Gemini, gratuite avec ton compte Google, ou une autre : Ollama sur ton ordinateur, Mistral, OpenAI…),
-   ton micro et un essai de la voix.
-3. **Prends ta première note** : passe en mode **Notes** et clique sur **+ Nouvelle note** à ta prochaine réunion.
-
-C'est tout : Jarvis apporte tout ce dont il a besoin (ni Node.js, ni Chrome : l'appli affiche sa propre fenêtre).
-La reconnaissance vocale passe par l'IA que tu as choisie (Gemini par défaut) ou par la dictée de ton système.
-Sous Windows, Jarvis démarre ensuite avec ton PC et attend discrètement près de l'horloge.
-Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](docs/user-guide-fr.md).
-
-## Sur macOS ou Linux
-
-**Les réunions s'enregistrent aussi sur Mac et Linux** (ton micro et le son de l'ordinateur). Sur Mac et Linux, tu peux aussi écrire tes notes,
-les faire mettre au propre par Jarvis, les partager, et utiliser l'assistant vocal (en cliquant sur la sphère ou en disant « Jarvis »), l'agenda et le mode focus.
-Pas encore là non plus : la dictée dans les autres applis et le partage d'écran. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
-
-**Autres distributions Linux** (Fedora, Arch…) : le `.deb` est pour Debian et Ubuntu ; ailleurs, [construis l'appli depuis les sources](CONTRIBUTING.md#run-from-source)
-(`cargo tauri build`), ou lance le moteur seul avec `cargo run -p jarvis-server`.
+Nemos Desktop est le premier morceau d'une suite plus large, et le seul que tu peux installer aujourd'hui. Memory (ton second cerveau), Cloud (facultatif et auto-hébergeable) et Mobile sont prévus ; la [page de l'organisation](https://github.com/nemos-suite) dit où en est chacun. La règle qui ne changera pas : Desktop marche sans Cloud.
 
 ## Questions
 
 **C'est vraiment gratuit ?**
-Oui. Par défaut, Jarvis utilise une clé Gemini gratuite de Google pour transcrire et résumer, et ton engin de dictée. Transcrire sur ton ordinateur est gratuit aussi ;
-l'hébergement en France est payant à l'usage, facturé par le fournisseur. La clé Gemini gratuite a des limites par jour :
-si l'une est atteinte pendant une réunion, l'audio est gardé et la transcription reprend toute seule plus tard.
+Oui. La clé Gemini gratuite a quand même ses limites et ses jours de surcharge : si elle cale en pleine réunion, Nemos garde l'audio et reprend la transcription plus tard, ou passe au modèle suivant de ta liste.
 
-**Ça marche avec quelles visios ?**
-Toutes : Zoom, Google Meet, Microsoft Teams, Webex, WhatsApp, un appel téléphonique sur ton ordinateur… Jarvis écoute le son de ton PC, pas l'application.
-En face à face, il suffit du micro de ton ordinateur.
+**Mon abonnement Claude ou ChatGPT suffit ?**
+Pour discuter et résumer, oui, à condition d'avoir Claude Code ou Codex connecté sur ton ordinateur. Avec l'abonnement Claude, une réponse peut prendre plus de dix secondes, c'est [un chantier ouvert](https://github.com/nemos-suite/nemos-desktop/issues/574). Pour transcrire, il te faut un autre modèle ou **Ce PC**.
 
-**Les autres participants le voient ?**
-Non, aucun robot ne rejoint l'appel. C'est pour ça qu'il faut les prévenir toi-même et demander leur accord.
+**J'utilisais Jarvis, je dois faire quelque chose ?**
+Installe Nemos Desktop : il remplace Jarvis et retrouve tes notes, tes réglages et tes clés. Le dossier de données garde son ancien nom (`Jarvis`), c'est normal. Sur Mac, mets l'ancienne application à la Corbeille toi-même.
 
-**Où vont mes données ?**
-Tes notes, tes transcriptions et tes clés restent sur ton ordinateur. Par défaut, l'audio des réunions passe par Gemini et ta voix par l'IA que tu as choisie (Google).
-Avec **Ce PC** en tête des listes, ta dictée et tes réunions ne sortent plus ; la conversation aussi, si tu utilises Ollama.
-Le détail est dans [Où vont tes données](#où-vont-tes-données).
-
-**Je peux utiliser une autre IA ?**
-Oui : Google (Gemini), OpenAI, Anthropic (Claude), Mistral AI, Groq, OpenRouter, Ollama sur ton ordinateur, ou un service compatible OpenAI (Scaleway en France, Infomaniak en Suisse…).
-Dans **Réglages > Intelligence artificielle**, tu ranges leurs modèles pour la dictée, la transcription et la conversation ; Jarvis passe tout seul au suivant quand l'un atteint sa limite.
-
-![Choisir l'IA dans les réglages](docs/screenshots/settings.png)
-
-**Faut-il savoir coder ?**
-Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, lis [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais). Pour savoir quoi faire cette semaine : [ROADMAP.md](ROADMAP.md). Les rôles et le chemin pour devenir mainteneur sont dans [GOVERNANCE.md](GOVERNANCE.md).
+**Il faut savoir coder ?**
+Non. Si tu es curieux de voir comment c'est fait, [CONTRIBUTING.md](CONTRIBUTING.md) t'attend ; [ROADMAP.md](ROADMAP.md) dit par où commencer et [GOVERNANCE.md](GOVERNANCE.md) qui décide de quoi.
 
 **Quelque chose ne marche pas ?**
-[Ouvre une issue](https://github.com/jarvis-la-suite/jarvis/issues/new/choose) et décris ce qui s'est passé.
+[Ouvre une issue](https://github.com/nemos-suite/nemos-desktop/issues/new/choose) en racontant ce qui s'est passé.
 
-## Soutenir Jarvis
+## Soutenir Nemos
 
-Jarvis est gratuit et open source, et le restera. S'il te fait gagner du temps et que tu veux aider à le faire vivre, tu peux faire un don facultatif à prix libre (tu choisis le montant, même petit) : [Soutenir Jarvis](docs/funding.md). En parler autour de toi ou mettre une étoile au projet aide tout autant.
+Je construis Nemos sur mon temps libre, d'abord pour m'en servir moi-même, et je le partage comme un commun numérique. S'il te fait gagner du temps, tu peux laisser un [don à prix libre](docs/funding.md). Une étoile sur GitHub ou un mot à un collègue aide autant.
 
-## Licence
+---
 
-Libre et gratuit, sous [licence MIT](LICENSE). Icônes : [Lucide](https://lucide.dev) (licence ISC).
-
-## Signature du code
-
-Signature gratuite de l'installateur Windows fournie par [SignPath.io](https://about.signpath.io/), certificat de la [SignPath Foundation](https://signpath.org/) (en cours de mise en place). Voir la [politique de signature](docs/code-signing-policy.md) (en anglais).
+<sub>[Licence MIT](LICENSE) · Icônes [Lucide](https://lucide.dev) (ISC) · Signature de code gratuite par [SignPath.io](https://about.signpath.io/), certificat de la [SignPath Foundation](https://signpath.org/) (en cours de mise en place), voir la [politique de signature](docs/code-signing-policy.md).</sub>

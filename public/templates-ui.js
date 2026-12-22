@@ -11,7 +11,7 @@
     name.textContent = t.name;
     const tag = document.createElement("span");
     tag.className = "tpl-tag";
-    tag.textContent = t.builtin ? (t.modified ? "modèle de Jarvis, modifié" : "modèle de Jarvis") : "ton modèle";
+    tag.textContent = t.builtin ? (t.modified ? "modèle de Nemos, modifié" : "modèle de Nemos") : "ton modèle";
     sum.append(name, tag);
     const nameIn = document.createElement("input");
     nameIn.type = "text"; nameIn.value = t.name; nameIn.maxLength = 80; nameIn.setAttribute("aria-label", "Nom du modèle");
@@ -59,7 +59,7 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
 
   window.loadTemplates = async () => {

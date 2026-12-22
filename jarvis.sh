@@ -1,12 +1,12 @@
 #!/bin/sh
-# Jarvis launcher for Linux and macOS (Windows uses Jarvis.exe, the same Tauri app).
-#   jarvis.sh               start the engine if needed, then open the Jarvis window
+# Nemos launcher for Linux and macOS (Windows uses Nemos.exe, the same Tauri app).
+#   jarvis.sh               start the engine if needed, then open the Nemos window
 #   jarvis.sh --background  start the engine only (used when the computer starts)
 #   jarvis.sh --window      open the window only (the engine must already run)
 #   jarvis.sh --toggle      turn hands-free mode on or off (bind it to a keyboard shortcut)
 #   jarvis.sh --stop        stop the engine
 # The window is the Tauri app (jarvis-tauri), which embeds the server; the engine alone is
-# jarvis-server, for a computer that starts Jarvis without a window.
+# jarvis-server, for a computer that starts Nemos without a window.
 set -u
 
 APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -31,16 +31,16 @@ find_bin() {
 }
 
 SERVER=$(find_bin jarvis-server || true)
-WINDOW=$(find_bin jarvis-tauri || find_bin Jarvis || true)
+WINDOW=$(find_bin jarvis-tauri || find_bin Nemos || find_bin Jarvis || true)
 
 say() { printf '%s\n' "$*" >&2; }
 
 notify() {
   say "$1"
   if [ "$OS" = mac ]; then
-    osascript -e "display dialog \"$1\" with title \"Jarvis\" buttons {\"OK\"} default button 1" >/dev/null 2>&1 || true
+    osascript -e "display dialog \"$1\" with title \"Nemos\" buttons {\"OK\"} default button 1" >/dev/null 2>&1 || true
   elif command -v notify-send >/dev/null 2>&1; then
-    notify-send "Jarvis" "$1" >/dev/null 2>&1 || true
+    notify-send "Nemos" "$1" >/dev/null 2>&1 || true
   fi
 }
 
@@ -54,7 +54,7 @@ port_open() {
 
 start_server() {
   port_open && return 0
-  [ -n "$SERVER" ] || { notify "The Jarvis engine is missing. Reinstall Jarvis."; return 1; }
+  [ -n "$SERVER" ] || { notify "The Nemos engine is missing. Reinstall Nemos."; return 1; }
   mkdir -p "$DATA_DIR" "$STATE_DIR"
   [ -f "$LOG_FILE" ] && [ "$(wc -c <"$LOG_FILE")" -gt 500000 ] && rm -f "$LOG_FILE"
   (JARVIS_DATA="$DATA_DIR" JARVIS_PORT="$PORT" nohup "$SERVER" >>"$LOG_FILE" 2>&1 & echo $! >"$PID_FILE")
@@ -64,14 +64,14 @@ start_server() {
     sleep 0.2
     i=$((i + 1))
   done
-  notify "The Jarvis engine didn't start. Details are in $LOG_FILE"
+  notify "The Nemos engine didn't start. Details are in $LOG_FILE"
   return 1
 }
 
 open_window() {
   if [ -z "$WINDOW" ]; then
     # no app binary: fall back to the system browser (voice needs Chrome or Edge there)
-    say "The Jarvis window is missing: opening the page in your browser instead."
+    say "The Nemos window is missing: opening the page in your browser instead."
     if [ "$OS" = mac ]; then open "$URL"; else xdg-open "$URL" >/dev/null 2>&1 & fi
     return 0
   fi

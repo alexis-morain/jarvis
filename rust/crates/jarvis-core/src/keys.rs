@@ -57,7 +57,7 @@ pub fn save_key(data_dir: &Path, name: &str, value: &str) {
     if !replaced {
         if text.trim().is_empty() {
             out = vec![
-                "# Clés de Jarvis — fichier privé".to_owned(),
+                "# Clés de Nemos — fichier privé".to_owned(),
                 format!("{name}={value}"),
             ];
         } else {

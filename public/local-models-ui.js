@@ -13,8 +13,8 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
       const d = await r.json().catch(() => ({}));
-      return r.ok || d.error ? d : { error: "Impossible de joindre le moteur de Jarvis." };
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+      return r.ok || d.error ? d : { error: "Impossible de joindre le moteur de Nemos." };
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
   const say = (text, cls = "warn") => { note = { text, cls }; };
   async function act(what, body, ok) {
@@ -63,7 +63,7 @@
 
   function setup(s) {
     const out = [];
-    const STEPS = { download: "Téléchargement d'Ollama… tu peux continuer pendant ce temps.", check: "Vérification de la signature…", window: "Suis les étapes dans la fenêtre d'installation d'Ollama.", start: "Jarvis attend qu'Ollama démarre…" };
+    const STEPS = { download: "Téléchargement d'Ollama… tu peux continuer pendant ce temps.", check: "Vérification de la signature…", window: "Suis les étapes dans la fenêtre d'installation d'Ollama.", start: "Nemos attend qu'Ollama démarre…" };
     if (s.step) { out.push(el("p", "muted small", STEPS[s.step])); if (s.step === "download") out.push(meter(s.percent)); return out; }
     out.push(el("p", "muted small", "Ollama fait tourner des IA sur ton ordinateur, gratuitement et sans internet. Il n'est pas installé, ou il est fermé."));
     const line = el("div", "row"), a = el("a", "", "Page officielle d'Ollama");

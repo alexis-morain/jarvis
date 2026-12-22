@@ -1,4 +1,4 @@
-// The keys, on macOS and Linux (X11): the system hands over the shortcuts Jarvis asked for, and nothing else.
+// The keys, on macOS and Linux (X11): the system hands over the shortcuts Nemos asked for, and nothing else.
 // They need a key besides Ctrl, Alt, Shift and the Windows or Command one (jarvis-core's shortcuts.rs).
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -102,7 +102,7 @@ pub fn really_down(vk: u32) -> bool {
     win::pressed(vk) || (vk == WIN && win::pressed(WIN_RIGHT))
 }
 
-/// Waits for the user to touch the mouse or press Escape twice, for as long as `on`. Jarvis never moves the mouse.
+/// Waits for the user to touch the mouse or press Escape twice, for as long as `on`. Nemos never moves the mouse.
 pub fn wait_touch(_app: &AppHandle, on: impl Fn() -> bool) -> Option<&'static str> {
     let (x0, y0) = win::mouse();
     let (mut escape, mut was_down): (Option<Instant>, bool) = (None, false);

@@ -23,8 +23,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Jarvis version
-      description: Settings > About, or Windows Settings > Apps > Jarvis.
+      label: Nemos version
+      description: Settings > About, or Windows Settings > Apps > Nemos Desktop.
       placeholder: 1.15.0
   - type: dropdown
     id: provider

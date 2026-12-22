@@ -231,7 +231,7 @@ function showView(v) {
   for (const [id, on] of [["view-notes", notes], ["view-dialog", view === "dialog"], ["view-code", view === "code"], ["home-btn", view === "home"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
   if (view !== "home") localStorage.setItem("jarvis.view", view);
   if (window.reportView) window.reportView();
-  // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
+  // No continuous listening outside Dialogue, or Nemos would answer the meeting or the dictation.
   if (view !== "dialog" && listenMode === "handsfree") toggleHandsFree();
   if (notes && !openNote) showHome();
 }
@@ -376,7 +376,7 @@ async function newNote(info, record) {
     note = await (await fetch("/api/meeting/new", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(info),
     })).json();
-  } catch (_) { return alert("Impossible de joindre le moteur de Jarvis."); }
+  } catch (_) { return alert("Impossible de joindre le moteur de Nemos."); }
   showNote(note);
   if (record) startRecording();
   (note.title ? editor : $("note-title")).focus();
@@ -535,7 +535,7 @@ function insertIntoMeetingNote(text) {
   const meetingNoteOpen = () => document.documentElement.dataset.view === "notes" && !!openNote && !$("note-view").hidden;
   window.insertDictation = (text) => { if (meetingNoteOpen()) insertIntoMeetingNote(text); };
   window.canDictateIntoNote = meetingNoteOpen;
-  // The view, still reported for an older Jarvis.exe that routes Ctrl + Windows by it (since #347 it sends dictate-field).
+  // The view, still reported for an older Nemos.exe that routes Ctrl + Windows by it (since #347 it sends dictate-field).
   window.reportView = () => {
     const view = window.canDictateIntoNote() ? "notes" : "dialog";
     fetch("/api/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ view }), signal: AbortSignal.timeout(5000) }).catch(() => {});
@@ -581,7 +581,7 @@ async function startRecording() {
     else if (r.notice) $("rec-msg").textContent = r.notice;
     if (!r.error && listenMode === "handsfree") toggleHandsFree();
   } catch (_) {
-    $("rec-msg").textContent = "Impossible de joindre le moteur de Jarvis.";
+    $("rec-msg").textContent = "Impossible de joindre le moteur de Nemos.";
   }
 }
 $("rec-start").addEventListener("click", startRecording);
@@ -690,7 +690,7 @@ liveBtn.type = "button";
 liveBtn.id = "tr-live";
 liveBtn.className = "tr-live";
 liveBtn.hidden = true;
-liveBtn.title = "Transcription en direct : le texte apparaît pendant que les gens parlent, puis la transcription par morceaux le remplace. Si le direct ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.";
+liveBtn.title = "Transcription en direct : le texte apparaît pendant que les gens parlent, puis la transcription par morceaux le remplace. Si le direct ne suit pas, Nemos revient aux morceaux de 15 à 30 secondes.";
 $("tr-copy").before(liveBtn);
 function renderLiveToggle() {
   const on = !!recState.liveMode;
@@ -795,7 +795,7 @@ function renderTranscript(jump) {
     bubble.append(head);
     for (const s of segs) bubble.append(segmentPart(s));
     if (!me) {
-      // a person, never Jarvis's sphere: someone else is talking (#554)
+      // a person, never Nemos's sphere: someone else is talking (#554)
       const av = document.createElement("span");
       av.className = "tseg-avatar";
       av.setAttribute("aria-hidden", "true");
@@ -905,8 +905,8 @@ function renderTranscriptStatus() {
   else if (p) t = `Transcription en cours… (${p} extrait${p > 1 ? "s" : ""} en attente)`;
   else if (rec && recState.live && recState.stream) t = "En direct : le texte apparaît pendant que les gens parlent, puis la transcription le remplace.";
   else if (rec && recState.live) t = "En direct : le texte apparaît quelques secondes après avoir été dit.";
-  else if (rec && recState.liveFallback === "stream") t = "Le direct s'est coupé : Jarvis continue par morceaux de 15 à 30 secondes, sans perte d'audio.";
-  else if (rec && recState.liveFallback) t = "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.";
+  else if (rec && recState.liveFallback === "stream") t = "Le direct s'est coupé : Nemos continue par morceaux de 15 à 30 secondes, sans perte d'audio.";
+  else if (rec && recState.liveFallback) t = "Le direct ne suivait plus : Nemos est revenu aux morceaux de 15 à 30 secondes.";
   else if (rec) t = "Le texte apparaît 15 à 30 secondes après avoir été dit.";
   else if (!(openNote.transcript || []).length && openNote.chunks) t = "Aucune parole transcrite.";
   $("transcript-status").textContent = t;
@@ -951,7 +951,7 @@ function renderAnswers() {
     d.className = "msg " + m.role;
     if (m.role === "assistant") { d.classList.add("md"); d.innerHTML = mdToHtml(m.text); } else d.textContent = m.text;
     box.appendChild(d);
-    if (m.cards) box.append(...m.cards);   // what Jarvis proposes to keep, with its state
+    if (m.cards) box.append(...m.cards);   // what Nemos proposes to keep, with its state
   }
   $("note-answers").hidden = !askHistory.length;
   box.scrollTop = box.scrollHeight;
@@ -972,14 +972,14 @@ $("note-ask").addEventListener("submit", async (e) => {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1).map(({ role, text }) => ({ role, text })), agentId: meetingPicker ? meetingPicker.value : "" }),
     })).json();
-  } catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
+  } catch (_) { r = { error: "Impossible de joindre le moteur de Nemos." }; }
   askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse.",
     cards: window.learnCard ? (r.learn || []).map(window.learnCard) : [] };
   renderAnswers();
   for (const l of r.learned || []) window.notifyLearned(l);
 });
 
-// "Jarvis, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
+// "Nemos, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
 // agentId (#313): the agent called by its name answers here; empty means the meeting's own choice.
 window.askMeeting = async (q, agentId = "") => {
   if (!openNote) {
@@ -992,7 +992,7 @@ window.askMeeting = async (q, agentId = "") => {
   $("note-ask").requestSubmit();
 };
 
-// Jarvis opens a meeting from the Dialogue ([[OUVRIR_APP]], #313): true when the note opened.
+// Nemos opens a meeting from the Dialogue ([[OUVRIR_APP]], #313): true when the note opened.
 window.openMeeting = async (id) => {
   try {
     const r = await fetch("/api/meeting/" + encodeURIComponent(id));
@@ -1069,7 +1069,7 @@ function renderSummary() {
   if (gen) {
     body.hidden = false;
     body.innerHTML = '<div class="summary-skel"><i></i><i></i><i></i><i></i></div>';
-    $("summary-msg").textContent = "Jarvis rédige la synthèse…";
+    $("summary-msg").textContent = "Nemos rédige la synthèse…";
   } else {
     body.innerHTML = has ? mdToHtml(openNote.summary) : "";
     if (has) markMine(body, openNote.notes);
@@ -1362,7 +1362,7 @@ async function copyNote(kind) {
           if (mine !== seq) return;
           for (const o of r.options || []) if (!optOf(f, o.id)) f.options.push(o);
           drawList(r.error || "");
-        } catch (_) { if (mine === seq) drawList("Impossible de joindre le moteur de Jarvis."); }
+        } catch (_) { if (mine === seq) drawList("Impossible de joindre le moteur de Nemos."); }
       }, 350);
     }
     q.addEventListener("focus", () => drawList());
@@ -1467,7 +1467,7 @@ async function copyNote(kind) {
       const r = await (await fetch("/api/connectors/" + encodeURIComponent(notionId) + "/options" + (force ? "?refresh=1" : ""))).json();
       if (r.error) { msg.className = "np-msg warn"; msg.textContent = r.error; return false; }
       opts = r;
-    } catch (_) { msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; return false; }
+    } catch (_) { msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; return false; }
     buildFields();
     const fmt = (d) => d ? new Date(d).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: d.length > 10 ? "2-digit" : undefined, minute: d.length > 10 ? "2-digit" : undefined }) + " · " : "";
     const ms = $("np-meeting");
@@ -1502,7 +1502,7 @@ async function copyNote(kind) {
       b.addEventListener("click", onClick);
       items.append(b);
     };
-    // connected, but Jarvis does not know where to file the meetings yet
+    // connected, but Nemos does not know where to file the meetings yet
     if (toChoose) add(toChoose.name, "Choisir ta base de réunions", () => { close(); window.openAppSettings("reunion"); });
     for (const c of all) {
       if (c.type === "email") add(c.name, "Envoyer les notes améliorées aux participants", () => { close(); window.openMailComposer && window.openMailComposer(openNote, c.id); });
@@ -1548,8 +1548,8 @@ async function copyNote(kind) {
     sendView("tool");
     $("sv-tool-title").textContent = c.name;
     $("sv-tool-hint").textContent = c.type !== "webhook"
-      ? "Jarvis publie le titre, la date et les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
-      : "Jarvis envoie à ce webhook le titre, la date, les participants, les notes améliorées, tes notes et la transcription.";
+      ? "Nemos publie le titre, la date et les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
+      : "Nemos envoie à ce webhook le titre, la date, les participants, les notes améliorées, tes notes et la transcription.";
     $("sv-tool-send").disabled = false;
   }
   $("sv-tool-send").addEventListener("click", async () => {
@@ -1565,7 +1565,7 @@ async function copyNote(kind) {
       msg.className = r.error ? "np-msg warn" : "np-msg ok";
       msg.textContent = r.error ? r.error : "✓ " + (r.message || "Envoyé.");
       if (r.error) send.disabled = false;
-    } catch (_) { msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; send.disabled = false; }
+    } catch (_) { msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; send.disabled = false; }
   });
   $("np-refresh").addEventListener("click", async () => { if (await load(true)) { guess(openNote); showExported(openNote); } });
   $("np-url").addEventListener("input", () => { if ($("np-url").value.trim()) $("np-meeting").value = ""; });
@@ -1590,7 +1590,7 @@ async function copyNote(kind) {
       showExported(openNote);
       msg.firstChild.textContent = r.updated ? "✓ Réunion complétée dans Notion · " : "✓ Réunion créée dans Notion · ";
     } catch (_) {
-      msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis.";
+      msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Nemos.";
     } finally { send.disabled = false; }
   });
   pop.addEventListener("click", (e) => e.stopPropagation());

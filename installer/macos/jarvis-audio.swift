@@ -1,4 +1,4 @@
-// jarvis-audio: records one audio track for Jarvis on macOS and writes it to stdout as 16 kHz mono 16-bit PCM.
+// jarvis-audio: records one audio track for Nemos on macOS and writes it to stdout as 16 kHz mono 16-bit PCM.
 //   jarvis-audio mic      the default microphone
 //   jarvis-audio system   the sound the computer plays (ScreenCaptureKit, macOS 13 or later)
 // Problems go to stderr as one line "<code>: <details>", read by recorder.js. It stops when killed or when stdout closes.
@@ -22,7 +22,7 @@ func fail(_ code: String, _ detail: String = "") -> Never {
 func emit(_ buffer: AVAudioPCMBuffer) {
     guard let p = buffer.int16ChannelData, buffer.frameLength > 0 else { return }
     let data = Data(bytes: p[0], count: Int(buffer.frameLength) * 2)
-    // Jarvis has stopped listening: nothing left to do.
+    // Nemos has stopped listening: nothing left to do.
     do { try out.write(contentsOf: data) } catch { exit(0) }
 }
 

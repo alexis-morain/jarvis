@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#fcfbff" />
   <link rel="icon" href="/icon-192.png" />
-  <title>Jarvis</title>
+  <title>Nemos</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/style.css" />
 </head>
@@ -14,7 +14,7 @@
 
   <!-- donation call, at most once every 6 months (#352, donate.js): a bar across the top of the window, not a card -->
   <div id="donate-banner" class="donate-bar" role="note" hidden>
-    <span class="donate-text"><strong>Jarvis te rend service ?</strong> Jarvis est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.</span>
+    <span class="donate-text"><strong>Nemos te rend service ?</strong> Nemos est gratuit et open source, et le restera. Si tu le peux, un don à prix libre aide à le faire vivre.</span>
     <button type="button" id="donate-go" class="pill-btn primary">Soutenir</button>
     <button type="button" id="donate-later" class="link-btn">Plus tard</button>
     <button type="button" id="donate-x" class="tip-x" aria-label="Fermer">&times;</button>
@@ -22,7 +22,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="view-switch" role="navigation" aria-label="Mode de Jarvis">
+      <div class="view-switch" role="navigation" aria-label="Mode de Nemos">
         <button type="button" id="view-notes" class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
         <button type="button" id="view-dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
         <button type="button" id="view-code" title="Code"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Code</span></button>
@@ -89,18 +89,18 @@
         <circle cx="200" cy="200" r="190" class="hud-ring" />
         <circle cx="200" cy="200" r="190" class="hud-arc" pathLength="2000" />
       </svg>
-      <canvas id="orb" aria-label="Jarvis"></canvas>
+      <canvas id="orb" aria-label="Nemos"></canvas>
       <button id="orb-btn" class="orb-btn" aria-label="Activer le mode mains libres"></button>
       <div class="orb-tools">
-        <button type="button" id="help-btn" class="orb-tool orb-help-btn" title="Comment parler à Jarvis" aria-label="Comment parler à Jarvis" aria-expanded="false" aria-controls="hotkey-help">?</button>
-        <button type="button" id="mute-btn" class="orb-tool" title="Couper la voix de Jarvis" aria-label="Couper la voix de Jarvis" aria-pressed="false"><svg class="ic-sound" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="ic-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
+        <button type="button" id="help-btn" class="orb-tool orb-help-btn" title="Comment parler à Nemos" aria-label="Comment parler à Nemos" aria-expanded="false" aria-controls="hotkey-help">?</button>
+        <button type="button" id="mute-btn" class="orb-tool" title="Couper la voix de Nemos" aria-label="Couper la voix de Nemos" aria-pressed="false"><svg class="ic-sound" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="ic-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
       </div>
       <div id="hotkey-help" class="orb-help" role="note"><p class="orb-help-now"></p><ul class="orb-help-keys"></ul><p class="orb-help-more">« nouvelle session » : repartir de zéro</p><p class="orb-help-more muted">Pour changer ces touches : Réglages &gt; Voix &gt; Raccourcis clavier.</p></div>
     </div>
 
     <p id="status" class="status"></p>
     <p id="interim" class="interim"></p>
-    <p id="wake-badge" class="wake-badge" hidden title="Jarvis écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Jarvis »</p>
+    <p id="wake-badge" class="wake-badge" hidden title="Nemos écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Nemos »</p>
 
     <!-- Agent picker (#311): who answers here. -->
     <div id="agent-picker-bar" class="agent-picker-bar"></div>
@@ -110,9 +110,9 @@
     <div class="composer-wrap">
     <p id="edit-hint" class="edit-hint muted small" hidden><span>Tu modifies ta dernière question : l'ancienne sera retirée de la conversation.</span> <button type="button" id="edit-cancel" class="link-btn">Ne pas modifier</button></p>
     <form id="text-form" class="composer bar-pill" autocomplete="off">
-      <button type="button" id="composer-mic" class="bar-circle" title="Mode mains libres (parler à Jarvis)" aria-label="Mode mains libres"><svg class="ic-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
-      <input id="text-input" type="text" placeholder="Écris à Jarvis…" />
-      <button type="button" id="composer-screen" class="bar-icon" title="Montrer mon écran à Jarvis (la fenêtre que tu utilisais juste avant)" aria-label="Montrer mon écran à Jarvis"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><circle cx="12" cy="10" r="2.2"/></svg></button>
+      <button type="button" id="composer-mic" class="bar-circle" title="Mode mains libres (parler à Nemos)" aria-label="Mode mains libres"><svg class="ic-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
+      <input id="text-input" type="text" placeholder="Écris à Nemos…" />
+      <button type="button" id="composer-screen" class="bar-icon" title="Montrer mon écran à Nemos (la fenêtre que tu utilisais juste avant)" aria-label="Montrer mon écran à Nemos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><circle cx="12" cy="10" r="2.2"/></svg></button>
       <button type="button" id="composer-tune" class="bar-icon" title="Réglages de la discussion" aria-label="Réglages de la discussion" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></button>
       <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
     </form>
@@ -198,7 +198,7 @@
                   <div id="np-existing" hidden>
                     <label>Réunion préparée<select id="np-meeting"></select></label>
                     <label>ou colle son lien Notion<input id="np-url" type="url" placeholder="https://www.notion.so/…" autocomplete="off" /></label>
-                    <p class="np-hint">Jarvis y ajoute la synthèse, tes notes et la transcription, et complète les champs choisis ci-dessous.</p>
+                    <p class="np-hint">Nemos y ajoute la synthèse, tes notes et la transcription, et complète les champs choisis ci-dessous.</p>
                   </div>
                   <div id="np-fields"></div>
                   <div class="np-actions">
@@ -324,7 +324,7 @@
             <div class="code-more-list">
               <button type="button" id="code-open">Ouvrir dans une fenêtre à part</button>
               <button type="button" id="code-stop">Arrêter l'outil de code</button>
-              <button type="button" id="code-forget">Retirer cette session de Jarvis</button>
+              <button type="button" id="code-forget">Retirer cette session de Nemos</button>
             </div>
           </details>
         </div>
@@ -400,7 +400,7 @@
       <input id="feedback-email" type="email" maxlength="200" placeholder="Ton e-mail (facultatif)" aria-label="Ton e-mail (facultatif)" autocomplete="off">
       <button type="submit" id="feedback-send" class="pill-btn primary">Envoyer</button>
       <p id="feedback-status" class="muted" role="status" aria-live="polite"></p>
-      <p class="muted">Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.</p>
+      <p class="muted">Seul ce que tu écris ici est envoyé, avec la version de Nemos et ton système.</p>
     </form>
     </div>
     <button type="button" id="dict-btn" class="side-settings side-dict" title="Dictionnaire : mots à reconnaître et raccourcis texte" aria-controls="dictionary" aria-haspopup="dialog">
@@ -476,10 +476,10 @@
       <button type="button" id="dict-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="dict-title">Dictionnaire</h2>
       <h3>Mots à reconnaître</h3>
-      <p class="muted small">Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.</p>
-      <textarea id="dict-words" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Jarvis, Notion, RGPD"></textarea>
+      <p class="muted small">Noms, outils, acronymes que Nemos doit toujours bien écrire en dictée et en réunion. Un mot par ligne.</p>
+      <textarea id="dict-words" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Nemos, Notion, RGPD"></textarea>
       <h3>Raccourcis texte</h3>
-      <p class="muted small">Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.</p>
+      <p class="muted small">Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Nemos le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.</p>
       <div id="dict-snippets" class="dict-snippets"></div>
       <button type="button" id="dict-add" class="btn-ghost small">+ Ajouter un raccourci</button>
       <p id="dict-msg" class="muted small" role="status"></p>
@@ -494,7 +494,7 @@
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="code-settings-title">
       <button type="button" class="icon-btn modal-x" id="code-settings-x" aria-label="Fermer">×</button>
       <h2 id="code-settings-title">Réglages de l'app Code</h2>
-      <p class="muted small">Les outils de code (Claude Code, OpenCode, Antigravity, Vibe CLI…) s'installent à part ; ajoute ici ceux que tu veux utiliser dans Jarvis.</p>
+      <p class="muted small">Les outils de code (Claude Code, OpenCode, Antigravity, Vibe CLI…) s'installent à part ; ajoute ici ceux que tu veux utiliser dans Nemos.</p>
       <p id="code-settings-error" class="code-load-error small" hidden></p>
       <div id="code-harness-list" class="code-harness-list"></div>
       <button type="button" id="code-harness-add" class="pill-btn">+ Ajouter un outil de code</button>
@@ -510,7 +510,7 @@
       <h2 id="agents-title">Agents</h2>
       <div id="agents-list-view">
         <div id="agents-own">
-        <p class="muted">Un agent, c'est Jarvis avec une consigne, des outils et des déclencheurs à toi : un bouton, un mot-clé, une heure, la fin d'une réunion… Quand personne n'est devant l'écran, il n'agit jamais : ce qu'il propose attend ta confirmation.</p>
+        <p class="muted">Un agent, c'est Nemos avec une consigne, des outils et des déclencheurs à toi : un bouton, un mot-clé, une heure, la fin d'une réunion… Quand personne n'est devant l'écran, il n'agit jamais : ce qu'il propose attend ta confirmation.</p>
         <ul id="agents-list" class="tools-list" aria-label="Agents"></ul>
         <div class="row"><span id="agents-msg" class="warn"></span><button type="button" id="agents-new" class="pill-btn primary">+ Nouvel agent</button></div>
         <p class="muted small">Journal : agents.log, dans le dossier des données.</p>
@@ -519,13 +519,13 @@
         <div id="casq-block" class="casq-block">
           <div id="casq-view">
             <h3>Skills</h3>
-            <p class="muted small">Un skill est une expertise que Jarvis ou un agent prend au besoin : SEO, marketing, relecture…</p>
+            <p class="muted small">Un skill est une expertise que Nemos ou un agent prend au besoin : SEO, marketing, relecture…</p>
             <ul id="casq-list" class="tools-list" aria-label="Skills"></ul>
             <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-import" class="pill-btn">Importer des .md (Claude)</button><button type="button" id="casq-scan" class="pill-btn">Chercher dans Claude Code</button><button type="button" id="casq-new" class="pill-btn primary">+ Ajouter un skill</button></div>
             <input type="file" id="casq-import-files" multiple accept=".md,.markdown,text/markdown" hidden />
           </div>
           <div id="casq-claude" hidden>
-            <p class="muted small">Skills trouvés dans ~/.claude (Claude Code) : coche ceux à importer, Jarvis les lit sans les modifier.</p>
+            <p class="muted small">Skills trouvés dans ~/.claude (Claude Code) : coche ceux à importer, Nemos les lit sans les modifier.</p>
             <ul id="casq-claude-list" class="tools-list" aria-label="Skills de Claude Code"></ul>
             <div class="row"><span id="casq-claude-msg" class="warn"></span><button type="button" id="casq-claude-cancel" class="btn-ghost">Retour</button><button type="button" id="casq-claude-import" class="btn-primary">Importer la sélection</button></div>
           </div>
@@ -555,7 +555,7 @@
           <div class="claude-import-cols">
             <div class="claude-import-col">
               <strong>Claude Code</strong>
-              <p class="muted small">Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Jarvis les lit sans les modifier.</p>
+              <p class="muted small">Tes agents sont des fichiers .md dans ~/.claude/agents, et dans le dossier .claude/agents de chaque projet. Nemos les lit sans les modifier.</p>
               <button type="button" id="agents-claude-scan" class="btn-ghost">Chercher sur cet ordinateur</button>
             </div>
             <div class="claude-import-col">
@@ -594,7 +594,7 @@
               <label class="check-row"><input type="checkbox" data-trig="manual" /> <span>Bouton dans le Dialogue</span></label>
               <label class="check-row"><input type="checkbox" data-trig="voice" /> <span>Mot-clé en début de phrase</span></label>
               <div class="row ag-sub" data-for="voice"><input id="ag-keyword" type="text" maxlength="40" placeholder="mode compta" /></div>
-              <label class="check-row"><input type="checkbox" data-trig="shortcut" /> <span>Raccourci clavier (fenêtre de Jarvis au premier plan)</span></label>
+              <label class="check-row"><input type="checkbox" data-trig="shortcut" /> <span>Raccourci clavier (fenêtre de Nemos au premier plan)</span></label>
               <div class="row ag-sub" data-for="shortcut"><input id="ag-keys" type="text" maxlength="30" readonly placeholder="Appuie sur les touches (ex. : Ctrl+Alt+K)" /></div>
             </section>
             <section class="ag-card"><span class="field-label">Autorisations</span><div id="ag-tools"></div></section>
@@ -670,7 +670,7 @@
 
       <section class="wel-step" data-step="lang" hidden>
         <h2 id="wel-title-lang" tabindex="-1">Bienvenue !</h2>
-        <p class="muted" id="wel-lead-lang">Six petites étapes et Jarvis est prêt à te répondre.</p>
+        <p class="muted" id="wel-lead-lang">Six petites étapes et Nemos est prêt à te répondre.</p>
         <div class="wel-lang-row"><label for="wel-lang">Ta langue</label><select id="wel-lang" data-noi18n></select></div>
         <div class="modal-foot"><button type="button" class="pill-btn primary" data-next>Continuer</button></div>
       </section>
@@ -710,7 +710,7 @@
 
       <section class="wel-step" data-step="perm" hidden>
         <h2 id="wel-title-perm" tabindex="-1">Autorisations</h2>
-        <p class="muted">Ce que Jarvis peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.</p>
+        <p class="muted">Ce que Nemos peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.</p>
         <div class="ai-perm">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
           <div class="ai-perm-body">
@@ -729,7 +729,7 @@
             <strong>Accès à l'ordinateur</strong> <span class="muted small">· facultatif</span>
             <p class="muted small">Pour ouvrir tes applis et tes fichiers, chercher sur le web ou remplir un champ à ta place.</p>
             <div id="wel-pc-box" class="wel-sound" hidden>
-              <label for="wel-pc-mode" class="wel-mode-label">Ce que Jarvis peut faire sans te demander</label>
+              <label for="wel-pc-mode" class="wel-mode-label">Ce que Nemos peut faire sans te demander</label>
               <select id="wel-pc-mode" aria-describedby="wel-pc-desc"></select>
               <p id="wel-pc-desc" class="muted small"></p>
             </div>
@@ -778,7 +778,7 @@
       <div class="set-body">
       <section class="set-sec" data-sec="profil" hidden>
       <h3>Ton profil</h3>
-      <p class="muted">Qui tu es : prénom, âge, ville, métier, projets, proches, habitudes… Jarvis s'en sert pour personnaliser ses réponses.</p>
+      <p class="muted">Qui tu es : prénom, âge, ville, métier, projets, proches, habitudes… Nemos s'en sert pour personnaliser ses réponses.</p>
       <textarea id="profile-input" rows="5" placeholder="Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end."></textarea>
 
       <h4 class="profile-src-title">Source du profil</h4>
@@ -797,16 +797,16 @@
       <pre id="profile-preview" class="muted small" hidden></pre>
 
       <h3>Tes préférences</h3>
-      <p class="muted">Comment Jarvis doit te répondre.</p>
+      <p class="muted">Comment Nemos doit te répondre.</p>
       <textarea id="prefs-input" rows="3" placeholder="Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon."></textarea>
 
       <div class="row save-row">
         <span id="settings-msg" class="ok-msg" role="status"></span>
       </div>
 
-      <h3>Ce que Jarvis a retenu</h3>
+      <h3>Ce que Nemos a retenu</h3>
       <p class="muted">Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».</p>
-      <details class="more"><summary>En savoir plus</summary><p class="muted small">Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Jarvis te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Jarvis peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).</p></details>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, Nemos te propose d'archiver les moins utiles, jamais ceux que tu as épinglés. Les souvenirs archivés restent ici : l'IA ne les reçoit plus, mais Nemos peut les rechercher quand tu évoques le passé (sauf ceux que tu lui as demandé d'oublier).</p></details>
       <div class="row memory-size">
         <label for="memory-budget">Taille de la mémoire</label>
         <select id="memory-budget">
@@ -826,15 +826,15 @@
       <button type="button" id="memory-clear" class="link-btn danger-link">Tout effacer</button>
 
       <label class="check-row"><input type="checkbox" id="learn-ask" checked /> <span>Demander avant d'enregistrer l'apprentissage</span></label>
-      <details class="more"><summary>En savoir plus</summary><p class="muted small">Coché, Jarvis te propose ce qu'il veut retenir (souvenirs, corrections, savoir-faire) et attend ton accord. Décoché, il l'enregistre seul, toujours filtré, et une notification te permet d'annuler.</p></details>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Coché, Nemos te propose ce qu'il veut retenir (souvenirs, corrections, savoir-faire) et attend ton accord. Décoché, il l'enregistre seul, toujours filtré, et une notification te permet d'annuler.</p></details>
       <label class="check-row"><input type="checkbox" id="learn-review" /> <span>Revue de fin de conversation</span></label>
-      <details class="more"><summary>En savoir plus</summary><p class="muted small">À la fin d'une conversation (nouvelle session ou 30 minutes sans échange), Jarvis la relit et te propose ce qui mérite d'être retenu. Un appel à l'IA de plus par conversation.</p></details>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">À la fin d'une conversation (nouvelle session ou 30 minutes sans échange), Nemos la relit et te propose ce qui mérite d'être retenu. Un appel à l'IA de plus par conversation.</p></details>
       <label class="check-row"><input type="checkbox" id="learn-cleanup" checked /> <span>Ménage mensuel de la mémoire</span></label>
-      <details class="more"><summary>En savoir plus</summary><p class="muted small">Une fois par mois, Jarvis relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.</p></details>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Une fois par mois, Nemos relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.</p></details>
 
       <h3>Savoir-faire</h3>
       <p class="muted">Un savoir-faire est une marche à suivre, étape par étape (« fais ma note de frais »…). Pour une expertise, ajoute plutôt un skill depuis l'Accueil.</p>
-      <details class="more"><summary>En savoir plus</summary><p class="muted">Des procédures que Jarvis suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p></details>
+      <details class="more"><summary>En savoir plus</summary><p class="muted">Des procédures que Nemos suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p></details>
       <ul id="skill-list" class="memory-list skill-list"></ul>
       <div id="skill-form" class="skill-form" hidden>
         <input type="text" id="skill-name" maxlength="60" placeholder="Nom (ex. Note de frais)" />
@@ -850,23 +850,23 @@
 
       </section>
       <section class="set-sec" data-sec="voix" hidden>
-      <h3>Voix de Jarvis</h3>
-      <label class="check-row"><input type="checkbox" id="speak-toggle" checked /> <span>Jarvis parle à voix haute</span></label>
-      <p class="muted">Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.</p>
+      <h3>Voix de Nemos</h3>
+      <label class="check-row"><input type="checkbox" id="speak-toggle" checked /> <span>Nemos parle à voix haute</span></label>
+      <p class="muted">Décoché, Nemos répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.</p>
       <div class="row">
         <select id="voice-select"></select>
         <button type="button" id="voice-test" class="pill-btn">Écouter</button>
       </div>
 
-      <h3>Appeler Jarvis par son nom</h3>
-      <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Jarvis est ouverte, dire « Jarvis, … » suffit pour lui parler</span></label>
+      <h3>Appeler Nemos par son nom</h3>
+      <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Nemos est ouverte, dire « Nemos, … » suffit pour lui parler</span></label>
       <p class="muted">Le micro reste alors ouvert, et Chrome envoie le son à Google pour repérer ton appel.</p>
-      <details class="more"><summary>En savoir plus</summary><p class="muted">Exemple : « Jarvis, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Jarvis ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p><p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Jarvis, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p></details>
+      <details class="more"><summary>En savoir plus</summary><p class="muted">Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p><p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nemos, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p></details>
 
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
       <div id="shortcuts-na" class="muted small" hidden>
-        <p>Sous Wayland, ces raccourcis ne marchent que quand la fenêtre de Jarvis est au premier plan. Pour les avoir depuis toutes les applis, ouvre une session X11.</p>
+        <p>Sous Wayland, ces raccourcis ne marchent que quand la fenêtre de Nemos est au premier plan. Pour les avoir depuis toutes les applis, ouvre une session X11.</p>
       </div>
       <div id="shortcuts-box"></div>
       <p id="shortcuts-msg" class="ok-msg"></p>
@@ -919,9 +919,9 @@
       </section>
       <section class="set-sec" data-sec="harnais" hidden>
       <h3>Dossier des skills et agents des outils de code</h3>
-      <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Jarvis peut les rassembler dans un dossier commun de ton ordinateur : chaque outil continue de tout voir, où qu'il soit lancé.</p>
+      <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Nemos peut les rassembler dans un dossier commun de ton ordinateur : chaque outil continue de tout voir, où qu'il soit lancé.</p>
       <div class="row field-row">
-        <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Jarvis\outils" />
+        <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Nemos\outils" />
         <button type="button" id="harnais-migrate" class="pill-btn">Migrer vers ce dossier</button>
       </div>
       <p id="harnais-msg" class="muted small"></p>
@@ -930,7 +930,7 @@
       </section>
       <section class="set-sec" data-sec="syntheses" hidden>
       <h3>Modèles de synthèse</h3>
-      <p class="muted">Le plan que Jarvis suit pour rédiger le compte rendu d'une réunion. Écris un titre de section par ligne (commençant par <code>##</code>), avec si besoin une consigne entre parenthèses en dessous.</p>
+      <p class="muted">Le plan que Nemos suit pour rédiger le compte rendu d'une réunion. Écris un titre de section par ligne (commençant par <code>##</code>), avec si besoin une consigne entre parenthèses en dessous.</p>
       <div id="tpl-list" class="tpl-list"></div>
       <div class="row">
         <button type="button" id="tpl-add" class="pill-btn">+ Nouveau modèle</button>
@@ -939,8 +939,8 @@
       </section>
       <section class="set-sec" data-sec="donnees" hidden>
       <h3>Confidentialité</h3>
-      <p class="muted">Tout reste sur ton PC, sauf ce que Jarvis envoie à l'IA choisie pour te répondre.</p>
-      <details class="more"><summary>En savoir plus</summary><p class="muted small">Ton profil (y compris le contenu du fichier ou de l'adresse web que tu as choisi), tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p></details>
+      <p class="muted">Tout reste sur ton PC, sauf ce que Nemos envoie à l'IA choisie pour te répondre.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted small">Ton profil (y compris le contenu du fichier ou de l'adresse web que tu as choisi), tes préférences, les souvenirs de Nemos, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p></details>
 
       <h3>Dossier de tes notes</h3>
       <p class="muted">Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.</p>
@@ -957,7 +957,7 @@
       <p id="notes-dir-msg" class="ok-msg"></p>
 
       <h3>Espace disque</h3>
-      <p class="muted">Ce que Jarvis enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.</p>
+      <p class="muted">Ce que Nemos enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.</p>
       <div class="row">
         <button type="button" id="disk-usage-btn" class="pill-btn">Calculer l'espace utilisé</button>
         <button type="button" id="disk-clean-btn" class="pill-btn" hidden>Supprimer les anciens installeurs</button>
@@ -969,7 +969,7 @@
       </section>
       <section class="set-sec" data-sec="general" hidden>
       <h3>Langue</h3>
-      <p class="muted">La langue de l'interface, de la voix de Jarvis, de ses réponses et de tes notes améliorées.</p>
+      <p class="muted">La langue de l'interface, de la voix de Nemos, de ses réponses et de tes notes améliorées.</p>
       <div class="row">
         <select id="set-language" data-noi18n>
           <option value="fr">Français</option>
@@ -993,17 +993,17 @@
       <label class="check-row"><input type="checkbox" id="mood-check" /> <span>La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)</span></label>
 
       <h3>Astuces</h3>
-      <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>
+      <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Nemos</span></label>
       <button type="button" id="tips-reset" class="link-btn">Réinitialiser mes notes d'astuces</button>
       <p id="tips-reset-msg" class="ok-msg"></p>
 
       <h3>Démarrage</h3>
       <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
-      <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Jarvis au démarrage de Windows (discret, dans la barre des tâches)</span></label>
+      <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Nemos au démarrage de Windows (discret, dans la barre des tâches)</span></label>
 
       <h3>Mises à jour</h3>
-      <label class="check-row"><input type="checkbox" id="update-check" /> <span>Me prévenir quand une nouvelle version de Jarvis sort</span></label>
-      <p class="muted small">Jarvis demande à GitHub quelle est la dernière version, au démarrage puis toutes les 12 heures. Rien d'autre n'est envoyé.</p>
+      <label class="check-row"><input type="checkbox" id="update-check" /> <span>Me prévenir quand une nouvelle version de Nemos sort</span></label>
+      <p class="muted small">Nemos demande à GitHub quelle est la dernière version, au démarrage puis toutes les 12 heures. Rien d'autre n'est envoyé.</p>
       <div class="row">
         <button type="button" id="update-now" class="pill-btn">Vérifier maintenant</button>
         <button type="button" id="update-install" class="pill-btn primary" hidden>Mettre à jour</button>
@@ -1017,12 +1017,12 @@
 
       <h3>À propos</h3>
       <p class="muted small" id="about-version"></p>
-      <p class="muted small" id="donate-row" hidden>Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif. <a id="donate-link" href="#" target="_blank" rel="noopener noreferrer">Soutenir Jarvis ♥</a></p>
+      <p class="muted small" id="donate-row" hidden>Nemos reste gratuit et open source. Un don à prix libre est entièrement facultatif. <a id="donate-link" href="#" target="_blank" rel="noopener noreferrer">Soutenir Nemos ♥</a></p>
       </section>
       <!-- Phone notifications on ntfy (#524), receive only; settings, server and topic live in notify.js / MES_CLES.txt -->
       <section class="set-sec" data-sec="notif" hidden>
       <h3>Sur ton téléphone (ntfy)</h3>
-      <p class="muted">Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Jarvis t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.</p>
+      <p class="muted">Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Nemos t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.</p>
       <p class="small"><a href="https://ntfy.sh" target="_blank" rel="noopener">Site de ntfy ↗</a></p>
       <p id="ntfy-state" class="muted small"></p>
       <div class="field"><span class="field-label">Serveur</span><div class="row"><input id="ntfy-server" type="text" data-noi18n spellcheck="false" autocomplete="off" placeholder="https://ntfy.sh" /></div></div>
@@ -1060,7 +1060,7 @@
   <!-- a new version is out (issue #20, #46, #65): the card is the popover of the "Mises à jour" chip in the top bar. -->
   <aside id="update-card" class="update-card" hidden aria-live="polite">
     <div class="update-head">
-      <strong>Nouvelle version de Jarvis</strong>
+      <strong>Nouvelle version de Nemos</strong>
       <span id="update-version" class="update-version" data-noi18n></span>
       <button type="button" id="update-close" class="update-x" title="Fermer" aria-label="Fermer">×</button>
     </div>

@@ -1,6 +1,6 @@
 // Local file tools (local-files.js): the folder allow-list and every path refusal. Only inside the
 // folders the user ticked; symbolic links, hidden files, system folders, network paths, MES_CLES.txt
-// and Jarvis's own data folder are refused. The file actions (list, search, read, rename, move,
+// and Nemos's own data folder are refused. The file actions (list, search, read, rename, move,
 // create a folder, undo) keep the same rules and the same French sentences as Node.
 
 use std::collections::{HashMap, HashSet};
@@ -21,7 +21,7 @@ pub const MAX_VISITS: usize = 5000;
 pub const MAX_DEPTH: usize = 6;
 pub const MAX_READ: usize = 20000;
 
-/// Extensions Jarvis agrees to read as text.
+/// Extensions Nemos agrees to read as text.
 pub const TEXT_EXT: &[&str] = &[
     ".txt",
     ".md",
@@ -50,7 +50,7 @@ pub const ROOT_ERR: &[(&str, &str)] = &[
     ("accueil", "Ton dossier personnel entier ne peut pas être autorisé : choisis un dossier dedans (Téléchargements, Documents…)."),
     ("cache", "Les dossiers cachés ne peuvent pas être autorisés."),
     ("systeme", "Les dossiers du système ne peuvent pas être autorisés."),
-    ("jarvis", "Le dossier de données de Jarvis ne peut pas être autorisé."),
+    ("jarvis", "Le dossier de données de Nemos ne peut pas être autorisé."),
     ("absent", "Ce dossier n'existe pas."),
 ];
 
@@ -244,7 +244,7 @@ pub fn is_system(p: &Path) -> bool {
     })
 }
 
-/// True when the path lives in Jarvis's own data folder.
+/// True when the path lives in Nemos's own data folder.
 pub fn in_data(p: &Path, data_dir: &Path) -> bool {
     if data_dir.as_os_str().is_empty() {
         return false;
@@ -490,7 +490,7 @@ pub fn check_blocked(
         .iter()
         .any(|s| s == ".." || s.starts_with('.') || blocked_name(s))
     {
-        return Err("Fichier caché ou protégé : Jarvis n'y touche pas.".to_owned());
+        return Err("Fichier caché ou protégé : Nemos n'y touche pas.".to_owned());
     }
     // No symbolic link (nor Windows junction) anywhere below the root.
     let mut cur = root.clone();
@@ -499,7 +499,7 @@ pub fn check_blocked(
         match std::fs::symlink_metadata(&cur) {
             Ok(meta) if meta.file_type().is_symlink() => {
                 return Err(
-                    "Lien symbolique refusé : Jarvis ne suit pas les raccourcis de dossiers."
+                    "Lien symbolique refusé : Nemos ne suit pas les raccourcis de dossiers."
                         .to_owned(),
                 )
             }
@@ -530,7 +530,7 @@ pub fn check_blocked(
         }
     }
     if in_data(&abs, data_dir) || is_system(&abs) {
-        return Err("Dossier protégé : Jarvis n'y touche pas.".to_owned());
+        return Err("Dossier protégé : Nemos n'y touche pas.".to_owned());
     }
     let why = blocked(&abs);
     if !why.is_empty() {
@@ -1215,7 +1215,7 @@ pub fn read_small(
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     if !TEXT_EXT.contains(&ext_name(&name).to_lowercase().as_str()) {
-        return json!({ "error": "Jarvis ne lit que les petits fichiers texte (txt, md, csv, json…)." });
+        return json!({ "error": "Nemos ne lit que les petits fichiers texte (txt, md, csv, json…)." });
     }
     let size = st.len();
     let take = std::cmp::min(size, MAX_READ as u64) as usize;

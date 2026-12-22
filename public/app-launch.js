@@ -1,4 +1,4 @@
-// Jarvis opens the apps (#313): the server validated [[OUVRIR_APP: app | demande]] and answers openApp
+// Nemos opens the apps (#313): the server validated [[OUVRIR_APP: app | demande]] and answers openApp
 // with its reply; this routes it on the page. app.js calls AppLaunch.handle once per Dialogue reply.
 (() => {
   // Réunion opens on the meeting (already resolved by the server), then the request runs in it.

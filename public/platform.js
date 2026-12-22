@@ -1,7 +1,7 @@
 // What depends on the computer the page runs on, loaded right after i18n.js:
-// - JARVIS_OS ("win", "mac" or "linux") and <html data-os>, so the CSS can hide what only Jarvis.exe does (.win-only);
+// - JARVIS_OS ("win", "mac" or "linux") and <html data-os>, so the CSS can hide what only Nemos.exe does (.win-only);
 // - outside Windows, the default keys of that system instead of Ctrl + Windows; on a Mac, key names shown as ⌃ ⌥ ⇧ ⌘ instead of Ctrl, Alt, Maj, Windows (#177), in every language;
-// - web links opened in the default browser through the server, not in Jarvis's own Chrome window (#179).
+// - web links opened in the default browser through the server, not in Nemos's own Chrome window (#179).
 (function () {
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   window.JARVIS_OS = OS;

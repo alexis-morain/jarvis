@@ -1,5 +1,5 @@
-// Jarvis acting on the computer (#162): settings section, confirmation cards for local actions, the
-// "Jarvis is acting" banner with its stop button, and the "stop Jarvis" voice command.
+// Nemos acting on the computer (#162): settings section, confirmation cards for local actions, the
+// "Nemos is acting" banner with its stop button, and the "stop Nemos" voice command.
 // The server side lives in local-tools.js; nothing runs before the user confirms (click or voice),
 // unless they chose "always allow" for that kind of action and target.
 (function () {
@@ -13,7 +13,7 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
 
   // ---- styles (kept here so style.css stays untouched) ----
@@ -51,7 +51,7 @@
     ["files", "Gérer les fichiers : lister, chercher, renommer, ranger"],
     ["shell", "Lancer des commandes en arrière-plan (convertir, compresser…), sans fenêtre"],
   ];
-  // the approval mode (#478): one for Jarvis and every agent
+  // the approval mode (#478): one for Nemos and every agent
   const MODES = [
     ["ask", "Demander à chaque fois", "Chaque action t'est proposée avant de partir (les lectures et recherches exceptées)."],
     ["edits", "Accepter les modifications de fichiers", "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé."],
@@ -100,8 +100,8 @@
     sec.innerHTML = "";
     out = sec;
     out.append(el("h3", "", "Contrôle de l'ordinateur"));
-    out.append(el("p", "muted", "Jarvis peut ouvrir, chercher, télécharger ou ranger à ta place sur cet ordinateur."), moreOf("Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
-    out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin."));
+    out.append(el("p", "muted", "Nemos peut ouvrir, chercher, télécharger ou ranger à ta place sur cet ordinateur."), moreOf("Nemos peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
+    out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin."));
     const on = el("label", "check-row");
     const onBox = el("input"); onBox.type = "checkbox"; onBox.checked = state.enabled;
     onBox.addEventListener("change", () => save({ enabled: onBox.checked }));
@@ -110,7 +110,7 @@
     if (!state.enabled) return;
 
     out.append(el("h3", "", "Autorisations"));
-    out.append(moreOf("Pour Jarvis et tous les agents. Une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée, quel que soit le mode. Les clics et les touches dans la fenêtre où Jarvis agit suivent le mode choisi."));
+    out.append(moreOf("Pour Nemos et tous les agents. Une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée, quel que soit le mode. Les clics et les touches dans la fenêtre où Nemos agit suivent le mode choisi."));
     const modes = el("div", "pc-modes");
     for (const [id, label, help] of MODES) {
       const row = el("label", "check-row");
@@ -122,16 +122,16 @@
       modes.append(row);
     }
     out.append(modes);
-    if (state.approval === "auto") out.append(el("p", "warn small", "Mode autonome : Jarvis et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour."));
+    if (state.approval === "auto") out.append(el("p", "warn small", "Mode autonome : Nemos et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour."));
 
     // emergency stop
     out.append(el("h3", "", "Arrêt d'urgence"));
-    out.append(el("p", "muted small", state.hotkey ? "Ctrl + Alt + Échap, le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours." : "Le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours."));
+    out.append(el("p", "muted small", state.hotkey ? "Ctrl + Alt + Échap, le bouton « Arrêter » du bandeau ou « stop Nemos » à la voix arrêtent tout de suite les actions en cours." : "Le bouton « Arrêter » du bandeau ou « stop Nemos » à la voix arrêtent tout de suite les actions en cours."));
     const stopB = el("button", "pill-btn", "Tout arrêter maintenant"); stopB.type = "button";
     stopB.addEventListener("click", () => stopAll("page"));
     out.append(inRow(stopB));
 
-    out.append(el("h3", "", "Ce que Jarvis peut faire"));
+    out.append(el("h3", "", "Ce que Nemos peut faire"));
     const fams = el("div", "pc-fams");
     for (const [id, label] of FAMS) {
       const row = el("label", "check-row");
@@ -162,7 +162,7 @@
 
     // allowed folders
     out.append(el("h3", "", "Dossiers autorisés"));
-    out.append(el("p", "muted small", "Jarvis n'ouvre et n'imprime que les fichiers de ces dossiers. Les téléchargements vont toujours dans :"));
+    out.append(el("p", "muted small", "Nemos n'ouvre et n'imprime que les fichiers de ces dossiers. Les téléchargements vont toujours dans :"));
     const dl = el("p", "small", state.downloadsDir); dl.dataset.noi18n = ""; out.append(dl);
     const fl = el("ul", "pc-list");
     for (const f of state.folders) {
@@ -190,7 +190,7 @@
     // allowed apps
     if (state.families.open || state.families.input) {
       out.append(el("h3", "", "Applis autorisées"));
-      out.append(el("p", "muted small", "Le nom que tu diras (« ouvre le tableur ») et le programme à lancer. Jarvis ne tape et ne clique que dans ces applis."));
+      out.append(el("p", "muted small", "Le nom que tu diras (« ouvre le tableur ») et le programme à lancer. Nemos ne tape et ne clique que dans ces applis."));
       const al = el("ul", "pc-list");
       for (const a of state.apps) {
         const li = el("li"); const s = el("span", "", a.name + " — " + a.exe); s.dataset.noi18n = "";
@@ -226,7 +226,7 @@
 
     // "never" list (#224): wins over "always allow"
     out.append(el("h3", "", "Jamais autorisé"));
-    out.append(el("p", "muted small", "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier)."));
+    out.append(el("p", "muted small", "Sites, applis ou dossiers que Nemos ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier)."));
     const nta = el("textarea"); nta.rows = 2; nta.value = (state.never || []).join(", "); nta.dataset.noi18n = "";
     nta.addEventListener("change", () => save({ never: nta.value }));
     out.append(nta);
@@ -265,7 +265,7 @@
     }
 
     out.append(el("h3", "", "Journal des actions"));
-    out.append(el("p", "muted small", "Chaque action (proposée, confirmée, refusée ou arrêtée) est notée dans le fichier actions.log du dossier de données de Jarvis."));
+    out.append(el("p", "muted small", "Chaque action (proposée, confirmée, refusée ou arrêtée) est notée dans le fichier actions.log du dossier de données de Nemos."));
     const logB = el("button", "pill-btn", "Afficher le journal"); logB.type = "button";
     const pre = el("pre", "pc-log"); pre.hidden = true; pre.dataset.noi18n = "";
     logB.addEventListener("click", async () => {
@@ -280,8 +280,8 @@
 
   // Folders of the file tools: the known ones of this system offered unticked, plus any other one.
   function filesBlock() {
-    out.append(el("h3", "", "Dossiers où Jarvis gère les fichiers"));
-    out.append(moreOf("Jarvis peut y lister, chercher, lire un petit fichier texte, renommer et déplacer. Il ne supprime jamais rien (« à supprimer » va dans un dossier « _A trier ») et n'écrase jamais un fichier. Les fichiers cachés, les dossiers du système et ses propres données restent hors de portée."));
+    out.append(el("h3", "", "Dossiers où Nemos gère les fichiers"));
+    out.append(moreOf("Nemos peut y lister, chercher, lire un petit fichier texte, renommer et déplacer. Il ne supprime jamais rien (« à supprimer » va dans un dossier « _A trier ») et n'écrase jamais un fichier. Les fichiers cachés, les dossiers du système et ses propres données restent hors de portée."));
     const chosen = state.fileFolders || [];
     const same = (a, b) => (state.windows || state.platform === "darwin" ? a.toLowerCase() === b.toLowerCase() : a === b);
     const setList = async (list) => {
@@ -369,7 +369,7 @@
     const log = $("log");
     const card = el("div", "msg tool-card");
     const mine = p.kind === "main";   // the piloted browser is the user's for a moment (#508)
-    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Jarvis te montre où cliquer" : "Jarvis veut agir sur l'ordinateur"));
+    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : "Nemos veut agir sur l'ordinateur"));
     // one line per element, so each sentence is translated on its own (i18n.js rules)
     if (p.summary) {
       const s = el("div", "pc-summary");
@@ -404,13 +404,13 @@
       card.insertBefore(row, actions);
     }
     if (p.sensitive) card.insertBefore(el("p", "pc-hint", "Action sensible : pour confirmer à la voix, dis « je confirme »."), actions);
-    if (mine) card.insertBefore(el("p", "muted small", "Jarvis est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini."), actions);
+    if (mine) card.insertBefore(el("p", "muted small", "Nemos est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini."), actions);
     const no = el("button", "link-btn", mine ? "Abandonner" : "Annuler"); no.type = "button";
     const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : "Confirmer"); ok.type = "button";
     actions.append(no, ok);
 
     // A card left alone expires (the server refuses it too): a confirmation long after the request is not a confirmation (#224).
-    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Jarvis."); }, p.expiresIn || 300000);
+    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Nemos."); }, p.expiresIn || 300000);
     const finish = () => { clearTimeout(expiry); ok.remove(); no.remove(); if (alwaysBox) alwaysBox.disabled = true; if (window.pendingToolConfirm === voice) window.pendingToolConfirm = null; };
     const run = async (by) => {
       ok.disabled = no.disabled = true;
@@ -420,7 +420,7 @@
       card.classList.add(r.error ? "failed" : "done");
       setStatus(status, r.error ? "✗" : "✓", r.error || r.message || "C'est fait.");
       if (r.undo) undoLink(card);
-      // a command's output goes back to Jarvis, even a failed one (#478); so does the page the user was busy with
+      // a command's output goes back to Nemos, even a failed one (#478); so does the page the user was busy with
       if ((p.kind === "commande" || (mine && !r.error) || r.again) && window.followToolResult) window.followToolResult(p);
     };
     // Voice: "oui" is enough for simple actions; sensitive ones (keyboard, browser forms, after a web page) need "je confirme".
@@ -446,7 +446,7 @@
   banner.setAttribute("role", "status");
   const bannerText = el("span");
   const bannerLabel = el("span");
-  bannerText.append(el("span", "", "Jarvis agit sur l'ordinateur :"), el("span", "", " "), bannerLabel);
+  bannerText.append(el("span", "", "Nemos agit sur l'ordinateur :"), el("span", "", " "), bannerLabel);
   const bannerStop = el("button", "pill-btn primary", "Arrêter"); bannerStop.type = "button";
   bannerStop.addEventListener("click", () => stopAll("page"));
   banner.append(bannerText, bannerStop);
@@ -468,10 +468,10 @@
     else banner.hidden = true;
     if (s.stopped && typeof addMsg === "function") addMsg("system", "Arrêt d'urgence : les actions sur l'ordinateur sont annulées.");
   };
-  // "stop Jarvis" / "arrête tout" said out loud
+  // "stop Nemos" / "arrête tout" said out loud
   window.actionsVoiceStop = (text) => {
     const n = norm(text);
-    if (!/^(stop|stoppe|arrete|arretes|arrete tout|stop tout|halte)( jarvis| tout| tout jarvis)?$/.test(n) || n === "stop" && banner.hidden) return false;
+    if (!/^(stop|stoppe|arrete|arretes|arrete tout|stop tout|halte)( tout)?( nemos?| jarvis)?$/.test(n) || n === "stop" && banner.hidden) return false;
     stopAll("voix");
     return true;
   };

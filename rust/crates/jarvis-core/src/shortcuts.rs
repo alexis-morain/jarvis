@@ -1,4 +1,4 @@
-// Keyboard shortcuts of Jarvis, kept in raccourcis.json: the desktop host rereads the file when it
+// Keyboard shortcuts of Nemos, kept in raccourcis.json: the desktop host rereads the file when it
 // changes. A shortcut is a string of keys joined by "+": "Ctrl+Win". A tap shortcut ending with its
 // last key repeated ("Ctrl+Win+Win") means: hold the other keys and press that key twice.
 // Port of shortcuts.js.
@@ -36,11 +36,11 @@ pub const FIELDS: [(&str, &str, &str); 4] = [
         },
         "Dictée en mode mains libres",
     ),
-    ("dialog", "Ctrl+Space", "Parler à Jarvis"),
+    ("dialog", "Ctrl+Space", "Parler à Nemos"),
     (
         "dialogfree",
         "Ctrl+Space+Space",
-        "Parler à Jarvis en mode mains libres",
+        "Parler à Nemos en mode mains libres",
     ),
 ];
 
@@ -224,7 +224,7 @@ fn problem_on(kind: &str, p: &Value, needs_key: bool) -> String {
         return "Avec une lettre, un chiffre ou Espace, ajoute au moins deux touches parmi Ctrl, Alt, Maj et Windows : sinon le raccourci gênerait la frappe.".to_owned();
     }
     if plain.is_empty() && needs_key {
-        return "Ajoute une lettre, un chiffre, Espace ou une touche F1 à F24 : ce système ne laisse pas Jarvis prendre un raccourci fait seulement de Ctrl, Alt, Maj ou Windows.".to_owned();
+        return "Ajoute une lettre, un chiffre, Espace ou une touche F1 à F24 : ce système ne laisse pas Nemos prendre un raccourci fait seulement de Ctrl, Alt, Maj ou Windows.".to_owned();
     }
     if plain.is_empty() {
         let double = p.get("double").and_then(Value::as_bool).unwrap_or(false);

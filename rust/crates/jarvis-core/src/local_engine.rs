@@ -361,7 +361,7 @@ pub async fn remove_model(data_dir: &Path, id: &str) -> Value {
     }
 }
 
-/// Also called when Jarvis quits.
+/// Also called when Nemos quits.
 pub fn stop() {
     if let Some(mut r) = RUNNING.lock().unwrap().take() {
         let _ = r.child.start_kill();

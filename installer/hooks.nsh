@@ -1,22 +1,55 @@
-﻿; Run by Tauri's Windows installer. Up to 1.60, Jarvis was a C# launcher (Jarvis.exe) with its own Node and a
-; Chrome window: they are stopped and removed here, or the shortcuts would keep opening them and hold the port.
-; The user's data is in %APPDATA%\Jarvis: installing never touches it, uninstalling only does when the user
-; ticks the box.
+﻿; Run by Tauri's Windows installer. Up to 1.63 the product was called Jarvis. The user's data stays where it was,
+; in %APPDATA%\Jarvis: installing never touches it, uninstalling only does when the user ticks the box.
 
+!define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
+!define JARVIS_UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis"
+!ifndef JARVIS_TEST
+  Var JarvisRun
+!endif
+
+; Another product name is another program for Windows: without this, Jarvis stayed next to Nemos Desktop, with its
+; shortcuts, and held the port.
 !macro NSIS_HOOK_PREINSTALL
-  ; the programs run from the installation folder, and the Chrome windows that use Jarvis's own profile
+  ReadRegStr $JarvisRun HKCU "${RUN_KEY}" "Jarvis"
+
+  ; 1.61 to 1.63: its own uninstaller, silent, so it keeps the data. "_?=" makes it run in place and be waited for.
+  ReadRegStr $0 HKCU "${JARVIS_UNINST}" "InstallLocation"
+  ${If} $0 != ""
+    StrCpy $1 $0 1
+    ${If} $1 == '"'
+      StrCpy $0 $0 -1 1
+    ${EndIf}
+    ${If} ${FileExists} "$0\uninstall.exe"
+      ExecWait '"$0\uninstall.exe" /S _?=$0'
+      Delete "$0\uninstall.exe"
+      RMDir "$0"
+    ${EndIf}
+  ${EndIf}
+
+  ; up to 1.60: a C# launcher with its own Node and a Chrome window
   nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -like ($$env:LOCALAPPDATA + '\Programs\Jarvis\*') -or (($$_.Name -eq 'chrome.exe' -or $$_.Name -eq 'msedge.exe') -and $$_.CommandLine -like '*\Jarvis\Navigateur*') } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
   Pop $0
-  Sleep 500
-  ${If} ${FileExists} "$INSTDIR\server.js"
-    Delete "$INSTDIR\*.js"
-    Delete "$INSTDIR\jarvis.ico"
-    Delete "$INSTDIR\jarvis-pty.exe"
-    RMDir /r "$INSTDIR\node"
-    RMDir /r "$INSTDIR\public"
+  StrCpy $0 "$LOCALAPPDATA\Programs\Jarvis"
+  ${If} ${FileExists} "$0\server.js"
+    Sleep 500
+    Delete "$0\*.js"
+    Delete "$0\*.exe"
+    Delete "$0\jarvis.ico"
+    RMDir /r "$0\node"
+    RMDir /r "$0\public"
+    RMDir "$0"
+    Delete "$SMPROGRAMS\Jarvis.lnk"
+    Delete "$DESKTOP\Jarvis.lnk"
+    DeleteRegKey HKCU "${JARVIS_UNINST}"
   ${EndIf}
-  ; the name of the program in 1.61.0
-  Delete "$INSTDIR\jarvis-tauri.exe"
+  DeleteRegValue HKCU "${RUN_KEY}" "Jarvis"
+!macroend
+
+; Jarvis started with Windows: so does Nemos Desktop
+!macro NSIS_HOOK_POSTINSTALL
+  ${If} $JarvisRun != ""
+    WriteRegStr HKCU "${RUN_KEY}" "${PRODUCTNAME}" '"$INSTDIR\${MAINBINARYNAME}.exe" --tray'
+  ${EndIf}
 !macroend
 
 !define /ifndef JARVIS_DATA "$APPDATA\Jarvis"
@@ -29,7 +62,7 @@
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
     !ifndef JARVIS_TEST
-      ; the speech engine and the piloted browser can outlive Jarvis and hold their files
+      ; the speech engine and the piloted browser can outlive Nemos and hold their files
       nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -like ($$env:APPDATA + '\Jarvis\whisper\*') -or (($$_.Name -eq 'chrome.exe' -or $$_.Name -eq 'msedge.exe') -and $$_.CommandLine -like '*\Jarvis\Navigateur*') } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
       Pop $0
       Sleep 500
@@ -65,9 +98,9 @@
     ${If} $2 != ""
     ${OrIf} ${FileExists} "${JARVIS_DATA}\dossier-notes.json"
       ${If} $LANGUAGE = 1036
-        MessageBox MB_OK|MB_ICONINFORMATION "Tes notes de réunion sont toujours sur cet ordinateur : elles n'ont pas été supprimées.$2$\n$\nJarvis les retrouvera si tu le réinstalles. Pour les effacer, supprime leur dossier." /SD IDOK
+        MessageBox MB_OK|MB_ICONINFORMATION "Tes notes de réunion sont toujours sur cet ordinateur : elles n'ont pas été supprimées.$2$\n$\nNemos les retrouvera si tu le réinstalles. Pour les effacer, supprime leur dossier." /SD IDOK
       ${Else}
-        MessageBox MB_OK|MB_ICONINFORMATION "Your meeting notes are still on this computer: they were not deleted.$2$\n$\nJarvis will find them if you reinstall it. To erase them, delete their folder." /SD IDOK
+        MessageBox MB_OK|MB_ICONINFORMATION "Your meeting notes are still on this computer: they were not deleted.$2$\n$\nNemos will find them if you reinstall it. To erase them, delete their folder." /SD IDOK
       ${EndIf}
     ${EndIf}
   ${EndIf}

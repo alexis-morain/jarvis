@@ -720,7 +720,7 @@ pub(crate) async fn export_meeting(
             let body = json!({ "properties": props });
             ok(api("PATCH", &path, Some(&body), &token, 45000).await)?;
         }
-        blocks.insert(0, block("heading_2", pieces("Compte rendu (Jarvis)", None)));
+        blocks.insert(0, block("heading_2", pieces("Compte rendu (Nemos)", None)));
         blocks.insert(
             0,
             json!({ "object": "block", "type": "divider", "divider": {} }),

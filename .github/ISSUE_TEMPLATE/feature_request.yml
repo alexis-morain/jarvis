@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea for Jarvis
+description: Suggest an idea for Nemos
 labels: [enhancement]
 body:
   - type: textarea

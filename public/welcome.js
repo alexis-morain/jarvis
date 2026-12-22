@@ -109,9 +109,9 @@
     const name = err && err.name;
     if (name === "NotFoundError" || name === "OverconstrainedError") return "Aucun micro détecté. Branches-en un, puis réessaie.";
     if (name === "NotReadableError" || name === "AbortError") return "Ton micro est déjà utilisé par une autre application (Zoom, Teams…). Ferme-la, puis réessaie.";
-    if (OS === "mac") return "Micro refusé. Ouvre Réglages Système > Confidentialité et sécurité > Micro, autorise Jarvis, puis réessaie.";
+    if (OS === "mac") return "Micro refusé. Ouvre Réglages Système > Confidentialité et sécurité > Micro, autorise Nemos, puis réessaie.";
     if (OS === "win") return "Micro refusé. Ouvre Paramètres > Confidentialité et sécurité > Microphone, autorise les applications de bureau, puis réessaie.";
-    return "Micro refusé. Autorise le micro pour Jarvis dans les réglages de confidentialité de ton système, puis réessaie.";
+    return "Micro refusé. Autorise le micro pour Nemos dans les réglages de confidentialité de ton système, puis réessaie.";
   }
   function stopMic() {
     clearInterval(micTimer);
@@ -177,7 +177,7 @@
     try {
       const r = await fetch("/api/actions", { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
   function drawPc() {
     const on = !!(pc && pc.enabled), mode = (pc && pc.approval) || "ask";
@@ -208,15 +208,15 @@
   // While this step is shown, the desktop host lets the keys through (as when recording one in the settings),
   // so the page sees them and can tell whether they were pressed.
   const EXAMPLES = {
-    dialog: "« Quel temps fera-t-il demain ? » → Jarvis te répond.",
-    dialogfree: "Jarvis reste à l'écoute.",
+    dialog: "« Quel temps fera-t-il demain ? » → Nemos te répond.",
+    dialogfree: "Nemos reste à l'écoute.",
     talk: "Bonjour Léa, je te confirme notre rendez-vous de jeudi.",
     handsfree: "Le texte s'écrit phrase par phrase.",
   };
   const DESC = {
-    dialog: "Jarvis t'écoute, puis te répond quand tu relâches.",
-    dialogfree: "Tu parles à Jarvis sans tenir les touches. Un simple appui l'arrête.",
-    talk: "Le texte s'écrit là où est ton curseur, dans un mail, un document ou Jarvis.",
+    dialog: "Nemos t'écoute, puis te répond quand tu relâches.",
+    dialogfree: "Tu parles à Nemos sans tenir les touches. Un simple appui l'arrête.",
+    talk: "Le texte s'écrit là où est ton curseur, dans un mail, un document ou Nemos.",
     handsfree: "Tu dictes sans tenir les touches. Un simple appui l'arrête.",
   };
   let openKey = "dialog", tried = {}, keysOn = false, unsub = null, wasRecording = false;
@@ -284,7 +284,7 @@
     if (!ul || !SU()) return;
     const st = SU().state(), rec = SU().recording();
     const focus = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.key || "" : "";
-    $("wel-keys-lead").textContent = t(st.available === false ? "Essaie-les ici : maintiens les touches, parle, relâche. Sous Wayland, ils ne marchent que dans la fenêtre de Jarvis." : "Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.");
+    $("wel-keys-lead").textContent = t(st.available === false ? "Essaie-les ici : maintiens les touches, parle, relâche. Sous Wayland, ils ne marchent que dans la fenêtre de Nemos." : "Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.");
     ul.replaceChildren();
     SU().ROWS.forEach((r, i) => {
       const li = document.createElement("li");
@@ -350,11 +350,11 @@
     // already set up (an update, or a reinstall that kept the key): no tour
     if (isReady && !state) { store("done"); return; }
     // /api/ai can take seconds (CLI detection): open the guide first, add the Live step when it answers
-    $("wel-lead-lang").textContent = t("Cinq petites étapes et Jarvis est prêt à te répondre.");
+    $("wel-lead-lang").textContent = t("Cinq petites étapes et Nemos est prêt à te répondre.");
     fetch("/api/ai").then((r) => r.json()).then((ai) => {
       if (!ai.chains || !Array.isArray(ai.chains.live) || steps.includes("live")) return;
       steps = ALL.slice();
-      $("wel-lead-lang").textContent = t("Six petites étapes et Jarvis est prêt à te répondre.");
+      $("wel-lead-lang").textContent = t("Six petites étapes et Nemos est prêt à te répondre.");
       if (current) show(current);
     }).catch(() => {});
     if (!state) {

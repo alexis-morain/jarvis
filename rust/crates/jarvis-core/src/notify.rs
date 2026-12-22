@@ -1,4 +1,4 @@
-// Phone notifications on ntfy (#524): free, no Jarvis account, no Jarvis server to host. Receive only.
+// Phone notifications on ntfy (#524): free, no Nemos account, no Nemos server to host. Receive only.
 // Nothing private goes in the message: just that a summary, a task or an action is ready. Server, topic
 // and optional token live in MES_CLES.txt (NTFY_SERVER, NTFY_TOPIC, NTFY_TOKEN), never on the page.
 // Port of notify.js.
@@ -19,20 +19,20 @@ pub const EVENTS: [(&str, &str, &str); 3] = [
     (
         "summary",
         "Compte rendu prêt",
-        "Ton compte rendu de réunion est prêt dans Jarvis.",
+        "Ton compte rendu de réunion est prêt dans Nemos.",
     ),
     (
         "command",
         "Tâche terminée",
-        "Ta tâche sur l'ordinateur est terminée dans Jarvis.",
+        "Ta tâche sur l'ordinateur est terminée dans Nemos.",
     ),
     (
         "card",
         "Action à valider",
-        "Une action attend ta confirmation dans Jarvis.",
+        "Une action attend ta confirmation dans Nemos.",
     ),
 ];
-const TEST: [&str; 2] = ["Test", "Les notifications de Jarvis fonctionnent."];
+const TEST: [&str; 2] = ["Test", "Les notifications de Nemos fonctionnent."];
 
 fn topic_re() -> Regex {
     Regex::new(r"^[A-Za-z0-9_-]{1,64}$").unwrap()
@@ -262,7 +262,7 @@ pub async fn notify(data_dir: &std::path::Path, event: &str, events: &Value, ok:
     let (title, message) = if event == "command" && !ok {
         (
             "Tâche échouée",
-            "Ta tâche sur l'ordinateur a échoué dans Jarvis.",
+            "Ta tâche sur l'ordinateur a échoué dans Nemos.",
         )
     } else {
         (title, message)

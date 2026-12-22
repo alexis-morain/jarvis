@@ -1,6 +1,6 @@
-# Jarvis
+# Nemos
 
-The shipped Jarvis, in Rust: a Tauri v2 desktop host (`crates/jarvis-tauri`) around a local server
+The shipped Nemos, in Rust: a Tauri v2 desktop host (`crates/jarvis-tauri`) around a local server
 (`jarvis-server` / `jarvis-http` / `jarvis-core`) that serves the page of `public/`. Node and the C#
 launcher are gone (#608).
 
@@ -82,7 +82,7 @@ cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
 - Recording a meeting: the recorder protocol (`/api/recorder/*`, the chunks, the silence count) and
   the transcription of the chunks (`transcribe.rs`, `stt.rs`: Gemini and the OpenAI-compatible
   services), with the AI clean-up at the end.
-- The agents screen (`/api/agents`), the seeded default agents, Jarvis's identity, and the Claude
+- The agents screen (`/api/agents`), the seeded default agents, Nemos's identity, and the Claude
   Code agents of this computer (`/api/agents/claude-local`).
 - The harness folder screen (`/api/harnais`): the state and the environment each harness is started
   with. The Claude Code agents scan (`claude-agents.js`).
