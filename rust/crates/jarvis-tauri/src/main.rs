@@ -1,24 +1,27 @@
 // Jarvis desktop host (#607, #608): the whole app. It starts the Rust server in-process on the
 // loopback and shows the page of `public/` in the system webview (WebView2, WKWebView, WebKitGTK).
-// ui.rs holds the windows (main, small sphere, Assistant); hotkeys.rs and win.rs the Windows side.
+// ui.rs holds the windows (main, small sphere, Assistant). The rest is the same everywhere, on top of two
+// modules each system has its own file for: `win` (windows, typing, controls) and `keys` (shortcuts).
 
 // no console window next to the app; a debug build keeps it for its messages
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-#[cfg(windows)]
 mod actions;
 mod audio;
-#[cfg(windows)]
 mod caret;
-#[cfg(windows)]
 mod focus;
-#[cfg(windows)]
 mod hotkeys;
+#[cfg_attr(windows, path = "hook.rs")]
+#[cfg_attr(not(windows), path = "grab.rs")]
+mod keys;
 mod recorder;
-#[cfg(windows)]
+mod screen;
+#[cfg(not(target_os = "linux"))]
+#[cfg_attr(target_os = "macos", path = "speech_mac.rs")]
 mod speech;
 mod ui;
-#[cfg(windows)]
+#[cfg_attr(target_os = "macos", path = "mac.rs")]
+#[cfg_attr(target_os = "linux", path = "linux.rs")]
 mod win;
 
 use std::io::{Read, Write};
@@ -166,7 +169,12 @@ fn main() {
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
-                    if event.state() != ShortcutState::Pressed {
+                    let pressed = event.state() == ShortcutState::Pressed;
+                    #[cfg(not(windows))]
+                    if keys::event(shortcut, pressed) {
+                        return;
+                    }
+                    if !pressed {
                         return;
                     }
                     if shortcut.key == Code::Escape {
@@ -213,14 +221,13 @@ fn main() {
             ui::build_main(&handle, !tray_only)?;
             ui::build_bubble(&handle)?;
             ui::watch(&handle);
-            #[cfg(windows)]
-            {
-                focus::start(&handle, data.clone());
-                hotkeys::start(&handle, data);
-                std::thread::spawn(|| {
-                    jarvis_core::native_speech::set_ready(speech::available());
-                });
-            }
+            jarvis_core::shortcuts::set_available(win::sees_windows());
+            focus::start(&handle, data.clone());
+            hotkeys::start(&handle, data);
+            #[cfg(not(target_os = "linux"))]
+            std::thread::spawn(|| {
+                jarvis_core::native_speech::set_ready(speech::available());
+            });
 
             let l = |fr, en| ui::l(&handle, fr, en);
             let open = MenuItem::with_id(
@@ -238,7 +245,6 @@ fn main() {
                 ui::bubble_enabled(&handle),
                 None::<&str>,
             )?;
-            #[cfg(windows)]
             let caret = CheckMenuItem::with_id(
                 app,
                 "caret",
@@ -257,16 +263,7 @@ fn main() {
                 true,
                 None::<&str>,
             )?;
-            let menu = Menu::with_items(
-                app,
-                &[
-                    &open,
-                    &sphere,
-                    #[cfg(windows)]
-                    &caret,
-                    &exit,
-                ],
-            )?;
+            let menu = Menu::with_items(app, &[&open, &sphere, &caret, &exit])?;
             app.state::<ui::Host>().set_sphere_item(sphere);
             let mut tray = TrayIconBuilder::new()
                 .tooltip("Jarvis")
@@ -291,7 +288,6 @@ fn main() {
                 "open" => ui::show_main(app),
                 "assistant" => ui::start_assistant(app),
                 "sphere" => ui::toggle_bubble(app),
-                #[cfg(windows)]
                 "caret" => caret::toggle(app),
                 "quit" => quit(app),
                 _ => {}

@@ -519,9 +519,14 @@ pub fn keep_listening() -> Value {
     json!({ "ok": true })
 }
 
-/// The first-use notice of the meeting app (recorder.js `firstUseNotice`).
-pub fn first_use_notice() -> String {
-    String::new()
+/// macOS asks for two permissions the first time: says why beforehand, once.
+pub fn first_use_notice(data_dir: &Path) -> &'static str {
+    let shown = data_dir.join("enregistrement-mac.json");
+    if !cfg!(target_os = "macos") || shown.exists() {
+        return "";
+    }
+    let _ = std::fs::write(shown, "{}");
+    "macOS va te demander deux autorisations pour Jarvis : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Jarvis ne filme rien."
 }
 
 /// Why recording is unavailable on this system (recorder.js `unavailableMessage`); "" on Windows,

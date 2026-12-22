@@ -135,20 +135,49 @@ fn command_for(track: &str) -> Option<(String, Vec<String>)> {
         return None;
     }
     // macOS: the helper built by the installer (ScreenCaptureKit for the system sound).
-    let candidates = [
-        std::env::var("JARVIS_AUDIO_HELPER").unwrap_or_default(),
-        PathBuf::from(std::env::current_exe().ok()?.parent()?)
-            .join("jarvis-audio")
-            .to_string_lossy()
-            .to_string(),
-    ];
-    let helper = candidates
-        .into_iter()
-        .find(|c| !c.is_empty() && std::path::Path::new(c).is_file())?;
+    let helper = mac_helper()?;
     Some((
         helper,
         vec![if track == "mic" { "mic" } else { "system" }.to_owned()],
     ))
+}
+
+/// jarvis-audio, beside the program in Jarvis.app.
+#[cfg(not(windows))]
+pub fn mac_helper() -> Option<String> {
+    let candidates = [
+        std::env::var("JARVIS_AUDIO_HELPER").unwrap_or_default(),
+        std::env::current_exe()
+            .ok()?
+            .parent()?
+            .join("jarvis-audio")
+            .to_string_lossy()
+            .to_string(),
+    ];
+    candidates
+        .into_iter()
+        .find(|c| !c.is_empty() && std::path::Path::new(c).is_file())
+}
+
+/// What the recorder said when it stopped by itself: jarvis-audio writes "<code>: <details>".
+#[cfg(not(windows))]
+fn error_message(track: &str, said: &str) -> &'static str {
+    let code = |c: &str| said.lines().any(|l| l.split(':').next() == Some(c));
+    if code("permission-microphone") {
+        "Jarvis n'a pas le droit d'utiliser le micro. Ouvre Réglages Système > Confidentialité et sécurité > Micro, active Jarvis, puis relance l'enregistrement."
+    } else if code("permission-screen") {
+        "Pour entendre les autres, autorise Jarvis dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran, puis relance l'enregistrement. En attendant, seul ton micro est enregistré."
+    } else if code("unsupported-system") {
+        "Le son de l'ordinateur ne s'enregistre qu'à partir de macOS 13. Seul ton micro est enregistré."
+    } else if code("no-microphone") {
+        "Aucun micro trouvé. Branche un micro, puis relance l'enregistrement."
+    } else if track == "mic" {
+        "Jarvis n'arrive pas à utiliser le micro."
+    } else if cfg!(target_os = "linux") {
+        "Jarvis n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré."
+    } else {
+        "Jarvis n'arrive pas à capter le son de l'ordinateur."
+    }
 }
 
 /// Captures one track. `None` when this computer has no recorder for it.
@@ -189,22 +218,23 @@ fn start_command(
     let Some((cmd, args)) = command_for(track) else {
         return false;
     };
+    let track = track.to_owned();
     std::thread::spawn(move || {
         use std::io::Read;
+        let fail = |said: &str| {
+            if let Ok(mut g) = error.lock() {
+                *g = error_message(&track, said).to_owned();
+            }
+        };
         let mut child = match std::process::Command::new(&cmd)
             .args(&args)
             .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped())
             .stdin(std::process::Stdio::null())
             .spawn()
         {
             Ok(c) => c,
-            Err(e) => {
-                if let Ok(mut g) = error.lock() {
-                    *g = e.to_string();
-                }
-                return;
-            }
+            Err(_) => return fail(""),
         };
         let mut stdout = match child.stdout.take() {
             Some(s) => s,
@@ -241,6 +271,14 @@ fn start_command(
                 }
                 Err(_) => break,
             }
+        }
+        if !stop.load(Ordering::Relaxed) {
+            level.store(0, Ordering::Relaxed);
+            let mut said = String::new();
+            if let Some(mut e) = child.stderr.take() {
+                let _ = e.read_to_string(&mut said);
+            }
+            fail(&said);
         }
         let _ = child.wait();
     });
@@ -312,4 +350,16 @@ fn start_windows(
         }
     });
     true
+}
+
+#[cfg(all(test, not(windows)))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_refused_permission_says_where_to_allow_it() {
+        assert!(error_message("mic", "permission-microphone\n").contains("> Micro"));
+        assert!(error_message("sys", "permission-screen: declined\n").contains("de l'écran"));
+        assert!(error_message("mic", "Connection refused").contains("utiliser le micro"));
+    }
 }

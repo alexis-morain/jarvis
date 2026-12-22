@@ -1,5 +1,5 @@
-// Settings > Voix > Keyboard shortcuts: the keys of Jarvis.exe for dictating, talking to Jarvis, hands-free and the assistant (#349).
-// The keys are recorded here, in the page; the server checks them and writes raccourcis.json, which Jarvis.exe rereads.
+// Settings > Voix > Keyboard shortcuts: the keys for dictating, talking to Jarvis, hands-free and the assistant (#349).
+// The keys are recorded here, in the page; the server checks them and writes raccourcis.json, which the desktop host rereads.
 (function () {
   const $ = (id) => document.getElementById(id);
   const t = (s) => (window.tr ? window.tr(s) : s);
@@ -14,13 +14,12 @@
     { field: "assistant", name: "Assistant", desc: "Maintiens les touches et pose ta question : Jarvis regarde la fenêtre où tu es et te répond.", canBeOff: true,
       note: "Une capture de cette fenêtre part avec ta question à l'IA de « Conversation et synthèses ». Elle n'est pas enregistrée. Jarvis refuse les gestionnaires de mots de passe et la navigation privée ; évite quand même une fenêtre qui montre des données sensibles." },
   ];
-  // Outside Windows there is no Jarvis.exe: no assistant (it needs its screen capture), and the keys work in Jarvis's window only (#177).
-  const WIN = !window.JARVIS_OS || window.JARVIS_OS === "win";
-  if (!WIN) {
-    ROWS.splice(ROWS.findIndex((r) => r.field === "assistant"), 1);
-    ROWS.find((r) => r.field === "talk").desc = "Maintiens les touches et parle : le texte s'écrit dans le champ de Jarvis où tu es (Focus, Dialogue, note).";
-    ROWS.find((r) => r.field === "handsfree").desc = "Dicte en continu dans le champ de Jarvis où tu es, sans tenir les touches. Un simple appui l'arrête.";
-  }
+  // Wayland keeps the keys of the other apps to itself: they work in Jarvis's window only, without the assistant,
+  // which looks at another window (#177).
+  const IN_JARVIS = {
+    talk: "Maintiens les touches et parle : le texte s'écrit dans le champ de Jarvis où tu es (Focus, Dialogue, note).",
+    handsfree: "Dicte en continu dans le champ de Jarvis où tu es, sans tenir les touches. Un simple appui l'arrête.",
+  };
   const SHOWN = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
   let state = { shortcuts: {}, defaults: {} };
   let capture = null;
@@ -30,7 +29,9 @@
 
   function render() {
     box.innerHTML = "";
+    const inside = state.available === false;
     for (const r of ROWS) {
+      if (inside && r.field === "assistant") continue;
       const row = document.createElement("div");
       row.style.cssText = "margin: 10px 0";
       const head = document.createElement("div");
@@ -68,7 +69,7 @@
       const desc = document.createElement("p");
       desc.className = "muted small";
       desc.style.margin = "4px 0 0";
-      desc.textContent = r.desc;
+      desc.textContent = (inside && IN_JARVIS[r.field]) || r.desc;
       row.append(head, desc);
       if (r.note) {
         const note = document.createElement("p");
@@ -176,10 +177,10 @@
 
   window.addEventListener("blur", stop);
 
-  // ---------- the shortcuts inside Jarvis's window, without Jarvis.exe (macOS, Linux: #177) ----------
+  // ---------- the shortcuts inside Jarvis's window, where the system keeps the keys (Wayland, #177) ----------
   // A browser page cannot see the keyboard of other apps, so these work only while Jarvis's window is in front.
-  // Same rules as the keyboard hook of Jarvis.exe (hold = talk, double press = hands-free, a press stops either),
-  // and the same orders, posted to /api/hotkey: app.js gets them through its events exactly as from Jarvis.exe.
+  // Same rules as the desktop host (hotkeys.rs) (hold = talk, double press = hands-free, a press stops either),
+  // and the same orders, posted to /api/hotkey: app.js gets them through its events exactly as from the desktop host.
   const HOLD_MS = 250, DOUBLE_MS = 450;
   const IS_MOD = (k) => k === "Ctrl" || k === "Alt" || k === "Shift" || k === "Win";
   const L = { down: new Set(), combo: "", holding: false, used: false, lastTap: 0, continuous: false, timer: null };

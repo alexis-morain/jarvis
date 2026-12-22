@@ -106,7 +106,7 @@
   ];
   // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
   const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
-  const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id));
+  const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id) || (window.JARVIS_KEYS && t.id !== "dictate-continuous"));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");
   if (!box) return;

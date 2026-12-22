@@ -1,6 +1,6 @@
 // What depends on the computer the page runs on, loaded right after i18n.js:
 // - JARVIS_OS ("win", "mac" or "linux") and <html data-os>, so the CSS can hide what only Jarvis.exe does (.win-only);
-// - on a Mac, key names shown as ⌃ ⌥ ⇧ ⌘ instead of Ctrl, Alt, Maj, Windows (#177), in every language;
+// - outside Windows, the default keys of that system instead of Ctrl + Windows; on a Mac, key names shown as ⌃ ⌥ ⇧ ⌘ instead of Ctrl, Alt, Maj, Windows (#177), in every language;
 // - web links opened in the default browser through the server, not in Jarvis's own Chrome window (#179).
 (function () {
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
@@ -9,17 +9,24 @@
   // the "reduce animations" setting of the computer (#521)
   window.scrollMotion = () => (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
+  // Whether the shortcuts work from every app: not under Wayland, nor in a plain browser (/api/shortcuts).
+  window.JARVIS_KEYS = OS === "win";
+  fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((s) => { window.JARVIS_KEYS = s.available !== false; }).catch(() => {});
+
   // ---------- Mac key names ----------
   const MAC = { Ctrl: "⌃", Control: "⌃", Alt: "⌥", Option: "⌥", Maj: "⇧", Shift: "⇧", Windows: "⌘", "⊞ Win": "⌘", Win: "⌘" };
   // A key name of shortcuts.js ("Ctrl", "Win"…) as this computer shows it, or "" to keep the page's own name.
   window.macKey = (k) => (OS === "mac" && MAC[k]) || "";
-  if (OS === "mac") {
+  if (OS !== "win") {
+    // Only Windows lets a shortcut be made of Ctrl + Windows alone: elsewhere the texts show the keys of shortcuts.rs.
+    const t = (s) => (window.tr ? window.tr(s) : s);
+    const own = (s) => s.replace(/Ctrl ?\+ ?Win(dows)?\b/g, () => "Ctrl + " + t("Maj") + " + " + t("Espace")).replace(/Alt ?\+ ?Win(dows)?\b/g, "Ctrl + Alt + A");
     const TOK = "Ctrl|Control|Alt|Option|Maj|Shift|Windows|⊞ Win|Win|Échap|Esc";
     const SEP = "\\s*[+,]\\s*|\\s+(?:ou|et|or|and)\\s+";
     // Only key combinations and lists ("Ctrl + Windows", "Ctrl, Alt, Maj, Windows"): "Windows" alone is the system's name.
     const COMBO = new RegExp("(^|[^\\wÀ-ÿ])((?:" + TOK + ")(?:(?:" + SEP + ")(?:" + TOK + "))+)(?![\\wÀ-ÿ])", "g");
     const ONE = new RegExp("(" + TOK + ")", "g");
-    const swap = (s) => s.replace(COMBO, (m, pre, combo) => pre + combo.replace(ONE, (k) => MAC[k] || k));
+    const swap = (s) => (OS === "mac" ? own(s).replace(COMBO, (m, pre, combo) => pre + combo.replace(ONE, (k) => MAC[k] || k)) : own(s));
     window.macKeys = swap;
     // never the user's own content
     const SKIP = "[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, #transcript, #note-summary, #summary-body, #memory-list, #drawer-list, .home-title-text, .home-meta, #focus-task";
@@ -30,7 +37,7 @@
       if (skip(p)) return;
       const v = n.nodeValue;
       // <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd>: each key on its own
-      const t = p.tagName === "KBD" && MAC[v.trim()] ? MAC[v.trim()] : swap(v);
+      const t = p.tagName === "KBD" && window.macKey(v.trim()) ? MAC[v.trim()] : swap(v);
       if (t !== v) n.nodeValue = t;
     }
     function doEl(el) {

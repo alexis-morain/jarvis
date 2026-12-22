@@ -10,16 +10,16 @@
     { // 1. talk to Jarvis
       icon: svg('<rect x="17" y="6" width="14" height="24" rx="7"/><path d="M10 22v2a14 14 0 0 0 28 0v-2"/><path d="M24 38v6"/><path d="M17 44h14"/>'),
       title: "Parle à Jarvis",
-      text: () => OS === "win"
+      text: () => OS === "win" || window.JARVIS_KEYS
         ? "Maintiens Ctrl + Espace, parle, puis relâche : Jarvis t'écoute et te répond, depuis n'importe quelle fenêtre."
         : "Clique sur la sphère, puis parle : Jarvis t'écoute et te répond à voix haute. Tu peux aussi lui écrire.",
     },
-    { // 2. dictation everywhere
+    { // 2. dictation everywhere (Wayland keeps the keys of the other apps to itself)
       icon: svg('<rect x="5" y="12" width="38" height="24" rx="4"/><path d="M12 20h2"/><path d="M19 20h2"/><path d="M26 20h2"/><path d="M33 20h3"/><path d="M14 28h20"/>'),
       title: "Dicte partout",
-      text: () => OS === "win"
+      text: () => OS === "win" || window.JARVIS_KEYS
         ? "Clique dans un champ, d'une autre application ou de Jarvis, maintiens Ctrl + Windows et parle : le texte s'écrit là où est ton curseur."
-        : "La dictée dans les autres applications fonctionne pour l'instant sous Windows. Ici, clique sur la sphère et parle.",
+        : "Sous Wayland, la dictée dans les autres applications demande une session X11. Ici, clique sur la sphère et parle.",
     },
     { // 3. meeting notes
       icon: svg('<path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9"/><path d="M18 24h14"/><path d="M18 30h14"/><path d="M18 36h8"/>'),

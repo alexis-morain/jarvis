@@ -21,8 +21,6 @@ use crate::pc;
 use crate::quick_orders;
 
 const IS_WIN: bool = cfg!(windows);
-pub(crate) const NOT_YET: &str =
-    "Pas encore disponible sur ce système : cette action ne marche que sur Windows pour l'instant.";
 const OFF: &str = "Le contrôle de l'ordinateur est désactivé : active-le dans Réglages > Contrôle de l'ordinateur.";
 const FAMILIES: [&str; 10] = [
     "open", "web", "download", "print", "screen", "input", "sequence", "browser", "files", "shell",
@@ -614,7 +612,11 @@ pub fn public_state(data_dir: &Path) -> Value {
     );
     out.insert(
         "hotkey".into(),
-        json!(if IS_WIN { "Ctrl + Alt + Échap" } else { "" }),
+        json!(if crate::shortcuts::available() {
+            "Ctrl + Alt + Échap"
+        } else {
+            ""
+        }),
     );
     Value::Object(out)
 }
@@ -2496,7 +2498,6 @@ pub fn prompt_section(data_dir: &Path) -> String {
                 .and_then(Value::as_bool)
                 == Some(true)
                 && !t.3
-                && (IS_WIN || !["print", "screen", "input"].contains(&t.1))
                 && (t.0 != "pc-navigateur" || crate::browser_pilot::find_chrome().is_some())
         })
         .map(|t| t.0)
@@ -2590,7 +2591,7 @@ pub async fn quick_order(data_dir: &Path, text: &str) -> Value {
         .and_then(|f| f.get(family))
         .and_then(Value::as_bool)
         != Some(true)
-        || (tool == "pc-clavier" && (!IS_WIN || apps.is_empty()))
+        || (tool == "pc-clavier" && apps.is_empty())
     {
         return Value::Null;
     }

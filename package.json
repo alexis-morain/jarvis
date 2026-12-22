@@ -1,6 +1,6 @@
 {
   "name": "jarvis",
-  "version": "1.61.1",
+  "version": "1.62.0",
   "description": "Free voice assistant for Windows, macOS and Linux, in 10 languages: push-to-talk, meeting notes with live transcription, calendar, focus mode.",
   "private": true,
   "license": "MIT",

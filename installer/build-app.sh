@@ -12,6 +12,10 @@ tauri() { npx --yes "@tauri-apps/cli@2" "$@"; }
 mkdir -p "$ROOT/dist"
 case "$(uname -s)" in
   Darwin)
+    # ad-hoc without a certificate: macOS ties the microphone's permission to a signed app
+    [ -n "${APPLE_SIGNING_IDENTITY:-}" ] || export APPLE_SIGNING_IDENTITY=-
+    # tauri.macos.conf.json puts it next to the program in Jarvis.app
+    sh "$ROOT/installer/macos/build-audio.sh" "$ROOT/dist/jarvis-audio"
     tauri build --bundles dmg
     cp target/release/bundle/dmg/*.dmg "$ROOT/dist/Jarvis-macOS.dmg"
     echo "Installer: dist/Jarvis-macOS.dmg"

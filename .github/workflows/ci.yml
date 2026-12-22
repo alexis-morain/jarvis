@@ -84,7 +84,7 @@ jobs:
             rust/crates/jarvis-tauri -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh installer/*.sh; do sh -n "$f"; done
+        run: for f in jarvis.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
 
       - name: Install the desktop libraries
         run: |
@@ -93,6 +93,29 @@ jobs:
 
       - name: Build the package
         run: sh installer/build-app.sh
+
+      - name: Install the package and start Jarvis
+        run: |
+          sudo apt-get install -y xvfb ./dist/Jarvis-Linux-x64.deb
+          # the package brings a recorder with it
+          command -v parec || command -v pw-record
+          xvfb-run -a Jarvis --tray &
+          sh installer/smoke-test.sh
+
+      - name: Test the desktop host
+        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
+
+      # reads, fills, types and clicks in the window of another app, on a real X11 session
+      - name: Control a real window
+        run: |
+          sudo apt-get install -y yad openbox at-spi2-core dbus-x11
+          cat > /tmp/session.sh <<'EOF'
+          openbox &
+          sleep 1
+          yad --entry --title "Essai Jarvis" --text "Nom" &
+          cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml -- --ignored a_real_window
+          EOF
+          timeout 300 xvfb-run -a dbus-run-session -- sh /tmp/session.sh
 
       - uses: actions/upload-artifact@v7
         with:
@@ -147,10 +170,25 @@ jobs:
             rust/crates/jarvis-tauri -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh installer/*.sh; do sh -n "$f"; done
+        run: for f in jarvis.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
 
       - name: Build Jarvis-macOS.dmg
         run: sh installer/build-app.sh
+
+      - name: Open the app from the disk image and start Jarvis
+        run: |
+          hdiutil attach dist/Jarvis-macOS.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
+          APP=/tmp/jarvis-dmg/Jarvis.app
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist"
+          lipo "$APP/Contents/MacOS/jarvis-audio" -verify_arch arm64 x86_64
+          "$APP/Contents/MacOS/Jarvis" --tray &
+          sh installer/smoke-test.sh
+          kill %1
+          hdiutil detach /tmp/jarvis-dmg -force
+
+      - name: Test the desktop host
+        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
 
       - uses: actions/upload-artifact@v7
         with:

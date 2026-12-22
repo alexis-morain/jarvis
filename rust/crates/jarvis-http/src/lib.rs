@@ -893,7 +893,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             let mut st = window_context::state();
             if let Some(o) = st.as_object_mut() {
-                o.insert("windows".to_owned(), json!(cfg!(windows)));
+                // the window the user was in can be read, without a capture by hand
+                o.insert("windows".to_owned(), json!(shortcuts::available()));
             }
             return json_response(&st);
         }
@@ -1436,12 +1437,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &json!({ "error": "Message vide." }),
             );
         }
-        if !cfg!(windows) {
-            return json_response(
-                &json!({ "error": "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant." }),
-            );
-        }
-        let shot = screen::take(b.get("fromShortcut") == Some(&Value::Bool(true))).await;
+        // Wayland shows no window of another app: the whole screen, with the desktop's own tool
+        let shot = if shortcuts::available() || cfg!(windows) {
+            screen::take(b.get("fromShortcut") == Some(&Value::Bool(true))).await
+        } else {
+            window_context::capture_desktop(15_000).await
+        };
         if let Some(e) = shot.get("error") {
             return json_response(&json!({ "error": e }));
         }
@@ -3174,7 +3175,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             jarvis_core::recorder::start(&paths.data_dir, &b)
         };
         if r.get("error").is_none() {
-            r["notice"] = json!(jarvis_core::recorder::first_use_notice());
+            r["notice"] = json!(jarvis_core::recorder::first_use_notice(&paths.data_dir));
         }
         return json_status(
             if r.get("error").is_some() {
@@ -3923,13 +3924,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         jarvis_core::recorder::send_recorder(&json!({ "cmd": action }));
         return json_response(&json!({ "ok": true }));
     }
-    // Keyboard shortcuts of Jarvis.exe (shortcuts.js).
+    // Keyboard shortcuts (shortcuts.rs).
     if path == "/api/shortcuts" {
         if method == Method::GET {
             return json_response(&json!({
                 "shortcuts": shortcuts::read(&paths.data_dir),
                 "defaults": shortcuts::defaults(),
-                "available": cfg!(windows),
+                "available": shortcuts::available(),
             }));
         }
         if method == Method::PUT {
