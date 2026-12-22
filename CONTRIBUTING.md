@@ -342,7 +342,7 @@ same Tauri app.
 Meetings are recorded by the recorder of the desktop host; on Linux it uses `parec` / `pw-record` /
 `arecord` (package `pulseaudio-utils`), on macOS the bundled helper, and on Windows WASAPI (the
 microphone and the loopback of the output).
-CI builds the engine on every system, answers `/api/status`, and builds the three installers.
+CI builds the engine on Windows and Linux (on macOS for a release and for changes to the Mac code), answers `/api/status`, and builds the three installers.
 
 Never commit `MES_CLES.txt` or anything from your data folder.
 
@@ -355,9 +355,9 @@ version in `package.json`, `rust/Cargo.toml` (`[workspace.package]`) and
 `rust/crates/nemos-tauri/tauri.conf.json` first.
 
 Usually, run **Actions > Release dev to main** (type `release`): it writes the version on `dev`, waits for the CI of `dev`, merges `dev` into `main`, tags it and waits for the installers.
-A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. Pull requests to `main` do not run the CI again (same files). The `reuse` job of `release.yml` ([reuse-installers.js](.github/scripts/reuse-installers.js)) then publishes the installers that CI built and started, if their jobs succeeded on the same git tree (push or manual runs, artifacts kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds them itself. A tag pushed by hand works the same way.
+A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. It is an Intel machine (`macos-26-intel`), which GitHub lacks less often than Apple silicon; the app is built for both, but only its Intel half is started there. Pull requests to `dev` are tested on Windows and Linux; they ask for a Mac only when they change its code ([needs-macos.sh](.github/scripts/needs-macos.sh)), and build the Intel app alone (`NEMOS_MAC_NATIVE=true`), in about half the time. To ask for one by hand: `gh workflow run ci.yml --ref <branch> -f macos=true`. Pull requests to `main` do not run the CI again (same files). The `reuse` job of `release.yml` ([reuse-installers.js](.github/scripts/reuse-installers.js)) then publishes the installers that CI built and started, if their jobs succeeded on the same git tree (push or manual runs, artifacts kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds them itself. A tag pushed by hand works the same way.
 When GitHub has no macOS machine (the `watch-macos` job of `ci.yml` cancels the run once macOS has waited 8 minutes and the other jobs are done; otherwise GitHub cancels the job after 15 minutes, with no runner and no step), the **test** CI goes on without macOS and the run shows a warning; a real macOS failure, any other failure, or a run cancelled by hand still stops the release (`.github/scripts/ci-verdict.js`, tested by `test/ci-verdict.js`).
-The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). Without a `.dmg` from the CI, the release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Nemos-Desktop-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
+The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). Without a `.dmg` from the CI, the release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Nemos-Desktop-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it, from an Apple silicon machine. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
 
 ## Code style
 

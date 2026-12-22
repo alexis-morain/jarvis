@@ -16,8 +16,16 @@ case "$(uname -s)" in
     [ -n "${APPLE_SIGNING_IDENTITY:-}" ] || export APPLE_SIGNING_IDENTITY=-
     # tauri.macos.conf.json puts it next to the program in Nemos Desktop.app
     sh "$ROOT/installer/macos/build-audio.sh" "$ROOT/dist/nemos-audio"
-    tauri build --bundles dmg
-    cp target/release/bundle/dmg/*.dmg "$ROOT/dist/Nemos-Desktop-macOS.dmg"
+    if [ "${NEMOS_MAC_NATIVE:-}" = true ]; then
+      # this machine's architecture only, in half the time: to test a pull request, never to ship
+      tauri build --bundles dmg
+      cp target/release/bundle/dmg/*.dmg "$ROOT/dist/Nemos-Desktop-macOS.dmg"
+    else
+      # one app for Apple silicon and Intel, as the user guide promises
+      rustup target add aarch64-apple-darwin x86_64-apple-darwin >/dev/null
+      tauri build --bundles dmg --target universal-apple-darwin
+      cp target/universal-apple-darwin/release/bundle/dmg/*.dmg "$ROOT/dist/Nemos-Desktop-macOS.dmg"
+    fi
     echo "Installer: dist/Nemos-Desktop-macOS.dmg"
     ;;
   *)

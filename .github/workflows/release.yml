@@ -110,6 +110,7 @@ jobs:
   macos:
     needs: reuse
     if: ${{ !cancelled() && needs.reuse.outputs.macos != 'true' }}
+    # Apple silicon: the second chance when ci.yml found no Intel machine
     runs-on: macos-latest
     env:
       MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
