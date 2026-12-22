@@ -5,6 +5,7 @@ pub mod ai_settings;
 pub mod app_code;
 pub mod assistant;
 pub mod attachments;
+pub mod audio_import;
 pub mod backup;
 pub mod base64;
 pub mod browser_pilot;
