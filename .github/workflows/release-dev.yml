@@ -16,6 +16,7 @@ permissions:
   actions: write
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: release-dev-to-main
@@ -156,6 +157,23 @@ jobs:
           [[ "$head_sha" == "$DEV_SHA" ]] || { echo 'dev changed after CI passed'; exit 1; }
           gh pr merge "$number" --merge
           echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "closes=$(echo $closes)" >> "$GITHUB_OUTPUT"
+
+      - name: Close the issues the release delivers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.main_pr.outputs.number }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          CLOSES: ${{ steps.main_pr.outputs.closes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # GitHub does not close the linked issues of a PR merged with the workflow's own token: do it here
+          for issue in $CLOSES; do
+            state=$(gh issue view "$issue" --json state --jq .state 2>/dev/null || echo MISSING)
+            [[ "$state" == OPEN ]] || { echo "#$issue: $state, left as is"; continue; }
+            gh issue close "$issue" --reason completed --comment "Livré dans la $VERSION (PR de release #$PR_NUMBER)."
+          done
 
       - name: Tag main and publish the release
         env:
