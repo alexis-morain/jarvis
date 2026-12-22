@@ -145,7 +145,7 @@ final class ProcessTap {
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
     private var procID: AudioDeviceIOProcID?
     private let resampler = Resampler()
-    private let queue = DispatchQueue(label: "jarvis.tap")
+    private let queue = DispatchQueue(label: "nemos.tap")
     private var outputListener: AudioObjectPropertyListenerBlock?
 
     func start() {
@@ -162,20 +162,20 @@ final class ProcessTap {
     }
 
     private func build() {
-        // Leave out Jarvis's own voice: the meeting is what the others say.
+        // Leave out Nemos's own voice: the meeting is what the others say.
         let own = ownProcessObjects()
         let description = CATapDescription(stereoGlobalTapButExcludeProcesses: own)
         description.uuid = UUID()
         description.muteBehavior = .unmuted
         description.isPrivate = true
-        description.name = "Jarvis"
+        description.name = "Nemos"
         var status = AudioHardwareCreateProcessTap(description, &tapID)
         guard status == noErr else { fail("system-audio", "tap \(status)") }
 
         guard let outputUID = defaultOutputUID() else { fail("system-audio", "no output device") }
         let aggregate: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Jarvis tap",
-            kAudioAggregateDeviceUIDKey: "fr.morain.jarvis.tap." + UUID().uuidString,
+            kAudioAggregateDeviceNameKey: "Nemos tap",
+            kAudioAggregateDeviceUIDKey: "fr.morain.nemos.tap." + UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,
@@ -232,7 +232,7 @@ final class ProcessTap {
         return uid.takeRetainedValue() as String
     }
 
-    // The helper and its parent (the Jarvis app, which speaks through its web view).
+    // The helper and its parent (the Nemos app, which speaks through its web view).
     private func ownProcessObjects() -> [AudioObjectID] {
         [getpid(), getppid()].compactMap { pid -> AudioObjectID? in
             var pid = pid
@@ -251,8 +251,8 @@ final class ProcessTap {
 var systemAudio: AnyObject?
 
 func recordSystem() {
-    // JARVIS_AUDIO_SCK=1 forces the older ScreenCaptureKit path, to compare or work around a tap problem.
-    if #available(macOS 14.2, *), ProcessInfo.processInfo.environment["JARVIS_AUDIO_SCK"] != "1" {
+    // NEMOS_AUDIO_SCK=1 forces the older ScreenCaptureKit path, to compare or work around a tap problem.
+    if #available(macOS 14.2, *), ProcessInfo.processInfo.environment["NEMOS_AUDIO_SCK"] != "1" {
         let tap = ProcessTap()
         systemAudio = tap
         tap.start()
@@ -401,6 +401,13 @@ func startSpeech(_ locale: String) {
 // MARK: main
 
 signal(SIGPIPE, SIG_IGN)
+// Nemos quit or crashed while macOS still waits on a permission prompt: nothing is written, so
+// no broken pipe ends this helper. Leave when the parent is gone instead of lingering.
+let parent = getppid()
+let watchParent = DispatchSource.makeTimerSource(queue: .global())
+watchParent.schedule(deadline: .now() + 2, repeating: 2)
+watchParent.setEventHandler { if getppid() != parent { exit(0) } }
+watchParent.resume()
 switch CommandLine.arguments.dropFirst().first ?? "" {
 case "mic": recordMic()
 case "system": recordSystem()
