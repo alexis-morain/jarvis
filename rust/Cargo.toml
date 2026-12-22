@@ -41,3 +41,8 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 [profile.release]
 strip = true
 lto = true
+
+# Stripping the build scripts and proc-macros breaks them with recent Xcode ("mis-aligned LINKEDIT"):
+# only the shipped program needs it.
+[profile.release.build-override]
+strip = false

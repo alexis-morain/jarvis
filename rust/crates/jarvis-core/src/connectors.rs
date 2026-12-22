@@ -668,6 +668,7 @@ pub async fn post_chat(kind: &str, url: &str, text: &str, again: &str) -> Value 
             return json!({ "error": "Impossible de joindre l'outil (vérifie ta connexion)." })
         }
     };
+    let tags = Regex::new(r"<[^>]+>").unwrap();
     for part in parts {
         let body = if kind == "discord" {
             json!({ "content": part, "username": "Jarvis" })
@@ -687,8 +688,7 @@ pub async fn post_chat(kind: &str, url: &str, text: &str, again: &str) -> Value 
                 return json!({ "error": format!("{name} ne reconnaît pas cette adresse : elle a peut-être été supprimée. {again}") });
             }
             let raw = res.text().await.unwrap_or_default();
-            let detail = Regex::new(r"<[^>]+>")
-                .unwrap()
+            let detail = tags
                 .replace_all(&raw, " ")
                 .split_whitespace()
                 .collect::<Vec<_>>()

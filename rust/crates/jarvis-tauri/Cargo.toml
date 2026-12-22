@@ -66,3 +66,8 @@ windows = { version = "0.62", features = [
 strip = true
 # thin: close to fat LTO in size and speed, in a fraction of the build time
 lto = "thin"
+
+# Stripping the build scripts and proc-macros breaks them with recent Xcode ("mis-aligned LINKEDIT"):
+# only the shipped program needs it.
+[profile.release.build-override]
+strip = false

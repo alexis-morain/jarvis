@@ -16,8 +16,10 @@ case "$(uname -s)" in
     [ -n "${APPLE_SIGNING_IDENTITY:-}" ] || export APPLE_SIGNING_IDENTITY=-
     # tauri.macos.conf.json puts it next to the program in Jarvis.app
     sh "$ROOT/installer/macos/build-audio.sh" "$ROOT/dist/jarvis-audio"
-    tauri build --bundles dmg
-    cp target/release/bundle/dmg/*.dmg "$ROOT/dist/Jarvis-macOS.dmg"
+    # one app for Apple silicon and Intel, as the user guide promises
+    rustup target add aarch64-apple-darwin x86_64-apple-darwin >/dev/null
+    tauri build --bundles dmg --target universal-apple-darwin
+    cp target/universal-apple-darwin/release/bundle/dmg/*.dmg "$ROOT/dist/Jarvis-macOS.dmg"
     echo "Installer: dist/Jarvis-macOS.dmg"
     ;;
   *)
