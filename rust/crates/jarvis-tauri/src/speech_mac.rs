@@ -15,6 +15,11 @@ pub fn available() -> bool {
     crate::audio::mac_helper().is_some()
 }
 
+/// macOS does not list the languages it can recognize here: nothing says one is missing.
+pub fn languages() -> Option<Vec<String>> {
+    None
+}
+
 pub fn command(cmd: &str, msg: &Value) {
     // a newer session, or a stop, ends the one before
     if let Some(mut i) = STOP.lock().unwrap().take() {

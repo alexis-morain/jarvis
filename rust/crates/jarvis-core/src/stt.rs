@@ -743,7 +743,7 @@ async fn chunk_with(
     let provider = string(item.get("provider"));
     if provider == "gemini" {
         let model = gemini_model(item);
-        let api_key = keys.get("GEMINI_API_KEY").cloned().unwrap_or_default();
+        let api_key = crate::chain::key_for("transcription", item, keys, settings);
         let r = gemini_chunk(mic, pc, language, attendees, &api_key, &model, words_hint).await;
         return if r.get("retry").is_some() {
             as_step(r)
@@ -966,7 +966,7 @@ async fn clip_with(
     let provider = string(item.get("provider"));
     if provider == "gemini" {
         use base64::Engine;
-        let api_key = keys.get("GEMINI_API_KEY").cloned().unwrap_or_default();
+        let api_key = crate::chain::key_for("dictation", item, keys, settings);
         if api_key.is_empty() {
             return as_step(fail("noGeminiKey", json!({})));
         }

@@ -226,6 +226,7 @@ fn main() {
             hotkeys::start(&handle, data);
             #[cfg(not(target_os = "linux"))]
             std::thread::spawn(|| {
+                jarvis_core::native_speech::set_languages(speech::languages());
                 jarvis_core::native_speech::set_ready(speech::available());
             });
 

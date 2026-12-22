@@ -105,7 +105,6 @@ impl Shortcut {
 enum Kind {
     Talk,
     Dialog,
-    Assistant,
     HandsFree,
     DialogFree,
 }
@@ -140,7 +139,6 @@ impl Machine {
         let all = [
             (Talk, "talk"),
             (Dialog, "dialog"),
-            (Assistant, "assistant"),
             (HandsFree, "handsfree"),
             (DialogFree, "dialogfree"),
         ]
@@ -204,7 +202,7 @@ impl Machine {
             fx.push(Fx::StopContinuous);
             return fx;
         }
-        if matches!(kind, Talk | Dialog | Assistant) {
+        if matches!(kind, Talk | Dialog) {
             self.armed = Some((kind, now));
         }
         fx
@@ -428,14 +426,6 @@ fn run(app: &AppHandle, fx: Fx) {
             HOLDING.store(true, Ordering::Relaxed);
             aim(None);
             match (kind, place(app)) {
-                (Assistant, _) => {
-                    turns::broadcast("assistant-start");
-                    // the window is captured before Jarvis comes to the front
-                    let shot = screen::screenshot(app, "assistant", win::target());
-                    ui::show_main(app);
-                    let app = app.clone();
-                    std::thread::spawn(move || post(&app, "/api/screen/result", &shot));
-                }
                 (Talk, Place::App(h)) => {
                     aim(Some(h));
                     turns::broadcast("dictate-start");

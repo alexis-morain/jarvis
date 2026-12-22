@@ -8,7 +8,11 @@ use sha2::{Digest, Sha256};
 use crate::js::{clean_url, string, truncate_chars, valid_model};
 use crate::providers;
 
-pub const USAGES: [&str; 3] = ["dictation", "transcription", "chat"];
+pub const USAGES: [&str; 5] = ["dictation", "transcription", "chat", "tts", "live"];
+/// The lists kept in reglages.json; `dictation` is computed from `transcription` (#625).
+pub const LISTS: [&str; 4] = ["transcription", "chat", "tts", "live"];
+/// The apps, for the agents (where they answer). They have no model list of their own anymore (#625):
+/// an app list still saved in reglages.json is ignored.
 pub const APPS: [(&str, &str, bool, bool); 4] = [
     ("dialogue", "Dialogue", false, false),
     ("reunion", "Réunion", false, true),
@@ -16,14 +20,8 @@ pub const APPS: [(&str, &str, bool, bool); 4] = [
     ("assistant", "Assistant", true, false),
 ];
 pub const APP_IDS: [&str; 4] = ["dialogue", "reunion", "focus", "assistant"];
-pub const LISTS: [&str; 6] = [
-    "dictation",
-    "transcription",
-    "dialogue",
-    "reunion",
-    "focus",
-    "assistant",
-];
+/// The most accounts of one provider: account n >= 2 uses the key `<NAME>_API_KEY_n`.
+pub const MAX_ACCOUNTS: u64 = 9;
 pub const MAX_ITEMS: usize = 24;
 pub const GEMINI_BASE: &str = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -59,9 +57,55 @@ pub fn stt_defaults(id: &str) -> &'static [&'static str] {
     }
 }
 
+/// The usual text-to-speech models (#625). The engines themselves are tts.rs's.
+pub fn tts_defaults(id: &str) -> &'static [&'static str] {
+    match id {
+        "gemini" => &["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
+        "mistral" => &["voxtral-mini-tts-3-0"],
+        _ => &[],
+    }
+}
+
+/// The usual live transcription models (#625). The engines themselves are stt_live.rs's.
+pub fn live_defaults(id: &str) -> &'static [&'static str] {
+    match id {
+        "gemini" => &["gemini-transcribe-live-1"],
+        "openai" => &["gpt-live-transcribe"],
+        "mistral" => &["voxtral-mini-transcribe-realtime-3"],
+        _ => &[],
+    }
+}
+
+/// The usual models of a provider for a usage.
+pub fn defaults_for(usage: &str, id: &str) -> &'static [&'static str] {
+    match kind_of(usage) {
+        "chat" => chat_defaults(id),
+        "tts" => tts_defaults(id),
+        "live" => live_defaults(id),
+        _ => stt_defaults(id),
+    }
+}
+
+/// The speech engine of this system, for the dictation; Linux has none.
+pub fn system_dictation() -> Option<&'static str> {
+    if cfg!(windows) {
+        Some("windows")
+    } else if cfg!(target_os = "macos") {
+        Some("apple")
+    } else {
+        None
+    }
+}
+
+/// Providers that need no model name: engines of the computer.
+pub fn engine_only(id: &str) -> bool {
+    matches!(id, "chrome" | "local" | "windows" | "apple" | "system")
+}
+
 pub fn engine_name(id: &str) -> (&'static str, &'static str) {
     match id {
         "chrome" => ("Reconnaissance vocale de Chrome", "Chrome"),
+        "system" => ("Voix du système", "Système"),
         "local" => ("Transcription sur ce PC (whisper.cpp)", "Ce PC"),
         "windows" => ("Reconnaissance vocale de Windows", "Windows"),
         "apple" => ("Reconnaissance vocale de macOS", "macOS"),
@@ -69,25 +113,74 @@ pub fn engine_name(id: &str) -> (&'static str, &'static str) {
     }
 }
 
+/// Chrome's recognizer is never offered again (#625); Windows and macOS only dictate, they do not
+/// transcribe a meeting sent in pieces.
 pub fn compatible(usage: &str, provider_id: &str) -> bool {
     let usage = kind_of(usage);
-    if usage == "chat" {
-        return providers::get(provider_id).is_some();
+    match usage {
+        "chat" => providers::get(provider_id).is_some(),
+        "tts" => matches!(provider_id, "system" | "gemini" | "mistral" | "custom"),
+        "live" => matches!(provider_id, "gemini" | "openai" | "mistral"),
+        _ => {
+            if matches!(provider_id, "windows" | "apple") {
+                return usage == "dictation" && system_dictation() == Some(provider_id);
+            }
+            // the whisper.cpp engine of this computer is not one of the providers
+            provider_id == "local"
+                || (providers::get(provider_id).is_some()
+                    && matches!(
+                        provider_id,
+                        "gemini" | "groq" | "openai" | "mistral" | "custom"
+                    ))
+        }
     }
-    if usage == "dictation" && provider_id == "chrome" {
-        return true;
+}
+
+/// Can this provider have several accounts? Every provider with its own key, but the ones that already
+/// have one entry per address ("custom", "ollama").
+pub fn has_accounts(provider_id: &str) -> bool {
+    providers::get(provider_id)
+        .is_some_and(|p| !p.key_name.is_empty() && p.kind != "cli" && !needs_url(provider_id))
+}
+
+/// The account of a list item: 1 when absent.
+pub fn account_of(item: &Value) -> u64 {
+    item.get("account")
+        .and_then(Value::as_u64)
+        .filter(|n| (2..=MAX_ACCOUNTS).contains(n))
+        .unwrap_or(1)
+}
+
+/// The key of an account: account 1 keeps `GEMINI_API_KEY`, account n uses `GEMINI_API_KEY_n`.
+pub fn account_key_name(key_name: &str, account: u64) -> String {
+    if account <= 1 {
+        key_name.to_owned()
+    } else {
+        format!("{key_name}_{account}")
     }
-    if usage == "dictation" && provider_id == "windows" {
-        return cfg!(windows);
+}
+
+/// The accounts of a provider that have a key, in order.
+pub fn accounts_of(provider_id: &str, keys: &HashMap<String, String>) -> Vec<u64> {
+    let Some(p) = providers::get(provider_id) else {
+        return Vec::new();
+    };
+    if p.key_name.is_empty() {
+        return Vec::new();
     }
-    if usage == "dictation" && provider_id == "apple" {
-        return cfg!(target_os = "macos");
+    let has = |name: &str| keys.get(name).is_some_and(|k| !k.is_empty());
+    let mut out = Vec::new();
+    if has(p.key_name) {
+        out.push(1);
     }
-    providers::get(provider_id).is_some()
-        && matches!(
-            provider_id,
-            "gemini" | "groq" | "openai" | "mistral" | "custom" | "local"
-        )
+    if has_accounts(provider_id) {
+        for n in 2..=MAX_ACCOUNTS {
+            if has(&account_key_name(p.key_name, n)) {
+                out.push(n);
+            }
+        }
+    }
+    out
 }
 
 fn needs_url(id: &str) -> bool {
@@ -98,7 +191,7 @@ pub fn base_of_item(item: &Value) -> String {
     let provider_id = string(item.get("provider"));
     match provider_id.as_str() {
         "gemini" => GEMINI_BASE.to_owned(),
-        "local" | "chrome" | "windows" | "apple" => String::new(),
+        id if engine_only(id) => String::new(),
         id if needs_url(id) => {
             let own = string(item.get("baseUrl"));
             if !own.is_empty() {
@@ -117,10 +210,7 @@ pub fn host_of(item: &Value) -> String {
 
 pub fn is_local(item: &Value) -> bool {
     let provider_id = string(item.get("provider"));
-    if matches!(
-        provider_id.as_str(),
-        "local" | "chrome" | "windows" | "ollama"
-    ) {
+    if engine_only(&provider_id) || provider_id == "ollama" {
         return true;
     }
     let base = base_of_item(item);
@@ -184,10 +274,7 @@ pub fn normalize_item(usage: &str, raw: &Value) -> Option<Value> {
     if !compatible(usage, &provider_id) {
         return None;
     }
-    let engine_only = matches!(
-        provider_id.as_str(),
-        "chrome" | "local" | "windows" | "apple"
-    );
+    let engine_only = engine_only(&provider_id);
     let model_raw = string(object.get("model"));
     let model = if engine_only {
         String::new()
@@ -210,15 +297,26 @@ pub fn normalize_item(usage: &str, raw: &Value) -> Option<Value> {
     if !base_url.is_empty() {
         out.insert("baseUrl".to_owned(), Value::String(base_url));
     }
+    let account = account_of(raw);
+    if account > 1 && has_accounts(string(out.get("provider")).as_str()) {
+        out.insert("account".to_owned(), json!(account));
+    }
     Some(Value::Object(out))
 }
 
+/// The key of a model in etat-modeles.json; each account has its own state ("gemini:m@2").
 pub fn item_key(item: &Value) -> String {
-    format!(
+    let account = account_of(item);
+    let base = format!(
         "{}:{}",
         string(item.get("provider")),
         string(item.get("model"))
-    )
+    );
+    if account > 1 {
+        format!("{base}@{account}")
+    } else {
+        base
+    }
 }
 
 pub fn same_item(a: &Value, b: &Value) -> bool {
@@ -255,11 +353,7 @@ pub fn from_old_entries(usage: &str, entries: Option<&Value>) -> Vec<Value> {
             .map(|m| string(Some(m)))
             .filter(|m| valid_model(m))
             .collect();
-        let defaults: &[&str] = if kind_of(usage) == "chat" {
-            chat_defaults(&provider_id)
-        } else {
-            stt_defaults(&provider_id)
-        };
+        let defaults: &[&str] = defaults_for(usage, &provider_id);
         let chosen: Vec<String> = if !models.is_empty() {
             models
         } else if !defaults.is_empty() {
@@ -366,10 +460,7 @@ fn legacy_dictation(settings: &Value) -> Vec<Value> {
         return vec![json!({ "provider": "local", "model": "" })];
     }
     if engine == "windows" || engine == "apple" {
-        return vec![
-            json!({ "provider": engine, "model": "" }),
-            json!({ "provider": "chrome", "model": "" }),
-        ];
+        return vec![json!({ "provider": engine, "model": "" })];
     }
     if engine == "openai" {
         let base = string(settings.get("dictationBaseUrl"));
@@ -398,17 +489,10 @@ fn legacy_dictation(settings: &Value) -> Vec<Value> {
             return list;
         }
     }
-    // Keep the live recognizer at the head; Windows and macOS supply their own native one.
-    let native = if cfg!(windows) {
-        "windows"
-    } else if cfg!(target_os = "macos") {
-        "apple"
-    } else {
-        "chrome"
-    };
-    let mut out = vec![json!({ "provider": native, "model": "" })];
-    if native != "chrome" {
-        out.push(json!({ "provider": "chrome", "model": "" }));
+    // The system's recognizer first where there is one; Chrome's is not offered anymore (#625).
+    let mut out = Vec::new();
+    if let Some(native) = system_dictation() {
+        out.push(json!({ "provider": native, "model": "" }));
     }
     out.push(json!({ "provider": "gemini", "model": "gemini-flash-latest" }));
     out
@@ -429,6 +513,10 @@ pub fn migrate(usage: &str, settings: &Value) -> Vec<Value> {
         } else {
             legacy_transcription(settings)
         }
+    } else if usage == "tts" {
+        vec![json!({ "provider": "system", "model": "" })]
+    } else if usage == "live" {
+        Vec::new()
     } else {
         legacy_dictation(settings)
     }
@@ -461,50 +549,81 @@ pub fn pinned_first(list: Vec<Value>, item: Option<&Value>) -> Vec<Value> {
     out
 }
 
-/// Every list of the settings, migrated from old fields when they were never saved.
-pub fn lists_of(settings: &Value) -> Value {
+/// The old dictation list, as saved or as an older Jarvis would have made it.
+fn old_dictation(settings: &Value) -> Vec<Value> {
+    match settings.get("chains").and_then(|c| c.get("dictation")) {
+        Some(Value::Array(items)) => items.clone(),
+        _ => legacy_dictation(settings),
+    }
+}
+
+/// "Dicter avec l'outil du système" (#625): saved, or on when the old dictation list began with it.
+pub fn dictation_system(settings: &Value) -> bool {
+    if let Some(on) = settings.get("dictationSystem").and_then(Value::as_bool) {
+        return on;
+    }
+    old_dictation(settings)
+        .first()
+        .map(|i| string(i.get("provider")))
+        .is_some_and(|p| p == "windows" || p == "apple")
+}
+
+/// The dictation list is not chosen anymore: the system's tool then the transcription list, or the
+/// transcription list alone.
+pub fn dictation_of(system: bool, transcription: &[Value]) -> Vec<Value> {
+    let mut out = Vec::new();
+    if let Some(native) = system_dictation().filter(|_| system) {
+        out.push(json!({ "provider": native, "model": "" }));
+    }
+    for item in transcription {
+        if let Some(i) = normalize_item("dictation", item) {
+            if !out.iter().any(|x| same_item(x, &i)) {
+                out.push(i);
+            }
+        }
+    }
+    out.truncate(MAX_ITEMS);
+    out
+}
+
+/// The default live list: Gemini when it has a key.
+pub fn live_start(has_gemini: bool) -> Vec<Value> {
+    if !has_gemini {
+        return Vec::new();
+    }
+    live_defaults("gemini")
+        .iter()
+        .map(|m| json!({ "provider": "gemini", "model": m }))
+        .collect()
+}
+
+/// Every list of the settings, migrated from old fields when they were never saved. An app's own
+/// list (dialogue, reunion, focus, assistant) is ignored: the apps follow these lists (#625).
+pub fn lists_of(settings: &Value, has_gemini: bool) -> Value {
     let empty = Map::new();
     let saved = settings
         .get("chains")
         .and_then(Value::as_object)
         .unwrap_or(&empty);
     let mut out = Map::new();
-    for usage in ["dictation", "transcription"] {
-        let list = match saved.get(usage) {
-            Some(Value::Array(items)) => normalize_list(usage, Some(&Value::Array(items.clone()))),
-            _ => migrate(usage, settings),
-        };
-        out.insert(usage.to_owned(), Value::Array(list));
-    }
-    let chat = match saved.get("chat") {
+    let list_of = |usage: &str, fallback: &dyn Fn() -> Vec<Value>| match saved.get(usage) {
+        Some(Value::Array(items)) => normalize_list(usage, Some(&Value::Array(items.clone()))),
+        _ => fallback(),
+    };
+    let transcription = list_of("transcription", &|| migrate("transcription", settings));
+    // the conversation list was kept under "dialogue" before #625
+    let chat = list_of("chat", &|| match saved.get("dialogue") {
         Some(Value::Array(items)) => normalize_list("chat", Some(&Value::Array(items.clone()))),
         _ => migrate("chat", settings),
-    };
-    let dialogue = match saved.get("dialogue") {
-        Some(Value::Array(items)) => normalize_list("dialogue", Some(&Value::Array(items.clone()))),
-        _ => chat.clone(),
-    };
-    for app in APP_IDS {
-        let list = match saved.get(app) {
-            Some(Value::Array(items)) => normalize_list(app, Some(&Value::Array(items.clone()))),
-            _ => {
-                if app == "assistant" {
-                    pinned_first(chat.clone(), settings.get("assistantModel"))
-                } else {
-                    chat.clone()
-                }
-            }
-        };
-        out.insert(app.to_owned(), Value::Array(list));
-    }
-    // Dialogue's own saved list may differ from the chat alias.
-    out.insert("dialogue".to_owned(), Value::Array(dialogue));
-    out.insert(
-        "chat".to_owned(),
-        out.get("dialogue")
-            .cloned()
-            .unwrap_or(Value::Array(Vec::new())),
-    );
+    });
+    let tts = list_of("tts", &|| migrate("tts", settings));
+    let live = list_of("live", &|| live_start(has_gemini));
+    let dictation = dictation_of(dictation_system(settings), &transcription);
+    out.insert("dictation".to_owned(), Value::Array(dictation));
+    out.insert("transcription".to_owned(), Value::Array(transcription));
+    out.insert("chat".to_owned(), Value::Array(chat));
+    out.insert("tts".to_owned(), Value::Array(tts));
+    out.insert("live".to_owned(), Value::Array(live));
     Value::Object(out)
 }
 
@@ -587,6 +706,28 @@ pub fn without_instance(
     Value::Object(out)
 }
 
+/// The lists without the models of one account of a provider (#625).
+pub fn without_account(lists: &Value, provider_id: &str, account: u64) -> Value {
+    let mut out = Map::new();
+    for usage in LISTS {
+        let list = lists
+            .get(usage)
+            .and_then(Value::as_array)
+            .map(|items| {
+                items
+                    .iter()
+                    .filter(|i| {
+                        !(string(i.get("provider")) == provider_id && account_of(i) == account)
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        out.insert(usage.to_owned(), Value::Array(list));
+    }
+    Value::Object(out)
+}
+
 pub fn with_head(list: &[Value], item: &Value) -> Vec<Value> {
     let mut out = vec![item.clone()];
     out.extend(list.iter().filter(|x| !same_item(x, item)).cloned());
@@ -638,10 +779,7 @@ pub fn engine_of(item: Option<&Value>) -> Value {
     };
     let provider_id = string(item.get("provider"));
     let model = string(item.get("model"));
-    if matches!(
-        provider_id.as_str(),
-        "chrome" | "local" | "windows" | "apple" | "gemini"
-    ) {
+    if engine_only(&provider_id) || provider_id == "gemini" {
         json!({ "engine": provider_id, "baseUrl": "", "model": model })
     } else {
         json!({ "engine": "openai", "baseUrl": base_of_item(item), "model": model })
@@ -662,15 +800,21 @@ pub fn key_for(
     settings: &Value,
 ) -> String {
     let provider_id = string(item.get("provider"));
-    if matches!(
-        provider_id.as_str(),
-        "chrome" | "local" | "windows" | "apple"
-    ) {
+    if engine_only(&provider_id) {
         return String::new();
     }
     let Some(p) = providers::get(&provider_id) else {
         return String::new();
     };
+    // account n >= 2 has its own key, and nothing to fall back to: another account's key would be
+    // counted against the wrong quota
+    let account = account_of(item);
+    if account > 1 && has_accounts(&provider_id) {
+        return keys
+            .get(&account_key_name(p.key_name, account))
+            .cloned()
+            .unwrap_or_default();
+    }
     let legacy = if kind_of(usage) == "chat" {
         String::new()
     } else {
@@ -1557,6 +1701,171 @@ mod old_tests {
             r["defaults"]["transcription"]["groq"],
             json!(["whisper-large-v3-turbo", "whisper-large-v3"])
         );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn chrome_is_never_offered_and_leaves_the_saved_lists() {
+        assert!(!compatible("dictation", "chrome"));
+        assert!(!compatible("transcription", "chrome"));
+        let st = json!({ "chains": { "transcription": [
+            { "provider": "chrome", "model": "" },
+            { "provider": "groq", "model": "whisper-large-v3" },
+        ] } });
+        let lists = lists_of(&st, false);
+        assert_eq!(
+            lists["transcription"],
+            json!([{ "provider": "groq", "model": "whisper-large-v3" }])
+        );
+        assert!(!lists["dictation"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["provider"] == "chrome"));
+        // a fresh start has no Chrome either
+        let fresh = lists_of(&json!({}), false);
+        assert!(!fresh.to_string().contains("chrome"));
+    }
+
+    #[test]
+    fn the_dictation_list_is_computed() {
+        let transcription = vec![
+            json!({ "provider": "groq", "model": "whisper-large-v3" }),
+            json!({ "provider": "local", "model": "" }),
+        ];
+        assert_eq!(dictation_of(false, &transcription), transcription);
+        let on = dictation_of(true, &transcription);
+        match system_dictation() {
+            Some(native) => {
+                assert_eq!(on[0]["provider"], native);
+                assert_eq!(on[1..], transcription[..]);
+            }
+            None => assert_eq!(on, transcription),
+        }
+        // Windows and macOS never go in the transcription list
+        assert!(!compatible("transcription", "windows"));
+        assert!(!compatible("transcription", "apple"));
+    }
+
+    #[test]
+    fn migrates_the_dictation_switch_from_the_old_list() {
+        let windows_first = json!({ "chains": { "dictation": [
+            { "provider": "windows", "model": "" },
+            { "provider": "gemini", "model": "gemini-flash-latest" },
+        ] } });
+        assert!(dictation_system(&windows_first));
+        let groq_first = json!({ "chains": { "dictation": [
+            { "provider": "groq", "model": "whisper-large-v3" },
+        ] } });
+        assert!(!dictation_system(&groq_first));
+        assert!(dictation_system(&json!({ "dictationEngine": "apple" })));
+        // once chosen, the switch wins over the old list
+        let mut chosen = windows_first.clone();
+        chosen["dictationSystem"] = json!(false);
+        assert!(!dictation_system(&chosen));
+        // a fresh start dictates with the system where it has a tool
+        assert_eq!(dictation_system(&json!({})), system_dictation().is_some());
+    }
+
+    #[test]
+    fn the_apps_follow_the_shared_lists() {
+        let st = json!({ "chains": {
+            "dialogue": [{ "provider": "groq", "model": "openai/gpt-oss-20b" }],
+            "focus": [{ "provider": "gemini", "model": "b" }],
+            "assistant": [{ "provider": "gemini", "model": "c" }],
+        } });
+        let lists = lists_of(&st, false);
+        // the conversation list was saved as "dialogue" before #625
+        assert_eq!(
+            lists["chat"],
+            json!([{ "provider": "groq", "model": "openai/gpt-oss-20b" }])
+        );
+        for app in APP_IDS {
+            assert!(lists.get(app).is_none(), "{app}");
+        }
+        let mut names: Vec<_> = lists.as_object().unwrap().keys().collect();
+        names.sort();
+        assert_eq!(names, ["chat", "dictation", "live", "transcription", "tts"]);
+    }
+
+    #[test]
+    fn tts_and_live_have_their_own_lists() {
+        let fresh = lists_of(&json!({}), false);
+        assert_eq!(fresh["tts"], json!([{ "provider": "system", "model": "" }]));
+        assert_eq!(fresh["live"], json!([]));
+        let with_key = lists_of(&json!({}), true);
+        assert_eq!(with_key["live"][0]["provider"], "gemini");
+        assert!(compatible("tts", "system") && compatible("tts", "mistral"));
+        assert!(!compatible("tts", "openai") && !compatible("tts", "groq"));
+        assert!(compatible("live", "openai") && !compatible("live", "groq"));
+        assert!(!compatible("transcription", "system"));
+    }
+
+    #[test]
+    fn each_account_has_its_key_and_its_state() {
+        let keys: HashMap<String, String> = [
+            ("GEMINI_API_KEY", "key-one"),
+            ("GEMINI_API_KEY_2", "key-two"),
+            ("GROQ_API_KEY_3", "groq-three"),
+        ]
+        .into_iter()
+        .map(|(a, b)| (a.to_owned(), b.to_owned()))
+        .collect();
+        assert_eq!(accounts_of("gemini", &keys), [1, 2]);
+        assert_eq!(accounts_of("groq", &keys), [3]);
+        assert!(accounts_of("custom", &keys).is_empty());
+        let one = json!({ "provider": "gemini", "model": "gemini-flash-latest" });
+        let two = json!({ "provider": "gemini", "model": "gemini-flash-latest", "account": 2 });
+        let three = json!({ "provider": "gemini", "model": "gemini-flash-latest", "account": 3 });
+        assert_eq!(key_for("chat", &one, &keys, &json!({})), "key-one");
+        assert_eq!(key_for("chat", &two, &keys, &json!({})), "key-two");
+        // an account without key does not borrow account 1's
+        assert_eq!(key_for("chat", &three, &keys, &json!({})), "");
+        // the same model on two accounts is two items of the list
+        assert!(!same_item(&one, &two));
+        let list = normalize_list(
+            "chat",
+            Some(
+                &json!([one, two, { "provider": "gemini", "model": "gemini-flash-latest", "account": 1 }]),
+            ),
+        );
+        assert_eq!(list.len(), 2);
+        assert!(list[0].get("account").is_none());
+        assert_eq!(list[1]["account"], 2);
+        // "custom" has one entry per address instead: no account kept
+        let custom = normalize_item("chat", &json!({ "provider": "custom", "model": "m", "baseUrl": "https://x.test/v1", "account": 2 })).unwrap();
+        assert!(custom.get("account").is_none());
+    }
+
+    #[test]
+    fn the_next_account_answers_when_the_first_is_at_its_limit() {
+        let d = std::env::temp_dir().join(format!("jarvis-accounts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let s = States::new(d.join("etat-modeles.json"));
+        let one = json!({ "provider": "gemini", "model": "gemini-flash-latest" });
+        let two = json!({ "provider": "gemini", "model": "gemini-flash-latest", "account": 2 });
+        let day = json!({ "status": 429, "body": { "error": { "message": "x", "details": [{ "@type": "QuotaFailure", "violations": [{ "quotaId": "RequestsPerDay" }] }] } } });
+        let (kind, until) = classify(&one, &day, states_now());
+        assert_eq!(kind, "day");
+        assert!(switches(kind));
+        s.failure(&one, kind, until, &fingerprint("key-one"));
+        assert!(!s.available(&one, &fingerprint("key-one")));
+        assert!(s.available(&two, &fingerprint("key-two")));
+        // the walk skips what is paused: the second account is the first one left
+        let list = [one.clone(), two.clone()];
+        let first_free = list.iter().find(|i| {
+            let print = fingerprint(if account_of(i) == 1 {
+                "key-one"
+            } else {
+                "key-two"
+            });
+            s.available(i, &print)
+        });
+        assert_eq!(first_free, Some(&two));
+        // removing account 2 leaves account 1's models
+        let lists = json!({ "chat": [one.clone(), two.clone()] });
+        assert_eq!(without_account(&lists, "gemini", 2)["chat"], json!([one]));
         let _ = std::fs::remove_dir_all(&d);
     }
 }

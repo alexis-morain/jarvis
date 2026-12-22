@@ -55,6 +55,10 @@ async fn catalog(id: &str, usage_kind: &str, base_url: &str, key: &str) -> Vec<S
     type Cache = HashMap<String, (std::time::Instant, bool, Vec<String>)>;
     static CACHE: std::sync::OnceLock<std::sync::Mutex<Cache>> = std::sync::OnceLock::new();
     let cache = CACHE.get_or_init(Default::default);
+    // no service lists its voices or live models in a usable way: the usual ones are offered
+    if usage_kind == "tts" || usage_kind == "live" {
+        return usual_models(id, usage_kind);
+    }
     let k = [id, usage_kind, base_url, key].join("|");
     if let Some((at, full, list)) = cache.lock().unwrap().get(&k) {
         if at.elapsed().as_secs() < if *full { 1800 } else { 60 } {
@@ -124,12 +128,10 @@ fn credit_of(d: &Value) -> Value {
 }
 
 fn usual_models(id: &str, usage_kind: &str) -> Vec<String> {
-    let list = if usage_kind == "chat" {
-        chain::chat_defaults(id)
-    } else {
-        chain::stt_defaults(id)
-    };
-    list.iter().map(|s| (*s).to_owned()).collect()
+    chain::defaults_for(usage_kind, id)
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect()
 }
 
 async fn ollama_detected(base: &str) -> bool {
@@ -162,10 +164,11 @@ fn cli_detected(id: &str) -> bool {
 fn stt_usable(data_dir: &Path, item: &Value, st: &Value, keys: &HashMap<String, String>) -> bool {
     let id = string(item.get("provider"));
     match id.as_str() {
-        "chrome" => true,
+        "chrome" => false,
+        "system" => true,
         "windows" | "apple" => crate::native_speech::ready(&id),
         "local" => crate::local_engine::installed(data_dir),
-        "gemini" => keys.get("GEMINI_API_KEY").is_some_and(|k| !k.is_empty()),
+        "gemini" => !chain::key_for("transcription", item, keys, st).is_empty(),
         _ => {
             let base = chain::base_of_item(item);
             if base.is_empty() {
@@ -189,9 +192,6 @@ fn item_usable(
         return stt_usable(data_dir, item, st, keys);
     }
     let id = string(item.get("provider"));
-    if id == "gemini" {
-        return keys.get("GEMINI_API_KEY").is_some_and(|k| !k.is_empty());
-    }
     if !chain::key_for("chat", item, keys, st).is_empty() {
         return true;
     }
@@ -355,11 +355,12 @@ pub async fn ai_state(data_dir: &Path) -> Value {
         } else {
             None
         };
+        let accounts = chain::accounts_of(id, &keys);
         let has_key = match &instances {
             Some(x) => x
                 .iter()
                 .any(|i| i.get("hasKey").and_then(Value::as_bool) == Some(true)),
-            None => !p.key_name.is_empty() && keys.get(p.key_name).is_some_and(|k| !k.is_empty()),
+            None => !accounts.is_empty(),
         };
         let detected = if id == "ollama" {
             instances.as_ref().is_some_and(|x| {
@@ -419,6 +420,9 @@ pub async fn ai_state(data_dir: &Path) -> Value {
         );
         entry.insert("local".to_owned(), json!(id == "ollama"));
         entry.insert("hasKey".to_owned(), json!(has_key));
+        // #625: the accounts that have a key; account n >= 2 keeps its key in <NAME>_API_KEY_n
+        entry.insert("accounts".to_owned(), json!(accounts));
+        entry.insert("multiAccount".to_owned(), json!(chain::has_accounts(id)));
         entry.insert("detected".to_owned(), json!(detected));
         entry.insert("configured".to_owned(), json!(configured));
         entry.insert(
@@ -447,10 +451,11 @@ pub async fn ai_state(data_dir: &Path) -> Value {
         list.push(Value::Object(entry));
     }
     let engine_name = |id: &str| chain::engine_name(id);
+    // the voice of the system: always there, the first one the text-to-speech list starts with
     list.push(json!({
-        "id": "chrome", "name": engine_name("chrome").0, "short": engine_name("chrome").1,
-        "local": true, "hasKey": false, "detected": true, "configured": true,
-        "keyState": "none", "usages": ["dictation"], "host": "", "credit": Value::Null,
+        "id": "system", "name": engine_name("system").0, "short": engine_name("system").1,
+        "local": true, "hasKey": false, "detected": true, "configured": true, "accounts": [],
+        "keyState": "none", "usages": ["tts"], "host": "", "credit": Value::Null,
     }));
     list.push(json!({
         "id": "local", "name": engine_name("local").0, "short": engine_name("local").1,
@@ -459,16 +464,15 @@ pub async fn ai_state(data_dir: &Path) -> Value {
         "configured": local.get("installed").and_then(Value::as_bool) == Some(true),
         "installable": local.get("supported").and_then(Value::as_bool) == Some(true),
         "keyState": "none", "usages": ["dictation", "transcription"], "host": "", "credit": Value::Null,
+        "accounts": [],
     }));
-    for id in ["windows", "apple"] {
-        if chain::compatible("dictation", id) {
-            list.push(json!({
-                "id": id, "name": engine_name(id).0, "short": engine_name(id).1,
-                "local": id == "windows", "hasKey": false,
-                "detected": crate::native_speech::ready(id), "configured": true,
-                "keyState": "none", "usages": ["dictation"], "host": "", "credit": Value::Null,
-            }));
-        }
+    if let Some(id) = chain::system_dictation() {
+        list.push(json!({
+            "id": id, "name": engine_name(id).0, "short": engine_name(id).1,
+            "local": true, "hasKey": false,
+            "detected": crate::native_speech::ready(id), "configured": true, "accounts": [],
+            "keyState": "none", "usages": ["dictation"], "host": "", "credit": Value::Null,
+        }));
     }
 
     let view = |u: &str| -> Vec<Value> {
@@ -493,10 +497,6 @@ pub async fn ai_state(data_dir: &Path) -> Value {
     for u in chain::USAGES {
         chains.insert(u.to_owned(), Value::Array(view(u)));
     }
-    let mut apps = Map::new();
-    for app in chain::APP_IDS {
-        apps.insert(app.to_owned(), Value::Array(view(app)));
-    }
 
     // The models that can be added: the defaults of every configured service.
     let mut compatible: Map<String, Value> = Map::new();
@@ -517,13 +517,22 @@ pub async fn ai_state(data_dir: &Path) -> Value {
             Some(a) => a.iter().map(|i| string(i.get("baseUrl"))).collect(),
             None => vec![String::new()],
         };
+        // the catalogue is asked with the first account that has a key: every account sees the same models
+        let first_key = chain::accounts_of(&id, &keys)
+            .first()
+            .map(|n| {
+                keys.get(&chain::account_key_name(p.key_name, *n))
+                    .cloned()
+                    .unwrap_or_default()
+            })
+            .unwrap_or_default();
         for u in chain::USAGES.iter().filter(|u| chain::compatible(u, &id)) {
             for base in &bases {
                 let key = if id == "custom" {
                     let item = json!({ "provider": "custom", "model": "", "baseUrl": base });
                     chain::key_for("chat", &item, &keys, &st)
                 } else {
-                    keys.get(p.key_name).cloned().unwrap_or_default()
+                    first_key.clone()
                 };
                 let (id, u, base) = (id.clone(), (*u).to_owned(), base.clone());
                 asked.insert(
@@ -552,8 +561,15 @@ pub async fn ai_state(data_dir: &Path) -> Value {
             .and_then(Value::as_array)
             .map(|a| a.iter().map(|x| string(Some(x))).collect())
             .unwrap_or_default();
+        // one entry per account; account 1 has no "account" field
+        let accounts: Vec<u64> = prov
+            .get("accounts")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_u64).collect())
+            .filter(|a: &Vec<u64>| !a.is_empty())
+            .unwrap_or_else(|| vec![1]);
         for u in usages {
-            if ["chrome", "local", "windows", "apple"].contains(&id.as_str()) {
+            if chain::engine_only(&id) {
                 let item = json!({ "provider": id, "model": "" });
                 let label = chain::label_of(&item);
                 push(&u, json!({ "provider": id, "model": "", "label": label }));
@@ -573,23 +589,29 @@ pub async fn ai_state(data_dir: &Path) -> Value {
                 };
                 let known = [id.as_str(), &u, &base_url].join("|");
                 for model in models.remove(&known).unwrap_or_default() {
-                    let item = if item_url.is_empty() {
-                        json!({ "provider": id, "model": model })
-                    } else {
-                        json!({ "provider": id, "model": model, "baseUrl": item_url })
-                    };
-                    let label = chain::label_of(&item);
-                    let paid = states.paid(&item, &key_print(&u, &item));
-                    push(
-                        &u,
-                        json!({
+                    for account in &accounts {
+                        let mut item = if item_url.is_empty() {
+                            json!({ "provider": id, "model": model })
+                        } else {
+                            json!({ "provider": id, "model": model, "baseUrl": item_url })
+                        };
+                        if *account > 1 {
+                            item["account"] = json!(account);
+                        }
+                        let label = chain::label_of(&item);
+                        let paid = states.paid(&item, &key_print(&u, &item));
+                        let mut entry = json!({
                             "provider": id,
                             "model": model,
                             "label": label,
                             "paid": paid,
                             "baseUrl": item_url,
-                        }),
-                    );
+                        });
+                        if *account > 1 {
+                            entry["account"] = json!(account);
+                        }
+                        push(&u, entry);
+                    }
                 }
             }
         }
@@ -598,65 +620,47 @@ pub async fn ai_state(data_dir: &Path) -> Value {
     json!({
         "providers": list,
         "chains": Value::Object(chains),
-        "apps": Value::Object(apps),
         "compatible": Value::Object(compatible),
+        "dictationSystem": st.get("dictationSystem").and_then(Value::as_bool) == Some(true),
+        "systemDictation": system_dictation(&st),
+        "liveFor": st.get("liveFor").cloned().unwrap_or_else(|| json!({ "meetings": false, "assistant": false })),
         "local": local,
     })
 }
 
-/// The apps' model lists (#309): `{ app, compatible }` or `{ apps, compatible }`.
-pub fn apps_state(ai: &Value, only: &str) -> Value {
-    let compatible = json!({
-        "chat": ai.get("compatible").and_then(|c| c.get("chat")).cloned().unwrap_or_else(|| json!([])),
-        "transcription": ai.get("compatible").and_then(|c| c.get("transcription")).cloned().unwrap_or_else(|| json!([])),
-    });
+/// The system's dictation tool (#625): `{ available, os, languageMissing }`. Under Windows,
+/// `languageMissing`: no recognizer for the language of Jarvis.
+fn system_dictation(st: &Value) -> Value {
+    let os = match chain::system_dictation() {
+        Some("windows") => "windows",
+        Some(_) => "macos",
+        None => "linux",
+    };
+    let available = chain::system_dictation().is_some_and(crate::native_speech::ready);
+    let language_missing =
+        os == "windows" && !crate::native_speech::has_language(&string(st.get("language")));
+    json!({ "available": available, "os": os, "languageMissing": language_missing })
+}
+
+/// The apps (#309): `{ app }` or `{ apps }`. They have no model list of their own anymore (#625):
+/// every app follows the lists of Settings > AI.
+pub fn apps_state(only: &str) -> Value {
     let view = |app: &(&str, &str, bool, bool)| -> Value {
-        let (id, name, images, transcription) = *app;
-        let mut o = json!({
-            "id": id,
-            "name": name,
-            "models": ai.get("apps").and_then(|a| a.get(id)).cloned().unwrap_or_else(|| json!([])),
-        });
-        if let Some(map) = o.as_object_mut() {
-            // only the flags this app has, like chain.js's APPS
-            if images {
-                map.insert("images".to_owned(), json!(true));
-            }
-            if transcription {
-                map.insert("transcription".to_owned(), json!(true));
-                map.insert(
-                    "transcriptionModels".to_owned(),
-                    ai.get("chains")
-                        .and_then(|c| c.get("transcription"))
-                        .cloned()
-                        .unwrap_or_else(|| json!([])),
-                );
-            }
-        }
-        o
+        let (id, name, ..) = *app;
+        json!({ "id": id, "name": name })
     };
     if !only.is_empty() {
         let app = chain::APPS.iter().find(|(id, ..)| *id == only);
-        return json!({
-            "app": app.map(view).unwrap_or(Value::Null),
-            "compatible": compatible,
-        });
+        return json!({ "app": app.map(view).unwrap_or(Value::Null) });
     }
-    json!({
-        "apps": chain::APPS.iter().map(view).collect::<Vec<_>>(),
-        "compatible": compatible,
-    })
+    json!({ "apps": chain::APPS.iter().map(view).collect::<Vec<_>>() })
 }
 
-/// `PUT /api/ai/chains`: each app keeps its own list; the global list belongs to dictation.
+/// `PUT /api/ai/chains`: the lists of each usage, and "Dicter avec l'outil du système". The dictation
+/// list is computed and the apps have no list (#625): both are ignored.
 pub async fn save_chains(data_dir: &Path, body: &Value) -> Value {
-    if body.get("chat").is_some() {
-        return json!({ "error": "La liste de conversation se règle dans les apps." });
-    }
     let mut chains = Map::new();
-    let mut kinds: Vec<&str> = vec!["dictation"];
-    kinds.extend(chain::APP_IDS);
-    for u in kinds {
+    for u in chain::LISTS {
         let Some(v) = body.get(u) else {
             continue;
         };
@@ -664,14 +668,22 @@ pub async fn save_chains(data_dir: &Path, body: &Value) -> Value {
             return json!({ "error": "Liste de modèles invalide." });
         }
         let list = chain::normalize_list(u, Some(v));
-        if list.is_empty() {
+        // the live transcription may stay without a model: it is then not offered
+        if list.is_empty() && u != "live" {
             return json!({ "error": "Garde au moins un modèle dans chaque liste." });
         }
         chains.insert(u.to_owned(), Value::Array(list));
     }
+    let mut patch = json!({ "chains": Value::Object(chains) });
+    if let Some(on) = body.get("dictationSystem").and_then(Value::as_bool) {
+        patch["dictationSystem"] = json!(on);
+    }
+    if let Some(live) = body.get("liveFor").filter(|l| l.is_object()) {
+        patch["liveFor"] = live.clone();
+    }
     let states = chain::states_for(data_dir);
     states.clear_models();
-    crate::settings::save_settings(data_dir, &json!({ "chains": Value::Object(chains) }));
+    crate::settings::save_settings(data_dir, &patch);
     let mut out = json!({ "ok": true });
     merge(&mut out, ai_state(data_dir).await);
     out
@@ -708,33 +720,13 @@ pub async fn save_limits(data_dir: &Path, body: &Value) -> Value {
     out
 }
 
-/// `PUT /api/apps/<id>/models`: each list given replaces the saved one (none may end up empty).
-pub async fn save_app_models(data_dir: &Path, id: &str, body: &Value) -> Value {
-    let Some(app) = chain::APPS.iter().find(|(a, ..)| *a == id) else {
+/// `PUT /api/apps/<id>/models`: the apps have no model list anymore (#625); what is sent is ignored.
+pub async fn save_app_models(id: &str) -> Value {
+    if !chain::is_app(id) {
         return json!({ "error": "App inconnue." });
-    };
-    let mut chains = Map::new();
-    for (field, list) in [("models", id), ("transcriptionModels", "transcription")] {
-        let Some(v) = body.get(field) else {
-            continue;
-        };
-        if field == "transcriptionModels" && !app.3 {
-            return json!({ "error": "Cette app n'a pas de transcription." });
-        }
-        if !v.is_array() {
-            return json!({ "error": "Liste de modèles invalide." });
-        }
-        let clean = chain::normalize_list(list, Some(v));
-        if clean.is_empty() {
-            return json!({ "error": "Garde au moins un modèle dans chaque liste." });
-        }
-        chains.insert(list.to_owned(), Value::Array(clean));
     }
-    let states = chain::states_for(data_dir);
-    states.clear_models();
-    crate::settings::save_settings(data_dir, &json!({ "chains": Value::Object(chains) }));
     let mut out = json!({ "ok": true });
-    merge(&mut out, apps_state(&ai_state(data_dir).await, id));
+    merge(&mut out, apps_state(id));
     out
 }
 
@@ -769,7 +761,7 @@ pub async fn engines_state(data_dir: &Path) -> Value {
         "dictation": engine_of("dictation", "DICTATION_API_KEY"),
         "chat": {
             "provider": string(st.get("provider")),
-            "ready": head_of("dialogue")
+            "ready": head_of("chat")
                 .map(|h| item_usable(data_dir, "chat", &h, &st, &keys))
                 .unwrap_or(false),
         },
@@ -809,21 +801,47 @@ async fn with_ai(data_dir: &Path, mut base: Value) -> Value {
     base
 }
 
-/// Puts the default models of a service at the end of each chat list (server.js `addProvider`).
-async fn add_defaults(data_dir: &Path, st: &Value, items: &[Value]) -> Value {
-    let mut chains = Map::new();
-    for app in chain::APP_IDS {
-        let list = st
-            .get("chains")
-            .and_then(|c| c.get(app))
+/// Puts the default models of a service (or of one of its accounts) at the end of the conversation
+/// list, and in the live list while it is empty (server.js `addProvider`).
+async fn add_defaults(data_dir: &Path, st: &Value, id: &str, account: u64) -> Value {
+    let item = |m: &str| {
+        let mut i = json!({ "provider": id, "model": m });
+        if account > 1 {
+            i["account"] = json!(account);
+        }
+        i
+    };
+    let saved = |u: &str| -> Vec<Value> {
+        st.get("chains")
+            .and_then(|c| c.get(u))
             .and_then(Value::as_array)
             .cloned()
-            .unwrap_or_default();
-        let normalized = chain::normalize_list(app, Some(&Value::Array(items.to_vec())));
-        chains.insert(app.to_owned(), json!(chain::with_items(&list, &normalized)));
+            .unwrap_or_default()
+    };
+    let mut chains = Map::new();
+    let chat: Vec<Value> = chain::chat_defaults(id).iter().map(|m| item(m)).collect();
+    let chat = chain::normalize_list("chat", Some(&Value::Array(chat)));
+    chains.insert(
+        "chat".to_owned(),
+        json!(chain::with_items(&saved("chat"), &chat)),
+    );
+    if saved("live").is_empty() {
+        let live: Vec<Value> = chain::live_defaults(id).iter().map(|m| item(m)).collect();
+        let live = chain::normalize_list("live", Some(&Value::Array(live)));
+        if !live.is_empty() {
+            chains.insert("live".to_owned(), json!(live));
+        }
     }
     crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
     with_ai(data_dir, json!({ "ok": true })).await
+}
+
+/// The first free account number of a provider (2 and up).
+fn next_account(key_name: &str, keys: &HashMap<String, String>) -> Option<u64> {
+    (2..=chain::MAX_ACCOUNTS).find(|n| {
+        keys.get(&chain::account_key_name(key_name, *n))
+            .is_none_or(|k| k.is_empty())
+    })
 }
 
 /// Adds a service: saves and tests its key, then puts its default models in the lists (server.js `addProvider`).
@@ -844,15 +862,17 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         }
         let items = vec![json!({ "provider": "local", "model": "" })];
         let mut chains = Map::new();
-        for app in ["transcription", "dictation"] {
-            let list = st
-                .get("chains")
-                .and_then(|c| c.get(app))
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            chains.insert(app.to_owned(), json!(chain::with_items(&list, &items)));
-        }
+        let list = st
+            .get("chains")
+            .and_then(|c| c.get("transcription"))
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        // the dictation list follows the transcription list (#625)
+        chains.insert(
+            "transcription".to_owned(),
+            json!(chain::with_items(&list, &items)),
+        );
         crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
         return with_ai(data_dir, json!({ "ok": true })).await;
     }
@@ -866,11 +886,7 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
             return json!({ "error": format!("{} : le CLI « {} » n'est pas installé sur cet ordinateur. Installe-le, connecte-toi une fois dans le terminal, puis réessaie.", p.name, p.command) });
         }
         states.clear_provider(&id);
-        let items: Vec<Value> = chain::chat_defaults(&id)
-            .iter()
-            .map(|m| json!({ "provider": id, "model": m }))
-            .collect();
-        return add_defaults(data_dir, &st, &items).await;
+        return add_defaults(data_dir, &st, &id, 1).await;
     }
     let key = string(body.get("key")).trim().to_owned();
     if !key.is_empty() && !key_re().is_match(&key) {
@@ -881,6 +897,73 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         return json!({ "error": "Cette adresse n'est pas valide." });
     }
     let base = clean_url(&base_raw);
+    // #625: a new key for account n >= 2
+    let own_account = body
+        .get("account")
+        .and_then(Value::as_u64)
+        .filter(|n| (2..=chain::MAX_ACCOUNTS).contains(n));
+    if let Some(account) = own_account.filter(|_| body.get("newAccount").is_none()) {
+        if !chain::has_accounts(&id) {
+            return json!({ "error": "Ce fournisseur n'accepte pas plusieurs comptes." });
+        }
+        if key.is_empty() {
+            return json!({ "error": format!("Colle ta clé {}.", p.name) });
+        }
+        if providers::list_models(&id, &base, &key, false)
+            .await
+            .is_err()
+        {
+            return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+        }
+        crate::keys::save_key(
+            data_dir,
+            &chain::account_key_name(p.key_name, account),
+            &key,
+        );
+        states.clear_provider(&id);
+        let mut out = with_ai(data_dir, json!({ "ok": true })).await;
+        out["account"] = json!(account);
+        return out;
+    }
+    // #625: another account of a provider already installed, with its own key
+    if body.get("newAccount").and_then(Value::as_bool) == Some(true) {
+        if !chain::has_accounts(&id) {
+            return json!({ "error": "Ce fournisseur n'accepte pas plusieurs comptes." });
+        }
+        if key.is_empty() {
+            return json!({ "error": format!("Colle ta clé {}.", p.name) });
+        }
+        let taken = chain::accounts_of(&id, &keys)
+            .iter()
+            .any(|n| keys.get(&chain::account_key_name(p.key_name, *n)) == Some(&key));
+        if taken {
+            return json!({ "error": "Cette clé est déjà celle d'un compte." });
+        }
+        let account = if keys.get(p.key_name).is_some_and(|k| !k.is_empty()) {
+            match next_account(p.key_name, &keys) {
+                Some(n) => n,
+                None => {
+                    return json!({ "error": "Ce fournisseur a déjà le nombre maximum de comptes." })
+                }
+            }
+        } else {
+            1
+        };
+        if providers::list_models(&id, &base, &key, false)
+            .await
+            .is_err()
+        {
+            return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+        }
+        crate::keys::save_key(
+            data_dir,
+            &chain::account_key_name(p.key_name, account),
+            &key,
+        );
+        let mut out = add_defaults(data_dir, &st, &id, account).await;
+        out["account"] = json!(account);
+        return out;
+    }
     let use_key = if !key.is_empty() {
         key.clone()
     } else {
@@ -899,11 +982,7 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         crate::keys::save_key(data_dir, p.key_name, &key);
     }
     states.clear_provider(&id);
-    let items: Vec<Value> = chain::chat_defaults(&id)
-        .iter()
-        .map(|m| json!({ "provider": id, "model": m }))
-        .collect();
-    add_defaults(data_dir, &st, &items).await
+    add_defaults(data_dir, &st, &id, 1).await
 }
 
 /// Tries a paid model of a service with the user's key (server.js `checkPaidPlan`).
@@ -979,12 +1058,20 @@ async fn try_paid(id: &str, p: &providers::ProviderDef, key: &str, model: &str) 
 }
 
 /// Removes a service: its key and its models from the lists (server.js `removeProvider`).
-pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str) -> Value {
+/// `account`: 0 for the whole provider, n for one of its accounts (#625).
+pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str, account: u64) -> Value {
     let p = providers::get(id);
     if p.is_none() && id != "local" {
         return json!({ "error": "Fournisseur inconnu." });
     }
     let st = read_settings(data_dir);
+    if let Some(p) = p.filter(|_| account >= 1 && chain::has_accounts(id)) {
+        crate::keys::remove_key(data_dir, &chain::account_key_name(p.key_name, account));
+        let chains = st.get("chains").cloned().unwrap_or_else(|| json!({}));
+        let without = chain::without_account(&chains, id, account);
+        crate::settings::save_settings(data_dir, &json!({ "chains": without }));
+        return with_ai(data_dir, json!({ "ok": true })).await;
+    }
     let base = clean_url(base_url);
     if !base.is_empty() && INSTANCE_IDS.contains(&id) {
         if id == "custom" {
@@ -1033,6 +1120,13 @@ pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str) -> Value
     }
     if let Some(p) = p {
         crate::keys::remove_key(data_dir, p.key_name);
+        let keys = read_keys(data_dir);
+        for n in 2..=chain::MAX_ACCOUNTS {
+            let name = chain::account_key_name(p.key_name, n);
+            if keys.contains_key(&name) {
+                crate::keys::remove_key(data_dir, &name);
+            }
+        }
     }
     let chains = st.get("chains").cloned().unwrap_or_else(|| json!({}));
     let without = chain::without_provider(&chains, id);
@@ -1057,11 +1151,21 @@ mod tests {
             .unwrap()
             .iter()
             .any(|p| p["id"] == "gemini" && p["keyState"] == "none"));
-        assert!(!ai["apps"]["dialogue"].as_array().unwrap().is_empty());
-        assert!(ai["chains"]["chat"].as_array().is_some());
+        assert!(ai.get("apps").is_none());
+        assert!(!ai["chains"]["chat"].as_array().unwrap().is_empty());
+        assert_eq!(ai["chains"]["tts"][0]["provider"], "system");
+        // no key: no live model
+        assert!(ai["chains"]["live"].as_array().unwrap().is_empty());
+        assert!(ai["providers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p["id"] != "chrome"));
+        assert!(ai["systemDictation"]["os"].is_string());
         assert_eq!(ai["local"]["installed"], false);
-        let apps = apps_state(&ai, "");
+        let apps = apps_state("");
         assert_eq!(apps["apps"].as_array().unwrap().len(), 4);
+        assert!(apps["apps"][0].get("models").is_none());
         let _ = std::fs::remove_dir_all(&d);
     }
 

@@ -867,14 +867,14 @@ pub fn ceiling(data_dir: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// Every model of the apps' lists, for the pinned-model selector (server.js `modelChoices`).
+/// Every model of the conversation list, for the pinned-model selector (server.js `modelChoices`).
 fn models(data_dir: &Path) -> Value {
     let st = crate::settings::read_settings(data_dir);
     let mut out: Vec<Value> = Vec::new();
-    for app in crate::chain::APP_IDS {
+    {
         for i in st
             .get("chains")
-            .and_then(|c| c.get(app))
+            .and_then(|c| c.get("chat"))
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default()
@@ -1191,14 +1191,21 @@ pub fn strip_by_id(data_dir: &Path, agent_id: &str, raw: &str) -> String {
     }
 }
 
-/// The app's model list with the agent's pinned model first (agents.js `chainFor`).
+/// The conversation list, with the agent's pinned model first (agents.js `chainFor`). The apps have no
+/// list of their own (#625); the Assistant starts with the model chosen in its window.
 pub fn chain_for(data_dir: &Path, a: Option<&AgentData>, app: &str, images: bool) -> Vec<Value> {
-    let list: Vec<Value> = crate::settings::read_settings(data_dir)
+    let st = crate::settings::read_settings(data_dir);
+    let list: Vec<Value> = st
         .get("chains")
-        .and_then(|c| c.get(app))
+        .and_then(|c| c.get("chat"))
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
+    let list = if app == "assistant" {
+        crate::chain::pinned_first(list, st.get("assistantModel").filter(|m| m.is_object()))
+    } else {
+        list
+    };
     let Some(m) = a.and_then(|a| a.model.as_ref()) else {
         return list;
     };
