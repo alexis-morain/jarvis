@@ -2966,3 +2966,10 @@ Object.assign(I18N_PACKS.de.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Einstellungen > Modellauswahl: Fahr mit der Maus über eine KI, um zu sehen, was sie kann (Text, Bilder, Denken, Zuhören, Sprachausgabe), ihr Gratisangebot und ihre Preise.",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Einstellungen > Modellauswahl: Die Anweisung für Jarvis steht unter der Liste Unterhaltung, die zum Bereinigen des Diktats im Tab Stimme; „Standardtext wiederherstellen“ stellt das Original wieder her.",
 });
+
+Object.assign(I18N_PACKS.de.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "Der Live-Transkriptionsdienst lehnt den Schlüssel ab. Prüfe ihn in den Einstellungen.",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "Der Live-Transkriptionsdienst hat sein Limit erreicht, oder dein Guthaben ist aufgebraucht. Versuch es später noch einmal.",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Der Live-Transkriptionsdienst lehnt dieses Modell ab. Prüfe das Modell in den Einstellungen.",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Der Live-Transkriptionsdienst antwortet gerade nicht. Prüfe deine Internetverbindung.",
+});

@@ -2401,6 +2401,11 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "Settings > AI providers: models marked “Paid” aren't included in your key's free tier. And “Install another provider > Whisper (install locally)” transcribes your voice on this PC, offline.",
     "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Settings > Model choice: hover over an AI to see what it can do (text, images, reasoning, listening, speech), its free tier and its prices.",
     "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Settings > Model choice: Jarvis's instructions are under the Conversation list, the dictation clean-up instructions in the Voice tab; “Back to the default text” restores the original.",
+    // the Assistant's live (#625)
+    "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "The live transcription service refuses the key. Check it in the settings.",
+    "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "The live transcription service has reached its limit, or your credit is used up. Try again later.",
+    "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "The live transcription service refuses this model. Check the model in the settings.",
+    "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "The live transcription service is not answering right now. Check your Internet connection.",
   };
   // sentences with a variable part
   const RULES = [

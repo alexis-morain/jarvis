@@ -32,6 +32,7 @@ pub mod js;
 pub mod keys;
 pub mod languages;
 pub mod learning;
+pub mod live_talk;
 pub mod local_engine;
 pub mod local_files;
 pub mod local_shell;

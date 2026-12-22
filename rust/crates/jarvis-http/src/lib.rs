@@ -502,6 +502,8 @@ fn assistant_options(data_dir: &Path) -> Value {
             Some(h) => json!({ "provider": string(h.get("provider")), "model": string(h.get("model")) }),
             None => Value::Null,
         },
+        // Réglages > Choix des modèles > Live > « L'Assistant » (#625): the words written while the user speaks
+        "live": jarvis_core::live_talk::ready(data_dir),
         "casquettes": casquettes::for_agent(data_dir, "jarvis")
             .iter()
             .map(casquettes::badge)
@@ -3127,7 +3129,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     // ---- recording a meeting (#159, #477): the state, the commands, the chunks ----
     {
-        let live = string(read_settings(&paths.data_dir).get("transcriptionMode")) == "live";
+        // Réglages > Choix des modèles > Live > « Mes réunions » (#625), the older transcriptionMode follows it
+        let live = read_settings(&paths.data_dir)["liveFor"]["meetings"] == json!(true);
         let stream = live && jarvis_core::stt_live::ready(&paths.data_dir);
         jarvis_core::recorder::configure(live, stream);
     }
@@ -3309,6 +3312,93 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         res.headers_mut()
             .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
         return res;
+    }
+    // Jarvis's voice (#625): the `tts` list read in order. Audio when a model answers; { system: true } when the
+    // system voice comes first, or next after the failures; the page reads with speechSynthesis then.
+    if method == Method::POST && path == "/api/tts" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let text = string(b.get("text"));
+        let language = match string(b.get("language")) {
+            l if l.is_empty() => string(read_settings(&paths.data_dir).get("language")),
+            l => l,
+        };
+        return match jarvis_core::tts::speak_saved(&paths.data_dir, &text, &language).await {
+            jarvis_core::tts::Spoken::Audio(speech, via) => {
+                let mut res = Response::new(Body::from(speech.audio));
+                res.headers_mut().insert(
+                    header::CONTENT_TYPE,
+                    HeaderValue::from_str(&speech.mime)
+                        .unwrap_or_else(|_| HeaderValue::from_static("audio/mpeg")),
+                );
+                res.headers_mut()
+                    .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                // the label may hold any character: sent percent-encoded
+                let via =
+                    percent_encoding::utf8_percent_encode(&via, percent_encoding::NON_ALPHANUMERIC)
+                        .to_string();
+                if let Ok(v) = HeaderValue::from_str(&via) {
+                    res.headers_mut().insert("x-jarvis-via", v);
+                }
+                res
+            }
+            jarvis_core::tts::Spoken::System => json_response(&json!({ "system": true })),
+            jarvis_core::tts::Spoken::Failed(mut e) => {
+                e["system"] = json!(true);
+                json_status(StatusCode::BAD_GATEWAY, &e)
+            }
+        };
+    }
+    // The Assistant's live (#625): one question per stream. The answer to start is the events, as server-sent events:
+    // { type: "start", id }, then ready, interim, text, switch and end; they stop once the question is over.
+    if method == Method::POST && path == "/api/live/start" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let Some((id, rx)) =
+            jarvis_core::live_talk::start(&paths.data_dir, &string(b.get("language")))
+        else {
+            return json_status(
+                StatusCode::CONFLICT,
+                &json!({ "code": "noLive", "error": "Aucun modèle de la liste Live n'est disponible. Choisis-en un dans Réglages > Choix des modèles > Live." }),
+            );
+        };
+        let first = format!("data: {}\n\n", json!({ "type": "start", "id": id }));
+        let stream =
+            futures_util::stream::unfold((rx, Some(first)), |(mut rx, first)| async move {
+                if let Some(text) = first {
+                    return Some((
+                        Ok::<_, std::convert::Infallible>(Bytes::from(text)),
+                        (rx, None),
+                    ));
+                }
+                let e = rx.recv().await?;
+                Some((Ok(Bytes::from(format!("data: {e}\n\n"))), (rx, None)))
+            });
+        let mut res = Response::new(Body::from_stream(stream));
+        res.headers_mut().insert(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("text/event-stream"),
+        );
+        res.headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        return res;
+    }
+    // The microphone of the Assistant, 16 kHz mono 16-bit PCM, for the question ?id=.
+    if method == Method::POST && path == "/api/live/audio" {
+        let Ok(buf) = read_raw(body, 1_000_000).await else {
+            return internal_error();
+        };
+        let on = jarvis_core::live_talk::audio(&query_param(&query, "id"), buf.to_vec());
+        return json_status(
+            if on { StatusCode::OK } else { StatusCode::GONE },
+            &json!({ "ok": on }),
+        );
+    }
+    if method == Method::POST && path == "/api/live/stop" {
+        jarvis_core::live_talk::stop(&query_param(&query, "id"));
+        return json_response(&json!({ "ok": true }));
     }
     // A short clip to transcribe (dictation).
     if method == Method::POST && path == "/api/stt/clip" {
@@ -4640,6 +4730,83 @@ mod tests {
         )
         .await;
         assert_eq!(serde_json::from_slice::<Value>(&body).unwrap(), saved);
+    }
+
+    #[tokio::test]
+    async fn tts_hands_over_to_the_system_voice() {
+        let f = fixture();
+        let post = |body: &str| {
+            let mut req = request("POST", "/api/tts", "localhost:47821", Some(body));
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("http://localhost:47821"),
+            );
+            req
+        };
+        // a fresh install: the system voice heads the list
+        let (status, _, body) = send(app(&f), post(r#"{"text":"Bonjour"}"#)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).unwrap(),
+            json!({ "system": true })
+        );
+        // a service that does not answer, then the system voice: the next one is used
+        jarvis_core::settings::save_settings(
+            &f.data,
+            &json!({ "chains": { "tts": [
+                { "provider": "custom", "model": "voice", "baseUrl": "http://127.0.0.1:9/v1" },
+                { "provider": "system", "model": "" }
+            ] } }),
+        );
+        let (status, _, body) = send(app(&f), post(r#"{"text":"Bonjour"}"#)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).unwrap()["system"],
+            true
+        );
+        // nothing to read: refused, and the page keeps its own voice
+        let (status, _, body) = send(app(&f), post(r#"{"text":" "}"#)).await;
+        assert_eq!(status, StatusCode::BAD_GATEWAY);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            (v["code"].as_str(), v["system"].as_bool()),
+            (Some("noText"), Some(true))
+        );
+    }
+
+    #[tokio::test]
+    async fn assistant_live_needs_a_live_model() {
+        let f = fixture();
+        let mut req = request("POST", "/api/live/start", "localhost:47821", Some("{}"));
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).unwrap()["code"],
+            "noLive"
+        );
+        let (status, _, _) = send(
+            app(&f),
+            request(
+                "POST",
+                "/api/live/audio?id=none",
+                "localhost:47821",
+                Some(""),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::GONE);
+        let mut req = request("GET", "/api/assistant/options", "localhost:47821", None);
+        req.headers_mut()
+            .insert("x-jarvis", HeaderValue::from_static("1"));
+        let (_, _, body) = send(app(&f), req).await;
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).unwrap()["live"],
+            false
+        );
     }
 
     #[tokio::test]

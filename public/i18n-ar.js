@@ -3092,3 +3092,10 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "الإعدادات > اختيار النماذج: مرّر المؤشر فوق ذكاء اصطناعي لترى ما يستطيع فعله (نص، صور، تفكير، استماع، نطق)، وعرضه المجاني وأسعاره.",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > اختيار النماذج: تعليمات Jarvis تحت قائمة المحادثة، وتعليمات تنظيف الإملاء في تبويب الصوت؛ «العودة إلى النص الافتراضي» يعيد الأصل.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "ترفض خدمة النسخ المباشر المفتاح. تحقّق منه في الإعدادات.",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "بلغت خدمة النسخ المباشر حدّها، أو نفد رصيدك. أعد المحاولة لاحقًا.",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ترفض خدمة النسخ المباشر هذا النموذج. تحقّق من النموذج في الإعدادات.",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "لا تستجيب خدمة النسخ المباشر حاليًا. تحقّق من اتصالك بالإنترنت.",
+});

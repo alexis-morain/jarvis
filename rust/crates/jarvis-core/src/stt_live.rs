@@ -756,32 +756,133 @@ fn lock() -> std::sync::MutexGuard<'static, Option<Live>> {
     LIVE.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Offered when Gemini heads the meeting list and has a key, so meeting audio never goes to a service the user did not
-/// put first for meetings.
-pub fn ready(data_dir: &Path) -> bool {
-    let settings = crate::settings::read_settings(data_dir);
-    let first = &settings["chains"]["transcription"][0]["provider"];
-    first == "gemini"
-        && crate::keys::read_keys(data_dir)
-            .get("GEMINI_API_KEY")
-            .is_some_and(|k| !k.is_empty())
+// ---- the `live` list (#625) ----
+
+/// One model of the `live` list that can open now: a live service, a key, not paused.
+#[derive(Debug, Clone)]
+pub struct Choice {
+    pub item: Value,
+    pub engine: LiveEngine,
+    pub key_print: String,
 }
 
-/// Starts the live text of a meeting recording with Gemini, the key of `GEMINI_API_KEY`: what meetings did before the
-/// `live` list (#625).
+/// The models of the `live` list to try, in order.
+pub fn choices(data_dir: &Path) -> Vec<Choice> {
+    let settings = crate::settings::read_settings(data_dir);
+    let keys = crate::keys::read_keys(data_dir);
+    let states = crate::chain::states_for(data_dir);
+    settings["chains"]["live"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|item| {
+            let provider = LiveProvider::from_id(&string(item.get("provider")))?;
+            let key = crate::chain::key_for("live", &item, &keys, &settings);
+            let key_print = crate::chain::fingerprint(&key);
+            if key.is_empty() || !states.available(&item, &key_print) {
+                return None;
+            }
+            let engine = LiveEngine {
+                provider,
+                model: string(item.get("model")),
+                api_key: key,
+            };
+            Some(Choice {
+                item,
+                engine,
+                key_print,
+            })
+        })
+        .collect()
+}
+
+/// A stream can run for meetings: a model of the `live` list has a key. Only the list chosen for the live gets
+/// meeting audio while people speak.
+pub fn ready(data_dir: &Path) -> bool {
+    !choices(data_dir).is_empty()
+}
+
+/// What `chain::settle` reads of a stream that opened (`reason` empty) or gave up.
+pub fn attempt(reason: &str) -> Value {
+    if reason.is_empty() {
+        return json!({ "ok": true, "status": 101, "headers": {}, "usage": { "prompt": 0, "out": 0 } });
+    }
+    let f = failure(reason);
+    json!({
+        "status": f["status"],
+        "timedOut": reason == "timeout",
+        "body": { "error": { "message": reason } },
+        "error": f["error"],
+        "code": f["code"],
+    })
+}
+
+/// The model of the `live` list streaming the current recording, and the ones after it.
+struct Walk {
+    id: String,
+    rec: i64,
+    current: Choice,
+    rest: Vec<Choice>,
+}
+
+static WALK: Mutex<Option<Walk>> = Mutex::new(None);
+
+fn walk() -> std::sync::MutexGuard<'static, Option<Walk>> {
+    WALK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// No model of the list could start, or the recorder sent nothing: not a model's fault, no switch.
+const NO_MODEL: &str = "no live model";
+const NO_AUDIO_REASON: &str = "no audio from the recorder";
+
+/// Starts the live text of a meeting recording with the first model of the `live` list; `give_up` moves to the next.
 pub fn start(id: &str, rec: i64) {
-    let key = crate::keys::read_keys(&crate::transcribe::data_dir())
-        .remove("GEMINI_API_KEY")
-        .unwrap_or_default();
-    start_with(
-        LiveEngine {
-            provider: LiveProvider::Gemini,
-            model: String::new(),
-            api_key: key,
-        },
-        id,
+    let data_dir = crate::transcribe::data_dir();
+    let mut list = choices(&data_dir);
+    if list.is_empty() {
+        *walk() = None;
+        give_up(&data_dir, id, rec, NO_MODEL);
+        return;
+    }
+    let first = list.remove(0);
+    let engine = first.engine.clone();
+    *walk() = Some(Walk {
+        id: id.to_owned(),
         rec,
-    );
+        current: first,
+        rest: list,
+    });
+    start_with(engine, id, rec);
+}
+
+/// The current model answered: its state and the usage counter follow.
+fn opened(data_dir: &Path, id: &str, rec: i64) {
+    let current = walk()
+        .as_ref()
+        .filter(|w| w.id == id && w.rec == rec)
+        .map(|w| w.current.clone());
+    if let Some(c) = current {
+        crate::chain::settle(data_dir, &c.item, &attempt(""), &c.key_print);
+    }
+}
+
+/// The current model failed: counted, and the next one of the list, if any.
+fn next_choice(data_dir: &Path, id: &str, rec: i64, reason: &str) -> Option<Choice> {
+    let (failed, next) = {
+        let mut g = walk();
+        let w = g.as_mut().filter(|w| w.id == id && w.rec == rec)?;
+        let failed = w.current.clone();
+        if w.rest.is_empty() {
+            *g = None;
+            (failed, None)
+        } else {
+            w.current = w.rest.remove(0);
+            (failed, Some(w.current.clone()))
+        }
+    };
+    crate::chain::settle(data_dir, &failed.item, &attempt(reason), &failed.key_print);
+    next
 }
 
 /// Starts the live text of a meeting recording with the engine chosen in the `live` list.
@@ -805,6 +906,7 @@ pub fn start_with(engine: LiveEngine, id: &str, rec: i64) {
         words,
     };
     let provider = engine.provider.id();
+    let model = engine.model().to_owned();
     let (tx, rx) = unbounded_channel();
     *lock() = Some(Live {
         id: id.to_owned(),
@@ -821,7 +923,7 @@ pub fn start_with(engine: LiveEngine, id: &str, rec: i64) {
         "live-start",
         id,
         rec,
-        &[("engine", provider.to_owned())],
+        &[("engine", provider.to_owned()), ("model", model)],
     );
     let (of, dir) = (id.to_owned(), data_dir.clone());
     // a stream replaced by another one no longer speaks
@@ -857,6 +959,7 @@ pub fn start_with(engine: LiveEngine, id: &str, rec: i64) {
             LiveEvent::Ready(ms) => {
                 drop(g);
                 crate::transcribe::log_live(&dir, "live-on", &of, rec, &[("ms", ms.to_string())]);
+                opened(&dir, &of, rec);
                 return;
             }
             LiveEvent::End(reason) => {
@@ -876,13 +979,26 @@ pub fn start_with(engine: LiveEngine, id: &str, rec: i64) {
             .as_ref()
             .is_some_and(|l| l.id == id && l.rec == rec && l.audio.is_some() && !l.got_audio);
         if silent {
-            give_up(&data_dir, &id, rec, "no audio from the recorder");
+            give_up(&data_dir, &id, rec, NO_AUDIO_REASON);
         }
     });
 }
 
-/// Back to normal chunks, which were being written all along: no audio is lost.
+/// The next model of the `live` list; after the last one, back to normal chunks, which were being written all along:
+/// no audio is lost.
 fn give_up(data_dir: &Path, id: &str, rec: i64, reason: &str) {
+    if reason != NO_AUDIO_REASON && reason != NO_MODEL {
+        if let Some(next) = next_choice(data_dir, id, rec, reason) {
+            let fields = [
+                ("error", reason.to_owned()),
+                ("engine", next.engine.provider.id().to_owned()),
+                ("model", next.engine.model().to_owned()),
+            ];
+            crate::transcribe::log_live(data_dir, "live-switch", id, rec, &fields);
+            start_with(next.engine, id, rec);
+            return;
+        }
+    }
     let fields = [
         ("reason", "stream".to_owned()),
         ("error", reason.to_owned()),
@@ -970,6 +1086,83 @@ mod tests {
             b(&[60, 32767, 7])
         );
         assert!(mix(&[], &[]).is_empty());
+    }
+
+    #[test]
+    fn takes_the_live_models_that_can_open() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("MES_CLES.txt"),
+            "OPENAI_API_KEY=o-key\nMISTRAL_API_KEY=m-key\n",
+        )
+        .unwrap();
+        crate::settings::save_settings(
+            dir.path(),
+            &json!({ "chains": { "live": [
+                { "provider": "gemini", "model": "gemini-transcribe-live-1" },
+                { "provider": "openai", "model": "gpt-live-transcribe" },
+                { "provider": "mistral", "model": "" }
+            ] } }),
+        );
+        let c = choices(dir.path());
+        let got: Vec<(LiveProvider, &str)> = c
+            .iter()
+            .map(|c| (c.engine.provider, c.engine.api_key.as_str()))
+            .collect();
+        // Gemini has no key: skipped
+        assert_eq!(
+            got,
+            vec![
+                (LiveProvider::OpenAi, "o-key"),
+                (LiveProvider::Mistral, "m-key")
+            ]
+        );
+        assert!(ready(dir.path()));
+        assert_eq!(c[1].engine.model(), "voxtral-mini-transcribe-realtime-3");
+        crate::settings::save_settings(dir.path(), &json!({ "chains": { "live": [] } }));
+        assert!(!ready(dir.path()));
+    }
+
+    #[test]
+    fn a_failed_live_model_hands_over_to_the_next() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("MES_CLES.txt"),
+            "OPENAI_API_KEY=o-key\nMISTRAL_API_KEY=m-key\n",
+        )
+        .unwrap();
+        crate::settings::save_settings(
+            dir.path(),
+            &json!({ "chains": { "live": [
+                { "provider": "openai", "model": "gpt-live-transcribe" },
+                { "provider": "mistral", "model": "voxtral-mini-transcribe-realtime-3" }
+            ] } }),
+        );
+        let mut list = choices(dir.path());
+        let first = list.remove(0);
+        *walk() = Some(Walk {
+            id: "walk-test".into(),
+            rec: 7,
+            current: first.clone(),
+            rest: list,
+        });
+        // another recording: not this walk
+        assert!(next_choice(dir.path(), "other", 7, "HTTP 429").is_none());
+        let next =
+            next_choice(dir.path(), "walk-test", 7, "HTTP/1.1 429 Too Many Requests").unwrap();
+        assert_eq!(next.engine.provider, LiveProvider::Mistral);
+        // the refused model rests, so a new meeting starts with the next one
+        let states = crate::chain::states_for(dir.path());
+        assert!(!states.available(&first.item, &first.key_print));
+        assert_eq!(
+            choices(dir.path())[0].engine.provider,
+            LiveProvider::Mistral
+        );
+        // the last one failing: back to chunks
+        assert!(next_choice(dir.path(), "walk-test", 7, "1011 internal error").is_none());
+        assert!(walk().as_ref().is_none_or(|w| w.id != "walk-test"));
+        assert_eq!(attempt("")["ok"], true);
+        assert_eq!(attempt("HTTP 401")["status"], 401);
     }
 
     #[test]

@@ -500,7 +500,7 @@
       if (list.length) wrap.append(ol);
       const left = ai.compatible[use].filter((c) => !c.paid && !list.some((e) => sameEntry(e, c)));
       const links = el("div", { className: "ai-links" });
-      if (list.length && use !== "tts") links.append(el("p", { className: "ai-help", textContent: "Si le premier modèle est en panne ou a atteint sa limite, Jarvis passe tout seul au suivant." }));
+      if (list.length) links.append(el("p", { className: "ai-help", textContent: "Si le premier modèle est en panne ou a atteint sa limite, Jarvis passe tout seul au suivant." }));
       if (left.length) {
         const add = el("button", { type: "button", className: "link-btn", textContent: list.length ? "+ Ajouter un modèle supplémentaire" : "+ Choisir un modèle", dataset: { focus: "addmodel-" + use } });
         add.addEventListener("click", () => {
