@@ -3099,3 +3099,12 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Appel détecté": "通話を検出しました",
+  "Appel terminé": "通話が終了しました",
+  "Appel": "通話",
+  "Appels": "通話",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通話が始まったらメモを取るか尋ねる（Zoom、Teams、Meet…）",
+});

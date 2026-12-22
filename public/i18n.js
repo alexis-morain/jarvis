@@ -2406,6 +2406,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "The live transcription service has reached its limit, or your credit is used up. Try again later.",
     "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "The live transcription service refuses this model. Check the model in the settings.",
     "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "The live transcription service is not answering right now. Check your Internet connection.",
+    // call offer (#642)
+    "Appel détecté": "Call detected",
+    "Appel terminé": "Call ended",
+    "Appel": "Call",
+    "Appels": "Calls",
+    "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Offer to take notes when a call starts (Zoom, Teams, Meet…)",
   };
   // sentences with a variable part
   const RULES = [

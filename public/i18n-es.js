@@ -3099,3 +3099,12 @@ Object.assign(I18N_PACKS.es.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "El servicio de transcripción en directo rechaza este modelo. Revisa el modelo en los ajustes.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "El servicio de transcripción en directo no responde en este momento. Revisa tu conexión a Internet.",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.es.strings, {
+  "Appel détecté": "Llamada detectada",
+  "Appel terminé": "Llamada terminada",
+  "Appel": "Llamada",
+  "Appels": "Llamadas",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Proponer tomar notas cuando empieza una llamada (Zoom, Teams, Meet…)",
+});

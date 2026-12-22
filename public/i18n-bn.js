@@ -3099,3 +3099,12 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Appel détecté": "কল শনাক্ত হয়েছে",
+  "Appel terminé": "কল শেষ হয়েছে",
+  "Appel": "কল",
+  "Appels": "কল",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "কল শুরু হলে নোট নেওয়ার প্রস্তাব দাও (Zoom, Teams, Meet…)",
+});

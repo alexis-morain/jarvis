@@ -3099,3 +3099,12 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Appel détecté": "Обнаружен звонок",
+  "Appel terminé": "Звонок завершён",
+  "Appel": "Звонок",
+  "Appels": "Звонки",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Предлагать делать заметки, когда начинается звонок (Zoom, Teams, Meet…)",
+});

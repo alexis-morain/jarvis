@@ -658,6 +658,8 @@ function renderRecBar() {
 }
 
 let lastRecId = null;
+// false until the page has opened the note being recorded at launch (end of this file)
+let followRecordings = false;
 window.onMeetingState = (st) => {
   const wasRec = recState.active && recState.recording;
   recState = st || { active: false };
@@ -665,6 +667,11 @@ window.onMeetingState = (st) => {
   if (openNote && recState.active && recState.id === openNote.id && recState.recording) {
     openNote.chunks = openNote.chunks || 1;
     openPanel();
+  }
+  // a recording started outside this window (the call offer, #642): show its note
+  if (followRecordings && !wasRec && recState.active && recState.recording && (!openNote || openNote.id !== recState.id)) {
+    showView("notes");
+    openNoteById(recState.id);
   }
   renderRecBar();
   if (wasRec && !(recState.active && recState.recording) && !$("notes-home").hidden && !$("notes").hidden) showHome();
@@ -1021,6 +1028,7 @@ window.openMeeting = async (id) => {
   // Réunions (meetings) opens first at launch (#192), unless the user already switched tab meanwhile;
   // a meeting being recorded always brings it back.
   if (recId || document.documentElement.dataset.view === "notes") showView("notes");
+  followRecordings = true;
 })();
 
 

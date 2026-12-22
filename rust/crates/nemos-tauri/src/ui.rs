@@ -74,7 +74,7 @@ fn page(app: &AppHandle, path: &str) -> Url {
         .expect("a local address")
 }
 
-fn builder<'a>(
+pub(crate) fn builder<'a>(
     app: &'a AppHandle,
     label: &str,
     path: &str,
@@ -584,6 +584,7 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
         "bubble-menu" => {
             let _ = bubble_menu(app);
         }
+        "call-close" | "call-notes" => crate::calls::command(app, cmd),
         _ => crate::hotkeys::command(app, cmd, msg),
     }
 }

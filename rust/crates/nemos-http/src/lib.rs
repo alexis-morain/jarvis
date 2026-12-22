@@ -3994,6 +3994,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Some("focus-back") => "focus-back",
             Some("caret-click") => "caret-click",
             Some("focus-snooze") => "focus-snooze",
+            Some("call-close") => "call-close",
+            Some("call-notes") => "call-notes",
             _ => {
                 return json_status(
                     StatusCode::BAD_REQUEST,

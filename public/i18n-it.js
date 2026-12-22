@@ -2973,3 +2973,12 @@ Object.assign(I18N_PACKS.it.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Il servizio di trascrizione in diretta rifiuta questo modello. Controlla il modello nelle impostazioni.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Il servizio di trascrizione in diretta non risponde al momento. Controlla la connessione a Internet.",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.it.strings, {
+  "Appel détecté": "Chiamata rilevata",
+  "Appel terminé": "Chiamata terminata",
+  "Appel": "Chiamata",
+  "Appels": "Chiamate",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Proponi di prendere appunti quando inizia una chiamata (Zoom, Teams, Meet…)",
+});

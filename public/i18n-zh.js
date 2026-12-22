@@ -3099,3 +3099,12 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "实时转写服务拒绝了此模型。请在设置中检查模型。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "实时转写服务暂时没有响应。请检查你的网络连接。",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Appel détecté": "检测到通话",
+  "Appel terminé": "通话已结束",
+  "Appel": "通话",
+  "Appels": "通话",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通话开始时提议做笔记（Zoom、Teams、Meet…）",
+});

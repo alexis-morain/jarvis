@@ -8,6 +8,7 @@
 
 mod actions;
 mod audio;
+mod calls;
 mod caret;
 mod focus;
 mod hotkeys;
@@ -210,6 +211,7 @@ fn main() {
             let handle = app.handle().clone();
             // the recorder stands in for the old Nemos.exe: it answers the server's commands
             recorder::spawn(handle.clone(), port);
+            calls::spawn(handle.clone());
 
             // wait for the server to answer, then show the page
             for _ in 0..150 {
