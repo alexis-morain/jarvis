@@ -8,15 +8,15 @@ const makensis = process.platform === "win32" && fs.existsSync(cache)
   && fs.readdirSync(cache).map((d) => path.join(cache, d, "makensis.exe")).find((f) => fs.existsSync(f));
 if (!makensis) { console.log("uninstall-data: skipped (no makensis)"); process.exit(0); }
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-uninstall-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nemos-uninstall-"));
 const data = path.join(tmp, "data"), outside = path.join(tmp, "outside");
 const put = (f) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, "x"); };
 function run(ticked, update) {
   fs.writeFileSync(path.join(tmp, "t.nsi"), `Unicode true
 !include LogicLib.nsh
-!define JARVIS_TEST
-!define JARVIS_DATA "${data}"
-!define JARVIS_BROWSER "${path.join(tmp, "browser")}"
+!define NEMOS_TEST
+!define NEMOS_DATA "${data}"
+!define NEMOS_BROWSER "${path.join(tmp, "browser")}"
 !include "${path.join(__dirname, "..", "installer", "hooks.nsh")}"
 Var DeleteAppDataCheckboxState
 Var UpdateMode

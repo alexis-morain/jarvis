@@ -49,7 +49,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Refuse committed secrets
         run: |
@@ -60,7 +60,7 @@ jobs:
 
       # the sphere, the shortcuts and the data folder: only this crate has them, and rust.yml leaves it out
       - name: Test the desktop host
-        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
+        run: cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
 
       - name: Build Nemos-Desktop-Setup.exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
@@ -71,12 +71,9 @@ jobs:
           path: dist/Nemos-Desktop-Setup.exe
           retention-days: 14
 
-      # the product changed its name after 1.63: its installer must take the place of Jarvis and keep its data
-      - name: Install over Jarvis 1.63
+      - name: Install it
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./installer/test-upgrade.ps1
+        run: ./installer/test-install.ps1
 
   unix:
     runs-on: ubuntu-latest
@@ -88,10 +85,10 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
+        run: for f in nemos.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
 
       - name: Install the desktop libraries
         run: |
@@ -110,7 +107,7 @@ jobs:
           sh installer/smoke-test.sh
 
       - name: Test the desktop host
-        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
+        run: cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
 
       # reads, fills, types and clicks in the window of another app, on a real X11 session
       - name: Control a real window
@@ -120,7 +117,7 @@ jobs:
           openbox &
           sleep 1
           yad --entry --title "Essai Nemos" --text "Nom" &
-          cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml -- --ignored a_real_window
+          cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml -- --ignored a_real_window
           EOF
           timeout 300 xvfb-run -a dbus-run-session -- sh /tmp/session.sh
 
@@ -143,7 +140,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Install the desktop libraries
         run: |
@@ -174,28 +171,28 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
+        run: for f in nemos.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
 
       - name: Build Nemos-Desktop-macOS.dmg
         run: sh installer/build-app.sh
 
       - name: Open the app from the disk image and start Nemos
         run: |
-          hdiutil attach dist/Nemos-Desktop-macOS.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
-          APP="/tmp/jarvis-dmg/Nemos Desktop.app"
+          hdiutil attach dist/Nemos-Desktop-macOS.dmg -mountpoint /tmp/nemos-dmg -nobrowse
+          APP="/tmp/nemos-dmg/Nemos Desktop.app"
           codesign --verify --deep --strict --verbose=2 "$APP"
           plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist"
-          lipo "$APP/Contents/MacOS/jarvis-audio" -verify_arch arm64 x86_64
+          lipo "$APP/Contents/MacOS/nemos-audio" -verify_arch arm64 x86_64
           "$APP/Contents/MacOS/Nemos" --tray &
           sh installer/smoke-test.sh
           kill %1
-          hdiutil detach /tmp/jarvis-dmg -force
+          hdiutil detach /tmp/nemos-dmg -force
 
       - name: Test the desktop host
-        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
+        run: cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
 
       - uses: actions/upload-artifact@v7
         with:

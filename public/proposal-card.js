@@ -3,7 +3,7 @@
 // action already prepared by the server (/api/actions). Same look, same expiry, same flow.
 (function () {
   const T = (s) => (window.tr ? window.tr(s) : s);
-  const H = { "Content-Type": "application/json", "X-Jarvis": "1" };
+  const H = { "Content-Type": "application/json", "X-Nemos": "1" };
   const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
 
   // A refusal that points at Réglages > Contrôle de l'ordinateur gets a warning line above the buttons.

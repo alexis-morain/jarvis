@@ -2,7 +2,7 @@
 // which already has the user try talking and dictating (#625); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
-  const KEY = "jarvis.tutorial";
+  const KEY = "nemos.tutorial";
   const ROOT = document.documentElement;
   const svg = (paths) => '<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>";
   const CARDS = [
@@ -112,7 +112,7 @@
 
   window.openTutorial = show;
   // right after the first-launch guide closes, once
-  document.addEventListener("jarvis:welcome-closed", () => { if (localStorage.getItem(KEY) !== "done") show(); });
+  document.addEventListener("nemos:welcome-closed", () => { if (localStorage.getItem(KEY) !== "done") show(); });
   const again = document.getElementById("tutorial-again");
   if (again) again.addEventListener("click", () => { const s = document.getElementById("setup"); if (s) s.hidden = true; show(); });
 })();

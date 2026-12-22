@@ -37,7 +37,7 @@ SignPath Foundation fournit gratuitement un certificat de signature aux projets 
 
 - l'éditeur affiché par Windows sera **« SignPath Foundation »**, pas « Vianney » ni « Nemos ». Le certificat est émis au nom de la fondation ;
 - le binaire doit être construit par GitHub Actions sur des runners hébergés par GitHub, à partir du dépôt public. C'est déjà le cas ;
-- le nom de produit doit rester « Nemos Desktop » et la version identique d'un build à l'autre : `rust/crates/jarvis-tauri/tauri.conf.json` déclare déjà `"productName": "Nemos"` ;
+- le nom de produit doit rester « Nemos Desktop » et la version identique d'un build à l'autre : `rust/crates/nemos-tauri/tauri.conf.json` déclare déjà `"productName": "Nemos"` ;
 - SignPath signe un artefact GitHub (un zip), décrit par une « artifact configuration » à créer dans l'interface SignPath :
 
   ```xml
@@ -132,7 +132,7 @@ Pour couvrir 99 USD par an, GitHub Sponsors avec un objectif affiché (« financ
 |---|---|---|
 | `SIGNPATH_API_TOKEN` | Secret | Jeton API d'un utilisateur CI SignPath ayant le droit de soumettre des demandes de signature |
 | `SIGNPATH_ORGANIZATION_ID` | Variable | Identifiant de l'organisation SignPath |
-| `SIGNPATH_PROJECT_SLUG` | Variable | Slug du projet SignPath (par exemple `jarvis`) |
+| `SIGNPATH_PROJECT_SLUG` | Variable | Slug du projet SignPath (par exemple `nemos`) |
 | `SIGNPATH_SIGNING_POLICY_SLUG` | Variable | Slug de la politique de signature (par exemple `release-signing`) |
 | `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG` | Variable, facultative | Slug de l'artifact configuration ; vide pour celle par défaut |
 

@@ -23,8 +23,8 @@ bulle-position.txt
 build/
 dist/
 rust/target/
-rust/crates/jarvis-tauri/target/
-rust/crates/jarvis-tauri/gen/
+rust/crates/nemos-tauri/target/
+rust/crates/nemos-tauri/gen/
 
 # Local, machine-specific helpers and working notes
 installer/*.cmd

@@ -7,7 +7,7 @@
   const memo = (t) => (typeof addMsg === "function" ? addMsg("memo", t) : null);
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
     } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
@@ -341,7 +341,7 @@
   $("ag-persona").addEventListener("input", personaCount);
   function showForm(a) {
     editing = a || {};
-    editingBuiltin = !!(a && a.id === "jarvis");
+    editingBuiltin = !!(a && a.id === "nemos");
     $("agents-list-view").hidden = true;
     $("agents-examples-view").hidden = true;
     $("agents-form").hidden = false;
@@ -401,7 +401,7 @@
     if (!agentId) { root.append(el("p", "muted small", "Enregistre l'agent pour lui choisir des skills.")); return; }
     const r = await api("GET", "/api/casquettes");
     if (r.error) { root.textContent = r.error; return; }
-    const wearers = ["jarvis", ...data.agents.map(x => x.id)];
+    const wearers = ["nemos", ...data.agents.map(x => x.id)];
     skillSnapshot = r.items || [];
     for (const skill of skillSnapshot) {
       const label = el("label", "check-row"), cb = document.createElement("input");
@@ -442,7 +442,7 @@
       model: provider ? { provider, model } : null, limits: { callsPerDay: +$("ag-calls").value || 20 },
     };
     $("ag-save").disabled = true;
-    const r = editingBuiltin ? await api("PUT", "/api/agents/jarvis/identity", body) : editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
+    const r = editingBuiltin ? await api("PUT", "/api/agents/nemos/identity", body) : editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
     $("ag-save").disabled = false;
     if (r.error) { $("ag-msg").textContent = r.error; return; }
     if (skillAgentId) {

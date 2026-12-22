@@ -27,9 +27,8 @@ Edit the HTML files directly (each text has a `data-l="fr"` and a `data-l="en"` 
 
 ## Address and organization
 
-The site is at **https://nemos-suite.com**, the code at **github.com/nemos-suite/nemos-desktop** (before: `jarvis-la-suite/jarvis`, and `vianmora/jarvis` at the start).
+The site is at **https://nemos-suite.com**, the code at **github.com/nemos-suite/nemos-desktop**.
 
 - GitHub redirects the old addresses as long as nobody takes the old names again: keep them.
-- The app asks for updates by the repository's number (`RELEASES_API` in [updater.rs](../rust/crates/jarvis-core/src/updater.rs)), so a rename never cuts it off. The addresses it accepts for a download are listed next to it.
-- Every release also publishes its files under their former names (`Jarvis-Setup.exe`…), for the versions up to 1.63 and the old links ([publish-release.sh](../.github/scripts/publish-release.sh)).
+- The app asks for updates by the repository's number (`RELEASES_API` in [updater.rs](../rust/crates/nemos-core/src/updater.rs)), so a rename never cuts it off. The addresses it accepts for a download are listed next to it.
 - After a rename, check **Settings > Pages** (custom domain), the Actions secrets and variables, the branch protection, and the SignPath and Microsoft Store configuration.

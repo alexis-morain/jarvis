@@ -1,29 +1,29 @@
 # Nemos
 
-The shipped Nemos, in Rust: a Tauri v2 desktop host (`crates/jarvis-tauri`) around a local server
-(`jarvis-server` / `jarvis-http` / `jarvis-core`) that serves the page of `public/`. Node and the C#
+The shipped Nemos, in Rust: a Tauri v2 desktop host (`crates/nemos-tauri`) around a local server
+(`nemos-server` / `nemos-http` / `nemos-core`) that serves the page of `public/`. Node and the C#
 launcher are gone (#608).
 
 ## Crates
 
-- `jarvis-core`: paths and environment, keys (`MES_CLES.txt`), dictionary, status, settings, prompts,
+- `nemos-core`: paths and environment, keys (`MES_CLES.txt`), dictionary, status, settings, prompts,
   memory, stats, sessions, agenda, backup, usage, providers, chain, notes folder, agents, connectors,
   MCP server store, services catalogue, open-url, feedback, local file guards.
-- `jarvis-http`: axum router, loopback guards, static files of `public/`, and the API routes.
-- `jarvis-server`: binary entry point (port 47821 by default, loopback only).
+- `nemos-http`: axum router, loopback guards, static files of `public/`, and the API routes.
+- `nemos-server`: binary entry point (port 47821 by default, loopback only).
 
 ## Run
 
 ```sh
 cd rust
-cargo run -p jarvis-server
+cargo run -p nemos-server
 ```
 
 Environment variables, same meaning as `server.js`:
 
-- `JARVIS_PORT`: port on `127.0.0.1` (default 47821).
-- `JARVIS_DATA`: data folder (default: current folder when `./public` exists, otherwise the binary folder).
-- `JARVIS_PUBLIC`: folder served for the page (default: `./public` when present, otherwise next to the binary).
+- `NEMOS_PORT`: port on `127.0.0.1` (default 47821).
+- `NEMOS_DATA`: data folder (default: current folder when `./public` exists, otherwise the binary folder).
+- `NEMOS_PUBLIC`: folder served for the page (default: `./public` when present, otherwise next to the binary).
 
 ## Test
 
@@ -38,7 +38,7 @@ cargo build --workspace --locked
 The desktop host is a separate workspace (it needs a desktop toolchain):
 
 ```sh
-cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
+cargo build --manifest-path crates/nemos-tauri/Cargo.toml
 ```
 
 ## Implemented for now
@@ -74,7 +74,7 @@ cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
   agents, the savoir-faire and the casquettes, the skills store.
 - Settings > AI: `aiState`, the apps, the engines, the model states (`etat-modeles.json`), the model
   lists of the services (`/api/chain/models`, `/api/models`), adding/trying/removing a service.
-- The App Code app: the pseudo-terminal opened directly with `portable-pty` (no `jarvis-pty` helper),
+- The App Code app: the pseudo-terminal opened directly with `portable-pty` (no `nemos-pty` helper),
   the harnesses and their signals (the Claude hook, the OpenCode event stream, the Codex log,
   Antigravity), the sessions, `/api/code/*`.
 - The machine and disk screens (`/api/machine`, `/api/disk-usage`), the local models (Ollama),
@@ -91,4 +91,4 @@ cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
 
 - The choice of the model for the live transcription (#625).
 
-The desktop host has its own README, with the limits of each system: `crates/jarvis-tauri/README.md`.
+The desktop host has its own README, with the limits of each system: `crates/nemos-tauri/README.md`.

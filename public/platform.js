@@ -1,17 +1,17 @@
 // What depends on the computer the page runs on, loaded right after i18n.js:
-// - JARVIS_OS ("win", "mac" or "linux") and <html data-os>, so the CSS can hide what only Nemos.exe does (.win-only);
+// - NEMOS_OS ("win", "mac" or "linux") and <html data-os>, so the CSS can hide what only Nemos.exe does (.win-only);
 // - outside Windows, the default keys of that system instead of Ctrl + Windows; on a Mac, key names shown as ⌃ ⌥ ⇧ ⌘ instead of Ctrl, Alt, Maj, Windows (#177), in every language;
 // - web links opened in the default browser through the server, not in Nemos's own Chrome window (#179).
 (function () {
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
-  window.JARVIS_OS = OS;
+  window.NEMOS_OS = OS;
   document.documentElement.dataset.os = OS;
   // the "reduce animations" setting of the computer (#521)
   window.scrollMotion = () => (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
   // Whether the shortcuts work from every app: not under Wayland, nor in a plain browser (/api/shortcuts).
-  window.JARVIS_KEYS = OS === "win";
-  fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((s) => { window.JARVIS_KEYS = s.available !== false; }).catch(() => {});
+  window.NEMOS_KEYS = OS === "win";
+  fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((s) => { window.NEMOS_KEYS = s.available !== false; }).catch(() => {});
 
   // ---------- Mac key names ----------
   const MAC = { Ctrl: "⌃", Control: "⌃", Alt: "⌥", Option: "⌥", Maj: "⇧", Shift: "⇧", Windows: "⌘", "⊞ Win": "⌘", Win: "⌘" };
@@ -78,7 +78,7 @@
   async function openExternal(url) {
     try {
       const r = await fetch("/api/open-url", {
-        method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" },
+        method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" },
         body: JSON.stringify({ url }), signal: AbortSignal.timeout(5000),
       });
       if (r.ok) return true;

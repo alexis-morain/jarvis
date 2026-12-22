@@ -7,7 +7,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; };
   const OFFLINE = "Impossible de joindre le moteur de Nemos.";
-  const head = { "X-Jarvis": "1" };
+  const head = { "X-Nemos": "1" };
   async function post(what, body) {
     const raw = body instanceof Blob;
     try {

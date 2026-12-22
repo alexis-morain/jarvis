@@ -11,7 +11,7 @@
 
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       const d = await r.json().catch(() => ({}));
       return r.ok || d.error ? d : { error: "Impossible de joindre le moteur de Nemos." };
     } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }

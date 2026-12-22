@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 
-const dir = path.join(__dirname, "..", "crates", "jarvis-tauri", "icons");
+const dir = path.join(__dirname, "..", "crates", "nemos-tauri", "icons");
 const STOPS = [[0, [108, 63, 232]], [0.45, [176, 76, 214]], [0.72, [236, 96, 142]], [1, [255, 146, 64]]];
 function grad(t) {
   t = Math.max(0, Math.min(1, t));

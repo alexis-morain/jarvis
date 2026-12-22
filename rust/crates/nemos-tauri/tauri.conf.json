@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nemos Desktop",
+  "version": "1.64.1",
+  "identifier": "com.nemos-suite.desktop",
+  "mainBinaryName": "Nemos",
+  "build": {
+    "frontendDist": "../../../public"
+  },
+  "app": {
+    "windows": [],
+    "macOSPrivateApi": true,
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Nemos",
+    "homepage": "https://nemos-suite.com",
+    "targets": "all",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/256x256.png", "icons/icon.ico"],
+    "resources": ["../../../public"],
+    "linux": {
+      "deb": {
+        "depends": ["pulseaudio-utils | pipewire-bin"]
+      }
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "../../../installer/hooks.nsh",
+        "languages": ["English", "French"]
+      }
+    },
+    "shortDescription": "Assistant IA personnel, sur ton ordinateur",
+    "longDescription": "Nemos Desktop : assistant IA personnel (push-to-talk, notes de réunion, agenda, mode focus), en 12 langues."
+  }
+}

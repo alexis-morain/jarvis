@@ -5,7 +5,7 @@
   const T = (s) => (window.tr ? window.tr(s) : s);
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
     } catch (_) { return { error: "Nemos ne répond pas. Réessaie dans un instant." }; }
   }
@@ -17,7 +17,7 @@
     const n = data.ntfy || {};
     $("ntfy-state").textContent = n.configured ? T("Réglé : topic " + n.topicHint + " sur " + n.server + (n.hasToken ? ", avec jeton" : "")) : T("Pas encore réglé.");
     if (document.activeElement !== $("ntfy-server")) $("ntfy-server").value = n.server || "https://ntfy.sh";
-    $("ntfy-topic").placeholder = n.configured ? T("Laisser vide pour garder le topic actuel") : "jarvis-…";
+    $("ntfy-topic").placeholder = n.configured ? T("Laisser vide pour garder le topic actuel") : "nemos-…";
     $("ntfy-token").placeholder = n.hasToken ? T("Laisser vide pour garder le jeton, « - » pour le retirer") : "tk_…";
     $("ntfy-test").hidden = $("ntfy-remove").hidden = !n.configured;
     for (const [k, id] of EVENTS) $(id).checked = !!(data.events && data.events[k]);

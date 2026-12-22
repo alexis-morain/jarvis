@@ -2,7 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const post = (path, body) => fetch(path, {
-    method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify(body || {}),
+    method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify(body || {}),
   }).catch(() => {});
   const act = (action) => post("/api/bubble", { action });
 
@@ -28,7 +28,7 @@
   // the sphere near the text cursor while dictating
   let sphere = null, turning = 0;
   function caret({ state, level, text }) {
-    if (!sphere) sphere = new window.JarvisSphere($("ball"), 90);
+    if (!sphere) sphere = new window.NemosSphere($("ball"), 90);
     const busy = state === "transcribing" ? "thinking" : "listening";
     if (sphere.mode !== busy) sphere.setMode(busy);
     sphere.volT = Math.max(level, sphere.volT * 0.8);

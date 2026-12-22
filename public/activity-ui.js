@@ -80,7 +80,7 @@
     x.focus();
     list.replaceChildren(el("p", "muted", "Chargement…"));
     try {
-      const r = await (await fetch("/api/activity", { headers: { "X-Jarvis": "1" } })).json();
+      const r = await (await fetch("/api/activity", { headers: { "X-Nemos": "1" } })).json();
       items = r.items || [];
     } catch (_) { list.replaceChildren(el("p", "warn", "Impossible de joindre le moteur de Nemos.")); return; }
     const was = byAgent.value;

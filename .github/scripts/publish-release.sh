@@ -10,9 +10,6 @@ set -eu
 ACTION=${1:?Usage: publish-release.sh create|macos <tag>}
 TAG=${2:?Usage: publish-release.sh create|macos <tag>}
 DMG=Nemos-Desktop-macOS.dmg
-# Up to 1.63 the product was called Jarvis: every file is also published under that name, which the installed
-# versions and the old links still ask for.
-OLD_DMG=Jarvis-macOS.dmg
 NOTE="> **macOS :**"
 
 case "$ACTION" in
@@ -24,23 +21,16 @@ create)
   prev=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
   if [ -f "dist/$DMG" ]; then
     set -- "$@" "dist/$DMG"
-  elif [ -n "$prev" ] && gh release download "$prev" --pattern "$OLD_DMG" --dir dist/previous --clobber; then
-    cp "dist/previous/$OLD_DMG" "dist/previous/$DMG"
+  elif [ -n "$prev" ] && gh release download "$prev" --pattern "$DMG" --dir dist/previous --clobber; then
     # the latest release may itself hold an older .dmg: its label says which
-    label=$(gh release view "$prev" --json assets --jq ".assets[] | select(.name == \"$OLD_DMG\") | .label // \"\"")
+    label=$(gh release view "$prev" --json assets --jq ".assets[] | select(.name == \"$DMG\") | .label // \"\"")
     version=$(printf '%s' "$label" | sed -n 's/.*(\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)).*/\1/p')
     version=${version:-${prev#v}}
-    set -- "$@" "dist/previous/$DMG#$DMG ($version)" "dist/previous/$OLD_DMG#$OLD_DMG ($version)"
+    set -- "$@" "dist/previous/$DMG#$DMG ($version)"
     notes="$NOTE l'installeur joint est celui de la version $version, en attendant celui de la ${TAG#v}."
   else
     echo "::warning title=No macOS installer::No earlier $DMG to attach: the macOS download link is broken until the macOS job succeeds."
   fi
-  for f in "$@"; do
-    case "$f" in dist/previous/*) continue ;; esac
-    old=dist/Jarvis-${f#dist/Nemos-Desktop-}
-    cp "$f" "$old"
-    set -- "$@" "$old"
-  done
   # the text of --notes goes above the generated notes
   # One SHA-256 line per asset (#586): the names in the file are the asset names, so the
   # `#label` of a reused .dmg is dropped.
@@ -52,12 +42,11 @@ create)
   gh release create "$TAG" "$@" --generate-notes --notes "$notes"
   ;;
 macos)
-  cp "dist/$DMG" "dist/$OLD_DMG"
-  gh release upload "$TAG" "dist/$DMG" "dist/$OLD_DMG" --clobber
-  # The .dmg of this release replaced the reused one: rewrite its lines in the checksums file (#586).
+  gh release upload "$TAG" "dist/$DMG" --clobber
+  # The .dmg of this release replaced the reused one: rewrite its line in the checksums file (#586).
   gh release download "$TAG" --pattern SHA256SUMS.txt --dir dist --clobber >/dev/null 2>&1 || true
-  grep -vF -e "  $DMG" -e "  $OLD_DMG" dist/SHA256SUMS.txt >dist/SHA256SUMS.tmp 2>/dev/null || : >dist/SHA256SUMS.tmp
-  (cd dist && sha256sum "$DMG" "$OLD_DMG") >>dist/SHA256SUMS.tmp
+  grep -vF -e "  $DMG" dist/SHA256SUMS.txt >dist/SHA256SUMS.tmp 2>/dev/null || : >dist/SHA256SUMS.tmp
+  (cd dist && sha256sum "$DMG") >>dist/SHA256SUMS.tmp
   mv dist/SHA256SUMS.tmp dist/SHA256SUMS.txt
   gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
   # two steps: a failed read must stop here, not empty the notes

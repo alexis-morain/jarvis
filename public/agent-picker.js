@@ -5,17 +5,17 @@
 (() => {
   const T = (s) => (window.tr ? window.tr(s) : s);
   // "dialogue" was Nemos's id before #309: a saved choice under that name still means Nemos
-  const canonical = (id) => (!id || id === "dialogue" ? "jarvis" : id);
+  const canonical = (id) => (!id || id === "dialogue" ? "nemos" : id);
 
   async function fetchAgents() {
     try {
-      const d = await (await fetch("/api/agents", { headers: { "X-Jarvis": "1" } })).json();
+      const d = await (await fetch("/api/agents", { headers: { "X-Nemos": "1" } })).json();
       return Array.isArray(d.all) ? d.all : [];
     } catch (_) { return []; }
   }
 
   window.AgentPicker = function ({ app = "app", onChange } = {}) {
-    const key = "jarvis.agent." + app;
+    const key = "nemos.agent." + app;
     const select = document.createElement("select");
     select.setAttribute("aria-label", T("Agent"));
     // Agent names are the user's own words: never machine-translated
@@ -54,7 +54,7 @@
         if (a.enabled === false) continue;
         select.add(new Option(a.name, a.id));
       }
-      if (!select.options.length) select.add(new Option("Nemos", "jarvis"));
+      if (!select.options.length) select.add(new Option("Nemos", "nemos"));
       select.value = [...select.options].some((o) => o.value === keep) ? keep : select.options[0].value;
       if (window.richSelect) window.richSelect(select);
       dress();
@@ -80,7 +80,7 @@
 
     async function load() {
       agents = await fetchAgents();
-      if (!agents.length) agents = [{ id: "jarvis", name: "Nemos", avatar: "g:jarvis" }];
+      if (!agents.length) agents = [{ id: "nemos", name: "Nemos", avatar: "g:nemos" }];
       await whenReady();
       fill();
       watch();

@@ -28,7 +28,7 @@
   async function start(mode) {
     connect();
     const r = await fetch("/api/native-speech/start", {
-      method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" },
+      method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" },
       body: JSON.stringify({ mode, language: window.SPEECH_LOCALE || "fr-FR" }),
     });
     const result = await r.json().catch(() => ({}));
@@ -46,12 +46,12 @@
   function stop(id) {
     if (!id) return Promise.resolve();
     if (activeId === id) activeId = "";
-    return fetch("/api/native-speech/stop", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ id }) }).catch(() => {});
+    return fetch("/api/native-speech/stop", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ id }) }).catch(() => {});
   }
 
   connect();
   window.addEventListener("pagehide", () => { if (activeId) stop(activeId); });
-  window.JarvisSpeech = {
+  window.NemosSpeech = {
     engine,
     start,
     stop,
