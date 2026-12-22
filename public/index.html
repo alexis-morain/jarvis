@@ -848,11 +848,7 @@
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
       <div id="shortcuts-na" class="muted small" hidden>
-        <p>Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.</p>
-        <p class="mac-only">Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.</p>
-        <p class="mac-only"><code data-noi18n>/Applications/Jarvis.app/Contents/MacOS/Jarvis --toggle</code></p>
-        <p class="linux-only">Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.</p>
-        <p class="linux-only"><code data-noi18n>jarvis --toggle</code></p>
+        <p>Sous Wayland, ces raccourcis ne marchent que quand la fenêtre de Jarvis est au premier plan. Pour les avoir depuis toutes les applis, ouvre une session X11.</p>
       </div>
       <div id="shortcuts-box"></div>
       <p id="shortcuts-msg" class="ok-msg"></p>

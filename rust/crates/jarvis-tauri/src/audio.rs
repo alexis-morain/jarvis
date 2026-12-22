@@ -135,20 +135,28 @@ fn command_for(track: &str) -> Option<(String, Vec<String>)> {
         return None;
     }
     // macOS: the helper built by the installer (ScreenCaptureKit for the system sound).
-    let candidates = [
-        std::env::var("JARVIS_AUDIO_HELPER").unwrap_or_default(),
-        PathBuf::from(std::env::current_exe().ok()?.parent()?)
-            .join("jarvis-audio")
-            .to_string_lossy()
-            .to_string(),
-    ];
-    let helper = candidates
-        .into_iter()
-        .find(|c| !c.is_empty() && std::path::Path::new(c).is_file())?;
+    let helper = mac_helper()?;
     Some((
         helper,
         vec![if track == "mic" { "mic" } else { "system" }.to_owned()],
     ))
+}
+
+/// jarvis-audio, beside the program in Jarvis.app.
+#[cfg(not(windows))]
+pub fn mac_helper() -> Option<String> {
+    let candidates = [
+        std::env::var("JARVIS_AUDIO_HELPER").unwrap_or_default(),
+        std::env::current_exe()
+            .ok()?
+            .parent()?
+            .join("jarvis-audio")
+            .to_string_lossy()
+            .to_string(),
+    ];
+    candidates
+        .into_iter()
+        .find(|c| !c.is_empty() && std::path::Path::new(c).is_file())
 }
 
 /// What the recorder said when it stopped by itself: jarvis-audio writes "<code>: <details>".

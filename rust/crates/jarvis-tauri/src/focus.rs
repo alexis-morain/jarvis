@@ -7,7 +7,6 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use tauri::AppHandle;
-use windows::Win32::Foundation::HWND;
 
 use crate::{ui, win};
 
@@ -17,7 +16,7 @@ const SNOOZE: Duration = Duration::from_secs(5 * 60);
 /// The time for a minimised app to leave the front.
 const GRACE: Duration = Duration::from_secs(4);
 
-const BROWSERS: [&str; 23] = [
+const BROWSERS: [&str; 33] = [
     "chrome",
     "msedge",
     "firefox",
@@ -41,6 +40,17 @@ const BROWSERS: [&str; 23] = [
     "duckduckgo",
     "sidekick",
     "maxthon",
+    // macOS and Linux
+    "safari",
+    "google chrome",
+    "google-chrome",
+    "microsoft edge",
+    "microsoft-edge",
+    "brave browser",
+    "brave-browser",
+    "firefox-esr",
+    "firefox-bin",
+    "epiphany",
 ];
 
 #[derive(Clone, PartialEq)]
@@ -107,6 +117,9 @@ fn look(app: &AppHandle, data: &std::path::Path, state: &Value) {
     if w.reminder.is_some() || w.grace.is_some_and(|t| now < t) {
         return;
     }
+    if !win::sees_windows() {
+        return;
+    }
     let Some(h) = win::app_window(win::foreground()) else {
         return;
     };
@@ -119,7 +132,7 @@ fn look(app: &AppHandle, data: &std::path::Path, state: &Value) {
         return;
     };
     let spot = Spot {
-        window: h.0 as isize,
+        window: win::id(h),
         title,
     };
     let allowed = w.snooze.as_ref().is_some_and(|(s, t)| s == p && now < *t)
@@ -133,10 +146,10 @@ fn look(app: &AppHandle, data: &std::path::Path, state: &Value) {
         jarvis_core::focus::distracted(data, &spot.title);
         w.counted = Some(spot.clone());
     }
-    let browser = BROWSERS.contains(&win::process(h).as_str());
+    let browser = win::names(h).iter().any(|n| BROWSERS.contains(&n.as_str()));
     w.reminder = Some((spot, p.clone(), browser));
     drop(guard);
-    ui::focus_reminder(app, win::monitor_rect(h), state, browser);
+    ui::focus_reminder(app, win::monitor_rect(app, h), state, browser);
 }
 
 /// "Back to my task": an app is minimised (nothing is closed); a browser stays, so its other tabs stay at hand.
@@ -147,7 +160,7 @@ pub fn back(app: &AppHandle) {
     let Some((spot, _, browser)) = w.reminder.take() else {
         return;
     };
-    let h = HWND(spot.window as *mut _);
+    let h = win::from_id(spot.window);
     if browser {
         w.pardon = Some((spot, Instant::now() + PARDON));
         win::activate(h);
@@ -164,7 +177,7 @@ pub fn snooze(app: &AppHandle) {
     let Some(w) = guard.as_mut() else { return };
     if let Some((spot, pattern, _)) = w.reminder.take() {
         w.snooze = Some((pattern, Instant::now() + SNOOZE));
-        win::activate(HWND(spot.window as *mut _));
+        win::activate(win::from_id(spot.window));
     }
 }
 

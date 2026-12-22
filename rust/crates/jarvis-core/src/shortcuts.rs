@@ -1,9 +1,10 @@
-// Keyboard shortcuts of Jarvis.exe, kept in raccourcis.json: the launcher rereads the file when it
+// Keyboard shortcuts of Jarvis, kept in raccourcis.json: the desktop host rereads the file when it
 // changes. A shortcut is a string of keys joined by "+": "Ctrl+Win". A tap shortcut ending with its
 // last key repeated ("Ctrl+Win+Win") means: hold the other keys and press that key twice.
 // Port of shortcuts.js.
 
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -11,14 +12,48 @@ use serde_json::{json, Map, Value};
 pub const FILE: &str = "raccourcis.json";
 pub const MODS: [&str; 4] = ["Ctrl", "Alt", "Shift", "Win"];
 
+/// Windows alone lets a program see Ctrl or Windows pressed on their own: elsewhere a shortcut ends with a real key.
+const NEEDS_KEY: bool = !cfg!(windows);
+
 pub const FIELDS: [(&str, &str, &str); 5] = [
     // field, default, name
-    ("talk", "Ctrl+Win", "Dicter"),
-    ("handsfree", "Ctrl+Win+Win", "Dictée continue"),
+    (
+        "talk",
+        if NEEDS_KEY {
+            "Ctrl+Shift+Space"
+        } else {
+            "Ctrl+Win"
+        },
+        "Dicter",
+    ),
+    (
+        "handsfree",
+        if NEEDS_KEY {
+            "Ctrl+Shift+Space+Space"
+        } else {
+            "Ctrl+Win+Win"
+        },
+        "Dictée continue",
+    ),
     ("dialog", "Ctrl+Space", "Parler à Jarvis"),
     ("dialogfree", "Ctrl+Space+Space", "Mains libres"),
-    ("assistant", "Alt+Win", "Assistant"),
+    (
+        "assistant",
+        if NEEDS_KEY { "Ctrl+Alt+A" } else { "Alt+Win" },
+        "Assistant",
+    ),
 ];
+
+static AVAILABLE: AtomicBool = AtomicBool::new(false);
+
+/// The desktop host sees the keys, and the windows of the other apps: not under Wayland.
+pub fn set_available(on: bool) {
+    AVAILABLE.store(on, Ordering::Relaxed);
+}
+
+pub fn available() -> bool {
+    AVAILABLE.load(Ordering::Relaxed)
+}
 
 fn name_of(field: &str) -> &'static str {
     FIELDS
@@ -143,6 +178,10 @@ pub fn format(p: &Value) -> String {
 
 /// French error, or "" when the keys can be used for this kind of shortcut.
 pub fn problem(kind: &str, p: &Value) -> String {
+    problem_on(kind, p, NEEDS_KEY)
+}
+
+fn problem_on(kind: &str, p: &Value, needs_key: bool) -> String {
     if let Some(e) = p.get("error").and_then(Value::as_str) {
         return e.to_owned();
     }
@@ -183,6 +222,9 @@ pub fn problem(kind: &str, p: &Value) -> String {
         && (mods.len() < 2 || !mods.iter().any(|m| m.as_str() != "Shift"))
     {
         return "Avec une lettre, un chiffre ou Espace, ajoute au moins deux touches parmi Ctrl, Alt, Maj et Windows : sinon le raccourci gênerait la frappe.".to_owned();
+    }
+    if plain.is_empty() && needs_key {
+        return "Ajoute une lettre, un chiffre, Espace ou une touche F1 à F24 : ce système ne laisse pas Jarvis prendre un raccourci fait seulement de Ctrl, Alt, Maj ou Windows.".to_owned();
     }
     if plain.is_empty() {
         let double = p.get("double").and_then(Value::as_bool).unwrap_or(false);
@@ -349,15 +391,26 @@ mod tests {
         assert!(!problem("dialog", &parse("A")).is_empty());
         assert!(!problem("dialog", &parse("Ctrl+Alt")).is_empty());
         assert!(problem("dialog", &parse("Ctrl+Space")).is_empty());
-        assert!(problem("talk", &parse("Ctrl+Win")).is_empty());
+        assert!(problem_on("talk", &parse("Ctrl+Win"), false).is_empty());
+        assert!(problem_on("talk", &parse("Ctrl+Win"), true).contains("lettre"));
+        assert!(problem_on("talk", &parse("Ctrl+Shift+Space"), true).is_empty());
+    }
+
+    #[test]
+    fn the_defaults_are_allowed_and_do_not_clash() {
+        let all = defaults();
+        for (f, d, _) in FIELDS {
+            assert_eq!(problem(f, &parse(d)), "", "{f}");
+            assert_eq!(format(&parse(d)), d);
+        }
+        assert!(conflict(&all, &[]).is_null());
     }
 
     #[test]
     fn reads_saves_and_detects_a_conflict() {
         let d = dir("crud");
         let r = read(&d);
-        assert_eq!(r["talk"], "Ctrl+Win");
-        assert_eq!(r["assistant"], "Alt+Win");
+        assert_eq!(r, defaults());
         let r = save(&d, &json!({ "talk": "Ctrl+Alt+K" }));
         assert_eq!(r["shortcuts"]["talk"], "Ctrl+Alt+K");
         assert_eq!(read(&d)["talk"], "Ctrl+Alt+K");

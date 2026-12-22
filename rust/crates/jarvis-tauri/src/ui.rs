@@ -7,7 +7,6 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use jarvis_core::wake_log::wake_log;
-#[cfg(windows)]
 use serde_json::json;
 use serde_json::Value;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem};
@@ -47,7 +46,6 @@ impl Host {
     }
 }
 
-#[cfg(windows)]
 pub fn port(app: &AppHandle) -> u16 {
     app.state::<Host>().port
 }
@@ -147,10 +145,7 @@ pub fn show_main(app: &AppHandle) {
     };
     let _ = w.show();
     let _ = w.unminimize();
-    #[cfg(windows)]
-    if let Ok(h) = w.hwnd() {
-        crate::win::activate(h);
-    }
+    crate::win::front(&w);
     let _ = w.set_focus();
     refresh(app);
 }
@@ -167,7 +162,6 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
         ("bubble" | "focus-timer" | "guide" | "caret", WindowEvent::CloseRequested { api, .. }) => {
             api.prevent_close()
         }
-        #[cfg(windows)]
         ("focus-reminder", WindowEvent::CloseRequested { api, .. }) => {
             api.prevent_close();
             let app = window.app_handle().clone();
@@ -204,6 +198,35 @@ pub fn toggle_bubble(app: &AppHandle) {
     std::thread::spawn(move || refresh(&app));
 }
 
+/// The screen at a point, in pixels: Tauri's own `monitor_from_point` counts in points on macOS and Linux.
+pub fn monitor_at(app: &AppHandle, x: i32, y: i32) -> Option<tauri::Monitor> {
+    app.available_monitors().ok()?.into_iter().find(|m| {
+        let (p, s) = (m.position(), m.size());
+        (p.x..p.x + s.width as i32).contains(&x) && (p.y..p.y + s.height as i32).contains(&y)
+    })
+}
+
+/// Moves and sizes a window, in pixels. macOS works in points and would divide by the scale of the screen the
+/// window is on, not of the one it goes to.
+pub fn put(
+    app: &AppHandle,
+    w: &WebviewWindow,
+    p: PhysicalPosition<i32>,
+    size: Option<tauri::PhysicalSize<u32>>,
+) -> tauri::Result<()> {
+    let k = monitor_at(app, p.x, p.y).filter(|_| cfg!(target_os = "macos"));
+    let Some(k) = k.map(|m| m.scale_factor()) else {
+        if let Some(s) = size {
+            w.set_size(s)?;
+        }
+        return w.set_position(p);
+    };
+    if let Some(s) = size {
+        w.set_size(s.to_logical::<f64>(k))?;
+    }
+    w.set_position(p.to_logical::<f64>(k))
+}
+
 /// "x,y" of the file, kept inside a screen; the bottom right corner without one.
 fn bubble_place(app: &AppHandle) -> Option<PhysicalPosition<i32>> {
     let saved = std::fs::read_to_string(app.state::<Host>().data.join(POSITION))
@@ -214,11 +237,7 @@ fn bubble_place(app: &AppHandle) -> Option<PhysicalPosition<i32>> {
         });
     let half = (BUBBLE / 2.0) as i32;
     let monitor = saved
-        .and_then(|(x, y)| {
-            app.monitor_from_point((x + half) as f64, (y + half) as f64)
-                .ok()
-                .flatten()
-        })
+        .and_then(|(x, y)| monitor_at(app, x + half, y + half))
         .or_else(|| app.primary_monitor().ok().flatten())?;
     let area = monitor.work_area();
     let size = (BUBBLE * monitor.scale_factor()) as i32;
@@ -250,13 +269,8 @@ fn refresh(app: &AppHandle) {
         return;
     };
     let shown = main.is_visible().unwrap_or(true) && !main.is_minimized().unwrap_or(false);
-    #[cfg(windows)]
-    let (dictating, fullscreen) = (
-        crate::hotkeys::dictating(),
-        crate::win::foreground_is_fullscreen(),
-    );
-    #[cfg(not(windows))]
-    let (dictating, fullscreen) = (false, false);
+    let dictating = crate::hotkeys::dictating();
+    let fullscreen = crate::win::foreground_is_fullscreen(app);
     let want = bubble_enabled(app) && (!shown || dictating) && !fullscreen;
     let visible = bubble.is_visible().unwrap_or(false);
     if want {
@@ -267,17 +281,14 @@ fn refresh(app: &AppHandle) {
     }
     if want && !visible {
         if let Some(p) = bubble_place(app) {
-            let _ = bubble.set_position(p);
+            let _ = put(app, &bubble, p, None);
         }
         let _ = bubble.show();
     } else if !want && visible {
         let _ = bubble.hide();
     }
-    #[cfg(windows)]
     if want {
-        if let Ok(h) = bubble.hwnd() {
-            crate::win::keep_on_top(h);
-        }
+        crate::win::keep_on_top(&bubble);
     }
     if visible && app.state::<Host>().moved.swap(false, Ordering::Relaxed) {
         if let Ok(p) = bubble.outer_position() {
@@ -303,7 +314,6 @@ pub fn watch(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_millis(400));
-        #[cfg(windows)]
         crate::win::watch(&app);
         refresh(&app);
     });
@@ -336,10 +346,8 @@ fn bubble_menu(app: &AppHandle) -> tauri::Result<()> {
 
 // ---- drawn over the other windows (panel.html): the guide's circle, the Focus timer and its reminder ----
 
-#[cfg(windows)]
 type Place = (PhysicalPosition<i32>, tauri::PhysicalSize<u32>);
 
-#[cfg(windows)]
 pub fn build_panel(app: &AppHandle, label: &str) -> tauri::Result<WebviewWindow> {
     builder(app, label, "/panel.html")
         .title("Jarvis")
@@ -357,7 +365,6 @@ pub fn build_panel(app: &AppHandle, label: &str) -> tauri::Result<WebviewWindow>
 
 /// Shows a panel, or updates it: called again and again, since the page may still be loading the first time.
 /// Never on the main thread.
-#[cfg(windows)]
 fn panel(app: &AppHandle, label: &str, place: Place, state: &Value) -> tauri::Result<()> {
     let known = app.get_webview_window(label);
     let w = match known.clone() {
@@ -365,8 +372,7 @@ fn panel(app: &AppHandle, label: &str, place: Place, state: &Value) -> tauri::Re
         None => build_panel(app, label)?,
     };
     if !w.is_visible()? || label == "guide" {
-        w.set_size(place.1)?;
-        w.set_position(place.0)?;
+        put(app, &w, place.0, Some(place.1))?;
     }
     w.eval(format!("window.showPanel && showPanel({state})"))?;
     if known.is_none() {
@@ -376,21 +382,19 @@ fn panel(app: &AppHandle, label: &str, place: Place, state: &Value) -> tauri::Re
     if !w.is_visible()? {
         w.show()?;
         if label == "focus-reminder" {
-            crate::win::activate(w.hwnd()?);
+            crate::win::front(&w);
         }
     }
-    crate::win::keep_on_top(w.hwnd()?);
+    crate::win::keep_on_top(&w);
     Ok(())
 }
 
-#[cfg(windows)]
 fn draw(app: &AppHandle, label: &str, place: Place, state: Value) {
     if let Err(e) = panel(app, label, place, &state) {
         log(app, &format!("Panneau {label} : {e}"));
     }
 }
 
-#[cfg(windows)]
 pub fn close_panel(app: &AppHandle, label: &str) {
     if let Some(w) = app.get_webview_window(label) {
         let _ = w.destroy();
@@ -398,10 +402,9 @@ pub fn close_panel(app: &AppHandle, label: &str) {
 }
 
 /// Circles a control (left, top, width, height on the screen) with what to do under it.
-#[cfg(windows)]
 pub fn circle(app: &AppHandle, r: (i32, i32, i32, i32), text: &str) {
     let (x, y) = (r.0 + r.2 / 2, r.1 + r.3 / 2);
-    let Some(m) = app.monitor_from_point(x as f64, y as f64).ok().flatten() else {
+    let Some(m) = monitor_at(app, x, y) else {
         return;
     };
     let at = *m.position();
@@ -410,16 +413,11 @@ pub fn circle(app: &AppHandle, r: (i32, i32, i32, i32), text: &str) {
 }
 
 /// The Focus timer, on the left of the sphere's place.
-#[cfg(windows)]
 pub fn focus_timer(app: &AppHandle, s: &Value) {
     let Some(sphere) = bubble_place(app) else {
         return;
     };
-    let k = app
-        .monitor_from_point(sphere.x as f64, sphere.y as f64)
-        .ok()
-        .flatten()
-        .map_or(1.0, |m| m.scale_factor());
+    let k = monitor_at(app, sphere.x, sphere.y).map_or(1.0, |m| m.scale_factor());
     let (w, h) = ((340.0 * k) as i32, (104.0 * k) as i32);
     let left = sphere.x - w - (10.0 * k) as i32;
     let at = PhysicalPosition::new(
@@ -464,10 +462,8 @@ pub fn focus_timer(app: &AppHandle, s: &Value) {
     }
 }
 
-#[cfg(windows)]
 static REMINDER: Mutex<Value> = Mutex::new(Value::Null);
 
-#[cfg(windows)]
 fn focus_step(app: &AppHandle, s: &Value) -> String {
     let i = s["current"].as_u64().map_or(usize::MAX, |i| i as usize);
     match s["steps"].get(i).and_then(|x| x["text"].as_str()) {
@@ -477,13 +473,7 @@ fn focus_step(app: &AppHandle, s: &Value) -> String {
 }
 
 /// Covers the screen of a distracting window. `browser`: it stays open, the user changes tab.
-#[cfg(windows)]
-pub fn focus_reminder(
-    app: &AppHandle,
-    r: windows::Win32::Foundation::RECT,
-    s: &Value,
-    browser: bool,
-) {
+pub fn focus_reminder(app: &AppHandle, r: crate::win::RECT, s: &Value, browser: bool) {
     let step = focus_step(app, s);
     let state = json!({
         "kind": "reminder", "startedAt": s["startedAt"], "endsAt": s["endsAt"],
@@ -516,10 +506,7 @@ pub fn focus_reminder(
 /// To the left of the sphere and above it, inside the screen.
 fn assistant_place(app: &AppHandle) -> Option<PhysicalPosition<i32>> {
     let sphere = bubble_place(app)?;
-    let monitor = app
-        .monitor_from_point(sphere.x as f64, sphere.y as f64)
-        .ok()
-        .flatten()?;
+    let monitor = monitor_at(app, sphere.x, sphere.y)?;
     let k = monitor.scale_factor();
     let (w, h) = ((ASSISTANT.0 * k) as i32, (ASSISTANT.1 * k) as i32);
     let area = monitor.work_area();
@@ -560,21 +547,17 @@ fn open_assistant_now(app: &AppHandle) -> tauri::Result<()> {
             .build()?,
     };
     if let Some(p) = assistant_place(app) {
-        w.set_position(p)?;
+        put(app, &w, p, None)?;
     }
     w.show()?;
     w.unminimize()?;
-    #[cfg(windows)]
-    crate::win::activate(w.hwnd()?);
+    crate::win::front(&w);
     w.set_focus()
 }
 
 /// Ctrl + click on the sphere, or asked by the page: reads the window the user is on, then opens the chat.
 pub fn start_assistant(app: &AppHandle) {
-    #[cfg(windows)]
-    crate::win::grab_for_assistant(app);
-    #[cfg(not(windows))]
-    open_assistant(app);
+    crate::screen::grab_for_assistant(app);
 }
 
 /// The server's commands that are about windows (the others belong to the recorder).
@@ -601,12 +584,7 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
         "bubble-menu" => {
             let _ = bubble_menu(app);
         }
-        #[cfg(windows)]
         _ => crate::hotkeys::command(app, cmd, msg),
-        #[cfg(not(windows))]
-        _ => {
-            let _ = msg;
-        }
     }
 }
 

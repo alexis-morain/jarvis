@@ -30,6 +30,7 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 - `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --all-targets --locked` (dans `rust/`)
 - `cargo build --workspace --locked`, et `cargo build --manifest-path crates/jarvis-tauri/Cargo.toml` dès que `rust/crates/jarvis-tauri` change (l'hôte n'est pas dans le workspace de l'API)
 - `npm run build:installer` (ou `installer/build-app.ps1`) pour produire `dist\Jarvis-Setup.exe`
+- macOS et Linux : `installer/build-app.sh` (sur Mac, il compile d'abord `installer/macos/jarvis-audio.swift` avec `build-audio.sh` : micro, son du système, reconnaissance vocale). La CI installe le `.dmg` et le `.deb`, lance l'app et la vérifie avec `installer/smoke-test.sh`
 - Dis clairement ce qui n'a pas été essayé dans l'app réelle (ex. une vraie réunion).
 
 ## Diagnostiquer chez moi
@@ -47,6 +48,7 @@ Gemini (fournisseur par défaut) est parfois surchargé (503) : mesure avant d'a
 - Pas de dépendance npm : Rust seul, `reqwest` (feature `multipart` pour les transcriptions). Tout appel réseau a un délai limite.
 - Contrôle de l'ordinateur : un bouton qui envoie, supprime, paie… doit être reconnu par `gesture-risk.js` dans les 12 langues ; au doute, ajouter le mot.
 - Nouveau fichier de données dans `%APPDATA%\Jarvis` : l'ajouter à une des listes de `backup.js` (`SECRET_FILES` s'il peut contenir une clé ou un accès), sinon il manque dans la sauvegarde (#512). L'état d'avant chaque restauration est dans `sauvegardes/` (3 derniers, clés comprises).
+- Hôte desktop (`rust/crates/jarvis-tauri/src`) : une même API par système, un fichier chacun. `win` = `win.rs` / `mac.rs` / `linux.rs` (+ `unix.rs`, commun aux deux derniers), `keys` = `hook.rs` (Windows) / `grab.rs`, `speech` = `speech.rs` / `speech_mac.rs`. Une fonction ajoutée à l'un va dans les autres ; pas de `cfg(windows)` dans le code commun (`actions.rs`, `caret.rs`, `focus.rs`, `hotkeys.rs`, `screen.rs`, `ui.rs`).
 - Nouveau module Rust : l'ajouter à `pub mod` dans `rust/crates/jarvis-core/src/lib.rs` (ou au routeur de `jarvis-http`). Un nouveau fichier de `public/` est embarqué automatiquement : Tauri empaquette tout `public/` (plus de liste à tenir).
 - Fichiers souvent touchés en même temps, à donner à une seule session : `transcribe.rs` + `stt.rs` + `recorder.rs` + `meetings.rs` + `public/notes.js` (réunions) ; `chat.rs` + `dialogue.rs` + `providers.rs` (appels IA) ; `app_code.rs` + `code_sessions.rs` + `code_terminal.rs` + `harnais.rs` + `public/code.js` + `public/harnais-ui.js` (App Code et harnais) ; `public/assistant-ui.js` + `public/proposal-card.js` + `public/app.js` (Assistant = Dialogue réduit, cartes de confirmation communes).
 - `CLAUDE_CONFIG_DIR` (comme `OPENCODE_CONFIG_DIR` et `VIBE_HOME`) désigne le dossier lui-même, qui contient alors `.claude.json` ; sans elle, c'est `~/.claude` et `~/.claude.json` à côté. Jarvis ne la pose pas quand le lien de `~/.claude` est en place (#518).

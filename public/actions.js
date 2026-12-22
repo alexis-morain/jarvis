@@ -40,16 +40,16 @@
   // ---- settings section, added to the settings window ----
   const ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m9 10 2 2 4-4"/></svg>';
   const FAMS = [
-    ["open", "Ouvrir une appli, un dossier, un fichier ou un site", false],
-    ["web", "Chercher sur le web et lire des pages", false],
-    ["download", "Télécharger des documents", false],
-    ["print", "Imprimer un document", true],
-    ["screen", "Lire la fenêtre active et le presse-papiers", true],
-    ["input", "Clavier et clics dans les applis autorisées", true],
-    ["sequence", "Séquences d'actions validées en une fois", false],
-    ["browser", "Navigateur piloté (profil Chrome séparé)", false],
-    ["files", "Gérer les fichiers : lister, chercher, renommer, ranger", false],
-    ["shell", "Lancer des commandes en arrière-plan (convertir, compresser…), sans fenêtre", false],
+    ["open", "Ouvrir une appli, un dossier, un fichier ou un site"],
+    ["web", "Chercher sur le web et lire des pages"],
+    ["download", "Télécharger des documents"],
+    ["print", "Imprimer un document"],
+    ["screen", "Lire la fenêtre active et le presse-papiers"],
+    ["input", "Clavier et clics dans les applis autorisées"],
+    ["sequence", "Séquences d'actions validées en une fois"],
+    ["browser", "Navigateur piloté (profil Chrome séparé)"],
+    ["files", "Gérer les fichiers : lister, chercher, renommer, ranger"],
+    ["shell", "Lancer des commandes en arrière-plan (convertir, compresser…), sans fenêtre"],
   ];
   // the approval mode (#478): one for Jarvis and every agent
   const MODES = [
@@ -126,21 +126,18 @@
 
     // emergency stop
     out.append(el("h3", "", "Arrêt d'urgence"));
-    out.append(el("p", "muted small", state.windows ? "Ctrl + Alt + Échap, le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours." : "Le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours."));
+    out.append(el("p", "muted small", state.hotkey ? "Ctrl + Alt + Échap, le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours." : "Le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours."));
     const stopB = el("button", "pill-btn", "Tout arrêter maintenant"); stopB.type = "button";
     stopB.addEventListener("click", () => stopAll("page"));
     out.append(inRow(stopB));
 
     out.append(el("h3", "", "Ce que Jarvis peut faire"));
     const fams = el("div", "pc-fams");
-    for (const [id, label, winOnly] of FAMS) {
+    for (const [id, label] of FAMS) {
       const row = el("label", "check-row");
       const box = el("input"); box.type = "checkbox"; box.checked = !!state.families[id];
-      const na = winOnly && !state.windows;
-      if (na) { box.disabled = true; box.checked = false; row.classList.add("disabled"); }
       box.addEventListener("change", () => { if (id === "files" && box.checked && !(state.fileFolders || []).length) advOpen = true; save({ families: { [id]: box.checked } }); });
       row.append(box, el("span", "", label));
-      if (na) row.append(el("span", "muted small", " · " + T("Pas encore disponible sur ce système.")));
       fams.append(row);
     }
     out.append(fams);

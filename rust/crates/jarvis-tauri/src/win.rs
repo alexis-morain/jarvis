@@ -4,39 +4,59 @@ use std::collections::HashSet;
 use std::ffi::c_void;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use base64::Engine;
-use image::codecs::jpeg::JpegEncoder;
 use image::RgbImage;
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager};
-use windows::core::PWSTR;
-use windows::Win32::Foundation::{CloseHandle, HWND, RECT};
+use tauri::{AppHandle, Manager, WebviewWindow};
+use windows::core::{w, BOOL, HSTRING, PCWSTR, PWSTR};
+use windows::Win32::Foundation::{CloseHandle, HGLOBAL, HWND, LPARAM, POINT};
+pub use windows::Win32::Foundation::{HWND as Win, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::Graphics::Gdi::{
-    BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
-    GetMonitorInfoW, MonitorFromWindow, ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER,
-    DIB_RGB_COLORS, HDC, MONITORINFO, MONITOR_DEFAULTTONEAREST, SRCCOPY,
+    BitBlt, ClientToScreen, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject,
+    GetDC, GetDIBits, GetMonitorInfoW, MonitorFromWindow, ReleaseDC, SelectObject, BITMAPINFO,
+    BITMAPINFOHEADER, DIB_RGB_COLORS, HDC, MONITORINFO, MONITOR_DEFAULTTONEAREST, SRCCOPY,
 };
+use windows::Win32::Graphics::Printing::{ClosePrinter, OpenPrinterW, PRINTER_HANDLE};
 use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
 use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
+    CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
+    COINIT_MULTITHREADED,
 };
+use windows::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard};
+use windows::Win32::System::Memory::{GlobalLock, GlobalUnlock};
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
+use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
+use crate::actions::PrintError;
+use crate::screen::{encode, looks_blank, TEXT_MAX};
 use crate::ui;
 
 /// Marks the keys Jarvis sends, so its own keyboard hook ignores them.
 pub const MARKER: usize = 0x4A52_5653;
 
 // ---- windows ----
+
+/// A window's number, which can cross threads.
+pub fn id(h: HWND) -> isize {
+    h.0 as isize
+}
+
+pub fn from_id(id: isize) -> HWND {
+    HWND(id as *mut c_void)
+}
+
+/// The windows of the other apps can be told apart, and the mouse followed: always on Windows.
+pub fn sees_windows() -> bool {
+    true
+}
 
 pub fn foreground() -> HWND {
     unsafe { GetForegroundWindow() }
@@ -150,7 +170,20 @@ pub fn activate(h: HWND) {
     }
 }
 
-pub fn keep_on_top(h: HWND) {
+/// Brings one of Jarvis's windows to the front.
+pub fn front(w: &WebviewWindow) {
+    if let Ok(h) = w.hwnd() {
+        activate(h);
+    }
+}
+
+/// One of Jarvis's windows is in front.
+pub fn is_front(w: &WebviewWindow) -> bool {
+    w.hwnd().is_ok_and(|h| h == foreground())
+}
+
+pub fn keep_on_top(w: &WebviewWindow) {
+    let Ok(h) = w.hwnd() else { return };
     let flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE;
     unsafe {
         let _ = SetWindowPos(h, Some(HWND_TOPMOST), 0, 0, 0, 0, flags);
@@ -164,7 +197,7 @@ pub fn minimize(h: HWND) {
 }
 
 /// The whole screen a window is on; empty when Windows does not say.
-pub fn monitor_rect(h: HWND) -> RECT {
+pub fn monitor_rect(_app: &AppHandle, h: HWND) -> RECT {
     let mut m = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
         ..Default::default()
@@ -175,13 +208,18 @@ pub fn monitor_rect(h: HWND) -> RECT {
     m.rcMonitor
 }
 
-pub fn foreground_is_fullscreen() -> bool {
+/// Minimised, or not on screen.
+pub fn hidden(h: HWND) -> bool {
+    unsafe { IsIconic(h).as_bool() || !IsWindowVisible(h).as_bool() }
+}
+
+pub fn foreground_is_fullscreen(app: &AppHandle) -> bool {
     let h = foreground();
     let mut r = RECT::default();
     if app_window(h).is_none() || unsafe { GetWindowRect(h, &mut r) }.is_err() {
         return false;
     }
-    let s = monitor_rect(h);
+    let s = monitor_rect(app, h);
     r.left <= s.left && r.top <= s.top && r.right >= s.right && r.bottom >= s.bottom
 }
 
@@ -308,12 +346,12 @@ pub fn release_modifiers() {
 }
 
 /// Simulated keystrokes rather than a paste: the clipboard is left untouched. Stops, and says false, once `go_on` does.
-pub fn type_text(text: &str, go_on: impl Fn() -> bool) -> bool {
+pub fn type_text(_app: &AppHandle, text: &str, go_on: impl Fn() -> bool) -> bool {
     type_keys(text, false, go_on)
 }
 
 /// Same, with Shift + Enter for a line break: a chat app never sends the message, the user does.
-pub fn type_draft(text: &str, go_on: impl Fn() -> bool) -> bool {
+pub fn type_draft(_app: &AppHandle, text: &str, go_on: impl Fn() -> bool) -> bool {
     type_keys(text, true, go_on)
 }
 
@@ -393,7 +431,7 @@ fn grab(w: i32, h: i32, draw: impl Fn(HDC, HDC) -> bool) -> Option<RgbImage> {
     }
 }
 
-fn capture(h: HWND) -> Option<RgbImage> {
+pub fn capture(h: HWND) -> Option<RgbImage> {
     let mut r = RECT::default();
     unsafe { GetWindowRect(h, &mut r).ok()? };
     let (w, ht) = (r.right - r.left, r.bottom - r.top);
@@ -413,202 +451,28 @@ fn capture(h: HWND) -> Option<RgbImage> {
     })
 }
 
-fn looks_blank(b: &RgbImage) -> bool {
-    (1..8).all(|x| {
-        (1..8).all(|y| {
-            let p = b.get_pixel(b.width() * x / 8, b.height() * y / 8);
-            p.0.iter().all(|c| *c < 6)
-        })
-    })
-}
+// ---- the text of a window ----
 
-fn encode(b: &RgbImage, max_side: u32, quality: u8) -> String {
-    let k = (max_side as f64 / b.width().max(b.height()) as f64).min(1.0);
-    let size = |n: u32| ((n as f64 * k) as u32).max(1);
-    let filter = image::imageops::FilterType::Triangle;
-    let small = image::imageops::resize(b, size(b.width()), size(b.height()), filter);
-    let mut out = Vec::new();
-    // writing to memory cannot fail
-    let _ = JpegEncoder::new_with_quality(&mut out, quality).encode_image(&small);
-    base64::engine::general_purpose::STANDARD.encode(out)
-}
-
-/// The window of a question about the screen (`/api/screen/result`).
-pub fn screenshot(app: &AppHandle, id: &str, target: Option<HWND>) -> Value {
-    let fail = |fr: &str, en: &str| json!({ "id": id, "error": ui::l(app, fr, en) });
-    let Some(h) = target.filter(|h| exists(*h)) else {
-        return fail(
-            "Je ne sais pas encore quelle fenêtre regarder : clique sur la fenêtre à me montrer, puis redemande-moi.",
-            "I don't know which window to look at yet: click the window to show me, then ask again.",
-        );
-    };
-    if unsafe { IsIconic(h).as_bool() || !IsWindowVisible(h).as_bool() } {
-        return fail(
-            "Cette fenêtre est réduite : affiche-la, puis redemande-moi.",
-            "This window is minimised: bring it back, then ask again.",
-        );
-    }
-    if let Some(e) = blocked(app, h) {
-        return json!({ "id": id, "error": e });
-    }
-    match capture(h) {
-        Some(b) => {
-            json!({ "id": id, "image": encode(&b, 1600, 80), "title": title(h), "app": process(h) })
-        }
-        None => fail("La capture d'écran a échoué.", "The screenshot failed."),
-    }
-}
-
-/// Programs and titles Jarvis never reads.
-const BLOCKED_PROCESSES: [&str; 24] = [
-    "keepass",
-    "keepassxc",
-    "1password",
-    "bitwarden",
-    "lastpass",
-    "dashlane",
-    "enpass",
-    "nordpass",
-    "roboform",
-    "keeper",
-    "consent",
-    "credentialuibroker",
-    "logonui",
-    "lockapp",
-    "securityhealthsystray",
-    "secpol",
-    "mmc",
-    "regedit",
-    "taskmgr",
-    "cmd",
-    "powershell",
-    "pwsh",
-    "windowsterminal",
-    "wt",
-];
-const BLOCKED_TITLES: [&str; 13] = [
-    "mot de passe",
-    "password",
-    "contrôle de compte",
-    "user account control",
-    "banque",
-    "bank",
-    "paypal",
-    "carte bancaire",
-    "credit card",
-    "sécurité windows",
-    "windows security",
-    "gestionnaire d'identification",
-    "credential manager",
-];
-
-pub fn blocked(app: &AppHandle, h: HWND) -> Option<String> {
-    if BLOCKED_PROCESSES.contains(&process(h).as_str()) {
-        return Some(ui::l(
-            app,
-            "Refusé : Jarvis ne lit ni n'écrit dans cette fenêtre (application sensible).",
-            "Refused: Jarvis never reads or types in this window (sensitive app).",
-        ));
-    }
-    let t = title(h).to_lowercase();
-    BLOCKED_TITLES.iter().any(|b| t.contains(b)).then(|| {
-        ui::l(
-            app,
-            "Refusé : cette fenêtre semble sensible (mot de passe, banque, sécurité).",
-            "Refused: this window looks sensitive (password, bank, security).",
-        )
-    })
-}
-
-// ---- the Assistant (#251): the window's picture and its whole text ----
-
-const TEXT_MAX: usize = 40_000;
 const TREE_MAX: usize = 3000;
 const MAX_SCREENS: usize = 8;
 const MAX_SCROLL_PX: u32 = 20_000;
 
-static GRABBING: AtomicBool = AtomicBool::new(false);
-
-pub fn grab_for_assistant(app: &AppHandle) {
-    if GRABBING.swap(true, Ordering::SeqCst) {
-        return;
-    }
-    // now: opening the chat changes the window in front. An HWND cannot cross threads, its number can.
-    let target = target().map(|h| h.0 as isize);
-    let app = app.clone();
-    std::thread::spawn(move || {
-        let start = Instant::now();
-        let shot = read_window(&app, target.map(|h| HWND(h as *mut c_void)));
-        let failed = shot.get("error").is_some();
-        crate::hotkeys::post(&app, "/api/assistant/context", &shot);
-        ui::log(
-            &app,
-            &format!(
-                "Assistant : capture en {} ms{}",
-                start.elapsed().as_millis(),
-                if failed { " (échec)" } else { "" }
-            ),
-        );
-        GRABBING.store(false, Ordering::SeqCst);
-        ui::open_assistant(&app);
-    });
-}
-
-fn read_window(app: &AppHandle, target: Option<HWND>) -> Value {
-    let fail = |fr: &str, en: &str| json!({ "error": ui::l(app, fr, en) });
-    let Some(h) = target.filter(|h| exists(*h)) else {
-        return fail(
-            "Je ne sais pas encore quelle fenêtre regarder : clique dans la fenêtre à me montrer, puis refais Ctrl + clic sur la sphère.",
-            "I don't know which window to look at yet: click in the window to show me, then Ctrl + click the sphere again.",
-        );
-    };
-    if let Some(e) = blocked(app, h) {
-        return json!({ "error": e });
-    }
-    if unsafe { IsIconic(h).as_bool() } {
-        return fail(
-            "Cette fenêtre est réduite : affiche-la, puis refais Ctrl + clic sur la sphère.",
-            "This window is minimised: bring it back, then Ctrl + click the sphere again.",
-        );
-    }
-    let mut d = json!({
-        "hwnd": (h.0 as isize).to_string(), "title": title(h), "app": process(h),
-        "text": "", "source": "", "truncated": false,
-    });
-    if let Some(b) = capture(h) {
-        d["image"] = json!(encode(&b, 1600, 80));
-    }
-    let read = with_automation(|uia| {
-        let root = unsafe { uia.ElementFromHandle(h)? };
-        let (text, source) = read_text(app, uia, &root);
+/// The text of the window into `d`, with captures while scrolling when there is little of it.
+pub fn read_into(app: &AppHandle, h: HWND, d: &mut Value) -> Result<(), String> {
+    let ui = Ui::new()?;
+    let mut read = || -> windows::core::Result<()> {
+        let root = unsafe { ui.0.ElementFromHandle(h)? };
+        let (text, source) = read_text(app, &ui.0, &root);
         d["truncated"] = json!(text.chars().count() > TEXT_MAX);
         d["text"] = json!(text.chars().take(TEXT_MAX).collect::<String>());
         d["source"] = json!(source);
         // little or no text (a picture, an app without accessibility): successive captures while scrolling
         if source != "document" && text.trim().chars().count() < 1500 {
-            scroll_frames(uia, &root, h, &mut d)?;
+            scroll_frames(&ui.0, &root, h, d)?;
         }
         Ok(())
-    });
-    if let Err(e) = read {
-        ui::log(
-            app,
-            &format!("Assistant : lecture du texte impossible ({e})"),
-        );
-    }
-    d
-}
-
-fn with_automation<T>(
-    f: impl FnOnce(&IUIAutomation) -> windows::core::Result<T>,
-) -> windows::core::Result<T> {
-    unsafe {
-        CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
-        let r = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER)
-            .and_then(|uia: IUIAutomation| f(&uia));
-        CoUninitialize();
-        r
-    }
+    };
+    read().map_err(|e| e.message())
 }
 
 fn area(el: &IUIAutomationElement) -> i64 {
@@ -633,13 +497,13 @@ fn having(
     find().unwrap_or_default()
 }
 
-pub fn is_password(el: &IUIAutomationElement) -> bool {
+fn is_password(el: &IUIAutomationElement) -> bool {
     // unknown counts as a password
     unsafe { el.CurrentIsPassword() }.map_or(true, |b| b.as_bool())
 }
 
 /// The largest document of the window in full, scrolled out parts included, then the rest of the window.
-pub fn read_text(
+fn read_text(
     app: &AppHandle,
     uia: &IUIAutomation,
     root: &IUIAutomationElement,
@@ -798,6 +662,395 @@ fn scroll_frames(
     Ok(())
 }
 
+// ---- the controls of a window (#525) ----
+
+/// What reads and uses the controls. One per thread.
+pub struct Ui(IUIAutomation);
+pub type El = IUIAutomationElement;
+
+fn kind_of(control: UIA_CONTROLTYPE_ID) -> Option<&'static str> {
+    KINDS.iter().find(|(id, _)| *id == control).map(|(_, k)| *k)
+}
+
+#[allow(non_upper_case_globals)]
+const KINDS: [(UIA_CONTROLTYPE_ID, &str); 13] = [
+    (UIA_ButtonControlTypeId, "button"),
+    (UIA_SplitButtonControlTypeId, "button"),
+    (UIA_MenuItemControlTypeId, "menu"),
+    (UIA_TabItemControlTypeId, "tab"),
+    (UIA_ListItemControlTypeId, "item"),
+    (UIA_TreeItemControlTypeId, "item"),
+    (UIA_DataItemControlTypeId, "item"),
+    (UIA_HyperlinkControlTypeId, "link"),
+    (UIA_CheckBoxControlTypeId, "check"),
+    (UIA_RadioButtonControlTypeId, "radio"),
+    (UIA_ComboBoxControlTypeId, "combo"),
+    (UIA_EditControlTypeId, "edit"),
+    (UIA_DocumentControlTypeId, "document"),
+];
+
+impl Ui {
+    pub fn new() -> Result<Self, String> {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER)
+        }
+        .map(Self)
+        .map_err(|e| e.message())
+    }
+
+    /// The label a person would use: the name, else the label beside a field, else the tooltip.
+    pub fn name_of(&self, el: &IUIAutomationElement) -> String {
+        let clean = |b: windows::core::Result<windows::core::BSTR>| {
+            let s = b.map(|s| s.to_string()).unwrap_or_default();
+            s.split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        unsafe {
+            let mut t = clean(el.CurrentName());
+            if t.is_empty() {
+                t = clean(el.CurrentLabeledBy().and_then(|l| l.CurrentName()));
+            }
+            if t.is_empty() {
+                t = clean(el.CurrentHelpText());
+            }
+            t.chars().take(120).collect()
+        }
+    }
+
+    /// What can be used now, password fields left out altogether; a field is listed by its label, never with what it holds.
+    fn usable(&self) -> windows::core::Result<IUIAutomationCondition> {
+        unsafe {
+            let is = |p, v: VARIANT| self.0.CreatePropertyCondition(p, &v);
+            let mut kinds = is(UIA_ControlTypePropertyId, KINDS[0].0 .0.into())?;
+            for (id, _) in &KINDS[1..] {
+                kinds = self
+                    .0
+                    .CreateOrCondition(&kinds, &is(UIA_ControlTypePropertyId, id.0.into())?)?;
+            }
+            for (p, v) in [
+                (UIA_IsOffscreenPropertyId, false),
+                (UIA_IsEnabledPropertyId, true),
+                (UIA_IsPasswordPropertyId, false),
+            ] {
+                kinds = self.0.CreateAndCondition(&kinds, &is(p, v.into())?)?;
+            }
+            Ok(kinds)
+        }
+    }
+
+    /// The controls of a window that can be used now, with their kinds, until `each` says false.
+    pub fn controls(&self, h: HWND, each: &mut dyn FnMut(El, &'static str) -> bool) {
+        let found = self.usable().and_then(|usable| unsafe {
+            self.0
+                .ElementFromHandle(h)?
+                .FindAll(TreeScope_Descendants, &usable)
+        });
+        let Ok(found) = found else { return };
+        for i in 0..unsafe { found.Length() }.unwrap_or(0).min(3000) {
+            let Ok(el) = (unsafe { found.GetElement(i) }) else {
+                continue;
+            };
+            let Some(kind) = unsafe { el.CurrentControlType() }.ok().and_then(kind_of) else {
+                continue;
+            };
+            if !each(el, kind) {
+                return;
+            }
+        }
+    }
+
+    /// Its kind, while it can be used.
+    pub fn kind_now(&self, el: &El) -> Option<&'static str> {
+        unsafe {
+            let usable = el.CurrentIsEnabled().is_ok_and(|b| b.as_bool())
+                && el.CurrentIsOffscreen().is_ok_and(|b| !b.as_bool())
+                && !is_password(el);
+            el.CurrentControlType()
+                .ok()
+                .and_then(kind_of)
+                .filter(|_| usable)
+        }
+    }
+
+    pub fn is_password(&self, el: &El) -> bool {
+        is_password(el)
+    }
+
+    /// The field the user is in holds a password, or nobody can say.
+    pub fn password_focused(&self) -> bool {
+        unsafe { self.0.GetFocusedElement() }.map_or(true, |el| is_password(&el))
+    }
+
+    /// A field that only shows something.
+    pub fn read_only(&self, el: &El) -> bool {
+        value_of(el).is_some_and(|(_, read_only)| read_only)
+    }
+
+    /// None when it cannot be filled.
+    pub fn fill(&self, el: &El, text: &str) -> Option<Result<(), String>> {
+        let (field, false) = value_of(el)? else {
+            return None;
+        };
+        let done = unsafe { field.SetValue(&windows::core::BSTR::from(text)) };
+        Some(done.map_err(|e| e.message()))
+    }
+
+    /// None when the element offers no way to be clicked.
+    pub fn click(&self, el: &El) -> Option<Result<(), String>> {
+        click(el).map(|r| r.map_err(|e| e.message()))
+    }
+
+    /// Where it is on the screen; empty when it is gone.
+    pub fn rect(&self, el: &El) -> RECT {
+        unsafe { el.CurrentBoundingRectangle() }.unwrap_or_default()
+    }
+
+    pub fn text(&self, app: &AppHandle, h: HWND) -> Result<String, String> {
+        let root = unsafe { self.0.ElementFromHandle(h) }.map_err(|e| e.message())?;
+        Ok(read_text(app, &self.0, &root).0)
+    }
+
+    /// The text cursor of the focused field of that program.
+    pub fn caret(&self, h: HWND) -> Option<RECT> {
+        unsafe { query(&self.0, pid(h)) }
+    }
+}
+
+/// The value of a field, and whether it is read-only.
+fn value_of(el: &IUIAutomationElement) -> Option<(IUIAutomationValuePattern, bool)> {
+    unsafe {
+        let p: IUIAutomationValuePattern = el.GetCurrentPatternAs(UIA_ValuePatternId).ok()?;
+        let read_only = p.CurrentIsReadOnly().map_or(true, |b| b.as_bool());
+        Some((p, read_only))
+    }
+}
+
+/// None when the element offers no way to be clicked.
+fn click(el: &IUIAutomationElement) -> Option<windows::core::Result<()>> {
+    unsafe {
+        if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId) {
+            return Some(p.Invoke());
+        }
+        if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationTogglePattern>(UIA_TogglePatternId) {
+            return Some(p.Toggle());
+        }
+        if let Ok(p) =
+            el.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId)
+        {
+            return Some(p.Select());
+        }
+        let p = el
+            .GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId);
+        p.ok().map(|p| p.Expand())
+    }
+}
+
+unsafe fn query(uia: &IUIAutomation, pid: u32) -> Option<RECT> {
+    let el = uia.GetFocusedElement().ok()?;
+    if el.CurrentProcessId().ok()? as u32 != pid {
+        return None;
+    }
+    let p: IUIAutomationTextPattern = el.GetCurrentPatternAs(UIA_TextPatternId).ok()?;
+    let range = p.GetSelection().ok()?.GetElement(0).ok()?;
+    let boxes = |r: &IUIAutomationTextRange| -> Option<Vec<RECT>> {
+        let a = r.GetBoundingRectangles().ok()?;
+        let mut list = std::ptr::null_mut();
+        let n = uia.SafeArrayToRectNativeArray(a, &mut list);
+        let _ = windows::Win32::System::Ole::SafeArrayDestroy(a);
+        let n = n.ok()?;
+        if list.is_null() {
+            return Some(Vec::new());
+        }
+        let out = std::slice::from_raw_parts(list, n.max(0) as usize).to_vec();
+        windows::Win32::System::Com::CoTaskMemFree(Some(list as _));
+        Some(out)
+    };
+    let selected = boxes(&range)?;
+    let r = match selected.last() {
+        Some(r) => RECT {
+            left: r.right,
+            ..*r
+        },
+        None => {
+            // an empty selection is a cursor: the box of the next character starts where it is
+            range.ExpandToEnclosingUnit(TextUnit_Character).ok()?;
+            let r = *boxes(&range)?.first()?;
+            RECT { right: r.left, ..r }
+        }
+    };
+    (1..400).contains(&(r.bottom - r.top)).then_some(r)
+}
+
+/// The text cursor Windows itself knows.
+pub fn caret(h: HWND) -> Option<RECT> {
+    let thread = unsafe { GetWindowThreadProcessId(h, None) };
+    let mut info = GUITHREADINFO {
+        cbSize: size_of::<GUITHREADINFO>() as u32,
+        ..Default::default()
+    };
+    if thread != 0
+        && unsafe { GetGUIThreadInfo(thread, &mut info) }.is_ok()
+        && !info.hwndCaret.is_invalid()
+    {
+        let r = info.rcCaret;
+        let mut a = POINT {
+            x: r.left,
+            y: r.top,
+        };
+        let mut b = POINT {
+            x: r.right,
+            y: r.bottom,
+        };
+        let ok = unsafe {
+            ClientToScreen(info.hwndCaret, &mut a).as_bool()
+                && ClientToScreen(info.hwndCaret, &mut b).as_bool()
+        };
+        if ok && (1..400).contains(&(b.y - a.y)) {
+            return Some(RECT {
+                left: a.x,
+                top: a.y,
+                right: b.x,
+                bottom: b.y,
+            });
+        }
+    }
+    None
+}
+
+pub fn mouse() -> (i32, i32) {
+    let mut p = POINT::default();
+    let _ = unsafe { GetCursorPos(&mut p) };
+    (p.x, p.y)
+}
+
+/// The main button of the mouse is held.
+pub fn clicking() -> bool {
+    let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
+    pressed(if swapped { 2 } else { 1 })
+}
+
+pub fn clipboard(_app: &AppHandle) -> String {
+    const CF_UNICODETEXT: u32 = 13;
+    let text = unsafe {
+        let read = || -> windows::core::Result<String> {
+            let data = HGLOBAL(GetClipboardData(CF_UNICODETEXT)?.0);
+            let p = GlobalLock(data) as *const u16;
+            if p.is_null() {
+                return Err(windows::core::Error::from_thread());
+            }
+            let text = String::from_utf16_lossy(PCWSTR(p).as_wide());
+            let _ = GlobalUnlock(data);
+            Ok(text)
+        };
+        OpenClipboard(None).and_then(|_| {
+            let text = read();
+            let _ = CloseClipboard();
+            text
+        })
+    };
+    text.unwrap_or_default()
+}
+
+/// Only for a system that refuses `prepare`: never Windows.
+pub fn copy(_app: &AppHandle, _text: &str) {}
+
+/// Nothing to ask for on Windows: Jarvis may read and type at once.
+pub fn prepare(_typing: bool) -> Result<(), (&'static str, &'static str)> {
+    Ok(())
+}
+
+unsafe extern "system" fn collect(h: HWND, l: LPARAM) -> BOOL {
+    unsafe { (*(l.0 as *mut Vec<HWND>)).push(h) };
+    true.into()
+}
+
+fn visible_windows() -> Vec<HWND> {
+    let mut all: Vec<HWND> = Vec::new();
+    unsafe {
+        let _ = EnumWindows(Some(collect), LPARAM(&mut all as *mut _ as isize));
+        all.retain(|h| IsWindowVisible(*h).as_bool());
+    }
+    all
+}
+
+fn owner(h: HWND) -> Option<HWND> {
+    unsafe { GetWindow(h, GW_OWNER) }
+        .ok()
+        .filter(|o| !o.is_invalid())
+}
+
+/// Menus and flyouts open in windows of their own: those of the same program that belong to h or have a menu's class.
+pub fn popups(h: HWND) -> Vec<HWND> {
+    let program = pid(h);
+    let mut found = visible_windows();
+    found.retain(|w| {
+        let c = class(*w);
+        *w != h
+            && pid(*w) == program
+            && !is_shell_frame(&c)
+            && (owner(*w) == Some(h)
+                || c == "#32768"
+                || c == "DropDown"
+                || c.starts_with("Xaml_WindowedPopup")
+                || c.contains("PopupWindowSiteBridge"))
+    });
+    found.truncate(6);
+    found
+}
+
+pub fn find_app_window(proc: &str) -> Option<HWND> {
+    if let Some(h) = target().filter(|h| process(*h) == proc) {
+        return Some(h);
+    }
+    if proc == "explorer" {
+        // its first window is the taskbar
+        return unsafe { FindWindowW(w!("CabinetWClass"), None) }.ok();
+    }
+    visible_windows()
+        .into_iter()
+        .find(|h| owner(*h).is_none() && !title(*h).is_empty() && process(*h) == proc)
+}
+
+/// Every name the settings may know the window's app by; empty when Windows refuses to say.
+pub fn names(h: HWND) -> Vec<String> {
+    Some(process(h))
+        .filter(|p| !p.is_empty())
+        .into_iter()
+        .collect()
+}
+
+/// Prints one copy, through the file's own "print" verb.
+pub fn print(file: &str, printer: &str) -> Result<(), PrintError> {
+    let file = HSTRING::from(file);
+    if !printer.is_empty() {
+        let mut p = PRINTER_HANDLE::default();
+        unsafe {
+            OpenPrinterW(&HSTRING::from(printer), &mut p, None).map_err(|_| PrintError::Printer)?;
+            let _ = ClosePrinter(p);
+        }
+    }
+    let args = HSTRING::from(format!("\"{printer}\""));
+    let named = !printer.is_empty();
+    // the shell wants a single-threaded apartment, this thread is not one
+    let done = std::thread::scope(|s| {
+        s.spawn(|| unsafe {
+            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            let (verb, with) = if named {
+                (w!("printto"), PCWSTR(args.as_ptr()))
+            } else {
+                (w!("print"), PCWSTR::null())
+            };
+            ShellExecuteW(None, verb, &file, with, None, SW_HIDE).0 as isize
+        })
+        .join()
+        .unwrap_or(0)
+    });
+    if done <= 32 {
+        return Err(PrintError::App);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -814,13 +1067,5 @@ mod tests {
         assert!(covers(r(500, 500, 1500, 1500), below));
         assert!(!covers(r(990, 0, 1500, 1000), below));
         assert!(!covers(r(1000, 0, 1500, 1000), below));
-    }
-
-    #[test]
-    fn a_black_capture_is_blank() {
-        let mut b = RgbImage::new(80, 80);
-        assert!(looks_blank(&b));
-        b.put_pixel(40, 40, image::Rgb([200, 200, 200]));
-        assert!(!looks_blank(&b));
     }
 }

@@ -3,29 +3,16 @@
 // password fields are refused, keys come from a closed list. Ctrl + Alt + Esc stops everything.
 // One thread runs the orders, one at a time: it owns the listed buttons, which only live there.
 
-use std::ffi::c_void;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
+use crate::screen::blocked;
+use crate::ui;
+use crate::win::{self, El, Ui, Win, RECT};
 use serde_json::{json, Value};
 use tauri::AppHandle;
-use windows::core::{w, BOOL, HSTRING, PCWSTR};
-use windows::Win32::Foundation::{HGLOBAL, HWND, LPARAM, POINT, RECT};
-use windows::Win32::Graphics::Printing::{ClosePrinter, OpenPrinterW, PRINTER_HANDLE};
-use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
-    COINIT_MULTITHREADED,
-};
-use windows::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard};
-use windows::Win32::System::Memory::{GlobalLock, GlobalUnlock};
-use windows::Win32::System::Variant::VARIANT;
-use windows::Win32::UI::Accessibility::*;
-use windows::Win32::UI::Shell::ShellExecuteW;
-use windows::Win32::UI::WindowsAndMessaging::*;
-
-use crate::{ui, win};
 
 const MAX_CONTROLS: usize = 150;
 const MAX_ROWS: usize = 60;
@@ -82,39 +69,42 @@ pub fn handle(app: &AppHandle, cmd: &str, msg: &Value) {
     });
 }
 
+pub enum PrintError {
+    /// No printer has that name.
+    Printer,
+    /// Nothing here can print that file.
+    App,
+}
+
 struct Ctl {
     kind: &'static str,
     name: String,
-    el: IUIAutomationElement,
+    el: El,
 }
 
 struct Hands {
     app: AppHandle,
-    uia: IUIAutomation,
+    ui: Ui,
     /// The last list: a click by number goes to that very element, refused if its name or kind changed meanwhile.
     listed: Vec<Ctl>,
     list: String,
-    window: HWND,
+    window: Option<Win>,
 }
 
 type Answer = Result<Value, String>;
 
 fn work(app: AppHandle, jobs: Receiver<Job>) {
-    let uia: windows::core::Result<IUIAutomation> = unsafe {
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-        CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER)
-    };
-    let mut hands = uia.map(|uia| Hands {
+    let mut hands = Ui::new().map(|ui| Hands {
         app,
-        uia,
+        ui,
         listed: Vec::new(),
         list: String::new(),
-        window: HWND::default(),
+        window: None,
     });
     for job in jobs {
         let answer = match &mut hands {
             Ok(h) => h.run(&job),
-            Err(e) => Err(e.message()),
+            Err(e) => Err(e.clone()),
         };
         let mut d = answer.unwrap_or_else(|e| match serde_json::from_str::<Value>(&e) {
             // an error that comes with the names close to the one asked for
@@ -125,27 +115,6 @@ fn work(app: AppHandle, jobs: Receiver<Job>) {
         jarvis_core::pc::result(d);
     }
 }
-
-fn kind_of(control: UIA_CONTROLTYPE_ID) -> Option<&'static str> {
-    KINDS.iter().find(|(id, _)| *id == control).map(|(_, k)| *k)
-}
-
-#[allow(non_upper_case_globals)]
-const KINDS: [(UIA_CONTROLTYPE_ID, &str); 13] = [
-    (UIA_ButtonControlTypeId, "button"),
-    (UIA_SplitButtonControlTypeId, "button"),
-    (UIA_MenuItemControlTypeId, "menu"),
-    (UIA_TabItemControlTypeId, "tab"),
-    (UIA_ListItemControlTypeId, "item"),
-    (UIA_TreeItemControlTypeId, "item"),
-    (UIA_DataItemControlTypeId, "item"),
-    (UIA_HyperlinkControlTypeId, "link"),
-    (UIA_CheckBoxControlTypeId, "check"),
-    (UIA_RadioButtonControlTypeId, "radio"),
-    (UIA_ComboBoxControlTypeId, "combo"),
-    (UIA_EditControlTypeId, "edit"),
-    (UIA_DocumentControlTypeId, "document"),
-];
 
 fn is_field(kind: &str) -> bool {
     matches!(kind, "edit" | "document" | "combo")
@@ -178,58 +147,6 @@ fn find_by_name(all: &[(bool, &str)], name: &str, field: bool) -> Result<usize, 
     }
 }
 
-unsafe extern "system" fn collect(h: HWND, l: LPARAM) -> BOOL {
-    unsafe { (*(l.0 as *mut Vec<HWND>)).push(h) };
-    true.into()
-}
-
-fn visible_windows() -> Vec<HWND> {
-    let mut all: Vec<HWND> = Vec::new();
-    unsafe {
-        let _ = EnumWindows(Some(collect), LPARAM(&mut all as *mut _ as isize));
-        all.retain(|h| IsWindowVisible(*h).as_bool());
-    }
-    all
-}
-
-fn owner(h: HWND) -> Option<HWND> {
-    unsafe { GetWindow(h, GW_OWNER) }
-        .ok()
-        .filter(|o| !o.is_invalid())
-}
-
-/// Menus and flyouts open in windows of their own: those of the same program that belong to h or have a menu's class.
-fn popups(h: HWND) -> Vec<HWND> {
-    let pid = win::pid(h);
-    let mut found = visible_windows();
-    found.retain(|w| {
-        let c = win::class(*w);
-        *w != h
-            && win::pid(*w) == pid
-            && !win::is_shell_frame(&c)
-            && (owner(*w) == Some(h)
-                || c == "#32768"
-                || c == "DropDown"
-                || c.starts_with("Xaml_WindowedPopup")
-                || c.contains("PopupWindowSiteBridge"))
-    });
-    found.truncate(6);
-    found
-}
-
-fn find_app_window(proc: &str) -> Option<HWND> {
-    if let Some(h) = win::target().filter(|h| win::process(*h) == proc) {
-        return Some(h);
-    }
-    if proc == "explorer" {
-        // its first window is the taskbar
-        return unsafe { FindWindowW(w!("CabinetWClass"), None) }.ok();
-    }
-    visible_windows()
-        .into_iter()
-        .find(|h| owner(*h).is_none() && !win::title(*h).is_empty() && win::process(*h) == proc)
-}
-
 impl Hands {
     fn l(&self, fr: &str, en: &str) -> String {
         ui::l(&self.app, fr, en)
@@ -238,6 +155,12 @@ impl Hands {
     fn run(&mut self, job: &Job) -> Answer {
         if job.stopped() {
             return Err(self.stopped());
+        }
+        if !matches!(job.cmd.as_str(), "act-print" | "act-clipboard") {
+            let typing = job.cmd == "act-window"
+                || matches!(job.text("op"), "ecrire" | "touche" | "defiler");
+            // before anything else: the system may ask the user, in a window of its own
+            win::prepare(typing).map_err(|(fr, en)| self.l(fr, en))?;
         }
         match job.cmd.as_str() {
             "act-print" => self.print(job),
@@ -266,55 +189,25 @@ impl Hands {
             &format!("The app “{proc}” isn't open."),
         )
     }
-    fn failed(&self, e: windows::core::Error) -> String {
+    fn failed(&self, e: String) -> String {
         self.l(
-            &format!("L'action a échoué ({}).", e.message()),
-            &format!("The action failed ({}).", e.message()),
+            &format!("L'action a échoué ({e})."),
+            &format!("The action failed ({e})."),
         )
     }
 
-    // ---- print, through the file's own "print" verb ----
+    // ---- print ----
 
     fn print(&self, job: &Job) -> Answer {
-        let (file, printer) = (HSTRING::from(job.text("file")), job.text("printer"));
-        if !printer.is_empty() {
-            let mut p = PRINTER_HANDLE::default();
-            unsafe {
-                OpenPrinterW(&HSTRING::from(printer), &mut p, None)
-                    .map_err(|_| self.l("Imprimante inconnue : redemande sans préciser d'imprimante, ou avec son nom exact.", "Unknown printer: ask again without naming one, or with its exact name."))?;
-                let _ = ClosePrinter(p);
-            }
-        }
-        let verb = if printer.is_empty() {
-            w!("print")
-        } else {
-            w!("printto")
-        };
-        let args = HSTRING::from(format!("\"{printer}\""));
         let copies = job.number("copies").clamp(1, 5);
         for i in 0..copies {
             if job.stopped() {
                 return Err(self.l("Impression arrêtée.", "Printing stopped."));
             }
-            let with = if printer.is_empty() {
-                PCWSTR::null()
-            } else {
-                PCWSTR(args.as_ptr())
-            };
-            // the shell wants a single-threaded apartment, this thread is not one
-            let (file, verb, with) = (file.clone(), verb.0 as usize, with.0 as usize);
-            let done = std::thread::scope(|s| {
-                s.spawn(move || unsafe {
-                    let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-                    let (verb, with) = (PCWSTR(verb as *const u16), PCWSTR(with as *const u16));
-                    ShellExecuteW(None, verb, &file, with, None, SW_HIDE).0 as isize
-                })
-                .join()
-                .unwrap_or(0)
-            });
-            if done <= 32 {
-                return Err(self.l("Aucune appli de ce PC ne sait imprimer ce document directement : ouvre-le et imprime-le toi-même.", "No app on this PC can print this document directly: open it and print it yourself."));
-            }
+            win::print(job.text("file"), job.text("printer")).map_err(|e| match e {
+                PrintError::Printer => self.l("Imprimante inconnue : redemande sans préciser d'imprimante, ou avec son nom exact.", "Unknown printer: ask again without naming one, or with its exact name."),
+                PrintError::App => self.l("Aucune appli de ce PC ne sait imprimer ce document directement : ouvre-le et imprime-le toi-même.", "No app on this PC can print this document directly: open it and print it yourself."),
+            })?;
             if i + 1 < copies {
                 std::thread::sleep(Duration::from_millis(2500));
             }
@@ -327,11 +220,11 @@ impl Hands {
     // ---- reading ----
 
     /// The window of the app asked for, or the one the user is on; never a sensitive one.
-    fn window_for(&self, proc: &str) -> Result<HWND, String> {
+    fn window_for(&self, proc: &str) -> Result<Win, String> {
         let h = if proc.is_empty() {
             win::target()
         } else {
-            find_app_window(proc)
+            win::find_app_window(proc)
         };
         let h = h.ok_or_else(|| {
             if proc.is_empty() {
@@ -343,7 +236,7 @@ impl Hands {
                 self.not_open(proc)
             }
         })?;
-        match win::blocked(&self.app, h) {
+        match blocked(&self.app, h) {
             Some(e) => Err(e),
             None => Ok(h),
         }
@@ -351,32 +244,13 @@ impl Hands {
 
     fn read_window(&self) -> Answer {
         let h = self.window_for("")?;
-        let root = unsafe { self.uia.ElementFromHandle(h) }.map_err(|e| self.failed(e))?;
-        let (text, _) = win::read_text(&self.app, &self.uia, &root);
+        let text = self.ui.text(&self.app, h).map_err(|e| self.failed(e))?;
         let text: String = text.chars().take(8000).collect();
         Ok(json!({ "ok": true, "title": win::title(h), "app": win::process(h), "text": text }))
     }
 
     fn read_clipboard(&self) -> Answer {
-        const CF_UNICODETEXT: u32 = 13;
-        let text = unsafe {
-            let read = || -> windows::core::Result<String> {
-                let data = HGLOBAL(GetClipboardData(CF_UNICODETEXT)?.0);
-                let p = GlobalLock(data) as *const u16;
-                if p.is_null() {
-                    return Err(windows::core::Error::from_thread());
-                }
-                let text = String::from_utf16_lossy(PCWSTR(p).as_wide());
-                let _ = GlobalUnlock(data);
-                Ok(text)
-            };
-            OpenClipboard(None).and_then(|_| {
-                let text = read();
-                let _ = CloseClipboard();
-                text
-            })
-        };
-        let text = text.unwrap_or_default();
+        let text = win::clipboard(&self.app);
         if text.is_empty() {
             return Err(self.l(
                 "Le presse-papiers ne contient pas de texte.",
@@ -389,112 +263,60 @@ impl Hands {
 
     // ---- the buttons and fields of a window (#525) ----
 
-    /// The label a person would use: the name, else the label beside a field, else the tooltip.
-    fn name_of(&self, el: &IUIAutomationElement) -> String {
-        let clean = |b: windows::core::Result<windows::core::BSTR>| {
-            let s = b.map(|s| s.to_string()).unwrap_or_default();
-            s.split_whitespace().collect::<Vec<_>>().join(" ")
-        };
-        unsafe {
-            let mut t = clean(el.CurrentName());
-            if t.is_empty() {
-                t = clean(el.CurrentLabeledBy().and_then(|l| l.CurrentName()));
-            }
-            if t.is_empty() {
-                t = clean(el.CurrentHelpText());
-            }
-            t.chars().take(120).collect()
-        }
-    }
-
-    /// What can be used now, password fields left out altogether; a field is listed by its label, never with what it holds.
-    fn usable(&self) -> windows::core::Result<IUIAutomationCondition> {
-        unsafe {
-            let is = |p, v: VARIANT| self.uia.CreatePropertyCondition(p, &v);
-            let mut kinds = is(UIA_ControlTypePropertyId, KINDS[0].0 .0.into())?;
-            for (id, _) in &KINDS[1..] {
-                kinds = self
-                    .uia
-                    .CreateOrCondition(&kinds, &is(UIA_ControlTypePropertyId, id.0.into())?)?;
-            }
-            for (p, v) in [
-                (UIA_IsOffscreenPropertyId, false),
-                (UIA_IsEnabledPropertyId, true),
-                (UIA_IsPasswordPropertyId, false),
-            ] {
-                kinds = self.uia.CreateAndCondition(&kinds, &is(p, v.into())?)?;
-            }
-            Ok(kinds)
-        }
-    }
-
-    fn scan(&self, h: HWND, job: &Job) -> Vec<Ctl> {
+    fn scan(&self, h: Win, job: &Job) -> Vec<Ctl> {
         let mut out = Vec::new();
-        let Ok(usable) = self.usable() else {
-            return out;
-        };
         let (mut rows, mut unnamed) = (0, 0);
         // an open menu first: it is what the user is looking at
-        for w in popups(h).into_iter().chain([h]) {
-            if win::blocked(&self.app, w).is_some() {
+        for w in win::popups(h).into_iter().chain([h]) {
+            if blocked(&self.app, w).is_some() {
                 continue;
             }
-            let found = unsafe {
-                self.uia
-                    .ElementFromHandle(w)
-                    .and_then(|root| root.FindAll(TreeScope_Descendants, &usable))
-            };
-            let Ok(found) = found else { continue };
-            for i in 0..unsafe { found.Length() }.unwrap_or(0).min(3000) {
+            self.ui.controls(w, &mut |el, kind| {
                 if out.len() >= MAX_CONTROLS || job.stopped() {
-                    return out;
+                    return false;
                 }
-                let Ok(el) = (unsafe { found.GetElement(i) }) else {
-                    continue;
-                };
-                let Some(kind) = unsafe { el.CurrentControlType() }.ok().and_then(kind_of) else {
-                    continue;
-                };
                 if kind == "item" {
                     rows += 1;
                     if rows > MAX_ROWS {
-                        continue;
+                        return true;
                     }
                 }
                 // the cells of a file list are read-only "fields"
-                if kind == "edit" && value_of(&el).is_some_and(|(_, read_only)| read_only) {
-                    continue;
+                if kind == "edit" && self.ui.read_only(&el) {
+                    return true;
                 }
-                let name = self.name_of(&el);
+                let name = self.ui.name_of(&el);
                 if name.is_empty() {
                     unnamed += 1;
                     if unnamed > 15 {
-                        continue;
+                        return true;
                     }
                 }
                 out.push(Ctl { kind, name, el });
-            }
+                true
+            });
         }
         out
     }
 
     fn same(&self, c: &Ctl) -> bool {
-        unsafe {
-            c.el.CurrentControlType().ok().and_then(kind_of) == Some(c.kind)
-                && c.el.CurrentIsEnabled().is_ok_and(|b| b.as_bool())
-                && c.el.CurrentIsOffscreen().is_ok_and(|b| !b.as_bool())
-                && !win::is_password(&c.el)
-                && self.name_of(&c.el) == c.name
-        }
+        self.ui.kind_now(&c.el) == Some(c.kind) && self.ui.name_of(&c.el) == c.name
     }
 
     fn list_controls(&mut self, job: &Job) -> Answer {
         let h = self.window_for(job.text("app"))?;
-        let proc = win::process(h);
-        self.refuse_never(job, &proc)?;
+        self.refuse_never(job, h)?;
+        let names = win::names(h);
+        // the name the settings know it by
+        let proc = names
+            .iter()
+            .find(|n| *n == job.text("app") || job.has("allowed", n))
+            .or(names.first())
+            .cloned()
+            .unwrap_or_default();
         self.listed = self.scan(h, job);
         self.list = job.text("id").to_owned();
-        self.window = h;
+        self.window = Some(h);
         let items: Vec<Value> = self
             .listed
             .iter()
@@ -506,8 +328,8 @@ impl Hands {
         )
     }
 
-    fn refuse_never(&self, job: &Job, proc: &str) -> Result<(), String> {
-        if !job.has("never", proc) {
+    fn refuse_never(&self, job: &Job, h: Win) -> Result<(), String> {
+        if !win::names(h).iter().any(|n| job.has("never", n)) {
             return Ok(());
         }
         Err(self.l(
@@ -525,14 +347,16 @@ impl Hands {
         if job.msg.get("active") == Some(&json!(true)) {
             // a simple order (#528) goes to the window the user was in, if its app is allowed
             window = win::target();
-            proc = window.map(win::process).unwrap_or_default();
-            if proc.is_empty() {
+            let names = window.map(win::names).unwrap_or_default();
+            if names.is_empty() {
                 return Err(self.l(
                     "Je ne sais pas encore dans quelle fenêtre agir : clique dessus, puis redemande-moi.",
                     "I don't know which window to act in yet: click it, then ask again.",
                 ));
             }
-            if !job.has("allowed", &proc) {
+            let allowed = names.iter().find(|n| job.has("allowed", n));
+            proc = allowed.unwrap_or(&names[0]).clone();
+            if allowed.is_none() {
                 return Err(self.l(
                     &format!("« {proc} » n'est pas une appli autorisée : ajoute-la dans Réglages > Contrôle de l'ordinateur."),
                     &format!("“{proc}” isn't an allowed app: add it in Settings > Computer control."),
@@ -544,29 +368,32 @@ impl Hands {
         }
         if n > 0 {
             let still = self.list == job.text("list")
-                && win::exists(self.window)
-                && win::process(self.window) == proc
+                && self
+                    .window
+                    .is_some_and(|h| win::exists(h) && win::names(h).contains(&proc))
                 && self.listed.get(n - 1).is_some_and(|c| self.same(c));
             if !still {
                 return Err(self.changed());
             }
-            window = Some(self.window);
+            window = self.window;
         }
         let h = window
-            .or_else(|| find_app_window(&proc))
+            .or_else(|| win::find_app_window(&proc))
             .ok_or_else(|| self.not_open(&proc))?;
-        if let Some(e) = win::blocked(&self.app, h) {
+        if let Some(e) = blocked(&self.app, h) {
             return Err(e);
         }
+        // under Wayland no window can be brought to the front, and a control is used without it
+        let direct = matches!(op, "cliquer" | "remplir") && !win::sees_windows();
         // already in front, or one of its menus is: activating the window would close the menu
         let front = win::foreground();
-        if front != h && !popups(h).contains(&front) {
+        if !direct && front != h && !win::popups(h).contains(&front) {
             win::activate(h);
             std::thread::sleep(Duration::from_millis(250));
         }
         // checked again right before the gesture: the window in front must still be the allowed app
         let front = win::foreground();
-        if win::process(front) != proc || win::blocked(&self.app, front).is_some() {
+        if !direct && (!win::names(front).contains(&proc) || blocked(&self.app, front).is_some()) {
             return Err(self.l(
                 "La fenêtre au premier plan n'est pas l'appli autorisée : action annulée.",
                 "The window in front isn't the allowed app: action cancelled.",
@@ -578,7 +405,9 @@ impl Hands {
         let message = match op {
             "ecrire" => {
                 self.refuse_password_focus()?;
-                if !win::type_text(text, || !job.stopped() && win::foreground() == front) {
+                if !win::type_text(&self.app, text, || {
+                    !job.stopped() && win::foreground() == front
+                }) {
                     return Err(self.interrupted(job));
                 }
                 self.l(
@@ -610,7 +439,7 @@ impl Hands {
     fn use_control(
         &self,
         job: &Job,
-        h: HWND,
+        h: Win,
         n: usize,
         fill: bool,
         text: &str,
@@ -650,7 +479,7 @@ impl Hands {
         } else {
             c.name.clone()
         };
-        if win::is_password(&c.el) {
+        if self.ui.is_password(&c.el) {
             return Err(self.l(
                 "Refusé : champ de mot de passe.",
                 "Refused: password field.",
@@ -660,20 +489,21 @@ impl Hands {
             return Err(self.stopped());
         }
         if fill {
-            let Some((field, false)) = value_of(&c.el) else {
-                return Err(self.l(
-                    "Ce champ ne peut pas être rempli.",
-                    "This field can't be filled.",
-                ));
-            };
-            unsafe { field.SetValue(&windows::core::BSTR::from(text)) }
+            self.ui
+                .fill(&c.el, text)
+                .ok_or_else(|| {
+                    self.l(
+                        "Ce champ ne peut pas être rempli.",
+                        "This field can't be filled.",
+                    )
+                })?
                 .map_err(|e| self.failed(e))?;
             return Ok(self.l(
                 &format!("Champ rempli : {shown}."),
                 &format!("Field filled: {shown}."),
             ));
         }
-        match click(&c.el) {
+        match self.ui.click(&c.el) {
             Some(Ok(())) => Ok(self.l(
                 &format!("Clic sur « {shown} »."),
                 &format!("Clicked “{shown}”."),
@@ -705,9 +535,7 @@ impl Hands {
     }
 
     fn refuse_password_focus(&self) -> Result<(), String> {
-        let focused = unsafe { self.uia.GetFocusedElement() };
-        // unknown counts as a password
-        if focused.is_ok_and(|el| !win::is_password(&el)) {
+        if !self.ui.password_focused() {
             return Ok(());
         }
         Err(self.l(
@@ -719,7 +547,7 @@ impl Hands {
     // ---- the Assistant (#251): its draft, in the window captured by Ctrl + click on the sphere ----
 
     fn type_draft(&self, job: &Job) -> Answer {
-        let h = HWND(job.text("hwnd").parse::<isize>().unwrap_or(0) as *mut c_void);
+        let h = win::from_id(job.text("hwnd").parse().unwrap_or(0));
         if !win::exists(h) {
             return Err(self.l(
                 "La fenêtre capturée n'est plus ouverte : refais Ctrl + clic sur la sphère.",
@@ -732,7 +560,7 @@ impl Hands {
                 "The window changed: Ctrl + click the sphere again.",
             ));
         }
-        if let Some(e) = win::blocked(&self.app, h) {
+        if let Some(e) = blocked(&self.app, h) {
             return Err(e);
         }
         win::activate(h);
@@ -745,7 +573,7 @@ impl Hands {
             ));
         }
         self.refuse_password_focus()?;
-        if !win::type_draft(job.text("text"), || {
+        if !win::type_draft(&self.app, job.text("text"), || {
             !job.stopped() && win::foreground() == front
         }) {
             return Err(self.interrupted(job));
@@ -759,8 +587,14 @@ impl Hands {
     // ---- the guide (#526): circles the button, waits for the user's own click, goes on. It never clicks. ----
 
     fn guide(&mut self, job: &Job) -> Answer {
+        if !win::sees_windows() {
+            return Err(self.l(
+                "Jarvis ne peut pas entourer un bouton sous Wayland : ouvre une session X11 pour ce guide.",
+                "Jarvis can't circle a button on Wayland: open an X11 session for this guide.",
+            ));
+        }
         let h = self.window_for(job.text("app"))?;
-        self.refuse_never(job, &win::process(h))?;
+        self.refuse_never(job, h)?;
         if win::foreground() != h {
             win::activate(h);
         }
@@ -770,7 +604,7 @@ impl Hands {
         r
     }
 
-    fn guide_steps(&self, job: &Job, h: HWND) -> Answer {
+    fn guide_steps(&self, job: &Job, h: Win) -> Answer {
         let none = Vec::new();
         let steps = job
             .msg
@@ -834,11 +668,6 @@ impl Hands {
     /// Ends once the user clicked inside the control (or used it from the keyboard: it is gone).
     fn wait_click(&self, job: &Job, c: &Ctl, text: &str) -> Result<(), String> {
         let until = Instant::now() + Duration::from_secs(180);
-        let button = if unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0 {
-            2
-        } else {
-            1
-        };
         let mut look = Instant::now();
         let mut r = RECT::default();
         // a button already held when the step starts does not count
@@ -847,11 +676,10 @@ impl Hands {
             if job.replaced() {
                 return Err(self.guide_stopped());
             }
-            let down = win::pressed(button);
+            let down = win::clicking();
             if down && !was_down {
-                let mut p = POINT::default();
-                let _ = unsafe { GetCursorPos(&mut p) };
-                inside = p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom;
+                let (x, y) = win::mouse();
+                inside = x >= r.left && x < r.right && y >= r.top && y < r.bottom;
             }
             if !down && was_down && inside {
                 return Ok(());
@@ -859,7 +687,7 @@ impl Hands {
             was_down = down;
             if !down && Instant::now() >= look {
                 look = Instant::now() + Duration::from_millis(400);
-                let now = unsafe { c.el.CurrentBoundingRectangle() }.unwrap_or_default();
+                let now = self.ui.rect(&c.el);
                 if self.same(c) && now.right > now.left && now.bottom > now.top {
                     missing = 0;
                     r = now;
@@ -881,35 +709,6 @@ impl Hands {
             "Guide arrêté : pas de clic depuis 3 minutes.",
             "Guide stopped: no click for 3 minutes.",
         ))
-    }
-}
-
-/// The value of a field, and whether it is read-only.
-fn value_of(el: &IUIAutomationElement) -> Option<(IUIAutomationValuePattern, bool)> {
-    unsafe {
-        let p: IUIAutomationValuePattern = el.GetCurrentPatternAs(UIA_ValuePatternId).ok()?;
-        let read_only = p.CurrentIsReadOnly().map_or(true, |b| b.as_bool());
-        Some((p, read_only))
-    }
-}
-
-/// None when the element offers no way to be clicked.
-fn click(el: &IUIAutomationElement) -> Option<windows::core::Result<()>> {
-    unsafe {
-        if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId) {
-            return Some(p.Invoke());
-        }
-        if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationTogglePattern>(UIA_TogglePatternId) {
-            return Some(p.Toggle());
-        }
-        if let Ok(p) =
-            el.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId)
-        {
-            return Some(p.Select());
-        }
-        let p = el
-            .GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId);
-        p.ok().map(|p| p.Expand())
     }
 }
 
