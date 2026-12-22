@@ -1,37 +1,22 @@
-// Mini-tutorial: 5 short cards on the main features, shown once right after the guided first launch
-// (welcome.js) closes; it can be replayed from Settings > General.
+// Mini-tutorial: 3 short cards on the main features, shown once right after the guided first launch (welcome.js) closes,
+// which already has the user try talking and dictating (#625); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
-  const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   const KEY = "jarvis.tutorial";
   const ROOT = document.documentElement;
   const svg = (paths) => '<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>";
   const CARDS = [
-    { // 1. talk to Jarvis
-      icon: svg('<rect x="17" y="6" width="14" height="24" rx="7"/><path d="M10 22v2a14 14 0 0 0 28 0v-2"/><path d="M24 38v6"/><path d="M17 44h14"/>'),
-      title: "Parle à Jarvis",
-      text: () => OS === "win" || window.JARVIS_KEYS
-        ? "Maintiens Ctrl + Espace, parle, puis relâche : Jarvis t'écoute et te répond, depuis n'importe quelle fenêtre."
-        : "Clique sur la sphère, puis parle : Jarvis t'écoute et te répond à voix haute. Tu peux aussi lui écrire.",
-    },
-    { // 2. dictation everywhere (Wayland keeps the keys of the other apps to itself)
-      icon: svg('<rect x="5" y="12" width="38" height="24" rx="4"/><path d="M12 20h2"/><path d="M19 20h2"/><path d="M26 20h2"/><path d="M33 20h3"/><path d="M14 28h20"/>'),
-      title: "Dicte partout",
-      text: () => OS === "win" || window.JARVIS_KEYS
-        ? "Clique dans un champ, d'une autre application ou de Jarvis, maintiens Ctrl + Windows et parle : le texte s'écrit là où est ton curseur."
-        : "Sous Wayland, la dictée dans les autres applications demande une session X11. Ici, clique sur la sphère et parle.",
-    },
-    { // 3. meeting notes
+    { // 1. meeting notes
       icon: svg('<path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9"/><path d="M18 24h14"/><path d="M18 30h14"/><path d="M18 36h8"/>'),
       title: "Des notes de réunion toutes seules",
       text: () => "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.",
     },
-    { // 4. calendar / focus
+    { // 2. calendar / focus
       icon: svg('<rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 19h36"/><path d="M15 5v8"/><path d="M33 5v8"/><circle cx="24" cy="30" r="6"/><circle cx="24" cy="30" r="1.5"/>'),
       title: "Agenda et mode focus",
       text: () => "Relié dans les réglages, ton agenda place tes prochains rendez-vous dans Réunion, prêts pour tes notes. L'onglet Focus découpe une tâche en étapes pour rester concentré.",
     },
-    { // 5. connectors
+    { // 3. connectors
       icon: svg('<path d="M20 28 28 20"/><path d="M26 14l3-3a8 8 0 0 1 11 11l-3 3"/><path d="M22 34l-3 3A8 8 0 0 1 8 26l3-3"/>'),
       title: "Branche tes outils",
       text: () => "Envoie un compte rendu sur Slack ou Teams, par e-mail, dans Notion… Branche tes outils dans les réglages : rien ne part avant ton clic.",

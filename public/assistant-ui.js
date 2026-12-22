@@ -119,7 +119,7 @@
     return d;
   }
 
-  // Every model of the list out of its limits (#304): a link to Réglages > Intelligence artificielle, in Jarvis's main window.
+  // Every model of the list out of its limits (#304): a link to Réglages > Choix des modèles, in Jarvis's main window.
   function sayOutOfLimits(msg) {
     const d = say("error", T(msg));
     const a = el("a", "", T("Ouvrir les réglages de l'IA"));
@@ -170,6 +170,8 @@
     // the list of Réglages > IA, its head selected: that is the model answering (no "Automatique", #445)
     for (const m of o.models || []) ms.add(new Option(window.AiSetup.optionText(m), m.provider + "|" + m.model));
     if (o.model) ms.value = o.model.provider + "|" + o.model.model;
+    liveOn = !!o.live && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    if (liveOn) $("asst-mic").hidden = false;
   }
   $("asst-model").addEventListener("change", async (e) => {
     const [provider, model] = e.target.value.split("|");
@@ -248,12 +250,114 @@
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("asst-form").requestSubmit(); } });
   input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(140, input.scrollHeight) + "px"; });
 
+  // ---- live (#625): with Réglages > Choix des modèles > Live > « L'Assistant », the words are written in the box while
+  // the user speaks, by the first model of the Live list (the engine moves to the next one if it fails). The question
+  // leaves after a pause, or on a second click on the microphone. ----
+  let liveOn = false, talk = null, starting = false;
+  const RATE = 16000, PAUSE = 1300, LAST_WORDS = 3500;
+  async function startLive() {
+    let mic;
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (_) { return false; }
+    const quit = new AbortController();
+    let r = null;
+    try { r = await fetch("/api/live/start", { method: "POST", headers: H, signal: quit.signal, body: JSON.stringify({ language: window.SPEECH_LOCALE || "" }) }); } catch (_) {}
+    if (!r || !r.ok || !r.body) { mic.getTracks().forEach((t) => t.stop()); return false; }
+    const button = $("asst-mic");
+    button.classList.add("on");
+    const ctx = new AudioContext();
+    const src = ctx.createMediaStreamSource(mic);
+    const node = ctx.createScriptProcessor(4096, 1, 1);
+    const ratio = ctx.sampleRate / RATE;
+    let id = "", said = [], interim = "", stopped = false, done = false, error = "", pause = null, cap = null;
+    const show = () => { input.value = [...said, interim].filter(Boolean).join(" "); input.dispatchEvent(new Event("input")); };
+    node.onaudioprocess = (e) => {
+      if (stopped || !id) return;
+      // the microphone's rate down to 16 kHz, each sample the mean of the ones it covers
+      const f = e.inputBuffer.getChannelData(0), n = Math.floor(f.length / ratio), pcm = new Int16Array(n);
+      for (let i = 0; i < n; i++) {
+        const a = Math.floor(i * ratio), b = Math.max(a + 1, Math.floor((i + 1) * ratio));
+        let sum = 0;
+        for (let j = a; j < b; j++) sum += f[j] || 0;
+        pcm[i] = Math.max(-1, Math.min(1, sum / (b - a))) * 0x7fff;
+      }
+      fetch("/api/live/audio?id=" + encodeURIComponent(id), { method: "POST", headers: { "X-Jarvis": "1" }, body: pcm.buffer })
+        .then((x) => { if (x.status === 410) finish(); }).catch(() => {});
+    };
+    src.connect(node);
+    node.connect(ctx.destination);
+    function stop() {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(pause);
+      if (id) post("/api/live/stop?id=" + encodeURIComponent(id));
+      // the last words come within a few seconds; what is written goes then
+      if (!interim) return finish();
+      cap = setTimeout(finish, LAST_WORDS);
+    }
+    function finish() {
+      if (done) return;
+      done = true;
+      clearTimeout(pause); clearTimeout(cap);
+      if (!stopped && id) post("/api/live/stop?id=" + encodeURIComponent(id));
+      stopped = true;
+      try { node.disconnect(); src.disconnect(); ctx.close(); } catch (_) {}
+      mic.getTracks().forEach((t) => t.stop());
+      quit.abort();
+      button.classList.remove("on");
+      talk = null;
+      const text = [...said, interim].filter(Boolean).join(" ").trim();
+      // a failure keeps the words in the box, to send or correct
+      if (error) { input.value = text; saveDraft(); note(T(error)); return; }
+      input.value = ""; saveDraft(); input.style.height = "";
+      if (text) ask(text);
+    }
+    function onEvent(e) {
+      if (e.type === "start") id = e.id;
+      else if (e.type === "interim") { interim = e.text || ""; clearTimeout(pause); show(); }
+      else if (e.type === "text") {
+        if (e.text) said.push(e.text);
+        interim = ""; show();
+        if (stopped) return finish();
+        clearTimeout(pause);
+        pause = setTimeout(stop, PAUSE);
+      } else if (e.type === "end") { error = e.error || "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet."; finish(); }
+    }
+    talk = { stop };
+    (async () => {
+      const reader = r.body.getReader(), dec = new TextDecoder();
+      let buf = "";
+      try {
+        for (;;) {
+          const { value, done: end } = await reader.read();
+          if (end) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n\n")) >= 0) {
+            const line = buf.slice(0, i);
+            buf = buf.slice(i + 2);
+            if (line.startsWith("data: ")) { try { onEvent(JSON.parse(line.slice(6))); } catch (_) {} }
+          }
+        }
+      } catch (_) {}
+      finish();
+    })();
+    return true;
+  }
+
   // Voice input uses the same native recognition session as dictation and hands-free mode when available.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR && !window.JarvisSpeech) $("asst-mic").hidden = true;
   let rec = null, nativeId = "", nativeUnsubscribe = null, forceChrome = false;
   $("asst-mic").addEventListener("click", async () => {
+    if (talk) { talk.stop(); return; }
     if (nativeId) { window.JarvisSpeech.stop(nativeId); return; }
+    // the live first when it is switched on; it falls back to the usual recognition when it cannot start
+    if (starting) return;
+    if (liveOn && !rec) {
+      starting = true;
+      const on = await startLive().catch(() => false).finally(() => { starting = false; });
+      if (on) return;
+    }
     const provider = forceChrome || !window.JarvisSpeech ? "chrome" : await window.JarvisSpeech.engine();
     forceChrome = false;
     if (["windows", "apple"].includes(provider)) {

@@ -261,14 +261,12 @@ fn legacy_chat(settings: &Value) -> Vec<ChatItem> {
 
 fn dialogue_list(settings: &Value) -> Vec<ChatItem> {
     let saved = settings.get("chains").and_then(Value::as_object);
-    if let Some(list) = saved.and_then(|c| c.get("dialogue")) {
-        if list.is_array() {
-            return normalize_list_chat(Some(list));
-        }
-    }
-    if let Some(list) = saved.and_then(|c| c.get("chat")) {
-        if list.is_array() {
-            return normalize_list_chat(Some(list));
+    // "chat" is the conversation list since #625; "dialogue" was its name before, and may stay behind
+    for name in ["chat", "dialogue"] {
+        if let Some(list) = saved.and_then(|c| c.get(name)) {
+            if list.is_array() {
+                return normalize_list_chat(Some(list));
+            }
         }
     }
     let old = from_old_entries(settings.get("chain"));

@@ -187,14 +187,37 @@ fn endpoints_of(s: &Value, chains: Option<&Value>) -> Value {
     Value::Object(out)
 }
 
-fn ai_settings(s: &Value) -> Map<String, Value> {
-    let chains = chain::lists_of(s);
+/// The model the Assistant answers with first: one of the conversation list (#625: no list of its own).
+fn assistant_model(s: &Value) -> Value {
+    let Some(m) = s.get("assistantModel").filter(|m| m.is_object()) else {
+        return Value::Null;
+    };
+    let provider = string(m.get("provider"));
+    if provider.is_empty() {
+        return Value::Null;
+    }
+    json!({ "provider": provider, "model": truncate_chars(&string(m.get("model")), 120) })
+}
+
+/// The live transcription is for the meetings and for the Assistant (#625); `meetings` was liveMode.
+fn live_for(s: &Value) -> Value {
+    let saved = s.get("liveFor");
+    let flag = |k: &str| saved.and_then(|v| v.get(k)).and_then(Value::as_bool);
+    json!({
+        "meetings": flag("meetings")
+            .unwrap_or(s.get("transcriptionMode").and_then(Value::as_str) == Some("live")),
+        "assistant": flag("assistant").unwrap_or(false),
+    })
+}
+
+fn ai_settings(s: &Value, has_gemini: bool) -> Map<String, Value> {
+    let chains = chain::lists_of(s, has_gemini);
     let empty = Vec::new();
-    let dialogue = chains
-        .get("dialogue")
+    let chat = chains
+        .get("chat")
         .and_then(Value::as_array)
         .unwrap_or(&empty);
-    let head = dialogue
+    let head = chat
         .first()
         .cloned()
         .unwrap_or_else(|| json!({ "provider": "gemini", "model": "" }));
@@ -210,6 +233,12 @@ fn ai_settings(s: &Value) -> Map<String, Value> {
     let d = chain::engine_of(dict_head);
     let mut out = Map::new();
     out.insert("chains".to_owned(), chains.clone());
+    out.insert(
+        "dictationSystem".to_owned(),
+        Value::Bool(chain::dictation_system(s)),
+    );
+    out.insert("liveFor".to_owned(), live_for(s));
+    out.insert("assistantModel".to_owned(), assistant_model(s));
     out.insert(
         "aiLimits".to_owned(),
         usage::clean_all_limits(s.get("aiLimits")),
@@ -391,7 +420,10 @@ pub fn read_settings(data_dir: &Path) -> Value {
     for (k, v) in profile_source_settings(&s) {
         out.insert(k, v);
     }
-    for (k, v) in ai_settings(&s) {
+    let has_gemini = crate::keys::read_keys(data_dir)
+        .get("GEMINI_API_KEY")
+        .is_some_and(|k| !k.is_empty());
+    for (k, v) in ai_settings(&s, has_gemini) {
         out.insert(k, v);
     }
     out.insert(
@@ -464,26 +496,20 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
         }
     }
 
-    // chains: prev chains, updated by the patch.
-    let mut chains = prev
+    // chains: what the file holds is kept (an older dictation list, the apps' old lists: #625), the
+    // lists Jarvis uses are written from the previous state, updated by the patch. The dictation list
+    // is computed: a patch of it is ignored.
+    let mut chains = raw
         .get("chains")
         .and_then(Value::as_object)
         .cloned()
         .unwrap_or_default();
-    if let Some(patch_chains) = patch.get("chains").and_then(Value::as_object) {
-        if let Some(chat_list) = patch_chains.get("chat").and_then(Value::as_array) {
-            for app in chain::APP_IDS {
-                if !patch_chains.get(app).is_some_and(Value::is_array) {
-                    chains.insert(
-                        app.to_owned(),
-                        Value::Array(chain::normalize_list(
-                            app,
-                            Some(&Value::Array(chat_list.clone())),
-                        )),
-                    );
-                }
-            }
+    for usage in chain::LISTS {
+        if let Some(list) = prev.get("chains").and_then(|c| c.get(usage)) {
+            chains.insert(usage.to_owned(), list.clone());
         }
+    }
+    if let Some(patch_chains) = patch.get("chains").and_then(Value::as_object) {
         for usage in chain::LISTS {
             if let Some(list) = patch_chains.get(usage).and_then(Value::as_array) {
                 chains.insert(
@@ -501,18 +527,13 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
         .any(|k| patch.get(*k).is_some())
     {
         let current = chains
-            .get("dialogue")
+            .get("chat")
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();
         let updated = chat_head_from(&prev, patch, current);
-        chains.insert("dialogue".to_owned(), Value::Array(updated));
+        chains.insert("chat".to_owned(), Value::Array(updated));
     }
-    let dialogue_value = chains
-        .get("dialogue")
-        .cloned()
-        .unwrap_or(Value::Array(Vec::new()));
-    chains.insert("chat".to_owned(), dialogue_value);
 
     let merged = Value::Object(s.clone());
     let mut clean = Map::new();
@@ -575,16 +596,49 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
             }
         }),
     );
+    // liveFor.meetings and the older transcriptionMode say the same thing: the one patched wins.
+    let mut live = live_for(&prev);
+    for k in ["meetings", "assistant"] {
+        if let Some(on) = patch
+            .get("liveFor")
+            .and_then(|l| l.get(k))
+            .and_then(Value::as_bool)
+        {
+            live[k] = json!(on);
+        }
+    }
+    if patch.get("transcriptionMode").is_some()
+        && patch
+            .get("liveFor")
+            .and_then(|l| l.get("meetings"))
+            .is_none()
+    {
+        live["meetings"] =
+            json!(patch.get("transcriptionMode").and_then(Value::as_str) == Some("live"));
+    }
+    let live_meetings = live["meetings"] == json!(true);
     clean.insert(
         "transcriptionMode".to_owned(),
-        Value::String(
-            if merged.get("transcriptionMode").and_then(Value::as_str) == Some("live") {
-                "live".to_owned()
-            } else {
-                "chunks".to_owned()
+        json!(if live_meetings { "live" } else { "chunks" }),
+    );
+    clean.insert("liveFor".to_owned(), live);
+    clean.insert(
+        "dictationSystem".to_owned(),
+        Value::Bool(
+            match patch.get("dictationSystem").and_then(Value::as_bool) {
+                Some(on) => on,
+                None => prev.get("dictationSystem").and_then(Value::as_bool) == Some(true),
             },
         ),
     );
+    let assistant = if patch.get("assistantModel").is_some() {
+        assistant_model(patch)
+    } else {
+        prev.get("assistantModel").cloned().unwrap_or(Value::Null)
+    };
+    if !assistant.is_null() {
+        clean.insert("assistantModel".to_owned(), assistant);
+    }
     clean.insert(
         "meetingLanguage".to_owned(),
         Value::String({
@@ -700,4 +754,82 @@ pub fn lang_line(data_dir: &Path) -> String {
     let st = read_settings(data_dir);
     let lang = st.get("language").and_then(Value::as_str).unwrap_or("fr");
     languages::answer_in(lang)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dir(name: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("jarvis-settings-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn keeps_the_old_lists_and_migrates_the_dictation_switch() {
+        let d = dir("migrate");
+        let old = json!({
+            "chains": {
+                "dictation": [{ "provider": "windows", "model": "" }, { "provider": "chrome", "model": "" }],
+                "transcription": [{ "provider": "groq", "model": "whisper-large-v3" }],
+                "dialogue": [{ "provider": "groq", "model": "openai/gpt-oss-120b" }],
+                "chat": [{ "provider": "groq", "model": "openai/gpt-oss-120b" }],
+                "focus": [{ "provider": "gemini", "model": "gemini-flash-latest" }],
+            },
+            "transcriptionMode": "live",
+        });
+        fs::write(d.join("reglages.json"), old.to_string()).unwrap();
+        let st = read_settings(&d);
+        assert_eq!(st["dictationSystem"], true);
+        assert_eq!(
+            st["liveFor"],
+            json!({ "meetings": true, "assistant": false })
+        );
+        assert_eq!(st["chains"]["chat"][0]["model"], "openai/gpt-oss-120b");
+        // saving anything keeps what the file held: the old dictation and app lists stay
+        save_settings(&d, &json!({ "preferences": "x" }));
+        let raw = read_raw_settings(&d);
+        assert_eq!(raw["chains"]["dictation"], old["chains"]["dictation"]);
+        assert_eq!(raw["chains"]["focus"], old["chains"]["focus"]);
+        assert_eq!(raw["dictationSystem"], true);
+        // the computed dictation list is never written over the old one
+        save_settings(
+            &d,
+            &json!({ "chains": { "dictation": [{ "provider": "groq", "model": "z" }] } }),
+        );
+        assert_eq!(
+            read_raw_settings(&d)["chains"]["dictation"],
+            old["chains"]["dictation"]
+        );
+        // turned off: the dictation uses the transcription list
+        save_settings(&d, &json!({ "dictationSystem": false }));
+        let st = read_settings(&d);
+        assert_eq!(st["dictationSystem"], false);
+        assert_eq!(st["chains"]["dictation"], st["chains"]["transcription"]);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn live_for_and_the_older_mode_follow_each_other() {
+        let d = dir("live");
+        save_settings(&d, &json!({ "liveFor": { "assistant": true } }));
+        let st = read_settings(&d);
+        assert_eq!(
+            st["liveFor"],
+            json!({ "meetings": false, "assistant": true })
+        );
+        save_settings(&d, &json!({ "transcriptionMode": "live" }));
+        let st = read_settings(&d);
+        assert_eq!(
+            st["liveFor"],
+            json!({ "meetings": true, "assistant": true })
+        );
+        save_settings(&d, &json!({ "liveFor": { "meetings": false } }));
+        let st = read_settings(&d);
+        assert_eq!(st["transcriptionMode"], "chunks");
+        assert_eq!(st["liveFor"]["assistant"], true);
+        let _ = fs::remove_dir_all(&d);
+    }
 }

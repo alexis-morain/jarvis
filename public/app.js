@@ -182,7 +182,7 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
-// A link to Réglages > Intelligence artificielle at the end of an error message.
+// A link to Réglages > Choix des modèles at the end of an error message.
 function addAiSettingsLink(msg) {
   const b = document.createElement("button");
   b.type = "button";
@@ -428,6 +428,8 @@ let speakingMsg = null;
 function stopSpeaking() {
   if (speakingMsg && isSpeaking()) { speakingMsg.interrupted = true; persist(); }
   hushed = true;
+  speakTurn++;
+  if (apiAudio) { try { apiAudio.pause(); } catch (_) {} }
   const hush = () => { try { speechSynthesis.pause(); speechSynthesis.cancel(); } catch (_) {} };
   hush();
   setTimeout(hush, 60);
@@ -446,8 +448,56 @@ function setSpeakOn(on) {
   btn.setAttribute("aria-label", label);
   if (!on && isSpeaking()) stopSpeaking();
 }
-// force: a voice test speaks even when Jarvis is muted. voiceName: an agent's own voice (identity.js), when installed.
-function speak(text, force = false, voiceName = "") {
+// Jarvis's voice (#625): the first model of the "Pour te parler" list, through the engine (POST /api/tts). The system
+// voice when it heads the list, when it comes next after failures, and whenever the API fails: the answer is still read.
+let apiAudio = null, speakTurn = 0;
+// force: a voice test speaks even when Jarvis is muted. voiceName: an agent's own voice (identity.js), when installed;
+// testing one (force + voiceName) always uses the system.
+async function speak(text, force = false, voiceName = "") {
+  if (!speakOn && !force) return;
+  if (!(force && voiceName) && await speakApi(text)) return;
+  return speakSystem(text, force, voiceName);
+}
+// true once the audio of a model was played (or cut by the user); false: read it with the system voice
+async function speakApi(text) {
+  const turn = ++speakTurn;
+  hushed = false;
+  speakingNow = true;
+  let r;
+  try {
+    r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ text, language: SPEECH_LOCALE }), signal: AbortSignal.timeout(60000) });
+  } catch (_) { r = null; }
+  if (turn !== speakTurn) { speakingNow = false; return true; }   // cut while the audio was being made
+  if (!r || !(r.headers.get("content-type") || "").startsWith("audio/")) {
+    speakingNow = false;
+    if (r && !r.ok) { try { const e = await r.json(); console.warn("Voix : " + (e.error || r.status)); } catch (_) {} }
+    return false;
+  }
+  let url = "";
+  try { url = URL.createObjectURL(await r.blob()); } catch (_) { speakingNow = false; return false; }
+  if (turn !== speakTurn) { URL.revokeObjectURL(url); speakingNow = false; return true; }
+  return new Promise((resolve) => {
+    const audio = new Audio(url);
+    apiAudio = audio;
+    let done = false;
+    const pulse = setInterval(() => { if (!audio.paused) sphere.kick(0.8); }, 250);
+    const finish = (played) => {
+      if (done) return; done = true;
+      clearInterval(pulse); URL.revokeObjectURL(url);
+      if (apiAudio === audio) apiAudio = null;
+      speakingNow = false; if (endSpeech === stop) endSpeech = null;
+      resolve(played);
+    };
+    const stop = () => { try { audio.pause(); } catch (_) {} finish(true); };
+    endSpeech = stop;
+    audio.onended = () => finish(true);
+    audio.onpause = () => { if (turn !== speakTurn) finish(true); };
+    // a file the webview cannot play: the system voice reads it
+    audio.onerror = () => finish(false);
+    audio.play().catch(() => finish(false));
+  });
+}
+function speakSystem(text, force = false, voiceName = "") {
   const own = voiceName ? frenchVoices().find((v) => v.name === voiceName) : null;
   if (!speakOn && !force) return Promise.resolve();
   return new Promise((resolve) => {
@@ -1978,11 +2028,11 @@ async function refreshMachineInfo() {
     console.error("Failed to fetch machine info:", e);
   } finally { machineBusy = false; }
 }
-// the local model is picked in Settings > Artificial intelligence, under "Transcrire sur ce PC, sans Internet"
+// the local model is picked in Settings > Fournisseurs d'IA, in the whisper.cpp form
 $("side-machine-switch-model").addEventListener("click", () => {
-  openSetup("", "ia");
+  openSetup("", "fournisseurs");
   loadProvider();
-  aiSettings.pickLocalModel(machineLighter);
+  aiProviders.pickLocalModel(machineLighter);
 });
 function showSetupSection(name) {
   const secs = [...document.querySelectorAll(".set-sec")];
@@ -1993,7 +2043,14 @@ function showSetupSection(name) {
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
 }
-$("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
+$("set-nav").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sec]");
+  if (!b) return;
+  showSetupSection(b.dataset.sec);
+  // the two AI sections change each other (a model added here, a key added there): redraw the one opened
+  if (b.dataset.sec === "fournisseurs" && aiProviders) aiProviders.refresh();
+  if (b.dataset.sec === "ia" && aiSettings) aiSettings.refresh();
+});
 function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
@@ -2104,12 +2161,16 @@ $("side-settings").addEventListener("click", openSettings);
 // Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
 $("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
 
-// Settings > AI: the AIs added and one ordered list of models per use (chain-ui.js), as in the first-launch guide.
-let aiSettings = null;
+// Settings > Choix des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
+// (one card per account), both drawn by chain-ui.js (#625).
+let aiSettings = null, aiProviders = null;
 function loadProvider() {
-  if (!aiSettings) aiSettings = ChainUi.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
+  const composer = () => { if (!$("composer-panel").hidden) loadComposerPrefs(); };
+  if (!aiSettings) aiSettings = ChainUi.mount($("set-ai"), { view: "models", onChange: composer });
   else aiSettings.refresh();
-  if (window.loadLocalModels) window.loadLocalModels(() => aiSettings.refresh());
+  if (!aiProviders) aiProviders = ChainUi.mount($("set-providers"), { view: "providers", onChange: composer });
+  else aiProviders.refresh();
+  if (window.loadLocalModels) window.loadLocalModels(() => { aiSettings.refresh(); aiProviders.refresh(); });
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.
@@ -2319,7 +2380,8 @@ $("wake-toggle").addEventListener("change", (e) => {
   if (e.target.checked) { if (!busy && !listenMode) idle(); }
   else { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); if (!busy && !listenMode) idle(); }
 });
-$("voice-test").addEventListener("click", () => speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi.", true));
+// the voice chosen in this menu is a system voice: tried as such, whatever heads the "Pour te parler" list
+$("voice-test").addEventListener("click", () => speakSystem((window.tr || String)("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi."), true));
 $("mute-btn").addEventListener("click", () => setSpeakOn(!speakOn));
 $("speak-toggle").addEventListener("change", (e) => setSpeakOn(e.target.checked));
 setSpeakOn(speakOn);

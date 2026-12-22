@@ -355,18 +355,19 @@ pub fn cancel_pull(name: &str) -> Value {
     json!({ "ok": true })
 }
 
-/// A model just downloaded joins every app's list; `first`: it answers first in the Dialogue.
+/// A model just downloaded joins the conversation list; `first`: it answers first.
 pub fn add_model(data_dir: &Path, name: &str, first: bool) -> Value {
     let st = crate::settings::read_settings(data_dir);
     let mut chains = serde_json::Map::new();
-    for app in chain::APP_IDS {
+    {
+        let app = "chat";
         let item = json!([{ "provider": "ollama", "model": name }]);
         let item = chain::normalize_list(app, Some(&item));
         let Some(head) = item.first() else {
             return json!({ "error": "Ce nom de modèle n'est pas valide." });
         };
         let list = st["chains"][app].as_array().cloned().unwrap_or_default();
-        let list = if first && app == "dialogue" {
+        let list = if first {
             chain::with_head(&list, head)
         } else {
             chain::with_items(&list, &item)
@@ -922,12 +923,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         assert_eq!(add_model(&d, "gemma3:1b", true)["ok"], true);
         let st = crate::settings::read_settings(&d);
-        assert_eq!(st["chains"]["dialogue"][0]["model"], "gemma3:1b");
-        assert!(st["chains"]["focus"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|i| i["model"] == "gemma3:1b"));
+        assert_eq!(st["chains"]["chat"][0]["model"], "gemma3:1b");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

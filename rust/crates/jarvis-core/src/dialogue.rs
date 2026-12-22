@@ -375,7 +375,8 @@ fn gemini_item(
     deadline: i64,
     opts: &chat::ChatOpts,
 ) -> impl std::future::Future<Output = Value> {
-    let api_key = keys.get("GEMINI_API_KEY").cloned().unwrap_or_default();
+    // each account has its own key (#625)
+    let api_key = crate::chain::key_for("chat", item, keys, &Value::Null);
     let model = {
         let m = string(item.get("model"));
         if m.is_empty() {

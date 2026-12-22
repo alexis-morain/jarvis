@@ -8,7 +8,7 @@ use jarvis_core::native_speech;
 use serde_json::Value;
 use windows::core::{w, Interface, Result, HSTRING, PCWSTR, PWSTR};
 use windows::Win32::Foundation::E_ACCESSDENIED;
-use windows::Win32::Globalization::LocaleNameToLCID;
+use windows::Win32::Globalization::{LCIDToLocaleName, LocaleNameToLCID};
 use windows::Win32::Media::Speech::*;
 use windows::Win32::System::Com::*;
 
@@ -41,6 +41,23 @@ pub fn available() -> bool {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         recognizers().is_ok_and(|l| !l.is_empty())
+    }
+}
+
+/// The languages of the recognizers ("fr-FR"), for Settings > AI to say when Jarvis's is missing (#625).
+pub fn languages() -> Option<Vec<String>> {
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let list = recognizers().ok()?;
+        let mut out = Vec::new();
+        for lcid in list.into_iter().flat_map(|(_, l)| l) {
+            let mut buf = [0u16; 85];
+            let n = LCIDToLocaleName(lcid, Some(&mut buf), 0);
+            if n > 1 {
+                out.push(String::from_utf16_lossy(&buf[..n as usize - 1]));
+            }
+        }
+        Some(out)
     }
 }
 
