@@ -182,7 +182,7 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
-// A link to Réglages > Intelligence artificielle at the end of an error message.
+// A link to Réglages > Choix des modèles at the end of an error message.
 function addAiSettingsLink(msg) {
   const b = document.createElement("button");
   b.type = "button";
@@ -1978,11 +1978,11 @@ async function refreshMachineInfo() {
     console.error("Failed to fetch machine info:", e);
   } finally { machineBusy = false; }
 }
-// the local model is picked in Settings > Artificial intelligence, under "Transcrire sur ce PC, sans Internet"
+// the local model is picked in Settings > Fournisseurs d'IA, in the whisper.cpp form
 $("side-machine-switch-model").addEventListener("click", () => {
-  openSetup("", "ia");
+  openSetup("", "fournisseurs");
   loadProvider();
-  aiSettings.pickLocalModel(machineLighter);
+  aiProviders.pickLocalModel(machineLighter);
 });
 function showSetupSection(name) {
   const secs = [...document.querySelectorAll(".set-sec")];
@@ -1993,7 +1993,14 @@ function showSetupSection(name) {
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
 }
-$("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
+$("set-nav").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sec]");
+  if (!b) return;
+  showSetupSection(b.dataset.sec);
+  // the two AI sections change each other (a model added here, a key added there): redraw the one opened
+  if (b.dataset.sec === "fournisseurs" && aiProviders) aiProviders.refresh();
+  if (b.dataset.sec === "ia" && aiSettings) aiSettings.refresh();
+});
 function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
@@ -2104,12 +2111,16 @@ $("side-settings").addEventListener("click", openSettings);
 // Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
 $("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
 
-// Settings > AI: the AIs added and one ordered list of models per use (chain-ui.js), as in the first-launch guide.
-let aiSettings = null;
+// Settings > Choix des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
+// (one card per account), both drawn by chain-ui.js (#625).
+let aiSettings = null, aiProviders = null;
 function loadProvider() {
-  if (!aiSettings) aiSettings = ChainUi.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
+  const composer = () => { if (!$("composer-panel").hidden) loadComposerPrefs(); };
+  if (!aiSettings) aiSettings = ChainUi.mount($("set-ai"), { view: "models", onChange: composer });
   else aiSettings.refresh();
-  if (window.loadLocalModels) window.loadLocalModels(() => aiSettings.refresh());
+  if (!aiProviders) aiProviders = ChainUi.mount($("set-providers"), { view: "providers", onChange: composer });
+  else aiProviders.refresh();
+  if (window.loadLocalModels) window.loadLocalModels(() => { aiSettings.refresh(); aiProviders.refresh(); });
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.

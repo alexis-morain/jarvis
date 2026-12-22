@@ -20,7 +20,6 @@
     { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
     { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
-    { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "casquettes", text: "Sur l'accueil, la section Skills te permet de créer les expertises que Jarvis et tes agents peuvent porter." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
     { id: "clarify-question", text: "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner." },
@@ -83,11 +82,11 @@
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },
     { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée." },
     { id: "live-transcript", text: "Dans une réunion, le bouton « Afficher le texte en direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes." },
-    { id: "live-stream", text: "Réglages > Intelligence artificielle > Transcription de réunion : avec Gemini en tête de liste, choisis « En direct » pour voir le texte s'afficher pendant que les gens parlent." },
+    { id: "live-stream", text: "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent." },
     { id: "dictionary", text: "Le bouton Dictionnaire (le livre, en bas du panneau de droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée." },
     { id: "whats-new", text: "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
-    { id: "ai-paid-whisper", text: "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },
-    { id: "ai-provider-info", text: "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût." },
+    { id: "ai-paid-whisper", text: "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },
+    { id: "ai-provider-info", text: "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix." },
     { id: "connectors-many", text: "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte »." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
     { id: "show-me", text: "Jarvis peut te montrer où cliquer : demande « montre-moi comment créer un dossier », il entoure le bon bouton et tu cliques toi-même." },
@@ -97,7 +96,7 @@
     { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser »." },
     { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis." },
     { id: "mcp-plugins", text: "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe." },
-    { id: "ai-prompts", text: "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original." },
+    { id: "ai-prompts", text: "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original." },
     { id: "mute-voice", text: "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit." },
     { id: "usage-stats", text: "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur." },
     { id: "feedback-form", text: "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail." },
@@ -105,7 +104,7 @@
     { id: "notion-relations", text: "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux." },
   ];
   // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
-  const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
+  const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "screen-look", "floating-sphere"];
   const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id) || (window.JARVIS_KEYS && t.id !== "dictate-continuous"));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");

@@ -40,44 +40,45 @@
 (function () {
   const UPDATED = "2026-12-08";
 
-  // caps: audio = Jarvis can use it for dictation and meetings; images = reads screenshots; reasoning = thinks before answering.
+  // caps: text = writes and answers; audio = Jarvis can use it to listen (dictation, meetings); images = reads screenshots;
+  // reasoning = thinks before answering; speech = speaks aloud (text-to-speech, #625).
   const PROVIDERS = {
     gemini: {
-      caps: { audio: true, images: true, reasoning: true },
+      caps: { text: true, audio: true, images: true, reasoning: true, speech: true },
       freeTier: true,
       free: "Offre gratuite pour la plupart des modèles Flash, avec des limites par minute et par jour propres à chaque modèle (visibles dans Google AI Studio), remises à zéro à minuit, heure du Pacifique. Google peut se servir de ce que tu envoies pour améliorer ses produits.",
       cost: "Au-delà, ou avec un compte payant : de 0,10 $ à 4 $ par million de jetons envoyés selon le modèle. Les modèles Pro et Gemini 4 Carbon, Neon et Argon sont réservés aux comptes payants.",
     },
     groq: {
-      caps: { audio: true, images: true, reasoning: true },
+      caps: { text: true, audio: true, images: true, reasoning: true, speech: false },
       freeTier: true,
       free: "Offre gratuite : par modèle, 10 requêtes par minute et 100 par jour (8 000 jetons par minute, 200 000 par jour). Whisper : 10 requêtes par minute, 100 par jour, 30 min d'audio par heure et 2 h par jour, soit environ 12 min de réunion par jour et par modèle.",
       cost: "Avec un compte payant : de 0,17 $ à 0,80 $ par million de jetons envoyés, Whisper de 0,04 $ à 0,11 $ par heure d'audio.",
     },
     openai: {
-      caps: { audio: true, images: true, reasoning: true },
+      caps: { text: true, audio: true, images: true, reasoning: true, speech: false },
       free: "Pas d'offre gratuite : il faut ajouter du crédit à ton compte.",
       cost: "De 0,05 $ à 10 $ par million de jetons envoyés selon le modèle ; transcription de 0,003 $ à 0,006 $ par minute.",
     },
     anthropic: {
-      caps: { audio: false, images: true, reasoning: true },
+      caps: { text: true, audio: false, images: true, reasoning: true, speech: false },
       free: "Pas d'offre gratuite : crédit à acheter (5 $ minimum), ou crédits mensuels inclus dans les abonnements Claude Max, Ultra et Team.",
       cost: "De 0,10 $ (Haiku 5.5) à 10 $ par million de jetons envoyés, et de 0,50 $ à 50 $ par million de jetons écrits.",
     },
     mistral: {
-      caps: { audio: true, images: true, reasoning: true },
+      caps: { text: true, audio: true, images: true, reasoning: true, speech: true },
       free: "Pas d'usage gratuit de l'API : le mode gratuit permet de créer une clé, mais ses requêtes sont refusées tant que le paiement à l'usage ou un abonnement n'est pas activé.",
       cost: "De 0,10 $ à 2 $ par million de jetons envoyés ; transcription Voxtral de 0,0035 $ à 0,008 $ par minute.",
     },
     openrouter: {
-      caps: { audio: false, images: true, reasoning: true },
+      caps: { text: true, audio: false, images: true, reasoning: true, speech: false },
       capsNote: "Selon le modèle choisi.",
       freeTier: true,
       free: "Les modèles « :free » sont gratuits : 20 requêtes par minute et 50 par jour, 1 000 par jour après un achat d'au moins 10 $ de crédit. Ce que tu leur envoies peut servir à entraîner l'IA.",
       cost: "Les autres modèles sont facturés au prix de chaque fournisseur, affiché sur openrouter.ai/models.",
     },
     ollama: {
-      caps: { audio: false, images: true, reasoning: true },
+      caps: { text: true, audio: false, images: true, reasoning: true, speech: false },
       capsNote: "Selon le modèle téléchargé.",
       freeTier: true,
       free: "Gratuit : l'IA tourne sur ton ordinateur, sans autre limite que sa puissance.",
@@ -87,14 +88,14 @@
     // the quotas are the subscription's own (rolling windows, not per request). capsNote: the CLI reads
     // what is given to it, images and PDFs included; it does not transcribe audio.
     "claude-sub": {
-      caps: { audio: false, images: true, reasoning: true },
+      caps: { text: true, audio: false, images: true, reasoning: true, speech: false },
       capsNote: "Via Claude Code, avec ton abonnement Claude.",
       freeTier: true,
       free: "Inclus dans ton abonnement Claude (Pro, Max ou Team) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.",
       cost: "Aucun coût d'utilisation : l'abonnement sert au CLI et à Jarvis.",
     },
     "openai-sub": {
-      caps: { audio: false, images: true, reasoning: true },
+      caps: { text: true, audio: false, images: true, reasoning: true, speech: false },
       capsNote: "Via Codex CLI, avec ton abonnement ChatGPT.",
       freeTier: true,
       free: "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.",
@@ -102,13 +103,13 @@
     },
     // whisper.cpp run by Jarvis on this PC ("Whisper (installer en local)" in the menu)
     local: {
-      caps: { audio: true, images: false, reasoning: false },
+      caps: { text: false, audio: true, images: false, reasoning: false, speech: false },
       freeTier: true,
       free: "Gratuit : la transcription tourne sur ton ordinateur, sans internet.",
       cost: "Aucun coût d'utilisation.",
     },
     custom: {
-      caps: { audio: false, images: false, reasoning: false },
+      caps: { text: true, audio: false, images: false, reasoning: false, speech: true },
       capsNote: "Selon le service choisi.",
       free: "Dépend du service choisi.",
       cost: "Voir les tarifs du service.",

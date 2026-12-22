@@ -1,48 +1,69 @@
-// Guided first launch: language, browser check, first AI (chain-ui.js fills the three lists), a keyless dictation
-// try, microphone, voice test. Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
+// Guided first launch (#625), six steps: language, the model lists of Conversation, Voix and Live (chain-ui.js),
+// the permissions (microphone, computer control) and the four keyboard shortcuts to try.
+// Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
   const $ = (id) => document.getElementById(id);
   const box = $("welcome");
   if (!box) return;
-  const STEPS = ["lang", "ai", "try", "mic", "voice"];
-  let aiSetup = null;
-  let aiReady = false;
+  const ALL = ["lang", "chat", "voice", "live", "perm", "keys"];
+  // Live has its own list only with an engine that knows it (#625); without one the step is skipped
+  let steps = ALL.filter((s) => s !== "live");
+  let current = "";
+  const mounts = {};
+  const ready = { chat: false, voice: false, live: false };
   const store = (v) => localStorage.setItem("jarvis.welcome", v);
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
-  const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let micStream = null, micTimer = null, audioCtx = null, testRec = null, tryRec = null;
+  const t = (s) => (window.tr ? window.tr(s) : s);
+  let micStream = null, micTimer = null, audioCtx = null;
 
   // ---------- navigation ----------
+  // Steps saved by an older guide lead to the step that took their place.
+  const OLD = { key: "chat", ai: "chat", try: "chat", mic: "perm" };
   function show(step) {
-    if (!STEPS.includes(step)) step = "lang";
+    step = OLD[step] || step;
+    if (!steps.includes(step)) step = "lang";
+    current = step;
     store(step);
     box.hidden = false;
     document.documentElement.classList.add("welcoming");   // the update chip waits until the guide is closed
     for (const s of box.querySelectorAll(".wel-step")) s.hidden = s.dataset.step !== step;
-    box.querySelectorAll(".wel-dots li").forEach((li, i) => li.classList.toggle("on", i <= STEPS.indexOf(step)));
-    const n = STEPS.indexOf(step) + 1, title = $("wel-title-" + step);
+    const i = steps.indexOf(step);
+    const dots = box.querySelector(".wel-dots");
+    dots.replaceChildren(...steps.map((_, k) => { const li = document.createElement("li"); if (k <= i) li.className = "on"; return li; }));
+    const title = $("wel-title-" + step);
     box.querySelector(".wel-box").setAttribute("aria-labelledby", title.id);
-    $("wel-count").textContent = `Étape ${n} sur ${STEPS.length}`;
+    $("wel-count").textContent = `Étape ${i + 1} sur ${steps.length}`;
     title.focus({ preventScroll: true });   // the button that led here is gone
-    if (step !== "mic") stopMic();
-    if (step !== "voice") stopTestRec();
-    if (step !== "try") stopTry();
-    if (step === "lang") checkBrowser();
-    if (step === "try") checkTry();
-    if (step === "voice") checkVoices();
-    if (step === "ai") {
-      $("wel-try-offer").hidden = aiReady;   // nothing left to try once an AI answers
-      if (!aiSetup) aiSetup = ChainUi.mount($("wel-ai"), { welcome: true, onChange: (s) => { aiReady = !!s.ready; $("wel-ai-next").disabled = !s.ready; $("wel-try-offer").hidden = !!s.ready; } });
+    if (step !== "perm") stopMic();
+    keysActive(step === "keys");
+    if (step === "chat" || step === "voice" || step === "live") {
+      const sec = box.querySelector(`.wel-step[data-step="${step}"]`);
+      if (!mounts[step]) mounts[step] = ChainUi.mount(sec.querySelector(".wel-ai"), { view: step, welcome: true, onChange: onAi });
+      else mounts[step].refresh();
+      foot();
     }
+    if (step === "perm") loadPc();
+    if (step === "keys") drawKeys();
   }
-  function stopTestRec() { if (testRec) { const r = testRec; testRec = null; try { r.abort(); } catch (_) {} } }
+  // "Continuer" once the use has a model that answers; "Plus tard" otherwise
+  function onAi(s) {
+    ready.chat = s.chat; ready.voice = s.transcription; ready.live = s.live;
+    if (s.hasLive && !steps.includes("live")) { steps = ALL.slice(); if (current) show(current); }
+    foot();
+  }
+  function foot() {
+    const sec = box.querySelector(`.wel-step[data-step="${current}"]`);
+    if (!sec || !(current in ready)) return;
+    const ok = ready[current];
+    sec.querySelector("[data-continue]").hidden = !ok;
+    sec.querySelector("[data-later]").hidden = ok;
+  }
   function close() {
     stopMic();
-    if (aiSetup) aiSetup.stop();
-    stopTestRec();
-    stopTry();
-    // #585: the guide or a keyless trial is enough; the AI settings no longer pop up on their own at the next launch
+    keysActive(false);
+    for (const m of Object.values(mounts)) m.stop();
+    // #585: the guide is enough; the AI settings no longer pop up on their own at the next launch
     localStorage.setItem("jarvis.tried", "1");
     store("done");
     box.hidden = true;
@@ -50,14 +71,15 @@
     document.dispatchEvent(new Event("jarvis:welcome-closed"));   // tutorial.js shows its cards next
   }
   box.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-go]");
-    if (b) show(b.dataset.go);
+    if (e.target.closest("[data-next]")) show(steps[steps.indexOf(current) + 1] || current);
+    else if (e.target.closest("[data-back]")) show(steps[Math.max(0, steps.indexOf(current) - 1)]);
   });
   $("wel-x").addEventListener("click", close);
   $("wel-finish").addEventListener("click", close);
   if ($("welcome-again")) $("welcome-again").addEventListener("click", () => { $("setup").hidden = true; show("lang"); });
+  for (const c of box.querySelectorAll("[data-caps]")) c.append(ChainUi.capsHead(ChainUi.USE_CAPS[c.dataset.caps]));
 
-  // ---------- 1. language (and browser) ----------
+  // ---------- 1. language ----------
   const sel = $("wel-lang");
   for (const code of Object.keys(LANGS)) {
     const o = document.createElement("option");
@@ -81,33 +103,15 @@
     }
     return null;
   }
-  function checkBrowser() {
-    const brands = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map((b) => b.brand).join(" ");
-    const chromeOrEdge = /Google Chrome|Microsoft Edge/.test(brands);
-    const msg = $("wel-browser");
-    msg.hidden = false;
-    $("wel-chrome").hidden = true;
-    if (!SRC) {
-      msg.className = "wel-alert";
-      msg.textContent = "Ce navigateur ne sait pas reconnaître la voix. Installe Google Chrome (gratuit), puis rouvre Jarvis : il s'ouvrira tout seul dans Chrome. En attendant, tu peux écrire à Jarvis.";
-      $("wel-chrome").hidden = false;
-    } else if (brands && !chromeOrEdge) {
-      msg.className = "wel-alert";
-      msg.textContent = "Ce navigateur ressemble à Chrome, mais sa reconnaissance vocale risque de ne pas marcher. Google Chrome est recommandé.";
-      $("wel-chrome").hidden = false;
-    } else {
-      msg.hidden = true;
-    }
-  }
 
-  // ---------- 3. microphone ----------
+  // ---------- 5. permissions: microphone ----------
   function micHelp(err) {
     const name = err && err.name;
     if (name === "NotFoundError" || name === "OverconstrainedError") return "Aucun micro détecté. Branches-en un, puis réessaie.";
     if (name === "NotReadableError" || name === "AbortError") return "Ton micro est déjà utilisé par une autre application (Zoom, Teams…). Ferme-la, puis réessaie.";
-    if (OS === "mac") return "Micro refusé. Sur Mac : ouvre Réglages Système > Confidentialité et sécurité > Micro, coche Google Chrome, puis réessaie.";
-    if (OS === "win") return "Micro refusé. Sur Windows : ouvre Paramètres > Confidentialité et sécurité > Microphone, autorise les applications de bureau, puis réessaie.";
-    return "Micro refusé. Autorise le micro pour Jarvis dans les paramètres du site (menu ⋮ de la fenêtre), puis réessaie.";
+    if (OS === "mac") return "Micro refusé. Ouvre Réglages Système > Confidentialité et sécurité > Micro, autorise Jarvis, puis réessaie.";
+    if (OS === "win") return "Micro refusé. Ouvre Paramètres > Confidentialité et sécurité > Microphone, autorise les applications de bureau, puis réessaie.";
+    return "Micro refusé. Autorise le micro pour Jarvis dans les réglages de confidentialité de ton système, puis réessaie.";
   }
   function stopMic() {
     clearInterval(micTimer);
@@ -115,24 +119,26 @@
     if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
     if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
     $("wel-meter-bar").style.width = "0";
+    $("wel-mic").setAttribute("aria-checked", "false");
   }
-  $("wel-mic-btn").addEventListener("click", async () => {
-    const msg = $("wel-mic-msg");
+  $("wel-mic").addEventListener("click", async () => {
+    const msg = $("wel-mic-msg"), boxEl = $("wel-mic-box"), sw = $("wel-mic");
+    if (sw.getAttribute("aria-checked") === "true") { stopMic(); boxEl.hidden = true; return; }
     stopMic();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.className = "warn"; msg.textContent = "Ce navigateur ne sait pas reconnaître la voix. Installe Google Chrome (gratuit), puis rouvre Jarvis : il s'ouvrira tout seul dans Chrome. En attendant, tu peux écrire à Jarvis."; return; }
-    msg.className = "muted";
-    msg.textContent = "Clique sur « Autoriser » si ton navigateur te le demande.";
+    boxEl.hidden = false;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.className = "warn small"; msg.textContent = micHelp(null); return; }
+    msg.className = "muted small";
+    msg.textContent = "Clique sur « Autoriser » si on te le demande.";
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
-      msg.className = "warn";
+      msg.className = "warn small";
       msg.textContent = micHelp(err);
-      $("wel-mic-btn").textContent = "Réessayer";
       return;
     }
-    msg.className = "ok-msg";
-    msg.textContent = "✓ Micro autorisé. Dis quelque chose : la barre doit bouger.";
-    $("wel-mic-next").disabled = false;
+    sw.setAttribute("aria-checked", "true");
+    msg.className = "muted small";
+    msg.textContent = "Dis quelque chose : la barre doit bouger.";
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const an = audioCtx.createAnalyser();
     an.fftSize = 512;
@@ -145,120 +151,218 @@
       let peak = 0;
       for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
       $("wel-meter-bar").style.width = Math.min(100, peak * 1.6) + "%";
-      if (peak > 18 && !heard) { heard = true; msg.textContent = "✓ Je t'entends bien."; }
+      if (peak > 18 && !heard) { heard = true; msg.className = "ok-msg small"; msg.textContent = "✓ Je t'entends bien."; }
+      // the permission stays; only the level meter stops
       if (Date.now() - started > 15000) {
-        if (!heard) { msg.className = "warn"; msg.textContent = "Je n'entends rien. Vérifie que le bon micro est choisi et qu'il n'est pas coupé, puis réessaie."; }
-        stopMic();
+        if (!heard) { msg.className = "warn small"; msg.textContent = "Je n'entends rien. Vérifie que le bon micro est choisi et qu'il n'est pas coupé, puis réessaie."; }
+        clearInterval(micTimer); micTimer = null;
+        if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+        $("wel-meter-bar").style.width = "0";
       }
     }, 80);
   });
 
-  // ---------- 3b. keyless try (#585): dictate a phrase with Chrome's recognition, no account and no key ----------
-  function stopTry() { if (tryRec) { const r = tryRec; tryRec = null; try { r.abort(); } catch (_) {} } }
-  function checkTry() {
-    const warn = $("wel-try-browser"), btn = $("wel-try-btn");
-    warn.hidden = !!SRC;
-    btn.hidden = !SRC;
-    if (!SRC) warn.textContent = "Ce navigateur ne sait pas reconnaître la voix. Installe Google Chrome (gratuit), puis rouvre Jarvis : il s'ouvrira tout seul dans Chrome. En attendant, tu peux écrire à Jarvis.";
+  // ---------- 5. permissions: computer control, the four modes of Settings > Contrôle de l'ordinateur ----------
+  // Same modes and wording as actions.js (MODES)
+  const MODES = [
+    ["ask", "Demander à chaque fois", "Chaque action t'est proposée avant de partir (les lectures et recherches exceptées)."],
+    ["edits", "Accepter les modifications de fichiers", "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé."],
+    ["smart", "Intelligent : demander pour les actions risquées", "Tout part tout de suite, sauf ce qui supprime, envoie, paie, publie ou connecte, va sur internet, installe, touche au système ou sort des dossiers autorisés."],
+    ["auto", "Autonome : tout autoriser", "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles."],
+  ];
+  const modeSel = $("wel-pc-mode");
+  for (const [v, label] of MODES) modeSel.add(new Option(label, v));
+  let pc = null;
+  async function pcApi(method, body) {
+    try {
+      const r = await fetch("/api/actions", { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      return await r.json();
+    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
   }
-  $("wel-try-btn").addEventListener("click", () => {
-    const msg = $("wel-try-msg"), out = $("wel-try-text");
-    out.textContent = "";
-    if (!SRC) return checkTry();
-    stopTry();
-    const r = new SRC();
-    tryRec = r;
-    r.lang = SPEECH_LOCALE;
-    r.interimResults = true;
-    r.maxAlternatives = 1;
-    let text = "", failed = false;
-    r.onresult = (e) => { text = Array.from(e.results).map((x) => x[0].transcript).join(" "); out.textContent = text; };
-    r.onerror = (e) => {
-      if (e.error === "aborted") return;
-      failed = true;
-      msg.className = "warn";
-      msg.textContent = e.error === "no-speech" ? "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."
-        : e.error === "network" ? "La reconnaissance vocale a besoin d'Internet. Si tu es bien connecté, utilise Google Chrome : les autres navigateurs n'ont souvent pas la reconnaissance vocale de Google."
-        : e.error === "audio-capture" ? "Aucun micro détecté. Branches-en un, puis réessaie."
-        : e.error === "not-allowed" || e.error === "service-not-allowed" ? micHelp({ name: "NotAllowedError" })
-        : "La reconnaissance vocale n'a pas marché. Réessaie dans un instant.";
-    };
-    r.onend = () => {
-      if (failed || tryRec !== r) return;   // aborted on leaving the step
-      tryRec = null;
-      if (text.trim()) {
-        msg.className = "ok-msg";
-        msg.textContent = "✓ C'est écrit : voilà ce que la dictée donne, sans compte ni clé.";
-        localStorage.setItem("jarvis.tried", "1");   // app.js keeps the AI settings from popping up at the next launch
-      } else { msg.className = "warn"; msg.textContent = "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."; }
-    };
-    msg.className = "muted";
-    msg.textContent = "Je t'écoute… dis une phrase, par exemple : « Rappelle-moi d'appeler le plombier demain à 9 heures ».";
-    try { r.start(); } catch (_) {}
-  });
+  function drawPc() {
+    const on = !!(pc && pc.enabled), mode = (pc && pc.approval) || "ask";
+    $("wel-pc").setAttribute("aria-checked", String(on));
+    $("wel-pc-box").hidden = !on;
+    modeSel.value = mode;
+    const d = $("wel-pc-desc");
+    d.textContent = (MODES.find((m) => m[0] === mode) || MODES[0])[2];
+    d.className = mode === "auto" ? "warn small" : "muted small";
+  }
+  async function loadPc() {
+    const r = await pcApi("GET");
+    $("wel-pc-row").hidden = !!r.error;
+    if (!r.error) { pc = r; drawPc(); }
+  }
+  async function savePc(patch) {
+    const r = await pcApi("PUT", patch);
+    const m = $("wel-pc-msg");
+    m.hidden = !r.error;
+    if (r.error) { m.textContent = r.error; return; }
+    pc = r;
+    drawPc();
+  }
+  $("wel-pc").addEventListener("click", () => savePc(pc && pc.enabled ? { enabled: false } : { enabled: true, approval: (pc && pc.approval) || "ask" }));
+  modeSel.addEventListener("change", () => savePc({ approval: modeSel.value }));
 
-  // ---------- 4. voice ----------
-  function checkVoices() {
-    const note = $("wel-voices");
-    const look = () => {
-      const none = !window.speechSynthesis || speechSynthesis.getVoices().length === 0;
-      note.hidden = !none;
-      if (none) note.textContent = OS === "linux"
-        ? "Aucune voix n'est installée : Jarvis répondra par écrit. Pour l'entendre, installe le paquet « speech-dispatcher », puis rouvre Jarvis."
-        : "Aucune voix n'est installée sur cet ordinateur : Jarvis répondra par écrit.";
-    };
-    setTimeout(look, 800);
-    $("wel-hotkey").hidden = OS !== "win" && !window.JARVIS_KEYS;
+  // ---------- 6. keyboard shortcuts ----------
+  // While this step is shown, the desktop host lets the keys through (as when recording one in the settings),
+  // so the page sees them and can tell whether they were pressed.
+  const EXAMPLES = {
+    dialog: "« Quel temps fera-t-il demain ? » → Jarvis te répond.",
+    dialogfree: "Jarvis reste à l'écoute.",
+    talk: "Bonjour Léa, je te confirme notre rendez-vous de jeudi.",
+    handsfree: "Le texte s'écrit phrase par phrase.",
+  };
+  const DESC = {
+    dialog: "Jarvis t'écoute, puis te répond quand tu relâches.",
+    dialogfree: "Tu parles à Jarvis sans tenir les touches. Un simple appui l'arrête.",
+    talk: "Le texte s'écrit là où est ton curseur, dans un mail, un document ou Jarvis.",
+    handsfree: "Tu dictes sans tenir les touches. Un simple appui l'arrête.",
+  };
+  let openKey = "dialog", tried = {}, keysOn = false, unsub = null, wasRecording = false;
+  const SU = () => window.ShortcutsUi;
+  function keysActive(on) {
+    if (on === keysOn || !SU()) return;
+    keysOn = on;
+    SU().pause(on);
+    if (on) { SU().load(); unsub = SU().subscribe(() => { const rec = !!SU().recording(); if (wasRecording && !rec) SU().pause(true); wasRecording = rec; drawKeys(); }); }
+    else { SU().cancel(); if (unsub) unsub(); unsub = null; down.clear(); }
   }
-  $("wel-hear").addEventListener("click", () => { if (typeof speak === "function") speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi.", true); });
-  $("wel-talk").addEventListener("click", () => {
-    const msg = $("wel-talk-msg"), said = $("wel-said");
-    said.textContent = "";
-    if (!SRC) { msg.className = "warn"; msg.textContent = "Ce navigateur ne sait pas reconnaître la voix. Installe Google Chrome (gratuit), puis rouvre Jarvis : il s'ouvrira tout seul dans Chrome. En attendant, tu peux écrire à Jarvis."; return; }
-    if (testRec) { const old = testRec; testRec = null; try { old.abort(); } catch (_) {} }
-    const r = new SRC();
-    testRec = r;
-    r.lang = SPEECH_LOCALE;
-    r.interimResults = true;
-    r.maxAlternatives = 1;
-    let text = "", failed = false;
-    r.onresult = (e) => { text = Array.from(e.results).map((x) => x[0].transcript).join(" "); said.textContent = text; };
-    r.onerror = (e) => {
-      if (e.error === "aborted") return;   // left the step while listening
-      failed = true;
-      msg.className = "warn";
-      msg.textContent = e.error === "no-speech" ? "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."
-        : e.error === "network" ? "La reconnaissance vocale a besoin d'Internet. Si tu es bien connecté, utilise Google Chrome : les autres navigateurs n'ont souvent pas la reconnaissance vocale de Google."
-        : e.error === "audio-capture" ? "Aucun micro détecté. Branches-en un, puis réessaie."
-        : e.error === "not-allowed" || e.error === "service-not-allowed" ? micHelp({ name: "NotAllowedError" })
-        : "La reconnaissance vocale n'a pas marché. Réessaie dans un instant.";
-    };
-    r.onend = () => {
-      if (failed || testRec !== r) return;   // aborted on leaving the step
-      testRec = null;
-      if (text.trim()) { msg.className = "ok-msg"; msg.textContent = "✓ J'ai bien entendu :"; }
-      else { msg.className = "warn"; msg.textContent = "Je n'ai rien entendu. Rapproche-toi du micro et réessaie."; }
-    };
-    msg.className = "muted";
-    msg.textContent = "Je t'écoute… dis une phrase.";
-    try { r.start(); } catch (_) {}
-  });
+  // Same key names as shortcuts-ui.js (e.code, whatever the keyboard layout)
+  function token(e) {
+    const c = e.code || "";
+    let m;
+    if (/^Control/.test(c)) return "Ctrl";
+    if (/^Alt/.test(c)) return "Alt";
+    if (/^Shift/.test(c)) return "Shift";
+    if (/^(Meta|OS)/.test(c)) return "Win";
+    if ((m = c.match(/^Key([A-Z])$/))) return m[1];
+    if ((m = c.match(/^Digit([0-9])$/))) return m[1];
+    if (c === "Space") return "Space";
+    return c;
+  }
+  const down = new Set();
+  let taps = 0, lastTap = 0;
+  function pressed(keys) {
+    const v = SU() && SU().state().shortcuts[openKey];
+    if (!v) return false;
+    const want = v.split("+");
+    const double = want.length > 1 && want[want.length - 1] === want[want.length - 2];
+    const set = [...new Set(want)];
+    if (!(set.length === keys.size && set.every((k) => keys.has(k)))) return false;
+    if (!double) return true;
+    // a double press: the last key twice while the others stay down
+    const now = Date.now();
+    taps = now - lastTap < 600 ? taps + 1 : 1;
+    lastTap = now;
+    return taps >= 2;
+  }
+  window.addEventListener("keydown", (e) => {
+    if (!keysOn || box.hidden || current !== "keys" || (SU() && SU().recording())) return;
+    if (e.repeat) return;
+    const k = token(e);
+    if (k === "Escape" || k === "Tab" || k === "Enter") return;
+    // Space alone still presses the focused button
+    if (k === "Space" && !e.ctrlKey && !e.altKey && !e.metaKey) return;
+    e.preventDefault();
+    down.add(k);
+    if (pressed(down) && !tried[openKey]) { tried[openKey] = true; drawKeys(); }
+  }, true);
+  window.addEventListener("keyup", (e) => { down.delete(token(e)); if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) down.clear(); }, true);
+  window.addEventListener("blur", () => down.clear());   // the Windows key may take the focus away
+
+  const kbds = (combo) => {
+    const span = document.createElement("span");
+    span.className = "wel-kbds";
+    span.dataset.noi18n = "";
+    const parts = combo ? SU().label(combo).split(" + ") : [t("Désactivé")];
+    parts.forEach((p, i) => { if (i) span.append("+"); const k = document.createElement("kbd"); k.textContent = p; span.append(k); });
+    return span;
+  };
+  function drawKeys() {
+    const ul = $("wel-keys");
+    if (!ul || !SU()) return;
+    const st = SU().state(), rec = SU().recording();
+    const focus = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.key || "" : "";
+    $("wel-keys-lead").textContent = t(st.available === false ? "Essaie-les ici : maintiens les touches, parle, relâche. Sous Wayland, ils ne marchent que dans la fenêtre de Jarvis." : "Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.");
+    ul.replaceChildren();
+    SU().ROWS.forEach((r, i) => {
+      const li = document.createElement("li");
+      const open = r.field === openKey;
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "wel-k-head";
+      head.dataset.key = r.field;
+      head.setAttribute("aria-expanded", String(open));
+      const name = document.createElement("strong");
+      name.textContent = r.name;
+      head.append(name);
+      if (tried[r.field]) { const ok = document.createElement("span"); ok.className = "ok-msg"; ok.textContent = "✓ Essayé"; head.append(ok); }
+      if (!open) head.append(kbds(st.shortcuts[r.field]));
+      head.addEventListener("click", () => { openKey = r.field; down.clear(); taps = 0; if (SU().recording()) SU().cancel(); drawKeys(); });
+      li.append(head);
+      if (open) {
+        const body = document.createElement("div");
+        body.className = "wel-k-body";
+        const d = document.createElement("p");
+        d.className = "muted small";
+        d.textContent = DESC[r.field];
+        const tryBox = document.createElement("div");
+        tryBox.className = "wel-k-try";
+        const p = document.createElement("p");
+        const recording = rec && rec.field === r.field;
+        p.textContent = recording ? "Appuie sur les nouvelles touches (Échap pour annuler)" : tried[r.field] ? "✓ Bien joué !" : "À toi : appuie sur";
+        tryBox.append(p, recording ? (rec.seen.length ? kbds(rec.seen.join("+")) : document.createTextNode("…")) : kbds(st.shortcuts[r.field]));
+        if (tried[r.field] && !recording) { const res = document.createElement("p"); res.className = "wel-k-res"; res.textContent = EXAMPLES[r.field]; tryBox.append(res); }
+        const act = document.createElement("div");
+        act.className = "wel-k-act";
+        const change = document.createElement("button");
+        change.type = "button";
+        change.className = "link-btn";
+        change.dataset.key = "change-" + r.field;
+        change.textContent = recording ? "Annuler" : "Changer les touches";
+        change.addEventListener("click", () => { if (recording) SU().cancel(); else { tried[r.field] = false; SU().record(r.field); } });
+        act.append(change);
+        const next = SU().ROWS[i + 1];
+        if (tried[r.field] && next) {
+          const go = document.createElement("button");
+          go.type = "button";
+          go.className = "link-btn";
+          go.dataset.key = "next-" + r.field;
+          go.textContent = "Raccourci suivant →";
+          go.addEventListener("click", () => { openKey = next.field; down.clear(); drawKeys(); const h = ul.querySelector(`[data-key="${next.field}"]`); if (h) h.focus(); });
+          act.append(go);
+        }
+        body.append(d, tryBox, act);
+        li.append(body);
+      }
+      ul.append(li);
+    });
+    if (focus) { const f = ul.querySelector(`[data-key="${focus}"]`); if (f) f.focus(); }
+  }
 
   // ---------- start ----------
   async function start() {
     const state = localStorage.getItem("jarvis.welcome");
     if (state === "done") return;
-    let ready = true;
-    try { const s = await (await fetch("/api/status")).json(); ready = s.ready !== undefined ? s.ready : s.hasKey; } catch (_) { return; }
+    let isReady = true;
+    try { const s = await (await fetch("/api/status")).json(); isReady = s.ready !== undefined ? s.ready : s.hasKey; } catch (_) { return; }
     // already set up (an update, or a reinstall that kept the key): no tour
-    if (ready && !state) { store("done"); return; }
+    if (isReady && !state) { store("done"); return; }
+    // /api/ai can take seconds (CLI detection): open the guide first, add the Live step when it answers
+    $("wel-lead-lang").textContent = t("Cinq petites étapes et Jarvis est prêt à te répondre.");
+    fetch("/api/ai").then((r) => r.json()).then((ai) => {
+      if (!ai.chains || !Array.isArray(ai.chains.live) || steps.includes("live")) return;
+      steps = ALL.slice();
+      $("wel-lead-lang").textContent = t("Six petites étapes et Jarvis est prêt à te répondre.");
+      if (current) show(current);
+    }).catch(() => {});
     if (!state) {
       store("lang");
       const l = browserLanguage();
       if (l && l !== LANG) return setLanguage(l);   // reloads, then the tour starts in that language
     }
-    // the "key" step of older versions became "ai"
-    show(state === "key" ? "ai" : state || "lang");
+    show(state || "lang");
   }
   start();
 })();
