@@ -6,7 +6,7 @@
   if (!home || !btn) return;
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = "audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.webm";
+  input.accept = "audio/*,video/mp4,video/quicktime,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.webm,.mp4,.mov";
   input.hidden = true;
   home.appendChild(input);
   let busy = false;
