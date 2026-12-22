@@ -81,7 +81,7 @@ cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
   the one-click update, the wake log, the hotkeys and the event stream.
 - Recording a meeting: the recorder protocol (`/api/recorder/*`, the chunks, the silence count) and
   the transcription of the chunks (`transcribe.rs`, `stt.rs`: Gemini and the OpenAI-compatible
-  services), with the AI clean-up at the end. The live WebSocket stream is not ported.
+  services), with the AI clean-up at the end.
 - The agents screen (`/api/agents`), the seeded default agents, Jarvis's identity, and the Claude
   Code agents of this computer (`/api/agents/claude-local`).
 - The harness folder screen (`/api/harnais`): the state and the environment each harness is started
@@ -90,6 +90,5 @@ cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
 ## Not ported yet
 
 - The choice of the model for the live transcription (#625).
-- `mcp.js`: `onConnected` (the callback server.js uses to link a fresh Notion connection).
 
 The desktop host has its own README, with the limits of each system: `crates/jarvis-tauri/README.md`.
