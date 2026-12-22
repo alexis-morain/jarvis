@@ -3101,12 +3101,16 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 
 Object.assign(I18N_PACKS.zh.strings, {
-  "Utiliser Jarvis dans d'autres IA": "在其他 AI 中使用 Jarvis",
-  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude、Cursor、VS Code 或其他支持 MCP 的 AI 应用可以只读地查看和搜索你的会议（笔记、摘要、转写），即使 Jarvis 已关闭。在你把它添加到这些应用之前，不会共享任何内容。",
-  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.": "在 Claude Desktop 中，打开 设置 > 开发者 > 编辑配置，把这段内容粘贴到 claude_desktop_config.json 中（如果其中已有“mcpServers”，只需添加“jarvis”这一项），然后重启 Claude。",
+  "Utiliser Nemos dans d'autres IA": "在其他 AI 中使用 Nemos",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude、Cursor、VS Code 或其他支持 MCP 的 AI 应用可以只读地查看和搜索你的会议（笔记、摘要、转写），即使 Nemos 已关闭。在你把它添加到这些应用之前，不会共享任何内容。",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "在 Claude Desktop 中，打开 设置 > 开发者 > 编辑配置，把这段内容粘贴到 claude_desktop_config.json 中（如果其中已有“mcpServers”，只需添加“nemos”这一项），然后重启 Claude。",
   "Pour Claude Code, lance cette commande dans un terminal :": "对于 Claude Code，在终端中运行此命令：",
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "对于其他应用（Cursor、VS Code…），请填写此程序并加上参数 --mcp：",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "其他应用的每次读取都会显示在主页的“活动”窗口中，不含内容。",
   "Copie impossible.": "无法复制。",
-  "Réglages > Services > Utiliser Jarvis dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Jarvis est fermé.": "设置 > 服务 > 在其他 AI 中使用 Jarvis：Claude、Cursor 或 VS Code 可以查看和搜索你的会议，即使 Jarvis 已关闭。",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "设置 > 服务 > 在其他 AI 中使用 Nemos：Claude、Cursor 或 VS Code 可以查看和搜索你的会议，即使 Nemos 已关闭。",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "在 macOS 上，把 Nemos 连接到其他 AI 之前，请先从访达打开一次 Nemos：否则该应用第一次启动它时，macOS 会检查下载内容，并在几秒后将其终止。",
 });

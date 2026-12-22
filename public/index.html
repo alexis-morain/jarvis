@@ -917,10 +917,11 @@
       <section class="set-sec" data-sec="connecteurs" hidden>
       <div id="services"></div>
       <div id="mcp-share" class="mcp-share">
-        <h3>Utiliser Jarvis dans d'autres IA</h3>
-        <p class="muted">Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.</p>
+        <h3>Utiliser Nemos dans d'autres IA</h3>
+        <p class="muted">Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.</p>
+        <p id="mcp-share-mac" class="muted small" hidden>Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.</p>
         <h4>Claude Desktop</h4>
-        <p class="muted small">Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.</p>
+        <p class="muted small">Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.</p>
         <pre id="mcp-share-desktop" class="mcp-share-code" data-noi18n></pre>
         <button type="button" class="pill-btn" data-copy-from="mcp-share-desktop">Copier</button>
         <h4>Claude Code</h4>

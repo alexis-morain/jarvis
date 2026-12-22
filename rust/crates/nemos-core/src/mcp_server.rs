@@ -1,6 +1,6 @@
-// Jarvis as an MCP server, read only (#640): other AI apps (Claude, Cursor, VS Code…) read and search
-// the meetings of this data folder. Started as `jarvis-server --mcp` or `Jarvis --mcp`, it speaks
-// JSON-RPC on stdin/stdout, opens no port and works with Jarvis closed. Nothing but the protocol may
+// Nemos as an MCP server, read only (#640): other AI apps (Claude, Cursor, VS Code…) read and search
+// the meetings of this data folder. Started as `nemos-server --mcp` or `Nemos --mcp`, it speaks
+// JSON-RPC on stdin/stdout, opens no port and works with Nemos closed. Nothing but the protocol may
 // go to stdout.
 
 use std::io::{BufRead, Write};
@@ -82,8 +82,8 @@ impl Server {
         json!({
             "protocolVersion": version,
             "capabilities": { "tools": { "listChanged": false } },
-            "serverInfo": { "name": "jarvis", "title": "Jarvis", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": format!("Les réunions enregistrées avec Jarvis (notes, synthèses, transcriptions), en lecture seule. Cherche avec search_meetings ou list_meetings, puis lis une réunion avec get_meeting. {NOTICE}"),
+            "serverInfo": { "name": "nemos", "title": "Nemos", "version": env!("CARGO_PKG_VERSION") },
+            "instructions": format!("Les réunions enregistrées avec Nemos (notes, synthèses, transcriptions), en lecture seule. Cherche avec search_meetings ou list_meetings, puis lis une réunion avec get_meeting. {NOTICE}"),
         })
     }
 
@@ -159,13 +159,13 @@ pub fn run_stdio(data_dir: &Path) {
     }
 }
 
-/// What Settings > Services shows to plug Jarvis into another app: this program with `--mcp`, and the
-/// data folder, so a copy of Jarvis started with its own JARVIS_DATA is read, not the default one.
+/// What Settings > Services shows to plug Nemos into another app: this program with `--mcp`, and the
+/// data folder, so a copy of Nemos started with its own NEMOS_DATA is read, not the default one.
 pub fn share(exe: &Path, data_dir: &Path) -> Value {
     let command = exe.to_string_lossy().to_string();
     let data = data_dir.to_string_lossy().to_string();
     let desktop = json!({
-        "mcpServers": { "jarvis": { "command": command, "args": ["--mcp"], "env": { "JARVIS_DATA": data } } }
+        "mcpServers": { "nemos": { "command": command, "args": ["--mcp"], "env": { "NEMOS_DATA": data } } }
     });
     let quote = |s: &str| format!("\"{}\"", s.replace('"', "\\\""));
     json!({
@@ -174,7 +174,7 @@ pub fn share(exe: &Path, data_dir: &Path) -> Value {
         "dataDir": data,
         "desktop": serde_json::to_string_pretty(&desktop).unwrap_or_default(),
         "claudeCode": format!(
-            "claude mcp add jarvis -e JARVIS_DATA={} --scope user -- {} --mcp",
+            "claude mcp add nemos -e NEMOS_DATA={} --scope user -- {} --mcp",
             quote(&data),
             quote(&command)
         ),
@@ -218,7 +218,7 @@ fn tools() -> Value {
         tool(
             "list_meetings",
             "Lister les réunions",
-            "Liste les réunions enregistrées avec Jarvis, les plus récentes d'abord : identifiant, titre, date, participants, début des notes. Filtre facultatif par période et par mots du titre ou des participants.",
+            "Liste les réunions enregistrées avec Nemos, les plus récentes d'abord : identifiant, titre, date, participants, début des notes. Filtre facultatif par période et par mots du titre ou des participants.",
             json!({ "from": from, "to": to, "limit": limit(LIST_DEFAULT, LIST_MAX), "query": { "type": "string", "description": "Mots à trouver dans le titre ou les noms des participants" } }),
             &[],
         ),
@@ -253,7 +253,7 @@ fn tools() -> Value {
         tool(
             "list_templates",
             "Lister les modèles de synthèse",
-            "Les modèles de synthèse de réunion de Jarvis : nom et plan suivi pour rédiger le compte rendu.",
+            "Les modèles de synthèse de réunion de Nemos : nom et plan suivi pour rédiger le compte rendu.",
             json!({}),
             &[],
         ),
@@ -689,7 +689,7 @@ mod tests {
         );
         assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
         assert!(init["result"]["capabilities"]["tools"].is_object());
-        assert_eq!(init["result"]["serverInfo"]["name"], "jarvis");
+        assert_eq!(init["result"]["serverInfo"]["name"], "nemos");
         assert!(s
             .handle(&json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }))
             .is_none());
@@ -916,18 +916,18 @@ mod tests {
     #[test]
     fn gives_the_config_to_copy() {
         let dir = tempfile::tempdir().unwrap();
-        let exe = dir.path().join("My Apps").join("Jarvis");
-        let v = share(&exe, Path::new("/data/jarvis"));
+        let exe = dir.path().join("My Apps").join("Nemos");
+        let v = share(&exe, Path::new("/data/nemos"));
         assert_eq!(v["command"], exe.to_string_lossy().as_ref());
         assert_eq!(v["args"], json!(["--mcp"]));
         let desktop: Value = serde_json::from_str(v["desktop"].as_str().unwrap()).unwrap();
-        assert_eq!(desktop["mcpServers"]["jarvis"]["args"], json!(["--mcp"]));
+        assert_eq!(desktop["mcpServers"]["nemos"]["args"], json!(["--mcp"]));
         assert_eq!(
-            desktop["mcpServers"]["jarvis"]["env"]["JARVIS_DATA"],
-            "/data/jarvis"
+            desktop["mcpServers"]["nemos"]["env"]["NEMOS_DATA"],
+            "/data/nemos"
         );
         let cli = v["claudeCode"].as_str().unwrap();
-        assert!(cli.starts_with("claude mcp add jarvis -e JARVIS_DATA="));
+        assert!(cli.starts_with("claude mcp add nemos -e NEMOS_DATA="));
         assert!(cli.contains("--scope user"));
         assert!(cli.contains(&format!("-- \"{}\" --mcp", exe.to_string_lossy())));
     }

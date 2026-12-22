@@ -3101,12 +3101,16 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 
 Object.assign(I18N_PACKS.ru.strings, {
-  "Utiliser Jarvis dans d'autres IA": "Использовать Jarvis в других ИИ",
-  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code или другое ИИ-приложение с поддержкой MCP может читать твои встречи и искать в них (заметки, сводки, расшифровки), только для чтения, даже когда Jarvis закрыт. Ничего не передаётся, пока ты не добавишь его в одно из этих приложений.",
-  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.": "В Claude Desktop открой Настройки > Разработчик > Изменить конфигурацию и вставь этот блок в claude_desktop_config.json (если там уже есть «mcpServers», добавь только запись «jarvis»), затем перезапусти Claude.",
+  "Utiliser Nemos dans d'autres IA": "Использовать Nemos в других ИИ",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code или другое ИИ-приложение с поддержкой MCP может читать твои встречи и искать в них (заметки, сводки, расшифровки), только для чтения, даже когда Nemos закрыт. Ничего не передаётся, пока ты не добавишь его в одно из этих приложений.",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "В Claude Desktop открой Настройки > Разработчик > Изменить конфигурацию и вставь этот блок в claude_desktop_config.json (если там уже есть «mcpServers», добавь только запись «nemos»), затем перезапусти Claude.",
   "Pour Claude Code, lance cette commande dans un terminal :": "Для Claude Code выполни эту команду в терминале:",
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "Для другого приложения (Cursor, VS Code…) укажи эту программу с аргументом --mcp:",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Каждое чтение другим приложением отображается в окне «Активность» на главной, без содержимого.",
   "Copie impossible.": "Не удалось скопировать.",
-  "Réglages > Services > Utiliser Jarvis dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Jarvis est fermé.": "Настройки > Сервисы > Использовать Jarvis в других ИИ: Claude, Cursor или VS Code могут читать твои встречи и искать в них, даже когда Jarvis закрыт.",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Настройки > Сервисы > Использовать Nemos в других ИИ: Claude, Cursor или VS Code могут читать твои встречи и искать в них, даже когда Nemos закрыт.",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "В macOS один раз открой Nemos из Finder, прежде чем подключать его к другому ИИ: иначе при первом запуске из этого приложения macOS проверит загрузку и остановит его через несколько секунд.",
 });

@@ -288,20 +288,22 @@ Where `mcp-import.js` looks (read only):
 
 The Rust test (`rust/crates/nemos-core/src/mcp.rs`) runs a fake stdio server (`test/fixtures/fake-mcp.js`, kept for that) and a local HTTP one.
 
-#### Jarvis as an MCP server
+#### Nemos as an MCP server
 
-Other AI apps (Claude Desktop, Claude Code, Cursor, VS Code…) can read the meetings through [mcp_server.rs](rust/crates/jarvis-core/src/mcp_server.rs), read only.
-The program is started with `--mcp`: `jarvis-server --mcp`, or the desktop app itself (`Jarvis --mcp`, handled at the top of `jarvis-tauri`'s `main`, before any window, tray or single-instance check).
-It speaks JSON-RPC, one message per line, on stdin/stdout (logs on stderr only), opens no port, and reads the data folder directly, so it works with Jarvis closed or open.
-The data folder is `JARVIS_DATA`, else the installed app's (`dirs::data_dir()`, as Tauri does); the notes folder of `dossier-notes.json` is followed.
+Other AI apps (Claude Desktop, Claude Code, Cursor, VS Code…) can read the meetings through [mcp_server.rs](rust/crates/nemos-core/src/mcp_server.rs), read only.
+The program is started with `--mcp`: `nemos-server --mcp`, or the desktop app itself (`Nemos --mcp`, handled at the top of `nemos-tauri`'s `main`, before any window, tray or single-instance check).
+It speaks JSON-RPC, one message per line, on stdin/stdout (logs on stderr only), opens no port, and reads the data folder directly, so it works with Nemos closed or open.
+The data folder is `NEMOS_DATA`, else the installed app's (`dirs::data_dir()`, as Tauri does); the notes folder of `dossier-notes.json` is followed.
 
 | OS | Program to give the other app |
 |---|---|
-| Windows | `%LOCALAPPDATA%\Programs\Jarvis\Jarvis.exe --mcp` |
-| macOS | `/Applications/Jarvis.app/Contents/MacOS/Jarvis --mcp` |
-| Linux (`.deb`) | `/usr/bin/Jarvis --mcp` |
+| Windows | `%LOCALAPPDATA%\Programs\Nemos\Nemos.exe --mcp` |
+| macOS | `/Applications/Nemos.app/Contents/MacOS/Nemos --mcp` |
+| Linux (`.deb`) | `/usr/bin/Nemos --mcp` |
 
-Settings > Services > « Utiliser Jarvis dans d'autres IA » (`public/mcp-share.js`) shows the real path and data folder, from `GET /api/mcp/share` (same guard as `/api/mcp`): the `claude_desktop_config.json` block and the `claude mcp add` command, both with `JARVIS_DATA`.
+On macOS, a downloaded app keeps the quarantine attribute until it is opened once from the Finder: until then, the first start by another process (Claude Desktop, `claude mcp`) is killed by Gatekeeper after about 7 s, then later starts work. The section tells Mac users to open Nemos once first.
+
+Settings > Services > « Utiliser Nemos dans d'autres IA » (`public/mcp-share.js`) shows the real path and data folder, from `GET /api/mcp/share` (same guard as `/api/mcp`): the `claude_desktop_config.json` block and the `claude mcp add` command, both with `NEMOS_DATA`.
 
 - Methods: `initialize` (the client's protocol version when known, else the newest), `ping`, `tools/list`, `tools/call`; notifications are ignored, anything else is `-32601`. No resources, prompts nor sampling.
 - Tools, each annotated `readOnlyHint: true`: `list_meetings` (`from`, `to`, `limit` 20, `query` on title and attendees), `get_meeting` (`id`, `parts` among `summary`, `notes`, `tasks`, `transcript`; Markdown like the page's Copy menu, transcript only when asked), `get_transcript` (`id`, `from`, `to` in seconds since the start), `search_meetings` (`query`, `from`, `to`, `limit` 5; `meeting_context::search`), `list_tasks` (items under the Actions / Prochaines étapes… headings of the summaries and the checkboxes of the notes), `list_templates`.

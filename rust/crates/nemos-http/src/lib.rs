@@ -4261,7 +4261,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if path == "/api/mcp/share" {
             if method == Method::GET {
                 let exe = std::env::current_exe().unwrap_or_default();
-                return json_response(&jarvis_core::mcp_server::share(&exe, &paths.data_dir));
+                return json_response(&nemos_core::mcp_server::share(&exe, &paths.data_dir));
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
@@ -4661,7 +4661,7 @@ mod tests {
         assert_eq!(status, StatusCode::FORBIDDEN);
         let mut req = request("GET", "/api/mcp/share", "localhost:47821", None);
         req.headers_mut()
-            .insert("x-jarvis", HeaderValue::from_static("1"));
+            .insert("x-nemos", HeaderValue::from_static("1"));
         let (status, _, body) = send(app(&f), req).await;
         assert_eq!(status, StatusCode::OK);
         let v: Value = serde_json::from_slice(&body).unwrap();
