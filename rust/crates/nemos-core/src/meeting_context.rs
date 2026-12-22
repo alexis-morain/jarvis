@@ -454,7 +454,7 @@ pub fn resolve(tag: &str, list: &[Value]) -> Option<Value> {
         .cloned()
 }
 
-fn fence(t: &str) -> String {
+pub(crate) fn fence(t: &str) -> String {
     re(r"<<<|>>>").replace_all(t, "« »").replace("[[", "[ [")
 }
 
@@ -642,6 +642,7 @@ fn best_passages(list: &[Value], ts: &[String], hits: &Value, max: usize) -> Vec
             json!({
                 "kind": p.get("kind").cloned().unwrap_or(json!("")),
                 "text": p.get("text").cloned().unwrap_or(json!("")),
+                "meta": p.get("meta").cloned().unwrap_or(Value::Null),
                 "i": i,
                 "score": score,
             })
@@ -955,6 +956,16 @@ mod tests {
         assert_eq!(r["text"], "");
         assert_eq!(r["queries"][0]["words"], "budget");
         assert_eq!(r["queries"][0]["from"], "2026-01-01");
+    }
+
+    #[test]
+    fn search_keeps_the_meeting_of_each_passage() {
+        let list = vec![meeting("note-aaaaa", "Atelier", "2026-02-01T10:00:00.000Z")];
+        let full = json!({ "summary": "Le budget est gelé.", "notes": "" });
+        let q = history_search::parse_query("budget", "2026-12-20").unwrap();
+        let found = search(&list, |_| Some(full.clone()), &q, "2026-12-20");
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0]["meta"]["id"], "note-aaaaa");
     }
 
     #[test]
