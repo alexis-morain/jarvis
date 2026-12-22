@@ -9,7 +9,7 @@ members = [
 exclude = ["crates/jarvis-tauri"]
 
 [workspace.package]
-version = "1.63.0"
+version = "1.64.0"
 edition = "2021"
 license = "MIT"
 
