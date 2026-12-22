@@ -3108,7 +3108,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Autre (lien .ics)": "অন্য (.ics লিংক)",
   "Nom (facultatif)": "নাম (ঐচ্ছিক)",
   "Illisible pour l'instant :": "এখন পড়া যাচ্ছে না:",
-  "Retirer cet agenda de Jarvis ?": "এই ক্যালেন্ডারটি Jarvis থেকে সরাবেন?",
+  "Retirer cet agenda de Nemos ?": "এই ক্যালেন্ডারটি Nemos থেকে সরাবেন?",
   "lien ICS": "ICS লিংক",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "ওয়েবে Outlook-এ সেটিংস > ক্যালেন্ডার > শেয়ার করা ক্যালেন্ডার খুলুন।",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "“ক্যালেন্ডার প্রকাশ করুন”-এর নিচে আপনার ক্যালেন্ডার আর “সব বিবরণ দেখতে পারবে” বেছে নিন, তারপর “প্রকাশ করুন”।",
@@ -3129,4 +3129,13 @@ Object.assign(I18N_PACKS.bn.strings, {
 
 Object.assign(I18N_PACKS.bn.rules, {
   "^(\\d+) rendez-vous$": "$1টি অ্যাপয়েন্টমেন্ট",
+});
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Test en cours…": "পরীক্ষা চলছে…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "মিটিং-এর “আসন্ন” তালিকায় শুধু আজ ও আগামীকালের অ্যাপয়েন্টমেন্ট দেখায়, “সারাদিনের” ইভেন্ট (ছুটির দিন, অবকাশ) ছাড়া। Nemos তবুও সেগুলো জানে।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "লিংক যাচাই হয়েছে: $1টি অ্যাপয়েন্টমেন্ট পাওয়া গেছে।",
 });

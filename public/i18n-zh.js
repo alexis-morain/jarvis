@@ -3108,7 +3108,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Autre (lien .ics)": "其他（.ics 链接）",
   "Nom (facultatif)": "名称（可选）",
   "Illisible pour l'instant :": "暂时无法读取：",
-  "Retirer cet agenda de Jarvis ?": "要从 Jarvis 移除此日历吗？",
+  "Retirer cet agenda de Nemos ?": "要从 Nemos 移除此日历吗？",
   "lien ICS": "ICS 链接",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "在网页版 Outlook 中，打开 设置 > 日历 > 共享日历。",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "在“发布日历”下，选择你的日历和“可以查看所有详细信息”，然后点击“发布”。",
@@ -3129,4 +3129,13 @@ Object.assign(I18N_PACKS.zh.strings, {
 
 Object.assign(I18N_PACKS.zh.rules, {
   "^(\\d+) rendez-vous$": "$1 个日程",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Test en cours…": "正在测试…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "“会议”中的“即将开始”列表只显示今天和明天的日程，不含“全天”事件（节假日、假期）。Nemos 仍然知道它们。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "链接已验证：找到 $1 个日程。",
 });

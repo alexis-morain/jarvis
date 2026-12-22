@@ -3108,7 +3108,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Autre (lien .ics)": "अन्य (.ics लिंक)",
   "Nom (facultatif)": "नाम (वैकल्पिक)",
   "Illisible pour l'instant :": "अभी पढ़ा नहीं जा सकता:",
-  "Retirer cet agenda de Jarvis ?": "यह कैलेंडर Jarvis से हटाएँ?",
+  "Retirer cet agenda de Nemos ?": "यह कैलेंडर Nemos से हटाएँ?",
   "lien ICS": "ICS लिंक",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "वेब पर Outlook में, सेटिंग्स > कैलेंडर > साझा कैलेंडर खोलें।",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "“कैलेंडर प्रकाशित करें” में अपना कैलेंडर और “सभी विवरण देख सकते हैं” चुनें, फिर “प्रकाशित करें”।",
@@ -3129,4 +3129,13 @@ Object.assign(I18N_PACKS.hi.strings, {
 
 Object.assign(I18N_PACKS.hi.rules, {
   "^(\\d+) rendez-vous$": "$1 मुलाक़ातें",
+});
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Test en cours…": "जाँच चल रही है…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "मीटिंग की “आने वाले” सूची में सिर्फ़ आज और कल की मुलाक़ातें दिखती हैं, “पूरे दिन” की घटनाओं (छुट्टियाँ, अवकाश) के बिना। Nemos उन्हें फिर भी जानता है।",
+});
+
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "लिंक जाँचा गया: $1 मुलाक़ातें मिलीं।",
 });

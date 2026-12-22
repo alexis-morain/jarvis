@@ -1080,7 +1080,7 @@ impl Agenda {
                 fs::create_dir_all(parent)?;
             }
         }
-        // `icalUrl` keeps the first link for an older Jarvis reinstalled over this one.
+        // `icalUrl` keeps the first link for an older Nemos reinstalled over this one.
         let body = serde_json::json!({ "calendars": list, "icalUrl": list[0].url });
         let text = serde_json::to_string_pretty(&body).map_err(io::Error::other)?;
         fs::write(&file, text)
@@ -1272,12 +1272,40 @@ impl Agenda {
         Ok(build_events(&parse_ics(&text), from, to, &[]).len())
     }
 
-    /// Checks a saved calendar again, without its link leaving this module.
+    /// Reads one saved calendar again and updates its part of the cache only, so a test costs one
+    /// download, not a refresh of every calendar. The link never leaves this module.
     pub async fn test_calendar(&self, id: &str) -> Result<usize, String> {
         let Some(c) = self.calendars().into_iter().find(|c| c.id == id) else {
             return Err("Agenda introuvable.".to_owned());
         };
-        self.test_url(&c.url).await
+        let result = Self::load(&c.url).await;
+        let updated_at = now_ms();
+        let Ok(mut cache) = self.inner.cache.lock() else {
+            return result.map(|(events, _)| events.len());
+        };
+        let old = cache.feeds.remove(id).unwrap_or_default();
+        let (feed, answer) = match result {
+            Ok((events, me)) => {
+                let count = events.len();
+                let feed = Feed {
+                    events,
+                    me,
+                    error: String::new(),
+                    updated_at,
+                };
+                (feed, Ok(count))
+            }
+            Err(message) => {
+                let feed = Feed {
+                    error: message.clone(),
+                    updated_at,
+                    ..old
+                };
+                (feed, Err(message))
+            }
+        };
+        cache.feeds.insert(id.to_owned(), feed);
+        answer
     }
 
     /// Event starting within the minute (or started in the last 5 minutes).
@@ -1571,7 +1599,7 @@ mod tests {
         assert_eq!(cals.len(), 2);
         assert_eq!(cals[0]["url"], old);
         assert_eq!(cals[0]["id"], list[0].id.as_str());
-        // An older Jarvis reinstalled over this one still reads the first calendar.
+        // An older Nemos reinstalled over this one still reads the first calendar.
         assert_eq!(saved["icalUrl"], old);
     }
 
@@ -1640,8 +1668,13 @@ mod tests {
         assert_eq!(merged[2].attendees.len(), 1);
     }
 
-    async fn serve(files: Vec<(&'static str, String)>) -> String {
+    // A tiny HTTP server for the tests; the counter tells how many times a feed was downloaded.
+    async fn serve(
+        files: Vec<(&'static str, String)>,
+    ) -> (String, Arc<std::sync::atomic::AtomicUsize>) {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counter = hits.clone();
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         tokio::spawn(async move {
@@ -1650,6 +1683,7 @@ mod tests {
                 let n = sock.read(&mut buf).await.unwrap_or(0);
                 let head = String::from_utf8_lossy(&buf[..n]).to_string();
                 let path = head.split_whitespace().nth(1).unwrap_or("").to_owned();
+                counter.fetch_add(1, Ordering::SeqCst);
                 let body = files
                     .iter()
                     .find(|(p, _)| *p == path)
@@ -1667,7 +1701,7 @@ mod tests {
                 let _ = sock.write_all(reply.as_bytes()).await;
             }
         });
-        format!("http://{addr}")
+        (format!("http://{addr}"), hits)
     }
 
     fn ics(calname: &str, uid: &str, title: &str, start: i64) -> String {
@@ -1687,23 +1721,28 @@ mod tests {
     #[tokio::test]
     async fn two_calendars_show_together() {
         let soon = now_ms() + DAY;
-        let base = serve(vec![
-            (
-                "/google.ics",
-                ics("moi@gmail.example", "g1", "Dentiste", soon),
-            ),
-            (
-                "/outlook.ics",
-                ics("moi@pro.example", "o1", "Comité", soon + 3_600_000),
-            ),
-        ])
+        // Two servers, as two providers would be: timed events, not all-day ones.
+        let (google, _) = serve(vec![(
+            "/google.ics",
+            ics("moi@gmail.example", "g1", "Dentiste", soon),
+        )])
+        .await;
+        let (base, hits) = serve(vec![(
+            "/outlook.ics",
+            ics("moi@pro.example", "o1", "Comité", soon + 3_600_000),
+        )])
         .await;
         let dir = tempfile::tempdir().unwrap();
         let agenda = Agenda::new(dir.path());
-        let g = agenda.add("Perso", &format!("{base}/google.ics")).unwrap();
+        let g = agenda
+            .add("Perso", &format!("{google}/google.ics"))
+            .unwrap();
         let o = agenda.add("Pro", &format!("{base}/outlook.ics")).unwrap();
         let broken = agenda.add("Vieux", &format!("{base}/gone.ics")).unwrap();
+        // A test reads that calendar only, and its events show at once.
         assert_eq!(agenda.test_calendar(&o.id).await, Ok(1));
+        assert_eq!(hits.load(Ordering::SeqCst), 1);
+        assert_eq!(agenda.get_view().events.len(), 1);
         assert!(agenda.test_calendar("inconnu").await.is_err());
 
         let view = agenda.refresh(true).await;
@@ -1711,6 +1750,7 @@ mod tests {
         assert_eq!(titles, vec!["Dentiste", "Comité"]);
         assert!(view.events[0].id.starts_with("g1|"));
         assert!(view.events[1].id.starts_with("o1|"));
+        assert!(view.events.iter().all(|e| !e.all_day));
         for e in &view.events {
             let mails: Vec<&str> = e.attendees.iter().map(|a| a.email.as_str()).collect();
             assert_eq!(mails, vec!["alice@example.com"]);

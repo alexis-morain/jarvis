@@ -2414,7 +2414,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Autre (lien .ics)": "Other (.ics link)",
     "Nom (facultatif)": "Name (optional)",
     "Illisible pour l'instant :": "Unreadable for now:",
-    "Retirer cet agenda de Jarvis ?": "Remove this calendar from Jarvis?",
+    "Retirer cet agenda de Nemos ?": "Remove this calendar from Nemos?",
     "lien ICS": "ICS link",
     "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "In Outlook on the web, open Settings > Calendar > Shared calendars.",
     "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "Under “Publish a calendar”, pick your calendar and “Can view all details”, then “Publish”.",
@@ -2431,9 +2431,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dix agendas au plus.": "Ten calendars at most.",
     "Agenda introuvable.": "Calendar not found.",
     "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Link your Google, Outlook, Nextcloud or iCloud calendars (iCal link) in Settings > Calendar: their appointments show together in Meeting.",
+    "Test en cours…": "Testing…",
+    "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "The “Upcoming” list in Meeting only shows today's and tomorrow's appointments, without all-day events (public holidays, school holidays). Nemos still knows them.",
   };
   // sentences with a variable part
   const RULES = [
+    [/^Lien vérifié : (\d+) rendez-vous trouvés\.$/, "Link checked: $1 appointments found."],
     [/^(\d+) rendez-vous$/, "$1 appointments"],
     [/^Nemos n'a pas encore accès à « (.+) »\. Connecte-le, puis reprends ta demande\.$/, "Nemos has no access to “$1” yet. Connect it, then resume your request."],
     [/^« (.+) » n'est pas connecté\. Tu peux le reconnecter ou l'activer dans Réglages > Services\.$/, "“$1” is not connected. You can reconnect it or turn it on in Settings > Services."],

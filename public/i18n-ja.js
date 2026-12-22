@@ -3108,7 +3108,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Autre (lien .ics)": "その他（.ics リンク）",
   "Nom (facultatif)": "名前（任意）",
   "Illisible pour l'instant :": "現在読み取れません：",
-  "Retirer cet agenda de Jarvis ?": "このカレンダーを Jarvis から削除しますか？",
+  "Retirer cet agenda de Nemos ?": "このカレンダーを Nemos から削除しますか？",
   "lien ICS": "ICS リンク",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "Web 版 Outlook で、設定 > 予定表 > 共有予定表 を開きます。",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "「予定表を公開する」で予定表と「すべての詳細を表示可能」を選び、「公開」を押します。",
@@ -3129,4 +3129,13 @@ Object.assign(I18N_PACKS.ja.strings, {
 
 Object.assign(I18N_PACKS.ja.rules, {
   "^(\\d+) rendez-vous$": "予定 $1 件",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Test en cours…": "テスト中…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "「会議」の「今後の予定」には今日と明日の予定だけが表示され、終日の予定（祝日、休暇）は含まれません。Nemos はそれらも把握しています。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "リンクを確認しました：予定が $1 件見つかりました。",
 });

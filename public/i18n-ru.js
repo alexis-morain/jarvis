@@ -3108,7 +3108,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Autre (lien .ics)": "Другой (ссылка .ics)",
   "Nom (facultatif)": "Название (необязательно)",
   "Illisible pour l'instant :": "Пока не читается:",
-  "Retirer cet agenda de Jarvis ?": "Убрать этот календарь из Jarvis?",
+  "Retirer cet agenda de Nemos ?": "Убрать этот календарь из Nemos?",
   "lien ICS": "ссылку ICS",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "В Outlook в интернете откройте Параметры > Календарь > Общие календари.",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "В разделе «Опубликовать календарь» выберите свой календарь и «Может просматривать все сведения», затем «Опубликовать».",
@@ -3129,4 +3129,13 @@ Object.assign(I18N_PACKS.ru.strings, {
 
 Object.assign(I18N_PACKS.ru.rules, {
   "^(\\d+) rendez-vous$": "Встреч: $1",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Test en cours…": "Идёт проверка…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "Список «Предстоящие» во вкладке Встреча показывает только встречи на сегодня и завтра, без событий на весь день (праздники, каникулы). Nemos всё равно о них знает.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Ссылка проверена: найдено встреч: $1.",
 });

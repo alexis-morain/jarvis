@@ -3108,7 +3108,7 @@ Object.assign(I18N_PACKS.es.strings, {
   "Autre (lien .ics)": "Otro (enlace .ics)",
   "Nom (facultatif)": "Nombre (opcional)",
   "Illisible pour l'instant :": "Ilegible por ahora:",
-  "Retirer cet agenda de Jarvis ?": "¿Quitar este calendario de Jarvis?",
+  "Retirer cet agenda de Nemos ?": "¿Quitar este calendario de Nemos?",
   "lien ICS": "vínculo ICS",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "En Outlook en la web, abre Configuración > Calendario > Calendarios compartidos.",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "En «Publicar un calendario», elige tu calendario y «Puede ver todos los detalles», y luego «Publicar».",
@@ -3129,4 +3129,13 @@ Object.assign(I18N_PACKS.es.strings, {
 
 Object.assign(I18N_PACKS.es.rules, {
   "^(\\d+) rendez-vous$": "$1 citas",
+});
+
+Object.assign(I18N_PACKS.es.strings, {
+  "Test en cours…": "Probando…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "La lista «Próximamente» de Reunión solo muestra las citas de hoy y de mañana, sin los eventos de «todo el día» (festivos, vacaciones). Nemos los conoce igualmente.",
+});
+
+Object.assign(I18N_PACKS.es.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Enlace verificado: $1 citas encontradas.",
 });

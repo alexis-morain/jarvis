@@ -3108,7 +3108,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Autre (lien .ics)": "آخر (رابط ‎.ics)",
   "Nom (facultatif)": "الاسم (اختياري)",
   "Illisible pour l'instant :": "غير مقروء حاليًا:",
-  "Retirer cet agenda de Jarvis ?": "هل تريد إزالة هذا التقويم من Jarvis؟",
+  "Retirer cet agenda de Nemos ?": "هل تريد إزالة هذا التقويم من Nemos؟",
   "lien ICS": "رابط ICS",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "في Outlook على الويب، افتح الإعدادات > التقويم > التقويمات المشتركة.",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "ضمن «نشر تقويم»، اختر تقويمك و«يمكنه عرض كل التفاصيل»، ثم «نشر».",
@@ -3129,4 +3129,13 @@ Object.assign(I18N_PACKS.ar.strings, {
 
 Object.assign(I18N_PACKS.ar.rules, {
   "^(\\d+) rendez-vous$": "$1 مواعيد",
+});
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Test en cours…": "جارٍ الاختبار…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "لا تعرض قائمة «القادمة» في الاجتماع إلا مواعيد اليوم والغد، دون أحداث «طوال اليوم» (العطل الرسمية، الإجازات). ومع ذلك يعرفها Nemos.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "تم التحقق من الرابط: عُثر على $1 مواعيد.",
 });

@@ -1714,13 +1714,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let Ok(b) = read_body(body, MAX_BODY).await else {
             return internal_error();
         };
-        let clean = match nemos_core::agenda::normalize_url(&nemos_core::js::string(b.get("url")))
-        {
+        let clean = match nemos_core::agenda::normalize_url(&nemos_core::js::string(b.get("url"))) {
             Ok(clean) => clean,
-            Err(message) => return agenda_error(message),
-        };
-        let count = match state.agenda.test_url(&clean).await {
-            Ok(count) => count,
             Err(message) => return agenda_error(message),
         };
         let calendar = match state
@@ -1730,7 +1725,14 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Ok(calendar) => calendar,
             Err(message) => return agenda_error(message),
         };
-        state.agenda.refresh(true).await;
+        // Saved first, then read once: an unreadable link is removed again.
+        let count = match state.agenda.test_calendar(&calendar.id).await {
+            Ok(count) => count,
+            Err(message) => {
+                state.agenda.remove(&calendar.id);
+                return agenda_error(message);
+            }
+        };
         return json_response(&json!({ "ok": true, "count": count, "calendar": calendar }));
     }
     if let Some(rest) = path.strip_prefix("/api/agenda/calendars/") {
@@ -1751,10 +1753,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 return missing();
             }
             return match state.agenda.test_calendar(id).await {
-                Ok(count) => {
-                    state.agenda.refresh(true).await;
-                    json_response(&json!({ "ok": true, "count": count }))
-                }
+                Ok(count) => json_response(&json!({ "ok": true, "count": count })),
                 Err(message) => agenda_error(message),
             };
         }
@@ -5061,7 +5060,7 @@ mod tests {
                 HeaderValue::from_static("http://localhost:47821"),
             );
             req.headers_mut()
-                .insert("x-jarvis", HeaderValue::from_static("1"));
+                .insert("x-nemos", HeaderValue::from_static("1"));
             req
         };
 
@@ -5082,7 +5081,7 @@ mod tests {
         assert_ne!(ag["calendars"][0]["error"], "");
         let id = ag["calendars"][0]["id"].as_str().unwrap().to_owned();
 
-        // Without X-Jarvis, adding a calendar is refused.
+        // Without X-Nemos, adding a calendar is refused.
         let mut req = request(
             "POST",
             "/api/agenda/calendars",

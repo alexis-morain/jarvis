@@ -2982,7 +2982,7 @@ Object.assign(I18N_PACKS.de.strings, {
   "Autre (lien .ics)": "Andere (.ics-Link)",
   "Nom (facultatif)": "Name (optional)",
   "Illisible pour l'instant :": "Vorerst unlesbar:",
-  "Retirer cet agenda de Jarvis ?": "Diesen Kalender aus Jarvis entfernen?",
+  "Retirer cet agenda de Nemos ?": "Diesen Kalender aus Nemos entfernen?",
   "lien ICS": "ICS-Link",
   "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "Öffne in Outlook im Web Einstellungen > Kalender > Freigegebene Kalender.",
   "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "Wähle unter „Kalender veröffentlichen“ deinen Kalender und „Kann alle Details anzeigen“, dann „Veröffentlichen“.",
@@ -3003,4 +3003,13 @@ Object.assign(I18N_PACKS.de.strings, {
 
 Object.assign(I18N_PACKS.de.rules, {
   "^(\\d+) rendez-vous$": "$1 Termine",
+});
+
+Object.assign(I18N_PACKS.de.strings, {
+  "Test en cours…": "Test läuft…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "Die Liste „Anstehend“ in Besprechung zeigt nur die Termine von heute und morgen, ohne ganztägige Termine (Feiertage, Ferien). Nemos kennt sie trotzdem.",
+});
+
+Object.assign(I18N_PACKS.de.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Link geprüft: $1 Termine gefunden.",
 });

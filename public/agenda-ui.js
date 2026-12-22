@@ -1,7 +1,7 @@
 // Settings > Agenda: the linked calendars (name, host and state; never their link) and the add form.
 // Relies on globals from app.js: $, loadAgenda.
 (() => {
-  const H = { "Content-Type": "application/json", "X-Jarvis": "1" };
+  const H = { "Content-Type": "application/json", "X-Nemos": "1" };
   const PLACEHOLDERS = {
     google: "https://calendar.google.com/calendar/ical/…/basic.ics",
     outlook: "https://outlook.office365.com/owa/calendar/…/calendar.ics",
@@ -9,7 +9,8 @@
     icloud: "webcal://p…-caldav.icloud.com/published/2/…",
     other: "https://…/agenda.ics",
   };
-  const msg = (t) => { $("agenda-msg").textContent = t; };
+  const msg = (t, ok) => { $("agenda-msg").textContent = t; $("agenda-msg").className = ok ? "muted" : "warn"; };
+  const found = (n) => `Lien vérifié : ${n} rendez-vous trouvés.`;
 
   function node(tag, cls, text) {
     const n = document.createElement(tag);
@@ -35,17 +36,19 @@
     const test = node("button", "link-btn", "Tester");
     test.type = "button";
     test.addEventListener("click", async () => {
-      msg("Lecture de l'agenda…");
+      test.disabled = true;
+      msg("Test en cours…", true);
       try {
         const r = await call(`/api/agenda/calendars/${encodeURIComponent(c.id)}/test`, "POST", {});
-        msg(r.ok ? "" : r.error || "Impossible de lire cet agenda.");
-      } catch (_) { msg("Impossible de joindre le moteur de Jarvis."); }
-      await loadAgenda(true);
+        msg(r.ok ? found(r.count) : r.error || "Impossible de lire cet agenda.", r.ok);
+      } catch (_) { msg("Impossible de joindre le moteur de Nemos."); }
+      test.disabled = false;
+      await loadAgenda();
     });
     const remove = node("button", "link-btn danger-link", "Retirer");
     remove.type = "button";
     remove.addEventListener("click", async () => {
-      if (!confirm("Retirer cet agenda de Jarvis ?")) return;
+      if (!confirm("Retirer cet agenda de Nemos ?")) return;
       await call(`/api/agenda/calendars/${encodeURIComponent(c.id)}`, "DELETE").catch(() => {});
       await loadAgenda();
     });
@@ -56,7 +59,7 @@
   window.renderAgendaSettings = (data) => {
     const list = (data && data.calendars) || [];
     $("agenda-state").textContent = list.length
-      ? `Agenda relié : ${data.events.length} rendez-vous sur les 15 prochains jours. Jarvis peut répondre à tes questions sur ton agenda.`
+      ? `Agenda relié : ${data.events.length} rendez-vous sur les 15 prochains jours. Nemos peut répondre à tes questions sur ton agenda.`
       : "Aucun agenda relié pour l'instant.";
     $("agenda-list").replaceChildren(...list.map(row));
   };
@@ -73,17 +76,17 @@
     e.preventDefault();
     const url = $("agenda-input").value.trim();
     if (!url) return;
-    msg("Lecture de l'agenda…");
+    msg("Lecture de l'agenda…", true);
     try {
       const r = await call("/api/agenda/calendars", "POST", { name: $("agenda-name").value.trim(), url });
       if (r.ok) {
         $("agenda-input").value = "";
         $("agenda-name").value = "";
-        msg("");
+        msg(found(r.count), true);
         await loadAgenda();
       } else msg(r.error || "Impossible de lire cet agenda.");
     } catch (_) {
-      msg("Impossible de joindre le moteur de Jarvis.");
+      msg("Impossible de joindre le moteur de Nemos.");
     }
   });
 
