@@ -15,9 +15,9 @@
   const save = (at) => fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ donationAskedAt: at }) }).catch(() => {});
   const busy = () => {
     const h = document.documentElement.classList;
-    if (h.contains("welcoming") || h.contains("tutoring") || localStorage.getItem("jarvis.welcome") !== "done") return true;
+    if (h.contains("welcoming") || h.contains("tutoring") || localStorage.getItem("nemos.welcome") !== "done") return true;
     const tip = $("tip-banner");
-    return document.hidden || !box.hidden || (tip && !tip.hidden) || document.title.includes("·");   // "·": Jarvis is listening or speaking
+    return document.hidden || !box.hidden || (tip && !tip.hidden) || document.title.includes("·");   // "·": Nemos is listening or speaking
   };
   async function meetingOn() {
     try { const m = await (await fetch("/api/meeting/current", { signal: AbortSignal.timeout(5000) })).json(); return !!m.active; } catch (_) { return true; }

@@ -1,17 +1,17 @@
 # ============================================================
-#  Jarvis keys - private file, never share or commit it
+#  Nemos keys - private file, never share or commit it
 # ============================================================
 #
 #  Copy this file to MES_CLES.txt (same folder) and paste each
 #  value right after the = sign (no spaces, no quotes).
-#  You can also leave it empty: Jarvis asks for the Gemini key
+#  You can also leave it empty: Nemos asks for the Gemini key
 #  on first launch and writes this file for you.
 #
 #  Free Gemini key: https://aistudio.google.com/apikey
 
 GEMINI_API_KEY=
 
-# Optional: force a specific Gemini model. Empty = Jarvis picks a free one.
+# Optional: force a specific Gemini model. Empty = Nemos picks a free one.
 GEMINI_MODEL=
 
 # Optional: other keys are added here by the Settings screen

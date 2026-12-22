@@ -8,10 +8,10 @@ const fs = require("fs");
 
 // ci.yml's job -> its artifact and the file in it
 const INSTALLERS = {
-  windows: ["Jarvis-Setup", "Jarvis-Setup.exe"],
-  macos: ["Jarvis-macOS", "Jarvis-macOS.dmg"],
-  unix: ["Jarvis-Linux", "Jarvis-Linux-x64.deb"],
-  "linux-arm64": ["Jarvis-Linux-arm64", "Jarvis-Linux-arm64.deb"],
+  windows: ["Nemos-Desktop-Setup", "Nemos-Desktop-Setup.exe"],
+  macos: ["Nemos-Desktop-macOS", "Nemos-Desktop-macOS.dmg"],
+  unix: ["Nemos-Desktop-Linux", "Nemos-Desktop-Linux-x64.deb"],
+  "linux-arm64": ["Nemos-Desktop-Linux-arm64", "Nemos-Desktop-Linux-arm64.deb"],
 };
 // A pull_request run builds the merge commit, not its head_sha: its files cannot be tied to a tree.
 const EVENTS = new Set(["push", "workflow_dispatch"]);

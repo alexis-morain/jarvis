@@ -1,5 +1,5 @@
-// Wake words (#247, #313): in hands-free, Jarvis and the user's agents answer to their name.
-// "Jarvis" itself keeps its own matching in app.js (WAKE_RE): this file only adds the other names.
+// Wake words (#247, #313): in hands-free, Nemos and the user's agents answer to their name.
+// "Nemos" itself keeps its own matching in app.js (WAKE_RE): this file only adds the other names.
 // Pure functions, shared by the page (window.WakeWords) and the node test (test/wake-words.js).
 (function (root) {
   // Unicode-aware: lower case, no accents, no punctuation (a name may be "Zoé", "Jean-Luc" or "Нора").
@@ -8,7 +8,7 @@
       .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
   }
   const letters = (t) => norm(t).replace(/ /g, "").length;
-  // Said before a name: "dis Jarvis", "hey Léa", "ok Léa".
+  // Said before a name: "dis Nemos", "hey Léa", "ok Léa".
   // (also the "hey" / "ok" of the other languages the tips name; Arabic once its hamza is gone)
   const GREET = new Set(["dis", "di", "hey", "he", "hei", "ok", "okay", "oke", "salut", "bonjour", "coucou", "hello", "hi", "eh", "hallo", "ehi", "ciao",
     "эи", "эй", "ок", "хей", "هاي", "اوكي", "हे", "ओके", "হে", "ওকে"].map(norm));
@@ -17,8 +17,8 @@
     + "musique minuteur journal agenda mail email courriel idee idees liste tache taches projet bureau maison travail demain hier "
     + "dialogue reunion reunions assistant music timer list task tasks home work help today tomorrow yes no hello meeting meetings")
     .split(" "));
-  // Jarvis's own names stay with app.js's WAKE_RE.
-  const JARVIS = /^(jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jar vis|jervis|charvis)$/;
+  // Nemos's own names stay with app.js's WAKE_RE.
+  const NEMOS = /^(nemos+e?|nemo|nemoz|nimos)$/;
 
   // "" when the name can be called; "short" (under 3 letters: never called) or "common" (called only after "dis", "ok"…).
   function nameIssue(name) {
@@ -28,12 +28,12 @@
     return "";
   }
 
-  // data: GET /api/agents ({ builtin, agents }). The Dialogue is listed only once renamed (its new name acts as "Jarvis").
+  // data: GET /api/agents ({ builtin, agents }). The Dialogue is listed only once renamed (its new name acts as "Nemos").
   function build(data) {
     const out = [];
     const add = (id, kind, name, extra) => {
       const issue = nameIssue(name), tokens = norm(name).split(" ").filter(Boolean);
-      if (issue === "short" || !tokens.length || JARVIS.test(tokens.join(" "))) return;
+      if (issue === "short" || !tokens.length || NEMOS.test(tokens.join(" "))) return;
       out.push({ id, kind, name, tokens, common: issue === "common", ...extra });
     };
     for (const b of (data && data.builtin) || []) add(b.id, "builtin", b.name);
@@ -45,7 +45,7 @@
     return out.sort((x, y) => y.tokens.length - x.tokens.length);
   }
 
-  // A heard word matches a name word: exact, or with one more final h, e or s ("Jarvish", "Clarah") for 4 letters and more.
+  // A heard word matches a name word: exact, or with one more final h, e or s ("Nemosh", "Clarah") for 4 letters and more.
   const same = (heard, want) => heard === want || (want.length >= 4 && heard.length === want.length + 1 && heard.startsWith(want) && /[hes]$/.test(heard));
 
   // The name must open the sentence (after "dis", "hey"…), so a name said in passing never calls anyone.

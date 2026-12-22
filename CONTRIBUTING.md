@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for helping. This page explains how Jarvis works inside, how to run it from source, and the conventions the code follows.
+Thanks for helping. This page explains how Nemos works inside, how to run it from source, and the conventions the code follows.
 
 What to work on next: [ROADMAP.md](ROADMAP.md). Roles, decisions and the path to becoming a maintainer: [GOVERNANCE.md](GOVERNANCE.md).
 
-## How Jarvis works
+## How Nemos works
 
-Jarvis has no dependencies to install: a desktop app (Tauri v2) that embeds a Rust server and shows
+Nemos has no dependencies to install: a desktop app (Tauri v2) that embeds a Rust server and shows
 the page of [public/](public/) in the system webview (WebView2, WKWebView, WebKitGTK). No Node.js, no
 Chrome, no separate launcher.
 
@@ -14,8 +14,8 @@ Chrome, no separate launcher.
 flowchart LR
   K["Keyboard<br>Ctrl + Windows"] --> L
   subgraph PC["Your PC"]
-    L["Jarvis<br>window, tray,<br>shortcuts, recording"] -- "starts and talks to" --> S["jarvis-server<br>Rust, loopback<br>127.0.0.1:47821"]
-    S -- "events (SSE)" --> P["Jarvis page<br>in the system webview"]
+    L["Nemos<br>window, tray,<br>shortcuts, recording"] -- "starts and talks to" --> S["nemos-server<br>Rust, loopback<br>127.0.0.1:47821"]
+    S -- "events (SSE)" --> P["Nemos page<br>in the system webview"]
     P -- "requests" --> S
     S <--> D[("Data folder<br>keys, sessions, notes")]
   end
@@ -23,82 +23,84 @@ flowchart LR
   S -- "audio to transcribe" --> T["Transcription engine<br>Gemini, an online API<br>or whisper.cpp on this PC"]
 ```
 
-1. **The desktop host** ([rust/crates/jarvis-tauri](rust/crates/jarvis-tauri)) is the app: it starts the
+1. **The desktop host** ([rust/crates/nemos-tauri](rust/crates/nemos-tauri)) is the app: it starts the
    server in-process, opens the page in the system webview, keeps the tray icon and registers the
-   global shortcuts. It replaces the former `Jarvis.exe` (C#).
+   global shortcuts. It replaces the former `Nemos.exe` (C#).
 2. **The page** ([public/](public/)) shows the answer and reads it aloud with the webview's voices;
    voice recognition goes through the server (Gemini, native dictation) rather than Chrome.
-3. **The server** ([rust/crates/jarvis-http](rust/crates/jarvis-http), [rust/crates/jarvis-core](rust/crates/jarvis-core))
+3. **The server** ([rust/crates/nemos-http](rust/crates/nemos-http), [rust/crates/nemos-core](rust/crates/nemos-core))
    builds the prompt (profile, memories, calendar; meeting notes only when the question is about
    them), calls the AI, and saves the conversation.
    The system prompt only holds what rarely changes and never any outside data. What changes (date and
    time, calendar, meetings, web pages, windows, command and MCP results…) goes in front of the last
-   question, between `<<<CONTEXTE_JARVIS>>>` and `<<<FIN_CONTEXTE>>>` (`turn_context()`,
+   question, between `<<<CONTEXTE_NEMOS>>>` and `<<<FIN_CONTEXTE>>>` (`turn_context()`,
    `with_context()`), outside texts fenced as untrusted: all that precedes the last question is the
    same from one turn to the next, so providers read it from their cache. Claude gets `cache_control`
    marks; each answer logs the tokens sent and cached. It only accepts requests from its own page on
    `127.0.0.1`.
-4. **Meetings**: the recorder writes WAV chunks; [rust/crates/jarvis-core/src/transcribe.rs](rust/crates/jarvis-core/src/transcribe.rs)
-   queues each chunk, hands it to [stt.rs](rust/crates/jarvis-core/src/stt.rs), adds the text to the
+4. **Meetings**: the recorder writes WAV chunks; [rust/crates/nemos-core/src/transcribe.rs](rust/crates/nemos-core/src/transcribe.rs)
+   queues each chunk, hands it to [stt.rs](rust/crates/nemos-core/src/stt.rs), adds the text to the
    note, and deletes the audio; it stitches the sentences of the same speaker back together as soon as
    the transcript covers them, and once everything is transcribed an AI pass on the Réunion app's chat
    list cleans the transcript up (the raw transcript is kept in `transcriptRaw`).
    Settings > AI > Meeting transcription shows "Par morceaux" / "En direct" only when Gemini heads the
    list. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
-   The true live WebSocket stream (#159) is not ported: "En direct" only cuts shorter chunks. The local
-   whisper.cpp engine is not ported either (the screens say so, and the install answers an honest error).
+   "En direct" (live) streams the sound to the first model of the Live list
+   ([stt_live.rs](rust/crates/nemos-core/src/stt_live.rs), #625). "Ce PC" runs whisper.cpp on this computer
+   ([local_engine.rs](rust/crates/nemos-core/src/local_engine.rs)): downloaded on first use on Windows and Linux,
+   taken from Homebrew on macOS.
 
 ### The Rust crates and modules
 
 | Path | Role |
 |---|---|
-| [rust/crates/jarvis-tauri](rust/crates/jarvis-tauri) | The desktop app (Tauri v2): the server in-process, the window, the tray, the global shortcuts |
-| [rust/crates/jarvis-server](rust/crates/jarvis-server) | The headless engine binary (loopback only, `JARVIS_PORT`) |
-| [rust/crates/jarvis-http](rust/crates/jarvis-http) | The axum router: the API routes, the loopback guards, the static files of `public/` |
-| [rust/crates/jarvis-core](rust/crates/jarvis-core) | Everything else, one module per former Node module |
+| [rust/crates/nemos-tauri](rust/crates/nemos-tauri) | The desktop app (Tauri v2): the server in-process, the window, the tray, the global shortcuts |
+| [rust/crates/nemos-server](rust/crates/nemos-server) | The headless engine binary (loopback only, `NEMOS_PORT`) |
+| [rust/crates/nemos-http](rust/crates/nemos-http) | The axum router: the API routes, the loopback guards, the static files of `public/` |
+| [rust/crates/nemos-core](rust/crates/nemos-core) | Everything else, one module per former Node module |
 
-| Module (jarvis-core) | Role |
+| Module (nemos-core) | Role |
 |---|---|
-| [settings.rs](rust/crates/jarvis-core/src/settings.rs), [keys.rs](rust/crates/jarvis-core/src/keys.rs) | `reglages.json` and `MES_CLES.txt` |
-| [agenda.rs](rust/crates/jarvis-core/src/agenda.rs) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
-| [harnais.rs](rust/crates/jarvis-core/src/harnais.rs) | The harnesses' common folder (#372, #518): the state, the environment each harness is started with, and its move (copy → verify → switch → dated archive) |
-| [claude_agents.rs](rust/crates/jarvis-core/src/claude_agents.rs) | Lists the Claude Code agents of this computer (`~/.claude/agents`, each project's `.claude/agents`), read only |
-| [meetings.rs](rust/crates/jarvis-core/src/meetings.rs), [transcribe.rs](rust/crates/jarvis-core/src/transcribe.rs), [summary_templates.rs](rust/crates/jarvis-core/src/summary_templates.rs) | Meeting notes, chunk transcription, summaries and their templates |
-| [stt.rs](rust/crates/jarvis-core/src/stt.rs) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API |
-| [recorder.rs](rust/crates/jarvis-core/src/recorder.rs) | The recorder protocol: the state, the commands, the chunks, the silence count |
-| [memory.rs](rust/crates/jarvis-core/src/memory.rs), [learning.rs](rust/crates/jarvis-core/src/learning.rs), [skills_store.rs](rust/crates/jarvis-core/src/skills_store.rs) | Jarvis's memory (#216), what it learns (#221), the savoir-faire (#219) |
-| [agents.rs](rust/crates/jarvis-core/src/agents.rs) | The agents (#161, #309): the seeded ones, the identity, the tool families |
-| [providers.rs](rust/crates/jarvis-core/src/providers.rs), [chain.rs](rust/crates/jarvis-core/src/chain.rs), [chat.rs](rust/crates/jarvis-core/src/chat.rs), [dialogue.rs](rust/crates/jarvis-core/src/dialogue.rs) | The AI services, the ordered model lists and their states, the provider calls, the whole dialogue turn |
-| [local_tools.rs](rust/crates/jarvis-core/src/local_tools.rs), [local_shell.rs](rust/crates/jarvis-core/src/local_shell.rs), [local_files.rs](rust/crates/jarvis-core/src/local_files.rs), [browser_pilot.rs](rust/crates/jarvis-core/src/browser_pilot.rs) | Acting on the computer (#162), the file guards and actions |
-| [mcp.rs](rust/crates/jarvis-core/src/mcp.rs), [mcp_client.rs](rust/crates/jarvis-core/src/mcp_client.rs), [mcp_import.rs](rust/crates/jarvis-core/src/mcp_import.rs), [mcp_oauth.rs](rust/crates/jarvis-core/src/mcp_oauth.rs) | MCP servers, the client (stdio/HTTP), the import and the one-click OAuth |
-| [connectors.rs](rust/crates/jarvis-core/src/connectors.rs), [connector.rs](rust/crates/jarvis-core/src/connector.rs), [mailer.rs](rust/crates/jarvis-core/src/mailer.rs) | Connectors (e-mail, Notion, Slack, webhook…), Notion REST, SMTP |
-| [app_code.rs](rust/crates/jarvis-core/src/app_code.rs), [code_sessions.rs](rust/crates/jarvis-core/src/code_sessions.rs), [code_terminal.rs](rust/crates/jarvis-core/src/code_terminal.rs) | The App Code (#344, #549): the harnesses, their signals, and one pseudo-terminal per session opened with `portable-pty` (no helper to build) |
-| [ai_settings.rs](rust/crates/jarvis-core/src/ai_settings.rs) | Settings > AI: the screen, the apps, the engines, the model states |
-| [machine.rs](rust/crates/jarvis-core/src/machine.rs), [disk_usage.rs](rust/crates/jarvis-core/src/disk_usage.rs), [ollama.rs](rust/crates/jarvis-core/src/ollama.rs), [updater.rs](rust/crates/jarvis-core/src/updater.rs) | The setup screens, the disk usage, the local models, the update check |
-| [assistant.rs](rust/crates/jarvis-core/src/assistant.rs), [window_context.rs](rust/crates/jarvis-core/src/window_context.rs) | The Assistant (#251): the captured window, the drafts, the full-screen capture |
-| [focus.rs](rust/crates/jarvis-core/src/focus.rs), [casquettes.rs](rust/crates/jarvis-core/src/casquettes.rs), [mood.rs](rust/crates/jarvis-core/src/mood.rs), [clarify.rs](rust/crates/jarvis-core/src/clarify.rs) | Focus, casquettes, mood, clarifying questions |
-| [turns.rs](rust/crates/jarvis-core/src/turns.rs), [history_search.rs](rust/crates/jarvis-core/src/history_search.rs), [history_summary.rs](rust/crates/jarvis-core/src/history_summary.rs) | The steps of a question (#520), the search in past conversations (#218), long conversations (#220) |
-| [backup.rs](rust/crates/jarvis-core/src/backup.rs), [stats.rs](rust/crates/jarvis-core/src/stats.rs), [activity.rs](rust/crates/jarvis-core/src/activity.rs), [usage.rs](rust/crates/jarvis-core/src/usage.rs) | Backup, local counters, the activity log, the AI consumption counters |
-| [rust/crates/jarvis-core/src/languages.rs](rust/crates/jarvis-core/src/languages.rs), [rust/crates/jarvis-core/src/frontmatter.rs](rust/crates/jarvis-core/src/frontmatter.rs) | The 12 languages, the shared frontmatter reader |
+| [settings.rs](rust/crates/nemos-core/src/settings.rs), [keys.rs](rust/crates/nemos-core/src/keys.rs) | `reglages.json` and `MES_CLES.txt` |
+| [agenda.rs](rust/crates/nemos-core/src/agenda.rs) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
+| [harnais.rs](rust/crates/nemos-core/src/harnais.rs) | The harnesses' common folder (#372, #518): the state, the environment each harness is started with, and its move (copy → verify → switch → dated archive) |
+| [claude_agents.rs](rust/crates/nemos-core/src/claude_agents.rs) | Lists the Claude Code agents of this computer (`~/.claude/agents`, each project's `.claude/agents`), read only |
+| [meetings.rs](rust/crates/nemos-core/src/meetings.rs), [transcribe.rs](rust/crates/nemos-core/src/transcribe.rs), [summary_templates.rs](rust/crates/nemos-core/src/summary_templates.rs) | Meeting notes, chunk transcription, summaries and their templates |
+| [stt.rs](rust/crates/nemos-core/src/stt.rs) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API |
+| [recorder.rs](rust/crates/nemos-core/src/recorder.rs) | The recorder protocol: the state, the commands, the chunks, the silence count |
+| [memory.rs](rust/crates/nemos-core/src/memory.rs), [learning.rs](rust/crates/nemos-core/src/learning.rs), [skills_store.rs](rust/crates/nemos-core/src/skills_store.rs) | Nemos's memory (#216), what it learns (#221), the savoir-faire (#219) |
+| [agents.rs](rust/crates/nemos-core/src/agents.rs) | The agents (#161, #309): the seeded ones, the identity, the tool families |
+| [providers.rs](rust/crates/nemos-core/src/providers.rs), [chain.rs](rust/crates/nemos-core/src/chain.rs), [chat.rs](rust/crates/nemos-core/src/chat.rs), [dialogue.rs](rust/crates/nemos-core/src/dialogue.rs) | The AI services, the ordered model lists and their states, the provider calls, the whole dialogue turn |
+| [local_tools.rs](rust/crates/nemos-core/src/local_tools.rs), [local_shell.rs](rust/crates/nemos-core/src/local_shell.rs), [local_files.rs](rust/crates/nemos-core/src/local_files.rs), [browser_pilot.rs](rust/crates/nemos-core/src/browser_pilot.rs) | Acting on the computer (#162), the file guards and actions |
+| [mcp.rs](rust/crates/nemos-core/src/mcp.rs), [mcp_client.rs](rust/crates/nemos-core/src/mcp_client.rs), [mcp_import.rs](rust/crates/nemos-core/src/mcp_import.rs), [mcp_oauth.rs](rust/crates/nemos-core/src/mcp_oauth.rs) | MCP servers, the client (stdio/HTTP), the import and the one-click OAuth |
+| [connectors.rs](rust/crates/nemos-core/src/connectors.rs), [connector.rs](rust/crates/nemos-core/src/connector.rs), [mailer.rs](rust/crates/nemos-core/src/mailer.rs) | Connectors (e-mail, Notion, Slack, webhook…), Notion REST, SMTP |
+| [app_code.rs](rust/crates/nemos-core/src/app_code.rs), [code_sessions.rs](rust/crates/nemos-core/src/code_sessions.rs), [code_terminal.rs](rust/crates/nemos-core/src/code_terminal.rs) | The App Code (#344, #549): the harnesses, their signals, and one pseudo-terminal per session opened with `portable-pty` (no helper to build) |
+| [ai_settings.rs](rust/crates/nemos-core/src/ai_settings.rs) | Settings > AI: the screen, the apps, the engines, the model states |
+| [machine.rs](rust/crates/nemos-core/src/machine.rs), [disk_usage.rs](rust/crates/nemos-core/src/disk_usage.rs), [ollama.rs](rust/crates/nemos-core/src/ollama.rs), [updater.rs](rust/crates/nemos-core/src/updater.rs) | The setup screens, the disk usage, the local models, the update check |
+| [assistant.rs](rust/crates/nemos-core/src/assistant.rs), [window_context.rs](rust/crates/nemos-core/src/window_context.rs) | The Assistant (#251): the captured window, the drafts, the full-screen capture |
+| [focus.rs](rust/crates/nemos-core/src/focus.rs), [casquettes.rs](rust/crates/nemos-core/src/casquettes.rs), [mood.rs](rust/crates/nemos-core/src/mood.rs), [clarify.rs](rust/crates/nemos-core/src/clarify.rs) | Focus, casquettes, mood, clarifying questions |
+| [turns.rs](rust/crates/nemos-core/src/turns.rs), [history_search.rs](rust/crates/nemos-core/src/history_search.rs), [history_summary.rs](rust/crates/nemos-core/src/history_summary.rs) | The steps of a question (#520), the search in past conversations (#218), long conversations (#220) |
+| [backup.rs](rust/crates/nemos-core/src/backup.rs), [stats.rs](rust/crates/nemos-core/src/stats.rs), [activity.rs](rust/crates/nemos-core/src/activity.rs), [usage.rs](rust/crates/nemos-core/src/usage.rs) | Backup, local counters, the activity log, the AI consumption counters |
+| [rust/crates/nemos-core/src/languages.rs](rust/crates/nemos-core/src/languages.rs), [rust/crates/nemos-core/src/frontmatter.rs](rust/crates/nemos-core/src/frontmatter.rs) | The 12 languages, the shared frontmatter reader |
 
 ### Where data lives
 
-The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/Application Support/Jarvis/data` (macOS) or `~/.local/share/jarvis/data` (Linux); in dev mode, next to the binary (git-ignored).
+The installed app keeps everything in `%APPDATA%\Nemos` (Windows), `~/Library/Application Support/Nemos/data` (macOS) or `~/.local/share/nemos/data` (Linux); in dev mode, next to the binary (git-ignored).
 
 | File | Content |
 |---|---|
 | `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`), each MCP server's env and header values (`CONNECTOR_<ID>_ENV_<NAME>`, `CONNECTOR_<ID>_HEADER_<NAME>`, base64), the tokens of a one-click service (`CONNECTOR_<ID>_OAUTH_ACCESS`, `_REFRESH`, `_SECRET`) |
 | `mcp.json` | MCP servers: `{ servers: [{ id, name, transport, command, args, url, env: [{ name, key }], headers: [{ name, key }], enabled, source, tools, toolsAt, ask, error }] }` (`tools[].readOnly`: declared by the server; `ask`: read-only tools the user wants to confirm each time, #501), names only, no value |
 | `agenda.json` | Secret iCal link of the calendar |
-| `reglages.json`, `memoire.json` | Profile, preferences (`agentIdentities`: `{ jarvis: { name?, avatar?, personality?, voice?, model? } }`, only what differs from Jarvis's defaults, #242, #309; the former `dialogue` key is read as Jarvis, the other former keys are dropped; `learnAsk`, `learnReview`: #221, `learnCleanup`: #498), memories (`memoire.sauvegarde.json`: copy of the memories made once before some were first archived, #216) |
+| `reglages.json`, `memoire.json` | Profile, preferences (`agentIdentities`: `{ nemos: { name?, avatar?, personality?, voice?, model? } }`, only what differs from Nemos's defaults, #242, #309; the former `dialogue` key is read as Nemos, the other former keys are dropped; `learnAsk`, `learnReview`: #221, `learnCleanup`: #498), memories (`memoire.sauvegarde.json`: copy of the memories made once before some were first archived, #216) |
 | `sessions/`, `reunions/` | Conversations (with `summary` of their start past 40 messages, #220; `tags` chosen in the history drawer, kept on rewrite, set through `PUT /api/sessions/<id>/tags` without changing `updatedAt`, #250; `agent` of each answer, #242), meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
 | `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `connectors.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, connectors (no secret), summary templates. `notion.json` and `mail.json` are the older single Notion and SMTP settings, read once by the migration |
 | `savoir-faire/`, `apprentissage.json` | Savoir-faire, one `<id>/SKILL.md` each (#219); sessions already reviewed at their end, with their message count (#221), and `nextCleanup`, the date of the next clean-up of the memory (#498) |
 | `notes/` | Personal notes of a former Notes tab (removed, #502), one `<id>.json` per note: no longer read, left untouched |
-| `statistiques.json` | Local usage counters shown in the side panel ([stats.rs](rust/crates/jarvis-core/src/stats.rs)): words dictated per month, dictation time, meetings with their duration, dialogue exchanges, first use. Built once from the existing meetings and sessions, never sent anywhere |
-| `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary.rs](rust/crates/jarvis-core/src/dictionary.rs)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in `public/dictionary.js`). Routes `GET`/`PUT /api/dictionary` |
+| `statistiques.json` | Local usage counters shown in the side panel ([stats.rs](rust/crates/nemos-core/src/stats.rs)): words dictated per month, dictation time, meetings with their duration, dialogue exchanges, first use. Built once from the existing meetings and sessions, never sent anywhere |
+| `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary.rs](rust/crates/nemos-core/src/dictionary.rs)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in `public/dictionary.js`). Routes `GET`/`PUT /api/dictionary` |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
-| `raccourcis.json` | Keyboard shortcuts of the desktop host, written by [shortcuts.rs](rust/crates/jarvis-core/src/shortcuts.rs) and reread by the launcher when the file changes. `talk` / `handsfree` = dictation (Ctrl + Windows, held or double press) into the field in front, Jarvis's page included: the launcher sends `dictate-field` and the page picks its focused field, the open note or the Dialogue box (#347). `dialog` / `dialogfree` = talking to Jarvis in Dialogue (Ctrl + Space, held or double press, #349). `assistant` = Alt + Windows |
+| `raccourcis.json` | Keyboard shortcuts of the desktop host, written by [shortcuts.rs](rust/crates/nemos-core/src/shortcuts.rs) and reread by the launcher when the file changes. `talk` / `handsfree` = dictation (Ctrl + Windows, held or double press) into the field in front, Nemos's page included: the launcher sends `dictate-field` and the page picks its focused field, the open note or the Dialogue box (#347). `dialog` / `dialogfree` = talking to Nemos in Dialogue (Ctrl + Space, held or double press, #349). `assistant` = Alt + Windows |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `switch` (each model of the chain left behind: model, HTTP code, reason, rate-limit headers), `paused`/`resumed` (a queue pause and its end), `fix-done`/`fix-failed` (the AI clean-up of the transcript at the end of a meeting), `failed`/`gave-up` (code, sanitised error), `live-off` (reason `slow`, `error`, or `stream` with the stream's error), `live-start` and `live-on` (`ms` to open a Live session). Rotated past 512 KB. Never a key nor transcribed text |
 
 | `actions.json` | Acting on the computer: `enabled` (false by default), `families`, allowed `folders` and `apps`, `fileFolders` (file tools), search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
@@ -106,9 +108,9 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `activite.log` | Activity window: `{ at, agent, type, what, target, auto, status }` per line, 90 days (`activity.js`, which also drops lines over 90 days from `actions.log` and `agents.log`) |
 | `fichiers-annulation.json` | The last file tidy-up done (`{ at, ops: [{ kind: "move" or "mkdir", from, to }] }`), for its undo; removed once undone |
 | `casquettes.json` | Casquettes (`casquettes.js`): `{ items: [{ id, name, icon, about, consigne, model, agents }] }` |
-| `agents.json` | Agents added by the user (`agents.js`): `{ agents: [{ id, name, icon, avatar, voice, persona, triggers: [{ type, keyword?, keys? }], capabilities: { tools }, model, limits: { callsPerDay }, enabled, state }] }`. Jarvis is not stored here. `capabilities.tools` never goes beyond the families allowed in Paramètres |
+| `agents.json` | Agents added by the user (`agents.js`): `{ agents: [{ id, name, icon, avatar, voice, persona, triggers: [{ type, keyword?, keys? }], capabilities: { tools }, model, limits: { callsPerDay }, enabled, state }] }`. Nemos is not stored here. `capabilities.tools` never goes beyond the families allowed in Paramètres |
 | `agents.log` (+ `agents.old.log`) | One line per step: `date \| id \| name \| trigger \| event \| detail` (`created`, `edited`, `removed`, `identity`, `start` with the app, `limit`). Never the persona nor the result. Rotated past 512 KB |
-| `navigateur-pilote/` | The driven browser's own Chrome profile, separate from Jarvis's window and from the user's Chrome |
+| `navigateur-pilote/` | The driven browser's own Chrome profile, separate from Nemos's window and from the user's Chrome |
 | `sauvegardes/` | State kept before each restoration (`avant-restauration-<date>.zip`, the last 3, keys included) (`backup.js`) |
 
 These names are in French because existing installs rely on them.
@@ -119,7 +121,7 @@ The local transcription engine keeps whisper.cpp and its models in `whisper/` in
 `reglages.json` holds `chains`, ordered lists of models: `dictation` (global, Settings > AI), `transcription` (meetings, set with the Réunion app) and one list per app (#309):
 `dialogue`, `reunion` (questions and summaries), `focus` and `assistant` (its captures need a model that reads images). The former `planification` list is dropped on the next save (#341).
 The apps are listed in `chain.APPS` (`chain.js`): `{ id, name, images?, transcription? }`. Dictation clean-up and the summary of long conversations follow the Dialogue's list.
-`chains.chat` is still written, as a copy of `dialogue`, for an older Jarvis reinstalled over this one; it is read only while no app list is saved.
+`chains.chat` is still written, as a copy of `dialogue`, for an older Nemos reinstalled over this one; it is read only while no app list is saved.
 Each item is `{ provider, model, baseUrl? }`: `provider` is a key of `PROVIDERS` in `providers.js`, or `chrome` (the page's own speech recognition, dictation only) or `local` (whisper.cpp on this PC);
 `model` is empty for `chrome` and `local`, and for a chat provider whose usual model is picked automatically; `baseUrl` only for `custom` and `ollama`.
 Audio lists accept `gemini`, `groq`, `openai`, `mistral`, `custom` and `local` (Whisper, Voxtral, Gemini); the app lists accept every provider of `providers.js` (`chain.kindOf(list)` is `"chat"` for an app).
@@ -143,12 +145,12 @@ A missing key or address moves on without pausing. In the chat list, any other e
 When every model is paused, the dialog says so, and a meeting chunk stays on disk to be retried later.
 
 Models with no free tier are also listed in `PAID_ONLY` (`providers.js`, with its sources): Settings shows them greyed (`paid: true`) until the key reaches one.
-A success on one of them, or `POST /api/ai/plan` ("J'ai un abonnement payant"), records `plan:<provider>` with the key's fingerprint and lifts that list for this key. Jarvis never tries every model to find out.
+A success on one of them, or `POST /api/ai/plan` ("J'ai un abonnement payant"), records `plan:<provider>` with the key's fingerprint and lifts that list for this key. Nemos never tries every model to find out.
 
 Settings written before the lists are migrated when read, without loss: an app list never saved starts from the former `chat` list (the Assistant's with `assistantModel` at its head, a field no longer written), `chain` → `chat`, `transcriptionChain` → `transcription`,
 `dictationEngine`/`dictationBaseUrl`/`dictationModel` → `dictation` (Chrome's dictation becomes Chrome then Gemini, as clips sent to the server went to Gemini).
-An old entry without checked models becomes the provider's default models (`CHAT_DEFAULTS`, `STT_DEFAULTS`). These old fields, and `provider`/`model`/`baseUrl`, stay in the file as they were (for an older Jarvis reinstalled over this one) but are never written again;
-`readSettings()` still returns them, taken from the head of each list, for the parts of Jarvis that read one engine.
+An old entry without checked models becomes the provider's default models (`CHAT_DEFAULTS`, `STT_DEFAULTS`). These old fields, and `provider`/`model`/`baseUrl`, stay in the file as they were (for an older Nemos reinstalled over this one) but are never written again;
+`readSettings()` still returns them, taken from the head of each list, for the parts of Nemos that read one engine.
 Keys: a provider's own key in `MES_CLES.txt` (`GROQ_API_KEY`…); for audio, `TRANSCRIPTION_API_KEY` / `DICTATION_API_KEY` saved by the old engines form are still used for the address they were saved with (and for `custom`).
 
 Each dialog answer carries `via` (`"Groq · openai/gpt-oss-120b"`), saved with the message in the session; a clip transcribed for dictation returns `via` too.
@@ -233,7 +235,7 @@ The chat tools "E-mail" and "Notion: create a task" use the first E-mail connect
 
 ### No reminders, scheduled tasks nor notifications (#341)
 
-Reminders, scheduled tasks (`[[RAPPEL]]`, `[[PLANIFIER]]`, `[[CONSIGNE]]`), phone notifications (ntfy), the inbox, the Planification app and the agents that ran with nobody at the screen were removed in #341: Jarvis only answers someone at the screen, the rest belongs to another tool.
+Reminders, scheduled tasks (`[[RAPPEL]]`, `[[PLANIFIER]]`, `[[CONSIGNE]]`), phone notifications (ntfy), the inbox, the Planification app and the agents that ran with nobody at the screen were removed in #341: Nemos only answers someone at the screen, the rest belongs to another tool.
 The server still strips those three tags if a model writes them (`applyMemoryTags`), so they never show. `planifications.json`, `planifications.log` and `notifications.json` left by an older version are no longer read; the ntfy keys in `MES_CLES.txt` are ignored.
 Timers and pomodoros stay in the page (`public/tools-ui.js`), only while the window is open.
 
@@ -241,18 +243,18 @@ Timers and pomodoros stay in the page (`public/tools-ui.js`), only while the win
 
 `agents.js` (#161), inspired by Hermes Agent: an agent is a persona (≤ 2000 characters, checked on save (`scanPrompt`): no `[[ ]]`, `<<< >>>`, hidden characters or injected orders) added after the dialog prompt, with its triggers, the tool families it may propose (`outils` = tools.json, `pc` = computer control, `mcp:<server id>`), an optional model pinned by the user from the apps' lists and a daily cap of AI calls (20 by default).
 App > Agent > Skills (#308, #309): an **app** (`chain.APPS`: Dialogue, Réunion, Focus, Assistant) is a frame with its own model list; an **agent** is who answers in it; the **skills** are the casquettes it may wear.
-**Jarvis** (id `jarvis`, `BUILTIN`) is the only agent shipped with the app: the default of every app, editable (name, avatar, personality, voice, pinned model), never removed. Its tools are the general settings. The former app agents (Notes, Nora, Timo, Iris) are gone, without migration. `"dialogue"`, Jarvis's former id, is still accepted wherever an agent id comes in (`agents.agentIdOf`).
-Every agent has the same identity (#242): a name, an avatar (`g:<id>` from the gallery of `public/identity.js`, or a 96 px `data:` image), a personality and a speechSynthesis voice name. Jarvis only stores what differs from its defaults, in `agentIdentities.jarvis` of `reglages.json` (`PUT /api/agents/jarvis`, or `…/jarvis/identity`; never through `PUT /api/settings`); its name and personality go through `identityPrompt()`: at the end of the stable start of the Dialogue prompt (so the cache only changes when the user edits them), and with its name and the app in the other apps. An added agent keeps `avatar` and `voice` in `agents.json`, its persona being its personality.
-**Permissions** (#309): an agent's `capabilities.tools` is capped by the general settings: `toolFamilies()` gives each family with `allowed` (`pc` only while computer control is on in Paramètres, `mcp:<id>` only while that server is enabled). A family not allowed is refused on save (create and edit), and dropped again at every run (`effectiveTools`: neither offered in the prompt nor kept in the answer), so turning something off in Paramètres takes it from every agent at once. `GET /api/agents` gives `ceiling` (the allowed families), which is also Jarvis's `capabilities.tools`.
-**agentId in every AI route** (#309), Jarvis when absent, an unknown or paused agent refused: `POST /api/chat` `{ agentId }`, `POST /api/screen` `{ agentId }`, `POST /api/meeting/ask` `{ id, agentId }` and `POST /api/meeting/<id>/summary` `{ agentId }` (kept as `agentId` in `reunion.json`, so the summary written at the end of the meeting comes from the agent that answers its questions), `POST /api/focus/start` `{ agentId }` (kept with the session and its history entry, used for the steps and the review), `POST /api/assistant/chat` `{ agentId }` (and `GET /api/assistant/options?agentId=` for the skills it may wear). The server calls `agents.forApp(agentId, app)`: `{ agent: { id, name, icon, avatar, voice }, builtin, extra, strip, chain }` or `{ error }` (unknown agent, paused, daily cap). An added agent's answers carry `agent`; the Assistant's and the meeting's always do.
+**Nemos** (id `nemos`, `BUILTIN`) is the only agent shipped with the app: the default of every app, editable (name, avatar, personality, voice, pinned model), never removed. Its tools are the general settings. The former app agents (Notes, Nora, Timo, Iris) are gone, without migration. `"dialogue"`, Nemos's former id, is still accepted wherever an agent id comes in (`agents.agentIdOf`).
+Every agent has the same identity (#242): a name, an avatar (`g:<id>` from the gallery of `public/identity.js`, or a 96 px `data:` image), a personality and a speechSynthesis voice name. Nemos only stores what differs from its defaults, in `agentIdentities.nemos` of `reglages.json` (`PUT /api/agents/nemos`, or `…/nemos/identity`; never through `PUT /api/settings`); its name and personality go through `identityPrompt()`: at the end of the stable start of the Dialogue prompt (so the cache only changes when the user edits them), and with its name and the app in the other apps. An added agent keeps `avatar` and `voice` in `agents.json`, its persona being its personality.
+**Permissions** (#309): an agent's `capabilities.tools` is capped by the general settings: `toolFamilies()` gives each family with `allowed` (`pc` only while computer control is on in Paramètres, `mcp:<id>` only while that server is enabled). A family not allowed is refused on save (create and edit), and dropped again at every run (`effectiveTools`: neither offered in the prompt nor kept in the answer), so turning something off in Paramètres takes it from every agent at once. `GET /api/agents` gives `ceiling` (the allowed families), which is also Nemos's `capabilities.tools`.
+**agentId in every AI route** (#309), Nemos when absent, an unknown or paused agent refused: `POST /api/chat` `{ agentId }`, `POST /api/screen` `{ agentId }`, `POST /api/meeting/ask` `{ id, agentId }` and `POST /api/meeting/<id>/summary` `{ agentId }` (kept as `agentId` in `reunion.json`, so the summary written at the end of the meeting comes from the agent that answers its questions), `POST /api/focus/start` `{ agentId }` (kept with the session and its history entry, used for the steps and the review), `POST /api/assistant/chat` `{ agentId }` (and `GET /api/assistant/options?agentId=` for the skills it may wear). The server calls `agents.forApp(agentId, app)`: `{ agent: { id, name, icon, avatar, voice }, builtin, extra, strip, chain }` or `{ error }` (unknown agent, paused, daily cap). An added agent's answers carry `agent`; the Assistant's and the meeting's always do.
 The home page (`public/home.js`) shows one card per agent, built-in and added, a pencil to change the identity and a « + Ajouter un agent » card (#243) that opens the agents form from one of `EXAMPLES` (agents meant for the local computer: active window, clipboard, Downloads folder, meetings) or a blank page.
 
-- Triggers, always with someone at the screen: `manual` (a chip in the Dialogue bar, `public/agents-ui.js`), `voice` (the message starts with the keyword, matched by the server), `shortcut` (keys caught by the page while Jarvis's window is in front; Jarvis.exe's global shortcuts are not concerned). The page sends `agentId` with `/api/chat`; since #309 any enabled agent may be chosen by its id (an app's selector), whatever its triggers; the server adds the overlay to the turn's `extra` (the stable start of the prompt keeps its cache) and drops from the model's answer `[[MEMOIRE]]`, `[[OUBLIER]]`, `[[SAVOIRFAIRE]]`, the old `[[RAPPEL]]`, `[[PLANIFIER]]`, `[[CONSIGNE]]` and every `[[OUTIL]]` outside the agent's families, before anything runs.
-- By name (#247): in hands-free mode and with « Appeler Jarvis par son nom » on, a sentence that opens with an agent's name (after « dis », « hey », « ok »…) goes to it (`public/wake-words.js`, routed in `app.js`): Jarvis renamed answers as « Jarvis » does, an added agent answers that request (the former app agents Nora, Timo and Notes no longer have a name to call since #309; opening an app by voice is #313) (`byName: true` with `/api/chat`: any enabled agent, whatever its triggers). « Jarvis » keeps its own matching (`WAKE_RE`), and so does « stop ». Names under 3 letters are never called; common words (`COMMON`, « Notes ») only after « dis »/« ok » or alone. `POST /api/wake-log` `{ agent, via }` writes one line in `jarvis.log` (agent and how, never what was said).
-- The Assistant (#251) has its own window (`public/assistant.html`, `public/assistant-ui.js`): Ctrl + click on the sphere, its home card or its name (`POST /api/assistant/open`, Jarvis.exe then captures the last window used before Jarvis). Its draft is copied by the page or typed in the captured window through computer control: `pc-fenetre` (family `input`, hidden from the Dialogue prompt, target given by the capture and never by the model, confirmed each time through `/api/actions/confirm`, never "always allowed"), `act-window` in Actions.cs (same checks as the keyboard, line breaks typed as Shift + Enter so nothing is sent). `jarvis.log` gets one line per capture and answer (app, sizes, duration), never the title or the content; `actions.log` the typed text's length. On macOS and Linux: a full-screen capture 3 s after a click in the window (`screencapture` + `sips`, `grim`, ImageMagick `import`, `gnome-screenshot`, `spectacle`), no window text, no typing. Its answers go through the same loop as the Dialogue (`askGemini`, #302): reads, savoir-faire, casquettes, tools to confirm and clarifying questions, with `agentId: "assistant"` and `untrusted` while a window is captured (no memory or savoir-faire written, every action confirmed again, the window named on the cards); of the small actions only quick notes. Its models are the Assistant app's list (`chains.assistant`, #309; `GET /api/assistant/options` gives it with `model` = its head, `POST /api/assistant/model` puts a model at its head); the agent chosen in its window answers (`agentId`), and the casquette chosen there goes with each question. Its exchanges are saved in the Dialogue history with the agent that answered.
+- Triggers, always with someone at the screen: `manual` (a chip in the Dialogue bar, `public/agents-ui.js`), `voice` (the message starts with the keyword, matched by the server), `shortcut` (keys caught by the page while Nemos's window is in front; Nemos.exe's global shortcuts are not concerned). The page sends `agentId` with `/api/chat`; since #309 any enabled agent may be chosen by its id (an app's selector), whatever its triggers; the server adds the overlay to the turn's `extra` (the stable start of the prompt keeps its cache) and drops from the model's answer `[[MEMOIRE]]`, `[[OUBLIER]]`, `[[SAVOIRFAIRE]]`, the old `[[RAPPEL]]`, `[[PLANIFIER]]`, `[[CONSIGNE]]` and every `[[OUTIL]]` outside the agent's families, before anything runs.
+- By name (#247): in hands-free mode and with « Appeler Nemos par son nom » on, a sentence that opens with an agent's name (after « dis », « hey », « ok »…) goes to it (`public/wake-words.js`, routed in `app.js`): Nemos renamed answers as « Nemos » does, an added agent answers that request (the former app agents Nora, Timo and Notes no longer have a name to call since #309; opening an app by voice is #313) (`byName: true` with `/api/chat`: any enabled agent, whatever its triggers). « Nemos » keeps its own matching (`WAKE_RE`), and so does « stop ». Names under 3 letters are never called; common words (`COMMON`, « Notes ») only after « dis »/« ok » or alone. `POST /api/wake-log` `{ agent, via }` writes one line in `nemos.log` (agent and how, never what was said).
+- The Assistant (#251) has its own window (`public/assistant.html`, `public/assistant-ui.js`): Ctrl + click on the sphere, its home card or its name (`POST /api/assistant/open`, Nemos.exe then captures the last window used before Nemos). Its draft is copied by the page or typed in the captured window through computer control: `pc-fenetre` (family `input`, hidden from the Dialogue prompt, target given by the capture and never by the model, confirmed each time through `/api/actions/confirm`, never "always allowed"), `act-window` in Actions.cs (same checks as the keyboard, line breaks typed as Shift + Enter so nothing is sent). `nemos.log` gets one line per capture and answer (app, sizes, duration), never the title or the content; `actions.log` the typed text's length. On macOS and Linux: a full-screen capture 3 s after a click in the window (`screencapture` + `sips`, `grim`, ImageMagick `import`, `gnome-screenshot`, `spectacle`), no window text, no typing. Its answers go through the same loop as the Dialogue (`askGemini`, #302): reads, savoir-faire, casquettes, tools to confirm and clarifying questions, with `agentId: "assistant"` and `untrusted` while a window is captured (no memory or savoir-faire written, every action confirmed again, the window named on the cards); of the small actions only quick notes. Its models are the Assistant app's list (`chains.assistant`, #309; `GET /api/assistant/options` gives it with `model` = its head, `POST /api/assistant/model` puts a model at its head); the agent chosen in its window answers (`agentId`), and the casquette chosen there goes with each question. Its exchanges are saved in the Dialogue history with the agent that answered.
 - Gone in #341: the triggers `schedule`, `meeting.start`, `meeting.end`, `note.saved`, the delivery (`phone`, connectors) and `POST /api/agents/:id/run`. In an `agents.json` from an older version they are dropped when it is read; an agent left with no trigger gets the button.
 
-Routes, Jarvis's own page only: `GET`/`POST /api/agents`, `PUT`/`DELETE /api/agents/:id` (`jarvis`: identity and pinned model, never removed). `GET /api/agents` returns `{ agents, builtin: [Jarvis], all: [{ id, name, avatar, icon, voice, model, builtin, enabled }] (Jarvis first, for the selectors), apps, examples, families: [{ id, label, allowed }], ceiling, models }`. Tested in `test/agents.js` and, through the server, `test/apps.js`.
+Routes, Nemos's own page only: `GET`/`POST /api/agents`, `PUT`/`DELETE /api/agents/:id` (`nemos`: identity and pinned model, never removed). `GET /api/agents` returns `{ agents, builtin: [Nemos], all: [{ id, name, avatar, icon, voice, model, builtin, enabled }] (Nemos first, for the selectors), apps, examples, families: [{ id, label, allowed }], ceiling, models }`. Tested in `test/agents.js` and, through the server, `test/apps.js`.
 
 ### MCP servers (plugins)
 
@@ -262,12 +264,12 @@ Env values and header values are in `MES_CLES.txt` as `CONNECTOR_<ID>_ENV_<NAME>
 
 - The tools listed by **Test** (`tools/list`, slimmed to name, description and parameters) are cached in `mcp.json` and added to the system prompt by `tools.promptSection()`, as `mcp-<server slug>-<tool slug>`, for enabled servers only.
 - The model proposes a call with the usual `[[OUTIL: mcp-… | {…}]]`; the page shows the same card as the other tools (`tools-ui.js`), and only **Confirm** calls `POST /api/tools/run` → `mcp.call()` (`tools/call`).
-- The result (up to 20,000 characters) is kept 10 minutes and fed back in the system prompt between `<<<DONNEES_NON_FIABLES>>>` and `<<<FIN>>>`, like the local reading tools; the page then asks Jarvis to answer with it.
+- The result (up to 20,000 characters) is kept 10 minutes and fed back in the system prompt between `<<<DONNEES_NON_FIABLES>>>` and `<<<FIN>>>`, like the local reading tools; the page then asks Nemos to answer with it.
   While a result is in context, every proposal is flagged `untrusted` (always confirmed again, never "always allowed") and `[[MEMOIRE]]` / `[[OUBLIER]]` are dropped.
-- A stdio server is started at the first call (or **Test**), kept running, stopped after 10 minutes without a call, when its settings change, and when Jarvis exits (`exit`, `SIGINT`, `SIGTERM`; on Windows the process tree with `taskkill /T`). On Windows the command goes through the shell, so `npx` and other `.cmd` scripts start.
+- A stdio server is started at the first call (or **Test**), kept running, stopped after 10 minutes without a call, when its settings change, and when Nemos exits (`exit`, `SIGINT`, `SIGTERM`; on Windows the process tree with `taskkill /T`). On Windows the command goes through the shell, so `npx` and other `.cmd` scripts start.
 - Not supported: OAuth sign-in, the older SSE transport, resources, prompts, sampling (the server's own requests are refused, except `ping`).
 
-Routes, only from Jarvis's own page (exact `Origin` and `X-Jarvis: 1`, since a server is a command run on the computer); errors are `{ error }`:
+Routes, only from Nemos's own page (exact `Origin` and `X-Nemos: 1`, since a server is a command run on the computer); errors are `{ error }`:
 
 - `GET /api/mcp` → `{ servers: [view] }`; `POST /api/mcp` `{ name, transport, command, args, env: [{ name, value }], url, headers: [{ name, value }] }`.
 - `PUT /api/mcp/:id` (same fields, plus `enabled`; an empty `value` keeps the saved one, a name left out is removed), `DELETE /api/mcp/:id`, `POST /api/mcp/:id/test`.
@@ -283,7 +285,7 @@ Where `mcp-import.js` looks (read only):
 | ChatGPT desktop | It shares the Codex configuration ([OpenAI docs](https://learn.chatgpt.com/docs/extend/mcp)): `$CODEX_HOME/config.toml` or `~/.codex/config.toml`, `[mcp_servers.<name>]` (`command`, `args`, `env`, `env_vars`, `url`, `http_headers`, `env_http_headers`, `bearer_token_env_var`, `enabled`) |
 | Mistral Vibe | `$VIBE_HOME/config.toml` or `~/.vibe/config.toml` ([Mistral docs](https://docs.mistral.ai/vibe/code/cli/mcp-servers)): `[[mcp_servers]]` (`name`, `transport`, `command`, `args`, `env`, `url`, `headers`, `api_key_env`…; `auth.type = "oauth"` is shown as unsupported). The project `.vibe/config.toml` is not read |
 
-The Rust test (`rust/crates/jarvis-core/src/mcp.rs`) runs a fake stdio server (`test/fixtures/fake-mcp.js`, kept for that) and a local HTTP one.
+The Rust test (`rust/crates/nemos-core/src/mcp.rs`) runs a fake stdio server (`test/fixtures/fake-mcp.js`, kept for that) and a local HTTP one.
 
 ### Transcription engines
 
@@ -305,14 +307,14 @@ desktop app also needs the system webview: WebView2 on Windows (present on Windo
 macOS, WebKitGTK on Linux.
 
 ```sh
-git clone https://github.com/jarvis-la-suite/jarvis.git
-cd jarvis
-cd rust && cargo run -p jarvis-server
+git clone https://github.com/nemos-suite/nemos-desktop.git
+cd nemos-desktop
+cd rust && cargo run -p nemos-server
 ```
 
-Open <http://localhost:47821> in your browser. If the installed Jarvis is running, quit it first (tray
-icon > Quitter Jarvis): both use the same port.
-Jarvis asks for a Gemini key on first launch, or copy `MES_CLES.example.txt` to `MES_CLES.txt` and fill it in.
+Open <http://localhost:47821> in your browser. If the installed Nemos is running, quit it first (tray
+icon > Quitter Nemos): both use the same port.
+Nemos asks for a Gemini key on first launch, or copy `MES_CLES.example.txt` to `MES_CLES.txt` and fill it in.
 
 ```sh
 cd rust
@@ -325,43 +327,43 @@ cargo build --workspace --locked
 To build the desktop app and its installer:
 
 ```powershell
-npm run build:installer   # Windows: dist\Jarvis-Setup.exe
+npm run build:installer   # Windows: dist\Nemos-Desktop-Setup.exe
 ```
 
 ```sh
-sh installer/build-app.sh   # macOS: dist/Jarvis-macOS.dmg   Linux: dist/*.deb
+sh installer/build-app.sh   # macOS: dist/Nemos-Desktop-macOS.dmg   Linux: dist/*.deb
 ```
 
 ### The desktop app
 
-`jarvis.sh` (Linux and macOS) is the launcher: start, `--background` (the engine alone), `--window`,
-`--toggle`, `--stop`. The `.deb` and the `.dmg` run the same launcher. Windows uses `Jarvis.exe`, the
+`nemos.sh` (Linux and macOS) is the launcher: start, `--background` (the engine alone), `--window`,
+`--toggle`, `--stop`. The `.deb` and the `.dmg` run the same launcher. Windows uses `Nemos.exe`, the
 same Tauri app.
 Meetings are recorded by the recorder of the desktop host; on Linux it uses `parec` / `pw-record` /
 `arecord` (package `pulseaudio-utils`), on macOS the bundled helper, and on Windows WASAPI (the
 microphone and the loopback of the output).
-CI builds the engine on every system, answers `/api/status`, and builds the three installers.
+CI builds the engine on Windows and Linux (on macOS for a release and for changes to the Mac code), answers `/api/status`, and builds the three installers.
 
 Never commit `MES_CLES.txt` or anything from your data folder.
 
 ## Releases
 
-Push a tag such as `v1.16.0`: the Release workflow builds `Jarvis-Setup.exe`, `Jarvis-macOS.dmg` and
+Push a tag such as `v1.16.0`: the Release workflow builds `Nemos-Desktop-Setup.exe`, `Nemos-Desktop-macOS.dmg` and
 the Debian/Ubuntu packages and attaches them to a GitHub release.
 The README's download buttons always point to the latest one (the file names never change). Bump the
 version in `package.json`, `rust/Cargo.toml` (`[workspace.package]`) and
-`rust/crates/jarvis-tauri/tauri.conf.json` first.
+`rust/crates/nemos-tauri/tauri.conf.json` first.
 
 Usually, run **Actions > Release dev to main** (type `release`): it writes the version on `dev`, waits for the CI of `dev`, merges `dev` into `main`, tags it and waits for the installers.
-A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. Pull requests to `main` do not run the CI again (same files). The `reuse` job of `release.yml` ([reuse-installers.js](.github/scripts/reuse-installers.js)) then publishes the installers that CI built and started, if their jobs succeeded on the same git tree (push or manual runs, artifacts kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds them itself. A tag pushed by hand works the same way.
+A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. It is an Intel machine (`macos-26-intel`), which GitHub lacks less often than Apple silicon; the app is built for both, but only its Intel half is started there. Pull requests to `dev` are tested on Windows and Linux; they ask for a Mac only when they change its code ([needs-macos.sh](.github/scripts/needs-macos.sh)). To ask for one by hand: `gh workflow run ci.yml --ref <branch> -f macos=true`. Pull requests to `main` do not run the CI again (same files). The `reuse` job of `release.yml` ([reuse-installers.js](.github/scripts/reuse-installers.js)) then publishes the installers that CI built and started, if their jobs succeeded on the same git tree (push or manual runs, artifacts kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds them itself. A tag pushed by hand works the same way.
 When GitHub has no macOS machine (the `watch-macos` job of `ci.yml` cancels the run once macOS has waited 8 minutes and the other jobs are done; otherwise GitHub cancels the job after 15 minutes, with no runner and no step), the **test** CI goes on without macOS and the run shows a warning; a real macOS failure, any other failure, or a run cancelled by hand still stops the release (`.github/scripts/ci-verdict.js`, tested by `test/ci-verdict.js`).
-The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). Without a `.dmg` from the CI, the release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Jarvis-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
+The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). Without a `.dmg` from the CI, the release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Nemos-Desktop-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it, from an Apple silicon machine. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
 
 ## Code style
 
 - Code, names and comments are in English. User-facing text and AI prompts stay in French.
 - Interface text is translated by its exact French wording: English in `public/i18n.js`, other languages in `public/i18n-<code>.js` (a missing string shows in English). When you add or change a French string, add it to each of these files. Engine languages are listed in `languages.js`.
-- **Every new visible feature adds or replaces a tip** in `public/tips.js`, with a new stable `id` (votes are stored by id: never reuse one) and its translations. Replace a tip that became wrong or redundant rather than only adding. Votes (👍/👎) live in the browser's `localStorage` (`jarvis.tipsVotes`) and are never sent anywhere.
+- **Every new visible feature adds or replaces a tip** in `public/tips.js`, with a new stable `id` (votes are stored by id: never reuse one) and its translations. Replace a tip that became wrong or redundant rather than only adding. Votes (👍/👎) live in the browser's `localStorage` (`nemos.tipsVotes`) and are never sent anywhere.
 - Comments are rare. A clear name beats a comment.
 - Comment only a non-obvious *why*: an external constraint, a workaround, a trap, a required order.
   - Good: `// Chrome drops queued utterances it holds no reference to.`

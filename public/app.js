@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const statusEl = $("status");
 const interimEl = $("interim");
 const logEl = $("log");
-const sphere = new window.JarvisSphere($("orb"));
+const sphere = new window.NemosSphere($("orb"));
 
 let session = { id: newId(), messages: [] };
 let listenMode = null;
@@ -13,14 +13,14 @@ let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
 let pttClip = false;
-// Continuous dictation: started by Ctrl + Windows + Windows (in Jarvis too since #347), stopped by the next Ctrl + Windows press.
+// Continuous dictation: started by Ctrl + Windows + Windows (in Nemos too since #347), stopped by the next Ctrl + Windows press.
 // dictTarget says where dictated text goes: "app" = the window the user was in (typed by the launcher), "note" = the open note,
 // "field" = a text field of this page (#347: Focus, the Dialogue's box…), kept in dictField; "none" = nowhere to write.
 let continuousDictation = false;
 let dictTarget = "app";
 let dictField = null;
 
-// Ctrl + Windows with Jarvis's window in front (#347): the focused field, else the open note, else the Dialogue's box.
+// Ctrl + Windows with Nemos's window in front (#347): the focused field, else the open note, else the Dialogue's box.
 const isTextField = (el) => !!el && !el.disabled && !el.readOnly && (el.isContentEditable
   || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|email|url|)$/i.test(el.getAttribute("type") || "")));
 function pickDictTarget() {
@@ -136,7 +136,7 @@ const helpEl = $("hotkey-help");
 // The how-to lives in the "?" bubble next to the sphere (#408): the live hint, then the current shortcuts;
 // #status keeps only the live states. No permanent note under the composer any more (#154, #343, #408).
 function setHelp(text) { helpEl.querySelector(".orb-help-now").textContent = text; }
-const HELP_ROWS = [["dialog", "Parler à Jarvis"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"]];
+const HELP_ROWS = [["dialog", "Parler à Nemos"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"]];
 const HELP_KEY_NAMES = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
 async function renderHelpKeys() {
   let keys = { dialog: "Ctrl+Space", dialogfree: "Ctrl+Space+Space", talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win" };
@@ -161,13 +161,13 @@ async function renderHelpKeys() {
 }
 setHelp(STATUS_IDLE);
 
-// The launcher reads the window title to know whether Jarvis is busy.
-const TITLES = { listening: "Jarvis · écoute", thinking: "Jarvis · réfléchit", speaking: "Jarvis · parle" };
+// The launcher reads the window title to know whether Nemos is busy.
+const TITLES = { listening: "Nemos · écoute", thinking: "Nemos · réfléchit", speaking: "Nemos · parle" };
 
 function setMode(mode, text) {
   const wasListening = document.body.className === "mode-listening";
   document.body.className = "mode-" + mode;
-  document.title = TITLES[mode] || "Jarvis";
+  document.title = TITLES[mode] || "Nemos";
   sphere.setMode(mode === "off" ? "idle" : mode);
   if (mode === "listening" || mode === "thinking") sphere.setMood("");   // the answer's mood (#523) belongs to that answer
   if (mode === "listening" && !wasListening) listenStart = Date.now();
@@ -177,7 +177,7 @@ function setMode(mode, text) {
 
 function idle() {
   if (listenMode === "handsfree") return;
-  setHelp(wakeOn() ? "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Espace" : STATUS_IDLE);
+  setHelp(wakeOn() ? "Dis « Nemos » suivi de ta question, ou maintiens Ctrl + Espace" : STATUS_IDLE);
   setMode("off", "");
   setTimeout(startWake, 400);
 }
@@ -203,8 +203,8 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
   div.textContent = text;
   if (role === "assistant" && window.Identity) {
     const it = window.Identity.get(agent || "dialogue");
-    if (it.avatar !== "g:jarvis") { const av = window.Identity.avatarEl(it, 40); av.classList.add("msg-avatar"); div.prepend(av); div.classList.add("has-avatar"); }
-    if (agent && agent !== "dialogue" && agent !== "jarvis") { const who = document.createElement("small"); who.className = "msg-who"; who.dataset.noi18n = ""; who.textContent = it.name; div.prepend(who); }
+    if (it.avatar !== "g:nemos") { const av = window.Identity.avatarEl(it, 40); av.classList.add("msg-avatar"); div.prepend(av); div.classList.add("has-avatar"); }
+    if (agent && agent !== "dialogue" && agent !== "nemos") { const who = document.createElement("small"); who.className = "msg-who"; who.dataset.noi18n = ""; who.textContent = it.name; div.prepend(who); }
   }
   if (via && role === "assistant") {
     const v = document.createElement("small");
@@ -258,7 +258,7 @@ function markLast() {
   if (!bar) return;
   bar.append(btn("Refaire", () => redo(q)), btn("Refaire avec…", (b) => chooseModel(b, q)));
 }
-const DROPPED_DID = "— Échange annulé. Ce que Jarvis a déjà fait (action, souvenir…) n'est pas annulé —";
+const DROPPED_DID = "— Échange annulé. Ce que Nemos a déjà fait (action, souvenir…) n'est pas annulé —";
 // Takes the question, its answer and all that followed out of the conversation. -> true when something had been done.
 function dropExchange(q) {
   const i = session.messages.indexOf(q);
@@ -307,7 +307,7 @@ function startEdit(q) {
 function stopEdit() { editing = null; $("edit-hint").hidden = true; }
 
 // ---- the text being typed survives a reload (#519) ----
-const DRAFT = "jarvis.draft";
+const DRAFT = "nemos.draft";
 function saveDraft() { try { const v = $("text-input").value; if (v.trim()) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); } catch (_) {} }
 function setDraft(text) { const box = $("text-input"); if (!box.value.trim()) { box.value = text; saveDraft(); } }
 function clearDraft() { $("text-input").value = ""; saveDraft(); }
@@ -351,7 +351,7 @@ if (window.Identity) {
 
 let saveTimer = null;
 function persist() {
-  localStorage.setItem("jarvis.currentId", session.id);
+  localStorage.setItem("nemos.currentId", session.id);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     fetch("/api/sessions/" + encodeURIComponent(session.id), {
@@ -376,7 +376,7 @@ function pushMsg(role, text, via, agent, extra) {
 }
 
 async function loadCurrentSession() {
-  const id = localStorage.getItem("jarvis.currentId");
+  const id = localStorage.getItem("nemos.currentId");
   if (!id) return renderSession();
   try {
     const r = await fetch("/api/sessions/" + encodeURIComponent(id));
@@ -394,7 +394,7 @@ function frenchVoices() {
 }
 function pickVoice() {
   const voices = frenchVoices();
-  const saved = localStorage.getItem("jarvis.voice");
+  const saved = localStorage.getItem("nemos.voice");
   const prefs = [(v) => v.name === saved, (v) => /Henri|Remy|Paul|Claude|Thomas/i.test(v.name) && /Natural|Online/i.test(v.name),
     (v) => /Natural|Online/i.test(v.name), (v) => /Google/i.test(v.name), (v) => /Paul/i.test(v.name)];
   for (const p of prefs) {
@@ -437,21 +437,21 @@ function stopSpeaking() {
   setTimeout(() => { try { speechSynthesis.resume(); } catch (_) {} }, 400);   // Otherwise speech synthesis stays paused for the next utterance.
   if (endSpeech) endSpeech();
 }
-let speakOn = localStorage.getItem("jarvis.speak") !== "0";
+let speakOn = localStorage.getItem("nemos.speak") !== "0";
 function setSpeakOn(on) {
   speakOn = on;
-  localStorage.setItem("jarvis.speak", on ? "1" : "0");
+  localStorage.setItem("nemos.speak", on ? "1" : "0");
   $("speak-toggle").checked = on;
-  const btn = $("mute-btn"), label = on ? "Couper la voix de Jarvis" : "Rétablir la voix de Jarvis";
+  const btn = $("mute-btn"), label = on ? "Couper la voix de Nemos" : "Rétablir la voix de Nemos";
   btn.setAttribute("aria-pressed", String(!on));
   btn.title = label;
   btn.setAttribute("aria-label", label);
   if (!on && isSpeaking()) stopSpeaking();
 }
-// Jarvis's voice (#625): the first model of the "Pour te parler" list, through the engine (POST /api/tts). The system
+// Nemos's voice (#625): the first model of the "Pour te parler" list, through the engine (POST /api/tts). The system
 // voice when it heads the list, when it comes next after failures, and whenever the API fails: the answer is still read.
 let apiAudio = null, speakTurn = 0;
-// force: a voice test speaks even when Jarvis is muted. voiceName: an agent's own voice (identity.js), when installed;
+// force: a voice test speaks even when Nemos is muted. voiceName: an agent's own voice (identity.js), when installed;
 // testing one (force + voiceName) always uses the system.
 async function speak(text, force = false, voiceName = "") {
   if (!speakOn && !force) return;
@@ -465,7 +465,7 @@ async function speakApi(text) {
   speakingNow = true;
   let r;
   try {
-    r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ text, language: SPEECH_LOCALE }), signal: AbortSignal.timeout(60000) });
+    r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ text, language: SPEECH_LOCALE }), signal: AbortSignal.timeout(60000) });
   } catch (_) { r = null; }
   if (turn !== speakTurn) { speakingNow = false; return true; }   // cut while the audio was being made
   if (!r || !(r.headers.get("content-type") || "").startsWith("audio/")) {
@@ -531,7 +531,7 @@ function speakSystem(text, force = false, voiceName = "") {
 async function say(text, record = true, via, agent, extra) {
   if (record) pushMsg("assistant", text, via, agent, extra);
   const msg = record ? session.messages[session.messages.length - 1] : null;
-  if (speakOn) setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
+  if (speakOn) setMode("speaking", "Nemos parle… (clique sur la sphère pour l'interrompre)");
   speakingMsg = msg;
   try { await speak(text, false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
 }
@@ -616,7 +616,7 @@ function handleRecError(e, r, retry) {
   return false;
 }
 
-// Dictation engine for push-to-talk. Hands-free and the "Jarvis" wake word stay on Chrome's recognition:
+// Dictation engine for push-to-talk. Hands-free and the "Nemos" wake word stay on Chrome's recognition:
 // they need continuous listening with live results, which a clip sent on release cannot give.
 let sttEngine = "chrome";
 // Chrome first in the dictation list: when its recognition fails (offline, service down), push-to-talk sends
@@ -644,9 +644,9 @@ async function refreshSttEngine() {
 
 let nativeSession = "", nativeUnsubscribe = null;
 function nativeSpeechStart(mode, onEvent) {
-  if (!window.JarvisSpeech) return Promise.resolve(null);
-  nativeUnsubscribe = window.JarvisSpeech.subscribe(onEvent);
-  return window.JarvisSpeech.start(mode).then((result) => {
+  if (!window.NemosSpeech) return Promise.resolve(null);
+  nativeUnsubscribe = window.NemosSpeech.subscribe(onEvent);
+  return window.NemosSpeech.start(mode).then((result) => {
     if (result.error) { if (nativeUnsubscribe) nativeUnsubscribe(); nativeUnsubscribe = null; return null; }
     nativeSession = result.id;
     return result.id;
@@ -657,7 +657,7 @@ function nativeSpeechStop() {
   nativeSession = "";
   if (nativeUnsubscribe) nativeUnsubscribe();
   nativeUnsubscribe = null;
-  if (id && window.JarvisSpeech) window.JarvisSpeech.stop(id);
+  if (id && window.NemosSpeech) window.NemosSpeech.stop(id);
 }
 function nativeSpeechFinish() {
   nativeSession = "";
@@ -692,10 +692,10 @@ const clipRec = {
           if (this.on) this.port.postMessage(ch.slice(0));
           else for (let i = 0; i < ch.length; i++) { this.ring[this.pos++] = ch[i]; if (this.pos === this.ring.length) { this.pos = 0; this.full = true; } }
           return true; } }
-        registerProcessor("jarvis-clip", C);`;
+        registerProcessor("nemos-clip", C);`;
       const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
       try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
-      const node = new AudioWorkletNode(ctx, "jarvis-clip");
+      const node = new AudioWorkletNode(ctx, "nemos-clip");
       node.port.onmessage = (e) => {
         this.chunks.push(e.data);
         if (dictatingToApp()) { let p = 0; for (let i = 0; i < e.data.length; i++) { const a = Math.abs(e.data[i]); if (a > p) p = a; } relayLevel(p); }
@@ -800,7 +800,7 @@ async function transcribeClip(clip) {
     text = String(j.text || "").trim();
     if (!r.ok || j.error) error = j.error || "La reconnaissance vocale n'a pas répondu.";
   } catch (_) {
-    error = "Le serveur de Jarvis ne répond pas.";
+    error = "Le serveur de Nemos ne répond pas.";
   }
   // Kept for the latency figures: clip sent to text ready, in ms.
   console.info("[stt] clip", Math.round(clip.size / 1024), "KB,", Math.round(performance.now() - started), "ms");
@@ -894,7 +894,7 @@ function startNativePTT(dictate) {
     interimEl.textContent = (pttBuffer + " " + pttInterim).trim();
     if (event.type === "interim" || event.type === "final") { sphere.kick(0.5); if (dictatingToApp()) relayLevel(0.2); }
     if (event.type === "error") {
-      const error = T(window.JarvisSpeech.message(event.code));
+      const error = T(window.NemosSpeech.message(event.code));
       nativeSpeechStop(); listenMode = null; addMsg("error", error);
       if (SR) { sttEngine = "chrome"; startPTT(dictate); }
       else finishPTT("", "mic");
@@ -944,7 +944,7 @@ function startPTT(dictate = false) {
   r.onerror = (e) => {
     if (e.error === "network" && sttFallback) {
       chromeDownUntil = Date.now() + CHROME_DOWN_MS;
-      addMsg("error", "La reconnaissance vocale de Chrome ne répond pas : Jarvis passe au modèle suivant de ta liste. Recommence ta phrase.");
+      addMsg("error", "La reconnaissance vocale de Chrome ne répond pas : Nemos passe au modèle suivant de ta liste. Recommence ta phrase.");
       return;
     }
     if (handleRecError(e, r, () => { if (listenMode === "ptt") startPTT(pttDictate); }) && rec === r) rec = null;
@@ -967,7 +967,7 @@ function startPTT(dictate = false) {
 
 function stopPTT() {
   if (listenMode !== "ptt") return;
-  if (nativeSession) { window.JarvisSpeech.stop(nativeSession); return; }
+  if (nativeSession) { window.NemosSpeech.stop(nativeSession); return; }
   listenMode = null;
   if (pttClip) return void stopClipPTT();
   if (rec && rec._started) {
@@ -985,7 +985,7 @@ window.toggleDictation = (el) => {
   startPTT(true);
 };
 
-// The assistant shortcut: Jarvis.exe captured the window it was held on; the spoken question goes with that capture.
+// The assistant shortcut: Nemos.exe captured the window it was held on; the spoken question goes with that capture.
 let pttAssistant = false;
 const dropAssistantShot = () => fetch("/api/screen/drop", { method: "POST" }).catch(() => {});
 
@@ -1044,17 +1044,17 @@ function listenHandsFree() {
         nativeSpeechStop();
         if (isStopPhrase(text)) { if (window.actionsVoiceStop) window.actionsVoiceStop(text); toggleHandsFree(); return; }
         const w = matchAgentName(text);
-        if (w && w.id !== "jarvis") return routeAgentName(w, "mains libres");
+        if (w && w.id !== "nemos") return routeAgentName(w, "mains libres");
         handleUserText(text);
       }
       if (event.type === "error") {
-        const error = T(window.JarvisSpeech.message(event.code));
+        const error = T(window.NemosSpeech.message(event.code));
         nativeSpeechStop();
         if (SR) { addMsg("error", error); sttEngine = "chrome"; listenHandsFree(); }
         else { listenMode = null; setMode("off", error); }
       }
       if (event.type === "stopped" && listenMode === "handsfree" && !busy) { nativeSpeechFinish(); setTimeout(listenHandsFree, 250); }
-    }).then((id) => { if (!id && listenMode === "handsfree") { sttEngine = "chrome"; if (SR) listenHandsFree(); else { listenMode = null; setMode("off", T(window.JarvisSpeech.message("nativeSpeechUnavailable"))); } } });
+    }).then((id) => { if (!id && listenMode === "handsfree") { sttEngine = "chrome"; if (SR) listenHandsFree(); else { listenMode = null; setMode("off", T(window.NemosSpeech.message("nativeSpeechUnavailable"))); } } });
     setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Espace pour arrêter)");
     return;
   }
@@ -1078,9 +1078,9 @@ function listenHandsFree() {
         toggleHandsFree();
         return;
       }
-      // another agent's name opens the sentence (#247); "Jarvis" and the Dialogue's own name go on as before
+      // another agent's name opens the sentence (#247); "Nemos" and the Dialogue's own name go on as before
       const w = matchAgentName(final);
-      if (w && w.id !== "jarvis") return routeAgentName(w, "mains libres");
+      if (w && w.id !== "nemos") return routeAgentName(w, "mains libres");
       handleUserText(final.trim());
     }
   };
@@ -1098,8 +1098,8 @@ function listenHandsFree() {
   setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Espace pour arrêter)");
 }
 
-const WAKE_RE = /\b(?:hey |ok |dis )?(?:jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jar vis|jervis|charvis)\b(.*)$/;
-function wakeOn() { return !!SR && localStorage.getItem("jarvis.wake") === "1"; }
+const WAKE_RE = /\b(?:hey |ok |dis )?(?:nemos+e?|nemo|nemoz|nimos)\b(.*)$/;
+function wakeOn() { return !!SR && localStorage.getItem("nemos.wake") === "1"; }
 function setWakeBadge(on) {
   const b = $("wake-badge");
   if (b) b.hidden = !on;
@@ -1169,7 +1169,7 @@ function startWake() {
 setInterval(startWake, 20000);
 function original(t) {
   const words = t.trim().split(/\s+/);
-  const i = words.findIndex((w) => /^(jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jervis|charvis)$/.test(normalize(w)));
+  const i = words.findIndex((w) => /^(nemos+e?|nemo|nemoz|nimos)$/.test(normalize(w)));
   return (i >= 0 ? words.slice(i + 1) : words).join(" ").replace(/^[,.!?;:\s]+/, "").trim() || t.trim();
 }
 // ---- every agent answers to its name (#247): wake-words.js matches, this routes ----
@@ -1188,16 +1188,16 @@ if (window.AgentPicker) {
   const bar = $("agent-picker-bar");
   if (bar) bar.append(agentPicker.el);
 }
-// One line in jarvis.log: which agent and how, never what was said.
+// One line in nemos.log: which agent and how, never what was said.
 function logAgentName(id, via) {
-  fetch("/api/wake-log", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ agent: id, via }) }).catch(() => {});
+  fetch("/api/wake-log", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ agent: id, via }) }).catch(() => {});
 }
 // via: "nom" (wake listening) or "mains libres" (hands-free mode).
 function routeAgentName(w, via) {
   logAgentName(w.id, via);
   const handsFree = listenMode === "handsfree";
   const again = () => { if (handsFree && listenMode === "handsfree") listenHandsFree(); else idle(); };
-  if (w.id === "jarvis") {   // Jarvis renamed: its new name acts as "Jarvis"
+  if (w.id === "nemos") {   // Nemos renamed: its new name acts as "Nemos"
     if (window.showView) window.showView("dialog");
     if (w.rest) return handleUserText(w.rest);
     return handsFree ? again() : listenOnce();
@@ -1238,7 +1238,7 @@ function listenOnce() {
 }
 
 function unsupported() {
-  setMode("off", "Ce navigateur ne gère pas la voix : ouvre Jarvis dans Google Chrome ou Microsoft Edge.");
+  setMode("off", "Ce navigateur ne gère pas la voix : ouvre Nemos dans Google Chrome ou Microsoft Edge.");
 }
 
 function normalize(t) {
@@ -1259,14 +1259,14 @@ async function newSession({ announce = true } = {}) {
   // the session that ends gets its review, if turned on (learning-ui.js, #221)
   if (session.messages.length && window.reviewSession) window.reviewSession(session.id);
   session = { id: newId(), messages: [] };
-  localStorage.setItem("jarvis.currentId", session.id);
+  localStorage.setItem("nemos.currentId", session.id);
   renderSession();
   addMsg("system", "— Nouvelle session —");
   if (announce) await say("Nouvelle session. Je t'écoute.", false);
 }
 
 let thinking = null, cancelled = false;
-function pauseJarvis() {
+function pauseNemos() {
   if (isSpeaking()) { stopSpeaking(); return true; }
   if (thinking) { cancelled = true; thinking.abort(); return true; }
   return false;
@@ -1289,9 +1289,9 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
   stopRecognition();
   let turn = null;
   try {
-    if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Jarvis" (actions.js)
-    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|jarvis|confirme))*$/.test(normalize(text))
-      || (window.pendingToolConfirm && window.pendingToolConfirm.handover && /^(c est (fait|fini|bon)|j ai fini|continue|reprends)( (continue|tu peux continuer|jarvis|merci))*$/.test(normalize(text)))) {
+    if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Nemos" (actions.js)
+    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|nemos?|confirme))*$/.test(normalize(text))
+      || (window.pendingToolConfirm && window.pendingToolConfirm.handover && /^(c est (fait|fini|bon)|j ai fini|continue|reprends)( (continue|tu peux continuer|nemos?|merci))*$/.test(normalize(text)))) {
       addMsg("user", text);
       await window.pendingToolConfirm(text);
       return;
@@ -1347,16 +1347,16 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     } else {
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
       if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
-      if (reply.openApp && window.AppLaunch) window.AppLaunch.handle(reply.openApp);   // Jarvis opened an app (#313)
+      if (reply.openApp && window.AppLaunch) window.AppLaunch.handle(reply.openApp);   // Nemos opened an app (#313)
       for (const d of reply.delegations || []) if (d.error) addMsg("memo", "Agent indisponible : " + d.name);
       const steps = window.TurnUI.stepsBox(reply);   // the casquette, the agents (#479), what was read or run (#478)
       if (steps) logEl.appendChild(steps);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
-      for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
+      for (const a of reply.actions || []) if (window.handleNemosAction) window.handleNemosAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
       for (const m of reply.memoryRefused || []) addMsg("memo", window.memoryRefusedText(m));
-      if (reply.cut) addMsg("memo", "Conversation trop longue pour ce modèle : Jarvis n'en a lu qu'une partie.");
+      if (reply.cut) addMsg("memo", "Conversation trop longue pour ce modèle : Nemos n'en a lu qu'une partie.");
       // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
       if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
       // done for good, whatever happens to this exchange (#514)
@@ -1364,7 +1364,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
       const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent });
-      // clarifying question (#302): the answer clicked or typed is the next message, sent once Jarvis is free
+      // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {
         const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
         const card = window.AskCard.build(reply.ask, (t) => sendAnswer(t));
@@ -1373,7 +1373,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       }
       // an MCP server is needed but not connected ([[CONNECTER_MCP]], mcp.js): open the settings on click
       if (reply.connect && window.ConnectCard) {
-        // once plugged in, the same question goes again, as soon as Jarvis is free (#345)
+        // once plugged in, the same question goes again, as soon as Nemos is free (#345)
         const again = (n = 0) => (busy && n < 300 ? setTimeout(() => again(n + 1), 200) : handleUserText(text, { agentId: byName }));
         const card = window.ConnectCard.build(reply.connect, () => { openSetup("", "connecteurs"); if (window.loadConnectors) window.loadConnectors(reply.connect.service); }, () => again());
         logEl.appendChild(card);
@@ -1484,7 +1484,7 @@ function connectHotkeys() {
         dictTarget = pickDictTarget();
         break;
       case "dictate-note":
-        // Older Jarvis.exe: the open note.
+        // Older Nemos.exe: the open note.
         dictTarget = "note";
         break;
       case "dictate-start":
@@ -1537,12 +1537,12 @@ function connectHotkeys() {
 sphere.attachDrag($("orb-btn"));
 $("orb-btn").addEventListener("click", () => {
   if (sphere.consumeDrag()) return;
-  if (pauseJarvis()) return;
+  if (pauseNemos()) return;
   toggleHandsFree();
 });
 
 $("composer-mic").addEventListener("click", () => {
-  if (pauseJarvis()) return;
+  if (pauseNemos()) return;
   toggleHandsFree();
 });
 
@@ -1603,13 +1603,13 @@ $("text-form").addEventListener("submit", (e) => {
   if (!v) return;
   sendTyped(v);
 });
-// While Jarvis talks, a message cuts its voice and goes at once; while it thinks, the text waits in the box (#519).
+// While Nemos talks, a message cuts its voice and goes at once; while it thinks, the text waits in the box (#519).
 async function sendTyped(v) {
   if (busy && isSpeaking()) {
     stopSpeaking();
     for (let i = 0; busy && i < 40; i++) await new Promise((ok) => setTimeout(ok, 50));
   }
-  if (busy) return dictToast("Jarvis réfléchit encore : ton texte reste ici, envoie-le dès qu'il a répondu.");
+  if (busy) return dictToast("Nemos réfléchit encore : ton texte reste ici, envoie-le dès qu'il a répondu.");
   if (!$("text-input").value.trim() && !(window.hasAttachments && window.hasAttachments())) return;   // sent meanwhile
   clearDraft();
   handleUserText(v);
@@ -1632,14 +1632,14 @@ $("new-session-btn").addEventListener("click", () => {
 // "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue, same conversation.
 $("shrink-assistant").addEventListener("click", async () => {
   // the small window takes the conversation shown here, written now rather than after persist()'s delay (#442)
-  try { localStorage.setItem("jarvis.assistantHandoff", session.id); } catch (_) {}
+  try { localStorage.setItem("nemos.assistantHandoff", session.id); } catch (_) {}
   clearTimeout(saveTimer);
   if (session.messages.length) {
     await fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }) }).catch(() => {});
   }
   try {
-    const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: "{}" })).json();
-    // no Jarvis.exe (macOS, Linux): the page opens the small window itself
+    const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: "{}" })).json();
+    // no Nemos.exe (macOS, Linux): the page opens the small window itself
     if (r && r.popup) window.open("/assistant.html", "_blank", "width=440,height=640");
   } catch (_) {}
 });
@@ -1691,7 +1691,7 @@ async function showList() {
   if (!sessions.length) {
     const p = document.createElement("p");
     p.className = "empty";
-    p.textContent = all.length ? tr("Aucune conversation avec ces tags.") : tr("Aucune session pour l'instant. Parlez à Jarvis, vos conversations apparaîtront ici.");
+    p.textContent = all.length ? tr("Aucune conversation avec ces tags.") : tr("Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.");
     list.appendChild(p);
     return;
   }
@@ -1922,7 +1922,7 @@ $("detail-resume").addEventListener("click", () => {
   if (!viewing || busy) return;
   persist();
   session = { id: viewing.id, messages: viewing.messages };
-  localStorage.setItem("jarvis.currentId", session.id);
+  localStorage.setItem("nemos.currentId", session.id);
   renderSession();
   addMsg("system", "— Session reprise —");
   closeDrawer();
@@ -1932,7 +1932,7 @@ $("detail-delete").addEventListener("click", async () => {
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
   if (viewing.id === session.id) {
     session = { id: newId(), messages: [] };
-    localStorage.setItem("jarvis.currentId", session.id);
+    localStorage.setItem("nemos.currentId", session.id);
     renderSession();
   }
   viewing = null;
@@ -2039,7 +2039,7 @@ function showSetupSection(name) {
   if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
   for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === name);
-  localStorage.setItem("jarvis.setupSection", name);
+  localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
 }
@@ -2058,7 +2058,7 @@ function openSetup(_msg = "", section = "") {
   refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder();
   if (window.loadConnectors) window.loadConnectors();
   if (window.loadNotify) window.loadNotify();   // phone notifications (#524): the ntfy state may have changed
-  showSetupSection(section || localStorage.getItem("jarvis.setupSection") || "profil");
+  showSetupSection(section || localStorage.getItem("nemos.setupSection") || "profil");
   refreshVoices();
   loadSettings();
 }
@@ -2183,7 +2183,7 @@ async function loadStartup() {
     $("startup-row").hidden = !s.available;
     $("startup-na").hidden = !!s.available;
     const st = await (await fetch("/api/status")).json();
-    $("about-version").textContent = "Jarvis " + (st.version || "") + " · assistant vocal gratuit, tes données restent sur ton PC.";
+    $("about-version").textContent = "Nemos " + (st.version || "") + " · assistant vocal gratuit, tes données restent sur ton PC.";
     $("startup-check").checked = !!s.enabled;
   } catch (_) {}
 }
@@ -2206,7 +2206,7 @@ async function saveNotesFolder(dir) {
     if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
     showNotesFolder(r, r.moved || r.skipped ? "✓ Dossier enregistré · " + r.moved + " note(s) déplacée(s)" + (r.skipped ? ", " + r.skipped + " laissée(s) à l'ancien endroit" : "") : "✓ Dossier enregistré.");
     if (window.showHome && !$("notes").hidden && $("note-view").hidden) window.showHome();   // the notes list may have moved
-  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 }
 $("notes-dir-save").addEventListener("click", () => {
   const dir = $("notes-dir").value.trim();
@@ -2215,10 +2215,10 @@ $("notes-dir-save").addEventListener("click", () => {
   saveNotesFolder(dir);
 });
 $("notes-dir-reset").addEventListener("click", () => saveNotesFolder(""));
-// Settings > General > Disk space (#409): what Jarvis keeps on the computer, per category
+// Settings > General > Disk space (#409): what Nemos keeps on the computer, per category
 const DISK_LABELS = {
   app: "L'application", whisper: "Transcription locale (modèle Whisper)", notes: "Tes notes de réunion",
-  browser: "Profil du navigateur de la fenêtre Jarvis", data: "Réglages, historique et journaux", installers: "Anciens installeurs de mise à jour",
+  browser: "Profil du navigateur de la fenêtre Nemos", data: "Réglages, historique et journaux", installers: "Anciens installeurs de mise à jour",
 };
 function fmtBytes(n) {
   const [v, unit] = n >= 1e9 ? [n / 1e9, "gigabyte"] : n >= 1e6 ? [n / 1e6, "megabyte"] : [Math.max(n, 0) / 1e3, "kilobyte"];
@@ -2242,7 +2242,7 @@ $("disk-usage-btn").addEventListener("click", async () => {
   const msg = $("disk-usage-msg");
   msg.className = "ok-msg"; msg.textContent = "Calcul en cours…";
   try { showDiskUsage(await (await fetch("/api/disk-usage", { signal: AbortSignal.timeout(60000) })).json()); msg.textContent = ""; }
-  catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+  catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 });
 $("disk-clean-btn").addEventListener("click", async () => {
   const msg = $("disk-usage-msg");
@@ -2250,18 +2250,18 @@ $("disk-clean-btn").addEventListener("click", async () => {
     const r = await (await fetch("/api/disk-usage/clean", { method: "POST", signal: AbortSignal.timeout(60000) })).json();
     showDiskUsage(r);
     msg.className = "ok-msg"; msg.textContent = "✓ Anciens installeurs supprimés.";
-  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 });
 $("notes-dir-open").addEventListener("click", () => { fetch("/api/notes-folder/open", { method: "POST" }).catch(() => {}); });
 $("notes-dir-pick").addEventListener("click", async () => {
   const msg = $("notes-dir-msg");
   msg.className = "ok-msg"; msg.textContent = "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…";
   try {
-    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Jarvis doit-il enregistrer tes notes ?") }) })).json();
+    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Nemos doit-il enregistrer tes notes ?") }) })).json();
     if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("notes-dir").focus(); return; }
     msg.textContent = "";
     if (r.dir) { $("notes-dir").value = r.dir; saveNotesFolder(r.dir); }
-  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 });
 // language: kept by the engine (for answers and notes) and in this browser (for the interface)
 async function loadLanguage() {
@@ -2269,15 +2269,15 @@ async function loadLanguage() {
     const s = await (await fetch("/api/settings")).json();
     const l = Object.prototype.hasOwnProperty.call(LANGS, s.language) ? s.language : "fr";
     $("set-language").value = l;
-    if (l !== LANG) { localStorage.setItem("jarvis.lang", l); location.reload(); }
+    if (l !== LANG) { localStorage.setItem("nemos.lang", l); location.reload(); }
   } catch (_) { $("set-language").value = LANG; }
 }
 $("set-language").addEventListener("change", async (e) => {
   const l = Object.prototype.hasOwnProperty.call(LANGS, e.target.value) ? e.target.value : "fr";
   try {
     await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: l }) });
-    localStorage.setItem("jarvis.lang", l);
-    localStorage.removeItem("jarvis.voice");
+    localStorage.setItem("nemos.lang", l);
+    localStorage.removeItem("nemos.voice");
     location.reload();
   } catch (_) { e.target.value = LANG; }
 });
@@ -2292,7 +2292,7 @@ $("setup-close").addEventListener("click", () => { $("setup").hidden = true; });
 $("setup-x").addEventListener("click", () => { $("setup").hidden = true; });
 
 let agendaData = { configured: false, events: [], error: "" };
-const dismissedMeetings = new Set(JSON.parse(localStorage.getItem("jarvis.rdvIgnores") || "[]"));
+const dismissedMeetings = new Set(JSON.parse(localStorage.getItem("nemos.rdvIgnores") || "[]"));
 const tFmt = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 
 async function loadAgenda(force = false) {
@@ -2326,7 +2326,7 @@ function checkMeetingStart() {
 $("meeting-dismiss").addEventListener("click", () => {
   if (!bannerEvent) return;
   dismissedMeetings.add(bannerEvent.id);
-  localStorage.setItem("jarvis.rdvIgnores", JSON.stringify([...dismissedMeetings].slice(-100)));
+  localStorage.setItem("nemos.rdvIgnores", JSON.stringify([...dismissedMeetings].slice(-100)));
   checkMeetingStart();
 });
 
@@ -2336,7 +2336,7 @@ function refreshAgendaState() {
   $("agenda-remove").hidden = false;
   st.textContent = agendaData.error
     ? "Agenda relié, mais illisible pour l'instant : " + agendaData.error
-    : `Agenda relié : ${agendaData.events.length} rendez-vous sur les 15 prochains jours. Jarvis peut répondre à tes questions sur ton agenda.`;
+    : `Agenda relié : ${agendaData.events.length} rendez-vous sur les 15 prochains jours. Nemos peut répondre à tes questions sur ton agenda.`;
 }
 
 $("agenda-form").addEventListener("submit", async (e) => {
@@ -2357,11 +2357,11 @@ $("agenda-form").addEventListener("submit", async (e) => {
       await loadAgenda();
     } else $("agenda-msg").textContent = r.error || "Impossible de lire cet agenda.";
   } catch (_) {
-    $("agenda-msg").textContent = "Impossible de joindre le moteur de Jarvis.";
+    $("agenda-msg").textContent = "Impossible de joindre le moteur de Nemos.";
   }
 });
 $("agenda-remove").addEventListener("click", async () => {
-  if (!confirm("Retirer l'agenda de Jarvis ?")) return;
+  if (!confirm("Retirer l'agenda de Nemos ?")) return;
   await fetch("/api/agenda/url", { method: "DELETE" }).catch(() => {});
   await loadAgenda();
 });
@@ -2371,17 +2371,17 @@ setInterval(() => loadAgenda(), 60000);
 
 
 $("voice-select").addEventListener("change", (e) => {
-  localStorage.setItem("jarvis.voice", e.target.value);
+  localStorage.setItem("nemos.voice", e.target.value);
   voice = pickVoice();
 });
-$("wake-toggle").checked = localStorage.getItem("jarvis.wake") === "1";
+$("wake-toggle").checked = localStorage.getItem("nemos.wake") === "1";
 $("wake-toggle").addEventListener("change", (e) => {
-  localStorage.setItem("jarvis.wake", e.target.checked ? "1" : "0");
+  localStorage.setItem("nemos.wake", e.target.checked ? "1" : "0");
   if (e.target.checked) { if (!busy && !listenMode) idle(); }
   else { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); if (!busy && !listenMode) idle(); }
 });
 // the voice chosen in this menu is a system voice: tried as such, whatever heads the "Pour te parler" list
-$("voice-test").addEventListener("click", () => speakSystem((window.tr || String)("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi."), true));
+$("voice-test").addEventListener("click", () => speakSystem((window.tr || String)("Salut ! C'est Nemos. Je suis là si tu as besoin de moi."), true));
 $("mute-btn").addEventListener("click", () => setSpeakOn(!speakOn));
 $("speak-toggle").addEventListener("change", (e) => setSpeakOn(e.target.checked));
 setSpeakOn(speakOn);
@@ -2397,7 +2397,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 // a fresh install gets the guided first launch (welcome.js) instead of the bare settings;
 // once the guide is done (or tried without a key, #585), the AI settings no longer open by themselves
 refreshKeyState().then((has) => {
-  if (!has && localStorage.getItem("jarvis.welcome") === "done" && localStorage.getItem("jarvis.tried") !== "1") openSetup("", "ia");
+  if (!has && localStorage.getItem("nemos.welcome") === "done" && localStorage.getItem("nemos.tried") !== "1") openSetup("", "ia");
 });
 if (!SR) unsupported(); else idle();
 
@@ -2451,7 +2451,7 @@ async function saveFocusSettings() {
   const r = await fetch("/api/focus/settings", {
     method: "PUT", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ defaultMinutes: focusDefault, durations: focusDurations, distractions: $("set-focus-distract").value }),
-  }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
+  }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Nemos." }));
   $("set-focus-msg").className = r.error ? "warn" : "ok-msg";
   $("set-focus-msg").textContent = r.error || "✓ Enregistré";
   if (!r.error) setTimeout(() => { $("set-focus-msg").textContent = ""; }, 2500);
@@ -2460,7 +2460,7 @@ async function saveFocusSettings() {
 $("set-focus-distract").addEventListener("change", saveFocusSettings);
 loadFocusSettings();
 
-// ---- a new version of Jarvis is out (issue #20) ----
+// ---- a new version of Nemos is out (issue #20) ----
 // The server asks GitHub (at startup, then every 12 hours) and caches the answer; the page only reads it.
 let updateInfo = null;
 // The Settings > Updates button follows availability only; the discreet "Mises à jour" chip (issue #65)
@@ -2567,7 +2567,7 @@ async function performUpdate() {
   const msg = "Téléchargement de la mise à jour…";
   $("update-msg").textContent = msg;
   $("update-msg-settings").textContent = msg;
-  const r = await fetch("/api/update/install", { method: "POST" }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
+  const r = await fetch("/api/update/install", { method: "POST" }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Nemos." }));
   if (r.error) {
     $("update-msg").textContent = r.error;
     $("update-msg-settings").textContent = r.error;
@@ -2579,7 +2579,7 @@ async function performUpdate() {
     u.oneClick = false;   // next click: the release page
     return;
   }
-  const msg2 = "L'installation s'ouvre : suis ses étapes, Jarvis redémarre tout seul.";
+  const msg2 = "L'installation s'ouvre : suis ses étapes, Nemos redémarre tout seul.";
   $("update-msg").textContent = msg2;
   $("update-msg-settings").textContent = msg2;
 }
@@ -2602,7 +2602,7 @@ async function loadUpdateSettings() {
   try {
     const u = await (await fetch("/api/update")).json();
     $("update-check").checked = !!u.enabled;
-    $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : u.checkedAt ? "✓ Jarvis est à jour." : "";
+    $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : u.checkedAt ? "✓ Nemos est à jour." : "";
     $("update-install").hidden = !u.available || !u.latest;
     showUpdateInfo(u);
   } catch (_) {}
@@ -2628,7 +2628,7 @@ $("update-now").addEventListener("click", async () => {
     $("update-state").textContent = "Impossible de vérifier pour l'instant (pas de connexion ?).";
     $("update-install").hidden = true;
   } else {
-    $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : "✓ Jarvis est à jour.";
+    $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : "✓ Nemos est à jour.";
     $("update-install").hidden = !u.available || !u.latest;
   }
   showUpdateInfo(u);

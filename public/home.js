@@ -5,11 +5,11 @@
   const T = (s) => (window.tr ? window.tr(s) : s);
   const CARDS = [
     { id: "reunion", tab: "view-notes", name: "Réunion", text: "Enregistre tes réunions et retrouve la transcription et des notes claires." },
-    { id: "dialogue", tab: "view-dialog", name: "Dialogue", text: "Parle à Jarvis ou écris-lui : il répond et agit pour toi." },
+    { id: "dialogue", tab: "view-dialog", name: "Dialogue", text: "Parle à Nemos ou écris-lui : il répond et agit pour toi." },
     { id: "focus", tab: "focus-btn", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
     { id: "assistant", tab: "home-btn", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon." },
-    { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes." },
-    { id: "code", tab: "view-code", name: "Code", text: "Discute avec ton outil de code (Claude Code, Codex, OpenCode…) dans tes dossiers, sans quitter Jarvis." },
+    { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Nemos écrit et nettoie ce que tu dictes." },
+    { id: "code", tab: "view-code", name: "Code", text: "Discute avec ton outil de code (Claude Code, Codex, OpenCode…) dans tes dossiers, sans quitter Nemos." },
   ];
   const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const sec = document.createElement("section");
@@ -90,9 +90,9 @@
       }));
     }
     if (I) {
-      const jarvis = I.get("jarvis");
-      agentsGrid.appendChild(card({ face: I.avatarEl(jarvis, 48), name: jarvis.name, text: jarvis.personality || T("Assistant personnel"), mine: true,
-        open: () => window.showView("dialog"), edit: () => I.edit("jarvis"), editLabel: T("Modifier l'agent") }));
+      const nemos = I.get("nemos");
+      agentsGrid.appendChild(card({ face: I.avatarEl(nemos, 48), name: nemos.name, text: nemos.personality || T("Assistant personnel"), mine: true,
+        open: () => window.showView("dialog"), edit: () => I.edit("nemos"), editLabel: T("Modifier l'agent") }));
     }
     for (const a of (I ? I.list().agents : [])) {
       const attended = a.triggers.some((t) => t.type === "manual" || t.type === "shortcut");
@@ -114,12 +114,12 @@
     renderSkills();
   }
   function renderSkills() { if (window.refreshCasquettes) window.refreshCasquettes(); }
-  // The Assistant (#251): the desktop host captures the window used before Jarvis and opens the Assistant's window;
+  // The Assistant (#251): the desktop host captures the window used before Nemos and opens the Assistant's window;
   // in a plain browser a popup, where the user captures the screen. question: words said after its name (#247).
   window.openAssistant = async (question) => {
-    const r = await fetch("/api/assistant/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ question: question || "" }) }).then((x) => x.json()).catch(() => ({}));
+    const r = await fetch("/api/assistant/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ question: question || "" }) }).then((x) => x.json()).catch(() => ({}));
     if (r.error) alert(r.error);
-    else if (r.popup) window.open("/assistant.html", "jarvis-assistant", "popup,width=440,height=640");
+    else if (r.popup) window.open("/assistant.html", "nemos-assistant", "popup,width=440,height=640");
   };
   render();
   if (window.Identity) window.Identity.onChange(render);

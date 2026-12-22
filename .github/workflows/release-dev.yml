@@ -68,7 +68,7 @@ jobs:
           const version = process.env.VERSION;
           const replacements = [
             ['package.json', /("version"\s*:\s*")[^"]+(")/, `$1${version}$2`],
-            ['rust/crates/jarvis-tauri/tauri.conf.json', /("version"\s*:\s*")[^"]+(")/, `$1${version}$2`],
+            ['rust/crates/nemos-tauri/tauri.conf.json', /("version"\s*:\s*")[^"]+(")/, `$1${version}$2`],
             ['rust/Cargo.toml', /(\[workspace\.package\][\s\S]*?version = ")[^"]+(")/, `$1${version}$2`],
           ];
           for (const [file, pattern, replacement] of replacements) {
@@ -78,13 +78,13 @@ jobs:
           }
           // the locks pin the version of each workspace crate: keep them in step, or --locked fails
           const lockNames = {
-            'rust/Cargo.lock': ['jarvis-core', 'jarvis-http', 'jarvis-server'],
-            'rust/crates/jarvis-tauri/Cargo.lock': ['jarvis-core', 'jarvis-http'],
+            'rust/Cargo.lock': ['nemos-core', 'nemos-http', 'nemos-server'],
+            'rust/crates/nemos-tauri/Cargo.lock': ['nemos-core', 'nemos-http'],
           };
           for (const [lockFile, names] of Object.entries(lockNames)) {
             const lock = fs.readFileSync(lockFile, 'utf8');
             const bumped = lock.replace(
-              /(\[\[package\]\]\nname = "jarvis-(?:core|http|server)"\nversion = ")[^"]+(")/g,
+              /(\[\[package\]\]\nname = "nemos-(?:core|http|server)"\nversion = ")[^"]+(")/g,
               `$1${version}$2`,
             );
             for (const name of names) {
@@ -97,7 +97,7 @@ jobs:
           NODE
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add package.json rust/Cargo.toml rust/Cargo.lock rust/crates/jarvis-tauri/tauri.conf.json rust/crates/jarvis-tauri/Cargo.lock
+          git add package.json rust/Cargo.toml rust/Cargo.lock rust/crates/nemos-tauri/tauri.conf.json rust/crates/nemos-tauri/Cargo.lock
           # nothing to commit: an earlier attempt stopped after this step
           git diff --cached --quiet || git commit -m "chore(release): $version"
           git push origin HEAD:dev
@@ -140,7 +140,7 @@ jobs:
           # GitHub closes an issue only when the PR that says "Closes #n" lands on main; feature PRs land on dev,
           # so this release PR repeats their closing keywords
           closes=$(for n in $prs; do gh pr view "$n" --json body --jq '.body // ""' 2>/dev/null || true; done \
-            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(jarvis-la-suite/jarvis)?#[0-9]+' \
+            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(nemos-suite/nemos-desktop)?#[0-9]+' \
             | grep -oE '[0-9]+$' | sort -nu || true)
           {
             printf 'Automated release of dev commit %s (version %s). CI passed on the exact dev commit.\n\n' "$DEV_SHA" "$VERSION"
@@ -193,7 +193,7 @@ jobs:
           fi
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git tag -a "v$VERSION" "$merge_sha" -m "Jarvis $VERSION"
+          git tag -a "v$VERSION" "$merge_sha" -m "Nemos $VERSION"
           git push origin "refs/tags/v$VERSION"
           gh workflow run release.yml --ref "v$VERSION" -f publish=true
 

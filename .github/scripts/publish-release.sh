@@ -3,20 +3,20 @@
 #   publish-release.sh create <tag>   Windows and Linux installers, plus the .dmg the CI tested (dist/,
 #                                   #487) or, without it, the one of the latest release
 #   publish-release.sh macos <tag>    replace that .dmg with the one just built
-# The links releases/latest/download/Jarvis-macOS.dmg must never break: every release holds a file with that name.
+# The links releases/latest/download/Nemos-Desktop-macOS.dmg must never break: every release holds a file with that name.
 # A reused .dmg carries its version in the asset label, which updater.js reads before offering an update on a Mac.
 set -eu
 
 ACTION=${1:?Usage: publish-release.sh create|macos <tag>}
 TAG=${2:?Usage: publish-release.sh create|macos <tag>}
-DMG=Jarvis-macOS.dmg
+DMG=Nemos-Desktop-macOS.dmg
 NOTE="> **macOS :**"
 
 case "$ACTION" in
 create)
-  set -- dist/Jarvis-Setup.exe dist/Jarvis-Linux-x64.deb
+  set -- dist/Nemos-Desktop-Setup.exe dist/Nemos-Desktop-Linux-x64.deb
   # GitHub's arm64 machines may be missing: the release then ships x64 only
-  if [ -f dist/Jarvis-Linux-arm64.deb ]; then set -- "$@" dist/Jarvis-Linux-arm64.deb; fi
+  if [ -f dist/Nemos-Desktop-Linux-arm64.deb ]; then set -- "$@" dist/Nemos-Desktop-Linux-arm64.deb; fi
   notes=""
   prev=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
   if [ -f "dist/$DMG" ]; then
@@ -45,7 +45,7 @@ macos)
   gh release upload "$TAG" "dist/$DMG" --clobber
   # The .dmg of this release replaced the reused one: rewrite its line in the checksums file (#586).
   gh release download "$TAG" --pattern SHA256SUMS.txt --dir dist --clobber >/dev/null 2>&1 || true
-  grep -vF "  $DMG" dist/SHA256SUMS.txt >dist/SHA256SUMS.tmp 2>/dev/null || : >dist/SHA256SUMS.tmp
+  grep -vF -e "  $DMG" dist/SHA256SUMS.txt >dist/SHA256SUMS.tmp 2>/dev/null || : >dist/SHA256SUMS.tmp
   (cd dist && sha256sum "$DMG") >>dist/SHA256SUMS.tmp
   mv dist/SHA256SUMS.tmp dist/SHA256SUMS.txt
   gh release upload "$TAG" dist/SHA256SUMS.txt --clobber

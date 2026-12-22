@@ -1,4 +1,4 @@
-// Agent identities: the name, avatar, personality and voice of every agent, built-in (Jarvis)
+// Agent identities: the name, avatar, personality and voice of every agent, built-in (Nemos)
 // or added (agents.json). One store fed by GET /api/agents, read by the home page, the Dialogue bubbles,
 // the agents window and the voice. The built-in ones are saved through PUT /api/agents/<id>/identity.
 (() => {
@@ -10,7 +10,7 @@
   // Small line drawings, no image file: they take the theme's colours (currentColor).
   const S = (body) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + "</svg>";
   const AVATARS = {
-    jarvis: "",   // the app icon itself
+    nemos: "",   // the app icon itself
     orbe: S('<circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4a12 12 0 0 1 0 16"/><path d="M12 4a12 12 0 0 0 0 16"/>'),
     onde: S('<path d="M3 12h2"/><path d="M7 8v8"/><path d="M11 5v14"/><path d="M15 9v6"/><path d="M19 11v2"/>'),
     plume: S('<path d="M20 4c-6 0-12 4-13 13l-3 3"/><path d="M20 4c0 7-5 12-13 13"/><path d="M9 15l5-5"/>'),
@@ -33,18 +33,18 @@
   }
   async function load() {
     try {
-      const r = await fetch("/api/agents", { headers: { "X-Jarvis": "1" } });
+      const r = await fetch("/api/agents", { headers: { "X-Nemos": "1" } });
       set(await r.json());
     } catch (_) {}
   }
   // { id, name, avatar, icon, voice, role?, fields?, builtin } of a built-in or added agent; the Dialogue when unknown.
   function get(id) {
-    if (!id || id === "dialogue") id = "jarvis";   // Jarvis's id before #309
+    if (!id || id === "dialogue") id = "nemos";   // Nemos's id before #309
     const b = data.builtin.find((x) => x.id === id);
     if (b) return b;
     const a = data.agents.find((x) => x.id === id);
     if (a) return { ...a, fields: ["name", "avatar", "personality", "voice"], builtin: false };
-    return data.builtin.find((x) => x.id === "jarvis") || { id: "jarvis", name: "Jarvis", avatar: "g:jarvis", voice: "", builtin: true };
+    return data.builtin.find((x) => x.id === "nemos") || { id: "nemos", name: "Nemos", avatar: "g:nemos", voice: "", builtin: true };
   }
   const voiceFor = (id) => (get(id).voice || "");
 
@@ -52,7 +52,7 @@
     const s = el("span", "avatar");
     if (size) { s.style.width = s.style.height = size + "px"; s.style.fontSize = Math.round(size * 0.5) + "px"; }
     const v = (it && it.avatar) || "";
-    if (v === "g:jarvis") { const img = el("img"); img.src = "/icon-192.png"; img.alt = ""; s.classList.add("avatar-app"); s.append(img); }
+    if (v === "g:nemos") { const img = el("img"); img.src = "/icon-192.png"; img.alt = ""; s.classList.add("avatar-app"); s.append(img); }
     else if (v.startsWith("g:") && AVATARS[v.slice(2)]) s.innerHTML = AVATARS[v.slice(2)];
     else if (v.startsWith("data:image/")) { const img = el("img"); img.src = v; img.alt = ""; s.classList.add("avatar-photo"); s.append(img); }
     else { s.dataset.noi18n = ""; s.textContent = (it && it.icon) || ((it && it.name) || "?").slice(0, 1).toUpperCase(); }
@@ -204,8 +204,8 @@
       save.disabled = reset.disabled = true;
       let res;
       try {
-        res = await (await fetch("/api/agents/" + id + "/identity", { method: "PUT", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify(body) })).json();
-      } catch (_) { res = { error: "Impossible de joindre le moteur de Jarvis." }; }
+        res = await (await fetch("/api/agents/" + id + "/identity", { method: "PUT", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify(body) })).json();
+      } catch (_) { res = { error: "Impossible de joindre le moteur de Nemos." }; }
       save.disabled = reset.disabled = false;
       if (res.error) { msg.textContent = res.error; return; }
       set(res);

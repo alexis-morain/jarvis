@@ -1,4 +1,4 @@
-// Settings > Profil et mémoire: what Jarvis remembers (memory.js, #216), by category, with what is archived and why,
+// Settings > Profil et mémoire: what Nemos remembers (memory.js, #216), by category, with what is archived and why,
 // and the actions on each memory: category, agent, pin, archive, put back, delete (#495, #499).
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -73,11 +73,11 @@
       tools.append(who);
     }
     if (!m.blocked) {
-      if (m.archived) tools.append(btn(T("Remettre"), T("Remettre ce souvenir dans ce que Jarvis utilise"), () => act("POST", m.id, null, "/restore")));
+      if (m.archived) tools.append(btn(T("Remettre"), T("Remettre ce souvenir dans ce que Nemos utilise"), () => act("POST", m.id, null, "/restore")));
       else {
         const pin = btn(T(m.pin ? "Détacher" : "Épingler"), T("Un souvenir épinglé n'est jamais archivé pour faire de la place"), () => act("PUT", m.id, { pin: !m.pin }));
         pin.setAttribute("aria-pressed", String(m.pin));
-        tools.append(pin, btn(T("Archiver"), T("Garder ce souvenir ici sans que Jarvis s'en serve"), () => act("PUT", m.id, { archived: true })));
+        tools.append(pin, btn(T("Archiver"), T("Garder ce souvenir ici sans que Nemos s'en serve"), () => act("PUT", m.id, { archived: true })));
       }
     }
     tools.append(btn("✕", T("Supprimer définitivement ce souvenir"), () => act("DELETE", m.id), "memory-del"));
@@ -141,7 +141,7 @@
     reload();
   });
   $("memory-clear").addEventListener("click", async () => {
-    if (!confirm(T("Effacer tout ce que Jarvis a retenu ?"))) return;
+    if (!confirm(T("Effacer tout ce que Nemos a retenu ?"))) return;
     await request("DELETE", "/api/memories");
     reload();
   });

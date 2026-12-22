@@ -17,11 +17,11 @@
   };
   // The three groups of the "Ajouter une IA" menu (#565).
   const MENU_GROUPS = [
-    { title: "Tu as un abonnement ?", note: "Jarvis passe par le CLI déjà connecté sur ton ordinateur, sans clé API.", ids: ["claude-sub", "openai-sub"] },
+    { title: "Tu as un abonnement ?", note: "Nemos passe par le CLI déjà connecté sur ton ordinateur, sans clé API.", ids: ["claude-sub", "openai-sub"] },
     { title: "Tu as une clé API ?", ids: ["gemini", "openai", "anthropic", "mistral", "groq", "openrouter"] },
     { title: "Sur ton ordinateur et tes services", ids: ["ollama", "whisper", "custom"] },
   ];
-  // Not in the menu: Chrome's speech recognition (dictation) and whisper.cpp run by Jarvis on this PC.
+  // Not in the menu: Chrome's speech recognition (dictation) and whisper.cpp run by Nemos on this PC.
   const BUILTIN = {
     chrome: { name: "Chrome", short: "Chrome", logo: "chrome", zone: "google", who: "Google" },
     local: { name: "Ce PC", short: "Ce PC", logo: "pc", zone: "local" },

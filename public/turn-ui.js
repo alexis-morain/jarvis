@@ -1,4 +1,4 @@
-// One question and its answer, for the Dialogue (app.js) and the Assistant (assistant-ui.js): the steps shown while Jarvis
+// One question and its answer, for the Dialogue (app.js) and the Assistant (assistant-ui.js): the steps shown while Nemos
 // works, then folded above the answer (#520); "Ce qui a été envoyé" under it (#522); a thread that does not move while the
 // user reads higher up (#521).
 (() => {
@@ -43,7 +43,7 @@
     } catch (_) {}
     return turn;
   }
-  const noAnswer = (turn) => (turn.model ? `${turn.model} ne répond pas pour le moment. Réessaie dans un instant.` : "Jarvis n'a pas reçu de réponse de l'IA. Réessaie dans un instant.");
+  const noAnswer = (turn) => (turn.model ? `${turn.model} ne répond pas pour le moment. Réessaie dans un instant.` : "Nemos n'a pas reçu de réponse de l'IA. Réessaie dans un instant.");
 
   // What was read, run or handed over, folded above the answer.
   function stepsBox(reply) {
@@ -52,7 +52,7 @@
     for (const d of reply.delegations || []) if (!d.error) lines.push("Confié à l'agent : " + d.name);
     for (const r of reply.reads || []) lines.push((r.kind === "commande" ? "Lancé : " : "Lu : ") + r.label);
     if (!lines.length) return null;
-    const box = el("details", "msg steps-box"), head = el("summary", "", T("Ce que Jarvis a fait") + ` (${lines.length})`), ul = el("ul");
+    const box = el("details", "msg steps-box"), head = el("summary", "", T("Ce que Nemos a fait") + ` (${lines.length})`), ul = el("ul");
     for (const l of lines) ul.append(el("li", "", T(l)));
     box.dataset.noi18n = "";
     box.append(head, ul);
@@ -65,7 +65,7 @@
     return linkBtn("Ce qui a été envoyé", async (b) => {
       if (panel) { panel.remove(); panel = null; b.setAttribute("aria-expanded", "false"); return; }
       let s;
-      try { s = await (await fetch("/api/sent/" + id, { headers: { "X-Jarvis": "1" } })).json(); } catch (_) { s = { error: "Jarvis ne répond pas : relance-le depuis le menu Démarrer." }; }
+      try { s = await (await fetch("/api/sent/" + id, { headers: { "X-Nemos": "1" } })).json(); } catch (_) { s = { error: "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
       panel = el("div", "sent-box");
       panel.dataset.noi18n = "";
       const num = (n) => n.toLocaleString(window.LOCALE) + " " + T("caractères");
@@ -77,7 +77,7 @@
           d.append(el("summary", "", `${T(x.name)} · ${num(x.size)}`), el("pre", "", x.text));
           panel.append(d);
         }
-        panel.append(el("p", "muted small", T("Gardé en mémoire seulement, jusqu'à la fermeture de Jarvis. Tes clés sont masquées.")));
+        panel.append(el("p", "muted small", T("Gardé en mémoire seulement, jusqu'à la fermeture de Nemos. Tes clés sont masquées.")));
       }
       b.setAttribute("aria-expanded", "true");
       b.closest(".msg-acts").after(panel);

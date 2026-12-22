@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key><string>Nemos listens to your microphone when you dictate, use hands-free mode or record a meeting.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Nemos uses Apple speech recognition to turn your speech into text.</string>
+  <key>NSScreenCaptureUsageDescription</key><string>Nemos records the computer's sound during a meeting, and looks at a window when you ask it to.</string>
+</dict>
+</plist>

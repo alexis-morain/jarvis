@@ -1,11 +1,11 @@
-// The Assistant's window (#251): a small chat about the window captured by Ctrl + click on the sphere (Jarvis.exe,
+// The Assistant's window (#251): a small chat about the window captured by Ctrl + click on the sphere (Nemos.exe,
 // installer/Assistant.cs). The capture lives on the server (window-context.js); this page asks questions, shows the
 // draft between [[BROUILLON]] tags, copies it, or has it typed in the window through computer control, once confirmed.
 (function () {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
-  const H = { "Content-Type": "application/json", "X-Jarvis": "1" };
-  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Jarvis ne répond pas : relance-le depuis le menu Démarrer." }));
+  const H = { "Content-Type": "application/json", "X-Nemos": "1" };
+  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Nemos ne répond pas : relance-le depuis le menu Démarrer." }));
   const log = $("asst-log");
   let history = [], session = newSession(), at = 0, busy = false, state = { ready: false }, pendingCard = null;
 
@@ -29,7 +29,7 @@
   function identity() {
     const I = window.Identity;
     if (!I) return;
-    const it = I.get(agentPicker ? agentPicker.value : "jarvis");
+    const it = I.get(agentPicker ? agentPicker.value : "nemos");
     $("asst-name").textContent = it.name;
     const box = $("asst-avatar");
     box.innerHTML = "";
@@ -68,7 +68,7 @@
 
   async function refresh() {
     let s;
-    try { s = await (await fetch("/api/assistant/state", { headers: { "X-Jarvis": "1" } })).json(); } catch (_) { return; }
+    try { s = await (await fetch("/api/assistant/state", { headers: { "X-Nemos": "1" } })).json(); } catch (_) { return; }
     // a new capture starts a new conversation
     if (s.ready && s.at !== at) {
       if (at) { log.innerHTML = ""; history = []; session = newSession(); hideCard(); note(T("Nouvelle fenêtre capturée.")); }
@@ -119,7 +119,7 @@
     return d;
   }
 
-  // Every model of the list out of its limits (#304): a link to Réglages > Choix des modèles, in Jarvis's main window.
+  // Every model of the list out of its limits (#304): a link to Réglages > Choix des modèles, in Nemos's main window.
   function sayOutOfLimits(msg) {
     const d = say("error", T(msg));
     const a = el("a", "", T("Ouvrir les réglages de l'IA"));
@@ -155,7 +155,7 @@
 
   // ---- model and agent (#311): the model is kept in reglages.json, the agent for this window only;
   // the skills it wears come with it (GET /api/assistant/options?agentId=) ----
-  const H_GET = { headers: { "X-Jarvis": "1" } };
+  const H_GET = { headers: { "X-Nemos": "1" } };
   const agentPicker = window.AgentPicker && $("asst-agent") ? window.AgentPicker({
     app: "assistant",
     onChange: () => { identity(); loadOptions(); },
@@ -195,7 +195,7 @@
     // a mission (#529) may take up to 2 minutes of actions plus the model's answers: wait longer than the Dialogue
     const stop = AbortSignal.timeout(240000);
     try { r = await (await fetch("/api/assistant/chat", { method: "POST", headers: H, signal: stop, body: JSON.stringify({ history, session, turn: turn.id, agentId: agentPicker ? agentPicker.value : "" }) })).json(); }
-    catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Jarvis ne répond pas : relance-le depuis le menu Démarrer." }; }
+    catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
     turn.close();
     wait.remove();
     busy = false;
@@ -221,7 +221,7 @@
     for (const m of r.forgotten || []) note(T("Oublié : " + m));
     for (const m of r.memoryRefused || []) note(T(window.memoryRefusedText(m)));
     window.showLearning(r, log);
-    if (r.otherActions) note(T("Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis."));
+    if (r.otherActions) note(T("Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Nemos."));
     // The main window owns connector settings, so the button brings it forward.
     if (r.connect && window.ConnectCard) log.append(window.ConnectCard.build(r.connect, async () => {
       const result = await post("/api/assistant/settings", {});
@@ -234,13 +234,13 @@
   }
 
   const input = $("asst-input");
-  // the text waits in the box while Jarvis answers, and survives a reload (#519)
-  const DRAFT = "jarvis.assistantDraft", FAILED = "jarvis.assistantFailed";
+  // the text waits in the box while Nemos answers, and survives a reload (#519)
+  const DRAFT = "nemos.assistantDraft", FAILED = "nemos.assistantFailed";
   const saveDraft = () => { try { if (input.value.trim()) localStorage.setItem(DRAFT, input.value); else localStorage.removeItem(DRAFT); } catch (_) {} };
   function keep(text) {
     if (!input.value.trim()) { input.value = text; saveDraft(); }
     if (waiting && waiting.isConnected) return;
-    waiting = note(T("Jarvis réfléchit encore : ton texte reste ici, envoie-le dès qu'il a répondu."));
+    waiting = note(T("Nemos réfléchit encore : ton texte reste ici, envoie-le dès qu'il a répondu."));
     setTimeout(() => { if (waiting) waiting.remove(); }, 5000);
   }
   let waiting = null;
@@ -280,7 +280,7 @@
         for (let j = a; j < b; j++) sum += f[j] || 0;
         pcm[i] = Math.max(-1, Math.min(1, sum / (b - a))) * 0x7fff;
       }
-      fetch("/api/live/audio?id=" + encodeURIComponent(id), { method: "POST", headers: { "X-Jarvis": "1" }, body: pcm.buffer })
+      fetch("/api/live/audio?id=" + encodeURIComponent(id), { method: "POST", headers: { "X-Nemos": "1" }, body: pcm.buffer })
         .then((x) => { if (x.status === 410) finish(); }).catch(() => {});
     };
     src.connect(node);
@@ -346,11 +346,11 @@
 
   // Voice input uses the same native recognition session as dictation and hands-free mode when available.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR && !window.JarvisSpeech) $("asst-mic").hidden = true;
+  if (!SR && !window.NemosSpeech) $("asst-mic").hidden = true;
   let rec = null, nativeId = "", nativeUnsubscribe = null, forceChrome = false;
   $("asst-mic").addEventListener("click", async () => {
     if (talk) { talk.stop(); return; }
-    if (nativeId) { window.JarvisSpeech.stop(nativeId); return; }
+    if (nativeId) { window.NemosSpeech.stop(nativeId); return; }
     // the live first when it is switched on; it falls back to the usual recognition when it cannot start
     if (starting) return;
     if (liveOn && !rec) {
@@ -358,18 +358,18 @@
       const on = await startLive().catch(() => false).finally(() => { starting = false; });
       if (on) return;
     }
-    const provider = forceChrome || !window.JarvisSpeech ? "chrome" : await window.JarvisSpeech.engine();
+    const provider = forceChrome || !window.NemosSpeech ? "chrome" : await window.NemosSpeech.engine();
     forceChrome = false;
     if (["windows", "apple"].includes(provider)) {
       const button = $("asst-mic");
       button.classList.add("on");
-      nativeUnsubscribe = window.JarvisSpeech.subscribe((event) => {
+      nativeUnsubscribe = window.NemosSpeech.subscribe((event) => {
         if (!nativeId || event.id !== nativeId) return;
         if (event.type === "interim") input.value = event.text || "";
         if (event.type === "final" && String(event.text || "").trim()) {
           const text = String(event.text).trim();
           input.value = ""; saveDraft();
-          window.JarvisSpeech.stop(nativeId);
+          window.NemosSpeech.stop(nativeId);
           if (nativeUnsubscribe) nativeUnsubscribe();
           nativeUnsubscribe = null; nativeId = ""; button.classList.remove("on");
           ask(text);
@@ -380,16 +380,16 @@
           button.classList.remove("on");
           if (event.type === "error") {
             if (SR) { forceChrome = true; button.click(); }
-            else $("asst-meta").textContent = T(window.JarvisSpeech.message(event.code));
+            else $("asst-meta").textContent = T(window.NemosSpeech.message(event.code));
           }
         }
       });
-      const result = await window.JarvisSpeech.start("assistant");
+      const result = await window.NemosSpeech.start("assistant");
       if (result.error) {
         if (nativeUnsubscribe) nativeUnsubscribe();
         nativeUnsubscribe = null; button.classList.remove("on");
         if (SR) return $("asst-mic").click();
-        $("asst-meta").textContent = T(window.JarvisSpeech.message(result.code));
+        $("asst-meta").textContent = T(window.NemosSpeech.message(result.code));
         return;
       }
       nativeId = result.id;
@@ -437,8 +437,8 @@
     z.addEventListener("click", () => z.remove());
     document.body.append(z);
   });
-  // Double Escape stops a running mission (#529): on Windows Jarvis.exe also sees it from any window; this covers
-  // the page on the other systems and when Jarvis.exe is not running.
+  // Double Escape stops a running mission (#529): on Windows Nemos.exe also sees it from any window; this covers
+  // the page on the other systems and when Nemos.exe is not running.
   let lastEsc = 0;
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -450,10 +450,10 @@
   });
 
   // "Réduire" in the Dialogue (#442): the conversation shown there, with what was written meanwhile, comes back here —
-  // even another session the user opened in the Dialogue: the small window is the same Jarvis, reduced.
+  // even another session the user opened in the Dialogue: the small window is the same Nemos, reduced.
   async function takeHandoff() {
     let id = "";
-    try { id = localStorage.getItem("jarvis.assistantHandoff") || ""; localStorage.removeItem("jarvis.assistantHandoff"); } catch (_) {}
+    try { id = localStorage.getItem("nemos.assistantHandoff") || ""; localStorage.removeItem("nemos.assistantHandoff"); } catch (_) {}
     if (!id) return;
     let messages = [];
     try {
@@ -473,10 +473,10 @@
   // "Agrandir" (#340): the Dialogue takes over this conversation, the small window steps aside.
   // The session id in localStorage is all the main window needs: it loads the same conversation.
   $("asst-expand").addEventListener("click", async () => {
-    try { localStorage.setItem("jarvis.currentId", session); } catch (_) {}   // session is the id itself (#442)
+    try { localStorage.setItem("nemos.currentId", session); } catch (_) {}   // session is the id itself (#442)
     const r = await post("/api/assistant/dialogue", { session });
     if (r.error) return note(T(r.error));
-    // no Jarvis.exe (macOS, Linux): the page opens the Dialogue itself
+    // no Nemos.exe (macOS, Linux): the page opens the Dialogue itself
     if (r.popup) window.open("/index.html", "_blank");
   });
 

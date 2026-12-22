@@ -16,8 +16,8 @@ const jobs = {
 const read = {
   treeOf: (sha) => sha,
   jobsOf: (id) => jobs[id] || [],
-  artifactsOf: (id) => ["Jarvis-Setup", "Jarvis-macOS", "Jarvis-Linux", "Jarvis-Linux-arm64"]
-    .map((name) => ({ name, expired: id === 2 && name === "Jarvis-Linux" })),
+  artifactsOf: (id) => ["Nemos-Desktop-Setup", "Nemos-Desktop-macOS", "Nemos-Desktop-Linux", "Nemos-Desktop-Linux-arm64"]
+    .map((name) => ({ name, expired: id === 2 && name === "Nemos-Desktop-Linux" })),
 };
 // the newest usable run, job by job: 2 has no macOS and its Linux package expired; other files never count
 assert.deepStrictEqual(pick(runs, "same", ["windows", "macos", "unix", "linux-arm64"], read), { windows: 2, macos: 3, unix: 3 });

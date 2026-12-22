@@ -755,59 +755,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
-name = "jarvis-core"
-version = "1.63.0"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "chrono-tz",
- "getrandom 0.2.17",
- "percent-encoding",
- "portable-pty",
- "regex",
- "reqwest",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "sysinfo",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "unicode-general-category",
- "unicode-normalization",
- "url",
- "webpki-roots",
- "zip",
-]
-
-[[package]]
-name = "jarvis-http"
-version = "1.63.0"
-dependencies = [
- "axum",
- "chrono",
- "futures-util",
- "http-body-util",
- "jarvis-core",
- "percent-encoding",
- "serde_json",
- "tempfile",
- "tokio",
- "tower",
-]
-
-[[package]]
-name = "jarvis-server"
-version = "1.63.0"
-dependencies = [
- "axum",
- "jarvis-core",
- "jarvis-http",
- "tokio",
-]
-
-[[package]]
 name = "jobserver"
 version = "0.1.36"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -910,6 +857,59 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "nemos-core"
+version = "1.65.0"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "chrono-tz",
+ "getrandom 0.2.17",
+ "percent-encoding",
+ "portable-pty",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "unicode-general-category",
+ "unicode-normalization",
+ "url",
+ "webpki-roots",
+ "zip",
+]
+
+[[package]]
+name = "nemos-http"
+version = "1.65.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "futures-util",
+ "http-body-util",
+ "nemos-core",
+ "percent-encoding",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tower",
+]
+
+[[package]]
+name = "nemos-server"
+version = "1.65.0"
+dependencies = [
+ "axum",
+ "nemos-core",
+ "nemos-http",
+ "tokio",
 ]
 
 [[package]]

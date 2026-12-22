@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       macos:
-        description: Also test on macOS and build Jarvis-macOS.dmg
+        description: Also test on macOS and build Nemos-Desktop-macOS.dmg
         type: boolean
         default: false
 
@@ -21,8 +21,8 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
 
 # The shipped app is the Tauri host: it embeds the Rust server and the page of public/. The Rust
-# checks (format, clippy, tests, the engine started on each system) live in rust.yml; here we build the
-# installers. A release publishes the ones built here (reuse-installers.js).
+# checks (format, clippy, tests, the engine started) live in rust.yml for Windows and Linux; here we build the
+# installers, and check the engine on macOS. A release publishes the ones built here (reuse-installers.js).
 
 jobs:
   # The page's own checks (#249, the i18n files): they only need Node and the files of public/.
@@ -49,7 +49,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Refuse committed secrets
         run: |
@@ -60,16 +60,20 @@ jobs:
 
       # the sphere, the shortcuts and the data folder: only this crate has them, and rust.yml leaves it out
       - name: Test the desktop host
-        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
+        run: cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
 
-      - name: Build Jarvis-Setup.exe
+      - name: Build Nemos-Desktop-Setup.exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-Setup
-          path: dist/Jarvis-Setup.exe
+          name: Nemos-Desktop-Setup
+          path: dist/Nemos-Desktop-Setup.exe
           retention-days: 14
+
+      - name: Install it
+        shell: pwsh
+        run: ./installer/test-install.ps1
 
   unix:
     runs-on: ubuntu-latest
@@ -81,10 +85,10 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
+        run: for f in nemos.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
 
       - name: Install the desktop libraries
         run: |
@@ -94,16 +98,16 @@ jobs:
       - name: Build the package
         run: sh installer/build-app.sh
 
-      - name: Install the package and start Jarvis
+      - name: Install the package and start Nemos
         run: |
-          sudo apt-get install -y xvfb ./dist/Jarvis-Linux-x64.deb
+          sudo apt-get install -y xvfb ./dist/Nemos-Desktop-Linux-x64.deb
           # the package brings a recorder with it
           command -v parec || command -v pw-record
-          xvfb-run -a Jarvis --tray &
+          xvfb-run -a Nemos --tray &
           sh installer/smoke-test.sh
 
       - name: Test the desktop host
-        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
+        run: cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
 
       # reads, fills, types and clicks in the window of another app, on a real X11 session
       - name: Control a real window
@@ -112,14 +116,14 @@ jobs:
           cat > /tmp/session.sh <<'EOF'
           openbox &
           sleep 1
-          yad --entry --title "Essai Jarvis" --text "Nom" &
-          cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml -- --ignored a_real_window
+          yad --entry --title "Essai Nemos" --text "Nom" &
+          cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml -- --ignored a_real_window
           EOF
           timeout 300 xvfb-run -a dbus-run-session -- sh /tmp/session.sh
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-Linux
+          name: Nemos-Desktop-Linux
           path: dist/*.deb
           retention-days: 14
 
@@ -136,7 +140,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Install the desktop libraries
         run: |
@@ -148,59 +152,94 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-Linux-arm64
-          path: dist/Jarvis-Linux-arm64.deb
+          name: Nemos-Desktop-Linux-arm64
+          path: dist/Nemos-Desktop-Linux-arm64.deb
           retention-days: 14
 
+  # GitHub is often short of macOS machines: only a release (on dev, macos: true), a run started by hand with the same
+  # box, and a pull request that changes the Mac's code ask for one.
+  # The name must not start with "macos": ci-verdict.js would take it for the macOS job.
+  mac-needed:
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      # the merge commit of a pull request and its first parent, the base branch
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: check
+        env:
+          ASKED: ${{ inputs.macos }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          needed=false
+          if [ "$ASKED" = true ]; then needed=true
+          elif [ "$EVENT" = pull_request ]; then needed=$(sh .github/scripts/needs-macos.sh HEAD^1 HEAD); fi
+          echo "macOS needed: $needed"
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+
   macos:
-    # One macOS runner per run (#487): the .dmg built here is reused by the release.
-    # GitHub is often short of them: a release asks for one only, on dev.
-    # Not for main (same files as dev).
+    # The .dmg built here is reused by the release (#487).
+    # Intel: GitHub mostly lacks Apple silicon machines. The app holds both architectures, but only its Intel half is
+    # started here. Without a machine, release.yml tries again on Apple silicon.
     # Keep the same condition on watch-macos.
-    if: ${{ inputs.macos || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}
-    runs-on: macos-latest
+    needs: mac-needed
+    if: ${{ needs.mac-needed.outputs.needed == 'true' }}
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
 
       - name: Check shell scripts
-        run: for f in jarvis.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
+        run: for f in nemos.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
 
-      - name: Build Jarvis-macOS.dmg
+      - name: Build Nemos-Desktop-macOS.dmg
         run: sh installer/build-app.sh
 
-      - name: Open the app from the disk image and start Jarvis
+      - name: Open the app from the disk image and start Nemos
         run: |
-          hdiutil attach dist/Jarvis-macOS.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
-          APP=/tmp/jarvis-dmg/Jarvis.app
+          hdiutil attach dist/Nemos-Desktop-macOS.dmg -mountpoint /tmp/nemos-dmg -nobrowse
+          APP="/tmp/nemos-dmg/Nemos Desktop.app"
           codesign --verify --deep --strict --verbose=2 "$APP"
           plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist"
-          lipo "$APP/Contents/MacOS/jarvis-audio" -verify_arch arm64 x86_64
-          "$APP/Contents/MacOS/Jarvis" --tray &
+          lipo "$APP/Contents/MacOS/nemos-audio" -verify_arch arm64 x86_64
+          lipo "$APP/Contents/MacOS/Nemos" -verify_arch arm64 x86_64
+          "$APP/Contents/MacOS/Nemos" --tray &
           sh installer/smoke-test.sh
           kill %1
-          hdiutil detach /tmp/jarvis-dmg -force
+          hdiutil detach /tmp/nemos-dmg -force
 
       - name: Test the desktop host
-        run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
+        run: cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
+
+      # rust.yml has no macOS machine: the engine's Mac code is checked here
+      - name: Check and test the engine
+        working-directory: rust
+        run: |
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --all-targets --locked
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-macOS
-          path: dist/Jarvis-macOS.dmg
+          name: Nemos-Desktop-macOS
+          path: dist/Nemos-Desktop-macOS.dmg
           retention-days: 14
 
   watch-macos:
     # GitHub sometimes finds no macOS machine and only gives up after 15 min: stop waiting after 8 (#416).
     # Once the other jobs are done, the run is cancelled; ci-verdict.js counts that macOS job as abandoned.
     # The name must not start with "macos": ci-verdict.js would take it for the macOS job.
-    if: ${{ inputs.macos || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}
+    needs: mac-needed
+    if: ${{ needs.mac-needed.outputs.needed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

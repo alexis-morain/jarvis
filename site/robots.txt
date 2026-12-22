@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jarvis-la-suite.github.io/jarvis/sitemap.xml
+Sitemap: https://nemos-suite.com/sitemap.xml

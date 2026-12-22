@@ -6,12 +6,12 @@
 // does not give, so it keeps working before the engine catches up.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (() => {
-  const NO_SERVER = "Impossible de joindre le moteur de Jarvis.";
+  const NO_SERVER = "Impossible de joindre le moteur de Nemos.";
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json", "X-Jarvis": "1" } : { "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json", "X-Nemos": "1" } : { "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok && !data.error) data.error = r.status === 404 ? "Cette version de Jarvis ne connaît pas encore ce réglage." : NO_SERVER;
+      if (!r.ok && !data.error) data.error = r.status === 404 ? "Cette version de Nemos ne connaît pas encore ce réglage." : NO_SERVER;
       return data;
     } catch (_) { return { error: NO_SERVER }; }
   }
@@ -80,11 +80,11 @@
   const keyOf = (e) => e.provider + ":" + e.model + ":" + (e.account || 1);
   const sameEntry = (a, b) => keyOf(a) === keyOf(b) && (a.baseUrl || "") === (b.baseUrl || "");
 
-  // The editable system prompts (#158). The settings show Jarvis's and the dictation's next to their lists;
+  // The editable system prompts (#158). The settings show Nemos's and the dictation's next to their lists;
   // the apps' settings keep Focus's and the meeting clean-up's.
   const PROMPTS = [
     { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
-    { key: "dialog", title: "Consigne de Jarvis", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
+    { key: "dialog", title: "Consigne de Nemos", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Nemos y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
     { key: "focus", title: "Consigne de Focus", hint: "Envoyée quand Focus découpe ta tâche en étapes et quand il fait le bilan de ta session. La forme de la réponse (liste d'étapes) et ta langue sont ajoutées automatiquement." },
     // #363: the meeting transcript clean-up, edited from the Réunion app's settings, with its on/off switch
     { key: "meeting", title: "Consigne de correction de la transcription (Réunion)", hint: "Envoyée à la fin d'une réunion pour réparer les mots mal entendus, recoller les phrases coupées et retirer les doublons d'écho, à partir du titre, des participants, de tes notes et du dictionnaire. Jamais de reformulation ni de résumé. La transcription brute reste disponible." },
@@ -93,7 +93,7 @@
   // and carries the transcript clean-up (#363).
   const APP_PROMPT = { dialogue: "dialog", assistant: "dialog", dictee: "dictation", dictation: "dictation", focus: "focus", reunion: "meeting" };
   const APP_NOTE = {
-    assistant: "L'Assistant reprend la consigne de Jarvis du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.",
+    assistant: "L'Assistant reprend la consigne de Nemos du Dialogue : la modifier ici la change aussi dans le Dialogue. La fenêtre capturée lui est ajoutée automatiquement.",
   };
   // The on/off switch that goes with a prompt (its key in the settings, and the label shown).
   const CLEAN = {
@@ -402,7 +402,7 @@
       const wrap = el("div");
       const go = el("button", { type: "button", className: "link-btn", textContent: "Fournisseurs d'IA" });
       go.addEventListener("click", () => { const b = document.querySelector('#set-nav [data-sec="fournisseurs"]'); if (b) b.click(); });
-      wrap.append(el("p", { className: "muted" }, el("span", { textContent: "Les modèles que Jarvis utilise, dans l'ordre. Tes comptes et leurs clés sont dans" }), " ", go, "."));
+      wrap.append(el("p", { className: "muted" }, el("span", { textContent: "Les modèles que Nemos utilise, dans l'ordre. Tes comptes et leurs clés sont dans" }), " ", go, "."));
       const tabs = Object.keys(TABS);
       const bar = el("div", { className: "ai-tabs", role: "tablist", "aria-label": "Choix des modèles" });
       for (const u of tabs) {
@@ -447,7 +447,7 @@
         panel.append(sub("Pour te parler", "text-to-speech"), renderUse("tts"));
         if (!welcome) {
           const hear = el("button", { type: "button", className: "pill-btn", textContent: "Écouter la voix" });
-          hear.addEventListener("click", () => { if (typeof window.speak === "function") window.speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi.", true); });
+          hear.addEventListener("click", () => { if (typeof window.speak === "function") window.speak("Salut ! C'est Nemos. Je suis là si tu as besoin de moi.", true); });
           panel.append(el("div", { className: "row" }, hear));
         }
         panel.append(msg);
@@ -500,7 +500,7 @@
       if (list.length) wrap.append(ol);
       const left = ai.compatible[use].filter((c) => !c.paid && !list.some((e) => sameEntry(e, c)));
       const links = el("div", { className: "ai-links" });
-      if (list.length) links.append(el("p", { className: "ai-help", textContent: "Si le premier modèle est en panne ou a atteint sa limite, Jarvis passe tout seul au suivant." }));
+      if (list.length) links.append(el("p", { className: "ai-help", textContent: "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant." }));
       if (left.length) {
         const add = el("button", { type: "button", className: "link-btn", textContent: list.length ? "+ Ajouter un modèle supplémentaire" : "+ Choisir un modèle", dataset: { focus: "addmodel-" + use } });
         add.addEventListener("click", () => {
@@ -525,7 +525,7 @@
       if (paidBy.length && !welcome) wrap.append(renderPaidNote(paidBy));
       return wrap;
     }
-    // Before the text-to-speech lists (#625), Jarvis speaks with the voices of the computer only
+    // Before the text-to-speech lists (#625), Nemos speaks with the voices of the computer only
     function renderSystemVoice() {
       const ol = el("ol", { className: "ai-rows" });
       ol.append(el("li", { className: "ai-row" }, el("span", { className: "ai-rank", textContent: "1", "aria-hidden": "true" }), logo(OS === "macos" ? "apple" : "local"),
@@ -665,8 +665,8 @@
       const title = s.os === "macos" ? "Dicter avec l'outil de macOS" : s.os === "linux" ? "Dicter avec l'outil de l'ordinateur" : "Dicter avec l'outil de Windows";
       const text = s.os === "linux" ? "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles « Pour t'écouter »."
         : s.languageMissing ? (s.os === "macos" ? "La reconnaissance vocale de macOS ne connaît pas cette langue." : "La reconnaissance vocale de Windows n'est pas installée pour cette langue.")
-        : on ? (s.os === "macos" ? "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Jarvis passe aux modèles « Pour t'écouter »."
-          : "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Jarvis passe aux modèles « Pour t'écouter ».")
+        : on ? (s.os === "macos" ? "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles « Pour t'écouter »."
+          : "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles « Pour t'écouter ».")
         : "La dictée, le Dialogue et l'Assistant utilisent les modèles « Pour t'écouter », comme les réunions.";
       const more = [];
       if (s.languageMissing && s.os === "windows") more.push(el("p", { className: "ai-warnbox" }, el("span", { textContent: "Ajoute-la dans Paramètres Windows › Heure et langue › Langue et région, puis dans les options de la langue." }), " ",
@@ -706,11 +706,11 @@
         trMode = r.mode === "live" ? "live" : "chunks";
         render();
       });
-      wrap.append(switchRow("Mes réunions", can ? "En direct : le texte apparaît pendant que les gens parlent (Gemini Live, inclus dans l'offre gratuite de ta clé). Les morceaux restent enregistrés et transcrits : ils remplacent ce texte au fil de la réunion. Si le direct coupe, Jarvis revient aux morceaux." : "Le live demande Gemini en tête de la liste « Pour t'écouter », dans l'onglet Voix.", sw), msg);
+      wrap.append(switchRow("Mes réunions", can ? "En direct : le texte apparaît pendant que les gens parlent (Gemini Live, inclus dans l'offre gratuite de ta clé). Les morceaux restent enregistrés et transcrits : ils remplacent ce texte au fil de la réunion. Si le direct coupe, Nemos revient aux morceaux." : "Le live demande Gemini en tête de la liste « Pour t'écouter », dans l'onglet Voix.", sw), msg);
       return wrap;
     }
 
-    // #412: the language spoken in meetings, apart from Jarvis's own (the summary stays in Jarvis's language)
+    // #412: the language spoken in meetings, apart from Nemos's own (the summary stays in Nemos's language)
     function renderMeetingLang() {
       const wrap = el("div", { className: "ai-field" });
       const select = el("select", { id: "ai-meeting-lang", dataset: { focus: "meeting-lang" } });
@@ -725,7 +725,7 @@
         flash("transcription");
       });
       wrap.append(el("label", { htmlFor: "ai-meeting-lang", textContent: "Langue parlée en réunion" }), select,
-        el("p", { className: "muted small", textContent: "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Jarvis." }));
+        el("p", { className: "muted small", textContent: "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Nemos." }));
       return wrap;
     }
 
@@ -814,7 +814,7 @@
         const note = el("p", { className: "muted small" });
         const help = el("p", { className: "muted small" });
         const refreshHelp = (i) => {
-          note.textContent = t(i.id === "ollama" ? "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé." : "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.");
+          note.textContent = t(i.id === "ollama" ? "Nemos cherche Ollama sur ce PC. Il n'a pas besoin de clé." : "Nemos se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.");
           help.replaceChildren();
           if (i.hint) help.append(el("span", { textContent: i.hint }), " ");
           if (i.link) help.append(i.id === "ollama" ? el("span", { textContent: "Pas encore installé ? " }) : "", el("a", { href: i.link, target: "_blank", rel: "noopener", textContent: i.link.replace(/^https:\/\//, ""), dataset: { noi18n: "" } }));
@@ -884,7 +884,7 @@
     function renderLocalForm() {
       const form = el("div", { className: "ai-add ai-local" });
       form.append(el("div", { className: "ai-add-head" }, logo("local"), el("strong", { textContent: AiSetup.WHISPER.name })));
-      form.append(el("p", { className: "muted small", textContent: "Jarvis télécharge un moteur de transcription (whisper.cpp) et un modèle : ta voix et tes réunions restent sur ton ordinateur. Il faut un ordinateur récent." }));
+      form.append(el("p", { className: "muted small", textContent: "Nemos télécharge un moteur de transcription (whisper.cpp) et un modèle : ta voix et tes réunions restent sur ton ordinateur. Il faut un ordinateur récent." }));
       const body = el("div", { className: "ai-local-body" });
       const cancel = el("button", { type: "button", className: "link-btn", textContent: "Annuler" });
       cancel.addEventListener("click", () => { adding = null; say("", "muted"); render(); });
@@ -1031,7 +1031,7 @@
       const lim = limitsFor(p, inst, model);
       if (!lim) return null;
       const u = ((inst || p).usage || []).find((x) => x.model === model) || { requests: 0, tokens: 0, minuteRequests: 0, minuteTokens: 0 };
-      // the service's own count (Groq's headers, #365) wins over Jarvis's: it also sees the requests made elsewhere with the same key
+      // the service's own count (Groq's headers, #365) wins over Nemos's: it also sees the requests made elsewhere with the same key
       const left = u.remaining && lim.source !== "user" ? u.remaining : null;
       const reqMax = left && left.limit ? left.limit : lim.requestsDay, reqUsed = left && reqMax ? Math.max(0, reqMax - left.requests) : u.requests || 0;
       const daily = [["requests", "requestsDay"], ["tokens", "tokensDay"], ["audioSeconds", "audioSecondsDay"], ["hourAudioSeconds", "audioSecondsHour"]].filter(([, l]) => (l === "requestsDay" ? reqMax : lim[l]))
@@ -1051,7 +1051,7 @@
         ...(lim.tokensDay ? [t("Jetons :") + " " + nf(u.tokens) + " / " + nf(lim.tokensDay)] : []),
         ...(lim.requestsMinute ? [t("Cette minute :") + " " + nf(u.minuteRequests) + " / " + nf(lim.requestsMinute) + " " + t("requêtes")] : []),
         ...(lim.tokensMinute ? [t("Cette minute :") + " " + nf(u.minuteTokens) + " / " + nf(lim.tokensMinute) + " " + t("jetons")] : []),
-        t(left ? "Les requêtes viennent du service lui-même ; l'audio est compté par Jarvis seulement." : "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
+        t(left ? "Les requêtes viennent du service lui-même ; l'audio est compté par Nemos seulement." : "Compté par Nemos seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
       const audio = top.kind === "audioSeconds" || top.kind === "hourAudioSeconds";
       const label = audio ? (top.per === "hour" ? "Audio de l'heure" : "Audio du jour") : top.per === "minute" ? (top.kind === "tokens" ? "Jetons de la minute" : "Requêtes de la minute") : top.kind === "tokens" ? "Jetons du jour" : "Requêtes du jour";
       return el("div", { className: "ai-usage" + (pc >= 100 ? " full" : pc >= 80 ? " warn" : ""), title: lines.join("\n"), role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pc), "aria-label": t(label) + " (" + model + ")" },
@@ -1124,7 +1124,7 @@
       const paid = USES.some((u) => (ai.chains[u] || []).some((e) => e.provider === p.id && e.paid && (!account || (e.account || 1) === account)));
       const cli = (AiSetup.AIS[p.id] || {}).cli;
       const state = keyState === "refused" ? el("span", { className: "ai-card-state bad", textContent: "Clé refusée" })
-        : keyBlocked ? el("span", { className: "ai-card-state bad", textContent: "Clé bloquée : Jarvis passe aux autres IA" })
+        : keyBlocked ? el("span", { className: "ai-card-state bad", textContent: "Clé bloquée : Nemos passe aux autres IA" })
         : until ? el("span", { className: "ai-card-state wait" }, el("span", { textContent: "En pause jusqu'à" }), " ", el("span", { textContent: untilText(until), dataset: { noi18n: "" } }))
         : cli && !detected ? el("span", { className: "ai-card-state bad", textContent: "introuvable sur cet ordinateur" })
         : detected || p.id === "ollama" ? el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC" })
@@ -1180,7 +1180,7 @@
       // the meeting summary follows the templates (Settings > Modèles de synthèse), one per kind of meeting
       const open = el("button", { type: "button", className: "pill-btn", textContent: "Ouvrir les modèles de synthèse" });
       open.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
-      holder.append(el("p", { className: "muted", textContent: "Les notes améliorées suivent tes modèles de synthèse." }), el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Jarvis du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." })), open);
+      holder.append(el("p", { className: "muted", textContent: "Les notes améliorées suivent tes modèles de synthèse." }), el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Nemos du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." })), open);
       root.append(holder);
       // #363: the transcript clean-up, its editable instruction and its on/off switch
       const state = await loadPromptState(["meeting"], appId);

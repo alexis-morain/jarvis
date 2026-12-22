@@ -1,0 +1,15 @@
+[package]
+name = "nemos-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "nemos-server"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+nemos-core = { path = "../nemos-core" }
+nemos-http = { path = "../nemos-http" }
+tokio.workspace = true

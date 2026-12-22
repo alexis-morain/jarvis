@@ -20,10 +20,10 @@
 
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       const d = await r.json();
       return d && d.error && !r.ok ? { failed: T(d.error) } : d;
-    } catch (_) { return { failed: T("Impossible de joindre le moteur de Jarvis.") }; }
+    } catch (_) { return { failed: T("Impossible de joindre le moteur de Nemos.") }; }
   }
   const harnessOf = (id) => state.harnesses.find((h) => h.id === id) || null;
   const sessionOf = (id) => state.sessions.find((s) => s.id === id) || null;
@@ -308,7 +308,7 @@
     if (!harness) { flash("code-start-state", T("Installe d'abord un outil de code (Claude Code, Codex…), puis rouvre cette page.")); return; }
     btn.disabled = true;
     flash("code-start-state", "");
-    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "jarvis", model, text, ...size });
+    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "nemos", model, text, ...size });
     btn.disabled = false;
     if (d.failed) { flash("code-start-state", d.failed); return; }
     input.value = "";
@@ -324,7 +324,7 @@
   const DARK = getComputedStyle(document.documentElement).getPropertyValue("--fond-terminal").trim() || "#1f1833";
   const THEME = { background: DARK, foreground: "#f2eefb", cursor: "#b69cff", cursorAccent: DARK, selectionBackground: "#5a4a8a", black: "#2c2445", brightBlack: "#8f86a8", red: "#ff8fa3", brightRed: "#ffb0bd", green: "#7ee2a8", brightGreen: "#a5efc3", yellow: "#ffe08a", brightYellow: "#ffebb3", blue: "#9db4ff", brightBlue: "#bfceff", magenta: "#c9a7ff", brightMagenta: "#dcc6ff", cyan: "#8be0ea", brightCyan: "#b3edf3", white: "#d9d3e8", brightWhite: "#ffffff" };
   const script = (src) => new Promise((ok, ko) => { const s = el("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s); });
-  // loaded with the first session shown: the rest of Jarvis does not need it
+  // loaded with the first session shown: the rest of Nemos does not need it
   function ready() {
     return loading || (loading = (async () => {
       const css = el("link");
@@ -391,7 +391,7 @@
     let live = false;
     ended("");
     try {
-      const r = await fetch("/api/code/terminal?id=" + encodeURIComponent(id), { headers: { "X-Jarvis": "1" }, signal: me.ctl.signal });
+      const r = await fetch("/api/code/terminal?id=" + encodeURIComponent(id), { headers: { "X-Nemos": "1" }, signal: me.ctl.signal });
       if (!mine()) return;
       term.reset();
       if (!r.ok) { stream = null; ended("stopped"); return; }
@@ -418,7 +418,7 @@
   }
   // why nothing comes any more, and the button that brings it back; "" = it runs
   function ended(why) {
-    flash("code-state", why === "elsewhere" ? T("Cette session est affichée dans une autre fenêtre de Jarvis.")
+    flash("code-state", why === "elsewhere" ? T("Cette session est affichée dans une autre fenêtre de Nemos.")
       : why === "error" ? T("L'outil de code s'est arrêté sur une erreur : son message est dans le terminal.")
         : why === "stopped" ? T("L'outil de code est arrêté. Sa discussion est gardée dans ses fichiers.") : "");
     $("code-state").classList.toggle("code-load-error", why === "error");
@@ -431,7 +431,7 @@
   function renderHead() {
     const s = sessionOf(chosen), h = harnessOf(s.harnessId);
     $("code-title").textContent = s.title || T("Nouvelle session");
-    const who = agent && s.agentId !== "jarvis" && window.Identity ? (window.Identity.get(s.agentId) || {}).name : "";
+    const who = agent && s.agentId !== "nemos" && window.Identity ? (window.Identity.get(s.agentId) || {}).name : "";
     $("code-about").textContent = [baseName(s.path), h ? h.name : "", who, s.model].filter(Boolean).join(" · ");
     $("code-about").title = s.path;
     $("code-dot").className = "code-dot " + s.state;
@@ -509,7 +509,7 @@
     const file = d.unsupported ? (window.prompt(T("Chemin du fichier sur cet ordinateur :")) || "").trim() : d.dir;
     if (file && chosen === id) type((/\s/.test(file) ? `"${file}"` : file) + " ");
   }
-  // the dictation of Jarvis (app.js), written in the terminal: the button follows it, also when it ends by itself
+  // the dictation of Nemos (app.js), written in the terminal: the button follows it, also when it ends by itself
   let dictating = 0;
   function dictate() {
     if (!window.toggleDictation || !term) return;
@@ -650,6 +650,6 @@
   // coming back to the view shows the same session again; a stopped one is not started by that
   window.CodeView = { type, refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); term.focus(); } } };
 
-  // the harnesses' "installé" state can change while Jarvis runs: a fresh read each time the view shows
+  // the harnesses' "installé" state can change while Nemos runs: a fresh read each time the view shows
   refresh();
 })();

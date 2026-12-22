@@ -4,48 +4,48 @@
 (() => {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
   const ALL_TIPS = [
-    { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Jarvis te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
-    { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Jarvis), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
+    { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Nemos te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
+    { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Nemos), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "shared-system-speech", text: "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système." },
     { id: "dictate-continuous", text: "Maintiens Ctrl et appuie deux fois sur Windows pour dicter en continu ; un simple Ctrl + Windows l'arrête." },
-    { id: "dictation-no-key", text: "Même sans IA branchée, la dictée marche : Jarvis écrit ce que tu dis avec la reconnaissance vocale de Chrome." },
+    { id: "dictation-no-key", text: "Même sans IA branchée, la dictée marche : Nemos écrit ce que tu dis avec la reconnaissance vocale de Chrome." },
     { id: "new-session", text: "Dis « nouvelle session » pour repartir d'une conversation vierge." },
-    { id: "interrupt-sphere", text: "Clique sur la sphère pendant que Jarvis parle pour l'interrompre." },
+    { id: "interrupt-sphere", text: "Clique sur la sphère pendant que Nemos parle pour l'interrompre." },
     { id: "history-drawer", text: "Le bouton ☰ en haut à gauche te rend tes anciennes conversations : reprends-les ou supprime-les." },
     { id: "answer-length-voice", text: "Dis « fais plus court » ou « développe » pour changer la longueur de la réponse." },
     { id: "answer-length-slider", text: "Le bouton curseurs sous la barre de texte règle la longueur des réponses et le modèle d'IA." },
-    { id: "pause-button", text: "Le bouton pause de la barre de texte arrête Jarvis quand il parle ou réfléchit." },
-    { id: "wake-word", text: "Dans Réglages > Voix, coche « Appeler Jarvis par son nom » pour lui parler sans rien toucher : « Jarvis, … »." },
-    { id: "floating-sphere", text: "Quand tu fermes la fenêtre, une petite sphère reste en bas à droite : clique dessus pour rouvrir Jarvis, glisse-la pour la déplacer." },
+    { id: "pause-button", text: "Le bouton pause de la barre de texte arrête Nemos quand il parle ou réfléchit." },
+    { id: "wake-word", text: "Dans Réglages > Voix, coche « Appeler Nemos par son nom » pour lui parler sans rien toucher : « Nemos, … »." },
+    { id: "floating-sphere", text: "Quand tu fermes la fenêtre, une petite sphère reste en bas à droite : clique dessus pour rouvrir Nemos, glisse-la pour la déplacer." },
     { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
     { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
-    { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
-    { id: "casquettes", text: "Sur l'accueil, la section Skills te permet de créer les expertises que Jarvis et tes agents peuvent porter." },
+    { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Nemos regarde la dernière fenêtre que tu utilisais et te répond." },
+    { id: "casquettes", text: "Sur l'accueil, la section Skills te permet de créer les expertises que Nemos et tes agents peuvent porter." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
-    { id: "clarify-question", text: "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner." },
-    { id: "mcp-connect", text: "Quand Jarvis a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },
+    { id: "clarify-question", text: "Quand ta demande est ambiguë, Nemos te pose une question avec des réponses à cliquer, plutôt que de deviner." },
+    { id: "mcp-connect", text: "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },
     { id: "agents", text: "Sur l'accueil, « Ajouter un agent » te permet de créer un agent avec son identité, ses autorisations et ses déclencheurs." },
     { id: "timer-pomodoro", text: "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite." },
-    { id: "calc", text: "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },
-    { id: "quick-note", text: "Dis « Jarvis, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée." },
-    { id: "memory", text: "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages." },
-    { id: "past-conversations", text: "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰)." },
-    { id: "past-by-date", text: "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Jarvis cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion." },
-    { id: "skills", text: "Explique une tâche à Jarvis puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire." },
-    { id: "learn-ask", text: "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul." },
-    { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },
+    { id: "calc", text: "Nemos sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },
+    { id: "quick-note", text: "Dis « Nemos, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée." },
+    { id: "memory", text: "Nemos retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages." },
+    { id: "past-conversations", text: "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Nemos cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰)." },
+    { id: "past-by-date", text: "Demande « on parlait de quoi hier ? » ou « qu'est-ce qu'on a retenu pour le devis ? » : Nemos cherche par date dans vos conversations, et dans tout ce qui s'est dit en réunion." },
+    { id: "skills", text: "Explique une tâche à Nemos puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire." },
+    { id: "learn-ask", text: "Quand Nemos veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul." },
+    { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Nemos adaptera ses réponses." },
     { id: "history-tags", text: "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent." },
     { id: "home-page", text: "Le bouton maison ouvre l'accueil : ouvre Dialogue, Réunion, Focus ou Assistant, règle leurs modèles, puis gère tes Agents et Skills." },
     { id: "agent-identity", text: "Sur l'accueil, le crayon d'une carte change le nom, l'image, la personnalité et la voix de l'agent." },
     { id: "agents-local-examples", text: "Sur l'accueil, « Ajouter un agent » part d'un exemple pensé pour ton ordinateur : explique ma fenêtre, presse-papiers, rangement des Téléchargements…" },
     { id: "claude-agents-import", text: "Sur l'accueil, « Ajouter un agent » permet d'importer des agents Claude Code et des projets claude.ai." },
     { id: "code-github", text: "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras." },
-    { id: "code-terminal", text: "Dans l'app Code, choisis un dossier et un outil de code (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Jarvis, et tes sessions t'attendent derrière le bouton à trois barres." },
-    { id: "skill-from-answer", text: "Sous une réponse de Jarvis, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md." },
-    { id: "files-tidy", text: "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler." },
+    { id: "code-terminal", text: "Dans l'app Code, choisis un dossier et un outil de code (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Nemos, et tes sessions t'attendent derrière le bouton à trois barres." },
+    { id: "skill-from-answer", text: "Sous une réponse de Nemos, « → Skill » la garde comme un skill réutilisable ; sur l'accueil, « Importer des .md (Claude) » reprend tes fichiers .md." },
+    { id: "files-tidy", text: "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Nemos montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
     { id: "meetings-split", text: "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre." },
-    { id: "meeting-recall", text: "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond." },
+    { id: "meeting-recall", text: "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Nemos retrouve la bonne note de réunion et te répond." },
     { id: "new-note", text: "« + Nouvelle note » ouvre une note et lance l'enregistrement : ton micro et le son de ton PC sont enregistrés à part." },
     { id: "consent", text: "Pense à prévenir les participants avant d'enregistrer une réunion." },
     { id: "agenda-start", text: "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement." },
@@ -58,68 +58,68 @@
     { id: "enhance-notes", text: "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée." },
     { id: "notes-toggle", text: "« Mes notes / Améliorées » bascule entre tes notes et la version améliorée : ce qui vient de la transcription est en gris." },
     { id: "enhance-model", text: "Survole le bouton « Améliorer mes notes » vers la droite pour changer de modèle de synthèse ou le modifier." },
-    { id: "summary-templates", text: "Réglages > Modèles de synthèse te permet de modifier les modèles de Jarvis ou de créer les tiens." },
+    { id: "summary-templates", text: "Réglages > Modèles de synthèse te permet de modifier les modèles de Nemos ou de créer les tiens." },
     { id: "note-ask", text: "Dans une note, « Pose une question sur cette réunion… » interroge l'IA à partir de tes notes et de la transcription." },
-    { id: "dialog-meetings", text: "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Jarvis connaît tes notes." },
+    { id: "dialog-meetings", text: "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes." },
     { id: "copy-notion", text: "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion." },
     { id: "send-to", text: "« Envoyer vers » publie tes notes dans Notion, Slack, Teams, Discord, Google Chat, par e-mail ou vers un webhook." },
     { id: "notion-tasks", text: "« Tâches Notion » relit ta réunion et propose les actions à faire : décoche ou corrige avant de créer les tâches." },
-    { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Jarvis." },
-    { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Jarvis connaît tes rendez-vous des 7 prochains jours." },
+    { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Nemos." },
+    { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Nemos connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },
-    { id: "meeting-transcript-fix", text: "À la fin d'une réunion, Jarvis corrige la transcription avec l'IA (mots mal entendus, phrases coupées, doublons) ; la transcription brute reste disponible, et la consigne se règle dans les réglages de l'app Réunion." },
-    { id: "focus-mode", text: "Depuis la carte Focus de l'accueil, Jarvis découpe ta tâche en 3 à 5 étapes et garde un chrono au-dessus de tes fenêtres." },
-    { id: "focus-distraction", text: "En mode focus, Jarvis te rappelle ta tâche quand un site qui distrait (YouTube, Instagram…) passe devant." },
-    { id: "tools", text: "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Jarvis s'en servent." },
-    { id: "confirm-actions", text: "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer »." },
-    { id: "ai-chains", text: "Range tes IA par usage : Jarvis passe tout seul à la suivante quand l'une atteint sa limite." },
+    { id: "meeting-transcript-fix", text: "À la fin d'une réunion, Nemos corrige la transcription avec l'IA (mots mal entendus, phrases coupées, doublons) ; la transcription brute reste disponible, et la consigne se règle dans les réglages de l'app Réunion." },
+    { id: "focus-mode", text: "Depuis la carte Focus de l'accueil, Nemos découpe ta tâche en 3 à 5 étapes et garde un chrono au-dessus de tes fenêtres." },
+    { id: "focus-distraction", text: "En mode focus, Nemos te rappelle ta tâche quand un site qui distrait (YouTube, Instagram…) passe devant." },
+    { id: "tools", text: "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent." },
+    { id: "confirm-actions", text: "Nemos ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer »." },
+    { id: "ai-chains", text: "Range tes IA par usage : Nemos passe tout seul à la suivante quand l'une atteint sa limite." },
     { id: "data-flow", text: "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis." },
-    { id: "languages", text: "Jarvis parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
+    { id: "languages", text: "Nemos parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
     { id: "my-computer-panel", text: "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local." },
     { id: "notes-folder", text: "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Données et sauvegarde > Dossier de tes notes." },
     { id: "backup", text: "Réglages > Données et sauvegarde > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur." },
     { id: "transcript-blocked", text: "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec »." },
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },
-    { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée." },
-    { id: "live-transcript", text: "Dans une réunion, le bouton « Afficher le texte en direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes." },
+    { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Nemos est à jour, et affiche la version installée." },
+    { id: "live-transcript", text: "Dans une réunion, le bouton « Afficher le texte en direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Nemos revient tout seul aux morceaux de 15 à 30 secondes." },
     { id: "live-stream", text: "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent." },
-    { id: "dictionary", text: "Le bouton Dictionnaire (le livre, en bas du panneau de droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée." },
-    { id: "whats-new", text: "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
+    { id: "dictionary", text: "Le bouton Dictionnaire (le livre, en bas du panneau de droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Nemos écrit l'URL enregistrée." },
+    { id: "whats-new", text: "Après une mise à jour, Nemos te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
     { id: "ai-paid-whisper", text: "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },
     { id: "ai-provider-info", text: "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix." },
     { id: "connectors-many", text: "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte »." },
-    { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
-    { id: "show-me", text: "Jarvis peut te montrer où cliquer : demande « montre-moi comment créer un dossier », il entoure le bon bouton et tu cliques toi-même." },
+    { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Nemos peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
+    { id: "show-me", text: "Nemos peut te montrer où cliquer : demande « montre-moi comment créer un dossier », il entoure le bon bouton et tu cliques toi-même." },
     { id: "phone-notify", text: "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte)." },
-    { id: "sphere-mood", text: "La sphère prend la couleur de l'humeur de Jarvis : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »)." },
-    { id: "mission", text: "En mode « Autonome », donne un objectif dans l'Assistant : Jarvis agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter." },
-    { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser »." },
-    { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis." },
+    { id: "sphere-mood", text: "La sphère prend la couleur de l'humeur de Nemos : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »)." },
+    { id: "mission", text: "En mode « Autonome », donne un objectif dans l'Assistant : Nemos agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter." },
+    { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Nemos ne touchera jamais, même si tu as coché « Toujours autoriser »." },
+    { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Nemos." },
     { id: "mcp-plugins", text: "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe." },
-    { id: "ai-prompts", text: "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original." },
-    { id: "mute-voice", text: "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit." },
+    { id: "ai-prompts", text: "Réglages > Choix des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original." },
+    { id: "mute-voice", text: "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Nemos : il répond alors seulement par écrit." },
     { id: "usage-stats", text: "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur." },
     { id: "feedback-form", text: "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail." },
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
     { id: "notion-relations", text: "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux." },
   ];
-  // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
+  // Nemos.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
   const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "screen-look", "floating-sphere"];
-  const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id) || (window.JARVIS_KEYS && t.id !== "dictate-continuous"));
+  const TIPS = !window.NEMOS_OS || window.NEMOS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id) || (window.NEMOS_KEYS && t.id !== "dictate-continuous"));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");
   if (!box) return;
-  const OFF_KEY = "jarvis.tips";           // "0" = tips turned off
-  const SEEN_KEY = "jarvis.tipsSeen";      // ids of the tips shown lately, oldest first
-  const VOTES_KEY = "jarvis.tipsVotes";    // { tipId: 1 | -1 }, local only, never sent anywhere
-  const LAST_KEY = "jarvis.tipLastAt";     // ms timestamp of the last tip shown (what's-new does not count)
+  const OFF_KEY = "nemos.tips";           // "0" = tips turned off
+  const SEEN_KEY = "nemos.tipsSeen";      // ids of the tips shown lately, oldest first
+  const VOTES_KEY = "nemos.tipsVotes";    // { tipId: 1 | -1 }, local only, never sent anywhere
+  const LAST_KEY = "nemos.tipLastAt";     // ms timestamp of the last tip shown (what's-new does not count)
   const MIN_GAP = 4 * 3600 * 1000;         // minimum delay between two tips
   const CHECK_EVERY = 10 * 60 * 1000;      // how often an open page looks for a due tip
   const UP_WEIGHT = 3;                     // a liked tip is drawn this many times more often
   const on = () => localStorage.getItem(OFF_KEY) !== "0";
   const busy = () => {
     const h = document.documentElement.classList;
-    return h.contains("welcoming") || h.contains("tutoring") || localStorage.getItem("jarvis.welcome") !== "done";
+    return h.contains("welcoming") || h.contains("tutoring") || localStorage.getItem("nemos.welcome") !== "done";
   };
   let current = null;
 
@@ -156,7 +156,7 @@
   function hide() { box.hidden = true; box.classList.remove("whatsnew"); }
 
   // Release notes shown once after an update, in place of a tip (issue #118). Rendered as text only, never as HTML.
-  const SEEN_VERSION_KEY = "jarvis.seenVersion";
+  const SEEN_VERSION_KEY = "nemos.seenVersion";
   let noteVersion = "";
   function cleanNotes(md) {
     // GitHub's generated notes: keep only the user-facing PR titles
@@ -172,7 +172,7 @@
       .replace(/\n{3,}/g, "\n\n").trim();
   }
   async function showWhatsNew() {
-    const done = localStorage.getItem("jarvis.welcome") === "done";
+    const done = localStorage.getItem("nemos.welcome") === "done";
     let info = null;
     try { const r = await fetch("/api/whatsnew"); if (r.ok) info = await r.json(); } catch (_) {}
     if (!info || !info.version) return false;
@@ -187,9 +187,9 @@
     // Release notes are written in French: outside French, show a translated pointer instead of the raw text (#595)
     if (typeof LANG !== "undefined" && LANG !== "fr") {
       const p = $("wn-text");
-      p.textContent = window.tr("Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur") + " ";
+      p.textContent = window.tr("Nemos a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur") + " ";
       const a = document.createElement("a");
-      a.href = "https://github.com/jarvis-la-suite/jarvis/releases/tag/v" + info.version;
+      a.href = "https://github.com/nemos-suite/nemos-desktop/releases/tag/v" + info.version;
       a.target = "_blank"; a.rel = "noopener"; a.textContent = "GitHub";
       p.appendChild(a);
     } else $("wn-text").textContent = notes;
@@ -203,7 +203,7 @@
     hide();
   });
 
-  // Jarvis is listening/thinking/speaking: app.js puts "·" in the window title (the launcher reads it too)
+  // Nemos is listening/thinking/speaking: app.js puts "·" in the window title (the launcher reads it too)
   const active = () => document.title.includes("·");
   const due = () => {
     const last = Number(localStorage.getItem(LAST_KEY));

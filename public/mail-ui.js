@@ -224,7 +224,7 @@
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ connector: conf && conf.id, to: list, cc: ccl, subject: $("mailer-subject").value, html: $("mailer-body").innerHTML }),
       })).json();
-    } catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { r = { error: "Impossible de joindre le moteur de Nemos." }; }
     btn.disabled = false;
     if (r.error) { st.className = "mailer-status warn"; st.textContent = r.error; return; }
     st.className = "mailer-status ok"; st.textContent = "✓ " + r.message;

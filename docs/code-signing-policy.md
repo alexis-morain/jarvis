@@ -4,7 +4,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 ## What is signed
 
-`Jarvis-Setup.exe`, the Windows installer attached to each [GitHub release](https://github.com/jarvis-la-suite/jarvis/releases).
+`Nemos-Desktop-Setup.exe`, the Windows installer attached to each [GitHub release](https://github.com/nemos-suite/nemos-desktop/releases).
 It is built from this repository by the [Release workflow](../.github/workflows/release.yml) on GitHub-hosted runners, then signed through SignPath.
 Nothing built outside that workflow is signed.
 
@@ -20,7 +20,7 @@ All team members use multi-factor authentication on GitHub and SignPath.
 
 ## Privacy policy
 
-Jarvis keeps your notes, transcripts, settings and keys on your computer. It has no account, no server of its own and no analytics.
+Nemos keeps your notes, transcripts, settings and keys on your computer. It has no account, no server of its own and no analytics.
 It only connects to other systems for features you set up yourself:
 
 - **The AI provider you choose** (Gemini by default, or OpenAI, Anthropic, Mistral, OpenRouter, or Ollama on your own computer):
@@ -28,7 +28,7 @@ It only connects to other systems for features you set up yourself:
 - **Chrome's speech recognition**, which goes through Google, when you talk to the voice assistant.
 - **Your calendar's secret iCal link**, if you add one.
 - **Notion, Slack, Teams, Discord, Google Chat, Brevo or webhooks**, only when you connect them and confirm a share or an action.
-- **GitHub**, twice a day, to check whether a new version of Jarvis exists. No personal data is sent. You can turn this off in the settings.
+- **GitHub**, twice a day, to check whether a new version of Nemos exists. No personal data is sent. You can turn this off in the settings.
 
 With a free Gemini key, Google may use the data it receives to improve its products. Each provider's own privacy policy applies to what it receives.
-Jarvis installs for the current user only and can be removed from Windows' *Installed apps*. The uninstaller then asks whether to delete your data too; where that data lives is listed in [CONTRIBUTING.md](../CONTRIBUTING.md#where-data-lives).
+Nemos installs for the current user only and can be removed from Windows' *Installed apps*. The uninstaller then asks whether to delete your data too; where that data lives is listed in [CONTRIBUTING.md](../CONTRIBUTING.md#where-data-lives).

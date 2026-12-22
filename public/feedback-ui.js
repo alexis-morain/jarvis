@@ -23,7 +23,7 @@
     try {
       const r = await fetch("/api/feedback", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Jarvis": "1" },
+        headers: { "Content-Type": "application/json", "X-Nemos": "1" },
         body: JSON.stringify({ type: $("feedback-type").value, message: $("feedback-message").value, nom: $("feedback-name").value, email: $("feedback-email").value }),
       });
       const j = await r.json().catch(() => ({}));
@@ -34,7 +34,7 @@
         say(j.error || "L'envoi a échoué. Réessaie plus tard.", true);
       }
     } catch (_) {
-      say("Impossible de joindre Jarvis. Réessaie dans un instant.", true);
+      say("Impossible de joindre Nemos. Réessaie dans un instant.", true);
     }
     btn.disabled = false;
   });

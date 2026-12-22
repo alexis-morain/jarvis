@@ -100,7 +100,7 @@
   --fond-creux: var(--couleur-encre-voile);
   --fond-voile-modale: var(--couleur-encre-voile-25);
   --fond-bulle-utilisateur: var(--couleur-violet-100);
-  --fond-bulle-jarvis: var(--couleur-gris-100);
+  --fond-bulle-nemos: var(--couleur-gris-100);
   --fond-champ-creux: var(--couleur-gris-100);
   --fond-navigation: var(--couleur-violet-50);
   --texte-principal: var(--couleur-gris-900);
@@ -1203,7 +1203,7 @@ body.focus-on .focus-dot { display: block; }
 /* the home section already carries the "Skills" title (#330) */
 #home-skills .casq-block h3 { display: none; }
 .casq-agents { display: flex; flex-wrap: wrap; gap: var(--espace-4) var(--espace-12); }
-/* what Jarvis learns (learning-ui.js, #219, #221): notices with Voir / Annuler, the savoir-faire form */
+/* what Nemos learns (learning-ui.js, #219, #221): notices with Voir / Annuler, the savoir-faire form */
 #learn-notices { position: fixed; right: 18px; bottom: 18px; z-index: 9000; display: flex; flex-direction: column; gap: var(--espace-8); max-width: min(360px, 90vw); }
 .learn-notice { background: var(--fond-surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); font-size: var(--taille-14); }
 .learn-notice strong { display: block; margin-bottom: 2px; }

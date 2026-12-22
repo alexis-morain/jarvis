@@ -1,15 +1,15 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/jarvis-core",
-  "crates/jarvis-http",
-  "crates/jarvis-server",
+  "crates/nemos-core",
+  "crates/nemos-http",
+  "crates/nemos-server",
 ]
 # The desktop host needs a desktop toolchain (WebKitGTK, WebView2, Xcode): kept out of the API CI.
-exclude = ["crates/jarvis-tauri"]
+exclude = ["crates/nemos-tauri"]
 
 [workspace.package]
-version = "1.63.0"
+version = "1.65.0"
 edition = "2021"
 license = "MIT"
 

@@ -1,6 +1,6 @@
 # Correspondance maquettes Penpot ↔ code
 
-Fichier Penpot : **Jarvis — Maquettes** (projet « Jarvis » sur design.penpot.app,
+Fichier Penpot : **Nemos — Maquettes** (projet « Nemos » sur design.penpot.app,
 file-id `7d5e2cb5-c062-80eb-8009-0c74c5328daa`).
 
 Ce document relie chaque élément des maquettes à l'endroit du code qui le produit.
@@ -53,7 +53,7 @@ La variable CSS proposée remplace les points par des tirets.
 | `fond.accent-doux` | violet.150 | #EFE8FF | `--soft`, `#f1edfc` | `--fond-accent-doux` |
 | `fond.neutre` | gris.100 | #F4F2F8 | `--lav-2` | `--fond-neutre` |
 | `fond.bulle-utilisateur` | violet.100 | #F3EFFF | `.msg.user` | `--fond-bulle-utilisateur` |
-| `fond.bulle-jarvis` | gris.100 | #F4F2F8 | `.msg.jarvis` | `--fond-bulle-jarvis` |
+| `fond.bulle-nemos` | gris.100 | #F4F2F8 | `.msg.nemos` | `--fond-bulle-nemos` |
 | `fond.champ-creux` | gris.100 | #F4F2F8 | champ de recherche | `--fond-champ-creux` |
 | `fond.creux` | encre-voile | rgba(40,30,80,.06) | fonds en creux | `--fond-creux` |
 | `fond.voile-modale` | encre-voile-25 | rgba(42,33,64,.25) | `.modal` (voile derrière les modales) | `--fond-voile-modale` |
@@ -156,7 +156,7 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | `typo.legende` | 12 | légendes |
 | `typo.etiquette` | 12 semi-gras, majuscules | titres de liste (`.day`) |
 | `typo.touche` | 12 | `kbd` |
-| `typo.marque` | 16, très espacé, majuscules | logo JARVIS |
+| `typo.marque` | 16, très espacé, majuscules | logo NEMOS |
 | `typo.ligne-titre` | 16 medium | titre d'une ligne de liste |
 | `typo.heure` | 16 semi-gras | heures (transcription) |
 | `typo.transcription` | 15 | texte de la transcription |
@@ -202,7 +202,7 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | Champ / Texte | Pilule, Compact | `input[type=text]` | `public/index.html`, `public/ai-setup.js` |
 | Champ / Liste déroulante | Défaut, Ouvert | `.rich-select-label` | `public/rich-select.js` |
 | Orbe / Miniature, Avatar, Grande | | `.orb`, sphère animée | `public/sphere.js`, `public/app.js` |
-| Message / Bulle | Type : Utilisateur, Jarvis, Système, Erreur, Mémo | `.msg` | `public/app.js` |
+| Message / Bulle | Type : Utilisateur, Nemos, Système, Erreur, Mémo | `.msg` | `public/app.js` |
 | Liste / Ligne | Maintenant, À venir, En cours, Note | `.home-row` | `public/notes.js` |
 | Liste / Séparateur | | séparateur de `.list-card` | `public/notes.js` |
 | Liste / Titre de section | | `.day` | `public/app.js`, `public/notes.js` |
@@ -243,7 +243,7 @@ Les noms, réunions et clients affichés sont fictifs.
 | Accueil | cartes Apps, Agents et Skills | `public/home.js`, `public/casquettes-ui.js` |
 | Dialogue / Vide | vue Dialogue au démarrage | `<main class="stage">`, `public/app.js` |
 | Dialogue / Conversation | vue Dialogue avec messages | `<main class="stage">`, `public/app.js` |
-| Assistant / Réduit | la fenêtre Jarvis réduite en bas à droite ; elle remplace la grande fenêtre (Agrandir / Réduire) | `public/assistant.html`, `public/assistant-ui.js`, `installer/Assistant.cs` |
+| Assistant / Réduit | la fenêtre Nemos réduite en bas à droite ; elle remplace la grande fenêtre (Agrandir / Réduire) | `public/assistant.html`, `public/assistant-ui.js`, `installer/Assistant.cs` |
 | Réunions / Liste | vue Réunions, à venir et passées | `#notes-home`, `public/notes.js` |
 | Réunion / Notes améliorées | une réunion, onglet Améliorées | `#note-view`, `public/notes.js` |
 | Réunion / Mes notes | une réunion, onglet Mes notes | `#note-view`, `public/notes.js` |
@@ -258,7 +258,7 @@ Les noms, réunions et clients affichés sont fictifs.
 | Panneau / Mon ordinateur | panneau latéral ; en fenêtre large l'application pousse le contenu, le prototype le recouvre | `#side-panel`, `setSidePanel` dans `public/app.js` |
 | Panneau / Mon ordinateur · Retour | le même, formulaire « Un problème, une envie ? » ouvert | `#feedback-form` |
 | Panneau / Transcription | transcription au-dessus de la barre de question | `#tr-q`, `#tr-copy`, `#tr-close`, `public/notes.js` |
-| Panneau / Réponse de Jarvis | réponse à une question sur la réunion | `#note-ask`, `public/notes.js` |
+| Panneau / Réponse de Nemos | réponse à une question sur la réunion | `#note-ask`, `public/notes.js` |
 | Menu / Copier | bouton Copier d'une réunion | `#copy-pop`, `public/notes.js` |
 | Menu / Envoyer vers | bouton Envoyer d'une réunion | `public/notes.js` |
 | Modale / Focus | Mode focus | `#focus`, `public/focus-ui.js` |
@@ -274,7 +274,7 @@ Les noms, réunions et clients affichés sont fictifs.
 | Modale / Réglages · Dossier des harnais | modale Réglages, section Dossier des harnais | `section[data-sec="harnais"]`, `public/harnais-ui.js` |
 | Modale / Réglages · Contrôle de l'ordinateur | modale Réglages, section Contrôle de l'ordinateur | `section[data-sec="pc"]`, `public/actions.js` |
 | Modale / Réglages · Modèles de synthèse | modale Réglages, section Modèles de synthèse | `section[data-sec="syntheses"]`, `public/templates-ui.js` |
-| Modale / Agent · Jarvis | crayon d'une carte Agent de l'Accueil | `#agents-form`, `public/agents-ui.js` |
+| Modale / Agent · Nemos | crayon d'une carte Agent de l'Accueil | `#agents-form`, `public/agents-ui.js` |
 | Menu / Code · Dossier, Harnais, Agent, Modèle | **proposition** : menus de l'écran Code | à développer |
 | Modale / Choisir un dossier (Windows) | **proposition** : fenêtre de Windows, ouverte par « Choisir un autre dossier… » | à développer ; sélecteur existant : `POST /api/actions/pick-folder` |
 
@@ -283,7 +283,7 @@ l'application n'enregistre pas encore de sessions et ouvre le harnais dans un te
 
 ### 3.3 Prototype
 
-Flux unique « Jarvis 1.51 », qui part de l'Accueil. Pour ajouter une superposition :
+Flux unique « Nemos 1.51 », qui part de l'Accueil. Pour ajouter une superposition :
 
 - mettre la fenêtre dans une planche transparente, contenu rogné, avec 48 px de marge pour
   l'ombre (sinon elle se décale dès que l'aperçu n'est pas à 100 %) ;

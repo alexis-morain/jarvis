@@ -1,4 +1,4 @@
-// Dictionary panel (header button): words Jarvis must always recognise, and text snippets
+// Dictionary panel (header button): words Nemos must always recognise, and text snippets
 // (a spoken trigger replaced by saved text after a dictation, never in meetings).
 // The data lives on the server (dictionnaire.json); the words are used there, the snippets here (window.applySnippets, called by app.js).
 (function () {

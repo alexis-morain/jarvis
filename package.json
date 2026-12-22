@@ -1,7 +1,7 @@
 {
-  "name": "jarvis",
-  "version": "1.63.0",
-  "description": "Free voice assistant for Windows, macOS and Linux, in 10 languages: push-to-talk, meeting notes with live transcription, calendar, focus mode.",
+  "name": "nemos-desktop",
+  "version": "1.65.0",
+  "description": "Free personal AI assistant for Windows, macOS and Linux, in 12 languages: push-to-talk, meeting notes with live transcription, calendar, focus mode.",
   "private": true,
   "license": "MIT",
   "os": [
@@ -10,8 +10,8 @@
     "linux"
   ],
   "scripts": {
-    "build:app": "cargo tauri build --manifest-path rust/crates/jarvis-tauri/Cargo.toml",
+    "build:app": "cargo tauri build --manifest-path rust/crates/nemos-tauri/Cargo.toml",
     "build:installer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1",
-    "server": "cargo run --manifest-path rust/Cargo.toml -p jarvis-server"
+    "server": "cargo run --manifest-path rust/Cargo.toml -p nemos-server"
   }
 }

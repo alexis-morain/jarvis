@@ -1,4 +1,4 @@
-// Activity window (#507): a click on "Activité", at the bottom of the home page, shows what Jarvis and the agents did,
+// Activity window (#507): a click on "Activité", at the bottom of the home page, shows what Nemos and the agents did,
 // over the home page. Server side: activity.js (GET /api/activity), which never keeps the content of a message nor a key.
 (() => {
   const home = document.getElementById("home");
@@ -37,7 +37,7 @@
   for (const [v, l] of Object.entries(TYPES)) byType.add(new Option(l, v));
   const filters = el("div", "row act-filters"), list = el("div", "act-list");
   filters.append(byHow, byAgent, byType);
-  box.append(x, title, el("p", "muted small", "Ce que Jarvis et les agents ont fait ces 90 derniers jours. Le contenu des messages et les clés n'y sont jamais notés."), filters, list);
+  box.append(x, title, el("p", "muted small", "Ce que Nemos et les agents ont fait ces 90 derniers jours. Le contenu des messages et les clés n'y sont jamais notés."), filters, list);
   modal.append(box);
   document.body.append(modal);
 
@@ -63,7 +63,7 @@
       const li = el("li", "act-item act-" + i.status);
       const what = el("div", "act-what");
       const name = el("div");
-      // a name given by the user or by a service is not translated; one of Jarvis's own actions is
+      // a name given by the user or by a service is not translated; one of Nemos's own actions is
       name.append(i.type === "mcp" || i.type === "envoi" ? own("strong", "", i.what) : el("strong", "", i.what));
       if (i.target) name.append(own("span", "muted", " · " + i.target));
       const meta = el("div", "muted small");
@@ -80,9 +80,9 @@
     x.focus();
     list.replaceChildren(el("p", "muted", "Chargement…"));
     try {
-      const r = await (await fetch("/api/activity", { headers: { "X-Jarvis": "1" } })).json();
+      const r = await (await fetch("/api/activity", { headers: { "X-Nemos": "1" } })).json();
       items = r.items || [];
-    } catch (_) { list.replaceChildren(el("p", "warn", "Impossible de joindre le moteur de Jarvis.")); return; }
+    } catch (_) { list.replaceChildren(el("p", "warn", "Impossible de joindre le moteur de Nemos.")); return; }
     const was = byAgent.value;
     byAgent.replaceChildren(new Option("Tous les agents", ""));
     for (const a of [...new Set(items.map((i) => i.agent))].sort()) { const o = new Option(a, a); o.dataset.noi18n = ""; byAgent.add(o); }

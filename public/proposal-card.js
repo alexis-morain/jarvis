@@ -1,9 +1,9 @@
-// The confirmation card for an action Jarvis proposes, shared by the Dialogue (tools-ui.js) and the
+// The confirmation card for an action Nemos proposes, shared by the Dialogue (tools-ui.js) and the
 // Assistant (assistant-ui.js, #340) instead of duplicated: a tool to run (/api/tools/run) or a local
 // action already prepared by the server (/api/actions). Same look, same expiry, same flow.
 (function () {
   const T = (s) => (window.tr ? window.tr(s) : s);
-  const H = { "Content-Type": "application/json", "X-Jarvis": "1" };
+  const H = { "Content-Type": "application/json", "X-Nemos": "1" };
   const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
 
   // A refusal that points at Réglages > Contrôle de l'ordinateur gets a warning line above the buttons.
@@ -35,7 +35,7 @@
     actions.className = "tool-actions";
     actions.append(status);
     if (p.local) {
-      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Jarvis te montre où cliquer" : "Jarvis veut agir sur l'ordinateur");
+      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : "Nemos veut agir sur l'ordinateur");
       card.append(head);
       if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; if (p.kind === "commande") d.dataset.noi18n = ""; card.append(d); }
       // a command classified risky (#478): why it asks even in the smart mode
@@ -68,10 +68,10 @@
     const ok = document.createElement("button");
     ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T(p.kind === "main" ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : "Confirmer");
     actions.append(no, ok);
-    if (p.kind === "main") card.insertBefore(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Jarvis est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini.") }), actions);
+    if (p.kind === "main") card.insertBefore(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Nemos est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini.") }), actions);
     // A card left alone expires (#224): the Assistant can ask for a shorter life (p.expiresIn).
     const finish = () => { clearTimeout(expiry); if (typeof opts.onFinish === "function") opts.onFinish(); };
-    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Jarvis."); }, p.expiresIn || 5 * 60000);
+    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Nemos."); }, p.expiresIn || 5 * 60000);
     const run = () => (p.local ? post("/api/actions/confirm", { id: p.id, by: "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args, agent: p.agent }));
     const stop = () => { if (p.local) post("/api/actions/cancel", { id: p.id }); };
     // the caller may keep the confirmation for a later "oui" said by voice (app.js, pendingToolConfirm)
@@ -82,8 +82,8 @@
       finish();
       card.classList.add(r.error ? "failed" : "done");
       status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
-      // an MCP tool returns data: Jarvis answers with it right away (the caller sends the follow-up question)
-      // a command's output too (#478): Jarvis checks it and goes on, even when it failed
+      // an MCP tool returns data: Nemos answers with it right away (the caller sends the follow-up question)
+      // a command's output too (#478): Nemos checks it and goes on, even when it failed
       if (((p.kind === "mcp" && !r.error) || p.kind === "commande" || (p.kind === "main" && !r.error) || r.again) && typeof opts.followUp === "function") opts.followUp(p);
     };
     ok.addEventListener("click", confirm);

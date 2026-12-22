@@ -5,39 +5,37 @@
 Les états sont rafraîchis à chaque commit `chore(release)` : cinq minutes, les liens font le reste. Pas de dates : le projet avance au rythme du temps libre.
 Les issues marquées `wontfix` sont des choix assumés, elles n'apparaissent pas ici.
 
+## Où va Nemos
+
+Nemos Desktop est le premier outil d'une suite. **Existant** : les six apps, les agents, les connecteurs et plugins MCP, une mémoire que tu peux relire et corriger. **Prévu, pas commencé** :
+
+- **Studio**, dans Desktop : créer des documents, des présentations, des sites et des mini-apps.
+- **Nemos Memory** : le second cerveau, indépendant des modèles d'IA.
+- **Nemos Cloud** : tâches programmées, sauvegarde, synchronisation et publication des mini-apps. Facultatif et auto-hébergeable.
+- **Nemos Mobile** : l'assistant et la mémoire sur le téléphone.
+
+Desktop marchera toujours sans Cloud.
+
 ## Sorti
 
-Dernière version : [1.59.0](https://github.com/jarvis-la-suite/jarvis/releases/latest) (liste complète dans les releases).
+Le détail est dans les [releases](https://github.com/nemos-suite/nemos-desktop/releases).
 
-- IA : choisir un abonnement Claude ou ChatGPT comme fournisseur (#565).
-- App Code : le terminal, les harnais, les fiches de session (#549, #554, #559 — corrigés en 1.57 à 1.58.1).
-
-## Fusionné, en attente de release
-
-Rien pour l'instant : `dev` est revenu dans la 1.59.0.
-
-**PR ouvertes, en revue** (une par issue, empilées, à fusionner dans l'ordre) :
-
-- #589 — checksums SHA-256 dans chaque release (#586)
-- #590 — Claude Code allégé pour l'abonnement Claude, durée des réponses du Dialogue (étape 1 de #574)
-- #591 — llms.txt, sitemap.xml et robots.txt du site (#582)
-- #592 — tableau « Combien ça coûte ? » par fournisseur (#581)
-- #593 — GOVERNANCE.md : rôles et chemin mainteneur (#588)
-- #594 — cette roadmap (#587)
+- 1.63 : modèles de voix et texte en direct au choix, plusieurs comptes par fournisseur (#625).
+- 1.62 : raccourcis, dictée et contrôle de l'ordinateur sur Mac et Linux (#627).
+- 1.61 : application réécrite en Rust, sans Chrome ni Node (#600).
 
 ## À tester
 
-Besoin de vraies machines et de vraies réunions — c'est là que les essais aident le plus :
+Besoin de vraies machines et de vraies réunions, c'est là que les essais aident le plus :
 
-- App Code : essais réels du terminal sur Windows et Mac, dictée comprise (#552).
-- Abonnement Claude : vérifier chez soi la connexion et la lecture des pièces jointes après le Claude Code allégé (#574, étape 1).
+- Nemos Desktop sur un vrai Mac : raccourcis, dictée, contrôle de l'ordinateur (#627).
+- La frappe dans une autre appli sous Linux avec Wayland (#627).
 
 ## Comment aider cette semaine
 
-Trois issues ouvertes, bien délimitées, aucune ne se chevauche :
-
-- [App Code : menu GitHub avec onglets Issues et PR de la session](https://github.com/jarvis-la-suite/jarvis/issues/570) (#570) — interface, fichiers `public/code.js` et `public/harnais-ui.js`.
-- [Mesures de latence publiques et reproductibles](https://github.com/jarvis-la-suite/jarvis/issues/580) (#580, épique Preuve #575) — mesures et script, pas de code de l'app.
-- [Dictée : moteurs natifs de l'OS](https://github.com/jarvis-la-suite/jarvis/issues/569) (#569) — C# et `local-shell.js`, demande du C# 5 seulement (voir CLAUDE.md).
+- [Mesures de latence publiques et reproductibles](https://github.com/nemos-suite/nemos-desktop/issues/580) (#580) : des mesures et un script, sans toucher au code de l'app.
+- [Tableau comparatif avec les notakers à bot](https://github.com/nemos-suite/nemos-desktop/issues/583) (#583).
+- [Vidéo de démo de 30 à 45 s sous-titrée](https://github.com/nemos-suite/nemos-desktop/issues/584) (#584).
+- [Abonnement Claude : 11 à 18 s par réponse](https://github.com/nemos-suite/nemos-desktop/issues/574) (#574), côté Rust.
 
 Prends une issue, dis dans un commentaire que tu la prends, et suis [CONTRIBUTING.md](CONTRIBUTING.md) pour le reste.

@@ -1,0 +1,228 @@
+// What Nemos sees of a window, on every system: its picture and its text, never those of a sensitive one.
+// win.rs, mac.rs or linux.rs finds the window and reads it.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Instant;
+
+use base64::Engine;
+use image::codecs::jpeg::JpegEncoder;
+use image::RgbImage;
+use serde_json::{json, Value};
+use tauri::AppHandle;
+
+use crate::ui;
+use crate::win::{self, Win};
+
+pub const TEXT_MAX: usize = 40_000;
+
+pub fn looks_blank(b: &RgbImage) -> bool {
+    (1..8).all(|x| {
+        (1..8).all(|y| {
+            let p = b.get_pixel(b.width() * x / 8, b.height() * y / 8);
+            p.0.iter().all(|c| *c < 6)
+        })
+    })
+}
+
+pub fn encode(b: &RgbImage, max_side: u32, quality: u8) -> String {
+    let k = (max_side as f64 / b.width().max(b.height()) as f64).min(1.0);
+    let size = |n: u32| ((n as f64 * k) as u32).max(1);
+    let filter = image::imageops::FilterType::Triangle;
+    let small = image::imageops::resize(b, size(b.width()), size(b.height()), filter);
+    let mut out = Vec::new();
+    // writing to memory cannot fail
+    let _ = JpegEncoder::new_with_quality(&mut out, quality).encode_image(&small);
+    base64::engine::general_purpose::STANDARD.encode(out)
+}
+
+/// The window of a question about the screen (`/api/screen/result`).
+pub fn screenshot(app: &AppHandle, id: &str, target: Option<Win>) -> Value {
+    let fail = |fr: &str, en: &str| json!({ "id": id, "error": ui::l(app, fr, en) });
+    let Some(h) = target.filter(|h| win::exists(*h)) else {
+        return fail(
+            "Je ne sais pas encore quelle fenêtre regarder : clique sur la fenêtre à me montrer, puis redemande-moi.",
+            "I don't know which window to look at yet: click the window to show me, then ask again.",
+        );
+    };
+    if win::hidden(h) {
+        return fail(
+            "Cette fenêtre est réduite : affiche-la, puis redemande-moi.",
+            "This window is minimised: bring it back, then ask again.",
+        );
+    }
+    if let Some(e) = blocked(app, h) {
+        return json!({ "id": id, "error": e });
+    }
+    match win::capture(h) {
+        Some(b) => {
+            json!({ "id": id, "image": encode(&b, 1600, 80), "title": win::title(h), "app": win::process(h) })
+        }
+        None => fail("La capture d'écran a échoué.", "The screenshot failed."),
+    }
+}
+
+/// Programs and titles Nemos never reads.
+const BLOCKED_PROCESSES: [&str; 49] = [
+    "keepass",
+    "keepassxc",
+    "1password",
+    "bitwarden",
+    "lastpass",
+    "dashlane",
+    "enpass",
+    "nordpass",
+    "roboform",
+    "keeper",
+    "consent",
+    "credentialuibroker",
+    "logonui",
+    "lockapp",
+    "securityhealthsystray",
+    "secpol",
+    "mmc",
+    "regedit",
+    "taskmgr",
+    "cmd",
+    "powershell",
+    "pwsh",
+    "windowsterminal",
+    "wt",
+    // macOS
+    "keychain access",
+    "passwords",
+    "securityagent",
+    "system settings",
+    "system preferences",
+    "activity monitor",
+    "terminal",
+    "iterm",
+    "keeper password manager",
+    // Linux
+    "seahorse",
+    "gcr-prompter",
+    "pinentry",
+    "polkit-gnome-authentication-agent-1",
+    "polkit-kde-authentication-agent-1",
+    "kwalletmanager5",
+    "kwalletmanager",
+    "gnome-terminal-server",
+    "gnome-terminal",
+    "konsole",
+    "xterm",
+    "lxterminal",
+    "xfce4-terminal",
+    "kitty",
+    "alacritty",
+    "foot",
+];
+const BLOCKED_TITLES: [&str; 13] = [
+    "mot de passe",
+    "password",
+    "contrôle de compte",
+    "user account control",
+    "banque",
+    "bank",
+    "paypal",
+    "carte bancaire",
+    "credit card",
+    "sécurité windows",
+    "windows security",
+    "gestionnaire d'identification",
+    "credential manager",
+];
+
+pub fn blocked(app: &AppHandle, h: Win) -> Option<String> {
+    if win::names(h)
+        .iter()
+        .any(|n| BLOCKED_PROCESSES.contains(&n.as_str()))
+    {
+        return Some(ui::l(
+            app,
+            "Refusé : Nemos ne lit ni n'écrit dans cette fenêtre (application sensible).",
+            "Refused: Nemos never reads or types in this window (sensitive app).",
+        ));
+    }
+    let t = win::title(h).to_lowercase();
+    BLOCKED_TITLES.iter().any(|b| t.contains(b)).then(|| {
+        ui::l(
+            app,
+            "Refusé : cette fenêtre semble sensible (mot de passe, banque, sécurité).",
+            "Refused: this window looks sensitive (password, bank, security).",
+        )
+    })
+}
+
+// ---- the Assistant (#251): the window's picture and its whole text ----
+
+static GRABBING: AtomicBool = AtomicBool::new(false);
+
+pub fn grab_for_assistant(app: &AppHandle) {
+    if GRABBING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    // now: opening the chat changes the window in front. A window of Windows cannot cross threads, its number can.
+    let target = win::target().map(win::id);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let start = Instant::now();
+        let shot = read_window(&app, target.map(win::from_id));
+        let failed = shot.get("error").is_some();
+        crate::hotkeys::post(&app, "/api/assistant/context", &shot);
+        ui::log(
+            &app,
+            &format!(
+                "Assistant : capture en {} ms{}",
+                start.elapsed().as_millis(),
+                if failed { " (échec)" } else { "" }
+            ),
+        );
+        GRABBING.store(false, Ordering::SeqCst);
+        ui::open_assistant(&app);
+    });
+}
+
+fn read_window(app: &AppHandle, target: Option<Win>) -> Value {
+    let fail = |fr: &str, en: &str| json!({ "error": ui::l(app, fr, en) });
+    let Some(h) = target.filter(|h| win::exists(*h)) else {
+        return fail(
+            "Je ne sais pas encore quelle fenêtre regarder : clique dans la fenêtre à me montrer, puis refais Ctrl + clic sur la sphère.",
+            "I don't know which window to look at yet: click in the window to show me, then Ctrl + click the sphere again.",
+        );
+    };
+    if let Some(e) = blocked(app, h) {
+        return json!({ "error": e });
+    }
+    if win::hidden(h) {
+        return fail(
+            "Cette fenêtre est réduite : affiche-la, puis refais Ctrl + clic sur la sphère.",
+            "This window is minimised: bring it back, then Ctrl + click the sphere again.",
+        );
+    }
+    let mut d = json!({
+        "hwnd": win::id(h).to_string(), "title": win::title(h), "app": win::process(h),
+        "text": "", "source": "", "truncated": false,
+    });
+    if let Some(b) = win::capture(h) {
+        d["image"] = json!(encode(&b, 1600, 80));
+    }
+    if let Err(e) = win::read_into(app, h, &mut d) {
+        ui::log(
+            app,
+            &format!("Assistant : lecture du texte impossible ({e})"),
+        );
+    }
+    d
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_black_capture_is_blank() {
+        let mut b = RgbImage::new(80, 80);
+        assert!(looks_blank(&b));
+        b.put_pixel(40, 40, image::Rgb([200, 200, 200]));
+        assert!(!looks_blank(&b));
+    }
+}

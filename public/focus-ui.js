@@ -2,7 +2,7 @@
   const $ = (id) => document.getElementById(id);
   let state = { active: false };
   let tick = null;
-  let dismissed = localStorage.getItem("jarvis.focusDismissed") || "";
+  let dismissed = localStorage.getItem("nemos.focusDismissed") || "";
 
   const fmt = (ms) => {
     const s = Math.max(0, Math.round(ms / 1000));
@@ -59,7 +59,7 @@
         d.append(b, sp);
         $("focus-stats").append(d);
       }
-      $("focus-summary").textContent = s.summaryPending ? "Jarvis prépare ton bilan…" : s.summary;
+      $("focus-summary").textContent = s.summaryPending ? "Nemos prépare ton bilan…" : s.summary;
       $("focus-summary").classList.toggle("pending", !!s.summaryPending);
     }
   }
@@ -100,7 +100,7 @@
       const r = await (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })).json();
       if (r.state) { state = r.state; render(); }
       return r;
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
 
   let touchedMin = false, defaultsDirty = false;
@@ -131,7 +131,7 @@
   }
 
   window.openFocus = () => { $("focus").hidden = false; $("focus-msg").textContent = ""; load(); if (!state.active) setTimeout(() => $("focus-task").focus(), 50); };
-  // "Jarvis, 25 minutes sur le rapport" (#247): fills the form; starts when a task was said and no focus runs.
+  // "Nemos, 25 minutes sur le rapport" (#247): fills the form; starts when a task was said and no focus runs.
   window.prefillFocus = ({ minutes = 0, task = "" } = {}) => {
     if (state.active) return;
     if (minutes) {
@@ -160,7 +160,7 @@
   const fitTask = () => { const ta = $("focus-task"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 240) + "px"; };
   $("focus-task").addEventListener("input", fitTask);
   // the task being written survives a reload (#554), until its focus starts
-  const DRAFT = "jarvis.focusDraft";
+  const DRAFT = "nemos.focusDraft";
   $("focus-task").value = localStorage.getItem(DRAFT) || "";
   $("focus-task").addEventListener("input", () => { const v = $("focus-task").value; if (v.trim()) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); });
 
@@ -183,7 +183,7 @@
     fitTask();
   });
   $("focus-stop").addEventListener("click", () => post("/api/focus/stop"));
-  $("focus-again").addEventListener("click", () => { dismissed = state.id || ""; localStorage.setItem("jarvis.focusDismissed", dismissed); render(); $("focus-task").focus(); });
+  $("focus-again").addEventListener("click", () => { dismissed = state.id || ""; localStorage.setItem("nemos.focusDismissed", dismissed); render(); $("focus-task").focus(); });
 
   window.onFocusState = (st) => {
     const wasActive = state.active;
