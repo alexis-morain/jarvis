@@ -187,6 +187,9 @@ jobs:
     needs: mac-needed
     if: ${{ needs.mac-needed.outputs.needed == 'true' }}
     runs-on: macos-26-intel
+    env:
+      # a pull request is only tested: the app for both architectures takes twice the time
+      NEMOS_MAC_NATIVE: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -212,7 +215,7 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP"
           plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist"
           lipo "$APP/Contents/MacOS/nemos-audio" -verify_arch arm64 x86_64
-          lipo "$APP/Contents/MacOS/Nemos" -verify_arch arm64 x86_64
+          [ "$NEMOS_MAC_NATIVE" = true ] || lipo "$APP/Contents/MacOS/Nemos" -verify_arch arm64 x86_64
           "$APP/Contents/MacOS/Nemos" --tray &
           sh installer/smoke-test.sh
           kill %1
