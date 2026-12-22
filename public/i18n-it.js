@@ -2973,3 +2973,21 @@ Object.assign(I18N_PACKS.it.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Il servizio di trascrizione in diretta rifiuta questo modello. Controlla il modello nelle impostazioni.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Il servizio di trascrizione in diretta non risponde al momento. Controlla la connessione a Internet.",
 });
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Importer un enregistrement": "Importa una registrazione",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Un file audio (registratore, memo vocale, riunione passata) diventa una nota trascritta. Puoi anche trascinarlo qui.",
+  "Import de l'enregistrement…": "Importazione della registrazione…",
+  "L'import de l'enregistrement a échoué.": "Impossibile importare la registrazione.",
+  "Fichier audio vide ou illisible.": "File audio vuoto o illeggibile.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Questo formato richiede ffmpeg, che non è installato su questo computer. Converti il file in WAV o installa ffmpeg, poi riprova.",
+  "Ce fichier audio n'a pas pu être converti.": "Impossibile convertire questo file audio.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "Impossibile salvare l'audio sul disco.",
+  "Fichier trop gros (500 Mo au plus).": "File troppo grande (500 MB al massimo).",
+  "Locuteur": "Interlocutore",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Riunioni > «Importa una registrazione», oppure trascina un file audio sull'elenco: un memo vocale o una riunione passata diventa una nota trascritta.",
+});
+
+Object.assign(I18N_PACKS.it.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Trascrizione della registrazione: $1 di $2 parti",
+});

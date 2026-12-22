@@ -3099,3 +3099,21 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Importer un enregistrement": "録音を読み込む",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "音声ファイル(ボイスレコーダー、ボイスメモ、過去の会議)が文字起こし付きのメモになります。ここにドラッグすることもできます。",
+  "Import de l'enregistrement…": "録音を読み込んでいます…",
+  "L'import de l'enregistrement a échoué.": "録音を読み込めませんでした。",
+  "Fichier audio vide ou illisible.": "音声ファイルが空か、読み取れません。",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "この形式には ffmpeg が必要ですが、このコンピューターにはインストールされていません。ファイルを WAV に変換するか ffmpeg をインストールして、もう一度お試しください。",
+  "Ce fichier audio n'a pas pu être converti.": "この音声ファイルを変換できませんでした。",
+  "L'audio n'a pas pu être enregistré sur le disque.": "音声をディスクに保存できませんでした。",
+  "Fichier trop gros (500 Mo au plus).": "ファイルが大きすぎます(最大 500 MB)。",
+  "Locuteur": "話者",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "会議 >「録音を読み込む」、または音声ファイルを一覧にドラッグ:ボイスメモや過去の会議が文字起こし付きのメモになります。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "録音の文字起こし:$2 区間中 $1",
+});

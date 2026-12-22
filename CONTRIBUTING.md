@@ -45,6 +45,13 @@ flowchart LR
    list cleans the transcript up (the raw transcript is kept in `transcriptRaw`).
    Settings > AI > Meeting transcription shows "Par morceaux" / "En direct" only when Gemini heads the
    list. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
+   An audio file can also become a note (#647): `POST /api/meeting/import?name=&modified=` (raw file in the body,
+   500 MB at most, page only: Origin + `X-Nemos`), from « Importer un enregistrement » or a file dropped on the notes
+   list (`public/notes-import.js`). [audio_import.rs](rust/crates/nemos-core/src/audio_import.rs) reads WAV itself;
+   other formats (MP3, M4A, OGG…) go through `ffmpeg` when found, else `afconvert` on macOS (M4A, MP3, no OGG).
+   It cuts the sound into the recorder's 60 s chunks with 1.5 s overlap, as `sys` tracks of `r1`, deletes the upload,
+   and queues them like a meeting's (`source: "import"`, status `enregistrée`). The note starts at the file's
+   modification time minus its length. A single track: no "Moi", the engine names the voices, else "Locuteur".
    "En direct" (live) streams the sound to the first model of the Live list
    ([stt_live.rs](rust/crates/nemos-core/src/stt_live.rs), #625). "Ce PC" runs whisper.cpp on this computer
    ([local_engine.rs](rust/crates/nemos-core/src/local_engine.rs)): downloaded on first use on Windows and Linux,
@@ -65,7 +72,7 @@ flowchart LR
 | [agenda.rs](rust/crates/nemos-core/src/agenda.rs) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
 | [harnais.rs](rust/crates/nemos-core/src/harnais.rs) | The harnesses' common folder (#372, #518): the state, the environment each harness is started with, and its move (copy → verify → switch → dated archive) |
 | [claude_agents.rs](rust/crates/nemos-core/src/claude_agents.rs) | Lists the Claude Code agents of this computer (`~/.claude/agents`, each project's `.claude/agents`), read only |
-| [meetings.rs](rust/crates/nemos-core/src/meetings.rs), [transcribe.rs](rust/crates/nemos-core/src/transcribe.rs), [summary_templates.rs](rust/crates/nemos-core/src/summary_templates.rs) | Meeting notes, chunk transcription, summaries and their templates |
+| [meetings.rs](rust/crates/nemos-core/src/meetings.rs), [transcribe.rs](rust/crates/nemos-core/src/transcribe.rs), [summary_templates.rs](rust/crates/nemos-core/src/summary_templates.rs), [audio_import.rs](rust/crates/nemos-core/src/audio_import.rs) | Meeting notes, chunk transcription, summaries and their templates, imported audio files |
 | [stt.rs](rust/crates/nemos-core/src/stt.rs) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API |
 | [recorder.rs](rust/crates/nemos-core/src/recorder.rs) | The recorder protocol: the state, the commands, the chunks, the silence count |
 | [memory.rs](rust/crates/nemos-core/src/memory.rs), [learning.rs](rust/crates/nemos-core/src/learning.rs), [skills_store.rs](rust/crates/nemos-core/src/skills_store.rs) | Nemos's memory (#216), what it learns (#221), the savoir-faire (#219) |
@@ -292,7 +299,7 @@ The Rust test (`rust/crates/nemos-core/src/mcp.rs`) runs a fake stdio server (`t
 Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it.
 Errors are `{ error, code }`: `error` is one of the fixed French sentences of `MSG` in `stt.js` (translated by the page like any interface text) and `code` its stable key; the technical detail goes to the server log only.
 Gemini hears both tracks of a chunk at once and tells the voices apart. The other engines transcribe each track on its own:
-the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
+the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo. An imported file (#647) has only the PC track, named "Locuteur" instead of "Les autres".
 `POST /api/local-engine/install` downloads the local engine.
 
 The local engine downloads the official whisper.cpp build for Windows x64 or Linux x64/arm64. whisper.cpp ships none for macOS:

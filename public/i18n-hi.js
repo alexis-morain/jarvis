@@ -3099,3 +3099,21 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "लाइव ट्रांसक्रिप्शन सेवा इस मॉडल को अस्वीकार कर रही है। सेटिंग्स में मॉडल जांचें।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "लाइव ट्रांसक्रिप्शन सेवा अभी जवाब नहीं दे रही है। अपना इंटरनेट कनेक्शन जांचें।",
 });
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Importer un enregistrement": "रिकॉर्डिंग इम्पोर्ट करें",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "एक ऑडियो फ़ाइल (वॉइस रिकॉर्डर, वॉइस मेमो, पिछली मीटिंग) लिखित नोट बन जाती है। तुम इसे यहाँ खींचकर भी ला सकते हो।",
+  "Import de l'enregistrement…": "रिकॉर्डिंग इम्पोर्ट हो रही है…",
+  "L'import de l'enregistrement a échoué.": "रिकॉर्डिंग इम्पोर्ट नहीं हो सकी।",
+  "Fichier audio vide ou illisible.": "ऑडियो फ़ाइल खाली है या पढ़ी नहीं जा सकती।",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "इस फ़ॉर्मैट के लिए ffmpeg चाहिए, जो इस कंप्यूटर पर इंस्टॉल नहीं है। फ़ाइल को WAV में बदलो या ffmpeg इंस्टॉल करो, फिर दोबारा कोशिश करो।",
+  "Ce fichier audio n'a pas pu être converti.": "यह ऑडियो फ़ाइल बदली नहीं जा सकी।",
+  "L'audio n'a pas pu être enregistré sur le disque.": "ऑडियो डिस्क पर सेव नहीं हो सका।",
+  "Fichier trop gros (500 Mo au plus).": "फ़ाइल बहुत बड़ी है (अधिकतम 500 MB)।",
+  "Locuteur": "वक्ता",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "मीटिंग > «रिकॉर्डिंग इम्पोर्ट करें», या सूची पर कोई ऑडियो फ़ाइल खींचो: वॉइस मेमो या पिछली मीटिंग लिखित नोट बन जाती है।",
+});
+
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "रिकॉर्डिंग का ट्रांसक्रिप्शन: $2 में से $1 हिस्से",
+});

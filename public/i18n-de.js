@@ -2973,3 +2973,21 @@ Object.assign(I18N_PACKS.de.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Der Live-Transkriptionsdienst lehnt dieses Modell ab. Prüfe das Modell in den Einstellungen.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Der Live-Transkriptionsdienst antwortet gerade nicht. Prüfe deine Internetverbindung.",
 });
+
+Object.assign(I18N_PACKS.de.strings, {
+  "Importer un enregistrement": "Aufnahme importieren",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Eine Audiodatei (Diktiergerät, Sprachmemo, vergangene Besprechung) wird zu einer transkribierten Notiz. Du kannst sie auch hierher ziehen.",
+  "Import de l'enregistrement…": "Aufnahme wird importiert…",
+  "L'import de l'enregistrement a échoué.": "Die Aufnahme konnte nicht importiert werden.",
+  "Fichier audio vide ou illisible.": "Leere oder unlesbare Audiodatei.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Dieses Format braucht ffmpeg, das auf diesem Computer nicht installiert ist. Wandle die Datei in WAV um oder installiere ffmpeg und versuch es dann noch einmal.",
+  "Ce fichier audio n'a pas pu être converti.": "Diese Audiodatei konnte nicht umgewandelt werden.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "Das Audio konnte nicht auf der Festplatte gespeichert werden.",
+  "Fichier trop gros (500 Mo au plus).": "Datei zu groß (höchstens 500 MB).",
+  "Locuteur": "Sprecher",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Besprechungen > „Aufnahme importieren“ oder zieh eine Audiodatei auf die Liste: Ein Sprachmemo oder eine vergangene Besprechung wird zu einer transkribierten Notiz.",
+});
+
+Object.assign(I18N_PACKS.de.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Transkription der Aufnahme: $1 von $2 Abschnitten",
+});

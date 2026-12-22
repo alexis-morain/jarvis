@@ -3099,3 +3099,21 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Importer un enregistrement": "একটি রেকর্ডিং ইমপোর্ট করো",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "একটি অডিও ফাইল (ভয়েস রেকর্ডার, ভয়েস মেমো, আগের মিটিং) লিখিত নোটে পরিণত হয়। চাইলে এখানে টেনেও আনতে পারো।",
+  "Import de l'enregistrement…": "রেকর্ডিং ইমপোর্ট হচ্ছে…",
+  "L'import de l'enregistrement a échoué.": "রেকর্ডিংটি ইমপোর্ট করা যায়নি।",
+  "Fichier audio vide ou illisible.": "অডিও ফাইলটি খালি বা পড়া যাচ্ছে না।",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "এই ফরম্যাটের জন্য ffmpeg লাগে, যা এই কম্পিউটারে ইনস্টল করা নেই। ফাইলটি WAV-এ রূপান্তর করো বা ffmpeg ইনস্টল করো, তারপর আবার চেষ্টা করো।",
+  "Ce fichier audio n'a pas pu être converti.": "এই অডিও ফাইলটি রূপান্তর করা যায়নি।",
+  "L'audio n'a pas pu être enregistré sur le disque.": "অডিওটি ডিস্কে সংরক্ষণ করা যায়নি।",
+  "Fichier trop gros (500 Mo au plus).": "ফাইলটি খুব বড় (সর্বোচ্চ 500 MB)।",
+  "Locuteur": "বক্তা",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "মিটিং > «একটি রেকর্ডিং ইমপোর্ট করো», অথবা তালিকায় একটি অডিও ফাইল টেনে আনো: একটি ভয়েস মেমো বা আগের মিটিং লিখিত নোটে পরিণত হয়।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "রেকর্ডিং লিখিত হচ্ছে: $2টির মধ্যে $1টি অংশ",
+});

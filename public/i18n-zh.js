@@ -3099,3 +3099,21 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "实时转写服务拒绝了此模型。请在设置中检查模型。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "实时转写服务暂时没有响应。请检查你的网络连接。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Importer un enregistrement": "导入录音",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "音频文件(录音笔、语音备忘录、过去的会议)会变成带转写的笔记。也可以把它拖到这里。",
+  "Import de l'enregistrement…": "正在导入录音…",
+  "L'import de l'enregistrement a échoué.": "无法导入录音。",
+  "Fichier audio vide ou illisible.": "音频文件为空或无法读取。",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "此格式需要 ffmpeg,但这台电脑上没有安装。请将文件转换为 WAV 或安装 ffmpeg,然后重试。",
+  "Ce fichier audio n'a pas pu être converti.": "无法转换此音频文件。",
+  "L'audio n'a pas pu être enregistré sur le disque.": "无法将音频保存到磁盘。",
+  "Fichier trop gros (500 Mo au plus).": "文件太大(最多 500 MB)。",
+  "Locuteur": "说话人",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "会议 >「导入录音」,或把音频文件拖到列表上:语音备忘录或过去的会议会变成带转写的笔记。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "录音转写:$1 / $2 段",
+});

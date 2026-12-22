@@ -3099,3 +3099,21 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Importer un enregistrement": "Импортировать запись",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Аудиофайл (диктофон, голосовая заметка, прошедшая встреча) превращается в заметку с расшифровкой. Его можно также перетащить сюда.",
+  "Import de l'enregistrement…": "Импорт записи…",
+  "L'import de l'enregistrement a échoué.": "Не удалось импортировать запись.",
+  "Fichier audio vide ou illisible.": "Аудиофайл пуст или не читается.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Для этого формата нужен ffmpeg, а он не установлен на этом компьютере. Преобразуй файл в WAV или установи ffmpeg, затем попробуй снова.",
+  "Ce fichier audio n'a pas pu être converti.": "Не удалось преобразовать этот аудиофайл.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "Не удалось сохранить аудио на диск.",
+  "Fichier trop gros (500 Mo au plus).": "Файл слишком большой (не более 500 МБ).",
+  "Locuteur": "Говорящий",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Встречи > «Импортировать запись» или перетащи аудиофайл в список: голосовая заметка или прошедшая встреча становится заметкой с расшифровкой.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Расшифровка записи: $1 из $2 фрагментов",
+});

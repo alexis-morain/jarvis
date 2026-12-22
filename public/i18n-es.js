@@ -3099,3 +3099,21 @@ Object.assign(I18N_PACKS.es.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "El servicio de transcripción en directo rechaza este modelo. Revisa el modelo en los ajustes.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "El servicio de transcripción en directo no responde en este momento. Revisa tu conexión a Internet.",
 });
+
+Object.assign(I18N_PACKS.es.strings, {
+  "Importer un enregistrement": "Importar una grabación",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Un archivo de audio (grabadora, nota de voz, reunión pasada) se convierte en una nota transcrita. También puedes arrastrarlo aquí.",
+  "Import de l'enregistrement…": "Importando la grabación…",
+  "L'import de l'enregistrement a échoué.": "No se pudo importar la grabación.",
+  "Fichier audio vide ou illisible.": "Archivo de audio vacío o ilegible.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Este formato necesita ffmpeg, que no está instalado en este ordenador. Convierte el archivo a WAV o instala ffmpeg y vuelve a intentarlo.",
+  "Ce fichier audio n'a pas pu être converti.": "No se pudo convertir este archivo de audio.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "No se pudo guardar el audio en el disco.",
+  "Fichier trop gros (500 Mo au plus).": "Archivo demasiado grande (500 MB como máximo).",
+  "Locuteur": "Hablante",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Reuniones > «Importar una grabación», o arrastra un archivo de audio a la lista: una nota de voz o una reunión pasada se convierte en una nota transcrita.",
+});
+
+Object.assign(I18N_PACKS.es.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Transcripción de la grabación: $1 de $2 fragmentos",
+});

@@ -2406,6 +2406,18 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "The live transcription service has reached its limit, or your credit is used up. Try again later.",
     "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "The live transcription service refuses this model. Check the model in the settings.",
     "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "The live transcription service is not answering right now. Check your Internet connection.",
+    // importing a recording (notes-import.js, audio_import.rs, #647)
+    "Importer un enregistrement": "Import a recording",
+    "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "An audio file (voice recorder, voice memo, past meeting) becomes a transcribed note. You can also drop it here.",
+    "Import de l'enregistrement…": "Importing the recording…",
+    "L'import de l'enregistrement a échoué.": "The recording could not be imported.",
+    "Fichier audio vide ou illisible.": "Empty or unreadable audio file.",
+    "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "This format needs ffmpeg, which is not installed on this computer. Convert the file to WAV or install ffmpeg, then try again.",
+    "Ce fichier audio n'a pas pu être converti.": "This audio file could not be converted.",
+    "L'audio n'a pas pu être enregistré sur le disque.": "The audio could not be saved to disk.",
+    "Fichier trop gros (500 Mo au plus).": "File too large (500 MB at most).",
+    "Locuteur": "Speaker",
+    "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Meetings > “Import a recording”, or drop an audio file on the list: a voice memo or a past meeting becomes a transcribed note.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2633,6 +2645,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Je ne trouve aucun modèle chez (.+)\. Choisis-en un dans les réglages \(Intelligence artificielle\)\.$/, "I can't find any model at $1. Pick one in the settings (Artificial intelligence)."],
     // "Connecter le MCP" card (connect-card.js)
     [/^Le serveur MCP « (.+) » n'est pas connecté\. Tu peux l'activer ou le tester dans les réglages\.$/, "MCP server “$1” is not connected. You can turn it on or test it in the settings."],
+    // importing a recording (#647)
+    [/^Transcription de l'enregistrement : (\d+) sur (\d+) extraits$/, "Transcribing the recording: $1 of $2 chunks"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

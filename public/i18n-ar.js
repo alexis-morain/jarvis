@@ -3099,3 +3099,21 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ترفض خدمة النسخ المباشر هذا النموذج. تحقّق من النموذج في الإعدادات.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "لا تستجيب خدمة النسخ المباشر حاليًا. تحقّق من اتصالك بالإنترنت.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Importer un enregistrement": "استيراد تسجيل",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "يتحول ملف صوتي (مسجّل، مذكرة صوتية، اجتماع سابق) إلى ملاحظة مكتوبة. يمكنك أيضًا سحبه إلى هنا.",
+  "Import de l'enregistrement…": "جارٍ استيراد التسجيل…",
+  "L'import de l'enregistrement a échoué.": "تعذّر استيراد التسجيل.",
+  "Fichier audio vide ou illisible.": "ملف صوتي فارغ أو غير مقروء.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "يتطلب هذا التنسيق ffmpeg، وهو غير مثبّت على هذا الحاسوب. حوّل الملف إلى WAV أو ثبّت ffmpeg، ثم أعد المحاولة.",
+  "Ce fichier audio n'a pas pu être converti.": "تعذّر تحويل هذا الملف الصوتي.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "تعذّر حفظ الصوت على القرص.",
+  "Fichier trop gros (500 Mo au plus).": "الملف كبير جدًا (500 ميغابايت كحد أقصى).",
+  "Locuteur": "متحدث",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "الاجتماعات > «استيراد تسجيل»، أو اسحب ملفًا صوتيًا إلى القائمة: تتحول مذكرة صوتية أو اجتماع سابق إلى ملاحظة مكتوبة.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "تفريغ التسجيل: $1 من $2 مقاطع",
+});
