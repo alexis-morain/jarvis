@@ -1,6 +1,5 @@
 name: Bug report
 description: Something does not work as expected
-labels: [bug]
 body:
   - type: markdown
     attributes:
@@ -24,21 +23,47 @@ body:
     id: version
     attributes:
       label: Nemos version
-      description: Settings > About, or Windows Settings > Apps > Nemos Desktop.
-      placeholder: 1.15.0
+      description: Settings > General > About (Réglages > Général > À propos).
+      placeholder: 1.65.1
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: System version
+      placeholder: Windows 11 24H2 / macOS 15.2 (Apple silicon) / Ubuntu 24.04
   - type: dropdown
     id: provider
     attributes:
       label: AI provider
-      options: [Gemini (default), OpenAI, Claude, Mistral, OpenRouter, Ollama, Other OpenAI-compatible]
-  - type: input
-    id: system
-    attributes:
-      label: Windows, browser and Node.js versions
-      placeholder: Windows 11 24H2, Chrome 131, Node 20.11
+      description: The ones in the list involved in the bug (Settings > AI).
+      multiple: true
+      options:
+        - Gemini (default)
+        - Groq
+        - OpenAI
+        - Claude (API key)
+        - Mistral
+        - OpenRouter
+        - Ollama
+        - Other OpenAI-compatible service
+        - Claude (subscription)
+        - ChatGPT (subscription)
+        - Ce PC (whisper.cpp)
+        - Windows or macOS dictation
+        - Not related to AI
   - type: textarea
     id: log
     attributes:
       label: Log
-      description: The last lines of %APPDATA%\Nemos\nemos.log, with anything private removed.
+      description: |
+        The last lines of `nemos.log`, with anything private removed. For a meeting, `transcription.log` too.
+        - Windows: `%APPDATA%\Nemos\nemos.log`
+        - macOS: `~/Library/Application Support/Nemos/data/nemos.log`
+        - Linux: `~/.local/share/nemos/data/nemos.log`
       render: text
