@@ -45,6 +45,8 @@
         usages: Array.isArray(p.usages) ? p.usages : null,
         // the accounts that have a key (#625); null from an engine without accounts
         accounts: Array.isArray(p.accounts) ? p.accounts.map(Number).filter((n) => n >= 1).sort((a, b) => a - b) : null,
+        // whether "+ un compte" is allowed (#625); null from an engine that does not say
+        multiAccount: typeof p.multiAccount === "boolean" ? p.multiAccount : null,
         // one entry per saved address of "custom" and "ollama" (#284)
         instances: Array.isArray(p.instances) ? p.instances.map((x) => ({ baseUrl: String(x.baseUrl || ""), keyState: x.keyState || (x.hasKey ? "ok" : "none"), detected: !!x.detected, usage: Array.isArray(x.usage) ? x.usage : [], limits: x.limits || null, modelLimits: x.modelLimits || {} })) : null,
         usage: Array.isArray(p.usage) ? p.usage : [],
@@ -370,11 +372,6 @@
       clearTimeout(m._t);
       m._t = setTimeout(() => { m.textContent = ""; }, 2000);
     }
-    async function saveSetting(body) {
-      const r = await api("PUT", "/api/settings", body);
-      if (r.error) { say(r.error); return false; }
-      return true;
-    }
 
     const providerOf = (id) => ai.providers.find((p) => p.id === id) || { id };
     const addedIds = () => ai.providers.filter((p) => p.added && AiSetup.AIS[p.id]).map((p) => p.id);
@@ -382,6 +379,7 @@
     const multi = (id) => { const a = providerOf(id).accounts; return !!(a && a.length > 1); };
     function modelLabel(e) {
       if (e.provider === "local") return "Ce PC (whisper.cpp)";
+      if (e.provider === "system") return t("Voix du système");   // the system's own voice (#625)
       const base = AiSetup.optionText(e);
       if (!multi(e.provider)) return base;
       const [head, ...rest] = base.split(" · ");
@@ -475,7 +473,12 @@
     }
     const installed = (id) => (id === "whisper" ? !!ai.local.installed : !!providerOf(id).added);
     // A provider already there stays offered when it can take another account (#625) or another address (#279, #284)
-    const another = (id) => id === "ollama" || id === "custom" || (!!providerOf(id).accounts && !(AiSetup.AIS[id] || {}).cli && id !== "whisper");
+    const another = (id) => {
+      if (id === "ollama" || id === "custom") return true;
+      const p = providerOf(id);
+      if (p.multiAccount !== null && p.multiAccount !== undefined) return p.multiAccount;
+      return !!p.accounts && !(AiSetup.AIS[id] || {}).cli && id !== "whisper";
+    };
     const whisperOffered = () => providerOf("local").installable !== false && !!AiSetup.WHISPER;
     const menuIds = (use) => [...Object.keys(AiSetup.AIS), ...(whisperOffered() ? ["whisper"] : [])]
       .filter((id) => serves(id, use) && (!installed(id) || another(id)));
@@ -585,11 +588,11 @@
         saveChain(use, next);
       });
       const caps = use === "chat" ? capsList(capsOf(e.provider).filter((k) => USE_CAPS.chat.includes(k))) : capsList(USE_CAPS[use] || []);
-      // the server keeps at least one model in each list
-      const only = list.length === 1;
+      // the server keeps at least one model in each list, but live may be empty
+      const only = list.length === 1 && use !== "live";
       const del = el("button", { type: "button", className: "ai-row-del", title: only ? "Garde au moins un modèle dans chaque liste." : "Retirer ce modèle de la liste", "aria-label": "Retirer ce modèle de la liste", textContent: "✕", disabled: only, dataset: { focus: `del-${use}-${i}` } });
       del.addEventListener("click", () => saveChain(use, list.filter((_, k) => k !== i)));
-      li.append(handle, el("span", { className: "ai-rank", textContent: String(i + 1), "aria-hidden": "true" }), logo(e.provider), sel, caps, stateOf(e, i, list), del);
+      li.append(handle, el("span", { className: "ai-rank", textContent: String(i + 1), "aria-hidden": "true" }), logo(e.provider === "system" ? (OS === "macos" ? "apple" : "local") : e.provider), sel, caps, stateOf(e, i, list), del);
       return li;
     }
 
@@ -684,7 +687,9 @@
       if (ai.liveFor) {
         const set = async (k, v) => {
           const next = { ...ai.liveFor, [k]: v };
-          if (await saveSetting({ liveFor: next })) { ai.liveFor = next; render(); }
+          // the engine of #625 takes it with the lists; an older one in its settings
+          const r = ai.current ? await api("PUT", "/api/ai/chains", { liveFor: next }) : await api("PUT", "/api/settings", { liveFor: next });
+          if (r.error) say(r.error); else { ai.liveFor = next; render(); }
         };
         wrap.append(el("h4", { className: "ai-sub", textContent: "Utiliser le live pour" }),
           switchRow("Mes réunions", ai.liveFor.meetings ? "Le texte apparaît pendant que les gens parlent." : "Le texte arrive par morceaux, avec les modèles de Voix.", switchEl(ai.liveFor.meetings, "Live pour mes réunions", false, (v) => set("meetings", v))),
@@ -965,7 +970,7 @@
       }
       wrap.append(list);
       const links = el("div", { className: "ai-links" });
-      if (ai.providers.some((p) => p.added && !["ollama", "chrome", "local", "windows", "apple"].includes(p.id))) {
+      if (ai.providers.some((p) => p.added && !["ollama", "chrome", "local", "windows", "apple", "system"].includes(p.id))) {
         const adv = el("button", { type: "button", className: "link-btn", textContent: advanced ? "Masquer les plafonds" : "Fixer des plafonds", "aria-expanded": String(advanced), dataset: { focus: "advanced" } });
         adv.addEventListener("click", () => { advanced = !advanced; render(); });
         links.append(adv);
