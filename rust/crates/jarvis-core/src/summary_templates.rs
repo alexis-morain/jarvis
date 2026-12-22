@@ -382,7 +382,7 @@ fn strip_code_fence(text: &str) -> String {
     t.trim().to_owned()
 }
 
-/// Who answers and writes for a meeting: the agent just chosen, kept in the note, else the note's, else Jarvis.
+/// Who answers and writes for a meeting: the agent just chosen, kept in the note, else the note's, else Nemos.
 pub fn meeting_agent(data_dir: &Path, id: &str, chosen: &str) -> String {
     let m = crate::meetings::read(data_dir, id);
     let kept = m
@@ -431,7 +431,7 @@ pub async fn generate(data_dir: &Path, id: &str, template_id: &str, agent_id: &s
         "Tu rédiges des comptes rendus de réunion fidèles et concis, en {}.",
         crate::languages::language_name(if lang.is_empty() { "fr" } else { &lang })
     );
-    // an agent removed, paused or at its daily cap since: Jarvis writes the summary rather than none
+    // an agent removed, paused or at its daily cap since: Nemos writes the summary rather than none
     let who = meeting_agent(data_dir, id, agent_id);
     let mut agent = crate::agents::for_app(data_dir, &who, "reunion", "app", false);
     if agent.get("error").is_some() {

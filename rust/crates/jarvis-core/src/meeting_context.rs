@@ -393,9 +393,9 @@ pub fn memo<F: Fn(&str) -> Option<Value>>(list: &[Value], read: F) -> String {
         shown += 1;
     }
     let more = list.len().saturating_sub(shown);
-    let head = format!("\n\nSES RÉUNIONS (mémo des notes de réunion dans Jarvis, les plus récentes d'abord : [identifiant] titre, date, participants, une ligne de résumé). N'invente rien.
+    let head = format!("\n\nSES RÉUNIONS (mémo des notes de réunion dans Nemos, les plus récentes d'abord : [identifiant] titre, date, participants, une ligne de résumé). N'invente rien.
 Si tu as besoin du détail d'une ou plusieurs réunions pour répondre, écris SEULEMENT la balise [[LIRE_REUNION: identifiant]] (une par réunion, {READS_MAX} au plus), sans rien d'autre :
-Jarvis te renverra aussitôt leur synthèse, leurs notes et la fin de leur transcription. Si le mémo suffit, réponds directement. Ne parle jamais de la balise.");
+Nemos te renverra aussitôt leur synthèse, leurs notes et la fin de leur transcription. Si le mémo suffit, réponds directement. Ne parle jamais de la balise.");
     let tail = if more > 0 {
         format!(
             "\n({more} réunion{} plus ancienne{} non listée{} : [[LIRE_REUNION: titre]] la retrouve par son titre.)",
@@ -796,8 +796,8 @@ pub fn search<F: Fn(&str) -> Option<Value>>(
 
 /// The stable instruction: no list of meetings is sent until the model looks for one.
 pub fn prompt_section() -> &'static str {
-    "\n\nSES RÉUNIONS PASSÉES : Jarvis garde les notes, les synthèses et les transcriptions de ses réunions. Dès que la réponse peut s'y trouver (une décision, un chiffre, un nom, ce que quelqu'un a dit ou promis), même s'il ne parle pas de réunion et que tu ne sais pas, cherche avant de dire que tu ne sais pas :
-écris SEULEMENT la balise [[CHERCHER_REUNIONS: quelques mots-clés | du | au]] (dates AAAA-MM-JJ facultatives, ou seules pour une période). Jarvis te renverra aussitôt les passages utiles, puis [[LIRE_REUNION: identifiant]] ouvre une réunion en entier si besoin.
+    "\n\nSES RÉUNIONS PASSÉES : Nemos garde les notes, les synthèses et les transcriptions de ses réunions. Dès que la réponse peut s'y trouver (une décision, un chiffre, un nom, ce que quelqu'un a dit ou promis), même s'il ne parle pas de réunion et que tu ne sais pas, cherche avant de dire que tu ne sais pas :
+écris SEULEMENT la balise [[CHERCHER_REUNIONS: quelques mots-clés | du | au]] (dates AAAA-MM-JJ facultatives, ou seules pour une période). Nemos te renverra aussitôt les passages utiles, puis [[LIRE_REUNION: identifiant]] ouvre une réunion en entier si besoin.
 Si rien n'y est et qu'un outil MCP de lecture branché convient (Notion, Drive…), cherche avec lui ; sinon dis que tu n'as pas trouvé. Dans ta réponse, dis toujours d'où vient l'information : la réunion (titre et date) ou le service. Ne parle jamais des balises."
 }
 

@@ -5,7 +5,7 @@
   window.pendingToolConfirm = null;
 
   // the card itself lives in proposal-card.js, shared with the Assistant (#340)
-  // an MCP tool or a command returns data: Jarvis answers with it right away (given to the model as untrusted data);
+  // an MCP tool or a command returns data: Nemos answers with it right away (given to the model as untrusted data);
   // the piloted browser given back (#508): it reads the page and goes on
   window.followToolResult = (p) => {
     const text = p.kind === "main" ? "C'est fait, continue." : p.kind === "guide" ? "C'est cliqué, montre-moi la suite." : "Réponds-moi avec le résultat de l'outil.";
@@ -53,7 +53,7 @@
       setTimeout(() => ctx.close(), 1200);
     } catch (_) {}
   }
-  // Wait for Jarvis to finish its sentence instead of cutting it off.
+  // Wait for Nemos to finish its sentence instead of cutting it off.
   function announce(text) {
     memo(text);
     chime();
@@ -132,12 +132,12 @@
     box.className = "task-picker";
     const status = document.createElement("p");
     status.className = "np-msg";
-    status.textContent = "Jarvis relit la réunion…";
+    status.textContent = "Nemos relit la réunion…";
     box.append(status);
     (async () => {
       let r;
       try { r = await (await fetch("/api/meeting/" + encodeURIComponent(noteId) + "/tasks/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json(); }
-      catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
+      catch (_) { r = { error: "Impossible de joindre le moteur de Nemos." }; }
       if (r.error) { status.className = "np-msg warn"; status.textContent = r.error; return; }
       if (!r.tasks.length) { status.textContent = "Je ne vois aucune action à faire dans cette réunion."; return; }
       status.textContent = "Décoche ce que tu ne veux pas, corrige si besoin :";
@@ -163,7 +163,7 @@
         ok.disabled = true; res.textContent = "Création dans Notion…";
         let c;
         try { c = await (await fetch("/api/meeting/" + encodeURIComponent(noteId) + "/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tasks, connector }) })).json(); }
-        catch (_) { c = { error: "Impossible de joindre le moteur de Jarvis." }; }
+        catch (_) { c = { error: "Impossible de joindre le moteur de Nemos." }; }
         if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null;
         if (c.error) { res.textContent = "✗ " + c.error; ok.disabled = false; return; }
         ok.remove();

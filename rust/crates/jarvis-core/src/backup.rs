@@ -1,4 +1,4 @@
-// Back up and restore Jarvis (#512): one .zip with the user's data, the keys and accesses only when asked.
+// Back up and restore Nemos (#512): one .zip with the user's data, the keys and accesses only when asked.
 // Only the names listed here are written or read back, so nothing else of the disk goes in or comes out.
 // Left out: engines, caches, logs, the driven browser's profile, and the harnesses' folder (it holds their own sign-ins).
 // Port of backup.js: same manifest, same entry names, same merge rules on restore.
@@ -43,7 +43,7 @@ pub const MAX_ENTRY: u64 = 1024 * 1024 * 1024;
 pub const MAX_ZIP: u64 = 0xffff_fff0; // no zip64
 pub const MAX_ENTRIES: usize = 60_000;
 pub const KEEP_AUTO: usize = 3;
-pub const DAMAGED: &str = "Ce fichier est abîmé ou n'est pas une sauvegarde de Jarvis.";
+pub const DAMAGED: &str = "Ce fichier est abîmé ou n'est pas une sauvegarde de Nemos.";
 const MAX_MANIFEST: u64 = 1_000_000;
 const ZIP_TOO_BIG: &str = "Tes données sont trop grosses pour un seul fichier .zip (4 Go).";
 
@@ -228,7 +228,7 @@ pub fn stamp(now: DateTime<Local>) -> String {
 }
 
 pub fn file_name(now: DateTime<Local>) -> String {
-    format!("Jarvis-sauvegarde-{}.zip", stamp(now))
+    format!("Nemos-sauvegarde-{}.zip", stamp(now))
 }
 
 fn parse_version(v: &str) -> Option<[u64; 3]> {
@@ -375,7 +375,7 @@ fn segment_ok(segment: &str) -> bool {
     true
 }
 
-/// A name of the zip that Jarvis writes back: a known file, or a file inside a known folder, never a path that leaves it.
+/// A name of the zip that Nemos writes back: a known file, or a file inside a known folder, never a path that leaves it.
 pub fn allowed(name: &str) -> bool {
     if FILES.contains(&name) || SECRET_FILES.contains(&name) {
         return true;
@@ -716,7 +716,7 @@ fn read_archive<R: Read + Seek>(
     if newer_than(&raw_version, version) {
         let shown: String = raw_version.chars().take(20).collect();
         return Err(BackupError::user(format!(
-            "Cette sauvegarde vient d'une version plus récente de Jarvis ({shown}). Mets d'abord Jarvis à jour."
+            "Cette sauvegarde vient d'une version plus récente de Nemos ({shown}). Mets d'abord Nemos à jour."
         )));
     }
 
@@ -1177,7 +1177,7 @@ pub fn restore(
                 Err(error)
             } else {
                 Err(BackupError::user(if whole {
-                    "La restauration a échoué, rien n'a changé. Ferme ce qui utilise les fichiers de Jarvis, puis réessaie.".to_owned()
+                    "La restauration a échoué, rien n'a changé. Ferme ce qui utilise les fichiers de Nemos, puis réessaie.".to_owned()
                 } else {
                     format!("La restauration s'est arrêtée en route. Ton état d'avant est dans {saved_text}.")
                 }))
@@ -1701,7 +1701,7 @@ mod tests {
             .with_ymd_and_hms(2026, 12, 5, 9, 7, 0)
             .single()
             .expect("2026-12-05 09:07 is unambiguous");
-        assert_eq!(file_name(local), "Jarvis-sauvegarde-2026-12-05-09h07.zip");
+        assert_eq!(file_name(local), "Nemos-sauvegarde-2026-12-05-09h07.zip");
         assert!(newer_than("1.60.0", "1.59.0"));
         assert!(!newer_than("1.59.0", "1.59.0"));
         assert!(!newer_than("n'importe quoi", "1.59.0"));

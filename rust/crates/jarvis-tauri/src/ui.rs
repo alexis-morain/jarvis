@@ -1,4 +1,4 @@
-// Jarvis's windows: the main one, the small floating sphere shown while it is closed or minimised, and the
+// Nemos's windows: the main one, the small floating sphere shown while it is closed or minimised, and the
 // Assistant's. The sphere's page (bubble.html) says what the user did through POST /api/bubble.
 
 use std::path::PathBuf;
@@ -83,7 +83,7 @@ fn builder<'a>(
     let handle = app.clone();
     WebviewWindowBuilder::new(app, label, WebviewUrl::External(page(app, path)))
         .additional_browser_args(BROWSER_ARGS)
-        // only Jarvis's own page may use the microphone: nothing else is ever loaded in these windows
+        // only Nemos's own page may use the microphone: nothing else is ever loaded in these windows
         .on_navigation(move |url| url.origin() == home.origin() || url.scheme() == "about")
         .on_permission_request(|_, kind| match kind {
             PermissionKind::Microphone | PermissionKind::Notifications => PermissionResponse::Allow,
@@ -106,11 +106,11 @@ fn builder<'a>(
 
 pub fn build_main(app: &AppHandle, visible: bool) -> tauri::Result<()> {
     builder(app, "main", "/")
-        .title("Jarvis")
+        .title("Nemos")
         .inner_size(1100.0, 780.0)
         .min_inner_size(720.0, 520.0)
         .visible(visible)
-        // "Jarvis · écoute": the taskbar shows it, and a busy Jarvis is not minimised
+        // "Nemos · écoute": the taskbar shows it, and a busy Nemos is not minimised
         .on_document_title_changed(|w, title| {
             let _ = w.set_title(&title);
         })
@@ -120,7 +120,7 @@ pub fn build_main(app: &AppHandle, visible: bool) -> tauri::Result<()> {
 
 pub fn build_bubble(app: &AppHandle) -> tauri::Result<()> {
     builder(app, "bubble", "/bubble.html")
-        .title("Jarvis")
+        .title("Nemos")
         .inner_size(BUBBLE, BUBBLE)
         // without it, Windows widens any window to its own minimum
         .min_inner_size(BUBBLE, BUBBLE)
@@ -152,7 +152,7 @@ pub fn show_main(app: &AppHandle) {
 
 pub fn on_window_event(window: &Window, event: &WindowEvent) {
     match (window.label(), event) {
-        // closing keeps Jarvis at hand: the sphere takes over, "Quitter Jarvis" really quits
+        // closing keeps Nemos at hand: the sphere takes over, "Quitter Nemos" really quits
         ("main", WindowEvent::CloseRequested { api, .. }) => {
             api.prevent_close();
             let _ = window.hide();
@@ -299,7 +299,7 @@ fn refresh(app: &AppHandle) {
 }
 
 pub fn watch(app: &AppHandle) {
-    // a second Jarvis started by the user asks this one to show itself (main.rs `already_running`)
+    // a second Nemos started by the user asks this one to show itself (main.rs `already_running`)
     let first = app.clone();
     std::thread::spawn(move || {
         let mut hotkeys = jarvis_core::turns::subscribe();
@@ -327,7 +327,7 @@ fn bubble_menu(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
-            &item("open", "Ouvrir Jarvis", "Open Jarvis")?,
+            &item("open", "Ouvrir Nemos", "Open Nemos")?,
             &item(
                 "assistant",
                 "Assistant sur la fenêtre (Ctrl + clic)",
@@ -338,7 +338,7 @@ fn bubble_menu(app: &AppHandle) -> tauri::Result<()> {
                 "Masquer la petite sphère",
                 "Hide the small sphere",
             )?,
-            &item("quit", "Quitter Jarvis", "Quit Jarvis")?,
+            &item("quit", "Quitter Nemos", "Quit Nemos")?,
         ],
     )?;
     w.popup_menu(&menu)
@@ -350,7 +350,7 @@ type Place = (PhysicalPosition<i32>, tauri::PhysicalSize<u32>);
 
 pub fn build_panel(app: &AppHandle, label: &str) -> tauri::Result<WebviewWindow> {
     builder(app, label, "/panel.html")
-        .title("Jarvis")
+        .title("Nemos")
         .min_inner_size(10.0, 10.0)
         .decorations(false)
         .transparent(true)
@@ -541,7 +541,7 @@ fn open_assistant_now(app: &AppHandle) -> tauri::Result<()> {
     let w: WebviewWindow = match app.get_webview_window("assistant") {
         Some(w) => w,
         None => builder(app, "assistant", "/assistant.html")
-            .title("Assistant Jarvis")
+            .title("Assistant Nemos")
             .inner_size(ASSISTANT.0, ASSISTANT.1)
             .visible(false)
             .build()?,

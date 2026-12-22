@@ -8,13 +8,13 @@ use tokio::net::TcpListener;
 
 fn print_banner(port: u16, has_key: bool) {
     println!("==============================================");
-    println!("  Jarvis est en ligne : http://localhost:{port}");
+    println!("  Nemos est en ligne : http://localhost:{port}");
     if has_key {
         println!("  Clé Gemini trouvée.");
     } else {
         println!("  ATTENTION : aucune clé Gemini");
     }
-    println!("  Gardez cette fenêtre ouverte. Fermez-la pour arrêter Jarvis.");
+    println!("  Gardez cette fenêtre ouverte. Fermez-la pour arrêter Nemos.");
     println!("==============================================");
 }
 
@@ -59,7 +59,7 @@ async fn main() {
         Ok(listener) => listener,
         Err(e) if e.kind() == io::ErrorKind::AddrInUse => {
             println!(
-                "Jarvis tourne déjà sur http://localhost:{} — rien à faire.",
+                "Nemos tourne déjà sur http://localhost:{} — rien à faire.",
                 paths.port
             );
             return;

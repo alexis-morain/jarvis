@@ -271,7 +271,7 @@ pub fn for_agent(data_dir: &Path, agent_id: &str) -> Vec<Value> {
 const REFUSED_LINK: &str = "Refusé : le skill contient une adresse web suspecte.";
 const REFUSED_INVISIBLE: &str = "Refusé : le skill contient des caractères invisibles.";
 const REFUSED_INJECTION: &str =
-    "Refusé : le skill ressemble à une consigne pour contourner les règles de Jarvis.";
+    "Refusé : le skill ressemble à une consigne pour contourner les règles de Nemos.";
 
 fn refused(reason: &str) -> &'static str {
     match reason {
@@ -567,7 +567,7 @@ pub fn prompt_section(data_dir: &Path, agent_id: &str) -> String {
     }
     format!(
         "\n\nCASQUETTES (expertises que tu peux endosser au besoin) : quand une demande relève clairement de l'une d'elles et que son expertise
-changerait ta réponse, écris SEULEMENT la balise [[CASQUETTE: nom]], sans rien d'autre : Jarvis te renverra aussitôt sa consigne, puis tu réponds
+changerait ta réponse, écris SEULEMENT la balise [[CASQUETTE: nom]], sans rien d'autre : Nemos te renverra aussitôt sa consigne, puis tu réponds
 en la portant. Une seule casquette par réponse ; pour une demande simple ou générale, n'en prends pas. Ne parle jamais de la balise.{idx}"
     )
 }

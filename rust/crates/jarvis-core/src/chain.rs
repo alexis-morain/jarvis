@@ -549,7 +549,7 @@ pub fn pinned_first(list: Vec<Value>, item: Option<&Value>) -> Vec<Value> {
     out
 }
 
-/// The old dictation list, as saved or as an older Jarvis would have made it.
+/// The old dictation list, as saved or as an older Nemos would have made it.
 fn old_dictation(settings: &Value) -> Vec<Value> {
     match settings.get("chains").and_then(|c| c.get("dictation")) {
         Some(Value::Array(items)) => items.clone(),

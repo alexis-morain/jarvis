@@ -1,4 +1,4 @@
-// Agent identities: the name, avatar, personality and voice of every agent, built-in (Jarvis)
+// Agent identities: the name, avatar, personality and voice of every agent, built-in (Nemos)
 // or added (agents.json). One store fed by GET /api/agents, read by the home page, the Dialogue bubbles,
 // the agents window and the voice. The built-in ones are saved through PUT /api/agents/<id>/identity.
 (() => {
@@ -39,12 +39,12 @@
   }
   // { id, name, avatar, icon, voice, role?, fields?, builtin } of a built-in or added agent; the Dialogue when unknown.
   function get(id) {
-    if (!id || id === "dialogue") id = "jarvis";   // Jarvis's id before #309
+    if (!id || id === "dialogue") id = "jarvis";   // Nemos's id before #309
     const b = data.builtin.find((x) => x.id === id);
     if (b) return b;
     const a = data.agents.find((x) => x.id === id);
     if (a) return { ...a, fields: ["name", "avatar", "personality", "voice"], builtin: false };
-    return data.builtin.find((x) => x.id === "jarvis") || { id: "jarvis", name: "Jarvis", avatar: "g:jarvis", voice: "", builtin: true };
+    return data.builtin.find((x) => x.id === "jarvis") || { id: "jarvis", name: "Nemos", avatar: "g:jarvis", voice: "", builtin: true };
   }
   const voiceFor = (id) => (get(id).voice || "");
 
@@ -205,7 +205,7 @@
       let res;
       try {
         res = await (await fetch("/api/agents/" + id + "/identity", { method: "PUT", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify(body) })).json();
-      } catch (_) { res = { error: "Impossible de joindre le moteur de Jarvis." }; }
+      } catch (_) { res = { error: "Impossible de joindre le moteur de Nemos." }; }
       save.disabled = reset.disabled = false;
       if (res.error) { msg.textContent = res.error; return; }
       set(res);

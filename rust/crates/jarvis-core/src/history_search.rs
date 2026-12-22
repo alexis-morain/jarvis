@@ -310,7 +310,7 @@ fn who(m: &Value) -> &'static str {
     if field_str(m, "role") == "user" {
         "Lui"
     } else {
-        "Jarvis"
+        "Nemos"
     }
 }
 
@@ -513,7 +513,7 @@ fn digest(list: &[&Value]) -> String {
         }
         let mut line = format!("Lui : {}", excerpt(field_str(m, "text"), &[], 160));
         if !answer.is_empty() {
-            line.push_str(&format!("\nJarvis : {}", excerpt(answer, &[], 160)));
+            line.push_str(&format!("\nNemos : {}", excerpt(answer, &[], 160)));
         }
         if !out.is_empty() && size + line.chars().count() > DIGEST {
             out.push("(…)".to_owned());
@@ -524,7 +524,7 @@ fn digest(list: &[&Value]) -> String {
     }
     if out.is_empty() {
         let first = list.first().map(|m| field_str(m, "text")).unwrap_or("");
-        return format!("Jarvis : {}", excerpt(first, &[], 160));
+        return format!("Nemos : {}", excerpt(first, &[], 160));
     }
     out.join("\n")
 }
@@ -718,7 +718,7 @@ fn fence(t: &str) -> String {
 pub fn prompt_section() -> &'static str {
     "\n\nCONVERSATIONS PASSÉES : quand il évoque une conversation passée avec toi (« on en avait parlé », « tu te souviens de… », « on parlait de quoi hier ? »), ou le début résumé de celle-ci, et que ni ta mémoire ni la conversation en cours ne suffisent, cherche avant de lui demander de répéter :
 écris SEULEMENT la balise [[CHERCHER_CONVERSATIONS: quelques mots-clés | du | au]], sans rien d'autre. Les dates (AAAA-MM-JJ) sont facultatives, les mots aussi s'il y a une date : calcule-les à partir de la date du jour (hier, la semaine dernière, en novembre…).
-Jarvis te renverra aussitôt des extraits datés avec leur [identifiant]. Si la réponse semble plus loin dans l'une d'elles, ouvre-la avec SEULEMENT [[LIRE_CONVERSATION: identifiant]]. Ne parle jamais des balises ni des identifiants."
+Nemos te renverra aussitôt des extraits datés avec leur [identifiant]. Si la réponse semble plus loin dans l'une d'elles, ouvre-la avec SEULEMENT [[LIRE_CONVERSATION: identifiant]]. Ne parle jamais des balises ni des identifiants."
 }
 
 /// Framed extracts for the next model call; the user's own words may contain pasted pages.

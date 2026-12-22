@@ -16,7 +16,7 @@ const NO_ANSWER: &str = "Notion n'a pas répondu comme prévu.";
 const NO_MEETINGS_DB: &str = "Choisis ta base de réunions dans les réglages de l'app Réunions.";
 const NO_TASKS_DB: &str = "Choisis ta base de tâches dans les réglages de l'app Réunions.";
 const BAD_LINK: &str = "Ce lien Notion n'est pas reconnu : copie le lien de la page de la réunion (Partager → Copier le lien).";
-const UNREADABLE: &str = "Jarvis ne peut pas lire cette base Notion.";
+const UNREADABLE: &str = "Nemos ne peut pas lire cette base Notion.";
 /// Characters sent in one call: a long meeting goes in several.
 const PART: usize = 60000;
 
@@ -796,7 +796,7 @@ pub async fn export_meeting(
                 json!({ "page_id": target, "command": "update_properties", "properties": props });
             tool(data_dir, conf, "notion-update-page", args).await?;
         }
-        parts[0] = format!("---\n\n## Compte rendu (Jarvis)\n\n{}", parts[0]);
+        parts[0] = format!("---\n\n## Compte rendu (Nemos)\n\n{}", parts[0]);
         append(data_dir, conf, &target, &parts).await?;
         let url = format!("https://www.notion.so/{target}");
         return Ok(json!({ "ok": true, "url": url, "updated": true }));

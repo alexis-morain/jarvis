@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use crate::chain;
 
 pub const NO_IMAGE_MODEL: &str = "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les images : ajoute un modèle qui les accepte (Gemini, par exemple) dans les réglages (Intelligence artificielle).";
-pub const PRIVATE_WINDOW: &str = "Cette fenêtre semble privée (gestionnaire de mots de passe ou navigation privée) : Jarvis ne l'envoie pas à l'IA.";
+pub const PRIVATE_WINDOW: &str = "Cette fenêtre semble privée (gestionnaire de mots de passe ou navigation privée) : Nemos ne l'envoie pas à l'IA.";
 
 fn re(pattern: &str) -> &'static Regex {
     crate::regex_once::optional_regex(pattern).unwrap()

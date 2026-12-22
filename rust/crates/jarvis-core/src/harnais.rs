@@ -1,5 +1,5 @@
 // The harness folder (#372, #518): where Claude Code, OpenCode, Vibe and Antigravity keep their
-// files, and how Jarvis points them at one folder. Port of harnais-store.js: the state the settings
+// files, and how Nemos points them at one folder. Port of harnais-store.js: the state the settings
 // screen shows, the environment each harness is started with, and the move of the folder
 // (copy → verify → switch → dated archive, a junction on Windows and a symlink elsewhere).
 
@@ -10,7 +10,7 @@ use serde_json::{json, Map, Value};
 
 use crate::js::string;
 
-/// The harnesses Jarvis knows how to point at one folder (harnais-store.js `HARNESS`).
+/// The harnesses Nemos knows how to point at one folder (harnais-store.js `HARNESS`).
 pub const HARNESS: [(&str, &str, Option<&str>); 4] = [
     ("claude-code", "Claude Code", Some("CLAUDE_CONFIG_DIR")),
     ("opencode", "OpenCode", Some("OPENCODE_CONFIG_DIR")),
@@ -162,7 +162,7 @@ fn record(settings: &Value, id: &str) -> Option<Value> {
         .cloned()
 }
 
-/// The folder the harnesses are pointed at, or the Jarvis folder by default.
+/// The folder the harnesses are pointed at, or the Nemos folder by default.
 pub fn effective_dir(data_dir: &Path, harnais: &Value) -> String {
     let dir = string(clean_settings(Some(harnais)).get("dir"));
     if !dir.is_empty() {
@@ -422,7 +422,7 @@ pub fn verify_tree(src: &Path, dst: &Path) -> Option<String> {
     None
 }
 
-/// A dated copy of a config file Jarvis is about to touch.
+/// A dated copy of a config file Nemos is about to touch.
 fn backup_file(data_dir: &Path, f: &Path) -> String {
     if !f.exists() {
         return String::new();
@@ -455,7 +455,7 @@ fn harnais_of(data_dir: &Path) -> Value {
 }
 
 fn save_harnais(data_dir: &Path, harnais: &Value) {
-    // a dated copy of the settings before Jarvis touches the harness folders (#372)
+    // a dated copy of the settings before Nemos touches the harness folders (#372)
     let _ = backup_file(data_dir, &data_dir.join("reglages.json"));
     let mut patch = crate::settings::read_raw_settings(data_dir);
     if let Some(o) = patch.as_object_mut() {
@@ -468,7 +468,7 @@ fn harness_of(id: &str) -> Option<(&'static str, &'static str, Option<&'static s
     HARNESS.iter().find(|(h, _, _)| *h == id).copied()
 }
 
-/// Where a harness's files live now: the Jarvis folder once redirected, its own folder before.
+/// Where a harness's files live now: the Nemos folder once redirected, its own folder before.
 fn source_of(settings: &Value, id: &str, env: &HashMap<String, String>) -> String {
     match record(settings, id) {
         Some(r) if r.get("redirected").and_then(Value::as_bool) == Some(true) => {
@@ -497,9 +497,9 @@ pub fn validate_dir(
     let p = Path::new(d);
     if !p.is_absolute() {
         let example = if cfg!(windows) {
-            "D:\\Jarvis\\harnais"
+            "D:\\Nemos\\harnais"
         } else {
-            "/home/moi/Jarvis/harnais"
+            "/home/moi/Nemos/harnais"
         };
         return format!("Donne un chemin complet (ex. {example}).");
     }
@@ -650,7 +650,7 @@ pub fn redirect(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Val
         remove_tree(&target);
         return json!({ "error": format!("Archivage impossible, rien n'a changé : {e}") });
     }
-    // 4. the old location now points at the Jarvis folder
+    // 4. the old location now points at the Nemos folder
     if let Err(e) = create_link(&target, Path::new(&link_path), true) {
         // roll back: the archive goes back where it was, and the old link too
         let _ = std::fs::rename(&archive, &from);
@@ -754,7 +754,7 @@ fn switch_folder(
     std::fs::rename(from, archive)
 }
 
-/// Puts the harness's real folder back where it was, from the Jarvis folder or the archive.
+/// Puts the harness's real folder back where it was, from the Nemos folder or the archive.
 fn switch_back(
     source: &str,
     link: bool,

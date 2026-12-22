@@ -19,7 +19,7 @@
 // Default limits (#294), checked on 2026-12-09 (free tier, or the base paid tier when the service has no free tier); see LIMITS below.
 // A number that no page gives stays unknown (no bar) rather than guessed:
 // - Gemini: https://aistudio.google.com/docs/rate-limits gives numbers only for a few Live / preview models, none for the text models
-//   Jarvis uses (they are "viewed in Google AI Studio", per model and per account): unknown.
+//   Nemos uses (they are "viewed in Google AI Studio", per model and per account): unknown.
 // - Groq: https://console.groq.com/docs/rate-limits, "Free Plan Limits", read again on 2026-12-14 (#365: much lower than in March 2026),
 //   per model and shared by every key of the organisation: whisper-large-v3 / -turbo 10 requests/min, 100/day, 1,800 s of audio per
 //   hour, 7,200 s per day; gpt-oss-120b / gpt-oss-20b / qwen3.8-27b 10 requests/min, 100/day, 8,000 tokens/min, 200,000/day.
@@ -29,18 +29,18 @@
 //   (Astra, Sol, Terra) 5,000 requests/min and 1,000,000 tokens/min, Luna 5,000 and 2,000,000; no daily figure; older models not listed: unknown.
 // - Anthropic: https://platform.claude.com/docs/en/api/rate-limits, "Start" tier (the first one): requests/min only, 4,000 for the
 //   5.5 and Fable models, 1,000 for the others. Input and output tokens per minute are limited apart (ITPM / OTPM, cache reads not
-//   counted), which Jarvis's single token counter cannot tell: not used.
+//   counted), which Nemos's single token counter cannot tell: not used.
 // - Mistral: https://docs.mistral.ai/deployment/ai-studio/tier names tokens/min and requests/second but gives no number
 //   ("Admin Panel > API > Rate limits"): unknown.
 // - Scaleway (an "Autre service" address): scaleway.com/en/docs/generative-apis/reference-content/rate-limits answers 403 to our
 //   fetch and the copies found disagree (300 or 600 requests/min, 200K to 1M tokens/min depending on the model and on identity checks): unknown.
-// - Cerebras (not a provider of Jarvis, also an "Autre service"): https://inference-docs.cerebras.ai/support/rate-limits, free trial credits:
+// - Cerebras (not a provider of Nemos, also an "Autre service"): https://inference-docs.cerebras.ai/support/rate-limits, free trial credits:
 //   gpt-oss-120b 5 requests/min, 1M tokens/day; qwen-3.8-27b 300 requests/min; not stored here as the address is the user's.
 // - Ollama, whisper.cpp, Chrome: on this computer, no limit.
 (function () {
   const UPDATED = "2026-12-08";
 
-  // caps: text = writes and answers; audio = Jarvis can use it to listen (dictation, meetings); images = reads screenshots;
+  // caps: text = writes and answers; audio = Nemos can use it to listen (dictation, meetings); images = reads screenshots;
   // reasoning = thinks before answering; speech = speaks aloud (text-to-speech, #625).
   const PROVIDERS = {
     gemini: {
@@ -84,7 +84,7 @@
       free: "Gratuit : l'IA tourne sur ton ordinateur, sans autre limite que sa puissance.",
       cost: "Aucun coût d'utilisation.",
     },
-    // The abonnement CLIs (#565): Jarvis asks the CLI connected to the user's plan; no API billing,
+    // The abonnement CLIs (#565): Nemos asks the CLI connected to the user's plan; no API billing,
     // the quotas are the subscription's own (rolling windows, not per request). capsNote: the CLI reads
     // what is given to it, images and PDFs included; it does not transcribe audio.
     "claude-sub": {
@@ -92,16 +92,16 @@
       capsNote: "Via Claude Code, avec ton abonnement Claude.",
       freeTier: true,
       free: "Inclus dans ton abonnement Claude (Pro, Max ou Team) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.",
-      cost: "Aucun coût d'utilisation : l'abonnement sert au CLI et à Jarvis.",
+      cost: "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.",
     },
     "openai-sub": {
       caps: { text: true, audio: false, images: true, reasoning: true, speech: false },
       capsNote: "Via Codex CLI, avec ton abonnement ChatGPT.",
       freeTier: true,
       free: "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.",
-      cost: "Aucun coût d'utilisation : l'abonnement sert au CLI et à Jarvis.",
+      cost: "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.",
     },
-    // whisper.cpp run by Jarvis on this PC ("Whisper (installer en local)" in the menu)
+    // whisper.cpp run by Nemos on this PC ("Whisper (installer en local)" in the menu)
     local: {
       caps: { text: false, audio: true, images: false, reasoning: false, speech: false },
       freeTier: true,

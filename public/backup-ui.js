@@ -6,7 +6,7 @@
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; };
-  const OFFLINE = "Impossible de joindre le moteur de Jarvis.";
+  const OFFLINE = "Impossible de joindre le moteur de Nemos.";
   const head = { "X-Jarvis": "1" };
   async function post(what, body) {
     const raw = body instanceof Blob;
@@ -51,7 +51,7 @@
     const date = info.createdAt ? new Date(info.createdAt).toLocaleString(window.LOCALE || "fr-FR", { dateStyle: "long", timeStyle: "short" }) : "?";
     const own = (text) => { const s = el("span", "", text); s.dataset.noi18n = ""; return s; };
     const title = el("strong", "", "Contenu de la sauvegarde"), from = el("p"), ul = el("ul");
-    from.append(own(date + " · Jarvis " + info.version + (SYSTEMS[info.platform] ? " · " + SYSTEMS[info.platform] : "")));
+    from.append(own(date + " · Nemos " + info.version + (SYSTEMS[info.platform] ? " · " + SYSTEMS[info.platform] : "")));
     const c = info.counts;
     for (const [n, label] of [[c.meetings, "Réunions"], [c.sessions, "Conversations"], [c.memories, "Souvenirs"], [c.agents, "Agents ajoutés"], [c.skills, "Skills"], [c.knowHow, "Savoir-faire"]]) {
       const li = el("li"); li.append(el("span", "", label), own(" : " + n)); ul.append(li);
@@ -69,7 +69,7 @@
     found.scrollIntoView({ block: "nearest" });
   }
   async function go(id) {
-    found.hidden = true; busy(true); say("Restauration en cours… Jarvis va redémarrer.", "ok-msg");
+    found.hidden = true; busy(true); say("Restauration en cours… Nemos va redémarrer.", "ok-msg");
     const before = await (await fetch("/api/backup").catch(() => null))?.json().catch(() => null);
     const r = await post("/restore", { id });
     if (r.error) { busy(false); return say(r.error); }
@@ -81,7 +81,7 @@
         if (now.boot && now.boot !== (before || {}).boot) { alert(T("✓ Sauvegarde restaurée. L'état d'avant est gardé dans ce fichier :") + "\n" + r.saved); return location.reload(); }
       } catch (_) {}
     }
-    busy(false); say("Ta sauvegarde est restaurée, mais Jarvis n'a pas redémarré. Ferme-le, puis ouvre-le de nouveau.");
+    busy(false); say("Ta sauvegarde est restaurée, mais Nemos n'a pas redémarré. Ferme-le, puis ouvre-le de nouveau.");
   }
 
   const row = el("div", "row");

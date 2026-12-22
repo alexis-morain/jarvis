@@ -9,7 +9,7 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // the user's own words
@@ -70,7 +70,7 @@
   if ($("agents-open")) $("agents-open").addEventListener("click", () => openWindow());
   if ($("agents-connectors")) $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
 
-  // shortcuts of the agents, while Jarvis's window is in front (Jarvis.exe's global shortcuts are not concerned)
+  // shortcuts of the agents, while Nemos's window is in front (Nemos.exe's global shortcuts are not concerned)
   const comboOf = (e) => {
     const k = e.key.length === 1 ? e.key.toUpperCase() : /^F([1-9]|1[0-2])$/.test(e.key) ? e.key : "";
     if (!k || !/^[A-Z0-9]$|^F/.test(k)) return "";
@@ -150,7 +150,7 @@
     if (result.error) throw new Error(result.error);
     apply(result);
     const agent = (result.agents || []).find((a) => !known.has(a.id) && a.name === name);
-    if (!agent) throw new Error(T("Impossible de joindre le moteur de Jarvis."));
+    if (!agent) throw new Error(T("Impossible de joindre le moteur de Nemos."));
     // Casquettes carry project knowledge while keeping each stored instruction within its size limit.
     const chunks = docs.flatMap((d) => {
       const full = `${d.name}\n\n${d.text}`;
@@ -221,7 +221,7 @@
       meta.setAttribute("data-noi18n", "");
       txt.append(name, meta);
       if (x.description) { const d = el("span", "muted small", x.description); d.setAttribute("data-noi18n", ""); txt.append(d); }
-      if (known.has(x.name.toLowerCase())) txt.append(el("span", "muted small", T("Déjà dans Jarvis")));
+      if (known.has(x.name.toLowerCase())) txt.append(el("span", "muted small", T("Déjà dans Nemos")));
       row.append(cb, txt);
       found.append(row);
       return { cb, x };
@@ -269,7 +269,7 @@
       info.style.minWidth = "0";
       const name = el("strong", "ag-name");
       name.append(face(b, 22), " ", own("span", "", b.name));
-      info.append(name, " ", el("span", "muted small", b.role), " · ", el("span", "muted small", "fourni avec Jarvis"));
+      info.append(name, " ", el("span", "muted small", b.role), " · ", el("span", "muted small", "fourni avec Nemos"));
       info.append(el("div", "muted small", b.about));
       const meta = el("div", "muted small");
       meta.append(el("span", "", "Déclencheurs"), " : ", triggersLine(b.triggers));
@@ -347,11 +347,11 @@
     $("agents-form").hidden = false;
     wide(true);
     $("ag-msg").textContent = "";
-    // Jarvis has an avatar, not an icon: hide that field only, its name stays editable (#451)
+    // Nemos has an avatar, not an icon: hide that field only, its name stays editable (#451)
     $("ag-icon").hidden = editingBuiltin;
     $("agent-triggers").hidden = editingBuiltin;
     $("agent-limits").hidden = editingBuiltin;
-    $("agents-title").textContent = editingBuiltin ? "Agent · Jarvis" : "Agent";
+    $("agents-title").textContent = editingBuiltin ? "Agent · Nemos" : "Agent";
     $("ag-icon").value = (a && a.icon) || "";
     $("ag-name").value = (a && a.name) || "";
     nameHint();
@@ -382,7 +382,7 @@
       if (!editingBuiltin && !ceiling.has(f.id)) l.append(el("span", "muted small ag-tool-off", "désactivé dans les Réglages"));
       tools.append(l);
     }
-    tools.append(el("p", "muted small", editingBuiltin ? "Jarvis a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations."));
+    tools.append(el("p", "muted small", editingBuiltin ? "Nemos a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations."));
     loadAgentSkills(a && a.id);
     const sel = $("ag-model");
     sel.innerHTML = "";

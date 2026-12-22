@@ -1,11 +1,11 @@
-// What Jarvis keeps (#221), shown the same way in the Dialogue, the Assistant (#493) and a meeting's questions: the
-// "Jarvis propose de retenir…" cards (Garder / Ignorer) and a small notice for each change (Voir / Annuler).
+// What Nemos keeps (#221), shown the same way in the Dialogue, the Assistant (#493) and a meeting's questions: the
+// "Nemos propose de retenir…" cards (Garder / Ignorer) and a small notice for each change (Voir / Annuler).
 // Server side: learning.js. window.showLearned (opens the settings) and window.onLearnChange exist in the main window only.
 (() => {
   const T = (s) => (window.tr ? window.tr(s) : s);
   const post = async (url, body) => {
     try { return await (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
-    catch (_) { return { error: "Jarvis ne répond pas. Réessaie dans un instant." }; }
+    catch (_) { return { error: "Nemos ne répond pas. Réessaie dans un instant." }; }
   };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const button = (cls, text) => { const b = el("button", cls, T(text)); b.type = "button"; return b; };
@@ -72,12 +72,12 @@
 
   // ---- proposal cards ----
   const HEADS = {
-    correction: "Jarvis propose de retenir ta correction",
-    review: "Jarvis propose de retenir, après relecture de la conversation",
-    full: "Mémoire pleine : Jarvis propose de faire de la place",
-    forget: "Jarvis propose d'oublier",
-    cleanup: "Jarvis propose de faire le ménage dans sa mémoire",
-    fix: "Jarvis propose de corriger le skill qu'il suivait",
+    correction: "Nemos propose de retenir ta correction",
+    review: "Nemos propose de retenir, après relecture de la conversation",
+    full: "Mémoire pleine : Nemos propose de faire de la place",
+    forget: "Nemos propose d'oublier",
+    cleanup: "Nemos propose de faire le ménage dans sa mémoire",
+    fix: "Nemos propose de corriger le skill qu'il suivait",
   };
   // The card, not attached: the caller chooses where it goes.
   window.learnCard = (p) => {
@@ -104,7 +104,7 @@
       line("Skill", p.fix.name);
       dl.append(el("dt", "", T("Avant")), steps(p.fix.before, now, "del"), el("dt", "", T("Après")), steps(p.fix.after, old, "ins"));
     }
-    card.append(el("div", "tool-head", T(HEADS[p.reason] || "Jarvis propose de retenir")), dl);
+    card.append(el("div", "tool-head", T(HEADS[p.reason] || "Nemos propose de retenir")), dl);
     // for one agent, or for all (#499)
     let scope = null;
     if (p.scope !== undefined && Array.isArray(p.agents)) {

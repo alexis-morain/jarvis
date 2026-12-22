@@ -105,7 +105,7 @@ fn agent_roster(data_dir: &Path) -> Vec<Agent> {
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|s| !s.is_empty())
-        .unwrap_or("Jarvis")
+        .unwrap_or("Nemos")
         .to_owned();
     let mut out = vec![Agent {
         id: "jarvis".to_owned(),
@@ -207,7 +207,7 @@ fn json_status(status: StatusCode, value: &Value) -> Response<Body> {
 fn internal_error() -> Response<Body> {
     json_status(
         StatusCode::INTERNAL_SERVER_ERROR,
-        &json!({ "error": "Erreur interne de Jarvis." }),
+        &json!({ "error": "Erreur interne de Nemos." }),
     )
 }
 
@@ -364,12 +364,12 @@ fn from_page(port: u16, headers: &HeaderMap) -> bool {
     allowed && flag
 }
 
-/// The one-click update is only offered by the installed Windows app (Jarvis.exe next to the binary).
+/// The one-click update is only offered by the installed Windows app (Nemos.exe next to the binary).
 fn can_self_update() -> bool {
     cfg!(windows)
         && std::env::current_exe()
             .ok()
-            .and_then(|p| p.parent().map(|d| d.join("Jarvis.exe")))
+            .and_then(|p| p.parent().map(|d| d.join("Nemos.exe")))
             .is_some_and(|p| p.exists())
 }
 
@@ -382,12 +382,15 @@ fn page_view() -> &'static Mutex<String> {
 /// Launch at startup (Settings > General): only the installed Windows app, like server.js.
 #[cfg(windows)]
 const RUN_KEY: &str = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+/// The product name (tauri.conf.json): the uninstaller removes the entry of that name.
+#[cfg(windows)]
+const RUN_NAME: &str = "Nemos Desktop";
 
 #[cfg(windows)]
 fn exe_path() -> Option<std::path::PathBuf> {
     std::env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("Jarvis.exe")))
+        .and_then(|p| p.parent().map(|d| d.join("Nemos.exe")))
 }
 
 fn startup_state() -> Value {
@@ -398,7 +401,7 @@ fn startup_state() -> Value {
             return json!({ "available": false, "enabled": false });
         }
         let ok = std::process::Command::new("reg")
-            .args(["query", RUN_KEY, "/v", "Jarvis"])
+            .args(["query", RUN_KEY, "/v", RUN_NAME])
             .creation_flags(0x0800_0000)
             .output()
             .map(|o| o.status.success())
@@ -423,7 +426,7 @@ fn set_startup(on: bool) -> bool {
                 "add".to_owned(),
                 RUN_KEY.to_owned(),
                 "/v".to_owned(),
-                "Jarvis".to_owned(),
+                RUN_NAME.to_owned(),
                 "/t".to_owned(),
                 "REG_SZ".to_owned(),
                 "/d".to_owned(),
@@ -435,7 +438,7 @@ fn set_startup(on: bool) -> bool {
                 "delete".to_owned(),
                 RUN_KEY.to_owned(),
                 "/v".to_owned(),
-                "Jarvis".to_owned(),
+                RUN_NAME.to_owned(),
                 "/f".to_owned(),
             ]
         };
@@ -704,7 +707,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return json_response(&info);
     }
-    // What Jarvis keeps on the disk (#409).
+    // What Nemos keeps on the disk (#409).
     if method == Method::GET && path == "/api/disk-usage" {
         let notes = string(meetings::folder_info(&paths.data_dir).get("dir"));
         let places = jarvis_core::disk_usage::places(&paths.data_dir, &paths.public_dir, &notes);
@@ -875,7 +878,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     // ---- the Assistant (#251): the captured window, its chat, its model ----
     if path.starts_with("/api/assistant") {
         if method == Method::POST && path == "/api/assistant/context" {
-            // from Jarvis.exe, never from a page
+            // from Nemos.exe, never from a page
             if headers.get(header::ORIGIN).is_some() {
                 return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
             }
@@ -1254,7 +1257,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
     }
 
-    // The launcher's hotkeys (#520): the page listens on /api/events (SSE), Jarvis.exe posts them.
+    // The launcher's hotkeys (#520): the page listens on /api/events (SSE), Nemos.exe posts them.
     if method == Method::GET && path == "/api/events" {
         let mut initial = String::from(": ok\n\n");
         initial += &turns::take_pending();
@@ -1400,7 +1403,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         turns::broadcast("continuous-dictation-off");
         return json_response(&json!({ "ok": true }));
     }
-    // Seeing the screen goes through the recorder (Jarvis.exe). The screenshot result comes back on
+    // Seeing the screen goes through the recorder (Nemos.exe). The screenshot result comes back on
     // /api/screen/result; without a recorder, the same error as Node after its wait.
     if method == Method::POST && path == "/api/screen/result" {
         // from the desktop host, never from a page
@@ -1753,7 +1756,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 if std::fs::create_dir_all(&target).is_err() {
                     return json_status(
                         StatusCode::BAD_REQUEST,
-                        &json!({ "error": "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre." }),
+                        &json!({ "error": "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre." }),
                     );
                 }
                 let _ = std::fs::write(
@@ -1804,7 +1807,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             StatusCode::FORBIDDEN
         });
     }
-    // The other routes start programs and type in them, so only Jarvis's own page may call them
+    // The other routes start programs and type in them, so only Nemos's own page may call them
     // (X-Jarvis header, plus the exact Origin). A same-origin GET carries no Origin (#427).
     if path.starts_with("/api/code") {
         let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
@@ -2412,8 +2415,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // ---- acting on the computer (#162) ----
-    // Jarvis.exe posts results and the emergency stop without an Origin; anything that starts an action
-    // or changes the settings must come from Jarvis's own page: exact Origin plus a custom header.
+    // Nemos.exe posts results and the emergency stop without an Origin; anything that starts an action
+    // or changes the settings must come from Nemos's own page: exact Origin plus a custom header.
     if path.starts_with("/api/actions") {
         if path == "/api/actions/result" && method == Method::POST {
             // answered in-process by the desktop host (pc.rs); nobody else has a result to give
@@ -2500,9 +2503,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 .await
                 .unwrap_or_else(|_| json!({}));
             let title = if string(b.get("kind")) == "files" {
-                "Dossier où Jarvis peut gérer les fichiers"
+                "Dossier où Nemos peut gérer les fichiers"
             } else {
-                "Dossier que Jarvis peut ouvrir"
+                "Dossier que Nemos peut ouvrir"
             };
             let env: std::collections::HashMap<String, String> = std::env::vars().collect();
             let r =
@@ -2514,7 +2517,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
-    // what Jarvis and the agents did (#507)
+    // what Nemos and the agents did (#507)
     if path == "/api/activity" && method == Method::GET {
         if headers.get("x-jarvis").and_then(|v| v.to_str().ok()) != Some("1") {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
@@ -2523,7 +2526,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // The browser comes back from a service's consent page (#545): the state, known only to
-    // mcp-oauth.js, proves Jarvis asked for it.
+    // mcp-oauth.js, proves Nemos asked for it.
     if path == "/oauth/callback" && method == Method::GET {
         let mut params: std::collections::HashMap<String, String> =
             std::collections::HashMap::new();
@@ -2589,14 +2592,14 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         };
         let text = if ok {
             if fr {
-                "Tu peux fermer cet onglet et revenir dans Jarvis.".to_owned()
+                "Tu peux fermer cet onglet et revenir dans Nemos.".to_owned()
             } else {
-                "You can close this tab and go back to Jarvis.".to_owned()
+                "You can close this tab and go back to Nemos.".to_owned()
             }
         } else if fr {
             error
         } else {
-            "Go back to Jarvis and try again.".to_owned()
+            "Go back to Nemos and try again.".to_owned()
         };
         let esc = |s: &str| {
             s.replace('&', "&amp;")
@@ -2605,7 +2608,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 .replace('"', "&quot;")
         };
         let html = format!(
-            "<!DOCTYPE html><html lang=\"{}\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Jarvis</title><body style=\"font:17px/1.5 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:16px;background:#fbfaff;color:#1f1835;text-align:center\"><main><h1 style=\"font-weight:600;font-size:26px;color:#5a2fd6\">{}</h1><p>{}</p></main></body></html>",
+            "<!DOCTYPE html><html lang=\"{}\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Nemos</title><body style=\"font:17px/1.5 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:16px;background:#fbfaff;color:#1f1835;text-align:center\"><main><h1 style=\"font-weight:600;font-size:26px;color:#5a2fd6\">{}</h1><p>{}</p></main></body></html>",
             if fr { "fr" } else { "en" },
             esc(&title),
             esc(&text)
@@ -2712,7 +2715,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
     }
 
-    // Casquettes (casquettes.js, #302): Jarvis's own page only.
+    // Casquettes (casquettes.js, #302): Nemos's own page only.
     // The harness folder (#372, #518): the state the settings screen shows, and the redirect.
     if path.starts_with("/api/harnais") {
         let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
@@ -2769,7 +2772,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
-    // Agents (#161): Jarvis's identity and the added agents.
+    // Agents (#161): Nemos's identity and the added agents.
     if path.starts_with("/api/agents") {
         let flag = headers.get("x-jarvis").and_then(|v| v.to_str().ok()) == Some("1");
         let origin_ok = match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
@@ -2946,12 +2949,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Some(s) => json_response(&s),
             None => json_status(
                 StatusCode::NOT_FOUND,
-                &json!({ "error": "Cette information n'est plus gardée : elle disparaît quand Jarvis se ferme, et seules les 30 dernières réponses sont conservées." }),
+                &json!({ "error": "Cette information n'est plus gardée : elle disparaît quand Nemos se ferme, et seules les 30 dernières réponses sont conservées." }),
             ),
         };
     }
 
-    // Is there a newer Jarvis? (#20) and the release notes of the installed version (#118).
+    // Is there a newer Nemos? (#20) and the release notes of the installed version (#118).
     if method == Method::GET && path == "/api/update" {
         let st = read_settings(&paths.data_dir);
         let force = query.split('&').any(|p| p == "refresh=1");
@@ -3271,7 +3274,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             &r,
         );
     }
-    // The recorder (Jarvis.exe) listens here for the commands: start, stop, chunking, view.
+    // The recorder (Nemos.exe) listens here for the commands: start, stop, chunking, view.
     if method == Method::GET && path == "/api/recorder/events" {
         let rx = jarvis_core::recorder::subscribe();
         let stream = futures_util::stream::unfold(
@@ -3313,7 +3316,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
         return res;
     }
-    // Jarvis's voice (#625): the `tts` list read in order. Audio when a model answers; { system: true } when the
+    // Nemos's voice (#625): the `tts` list read in order. Audio when a model answers; { system: true } when the
     // system voice comes first, or next after the failures; the page reads with speechSynthesis then.
     if method == Method::POST && path == "/api/tts" {
         let b = read_body(body, MAX_BODY)
@@ -4221,7 +4224,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
 
     // MCP servers (mcp.js, #174).
     if path == "/api/mcp" || path.starts_with("/api/mcp/") {
-        // Jarvis's own page only: an Origin must be allowed when present, and x-jarvis is always required.
+        // Nemos's own page only: an Origin must be allowed when present, and x-jarvis is always required.
         let origin_ok = match headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
             Some(origin) => {
                 origin == format!("http://localhost:{port}")
@@ -4345,7 +4348,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // A web link of the page, opened in the default browser (open-url.js, #179). Same guard as the
-    // computer actions: the exact Origin of Jarvis's page plus a custom header.
+    // computer actions: the exact Origin of Nemos's page plus a custom header.
     if method == Method::POST && path == "/api/open-url" {
         if !from_page(port, &headers) {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
@@ -4820,7 +4823,7 @@ mod tests {
         assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
         assert_eq!(
             serde_json::from_slice::<Value>(&body).unwrap(),
-            json!({"error": "Erreur interne de Jarvis."})
+            json!({"error": "Erreur interne de Nemos."})
         );
     }
 
@@ -4911,7 +4914,7 @@ mod tests {
         .await;
         let p: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(p["max"], 8000);
-        assert!(p["defaults"]["dialog"].as_str().unwrap().contains("Jarvis"));
+        assert!(p["defaults"]["dialog"].as_str().unwrap().contains("Nemos"));
 
         // Add a memory through the core module, then read and delete it over HTTP.
         let mut mem = jarvis_core::memory::Memory::new(&f.data);

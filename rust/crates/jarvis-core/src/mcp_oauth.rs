@@ -241,7 +241,7 @@ async fn register(meta: &Value, redirect: &str) -> Result<Value, OAuthError> {
         return Err(OAuthError::new(NO_CLICK));
     };
     let body = json!({
-        "client_name": "Jarvis",
+        "client_name": "Nemos",
         "redirect_uris": [redirect],
         "grant_types": ["authorization_code", "refresh_token"],
         "response_types": ["code"],
@@ -441,7 +441,7 @@ pub async fn finish(query: &HashMap<String, String>) -> Result<Finished, OAuthEr
     };
     let Some((verifier, meta, client, redirect, target)) = p else {
         return Err(OAuthError::new(
-            "Cette demande de connexion a expiré. Relance-la depuis Jarvis.",
+            "Cette demande de connexion a expiré. Relance-la depuis Nemos.",
         ));
     };
     if let Some(p) = pending().lock().unwrap().get_mut(&state) {
@@ -535,7 +535,7 @@ pub fn progress(state: &str) -> Value {
             "id": p.server_id,
         }),
         _ => {
-            json!({ "status": "error", "error": "Cette demande de connexion a expiré. Relance-la depuis Jarvis." })
+            json!({ "status": "error", "error": "Cette demande de connexion a expiré. Relance-la depuis Nemos." })
         }
     }
 }

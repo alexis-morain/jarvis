@@ -1,4 +1,4 @@
-// What Jarvis learns (#219, #221) in the main window: the end-of-session review, the monthly clean-up of the memory (#498), and Settings > Profil et mémoire
+// What Nemos learns (#219, #221) in the main window: the end-of-session review, the monthly clean-up of the memory (#498), and Settings > Profil et mémoire
 // (the learning boxes and the savoir-faire list). The cards and notices: learn-card.js. Server side: learning.js and skills-store.js.
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -7,7 +7,7 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Jarvis ne répond pas. Réessaie dans un instant." }; }
+    } catch (_) { return { error: "Nemos ne répond pas. Réessaie dans un instant." }; }
   };
   const post = (url, body) => api("POST", url, body);
 

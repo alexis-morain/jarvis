@@ -1,6 +1,6 @@
-# Signer les installateurs Jarvis
+# Signer les installateurs Nemos
 
-Aujourd'hui, `Jarvis-Setup.exe` et `Jarvis-macOS.dmg` ne sont pas signés. Windows affiche « Windows a protégé votre PC » et macOS refuse d'ouvrir l'app tant qu'on ne passe pas par les réglages. Cette page compare les solutions, chiffre leur coût, liste les financements possibles et décrit ce que le workflow de release sait déjà faire.
+Aujourd'hui, `Nemos-Desktop-Setup.exe` et `Nemos-Desktop-macOS.dmg` ne sont pas signés. Windows affiche « Windows a protégé votre PC » et macOS refuse d'ouvrir l'app tant qu'on ne passe pas par les réglages. Cette page compare les solutions, chiffre leur coût, liste les financements possibles et décrit ce que le workflow de release sait déjà faire.
 
 Recherche faite le 3 décembre 2026. Les prix et conditions bougent souvent : vérifie la source avant de t'engager.
 
@@ -22,29 +22,29 @@ SignPath Foundation fournit gratuitement un certificat de signature aux projets 
 
 **Conditions** (page officielle des conditions) :
 
-- licence approuvée par l'OSI pour tous les composants, sans double licence commerciale ; Jarvis est sous MIT et `node.exe` aussi ;
+- licence approuvée par l'OSI pour tous les composants, sans double licence commerciale ; Nemos est sous MIT et `node.exe` aussi ;
 - aucun composant propriétaire ;
 - projet activement maintenu et déjà publié sous la forme qu'on veut signer ;
 - fonctionnalités décrites sur la page de téléchargement ;
 - pas de malware, pas d'outil d'attaque ;
-- **confidentialité** : un logiciel qui envoie des données vers d'autres systèmes doit le décrire dans une politique de confidentialité. Jarvis envoie les questions et l'audio au fournisseur d'IA choisi par l'utilisateur : il faudra l'écrire clairement ;
+- **confidentialité** : un logiciel qui envoie des données vers d'autres systèmes doit le décrire dans une politique de confidentialité. Nemos envoie les questions et l'audio au fournisseur d'IA choisi par l'utilisateur : il faudra l'écrire clairement ;
 - **authentification à deux facteurs** obligatoire sur GitHub et sur SignPath pour tous les membres ;
 - rôles déclarés : auteurs, relecteurs, approbateurs. Seul sur le projet, Vianney tient les trois rôles ;
 - une page **« Code signing policy »** accessible depuis la page d'accueil du projet, avec la mention exacte « Free code signing provided by SignPath.io, certificate by SignPath Foundation », la liste des rôles et membres, et la déclaration de confidentialité ;
 - chaque release est approuvée à la main dans SignPath avant d'être signée.
 
-**Ce que ça implique pour Jarvis :**
+**Ce que ça implique pour Nemos :**
 
-- l'éditeur affiché par Windows sera **« SignPath Foundation »**, pas « Vianney » ni « Jarvis ». Le certificat est émis au nom de la fondation ;
+- l'éditeur affiché par Windows sera **« SignPath Foundation »**, pas « Vianney » ni « Nemos ». Le certificat est émis au nom de la fondation ;
 - le binaire doit être construit par GitHub Actions sur des runners hébergés par GitHub, à partir du dépôt public. C'est déjà le cas ;
-- le nom de produit doit rester « Jarvis » et la version identique d'un build à l'autre : `rust/crates/jarvis-tauri/tauri.conf.json` déclare déjà `"productName": "Jarvis"` ;
+- le nom de produit doit rester « Nemos Desktop » et la version identique d'un build à l'autre : `rust/crates/jarvis-tauri/tauri.conf.json` déclare déjà `"productName": "Nemos"` ;
 - SignPath signe un artefact GitHub (un zip), décrit par une « artifact configuration » à créer dans l'interface SignPath :
 
   ```xml
   <?xml version="1.0" encoding="utf-8"?>
   <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
     <zip-file>
-      <pe-file path="Jarvis-Setup.exe" product-name="Jarvis">
+      <pe-file path="Nemos-Desktop-Setup.exe" product-name="Nemos Desktop">
         <authenticode-sign/>
       </pe-file>
     </zip-file>
@@ -53,13 +53,13 @@ SignPath Foundation fournit gratuitement un certificat de signature aux projets 
 
 **Démarches :** candidature sur [signpath.org/apply](https://signpath.org/apply). La fondation n'est pas obligée d'accepter un projet et ne publie pas de délai de réponse. Je n'ai trouvé aucun chiffre officiel : prévois plusieurs semaines.
 
-**Limite :** seul `Jarvis-Setup.exe` est signé. Le `Jarvis.exe` qu'il installe est embarqué comme ressource et reste non signé. SmartScreen ne vérifie que les fichiers téléchargés, donc l'alerte disparaît quand même ; signer aussi `Jarvis.exe` demanderait un deuxième passage par SignPath avant l'assemblage de l'installateur.
+**Limite :** seul `Nemos-Desktop-Setup.exe` est signé. Le `Nemos.exe` qu'il installe est embarqué comme ressource et reste non signé. SmartScreen ne vérifie que les fichiers téléchargés, donc l'alerte disparaît quand même ; signer aussi `Nemos.exe` demanderait un deuxième passage par SignPath avant l'assemblage de l'installateur.
 
 ### Azure Artifact Signing (ex Trusted Signing)
 
 - **Prix** : 9,99 USD par mois (offre Basic, 5 000 signatures), soit environ 120 USD par an. Pas d'abonnement gratuit, d'essai ou sponsorisé accepté.
 - **Éligibilité** : les développeurs individuels doivent résider **aux États-Unis ou au Canada**. Vianney, en France, n'est pas éligible à titre personnel. Une organisation basée dans l'UE l'est, ce qui suppose une structure juridique (entreprise, association) avec vérification d'identité de l'organisation.
-- **Verdict** : écarté tant que Jarvis n'a pas de structure juridique.
+- **Verdict** : écarté tant que Nemos n'a pas de structure juridique.
 
 ### Certificats classiques
 
@@ -92,16 +92,16 @@ La notarisation est incluse dans le programme, sans surcoût. Le principe :
 2. envoyer le `.dmg` à Apple avec `xcrun notarytool`, qui l'analyse en quelques minutes ;
 3. agrafer le ticket au `.dmg` avec `xcrun stapler`, pour que macOS l'accepte même hors ligne.
 
-Ce qui est préparé dans `installer/build-app.sh` : quand la variable `APPLE_SIGNING_IDENTITY` est définie, `cargo tauri build` signe `Jarvis.app`, puis le `.dmg`. Sans la variable, rien ne change. Il n'y a plus de script shell comme programme principal : `Jarvis.app` lance directement le binaire Tauri, donc le risque de la note précédente disparaît.
+Ce qui est préparé dans `installer/build-app.sh` : quand la variable `APPLE_SIGNING_IDENTITY` est définie, `cargo tauri build` signe `Nemos Desktop.app`, puis le `.dmg`. Sans la variable, rien ne change. Il n'y a plus de script shell comme programme principal : `Nemos Desktop.app` lance directement le binaire Tauri, donc le risque de la note précédente disparaît.
 
 ## Microsoft Store
 
 - **Compte développeur** : gratuit pour un particulier depuis septembre 2025, sans vérification d'entreprise, avec un compte Microsoft personnel.
 - **Format retenu : l'installateur `.exe` actuel**, sans repackaging. Le Store accepte les applications Win32 livrées en `.exe` ou `.msi`, à quatre conditions :
   - l'installateur est signé par un certificat reconnu par Windows. Le Store ne re-signe pas les `.exe` : c'est la signature SignPath qui sert, donc **le Store vient après SignPath** ;
-  - il s'installe sans interface avec un paramètre (`Jarvis-Setup.exe /S`, déjà testé par la CI) ;
+  - il s'installe sans interface avec un paramètre (`Nemos-Desktop-Setup.exe /S`, déjà testé par la CI) ;
   - il n'a pas besoin d'internet pendant l'installation (c'est le cas : Node.js est embarqué) ;
-  - il est hébergé à une adresse HTTPS **qui ne change plus jamais de contenu**. Les fichiers d'une release GitHub conviennent : `https://github.com/jarvis-la-suite/jarvis/releases/download/v1.17.0/Jarvis-Setup.exe`.
+  - il est hébergé à une adresse HTTPS **qui ne change plus jamais de contenu**. Les fichiers d'une release GitHub conviennent : `https://github.com/nemos-suite/nemos-desktop/releases/download/v1.17.0/Nemos-Desktop-Setup.exe`.
 - **Première publication à la main** dans Partner Center : réserver le nom, remplir la fiche (description, captures, classification par âge, URL de politique de confidentialité), donner l'adresse de l'installateur de la dernière release signée, le paramètre `/S`, les langues et l'architecture x64. L'API ne sait pas créer l'application, seulement la mettre à jour.
 - **Ensuite, automatique** : à chaque tag, le job `store` du workflow vérifie que l'installateur publié est bien signé, remplace l'adresse du paquet par celle de la nouvelle release et soumet la mise à jour. La certification Microsoft peut prendre plus d'un jour. Le job ne tourne que si la variable `MSSTORE_PRODUCT_ID` existe.
 - La variante MSIX (le format natif du Store, que Microsoft signe lui-même) éviterait de dépendre de SignPath, mais demanderait de revoir le démarrage avec Windows, le raccourci clavier global et l'emplacement des données. Elle ne vaut le coup que si la voie `.exe` bloque.
@@ -110,7 +110,7 @@ Ce qui est préparé dans `installer/build-app.sh` : quand la variable `APPLE_SI
 
 Le besoin réel est petit : 99 USD par an pour Apple, Windows étant gratuit via SignPath. La plupart des fonds ci-dessous financent du développement à plusieurs milliers d'euros ; ils n'ont de sens que si on les combine avec un vrai chantier technique.
 
-| Programme | Montant | Éligibilité pour Jarvis | Échéance | Lien |
+| Programme | Montant | Éligibilité pour Nemos | Échéance | Lien |
 |---|---|---|---|---|
 | GitHub Sponsors | Libre ; 0 % de frais sur les dons de particuliers, jusqu'à 6 % sur ceux d'organisations | Oui, si la France fait partie des pays où l'on peut recevoir des fonds (à confirmer sur la page) | Permanent | [docs.github.com](https://docs.github.com/en/sponsors/getting-started-with-github-sponsors/about-github-sponsors) |
 | Open Collective (Open Source Collective) | Libre ; 10 % de frais d'hébergement plus les frais de paiement | Oui, projets open source | Permanent | [docs.oscollective.org](https://docs.oscollective.org/welcome-and-introduction-to-osc/fees.md) |
@@ -163,7 +163,7 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 
 1. **Windows : SignPath Foundation** (choix validé). Gratuit, intégré à GitHub Actions, compatible avec le build actuel. Le seul compromis est l'éditeur affiché (« SignPath Foundation »), et la réputation SmartScreen qui se construira sur quelques releases.
 2. **macOS : compte Apple Developer individuel à 99 USD par an**, puisqu'aucune dispense n'existe pour un particulier. Le financer via GitHub Sponsors avec un objectif dédié, sans attendre une bourse pour démarrer.
-3. **Bourses** : ne candidater à NLnet ou au GitHub Secure Open Source Fund que pour un chantier plus large que la signature, quand Jarvis aura plus d'utilisateurs.
+3. **Bourses** : ne candidater à NLnet ou au GitHub Secure Open Source Fund que pour un chantier plus large que la signature, quand Nemos aura plus d'utilisateurs.
 4. **Repli Windows** si SignPath refuse : certificat OV individuel (~130 USD par an et plus).
 
 ## Démarches à faire par Vianney, dans l'ordre
@@ -185,8 +185,8 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 ## Questions ouvertes
 
 - **README** : les instructions de contournement restent tant que la signature n'est pas effective sur les deux plateformes. Côté Windows, faut-il les garder quelques releases de plus, le temps que SmartScreen accorde sa réputation ?
-- **`Jarvis.exe`** reste non signé à l'intérieur de l'installateur : on le signe aussi dans un second temps ?
-- **Mise à jour intégrée** : Jarvis sait se mettre à jour lui-même. Pour une installation venue du Store, faut-il garder ce mécanisme ou laisser le Store s'en charger ? À vérifier dans les règles du Store au moment de la première soumission.
+- **`Nemos.exe`** reste non signé à l'intérieur de l'installateur : on le signe aussi dans un second temps ?
+- **Mise à jour intégrée** : Nemos sait se mettre à jour lui-même. Pour une installation venue du Store, faut-il garder ce mécanisme ou laisser le Store s'en charger ? À vérifier dans les règles du Store au moment de la première soumission.
 - **Lanceur macOS** : si Apple refuse le script shell comme programme principal, on écrit un petit lanceur compilé ?
 
 ## Sources

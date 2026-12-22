@@ -17,7 +17,7 @@ use crate::local_tools::{
 };
 use crate::recorder;
 
-const NOT_ALLOWED: &str = "Indique une appli autorisée (Réglages > Contrôle de l'ordinateur) : Jarvis n'agit que dans celles-là.";
+const NOT_ALLOWED: &str = "Indique une appli autorisée (Réglages > Contrôle de l'ordinateur) : Nemos n'agit que dans celles-là.";
 const OLD_NUMBER: &str =
     "Ce numéro ne correspond plus à un bouton : redemande la liste des boutons.";
 /// How long the numbers of a list of buttons stay usable.
@@ -30,7 +30,7 @@ static WAITS: LazyLock<Mutex<HashMap<String, oneshot::Sender<Value>>>> =
 
 async fn call(cmd: &str, order: &Value, timeout: Duration) -> Value {
     if !recorder::recorder_ready() {
-        return json!({ "error": "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        return json!({ "error": "Nemos.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Nemos depuis le menu Démarrer." });
     }
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let id = NEXT.fetch_add(1, Ordering::Relaxed).to_string();
@@ -44,7 +44,7 @@ async fn call(cmd: &str, order: &Value, timeout: Duration) -> Value {
         Ok(Ok(r)) => r,
         _ => {
             WAITS.lock().unwrap().remove(&id);
-            json!({ "error": "Jarvis.exe ne répond pas : l'action n'a pas pu se faire." })
+            json!({ "error": "Nemos.exe ne répond pas : l'action n'a pas pu se faire." })
         }
     }
 }
@@ -244,7 +244,7 @@ fn plan_print(args: &Value, s: &Value) -> Value {
         return error("Je ne trouve pas ce document dans tes dossiers autorisés.");
     };
     if !doc_ext(&p) {
-        return error("Jarvis n'imprime que des documents (PDF, Word, Excel, images…).");
+        return error("Nemos n'imprime que des documents (PDF, Word, Excel, images…).");
     }
     let copies = args.get("copies");
     let copies = copies

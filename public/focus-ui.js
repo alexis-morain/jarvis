@@ -59,7 +59,7 @@
         d.append(b, sp);
         $("focus-stats").append(d);
       }
-      $("focus-summary").textContent = s.summaryPending ? "Jarvis prépare ton bilan…" : s.summary;
+      $("focus-summary").textContent = s.summaryPending ? "Nemos prépare ton bilan…" : s.summary;
       $("focus-summary").classList.toggle("pending", !!s.summaryPending);
     }
   }
@@ -100,7 +100,7 @@
       const r = await (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })).json();
       if (r.state) { state = r.state; render(); }
       return r;
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
 
   let touchedMin = false, defaultsDirty = false;
@@ -131,7 +131,7 @@
   }
 
   window.openFocus = () => { $("focus").hidden = false; $("focus-msg").textContent = ""; load(); if (!state.active) setTimeout(() => $("focus-task").focus(), 50); };
-  // "Jarvis, 25 minutes sur le rapport" (#247): fills the form; starts when a task was said and no focus runs.
+  // "Nemos, 25 minutes sur le rapport" (#247): fills the form; starts when a task was said and no focus runs.
   window.prefillFocus = ({ minutes = 0, task = "" } = {}) => {
     if (state.active) return;
     if (minutes) {

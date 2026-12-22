@@ -91,7 +91,7 @@ pub fn fail(app: &AppHandle, kind: &str) {
     }
 }
 
-/// A click on the error: Jarvis opens, on the AI's settings when they are the cause.
+/// A click on the error: Nemos opens, on the AI's settings when they are the cause.
 pub fn clicked(app: &AppHandle) {
     let (Error(kind), _) = state() else { return };
     set(Hidden);
@@ -204,8 +204,8 @@ fn show(app: &AppHandle, s: State, at: &mut Option<(f64, f64)>) -> tauri::Result
             "error",
             ui::l(
                 app,
-                "Micro indisponible : clique pour ouvrir Jarvis",
-                "Mic unavailable: click to open Jarvis",
+                "Micro indisponible : clique pour ouvrir Nemos",
+                "Mic unavailable: click to open Nemos",
             ),
         ),
         Error("paste") => (

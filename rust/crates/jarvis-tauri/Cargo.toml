@@ -3,7 +3,7 @@ name = "jarvis-tauri"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Jarvis desktop host: the Rust server in a Tauri v2 webview, with the tray and the global shortcuts."
+description = "Nemos desktop host: the Rust server in a Tauri v2 webview, with the tray and the global shortcuts."
 
 # Its own workspace: the crate is excluded from rust/ so the API CI stays green without a desktop
 # toolchain (WebKitGTK, WebView2, Xcode). Build it on its own (see README.md).

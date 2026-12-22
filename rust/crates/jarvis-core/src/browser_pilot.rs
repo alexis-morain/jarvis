@@ -1,4 +1,4 @@
-// Piloted browser (#162): a Chrome with its own empty profile, separate from Jarvis's window and from
+// Piloted browser (#162): a Chrome with its own empty profile, separate from Nemos's window and from
 // the user's Chrome (no saved sessions, passwords or cards), driven through the DevTools protocol on
 // 127.0.0.1. Chrome picks a free port (--remote-debugging-port=0) and only listens on loopback; no web
 // page can open the debugging socket. Never touches password or payment fields. Port of browser-pilot.js
@@ -439,7 +439,7 @@ pub async fn pause(ms: u64) {
     let _ = ms;
 }
 
-/// Gives the browser back to Jarvis.
+/// Gives the browser back to Nemos.
 pub async fn resume() {
     let Some(s) = shared().lock().unwrap().clone() else {
         return;
@@ -635,7 +635,7 @@ pub async fn fill(
         return json!({ "error": format!("Je ne trouve pas le champ « {field} ».") });
     }
     if r.get("error").and_then(Value::as_str) == Some("sensitive") {
-        return json!({ "error": "Refusé : Jarvis ne remplit jamais de mot de passe ni de données bancaires." });
+        return json!({ "error": "Refusé : Nemos ne remplit jamais de mot de passe ni de données bancaires." });
     }
     json!({ "ok": true, "message": format!("Champ « {field} » rempli.") })
 }

@@ -529,7 +529,7 @@ async fn run_setup(file: &Path) -> Result<(), &'static str> {
         _ => false,
     };
     if !signed {
-        return Err("Le fichier téléchargé n'est pas signé par Ollama : Jarvis ne l'a pas ouvert.");
+        return Err("Le fichier téléchargé n'est pas signé par Ollama : Nemos ne l'a pas ouvert.");
     }
     set_setup("window", 100, "");
     tokio::process::Command::new(file)

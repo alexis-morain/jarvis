@@ -1,4 +1,4 @@
-// Jarvis acting on the computer (#162): the "act-*" orders of jarvis-core's pc.rs.
+// Nemos acting on the computer (#162): the "act-*" orders of jarvis-core's pc.rs.
 // Every order is checked again here: the target window must belong to the allowed app, sensitive windows and
 // password fields are refused, keys come from a closed list. Ctrl + Alt + Esc stops everything.
 // One thread runs the orders, one at a time: it owns the listed buttons, which only live there.
@@ -539,8 +539,8 @@ impl Hands {
             return Ok(());
         }
         Err(self.l(
-            "Refusé : Jarvis n'écrit jamais dans un champ de mot de passe.",
-            "Refused: Jarvis never types into a password field.",
+            "Refusé : Nemos n'écrit jamais dans un champ de mot de passe.",
+            "Refused: Nemos never types into a password field.",
         ))
     }
 
@@ -589,8 +589,8 @@ impl Hands {
     fn guide(&mut self, job: &Job) -> Answer {
         if !win::sees_windows() {
             return Err(self.l(
-                "Jarvis ne peut pas entourer un bouton sous Wayland : ouvre une session X11 pour ce guide.",
-                "Jarvis can't circle a button on Wayland: open an X11 session for this guide.",
+                "Nemos ne peut pas entourer un bouton sous Wayland : ouvre une session X11 pour ce guide.",
+                "Nemos can't circle a button on Wayland: open an X11 session for this guide.",
             ));
         }
         let h = self.window_for(job.text("app"))?;

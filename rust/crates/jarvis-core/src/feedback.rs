@@ -1,6 +1,6 @@
 // "Un problème, une envie ?" form (feedback.js, #180): the server posts the message to a public
 // n8n webhook that sends an e-mail. The page never calls the webhook itself. Only what the user
-// typed is sent, plus the Jarvis version and the system name.
+// typed is sent, plus the Nemos version and the system name.
 
 use serde_json::{json, Value};
 
@@ -111,7 +111,7 @@ impl Feedback {
             ));
         }
         Ok(json!({
-            "objet": format!("Jarvis · {label} · v{version} · {}", system_name()),
+            "objet": format!("Nemos · {label} · v{version} · {}", system_name()),
             "nom": nom,
             "email": email,
             "message": message,
@@ -201,7 +201,7 @@ mod tests {
         assert!(payload["objet"]
             .as_str()
             .unwrap()
-            .starts_with("Jarvis · Problème · v1.2.3 · "));
+            .starts_with("Nemos · Problème · v1.2.3 · "));
         // Five sends in the hour, the sixth is refused; an old timestamp falls out of the window.
         for _ in 0..MAX_PER_HOUR {
             f.sent.push(now);

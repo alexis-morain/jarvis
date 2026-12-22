@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       macos:
-        description: Also test on macOS and build Jarvis-macOS.dmg
+        description: Also test on macOS and build Nemos-Desktop-macOS.dmg
         type: boolean
         default: false
 
@@ -62,14 +62,21 @@ jobs:
       - name: Test the desktop host
         run: cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml
 
-      - name: Build Jarvis-Setup.exe
+      - name: Build Nemos-Desktop-Setup.exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-Setup
-          path: dist/Jarvis-Setup.exe
+          name: Nemos-Desktop-Setup
+          path: dist/Nemos-Desktop-Setup.exe
           retention-days: 14
+
+      # the product changed its name after 1.63: its installer must take the place of Jarvis and keep its data
+      - name: Install over Jarvis 1.63
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./installer/test-upgrade.ps1
 
   unix:
     runs-on: ubuntu-latest
@@ -94,12 +101,12 @@ jobs:
       - name: Build the package
         run: sh installer/build-app.sh
 
-      - name: Install the package and start Jarvis
+      - name: Install the package and start Nemos
         run: |
-          sudo apt-get install -y xvfb ./dist/Jarvis-Linux-x64.deb
+          sudo apt-get install -y xvfb ./dist/Nemos-Desktop-Linux-x64.deb
           # the package brings a recorder with it
           command -v parec || command -v pw-record
-          xvfb-run -a Jarvis --tray &
+          xvfb-run -a Nemos --tray &
           sh installer/smoke-test.sh
 
       - name: Test the desktop host
@@ -112,14 +119,14 @@ jobs:
           cat > /tmp/session.sh <<'EOF'
           openbox &
           sleep 1
-          yad --entry --title "Essai Jarvis" --text "Nom" &
+          yad --entry --title "Essai Nemos" --text "Nom" &
           cargo test --release --locked --manifest-path rust/crates/jarvis-tauri/Cargo.toml -- --ignored a_real_window
           EOF
           timeout 300 xvfb-run -a dbus-run-session -- sh /tmp/session.sh
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-Linux
+          name: Nemos-Desktop-Linux
           path: dist/*.deb
           retention-days: 14
 
@@ -148,8 +155,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-Linux-arm64
-          path: dist/Jarvis-Linux-arm64.deb
+          name: Nemos-Desktop-Linux-arm64
+          path: dist/Nemos-Desktop-Linux-arm64.deb
           retention-days: 14
 
   macos:
@@ -172,17 +179,17 @@ jobs:
       - name: Check shell scripts
         run: for f in jarvis.sh installer/*.sh installer/macos/*.sh; do sh -n "$f"; done
 
-      - name: Build Jarvis-macOS.dmg
+      - name: Build Nemos-Desktop-macOS.dmg
         run: sh installer/build-app.sh
 
-      - name: Open the app from the disk image and start Jarvis
+      - name: Open the app from the disk image and start Nemos
         run: |
-          hdiutil attach dist/Jarvis-macOS.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
-          APP=/tmp/jarvis-dmg/Jarvis.app
+          hdiutil attach dist/Nemos-Desktop-macOS.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
+          APP="/tmp/jarvis-dmg/Nemos Desktop.app"
           codesign --verify --deep --strict --verbose=2 "$APP"
           plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist"
           lipo "$APP/Contents/MacOS/jarvis-audio" -verify_arch arm64 x86_64
-          "$APP/Contents/MacOS/Jarvis" --tray &
+          "$APP/Contents/MacOS/Nemos" --tray &
           sh installer/smoke-test.sh
           kill %1
           hdiutil detach /tmp/jarvis-dmg -force
@@ -192,8 +199,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Jarvis-macOS
-          path: dist/Jarvis-macOS.dmg
+          name: Nemos-Desktop-macOS
+          path: dist/Nemos-Desktop-macOS.dmg
           retention-days: 14
 
   watch-macos:

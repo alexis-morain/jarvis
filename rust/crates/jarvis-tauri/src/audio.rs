@@ -95,7 +95,7 @@ fn command_for(track: &str) -> Option<(String, Vec<String>)> {
                     format!("--rate={RATE}"),
                     "--channels=1".into(),
                     "--latency-msec=200".into(),
-                    "--client-name=Jarvis".into(),
+                    "--client-name=Nemos".into(),
                     format!("--device={device}"),
                 ],
             ));
@@ -142,7 +142,7 @@ fn command_for(track: &str) -> Option<(String, Vec<String>)> {
     ))
 }
 
-/// jarvis-audio, beside the program in Jarvis.app.
+/// jarvis-audio, beside the program in Nemos Desktop.app.
 #[cfg(not(windows))]
 pub fn mac_helper() -> Option<String> {
     let candidates = [
@@ -164,19 +164,19 @@ pub fn mac_helper() -> Option<String> {
 fn error_message(track: &str, said: &str) -> &'static str {
     let code = |c: &str| said.lines().any(|l| l.split(':').next() == Some(c));
     if code("permission-microphone") {
-        "Jarvis n'a pas le droit d'utiliser le micro. Ouvre Réglages Système > Confidentialité et sécurité > Micro, active Jarvis, puis relance l'enregistrement."
+        "Nemos n'a pas le droit d'utiliser le micro. Ouvre Réglages Système > Confidentialité et sécurité > Micro, active Nemos, puis relance l'enregistrement."
     } else if code("permission-screen") {
-        "Pour entendre les autres, autorise Jarvis dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran, puis relance l'enregistrement. En attendant, seul ton micro est enregistré."
+        "Pour entendre les autres, autorise Nemos dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran, puis relance l'enregistrement. En attendant, seul ton micro est enregistré."
     } else if code("unsupported-system") {
         "Le son de l'ordinateur ne s'enregistre qu'à partir de macOS 13. Seul ton micro est enregistré."
     } else if code("no-microphone") {
         "Aucun micro trouvé. Branche un micro, puis relance l'enregistrement."
     } else if track == "mic" {
-        "Jarvis n'arrive pas à utiliser le micro."
+        "Nemos n'arrive pas à utiliser le micro."
     } else if cfg!(target_os = "linux") {
-        "Jarvis n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré."
+        "Nemos n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré."
     } else {
-        "Jarvis n'arrive pas à capter le son de l'ordinateur."
+        "Nemos n'arrive pas à capter le son de l'ordinateur."
     }
 }
 

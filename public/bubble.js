@@ -1,4 +1,4 @@
-// The small sphere's page: a click opens Jarvis, Ctrl + click the Assistant, dragging moves it, right click its menu.
+// The small sphere's page: a click opens Nemos, Ctrl + click the Assistant, dragging moves it, right click its menu.
 (() => {
   const canvas = document.getElementById("sphere");
   const sphere = new window.JarvisSphere(canvas, 220);

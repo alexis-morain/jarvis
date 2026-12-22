@@ -1,7 +1,7 @@
 use regex::Regex;
 use serde_json::Value;
 
-/// JavaScript's String(value) for the JSON shapes found in Jarvis settings and files.
+/// JavaScript's String(value) for the JSON shapes found in Nemos settings and files.
 pub fn string(value: Option<&Value>) -> String {
     match value {
         None | Some(Value::Null) => String::new(),

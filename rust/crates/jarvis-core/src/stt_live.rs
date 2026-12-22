@@ -1178,13 +1178,13 @@ mod tests {
         let s = setup_message(
             "gemini-transcribe-live-1",
             "fr",
-            &["Jarvis".to_owned(), " ".to_owned()],
+            &["Nemos".to_owned(), " ".to_owned()],
         );
         assert_eq!(s["setup"]["model"], "models/gemini-transcribe-live-1");
         let t = &s["setup"]["inputAudioTranscription"];
         assert_eq!(
             t,
-            &json!({ "languageCodes": ["fr-FR"], "customVocabulary": ["Jarvis"] })
+            &json!({ "languageCodes": ["fr-FR"], "customVocabulary": ["Nemos"] })
         );
         let auto = setup_message("m", "auto", &[]);
         assert_eq!(
@@ -1237,7 +1237,7 @@ mod tests {
     fn opens_an_openai_transcription_session() {
         let opts = LiveOptions {
             language: "fr-FR".into(),
-            words: vec!["Jarvis".into(), "a<b".into()],
+            words: vec!["Nemos".into(), "a<b".into()],
         };
         let first = first_message(&engine(LiveProvider::OpenAi), &opts).unwrap();
         let s: Value = serde_json::from_str(&first).unwrap();
@@ -1250,7 +1250,7 @@ mod tests {
         );
         assert_eq!(
             input["transcription"],
-            json!({ "model": "gpt-live-transcribe", "languages": ["fr"], "keywords": ["Jarvis"] })
+            json!({ "model": "gpt-live-transcribe", "languages": ["fr"], "keywords": ["Nemos"] })
         );
         assert!(input["turn_detection"].is_null());
         let p = LiveProvider::OpenAi;
@@ -1276,7 +1276,7 @@ mod tests {
     fn opens_a_mistral_session_once_created() {
         let opts = LiveOptions {
             language: "auto".into(),
-            words: vec!["Jarvis".into()],
+            words: vec!["Nemos".into()],
         };
         assert_eq!(first_message(&engine(LiveProvider::Mistral), &opts), None);
         let Hand::Send(m) = handshake(
@@ -1291,7 +1291,7 @@ mod tests {
             s,
             json!({ "type": "session.update", "session": {
                 "audio_format": { "encoding": "pcm_s16le", "sample_rate": 16000 },
-                "context_bias": ["Jarvis"] } })
+                "context_bias": ["Nemos"] } })
         );
         assert_eq!(
             handshake(

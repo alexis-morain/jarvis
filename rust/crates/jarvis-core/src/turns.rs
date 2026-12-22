@@ -1,4 +1,4 @@
-// What Jarvis does during a question (#520) and what the AI was given to answer it (#522). Only the
+// What Nemos does during a question (#520) and what the AI was given to answer it (#522). Only the
 // "sent" store and the prompt cutting are here: the live steps of a question need the AI turn (#603).
 // Port of turns.js (the in-memory part; nothing is written to disk).
 
@@ -152,9 +152,9 @@ pub fn record(
     for (name, text) in cut(context, "Autres informations du moment") {
         add(&mut merged, &name, &text);
     }
-    let parts = cut(system, "Consignes de Jarvis");
+    let parts = cut(system, "Consignes de Nemos");
     for (name, text) in &parts {
-        if name != "Consignes de Jarvis" {
+        if name != "Consignes de Nemos" {
             add(&mut merged, name, text);
         }
     }
@@ -163,7 +163,7 @@ pub fn record(
         .take(last)
         .map(|m| {
             let who = if m.get("role").and_then(Value::as_str) == Some("assistant") {
-                "Jarvis : "
+                "Nemos : "
             } else {
                 "Toi : "
             };
@@ -173,7 +173,7 @@ pub fn record(
         .join("\n\n");
     add(&mut merged, "Conversation en cours", &conversation);
     for (name, text) in &parts {
-        if name == "Consignes de Jarvis" {
+        if name == "Consignes de Nemos" {
             add(&mut merged, name, text);
         }
     }
@@ -297,7 +297,7 @@ fn emit(event: Value) {
     }
 }
 
-/// What Jarvis is doing right now, shown by the page while it waits.
+/// What Nemos is doing right now, shown by the page while it waits.
 pub fn step(text: &str) {
     emit(json!({ "step": text.chars().take(200).collect::<String>() }));
 }
@@ -317,7 +317,7 @@ pub async fn run<F: std::future::Future>(id: &str, f: F) -> F::Output {
 }
 
 // ---------- the launcher's hotkeys and the page's event stream (#520) ----------
-// Jarvis.exe posts a hotkey, the page listens on GET /api/events (SSE) and acts on it.
+// Nemos.exe posts a hotkey, the page listens on GET /api/events (SSE) and acts on it.
 
 /// The actions the launcher may send.
 const HOTKEYS: [&str; 14] = [
@@ -443,7 +443,7 @@ mod tests {
             json!({ "role": "user", "text": "Et la clé sk-secret-1234 ?" }),
         ];
         let id = record(
-            "CONSIGNES\n\nTu es Jarvis.",
+            "CONSIGNES\n\nTu es Nemos.",
             "PROFIL DE L'UTILISATEUR : Alex",
             &history,
             "gemini-flash",
@@ -457,7 +457,7 @@ mod tests {
         assert!(sections
             .iter()
             .any(|x| x["name"] == "Conversation en cours"));
-        assert!(sections.iter().any(|x| x["name"] == "Consignes de Jarvis"));
+        assert!(sections.iter().any(|x| x["name"] == "Consignes de Nemos"));
         assert!(read("inconnu").is_none());
     }
 }

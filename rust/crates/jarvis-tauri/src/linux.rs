@@ -605,8 +605,8 @@ pub fn prepare(typing: bool) -> Result<(), (&'static str, &'static str)> {
     match *session {
         Some(_) => Ok(()),
         None => Err((
-            "Sous Wayland, ton bureau doit autoriser Jarvis à écrire à ta place : il a refusé, ou ne sait pas le faire. Une session X11 n'a pas cette limite.",
-            "On Wayland, your desktop must allow Jarvis to type for you: it refused, or can't do it. An X11 session has no such limit.",
+            "Sous Wayland, ton bureau doit autoriser Nemos à écrire à ta place : il a refusé, ou ne sait pas le faire. Une session X11 n'a pas cette limite.",
+            "On Wayland, your desktop must allow Nemos to type for you: it refused, or can't do it. An X11 session has no such limit.",
         )),
     }
 }
@@ -908,7 +908,7 @@ fn active_frame() -> Option<isize> {
     (*last != 0).then_some(*last)
 }
 
-/// Wayland: every 2 s, once Jarvis has been asked to look at a window. Before that, no app is disturbed.
+/// Wayland: every 2 s, once Nemos has been asked to look at a window. Before that, no app is disturbed.
 pub fn look_now(_app: &AppHandle) -> bool {
     static AT: Mutex<Option<Instant>> = Mutex::new(None);
     if BUS.lock().unwrap().is_none() {
@@ -1159,7 +1159,7 @@ mod tests {
                 find_app_window("yad").filter(|h| !roots(*h).is_empty())
             })
             .expect("yad");
-        assert_eq!(title(h), "Essai Jarvis");
+        assert_eq!(title(h), "Essai Nemos");
         activate(h);
         std::thread::sleep(Duration::from_millis(500));
         assert_eq!(foreground(), h);

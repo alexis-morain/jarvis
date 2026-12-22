@@ -121,7 +121,7 @@ pub fn really_down(vk: u32) -> bool {
 }
 
 unsafe extern "system" fn mouse_hook(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
-    // Jarvis's own gestures are marked as injected by Windows
+    // Nemos's own gestures are marked as injected by Windows
     if code >= 0 && unsafe { &*(l.0 as *const MSLLHOOKSTRUCT) }.flags & LLMHF_INJECTED == 0 {
         TOUCHED.store(true, Ordering::SeqCst);
     }

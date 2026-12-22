@@ -1,5 +1,5 @@
 // Casquettes (#302): the list and the form in the Agents window. A casquette is an expertise (SEO, marketing lead…)
-// that Jarvis, the Assistant or an added agent wears when a request calls for it; the server keeps them (casquettes.js).
+// that Nemos, the Assistant or an added agent wears when a request calls for it; the server keeps them (casquettes.js).
 (() => {
   const $ = (id) => document.getElementById(id);
   if (!$("casq-block")) return;
@@ -8,7 +8,7 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };
@@ -20,7 +20,7 @@
   let showAll = false;
   let editing = null;   // the casquette being edited, or {} for a new one
 
-  // the agents that talk with someone: Jarvis, the Assistant and the added ones
+  // the agents that talk with someone: Nemos, the Assistant and the added ones
   const wearers = () => [
     ...agents.builtin.map((b) => ({ id: b.id, name: b.name })),
     ...agents.agents.map((a) => ({ id: a.id, name: a.name })),
@@ -132,7 +132,7 @@
   // the header read by frontmatter.js, shared with the agent import and the server's scan (#446): name and
   // description (also on several lines, with > or |); the body is the consigne
   const frontmatter = (text) => window.Frontmatter.parse(text);
-  // one file = one skill (#447): never cut into "suite n" skills, Jarvis wears one skill per answer. A skill of the
+  // one file = one skill (#447): never cut into "suite n" skills, Nemos wears one skill per answer. A skill of the
   // same name is updated (its agents, icon and model kept): importing again repairs a description read as ">" (#446).
   const importOne = async (name, about, body) => {
     const r = await api("POST", "/api/casquettes", { name: name.slice(0, 40), about, consigne: body, icon: "", agents: [], model: null, reimport: true });

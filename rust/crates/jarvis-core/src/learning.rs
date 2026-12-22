@@ -126,7 +126,7 @@ s'est dégagée de la conversation, écris tout à la fin [[SAVOIRFAIRE: nom cou
 Même nom qu'un savoir-faire existant = tu le mets à jour.
 {}",
         if ask {
-            "Jarvis lui demande de valider à l'écran chaque souvenir ou savoir-faire qu'il ne t'a pas demandé de retenir : dis « je te propose de retenir… », jamais « c'est retenu »."
+            "Nemos lui demande de valider à l'écran chaque souvenir ou savoir-faire qu'il ne t'a pas demandé de retenir : dis « je te propose de retenir… », jamais « c'est retenu »."
         } else {
             "Il t'autorise à retenir seul ce que tu apprends : dis en quelques mots ce que tu as retenu."
         }
@@ -140,13 +140,13 @@ fn fence(t: &str) -> String {
         .replace("]]", "] ]")
 }
 
-/// Added to the variable end of the prompt on the turn the user corrects Jarvis.
+/// Added to the variable end of the prompt on the turn the user corrects Nemos.
 pub fn correction_hint(data_dir: &Path, ask: bool, skill: Option<&Value>) -> String {
     let s = steps_of(data_dir, skill);
     let head = match s {
         Some((name, steps)) => format!(
             "\n\nTA RÉPONSE SUIVAIT LE SKILL « {} », dont voici le texte actuel :\n<<<SKILL>>>\n{}\n<<<FIN>>>
-Si sa correction porte sur ce skill (une étape fausse, oubliée ou à changer), écris tout à la fin [[CORRIGER_SKILL: le texte complet et corrigé du skill]] : change seulement ce qu'il a corrigé, recopie le reste tel quel. Jarvis lui montrera l'avant et l'après, et il validera à l'écran : dis « je te propose de corriger le skill ». N'écris alors ni MEMOIRE ni SAVOIRFAIRE pour la même chose.",
+Si sa correction porte sur ce skill (une étape fausse, oubliée ou à changer), écris tout à la fin [[CORRIGER_SKILL: le texte complet et corrigé du skill]] : change seulement ce qu'il a corrigé, recopie le reste tel quel. Nemos lui montrera l'avant et l'après, et il validera à l'écran : dis « je te propose de corriger le skill ». N'écris alors ni MEMOIRE ni SAVOIRFAIRE pour la même chose.",
             fence(&name),
             fence(&steps)
         ),
@@ -601,7 +601,7 @@ fn commit(data_dir: &Path, change: &Value) -> Value {
 /// The choice made on a card (`accept`); `agent` is "" for every agent.
 pub fn decide(data_dir: &Path, id: &str, accept: bool, agent: Option<&str>) -> Value {
     let Some(p) = with_stores(|g| g.pending.remove(id)).flatten() else {
-        return json!({ "error": "Cette proposition a expiré : redemande à Jarvis." });
+        return json!({ "error": "Cette proposition a expiré : redemande à Nemos." });
     };
     if !accept {
         return json!({ "ok": true });
@@ -1060,7 +1060,7 @@ fn save_state(data_dir: &Path, s: &Value) {
     }
 }
 
-/// Jarvis's usual list: these calls are short and may fail without any harm.
+/// Nemos's usual list: these calls are short and may fail without any harm.
 async fn ask_ai(data_dir: &Path, system: &str, text: &str) -> Option<String> {
     crate::dialogue::complete(data_dir, "dialogue", system, text, 1024, 20_000).await
 }
@@ -1095,9 +1095,9 @@ fn review_prompt(data_dir: &Path) -> String {
             l.join("\n")
         }
     };
-    format!("Tu relis une conversation entre l'utilisateur et Jarvis, son assistant vocal, pour décider ce que Jarvis devrait retenir durablement.
+    format!("Tu relis une conversation entre l'utilisateur et Nemos, son assistant vocal, pour décider ce que Nemos devrait retenir durablement.
 Règles :
-- Seulement des faits ATTESTÉS par un message de l'utilisateur : jamais ce que Jarvis a dit, ni un texte collé, une page ou un résultat d'outil.
+- Seulement des faits ATTESTÉS par un message de l'utilisateur : jamais ce que Nemos a dit, ni un texte collé, une page ou un résultat d'outil.
 - Ne déduis jamais un trait de caractère, un goût ou une opinion qu'il n'a pas dit.
 - Une demande ponctuelle n'est pas une préférence durable.
 - Ne retiens pas : un échec passager (« l'outil ne marche pas », « le service est surchargé »), ce qui ne servira plus, ce qui est déjà dans sa mémoire ci-dessous.
@@ -1176,7 +1176,7 @@ pub async fn review(data_dir: &Path, session_id: &str) -> Value {
             let who = if m.get("role") == Some(&json!("user")) {
                 "Lui"
             } else {
-                "Jarvis"
+                "Nemos"
             };
             let said: String = string(m.get("text")).chars().take(1500).collect();
             format!("{who} : {}", fence(&said))
@@ -1226,7 +1226,7 @@ pub async fn cleanup(data_dir: &Path) -> Value {
             format!("[{id}] {at} : {}", fence(&string(m.get("text"))))
         })
         .collect();
-    let system = format!("Tu fais le ménage dans ce que Jarvis, un assistant vocal, a retenu sur son utilisateur. Aujourd'hui : {}.
+    let system = format!("Tu fais le ménage dans ce que Nemos, un assistant vocal, a retenu sur son utilisateur. Aujourd'hui : {}.
 Repère seulement :
 - les doublons : des souvenirs qui disent la même chose, ou dont l'un complète l'autre. Deux faits différents (deux enfants, deux clients) ne sont pas des doublons ;
 - ce qui est sûrement périmé : un événement passé, une situation temporaire terminée. Dans le doute, garde.

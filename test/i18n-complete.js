@@ -35,9 +35,9 @@ for (const l of langs) {
 // speaker labels, meeting status, release notes. The strings must exist, and the improved-notes
 // card header must stay translatable (only its body, the user's notes, is skipped).
 for (const k of ["Montre-lui ta fenêtre pour rédiger un brouillon.",
-  "Tiens Ctrl + Win dans une autre appli : Jarvis écrit et nettoie ce que tu dictes.",
+  "Tiens Ctrl + Win dans une autre appli : Nemos écrit et nettoie ce que tu dictes.",
   "Assistant personnel", "Recherche web", "Rédaction", "Bidouille", "Les autres", "Participants",
-  "Jarvis a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur"])
+  "Nemos a été mis à jour. Les notes de version sont rédigées en français : tu peux les lire sur"])
   assert.ok(EN[k], "EN has: " + k);
 assert.ok(RULES.some(([re]) => re.source === "^Interlocuteur (\\d+)$"), "speaker-number rule");
 const skip = src.slice(src.indexOf("const SKIP ="), src.indexOf(";", src.indexOf("const SKIP =")));

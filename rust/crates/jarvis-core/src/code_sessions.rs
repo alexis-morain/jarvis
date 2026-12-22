@@ -1,5 +1,5 @@
 // App Code harnesses (#437, #549): how each one is started in its terminal, resumed by its own
-// session id, and how it tells Jarvis where it stands. Jarvis keeps no copy of the discussion: the
+// session id, and how it tells Nemos where it stands. Nemos keeps no copy of the discussion: the
 // harness shows it, reglages.json only holds the card. Port of the parts of code-sessions.js that do
 // not watch the harness (the hooks and the logs come with the terminal).
 

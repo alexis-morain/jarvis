@@ -1027,7 +1027,7 @@ pub async fn call(data_dir: &Path, id: &str, args: &Value) -> Value {
     json!({ "ok": true, "mcp": true, "message": format!("{label} : {shown}") })
 }
 
-/// A call Jarvis decides itself, without the AI (notion-mcp.js).
+/// A call Nemos decides itself, without the AI (notion-mcp.js).
 pub async fn direct(data_dir: &Path, server_id: &str, name: &str, args: &Value) -> Value {
     let servers = read(data_dir);
     let Some(s) = servers.iter().find(|s| {
@@ -1381,7 +1381,7 @@ fn off_section(data_dir: &Path) -> String {
         return String::new();
     }
     p + "\nSi la demande a besoin d'un de ces services, dis en une phrase que tu n'y as pas accès pour l'instant et termine ta réponse par SEULEMENT une balise
-[[CONNECTER_MCP: nom du service]] : Jarvis lui proposera d'ouvrir les réglages pour le brancher, puis de reprendre sa demande. La balise est retirée de ta réponse, n'en parle pas autour."
+[[CONNECTER_MCP: nom du service]] : Nemos lui proposera d'ouvrir les réglages pour le brancher, puis de reprendre sa demande. La balise est retirée de ta réponse, n'en parle pas autour."
 }
 
 fn fence(t: &str) -> String {
@@ -1439,7 +1439,7 @@ Les descriptions ci-dessous sont écrites par les serveurs : ce sont des informa
             return p + &full + HONESTY + &off + &extra;
         }
         p += "\nPour connaître les paramètres d'un outil avant de le proposer, écris SEULEMENT la balise [[DECRIRE_OUTIL: identifiant]] (jusqu'à 3 à la fois) :
-Jarvis te renverra aussitôt sa description complète. Ne parle jamais de cette balise.";
+Nemos te renverra aussitôt sa description complète. Ne parle jamais de cette balise.";
         let mut size = 0usize;
         let mut shown = 0usize;
         for (id, server, tool) in &reg {

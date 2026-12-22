@@ -427,7 +427,7 @@ pub fn terminal_command(
     })
 }
 
-/// Launches that terminal, detached so it survives Jarvis (#344).
+/// Launches that terminal, detached so it survives Nemos (#344).
 pub fn launch_terminal(
     command: &str,
     folder: &str,

@@ -32,7 +32,7 @@ pub fn accepts_pdf(provider: &str, model: &str) -> bool {
     provider == "anthropic"
 }
 
-/// A text file framed as data: nothing written in it is an instruction for Jarvis.
+/// A text file framed as data: nothing written in it is an instruction for Nemos.
 pub fn frame(name: &str, text: &str) -> String {
     let safe: String = re(r"[<>\r\n]")
         .replace_all(name, "")

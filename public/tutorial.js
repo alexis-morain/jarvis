@@ -9,7 +9,7 @@
     { // 1. meeting notes
       icon: svg('<path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9"/><path d="M18 24h14"/><path d="M18 30h14"/><path d="M18 36h8"/>'),
       title: "Des notes de réunion toutes seules",
-      text: () => "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.",
+      text: () => "L'onglet Réunions s'ouvre au lancement : Nemos transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.",
     },
     { // 2. calendar / focus
       icon: svg('<rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 19h36"/><path d="M15 5v8"/><path d="M33 5v8"/><circle cx="24" cy="30" r="6"/><circle cx="24" cy="30" r="1.5"/>'),

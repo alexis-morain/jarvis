@@ -1,4 +1,4 @@
-// Draws the icons of the Tauri host: Jarvis's sphere of petals (same colours and geometry as public/sphere.js),
+// Draws the icons of the Tauri host: Nemos's sphere of petals (same colours and geometry as public/sphere.js),
 // on a transparent background. Small sizes get fewer, bigger petals, or they blur into a violet disc.
 // No image library: the ICO and the PNGs are written by hand. Usage: node rust/scripts/make-icons.js
 const fs = require("fs");

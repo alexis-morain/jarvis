@@ -1,6 +1,6 @@
 name: whisper.cpp for macOS
 
-# whisper.cpp publishes no macOS program, so Jarvis builds whisper-server itself and attaches it to the
+# whisper.cpp publishes no macOS program, so Nemos builds whisper-server itself and attaches it to the
 # "whisper-<version>" release, which stt.js downloads on a Mac. Run it by hand when WHISPER.version changes in stt.js,
 # then paste the SHA-256 shown in the job summary into the darwin builds of stt.js.
 # It is separate from release.yml: the SHA-256 must be in stt.js before the app release that ships it.
@@ -72,6 +72,6 @@ jobs:
           else
             gh release create "$TAG" whisper-bin-macos-*.tar.gz SHA256SUMS.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" \
               --prerelease --latest=false --title "whisper.cpp ${{ inputs.version }} for macOS" \
-              --notes "whisper-server built from whisper.cpp ${{ inputs.version }} for the local transcription engine of Jarvis on macOS."
+              --notes "whisper-server built from whisper.cpp ${{ inputs.version }} for the local transcription engine of Nemos on macOS."
           fi
           { echo '### SHA-256 to paste into stt.js'; echo '```'; cat SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

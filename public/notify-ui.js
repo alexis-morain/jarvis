@@ -7,7 +7,7 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Jarvis ne répond pas. Réessaie dans un instant." }; }
+    } catch (_) { return { error: "Nemos ne répond pas. Réessaie dans un instant." }; }
   }
   const EVENTS = [["summary", "ntfy-ev-summary"], ["command", "ntfy-ev-command"], ["card", "ntfy-ev-card"]];
   let data = { ntfy: {}, events: {} };

@@ -1,4 +1,4 @@
-// Settings > Voix > Keyboard shortcuts: the keys for talking to Jarvis and dictating, held or hands-free (#349, #625).
+// Settings > Voix > Keyboard shortcuts: the keys for talking to Nemos and dictating, held or hands-free (#349, #625).
 // The keys are recorded here, in the page; the server checks them and writes raccourcis.json, which the desktop host rereads.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -8,15 +8,15 @@
 
   // The four shortcuts (#625), named as in the first-launch guide. The Assistant's Alt + Windows is gone: Ctrl + click on the sphere opens it.
   const ROWS = [
-    { field: "dialog", name: "Parler à Jarvis", desc: "Maintiens les touches, parle, relâche : le Dialogue s'ouvre et Jarvis te répond.", canBeOff: true },
-    { field: "dialogfree", name: "Parler à Jarvis en mode mains libres", desc: "Le Dialogue s'ouvre et Jarvis t'écoute sans que tu tiennes les touches. Un simple appui l'arrête.", canBeOff: true },
-    { field: "talk", name: "Dictée", desc: "Maintiens les touches et parle : le texte s'écrit dans le champ où tu es, dans une autre appli comme dans Jarvis (Focus, Assistant, Dialogue, note)." },
+    { field: "dialog", name: "Parler à Nemos", desc: "Maintiens les touches, parle, relâche : le Dialogue s'ouvre et Nemos te répond.", canBeOff: true },
+    { field: "dialogfree", name: "Parler à Nemos en mode mains libres", desc: "Le Dialogue s'ouvre et Nemos t'écoute sans que tu tiennes les touches. Un simple appui l'arrête.", canBeOff: true },
+    { field: "talk", name: "Dictée", desc: "Maintiens les touches et parle : le texte s'écrit dans le champ où tu es, dans une autre appli comme dans Nemos (Focus, Assistant, Dialogue, note)." },
     { field: "handsfree", name: "Dictée en mode mains libres", desc: "Dicte en continu dans le champ où tu es, sans tenir les touches. Un simple appui l'arrête.", canBeOff: true },
   ];
-  // Wayland keeps the keys of the other apps to itself: they work in Jarvis's window only (#177).
+  // Wayland keeps the keys of the other apps to itself: they work in Nemos's window only (#177).
   const IN_JARVIS = {
-    talk: "Maintiens les touches et parle : le texte s'écrit dans le champ de Jarvis où tu es (Focus, Dialogue, note).",
-    handsfree: "Dicte en continu dans le champ de Jarvis où tu es, sans tenir les touches. Un simple appui l'arrête.",
+    talk: "Maintiens les touches et parle : le texte s'écrit dans le champ de Nemos où tu es (Focus, Dialogue, note).",
+    handsfree: "Dicte en continu dans le champ de Nemos où tu es, sans tenir les touches. Un simple appui l'arrête.",
   };
   const SHOWN = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
   let state = { shortcuts: {}, defaults: {} };
@@ -170,8 +170,8 @@
 
   window.addEventListener("blur", stop);
 
-  // ---------- the shortcuts inside Jarvis's window, where the system keeps the keys (Wayland, #177) ----------
-  // A browser page cannot see the keyboard of other apps, so these work only while Jarvis's window is in front.
+  // ---------- the shortcuts inside Nemos's window, where the system keeps the keys (Wayland, #177) ----------
+  // A browser page cannot see the keyboard of other apps, so these work only while Nemos's window is in front.
   // Same rules as the desktop host (hotkeys.rs) (hold = talk, double press = hands-free, a press stops either),
   // and the same orders, posted to /api/hotkey: app.js gets them through its events exactly as from the desktop host.
   const HOLD_MS = 250, DOUBLE_MS = 450;
@@ -201,7 +201,7 @@
     L.continuous = on;
     send(on ? "continuous-dictation-on" : "continuous-dictation-off");
   }
-  // talk = dictation into the field in front (#347), dialog = talking to Jarvis (#349)
+  // talk = dictation into the field in front (#347), dialog = talking to Nemos (#349)
   function beginHold(field) {
     L.holding = true;
     if (field === "talk") { send("dictate-field"); send("dictate-start"); } else send("ptt-start");

@@ -1,4 +1,4 @@
-// Jarvis's bounded memory (#216), memoire.json: a fixed character budget, facts rather than
+// Nemos's bounded memory (#216), memoire.json: a fixed character budget, facts rather than
 // orders, and a filter against injected instructions.
 // Entries: { id, text, at, archived?, why?, cat?, pin?, until?, agent? }. Archived entries stay
 // on disk and in Settings but are never sent to the model.
@@ -291,7 +291,7 @@ impl Memory {
         })();
         if let Err(err) = result {
             self.log(&format!(
-                "[Jarvis] Mémoire : enregistrement impossible ({err})"
+                "[Nemos] Mémoire : enregistrement impossible ({err})"
             ));
         }
     }
@@ -352,7 +352,7 @@ impl Memory {
             .collect();
         self.write(&out);
         self.log(&format!(
-            "[Jarvis] Mémoire : {n} souvenir(s) arrivé(s) à leur date de fin, archivé(s)"
+            "[Nemos] Mémoire : {n} souvenir(s) arrivé(s) à leur date de fin, archivé(s)"
         ));
         out
     }
@@ -407,7 +407,7 @@ impl Memory {
         }
         self.write(&out);
         self.log(&format!(
-            "[Jarvis] Mémoire : {archived} souvenir(s) archivé(s) pour tenir dans {max} caractères (rien n'est effacé ; copie : {BACKUP_NAME})"
+            "[Nemos] Mémoire : {archived} souvenir(s) archivé(s) pour tenir dans {max} caractères (rien n'est effacé ; copie : {BACKUP_NAME})"
         ));
         out
     }
@@ -427,7 +427,7 @@ impl Memory {
         }
         let reason = check(&t);
         if !reason.is_empty() {
-            self.log(&format!("[Jarvis] Mémoire : souvenir refusé ({reason})"));
+            self.log(&format!("[Nemos] Mémoire : souvenir refusé ({reason})"));
             return json!({ "ok": false, "text": t, "reason": reason });
         }
         let owner = opts
@@ -636,7 +636,7 @@ impl Memory {
         let used = self.used_of(&self.load());
         let budget = self.budget();
         self.log(&format!(
-            "[Jarvis] Mémoire pleine ({used}/{budget} caractères) : souvenir non retenu"
+            "[Nemos] Mémoire pleine ({used}/{budget} caractères) : souvenir non retenu"
         ));
     }
 
@@ -1837,7 +1837,7 @@ mod tests {
         let roster = vec![
             Agent {
                 id: "jarvis".to_owned(),
-                name: "Jarvis".to_owned(),
+                name: "Nemos".to_owned(),
             },
             Agent {
                 id: "redac".to_owned(),

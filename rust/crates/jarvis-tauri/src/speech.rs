@@ -44,7 +44,7 @@ pub fn available() -> bool {
     }
 }
 
-/// The languages of the recognizers ("fr-FR"), for Settings > AI to say when Jarvis's is missing (#625).
+/// The languages of the recognizers ("fr-FR"), for Settings > AI to say when Nemos's is missing (#625).
 pub fn languages() -> Option<Vec<String>> {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);

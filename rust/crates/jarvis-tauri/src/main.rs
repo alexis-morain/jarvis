@@ -1,4 +1,4 @@
-// Jarvis desktop host (#607, #608): the whole app. It starts the Rust server in-process on the
+// Nemos desktop host (#607, #608): the whole app. It starts the Rust server in-process on the
 // loopback and shows the page of `public/` in the system webview (WebView2, WKWebView, WebKitGTK).
 // ui.rs holds the windows (main, small sphere, Assistant). The rest is the same everywhere, on top of two
 // modules each system has its own file for: `win` (windows, typing, controls) and `keys` (shortcuts).
@@ -112,7 +112,7 @@ fn start_server(paths: JarvisPaths) {
                 Ok(listener) => {
                     let _ = axum::serve(listener, jarvis_http::router(paths)).await;
                 }
-                Err(_) => eprintln!("Jarvis tourne déjà sur http://localhost:{port}"),
+                Err(_) => eprintln!("Nemos tourne déjà sur http://localhost:{port}"),
             }
         });
     });
@@ -134,7 +134,7 @@ fn request(port: u16, head: &str, body: &str) -> Option<String> {
     Some(out)
 }
 
-/// Jarvis already runs: it is asked to show itself, and this second copy has nothing to do.
+/// Nemos already runs: it is asked to show itself, and this second copy has nothing to do.
 fn already_running(port: u16, tray_only: bool) -> bool {
     if !request(port, "GET /api/status", "").is_some_and(|r| r.contains("\"version\"")) {
         return false;
@@ -208,7 +208,7 @@ fn main() {
             app.manage(ui::Host::new(port, data.clone()));
             start_server(paths);
             let handle = app.handle().clone();
-            // the recorder stands in for the old Jarvis.exe: it answers the server's commands
+            // the recorder stands in for the old Nemos.exe: it answers the server's commands
             recorder::spawn(handle.clone(), port);
 
             // wait for the server to answer, then show the page
@@ -234,7 +234,7 @@ fn main() {
             let open = MenuItem::with_id(
                 app,
                 "open",
-                l("Ouvrir Jarvis", "Open Jarvis"),
+                l("Ouvrir Nemos", "Open Nemos"),
                 true,
                 None::<&str>,
             )?;
@@ -260,14 +260,14 @@ fn main() {
             let exit = MenuItem::with_id(
                 app,
                 "quit",
-                l("Quitter Jarvis", "Quit Jarvis"),
+                l("Quitter Nemos", "Quit Nemos"),
                 true,
                 None::<&str>,
             )?;
             let menu = Menu::with_items(app, &[&open, &sphere, &caret, &exit])?;
             app.state::<ui::Host>().set_sphere_item(sphere);
             let mut tray = TrayIconBuilder::new()
-                .tooltip("Jarvis")
+                .tooltip("Nemos")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, event| {
@@ -294,11 +294,11 @@ fn main() {
                 _ => {}
             });
 
-            // Ctrl + Alt + J opens Jarvis, Ctrl + Alt + Esc stops what it does on the computer
+            // Ctrl + Alt + J opens Nemos, Ctrl + Alt + Esc stops what it does on the computer
             for key in [Code::KeyJ, Code::Escape] {
                 let keys = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), key);
                 if let Err(e) = app.global_shortcut().register(keys) {
-                    // taken by another program: Jarvis works without it
+                    // taken by another program: Nemos works without it
                     ui::log(
                         &handle,
                         &format!("Raccourci Ctrl + Alt + {key} indisponible : {e}"),
@@ -308,7 +308,7 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running the Jarvis host");
+        .expect("error while running the Nemos host");
 }
 
 #[cfg(test)]
@@ -323,12 +323,12 @@ mod tests {
         std::fs::create_dir_all(from.join("node")).unwrap();
         std::fs::write(from.join("reunions/a/reunion.json"), "{}").unwrap();
         std::fs::write(from.join("MES_CLES.txt"), "k").unwrap();
-        std::fs::write(from.join("Jarvis.exe"), "MZ").unwrap();
+        std::fs::write(from.join("Nemos.exe"), "MZ").unwrap();
         std::fs::write(from.join("reglages.json"), "1.61").unwrap();
         adopt_misplaced_data(&from, &to).unwrap();
         assert!(to.join("reunions/a/reunion.json").is_file());
         assert!(to.join("MES_CLES.txt").is_file());
-        assert!(!to.join("node").exists() && !to.join("Jarvis.exe").exists());
+        assert!(!to.join("node").exists() && !to.join("Nemos.exe").exists());
         // settings already there are never replaced
         std::fs::write(to.join("reglages.json"), "mine").unwrap();
         adopt_misplaced_data(&from, &to).unwrap();

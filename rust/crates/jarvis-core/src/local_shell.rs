@@ -1,4 +1,4 @@
-// Commands run in the background for Jarvis and the agents (#478): PowerShell on Windows, hidden
+// Commands run in the background for Nemos and the agents (#478): PowerShell on Windows, hidden
 // (no window opens), /bin/sh elsewhere. Used by the "pc-commande" tool of local-tools.js, which
 // decides with the approval mode whether a command runs at once or waits for a confirmation. Each
 // command is classified (read / edit / other / risky). The classification is a guard for the "smart"

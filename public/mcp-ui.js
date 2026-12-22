@@ -19,7 +19,7 @@
     try {
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
 
   const css = document.createElement("style");
@@ -39,7 +39,7 @@
   document.head.append(css);
 
   const msg = (id, text, warn) => { const m = $(id); if (m) { m.className = warn ? "warn" : "ok-msg"; m.textContent = text || ""; } };
-  // a tool its server declares read-only: Jarvis may call it without a card, unless unticked (#501)
+  // a tool its server declares read-only: Nemos may call it without a card, unless unticked (#501)
   function freeTool(s, x) {
     const lab = el("label", "mcp-free muted small"), cb = el("input");
     cb.type = "checkbox"; cb.checked = !x.ask;
@@ -127,7 +127,7 @@
     const ul = data(el("ul", "mcp-tools"));
     for (const x of s.tools) { const li = el("li"); li.append(el("code", "", x.name)); if (x.description) li.append(document.createTextNode(" — " + x.description)); if (x.readOnly) li.append(freeTool(s, x)); ul.append(li); }
     box.append(ul);
-    if (s.tools.some((x) => x.readOnly)) box.append(el("p", "muted small", "« Lecture seule » est déclaré par le serveur. Jarvis demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur."));
+    if (s.tools.some((x) => x.readOnly)) box.append(el("p", "muted small", "« Lecture seule » est déclaré par le serveur. Nemos demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur."));
   }
 
   // ---- "Récupérer depuis…" ----
@@ -165,7 +165,7 @@
         li.append(l);
         const notes = [];
         if (s.unsupported) notes.push(s.unsupported === "oauth" ? "Connecte-le plutôt depuis la page Services." : "Type de serveur pas pris en charge (seuls stdio et HTTP le sont).");
-        if (s.already) notes.push("Déjà dans Jarvis.");
+        if (s.already) notes.push("Déjà dans Nemos.");
         if (s.disabled) notes.push("Désactivé dans l'autre appli.");
         if (s.env.length || s.headers.length) { const n = el("div", "muted small"); n.append(el("span", "", "Secrets copiés dans MES_CLES.txt :"), el("span", "", " "), data(el("span", "", [...s.env, ...s.headers].join(", ")))); li.append(n); }
         for (const n of notes) li.append(el("div", "muted small", n));

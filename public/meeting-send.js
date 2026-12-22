@@ -9,7 +9,7 @@
   const field = (label, input) => { const l = el("label", "mcp-l"); l.append(el("span", "", label), input); return l; };
   const api = (...a) => window.McpUi.api(...a);
   const CHIPS = ["titre", "date", "participants", "compte rendu"];
-  // where a template starts from: about what Jarvis writes by itself (mail-ui.js, server.js)
+  // where a template starts from: about what Nemos writes by itself (mail-ui.js, server.js)
   const MAIL = { subject: "Compte rendu : {titre}", body: "Bonjour,\n\nVoici le compte rendu de notre réunion du {date}.\n\n{compte rendu}\n\nBonne journée," };
   const CHANNEL = { subject: "", body: "{titre} — {date}\n\n{compte rendu}" };
   const isMail = (c) => c.type === "email";
@@ -24,7 +24,7 @@
   }
 
   function template(c) {
-    const d = block(c, c.template ? "Ton modèle" : "Modèle de Jarvis"), base = isMail(c) ? MAIL : CHANNEL;
+    const d = block(c, c.template ? "Ton modèle" : "Modèle de Nemos"), base = isMail(c) ? MAIL : CHANNEL;
     const start = c.template || { subject: t(base.subject), body: t(base.body) };
     const subject = own(el("input")), body = own(el("textarea"));
     subject.type = "text"; subject.value = start.subject; subject.maxLength = 300;
@@ -38,12 +38,12 @@
     const save = async (value) => {
       const r = await api("PUT", "/api/connectors/" + c.id, { template: value });
       msg.className = r.error ? "warn" : "ok-msg"; msg.textContent = r.error || "✓ Enregistré";
-      if (!r.error) d.querySelector(".ms-sub").textContent = value ? "Ton modèle" : "Modèle de Jarvis";
+      if (!r.error) d.querySelector(".ms-sub").textContent = value ? "Ton modèle" : "Modèle de Nemos";
       return !r.error;
     };
     const row = el("div", "svc-foot");
     row.append(btn("pill-btn primary", "Enregistrer", () => save({ subject: subject.value, body: body.value })),
-      btn("link-btn", "Revenir au modèle de Jarvis", async () => { if (await save(null)) { subject.value = t(base.subject); body.value = t(base.body); } }), msg);
+      btn("link-btn", "Revenir au modèle de Nemos", async () => { if (await save(null)) { subject.value = t(base.subject); body.value = t(base.body); } }), msg);
     if (isMail(c)) d.append(field("Objet", subject));
     d.append(field("Message", body), chips, row);
     return d;

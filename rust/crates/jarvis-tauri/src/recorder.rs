@@ -1,4 +1,4 @@
-// Recording a meeting, the way recorder.js does it: the desktop host stands in for Jarvis.exe. It
+// Recording a meeting, the way recorder.js does it: the desktop host stands in for Nemos.exe. It
 // listens to the server's `/api/recorder/events` for the start/stop/chunking commands, captures both
 // tracks (audio.rs), writes 16 kHz mono WAV pairs, and posts each chunk to `/api/recorder/chunk`.
 // The audio stays on this computer: the server is the one that transcribes it.

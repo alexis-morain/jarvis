@@ -389,22 +389,21 @@ pub async fn test(data_dir: &Path, id: &str) -> Result<Value, String> {
     }
     if kind == "email" {
         let to = string(c.get("fromEmail"));
-        let html =
-            "<p>Bonjour,</p><p>Si tu lis ce message, Jarvis sait envoyer des e-mails. 🎉</p>";
+        let html = "<p>Bonjour,</p><p>Si tu lis ce message, Nemos sait envoyer des e-mails. 🎉</p>";
         let password = string(c.get("password"));
         let r = crate::mailer::send(
             &c,
             &password,
             &json!([to]),
             &json!([]),
-            "Test d'envoi depuis Jarvis",
+            "Test d'envoi depuis Nemos",
             html,
         )
         .await;
         connector::ok(r)?;
         return done(format!("E-mail de test envoyé à {to} : vérifie ta boîte."));
     }
-    let said = "Test depuis Jarvis : ce connecteur fonctionne.";
+    let said = "Test depuis Nemos : ce connecteur fonctionne.";
     let r = connector::ok(post(&c, said, &json!({ "event": "test", "text": said })).await)?;
     if CHAT.contains(&kind.as_str()) {
         Ok(r)
@@ -670,7 +669,7 @@ pub async fn post_chat(kind: &str, url: &str, text: &str, again: &str) -> Value 
     };
     for part in parts {
         let body = if kind == "discord" {
-            json!({ "content": part, "username": "Jarvis" })
+            json!({ "content": part, "username": "Nemos" })
         } else if kind == "teams" {
             json!({ "type": "message", "attachments": [{ "contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": Value::Null, "content": {
                 "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
