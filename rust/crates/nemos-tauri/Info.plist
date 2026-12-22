@@ -4,6 +4,7 @@
 <dict>
   <key>NSMicrophoneUsageDescription</key><string>Nemos listens to your microphone when you dictate, use hands-free mode or record a meeting.</string>
   <key>NSSpeechRecognitionUsageDescription</key><string>Nemos uses Apple speech recognition to turn your speech into text.</string>
-  <key>NSScreenCaptureUsageDescription</key><string>Nemos records the computer's sound during a meeting, and looks at a window when you ask it to.</string>
+  <key>NSScreenCaptureUsageDescription</key><string>Nemos looks at a window when you ask it to, and records the computer's sound during a meeting on macOS 14.1 or older.</string>
+  <key>NSAudioCaptureUsageDescription</key><string>Nemos records the computer's sound during a meeting, so the notes include what the others say.</string>
 </dict>
 </plist>

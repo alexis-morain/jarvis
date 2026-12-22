@@ -1480,7 +1480,7 @@ I18N_PACKS.ja = {
     "Nemos n'arrive pas à utiliser le micro.": "Nemos はマイクを使えません。",
     "Nemos n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré.": "Nemos はパソコンの音を取り込めません。マイクだけが録音されます。",
     "Nemos n'arrive pas à capter le son de l'ordinateur.": "Nemos はパソコンの音を取り込めません。",
-    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien.": "macOS が Nemos のために 2 つの許可を求めます：マイクと画面収録です。両方とも許可してください。画面は相手の声を聞くためだけに使われ、Nemos は何も撮影しません。",
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'audio de l'ordinateur. Accepte les deux : elles servent seulement à entendre la réunion, Nemos ne filme rien.": "macOS が Nemos のために 2 つの許可を求めます：マイクとコンピュータの音声の録音です。両方とも許可してください。会議を聞くためだけに使われ、Nemos は何も撮影しません。",
     "Micro": "マイク",
     "Son de l'ordinateur": "パソコンの音",
     // new version available (issue #20)

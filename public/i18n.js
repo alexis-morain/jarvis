@@ -1271,7 +1271,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Nemos n'arrive pas à utiliser le micro.": "Nemos can't use the microphone.",
     "Nemos n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré.": "Nemos can't pick up the computer sound. Only your microphone is recorded.",
     "Nemos n'arrive pas à capter le son de l'ordinateur.": "Nemos can't pick up the computer sound.",
-    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien.": "macOS will ask you for two permissions for Nemos: the microphone, and screen recording. Accept both: the screen is only used to hear the others, Nemos doesn't film anything.",
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'audio de l'ordinateur. Accepte les deux : elles servent seulement à entendre la réunion, Nemos ne filme rien.": "macOS will ask you for two permissions for Nemos: the microphone, and recording the computer's audio. Accept both: they are only used to hear the meeting, Nemos doesn't film anything.",
     "Micro": "Microphone",
     "Son de l'ordinateur": "Computer sound",
     // new version available (issue #20)

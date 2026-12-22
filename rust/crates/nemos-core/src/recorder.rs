@@ -526,7 +526,7 @@ pub fn first_use_notice(data_dir: &Path) -> &'static str {
         return "";
     }
     let _ = std::fs::write(shown, "{}");
-    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien."
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'audio de l'ordinateur. Accepte les deux : elles servent seulement à entendre la réunion, Nemos ne filme rien."
 }
 
 /// Why recording is unavailable on this system (recorder.js `unavailableMessage`); "" on Windows,

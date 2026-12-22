@@ -1480,7 +1480,7 @@ I18N_PACKS.ru = {
     "Nemos n'arrive pas à utiliser le micro.": "Nemos не может использовать микрофон.",
     "Nemos n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré.": "Nemos не может записать звук компьютера. Записывается только твой микрофон.",
     "Nemos n'arrive pas à capter le son de l'ordinateur.": "Nemos не может записать звук компьютера.",
-    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien.": "macOS попросит у тебя два разрешения для Nemos: микрофон и запись экрана. Прими оба: экран нужен только чтобы слышать собеседников, Nemos ничего не снимает.",
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'audio de l'ordinateur. Accepte les deux : elles servent seulement à entendre la réunion, Nemos ne filme rien.": "macOS попросит у тебя два разрешения для Nemos: микрофон и запись звука компьютера. Прими оба: они нужны только чтобы слышать встречу, Nemos ничего не снимает.",
     "Micro": "Микрофон",
     "Son de l'ordinateur": "Звук компьютера",
     // new version available (issue #20)

@@ -1480,7 +1480,7 @@ I18N_PACKS.zh = {
     "Nemos n'arrive pas à utiliser le micro.": "Nemos 无法使用麦克风。",
     "Nemos n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré.": "Nemos 无法获取电脑声音。现在只录制你的麦克风。",
     "Nemos n'arrive pas à capter le son de l'ordinateur.": "Nemos 无法获取电脑声音。",
-    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien.": "macOS 会请你为 Nemos 授予两项权限：麦克风和录屏。请都接受：录屏只是为了听到其他人的声音，Nemos 不会拍摄任何画面。",
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'audio de l'ordinateur. Accepte les deux : elles servent seulement à entendre la réunion, Nemos ne filme rien.": "macOS 会请你为 Nemos 授予两项权限：麦克风和录制电脑音频。请都接受：它们只是为了听到会议内容，Nemos 不会拍摄任何画面。",
     "Micro": "麦克风",
     "Son de l'ordinateur": "电脑声音",
     // new version available (issue #20)
