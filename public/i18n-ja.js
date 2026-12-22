@@ -3085,3 +3085,10 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "設定 > 音声 > キーボードショートカット でいつでも確認できます。",
   "Cette app suit les modèles choisis dans Réglages >": "このアプリは次で選んだモデルを使います：設定 >",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "設定 > モデルの選択 > ライブ：「自分の会議」をオンにすると、話している間に文字が表示されます。",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "設定 > AI 提供元：「有料」と表示されたモデルは、キーの無料枠に含まれません。「別の提供元をインストール > Whisper（ローカルにインストール）」なら、この PC 上でオフラインで文字起こしできます。",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "設定 > モデルの選択：AI にカーソルを合わせると、できること（テキスト、画像、推論、聞き取り、読み上げ）、無料枠、料金が表示されます。",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "設定 > モデルの選択：Jarvis への指示は会話リストの下、音声入力の整形指示は音声タブにあります。「既定のテキストに戻す」で元に戻ります。",
+});

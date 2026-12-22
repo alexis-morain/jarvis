@@ -182,7 +182,7 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
-// A link to Réglages > Intelligence artificielle at the end of an error message.
+// A link to Réglages > Choix des modèles at the end of an error message.
 function addAiSettingsLink(msg) {
   const b = document.createElement("button");
   b.type = "button";

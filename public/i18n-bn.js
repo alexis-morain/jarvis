@@ -3085,3 +3085,10 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "এগুলো পাবেন সেটিংস > ভয়েস > কিবোর্ড শর্টকাট-এ।",
   "Cette app suit les modèles choisis dans Réglages >": "এই অ্যাপ এখানে বাছাই করা মডেল ব্যবহার করে: সেটিংস >",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "সেটিংস > মডেল বাছাই > লাইভ: “আমার মিটিং” চালু করুন, তাহলে কথা চলার সময়েই লেখা দেখা যাবে।",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "সেটিংস > AI প্রদানকারী: “পেইড” চিহ্নিত মডেল আপনার কী-এর বিনামূল্যের সুবিধায় নেই। আর “আরেকটি প্রদানকারী ইনস্টল করুন > Whisper (লোকাল ইনস্টল)” এই পিসিতে ইন্টারনেট ছাড়াই আপনার কণ্ঠ লেখে।",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "সেটিংস > মডেল বাছাই: কোনো AI-এর ওপর মাউস রাখুন, দেখবেন সেটি কী পারে (লেখা, ছবি, যুক্তি, শোনা, কথা), তার বিনামূল্যের সুবিধা আর দাম।",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "সেটিংস > মডেল বাছাই: Jarvis-এর নির্দেশনা কথোপকথন তালিকার নিচে, ডিক্টেশন পরিষ্কারের নির্দেশনা ভয়েস ট্যাবে; “ডিফল্ট লেখায় ফিরুন” মূলটি ফিরিয়ে আনে।",
+});

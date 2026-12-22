@@ -3085,3 +3085,10 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "Они есть в Настройки > Голос > Сочетания клавиш.",
   "Cette app suit les modèles choisis dans Réglages >": "Это приложение использует модели из Настройки >",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Настройки > Выбор моделей > Live: включите «Мои встречи», чтобы текст появлялся по ходу речи.",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "Настройки > Провайдеры ИИ: модели с пометкой «Платно» не входят в бесплатный тариф вашего ключа. А «Установить ещё провайдера > Whisper (установить локально)» расшифровывает ваш голос на этом ПК без интернета.",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Настройки > Выбор моделей: наведите на ИИ, чтобы увидеть, что он умеет (текст, изображения, рассуждение, слух, речь), его бесплатный тариф и цены.",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Настройки > Выбор моделей: инструкция Jarvis — под списком Разговор, инструкция очистки диктовки — на вкладке Голос; «Вернуть текст по умолчанию» восстанавливает исходный.",
+});

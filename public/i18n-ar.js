@@ -3085,3 +3085,10 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "ستجدها في الإعدادات > الصوت > اختصارات لوحة المفاتيح.",
   "Cette app suit les modèles choisis dans Réglages >": "يتبع هذا التطبيق النماذج المختارة في الإعدادات >",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "الإعدادات > اختيار النماذج > مباشر: فعّل «اجتماعاتي» لترى النص أثناء كلام الحاضرين.",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "الإعدادات > مزوّدو الذكاء الاصطناعي: النماذج المعلَّمة «مدفوع» ليست ضمن العرض المجاني لمفتاحك. و«تثبيت مزوّد آخر > Whisper (تثبيت محلي)» يفرّغ صوتك على هذا الحاسوب دون إنترنت.",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "الإعدادات > اختيار النماذج: مرّر المؤشر فوق ذكاء اصطناعي لترى ما يستطيع فعله (نص، صور، تفكير، استماع، نطق)، وعرضه المجاني وأسعاره.",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > اختيار النماذج: تعليمات Jarvis تحت قائمة المحادثة، وتعليمات تنظيف الإملاء في تبويب الصوت؛ «العودة إلى النص الافتراضي» يعيد الأصل.",
+});

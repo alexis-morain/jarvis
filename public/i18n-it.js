@@ -2959,3 +2959,10 @@ Object.assign(I18N_PACKS.it.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "Le ritroverai in Impostazioni > Voce > Scorciatoie da tastiera.",
   "Cette app suit les modèles choisis dans Réglages >": "Questa app segue i modelli scelti in Impostazioni >",
 });
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Impostazioni > Scelta dei modelli > Live: attiva «Le mie riunioni» per vedere il testo apparire mentre le persone parlano.",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "Impostazioni > Fornitori di IA: i modelli segnati «A pagamento» non rientrano nell'offerta gratuita della tua chiave. E «Installa un altro fornitore > Whisper (installa in locale)» trascrive la tua voce su questo PC, senza internet.",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Impostazioni > Scelta dei modelli: passa sopra un'IA per vedere cosa sa fare (testo, immagini, ragionamento, ascolto, voce), la sua offerta gratuita e i prezzi.",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Impostazioni > Scelta dei modelli: le istruzioni di Jarvis sono sotto l'elenco Conversazione, quelle di pulizia della dettatura nella scheda Voce; «Torna al testo predefinito» ripristina l'originale.",
+});

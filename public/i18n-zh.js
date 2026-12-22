@@ -3085,3 +3085,10 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "你可以在 设置 > 语音 > 键盘快捷键 中找到它们。",
   "Cette app suit les modèles choisis dans Réglages >": "此应用使用在 设置 > 中选择的模型：",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "设置 > 模型选择 > 实时：打开“我的会议”，即可在大家说话时看到文字。",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "设置 > AI 服务商：标有“付费”的模型不包含在你密钥的免费额度内。“安装其他服务商 > Whisper（本地安装）”可在这台电脑上离线转写你的语音。",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "设置 > 模型选择：将鼠标悬停在某个 AI 上，可查看它能做什么（文本、图片、推理、听、语音）、免费额度和价格。",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "设置 > 模型选择：Jarvis 的指令在“对话”列表下方，听写清理指令在“语音”标签页中；“恢复默认文本”可还原原文。",
+});

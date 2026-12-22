@@ -2396,6 +2396,11 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "L'Assistant": "The Assistant",
     "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "You'll find them in Settings > Voice > Keyboard shortcuts.",
     "Cette app suit les modèles choisis dans Réglages >": "This app follows the models chosen in Settings >",
+    // #625: model lists by use, six-step guide, providers' cards
+    "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Settings > Model choice > Live: turn on “My meetings” to see the text appear while people talk.",
+    "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "Settings > AI providers: models marked “Paid” aren't included in your key's free tier. And “Install another provider > Whisper (install locally)” transcribes your voice on this PC, offline.",
+    "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Settings > Model choice: hover over an AI to see what it can do (text, images, reasoning, listening, speech), its free tier and its prices.",
+    "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Settings > Model choice: Jarvis's instructions are under the Conversation list, the dictation clean-up instructions in the Voice tab; “Back to the default text” restores the original.",
   };
   // sentences with a variable part
   const RULES = [

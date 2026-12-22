@@ -3085,3 +3085,10 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "आप इन्हें सेटिंग्स > आवाज़ > कीबोर्ड शॉर्टकट में पाएँगे।",
   "Cette app suit les modèles choisis dans Réglages >": "यह ऐप इनमें चुने गए मॉडल इस्तेमाल करता है: सेटिंग्स >",
 });
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "सेटिंग्स > मॉडल का चुनाव > लाइव: “मेरी मीटिंग” चालू करें, ताकि लोगों के बोलते समय टेक्स्ट दिखे।",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "सेटिंग्स > AI प्रदाता: “सशुल्क” चिह्नित मॉडल आपकी कुंजी की मुफ़्त सुविधा में शामिल नहीं हैं। और “एक और प्रदाता इंस्टॉल करें > Whisper (लोकल इंस्टॉल)” इस PC पर बिना इंटरनेट आपकी आवाज़ लिखता है।",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "सेटिंग्स > मॉडल का चुनाव: किसी AI पर माउस ले जाएँ और देखें कि वह क्या कर सकता है (टेक्स्ट, चित्र, तर्क, सुनना, बोलना), उसकी मुफ़्त सुविधा और कीमतें।",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "सेटिंग्स > मॉडल का चुनाव: Jarvis के निर्देश बातचीत सूची के नीचे हैं, डिक्टेशन साफ़ करने के निर्देश आवाज़ टैब में; “डिफ़ॉल्ट टेक्स्ट पर लौटें” मूल वापस लाता है।",
+});

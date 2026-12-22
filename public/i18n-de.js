@@ -2959,3 +2959,10 @@ Object.assign(I18N_PACKS.de.strings, {
   "Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.": "Du findest sie unter Einstellungen > Stimme > Tastenkürzel.",
   "Cette app suit les modèles choisis dans Réglages >": "Diese App folgt den Modellen aus Einstellungen >",
 });
+
+Object.assign(I18N_PACKS.de.strings, {
+  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Einstellungen > Modellauswahl > Live: Schalte „Meine Besprechungen“ ein, um den Text zu sehen, während gesprochen wird.",
+  "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "Einstellungen > KI-Anbieter: Als „Kostenpflichtig“ markierte Modelle sind nicht im Gratisangebot deines Schlüssels enthalten. Und „Weiteren Anbieter installieren > Whisper (lokal installieren)“ transkribiert deine Stimme auf diesem PC, offline.",
+  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Einstellungen > Modellauswahl: Fahr mit der Maus über eine KI, um zu sehen, was sie kann (Text, Bilder, Denken, Zuhören, Sprachausgabe), ihr Gratisangebot und ihre Preise.",
+  "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Einstellungen > Modellauswahl: Die Anweisung für Jarvis steht unter der Liste Unterhaltung, die zum Bereinigen des Diktats im Tab Stimme; „Standardtext wiederherstellen“ stellt das Original wieder her.",
+});
