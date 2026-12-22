@@ -138,7 +138,13 @@ pub fn system_prompt(data_dir: &Path, settings: &Value, agent_id: &str) -> Strin
 /// What changes from one question to the next: the calendar, the date and time, the recent results.
 fn turn_context(data_dir: &Path) -> String {
     let mut v = String::new();
-    let rdv = crate::agenda::Agenda::new(data_dir).summary_for_prompt();
+    // the server's agenda (#668); a stale cache is refreshed for the next turn, never waited for
+    let agenda = crate::agenda_shared::get(data_dir);
+    if let Ok(rt) = tokio::runtime::Handle::try_current() {
+        let a = agenda.clone();
+        rt.spawn(async move { a.refresh(false).await });
+    }
+    let rdv = agenda.summary_for_prompt();
     if !rdv.is_empty() {
         let safe = re(r"<<<|>>>").replace_all(&rdv, "« »").replace("[[", "[ [");
         v += &format!("{AGENDA_HEAD}{safe}\n<<<FIN>>>");
@@ -1741,6 +1747,45 @@ mod tests {
         assert!(string(h[2].get("text")).starts_with(CTX_OPEN));
         assert!(string(h[2].get("text")).contains("Quelle heure est-il ?"));
         assert_eq!(h[1]["text"], "Salut");
+    }
+
+    /// Serves one iCal feed on 127.0.0.1 and returns its address.
+    fn serve_ics(body: String) -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let mut buf = [0u8; 4096];
+                let _ = stream.read(&mut buf);
+                let head = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/calendar\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(body.as_bytes());
+            }
+        });
+        format!("http://127.0.0.1:{port}/agenda.ics")
+    }
+
+    #[tokio::test]
+    async fn the_turn_sees_the_events_of_the_server_agenda() {
+        let dir = tempfile::tempdir().unwrap();
+        let start = chrono::Utc::now() + chrono::Duration::days(2);
+        let ics_time = |t: chrono::DateTime<chrono::Utc>| t.format("%Y%m%dT%H%M%SZ").to_string();
+        let ics = format!(
+            "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:t1\r\nSUMMARY:Déjeuner avec Alice\r\nDTSTART:{}\r\nDTEND:{}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+            ics_time(start),
+            ics_time(start + chrono::Duration::hours(1))
+        );
+        // the agenda the server keeps and refreshes on /api/agenda
+        let server = crate::agenda_shared::get(dir.path());
+        server.save_url(&serve_ics(ics)).unwrap();
+        assert_eq!(server.refresh(true).await.events.len(), 1);
+        let context = turn_context(dir.path());
+        assert!(context.contains("SON AGENDA"), "{context}");
+        assert!(context.contains("Déjeuner avec Alice"), "{context}");
     }
 
     #[test]
