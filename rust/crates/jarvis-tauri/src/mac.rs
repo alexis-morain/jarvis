@@ -853,7 +853,9 @@ mod tests {
     fn the_windows_can_be_listed() {
         // no window may be open on a build machine: what matters is that nothing crashes
         for h in windows().into_iter().take(5) {
-            assert!(exists(h) && pid(h) != 0);
+            // one may close meanwhile: then it has left the list too
+            let known = exists(h) && pid(h) != 0;
+            assert!(known || !windows().contains(&h), "window {}", h.0);
         }
         let _ = (foreground(), mouse(), pressed(0x11), clicking());
     }

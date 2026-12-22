@@ -4,7 +4,8 @@ set -eu
 
 URL=http://localhost:47821
 WANT=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$(dirname -- "$0")/../package.json" | head -n 1)
-for _ in $(seq 1 60); do curl -fsS "$URL/api/status" >/dev/null 2>&1 && break; sleep 0.5; done
+# up to 90 s: on GitHub's Linux machines Jarvis takes about 27 s to answer, sometimes more than 30
+for _ in $(seq 1 180); do curl -fsS "$URL/api/status" >/dev/null 2>&1 && break; sleep 0.5; done
 curl -fsS "$URL/api/status" | grep "\"version\": *\"$WANT\"" >/dev/null
 curl -fsS "$URL/" | grep -i "<html" >/dev/null
 # the host listens for the recorder's orders a moment after the server answers
