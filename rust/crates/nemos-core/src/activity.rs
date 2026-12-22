@@ -50,14 +50,15 @@ fn iso_of_ms(ms: i64) -> String {
 }
 
 /// A key-shaped run of characters is replaced, so a secret never reaches the journal.
-fn keylike() -> Vec<Regex> {
-    vec![
+fn keylike() -> &'static [Regex] {
+    static RE: std::sync::OnceLock<Vec<Regex>> = std::sync::OnceLock::new();
+    RE.get_or_init(|| vec![
         Regex::new(r"(?i)\b(sk|pk|rk|xox[abprs]|gh[pousr]|glpat|ntn|secret|AIza|gsk|hf|xkeysib)[-_][\w-]{8,}").unwrap(),
         Regex::new(r"\bAIza[\w-]{20,}").unwrap(),
         Regex::new(r"(?i)\b(Bearer|Basic)\s+[\w.~+/=-]{8,}").unwrap(),
         Regex::new(r#"(?i)((?:api[-_]?key|token|password|passwd|pwd|secret|mot ?de ?passe)["']?\s*[=:]\s*)("[^"]*"|'[^']*'|\S+)"#).unwrap(),
         Regex::new(r"(://[^/\s:@]+:)[^@\s]+@").unwrap(),
-    ]
+    ])
 }
 
 /// Collapses whitespace, masks the known secrets and key-shaped runs, then cuts to `n`.
