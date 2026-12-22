@@ -3174,7 +3174,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             jarvis_core::recorder::start(&paths.data_dir, &b)
         };
         if r.get("error").is_none() {
-            r["notice"] = json!(jarvis_core::recorder::first_use_notice());
+            r["notice"] = json!(jarvis_core::recorder::first_use_notice(&paths.data_dir));
         }
         return json_status(
             if r.get("error").is_some() {
