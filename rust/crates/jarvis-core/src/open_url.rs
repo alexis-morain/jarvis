@@ -25,14 +25,15 @@ pub fn check_url(raw: &str) -> Option<String> {
     Some(s.to_owned())
 }
 
-/// The program and its arguments; never through a shell.
-pub fn command(url: &str, platform: &str) -> (String, Vec<String>) {
-    match platform {
-        "win32" => (
+/// The program and its arguments; never through a shell. `os` is `std::env::consts::OS`, not Node's
+/// "win32" and "darwin": with those, Windows and macOS looked for xdg-open and no link opened.
+pub fn command(url: &str, os: &str) -> (String, Vec<String>) {
+    match os {
+        "windows" => (
             "rundll32.exe".to_owned(),
             vec!["url.dll,FileProtocolHandler".to_owned(), url.to_owned()],
         ),
-        "darwin" => ("open".to_owned(), vec![url.to_owned()]),
+        "macos" => ("open".to_owned(), vec![url.to_owned()]),
         _ => ("xdg-open".to_owned(), vec![url.to_owned()]),
     }
 }
@@ -92,8 +93,10 @@ mod tests {
 
     #[test]
     fn picks_the_system_opener() {
-        assert_eq!(command("https://x.test", "win32").0, "rundll32.exe");
-        assert_eq!(command("https://x.test", "darwin").0, "open");
+        assert_eq!(command("https://x.test", "windows").0, "rundll32.exe");
+        assert_eq!(command("https://x.test", "macos").0, "open");
         assert_eq!(command("https://x.test", "linux").0, "xdg-open");
+        let here = command("https://x.test", std::env::consts::OS).0;
+        assert_eq!(here == "xdg-open", cfg!(target_os = "linux"));
     }
 }

@@ -4,7 +4,7 @@ Pour signaler une faille : [SECURITY.md](../SECURITY.md). English: [security.md]
 
 ## Quelles données, et où elles vont
 
-Nemos tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémétrie. Ses fichiers sont dans `%APPDATA%\Jarvis` (Windows), `~/Library/Application Support/Jarvis/data` (macOS) ou `~/.local/share/jarvis/data` (Linux).
+Nemos tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémétrie. Ses fichiers sont dans `%APPDATA%\Nemos` (Windows), `~/Library/Application Support/Nemos/data` (macOS) ou `~/.local/share/nemos/data` (Linux).
 
 | Donnée | Sur ton ordinateur | Ce qui peut en sortir |
 |---|---|---|

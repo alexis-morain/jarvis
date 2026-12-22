@@ -4,7 +4,7 @@ To report a vulnerability: [SECURITY.md](../SECURITY.md). Français : [security-
 
 ## Which data, and where it goes
 
-Nemos runs on your computer, with no account, no server of its own and no telemetry. Its files are in `%APPDATA%\Jarvis` (Windows), `~/Library/Application Support/Jarvis/data` (macOS) or `~/.local/share/jarvis/data` (Linux).
+Nemos runs on your computer, with no account, no server of its own and no telemetry. Its files are in `%APPDATA%\Nemos` (Windows), `~/Library/Application Support/Nemos/data` (macOS) or `~/.local/share/nemos/data` (Linux).
 
 | Data | On your computer | What may leave it |
 |---|---|---|

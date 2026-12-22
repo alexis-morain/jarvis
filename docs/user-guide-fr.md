@@ -13,7 +13,7 @@ Pour la voix, il utilise le moteur de dictée que tu as choisitre, Nemos te le d
 1. Télécharge **[`Nemos-Desktop-Setup.exe`](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Setup.exe)**, puis double-clique dessus.
    - Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires** > **Exécuter quand même**.
    - Si ton antivirus (Avast…) réagit : c'est parce que le programme est fait maison et non signé. Autorise-le.
-   - Si l'installeur affiche « Accès refusé » ou que ton antivirus met Nemos en analyse ou en quarantaine (Avast : CyberCapture, `IDP.ALEXA.54`) : c'est un faux positif. L'installation a en général abouti ; attends la fin de l'analyse (une à deux minutes), puis ouvre Nemos depuis le menu Démarrer. S'il est en quarantaine, restaure-le depuis l'antivirus, ajoute une exception pour `%LOCALAPPDATA%\Nemos Desktop`, puis relance `Nemos-Desktop-Setup.exe`.
+   - Si l'installeur affiche « Accès refusé » ou que ton antivirus met Nemos en analyse ou en quarantaine (Avast : CyberCapture, `IDP.ALEXA.54`) : c'est un faux positif. L'installation a en général abouti ; attends la fin de l'analyse (une à deux minutes), puis ouvre Nemos depuis le menu Démarrer. S'il est en quarantaine, restaure-le depuis l'antivirus, ajoute une exception pour `%LOCALAPPDATA%\Nemos`, puis relance `Nemos-Desktop-Setup.exe`.
 2. Clique sur **Installer**. Nemos s'installe pour toi seul, sans droits administrateur.
 3. Nemos apparaît sur le **Bureau** et dans le **menu Démarrer**.
 
@@ -92,7 +92,7 @@ Nemos démarre avec Windows et attend discrètement (icône près de l'horloge).
   - **Corriger un skill** : si Nemos suivait un skill ou un savoir-faire et que tu lui dis que c'est faux, il propose d'en corriger le texte, avec l'avant et l'après sur la carte. **Version précédente**, dans la liste des skills ou des savoir-faire, revient au texte d'avant (et inversement).
   - Après la lecture d'une réunion, d'une page web, de ta fenêtre ou d'un serveur MCP, rien n'est retenu sans une carte qui cite la source.
 
-Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoyées à l'IA choisie (Gemini par défaut) avec chaque question pour qu'il puisse s'en servir (voir [Où vont tes données](#où-vont-tes-données)).
+Ces informations sont enregistrées sur ton PC (`%APPDATA%\Nemos`), mais elles sont envoyées à l'IA choisie (Gemini par défaut) avec chaque question pour qu'il puisse s'en servir (voir [Où vont tes données](#où-vont-tes-données)).
 
 **La petite sphère** : quand tu fermes la fenêtre, une petite sphère apparaît en bas à droite de l'écran, toujours visible par-dessus tes fenêtres (sauf devant une vidéo, un jeu ou une présentation en plein écran).
 - Clique dessus pour rouvrir Nemos, glisse-la pour la déplacer (sa position est retenue).
@@ -170,7 +170,7 @@ Le bouton **Dictionnaire** (le livre, en bas du panneau de droite ouvert par l'e
 - **Mots à reconnaître** : noms, outils et acronymes que Nemos doit toujours bien écrire. Ils sont ajoutés à la consigne envoyée au moteur de transcription, pour la dictée et pour les réunions (un mot par ligne).
 - **Raccourcis texte** : ce que tu ne devrais pas avoir à dire deux fois. Choisis un mot déclencheur (par exemple « mon lien ») et le texte à écrire (une URL, une intro, une signature, un prompt). Quand tu dictes et que tu prononces le déclencheur, Nemos écrit le texte enregistré à la place. La casse, les accents et la ponctuation n'ont pas d'importance, et un déclencheur plus long l'emporte sur un plus court. Rien n'est remplacé dans les transcriptions de réunion ni dans le dialogue avec Nemos.
 
-Les deux sont enregistrés dans `%APPDATA%\Jarvis\dictionnaire.json`, sur ton ordinateur.
+Les deux sont enregistrés dans `%APPDATA%\Nemos\dictionnaire.json`, sur ton ordinateur.
 
 ## Contrôle de l'ordinateur
 Nemos peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Réglages > Contrôle de l'ordinateur** (désactivé par défaut).
@@ -190,7 +190,7 @@ Nemos peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Régl
 **Toujours autoriser** : sur une proposition d'ouverture ou de téléchargement, coche la case pour ne plus avoir à confirmer ce type d'action sur cette cible (cette appli, ce site, ce dossier). La liste est dans les réglages, où tu peux tout retirer. Jamais pour le clavier, l'impression, les séquences ni ce qui vient d'une page web.
 **Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; jamais de commande libre (invite de commandes, PowerShell), d'installation, de mot de passe ni de paiement ; Nemos refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
 **Arrêt d'urgence** : **Ctrl + Alt + Échap**, le bouton **Arrêter** du bandeau orange qui s'affiche pendant une action, ou « stop Nemos » à la voix.
-**Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Jarvis\actions.log` ; **Afficher le journal** dans les réglages.
+**Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Nemos\actions.log` ; **Afficher le journal** dans les réglages.
 **Activité** : le bouton en bas de l'accueil montre ce que Nemos et les agents ont fait ces 90 derniers jours (ordinateur, fichiers, commandes, web, outils MCP, envois), qui l'a fait, sur quoi, et si tu l'avais validé. Le contenu des messages et les clés n'y sont jamais.
 Sur Mac et Linux, certaines de ces actions ont des limites : voir [macOS et Linux](#macos-et-linux).
 
@@ -237,19 +237,19 @@ Nemos te demande si tu veux aussi effacer ta clé et tes conversations.
 ## Où sont les choses ?
 | Quoi | Où |
 |---|---|
-| L'application | `%LOCALAPPDATA%\Nemos Desktop` |
-| Ta clé et tes conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
-| Tes notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Données et sauvegarde > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
-| Tes sessions de focus | `%APPDATA%\Jarvis\focus.json` |
-| Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Jarvis\dictionnaire.json` |
-| Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
-| Tes serveurs MCP (plugins) | `%APPDATA%\Jarvis\mcp.json` (leurs variables d'environnement et en-têtes sont dans `MES_CLES.txt`) |
-| La transcription locale (whisper.cpp et son modèle) | `%APPDATA%\Jarvis\whisper` (de 75 Mo à 1,5 Go selon le modèle choisi) |
-| Le profil du navigateur piloté | `%APPDATA%\Jarvis\navigateur-pilote` |
+| L'application | `%LOCALAPPDATA%\Nemos` |
+| Ta clé et tes conversations archivées | `%APPDATA%\Nemos` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
+| Tes notes de réunion | `%APPDATA%\Nemos\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Données et sauvegarde > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
+| Tes sessions de focus | `%APPDATA%\Nemos\focus.json` |
+| Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Nemos\dictionnaire.json` |
+| Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Nemos\modeles-synthese.json`, `%APPDATA%\Nemos\outils.json`, `%APPDATA%\Nemos\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
+| Tes serveurs MCP (plugins) | `%APPDATA%\Nemos\mcp.json` (leurs variables d'environnement et en-têtes sont dans `MES_CLES.txt`) |
+| La transcription locale (whisper.cpp et son modèle) | `%APPDATA%\Nemos\whisper` (de 75 Mo à 1,5 Go selon le modèle choisi) |
+| Le profil du navigateur piloté | `%APPDATA%\Nemos\navigateur-pilote` |
 
 **Espace disque** : **Réglages > Données et sauvegarde > Espace disque > Calculer l'espace utilisé** montre la place prise par chaque catégorie ci-dessus. L'audio des réunions est supprimé une fois transcrit, et `jarvis.log` est vidé au-delà de 500 Ko. Chaque mise à jour en un clic télécharge un installeur d'environ 40 Mo dans le dossier temporaire de Windows : Nemos supprime les anciens à chaque démarrage (et le bouton **Supprimer les anciens installeurs** le fait tout de suite).
 
-**Sauvegarder et restaurer** : **Réglages > Données et sauvegarde > Sauvegarder** télécharge un seul fichier `.zip` avec tes réunions, conversations, souvenirs, agents, skills, savoir-faire, dictionnaire, connecteurs et réglages. Coche **Inclure mes clés et mes accès** pour y mettre aussi tes clés API, tes serveurs MCP, les mots de passe des connecteurs et l'adresse de ton agenda : le fichier doit alors rester privé. **Restaurer…** montre la date et le contenu avant de confirmer, sauvegarde l'état actuel dans `%APPDATA%\Jarvis\sauvegardes` (les 3 derniers), puis redémarre Nemos. Tes réglages, souvenirs et agents sont remplacés ; réunions et conversations s'ajoutent à celles de l'ordinateur. Le fichier passe d'un système à l'autre ; les dossiers et logiciels autorisés qui n'existent pas sur le nouvel ordinateur sont laissés de côté. N'y sont pas : les modèles locaux, les journaux, le navigateur piloté et le dossier des outils de code (Claude Code, Codex… ont leurs propres connexions).
+**Sauvegarder et restaurer** : **Réglages > Données et sauvegarde > Sauvegarder** télécharge un seul fichier `.zip` avec tes réunions, conversations, souvenirs, agents, skills, savoir-faire, dictionnaire, connecteurs et réglages. Coche **Inclure mes clés et mes accès** pour y mettre aussi tes clés API, tes serveurs MCP, les mots de passe des connecteurs et l'adresse de ton agenda : le fichier doit alors rester privé. **Restaurer…** montre la date et le contenu avant de confirmer, sauvegarde l'état actuel dans `%APPDATA%\Nemos\sauvegardes` (les 3 derniers), puis redémarre Nemos. Tes réglages, souvenirs et agents sont remplacés ; réunions et conversations s'ajoutent à celles de l'ordinateur. Le fichier passe d'un système à l'autre ; les dossiers et logiciels autorisés qui n'existent pas sur le nouvel ordinateur sont laissés de côté. N'y sont pas : les modèles locaux, les journaux, le navigateur piloté et le dossier des outils de code (Claude Code, Codex… ont leurs propres connexions).
 
 ## En cas de souci
 | Message | Solution |
@@ -302,7 +302,7 @@ Pour mettre à jour, installe la nouvelle version de la même façon : ta clé e
 | Quoi | macOS | Linux |
 |---|---|---|
 | L'application | `/Applications/Nemos Desktop.app` | paquet `nemos-desktop` |
-| Ta clé, conversations, notes, journal | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
+| Ta clé, conversations, notes, journal | `~/Library/Application Support/Nemos/data` | `~/.local/share/nemos/data` |
 | La commande | `/Applications/Nemos Desktop.app/Contents/MacOS/Nemos` | `Nemos` |
 
 ## Pour faire évoluer Nemos (partie « développeur »)

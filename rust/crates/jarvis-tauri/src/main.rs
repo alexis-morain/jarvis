@@ -52,16 +52,27 @@ fn public_dir(app: &tauri::App) -> PathBuf {
         .unwrap_or(repo)
 }
 
-/// The data folder of the installed app, the one every version before Tauri used.
+/// The data folder of the installed app.
 fn data_dir(app: &tauri::App) -> tauri::Result<PathBuf> {
     let base = app.path().data_dir()?;
-    Ok(if cfg!(windows) {
-        base.join("Jarvis")
-    } else if cfg!(target_os = "macos") {
-        base.join("Jarvis").join("data")
+    let (old, new) = if cfg!(target_os = "linux") {
+        ("jarvis", "nemos")
     } else {
-        base.join("jarvis").join("data")
-    })
+        ("Jarvis", "Nemos")
+    };
+    let dir = renamed(&base.join(old), &base.join(new));
+    Ok(if cfg!(windows) { dir } else { dir.join("data") })
+}
+
+/// Up to 1.64 the folder was called Jarvis: it is renamed in one go, never copied nor deleted. When that
+/// fails (a file is open) the old folder is used, and the next start tries again.
+fn renamed(old: &Path, new: &Path) -> PathBuf {
+    // only an empty folder goes: a Nemos folder that holds anything is the one in use
+    let _ = std::fs::remove_dir(new);
+    if old.is_dir() && !new.exists() && std::fs::rename(old, new).is_err() {
+        return old.to_path_buf();
+    }
+    new.to_path_buf()
 }
 
 /// 1.61.0 wrote its data next to the program: a first installation of that version gets it back.
@@ -314,6 +325,35 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_jarvis_folder_becomes_nemos_and_never_replaces_it() {
+        let root = std::env::temp_dir().join(format!("nemos-renamed-{}", std::process::id()));
+        let (old, new) = (root.join("Jarvis"), root.join("Nemos"));
+        assert_eq!(renamed(&old, &new), new, "a first installation");
+        std::fs::create_dir_all(old.join("reunions/a")).unwrap();
+        std::fs::write(old.join("MES_CLES.txt"), "k").unwrap();
+        std::fs::create_dir_all(&new).unwrap();
+        assert_eq!(
+            renamed(&old, &new),
+            new,
+            "an empty Nemos folder is no obstacle"
+        );
+        assert!(new.join("reunions/a").is_dir() && new.join("MES_CLES.txt").is_file());
+        assert!(!old.exists());
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("MES_CLES.txt"), "old").unwrap();
+        assert_eq!(renamed(&old, &new), new);
+        assert_eq!(
+            std::fs::read_to_string(new.join("MES_CLES.txt")).unwrap(),
+            "k"
+        );
+        assert!(
+            old.join("MES_CLES.txt").is_file(),
+            "both hold data: nothing moves"
+        );
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 
     #[test]
     fn data_left_next_to_the_program_is_taken_back_once() {

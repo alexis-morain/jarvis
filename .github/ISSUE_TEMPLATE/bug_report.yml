@@ -40,5 +40,5 @@ body:
     id: log
     attributes:
       label: Log
-      description: The last lines of %APPDATA%\Jarvis\jarvis.log, with anything private removed.
+      description: The last lines of %APPDATA%\Nemos\jarvis.log, with anything private removed.
       render: text

@@ -1,5 +1,6 @@
-﻿; Run by Tauri's Windows installer. Up to 1.63 the product was called Jarvis. The user's data stays where it was,
-; in %APPDATA%\Jarvis: installing never touches it, uninstalling only does when the user ticks the box.
+﻿; Run by Tauri's Windows installer. Up to 1.63 the product was called Jarvis. The user's data is in
+; %APPDATA%\Nemos (the app renames the Jarvis folder at its first start): installing never touches it, uninstalling
+; only does when the user ticks the box.
 
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !define JARVIS_UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis"
@@ -7,9 +8,30 @@
   Var JarvisRun
 !endif
 
+; The folder is called Nemos, not after the product name. An installation already in "Nemos Desktop" stays there.
+!macro NEMOS_FOLDER
+  ${If} $INSTDIR == "$LOCALAPPDATA\Nemos Desktop"
+  ${AndIfNot} ${FileExists} "$INSTDIR\uninstall.exe"
+    StrCpy $INSTDIR "$LOCALAPPDATA\Nemos"
+  ${EndIf}
+!macroend
+!ifndef JARVIS_TEST
+  ; before the pages, so the folder page shows it
+  !define MUI_CUSTOMFUNCTION_GUIINIT NemosFolder
+  Function NemosFolder
+    !insertmacro NEMOS_FOLDER
+  FunctionEnd
+!endif
+
 ; Another product name is another program for Windows: without this, Jarvis stayed next to Nemos Desktop, with its
 ; shortcuts, and held the port.
 !macro NSIS_HOOK_PREINSTALL
+  ; a silent installation has no pages
+  ${If} ${Silent}
+    !insertmacro NEMOS_FOLDER
+    SetOutPath $INSTDIR
+  ${EndIf}
+
   ReadRegStr $JarvisRun HKCU "${RUN_KEY}" "Jarvis"
 
   ; 1.61 to 1.63: its own uninstaller, silent, so it keeps the data. "_?=" makes it run in place and be waited for.
@@ -52,7 +74,7 @@
   ${EndIf}
 !macroend
 
-!define /ifndef JARVIS_DATA "$APPDATA\Jarvis"
+!define /ifndef JARVIS_DATA "$APPDATA\Nemos"
 !define /ifndef JARVIS_BROWSER "$LOCALAPPDATA\Jarvis\Navigateur"
 
 ; Tauri's "delete the application data" only knows its own folder: without this, the keys and the settings stayed
@@ -63,7 +85,7 @@
   ${AndIf} $UpdateMode <> 1
     !ifndef JARVIS_TEST
       ; the speech engine and the piloted browser can outlive Nemos and hold their files
-      nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -like ($$env:APPDATA + '\Jarvis\whisper\*') -or (($$_.Name -eq 'chrome.exe' -or $$_.Name -eq 'msedge.exe') -and $$_.CommandLine -like '*\Jarvis\Navigateur*') } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
+      nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -like ($$env:APPDATA + '\Nemos\whisper\*') -or (($$_.Name -eq 'chrome.exe' -or $$_.Name -eq 'msedge.exe') -and $$_.CommandLine -like '*\Jarvis\Navigateur*') } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
       Pop $0
       Sleep 500
     !endif
