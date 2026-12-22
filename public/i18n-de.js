@@ -2976,14 +2976,14 @@ Object.assign(I18N_PACKS.de.strings, {
 
 Object.assign(I18N_PACKS.de.strings, {
   "Notes en Markdown": "Notizen als Markdown",
-  "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "Jarvis kann jede Notiz auch in eine .md-Datei schreiben, zum Beispiel in einen Obsidian-Vault oder einen synchronisierten Ordner. Jarvis liest diesen Ordner nie wieder ein, und wenn du eine Notiz in Jarvis löschst, bleibt ihre .md-Datei erhalten.",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos kann jede Notiz auch in eine .md-Datei schreiben, zum Beispiel in einen Obsidian-Vault oder einen synchronisierten Ordner. Diese Datei ist nur eine Kopie: Wenn du sie von Hand änderst (in Obsidian oder anderswo), werden deine Änderungen beim nächsten Speichern der Notiz in Nemos überschrieben. Nemos liest diesen Ordner nie wieder ein, und wenn du eine Notiz in Nemos löschst, bleibt ihre .md-Datei erhalten.",
   "Écrire aussi mes notes en Markdown dans…": "Meine Notizen auch als Markdown schreiben in…",
-  "Où Jarvis doit-il écrire tes notes en Markdown ?": "Wohin soll Jarvis deine Notizen als Markdown schreiben?",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Wohin soll Nemos deine Notizen als Markdown schreiben?",
   "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ Deine Notizen werden auch in diesen Ordner geschrieben.",
   "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Es werden keine Markdown-Dateien mehr geschrieben. Die bereits geschriebenen bleiben in ihrem Ordner.",
-  "Jarvis ne peut pas enregistrer ce réglage.": "Jarvis kann diese Einstellung nicht speichern.",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos kann diese Einstellung nicht speichern.",
   "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "Deine Notizen können auch als Markdown-Dateien geschrieben werden, zum Beispiel in einen Obsidian-Vault: Einstellungen > Daten und Sicherung > Notizen als Markdown.",
 });
 Object.assign(I18N_PACKS.de.rules, {
-  "^Le dossier choisi est introuvable \\((.+)\\) : Jarvis écrira les fichiers Markdown quand il sera de retour\\.$": "Der gewählte Ordner wurde nicht gefunden ($1): Jarvis schreibt die Markdown-Dateien, sobald er wieder da ist.",
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "Der gewählte Ordner wurde nicht gefunden ($1): Nemos schreibt die Markdown-Dateien, sobald er wieder da ist.",
 });

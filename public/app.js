@@ -2270,7 +2270,7 @@ function showNotesMarkdown(r, text, warn) {
   $("md-dir").value = r.dir || "";
   const msg = $("md-dir-msg");
   msg.className = warn || r.missing ? "warn" : "ok-msg";
-  msg.textContent = text || (r.missing ? "Le dossier choisi est introuvable (" + r.dir + ") : Jarvis écrira les fichiers Markdown quand il sera de retour." : "");
+  msg.textContent = text || (r.missing ? "Le dossier choisi est introuvable (" + r.dir + ") : Nemos écrira les fichiers Markdown quand il sera de retour." : "");
 }
 async function loadNotesMarkdown() {
   try { showNotesMarkdown(await (await fetch("/api/notes-markdown")).json()); } catch (_) {}
@@ -2281,7 +2281,7 @@ async function saveNotesMarkdown(dir) {
     const r = await (await fetch("/api/notes-markdown", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir }) })).json();
     if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
     showNotesMarkdown(r, dir ? "✓ Tes notes seront aussi écrites dans ce dossier." : "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.");
-  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 }
 $("md-dir-on").addEventListener("change", () => {
   if ($("md-dir-on").checked) { $("md-dir-row").hidden = false; $("md-dir").focus(); return; }
@@ -2297,11 +2297,11 @@ $("md-dir-pick").addEventListener("click", async () => {
   const msg = $("md-dir-msg");
   msg.className = "ok-msg"; msg.textContent = "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…";
   try {
-    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Jarvis doit-il écrire tes notes en Markdown ?") }) })).json();
+    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Nemos doit-il écrire tes notes en Markdown ?"), start: $("md-dir").value.trim() }) })).json();
     if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("md-dir").focus(); return; }
     msg.textContent = "";
     if (r.dir) { $("md-dir").value = r.dir; saveNotesMarkdown(r.dir); }
-  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 });
 // language: kept by the engine (for answers and notes) and in this browser (for the interface)
 async function loadLanguage() {

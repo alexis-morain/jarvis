@@ -1793,7 +1793,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let b = read_body(body, MAX_BODY)
             .await
             .unwrap_or_else(|_| json!({}));
-        let start = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let notes = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let start = notes_markdown::picker_start(&string(b.get("start")), &notes);
         let title = string(b.get("title"));
         let env: std::collections::HashMap<String, String> = std::env::vars().collect();
         let r = tokio::task::spawn_blocking(move || {

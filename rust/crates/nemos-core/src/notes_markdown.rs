@@ -1,5 +1,5 @@
 // A one-way copy of each meeting note as a Markdown file in a folder the user picks (Obsidian,
-// Logseq, a synced folder). Jarvis never reads that folder back: what it wrote last is kept in the
+// Logseq, a synced folder). Nemos never reads that folder back: what it wrote last is kept in the
 // note's own folder (markdown.json).
 
 use std::path::{Path, PathBuf};
@@ -41,14 +41,54 @@ pub fn set_dir(data_dir: &Path, dir: &str) -> Result<(), String> {
         return Err("Indique le chemin complet du dossier.".to_owned());
     }
     if std::fs::create_dir_all(dir).is_err() {
-        return Err("Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre.".to_owned());
+        return Err("Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre.".to_owned());
     }
     let _ = std::fs::create_dir_all(data_dir);
     std::fs::write(&conf, json!({ "dir": dir }).to_string())
-        .map_err(|_| "Jarvis ne peut pas enregistrer ce réglage.".to_owned())
+        .map_err(|_| "Nemos ne peut pas enregistrer ce réglage.".to_owned())
 }
 
 /// A YAML double-quoted scalar: always quoted, so `: `, `#`, `[` or a leading `-` stay text.
+/// Moves a block's headings down so the highest one sits at `top` (### under a ## section), at most
+/// ######, like `NoteExport.nestHeadings` of the page.
+pub fn nest_headings(md: &str, top: usize) -> String {
+    let re = crate::regex_once::optional_regex(r"(?m)^(#{1,6})(\s)").unwrap();
+    let Some(highest) = re.captures_iter(md).map(|c| c[1].len()).min() else {
+        return md.to_owned();
+    };
+    let shift = top.saturating_sub(highest);
+    if shift == 0 {
+        return md.to_owned();
+    }
+    re.replace_all(md, |c: &regex::Captures| {
+        format!("{}{}", "#".repeat((c[1].len() + shift).min(6)), &c[2])
+    })
+    .into_owned()
+}
+
+/// Text that must stay text in Markdown (a speaker's name, a transcribed sentence, the title): no tag,
+/// no emphasis, no heading, like `NoteExport.mdText` of the page.
+pub fn md_text(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if "\\`*_[]<>#".contains(c) {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// Where the folder picker opens: the Markdown folder when it exists, else the notes folder.
+pub fn picker_start(markdown_dir: &str, notes_dir: &str) -> String {
+    let p = Path::new(markdown_dir);
+    if !markdown_dir.is_empty() && p.is_absolute() && p.is_dir() {
+        markdown_dir.to_owned()
+    } else {
+        notes_dir.to_owned()
+    }
+}
+
 pub fn yaml_quote(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
@@ -181,8 +221,8 @@ fn transcript(m: &Value) -> Vec<String> {
         .map(|t| {
             t.iter()
                 .map(|s| {
-                    let who = string(s.get("speaker"));
-                    let text = string(s.get("text"));
+                    let who = md_text(&string(s.get("speaker")));
+                    let text = md_text(&string(s.get("text")));
                     match local_time(&string(s.get("at"))) {
                         Some(at) => format!("**{who}** ({}) : {text}", at.format("%H:%M")),
                         None => format!("**{who}** : {text}"),
@@ -239,25 +279,22 @@ pub fn render(m: &Value) -> String {
     if !engines.is_empty() {
         out.push_str(&format!("moteur: {}\n", yaml_quote(&engines.join(", "))));
     }
-    out.push_str(&format!(
-        "jarvis_id: {}\n",
-        yaml_quote(&string(m.get("id")))
-    ));
+    out.push_str(&format!("nemos_id: {}\n", yaml_quote(&string(m.get("id")))));
     out.push_str("---\n\n");
     out.push_str(&format!(
         "# {}",
-        title.split_whitespace().collect::<Vec<_>>().join(" ")
+        md_text(&title.split_whitespace().collect::<Vec<_>>().join(" "))
     ));
 
     let mut parts: Vec<String> = Vec::new();
     let enh = summary_text(m);
     if !enh.is_empty() {
-        parts.push(format!("## Notes améliorées\n\n{enh}"));
+        parts.push(format!("## Notes améliorées\n\n{}", nest_headings(&enh, 3)));
     }
     let notes = string(m.get("notes"));
     let notes = notes.trim();
     if !notes.is_empty() {
-        parts.push(format!("## Mes notes\n\n{notes}"));
+        parts.push(format!("## Mes notes\n\n{}", nest_headings(notes, 3)));
     }
     let lines = transcript(m);
     if !lines.is_empty() {
@@ -307,7 +344,7 @@ fn write_atomic(path: &Path, text: &str) -> bool {
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
     // A leading dot: Obsidian and most sync tools skip it while it is half written.
-    let tmp = path.with_file_name(format!(".{name}.jarvis-tmp"));
+    let tmp = path.with_file_name(format!(".{name}.nemos-tmp"));
     if std::fs::write(&tmp, text).is_ok() && std::fs::rename(&tmp, path).is_ok() {
         return true;
     }
@@ -377,7 +414,7 @@ mod tests {
 
     fn tmp(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!(
-            "jarvis-md-{name}-{}-{}",
+            "nemos-md-{name}-{}-{}",
             std::process::id(),
             crate::meetings::now_iso().replace([':', '.'], "")
         ));
@@ -436,15 +473,74 @@ mod tests {
         let md = render(&note());
         let date = local("2026-12-22T13:30:00.000Z", "%Y-%m-%d");
         let expected_head = format!(
-            "---\ntitle: \"Point \\\"budget\\\" : Q1\"\ndate: {date}\nparticipants:\n  - \"Alice Martin\"\n  - \"bob@example.com\"\nduree: 40\nmoteur: \"gemini, groq\"\njarvis_id: \"2026-12-22-1430-abcd\"\n---\n\n"
+            "---\ntitle: \"Point \\\"budget\\\" : Q1\"\ndate: {date}\nparticipants:\n  - \"Alice Martin\"\n  - \"bob@example.com\"\nduree: 40\nmoteur: \"gemini, groq\"\nnemos_id: \"2026-12-22-1430-abcd\"\n---\n\n"
         );
         assert!(md.starts_with(&expected_head), "{md}");
         let body = format!(
-            "# Point \"budget\" : Q1\n\n## Notes améliorées\n\n## Décisions\n\n- Budget validé\n\n## Mes notes\n\nPenser au devis\n\n## Transcription\n\n**Moi** ({}) : Bonjour\n\n**Les autres** ({}) : Salut\n",
+            "# Point \"budget\" : Q1\n\n## Notes améliorées\n\n### Décisions\n\n- Budget validé\n\n## Mes notes\n\nPenser au devis\n\n## Transcription\n\n**Moi** ({}) : Bonjour\n\n**Les autres** ({}) : Salut\n",
             local("2026-12-22T13:31:00.000Z", "%H:%M"),
             local("2026-12-22T13:32:00.000Z", "%H:%M")
         );
         assert!(md.ends_with(&body), "{md}");
+    }
+
+    #[test]
+    fn nests_headings_under_their_section() {
+        assert_eq!(
+            nest_headings("## Décisions\n- x\n### Détail", 3),
+            "### Décisions\n- x\n#### Détail"
+        );
+        assert_eq!(nest_headings("# A\ntexte\n## B", 3), "### A\ntexte\n#### B");
+        assert_eq!(
+            nest_headings("### Déjà\n#### Plus bas", 3),
+            "### Déjà\n#### Plus bas"
+        );
+        assert_eq!(nest_headings("- rien\nde titre", 3), "- rien\nde titre");
+        assert_eq!(nest_headings("##### Cinq\n# Un", 3), "###### Cinq\n### Un");
+        assert_eq!(
+            nest_headings("#tag pas un titre\n## Vrai", 3),
+            "#tag pas un titre\n### Vrai"
+        );
+    }
+
+    #[test]
+    fn escapes_names_text_and_title() {
+        assert_eq!(
+            md_text("<b>Al*ce</b> _x_ [l](u) #1 `c` \\"),
+            "\\<b\\>Al\\*ce\\</b\\> \\_x\\_ \\[l\\](u) \\#1 \\`c\\` \\\\"
+        );
+        let mut m = note();
+        m["title"] = json!("Point <script> #1");
+        m["notes"] = json!("# Mon titre\n**gras** gardé");
+        m["transcript"] = json!([{ "speaker": "<img src=x>", "at": "2026-12-22T13:31:00.000Z", "text": "# pas un titre *ni gras*" }]);
+        let md = render(&m);
+        assert!(md.contains("title: \"Point <script> #1\"\n"), "{md}");
+        assert!(md.contains("\n# Point \\<script\\> \\#1\n"), "{md}");
+        assert!(
+            md.contains("## Mes notes\n\n### Mon titre\n**gras** gardé"),
+            "{md}"
+        );
+        assert!(
+            md.contains(&format!(
+                "**\\<img src=x\\>** ({}) : \\# pas un titre \\*ni gras\\*",
+                local("2026-12-22T13:31:00.000Z", "%H:%M")
+            )),
+            "{md}"
+        );
+    }
+
+    #[test]
+    fn opens_the_picker_on_the_markdown_folder_when_it_exists() {
+        let out = tmp("pick");
+        let notes = tmp("pick-notes");
+        let n = notes.to_string_lossy().to_string();
+        assert_eq!(
+            picker_start(&out.to_string_lossy(), &n),
+            out.to_string_lossy()
+        );
+        assert_eq!(picker_start("", &n), n);
+        assert_eq!(picker_start("relatif", &n), n);
+        assert_eq!(picker_start(&out.join("absent").to_string_lossy(), &n), n);
     }
 
     #[test]

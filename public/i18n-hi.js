@@ -3102,14 +3102,14 @@ Object.assign(I18N_PACKS.hi.strings, {
 
 Object.assign(I18N_PACKS.hi.strings, {
   "Notes en Markdown": "Markdown में नोट्स",
-  "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "Jarvis हर नोट को एक .md फ़ाइल में भी लिख सकता है, जैसे Obsidian वॉल्ट या सिंक किए गए फ़ोल्डर में। वह इस फ़ोल्डर को कभी वापस नहीं पढ़ता, और Jarvis में नोट हटाने से उसकी .md फ़ाइल नहीं हटती।",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos हर नोट को एक .md फ़ाइल में भी लिख सकता है, जैसे Obsidian वॉल्ट या सिंक किए गए फ़ोल्डर में। यह फ़ाइल सिर्फ़ एक कॉपी है: अगर तुम इसे हाथ से बदलते हो (Obsidian में या कहीं और), तो Nemos में नोट के अगली बार सहेजे जाने पर तुम्हारे बदलाव मिट जाते हैं। Nemos इस फ़ोल्डर को कभी वापस नहीं पढ़ता, और Nemos में नोट हटाने से उसकी .md फ़ाइल नहीं हटती।",
   "Écrire aussi mes notes en Markdown dans…": "मेरे नोट्स Markdown में यहाँ भी लिखें…",
-  "Où Jarvis doit-il écrire tes notes en Markdown ?": "Jarvis तुम्हारे Markdown नोट्स कहाँ लिखे?",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Nemos तुम्हारे Markdown नोट्स कहाँ लिखे?",
   "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ तुम्हारे नोट्स इस फ़ोल्डर में भी लिखे जाएँगे।",
   "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "अब Markdown फ़ाइलें नहीं लिखी जातीं। पहले से लिखी फ़ाइलें अपने फ़ोल्डर में रहती हैं।",
-  "Jarvis ne peut pas enregistrer ce réglage.": "Jarvis यह सेटिंग सहेज नहीं सकता।",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos यह सेटिंग सहेज नहीं सकता।",
   "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "तुम्हारे नोट्स Markdown फ़ाइलों के रूप में भी लिखे जा सकते हैं, जैसे Obsidian वॉल्ट में: सेटिंग्स > डेटा और बैकअप > Markdown में नोट्स।",
 });
 Object.assign(I18N_PACKS.hi.rules, {
-  "^Le dossier choisi est introuvable \\((.+)\\) : Jarvis écrira les fichiers Markdown quand il sera de retour\\.$": "चुना गया फ़ोल्डर नहीं मिला ($1): उसके वापस आने पर Jarvis Markdown फ़ाइलें लिखेगा।",
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "चुना गया फ़ोल्डर नहीं मिला ($1): उसके वापस आने पर Nemos Markdown फ़ाइलें लिखेगा।",
 });
