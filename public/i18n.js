@@ -2406,6 +2406,29 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "The live transcription service has reached its limit, or your credit is used up. Try again later.",
     "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "The live transcription service refuses this model. Check the model in the settings.",
     "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "The live transcription service is not answering right now. Check your Internet connection.",
+    "Tâches des réunions, sur ce Mac": "Meeting tasks, on this Mac",
+    "Par jeton : pour les tâches des réunions": "With a token: for meeting tasks",
+    "Jeton enregistré (caché)": "Token saved (hidden)",
+    "Jeton d'API": "API token",
+    "Boîte de réception": "Inbox",
+    "Ou avec ton jeton personnel": "Or with your personal token",
+    "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "To create your meeting tasks in Todoist. Your token is in Todoist > Settings > Integrations > Developer.",
+    "Projet (facultatif : son lien ou son identifiant)": "Project (optional: its link or its ID)",
+    "Colle d'abord ton jeton Todoist.": "Paste your Todoist token first.",
+    "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos adds your meeting tasks to the Things inbox, on this Mac. No account to link: the first time, Things asks you to allow its links.",
+    "Où créer les tâches ?": "Where should the tasks go?",
+    "Impossible de joindre Todoist (vérifie ta connexion).": "Can't reach Todoist (check your connection).",
+    "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist refuses this token: paste it again in Settings > Services > Todoist.",
+    "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist is getting too many requests: try again in a minute.",
+    "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Paste your Todoist token in Settings > Services first.",
+    "Colle l'identifiant du projet Todoist, ou son lien.": "Paste the Todoist project's ID, or its link.",
+    "Todoist accepte ton jeton.": "Todoist accepts your token.",
+    "Things n'existe que sur Mac.": "Things only exists on Mac.",
+    "Things n'est pas installé sur ce Mac.": "Things is not installed on this Mac.",
+    "Impossible d'ouvrir Things.": "Couldn't open Things.",
+    "Things s'est ouvert sur ta boîte de réception.": "Things opened on your inbox.",
+    "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "This Todoist token is not valid: copy it again.",
+    "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "Meeting > Send to: create the meeting's tasks in Notion, Todoist or Things (on Mac). A webhook receives them too, for n8n, Make or Zapier.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2633,6 +2656,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Je ne trouve aucun modèle chez (.+)\. Choisis-en un dans les réglages \(Intelligence artificielle\)\.$/, "I can't find any model at $1. Pick one in the settings (Artificial intelligence)."],
     // "Connecter le MCP" card (connect-card.js)
     [/^Le serveur MCP « (.+) » n'est pas connecté\. Tu peux l'activer ou le tester dans les réglages\.$/, "MCP server “$1” is not connected. You can turn it on or test it in the settings."],
+    [/^Todoist refuse la tâche \((\d+)\)\.$/, "Todoist refuses the task ($1)."],
+    [/^✓ Tâches envoyées à (.+) : (\d+), (\d+) en échec\.$/, "✓ Tasks sent to $1: $2, $3 failed."],
+    [/^✓ Tâches envoyées à (.+) : (\d+)\.$/, "✓ Tasks sent to $1: $2."],
+    [/^Tâches de la réunion : (.+)$/, "Meeting tasks: $1"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

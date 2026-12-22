@@ -3099,3 +3099,36 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Tâches des réunions, sur ce Mac": "Задачи встреч, на этом Mac",
+  "Par jeton : pour les tâches des réunions": "По токену: для задач встреч",
+  "Jeton enregistré (caché)": "Токен сохранён (скрыт)",
+  "Jeton d'API": "API-токен",
+  "Boîte de réception": "Входящие",
+  "Ou avec ton jeton personnel": "Или с вашим личным токеном",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "Чтобы создавать задачи ваших встреч в Todoist. Токен находится в Todoist > Настройки > Интеграции > Разработчик.",
+  "Projet (facultatif : son lien ou son identifiant)": "Проект (необязательно: ссылка или идентификатор)",
+  "Colle d'abord ton jeton Todoist.": "Сначала вставьте токен Todoist.",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos добавляет задачи ваших встреч во «Входящие» Things на этом Mac. Учётная запись не нужна: в первый раз Things попросит разрешить свои ссылки.",
+  "Où créer les tâches ?": "Куда добавить задачи?",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Не удаётся связаться с Todoist (проверьте подключение).",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist отклоняет этот токен: вставьте его заново в Настройки > Сервисы > Todoist.",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist получает слишком много запросов: попробуйте через минуту.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Сначала вставьте токен Todoist в Настройки > Сервисы.",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Вставьте идентификатор проекта Todoist или его ссылку.",
+  "Todoist accepte ton jeton.": "Todoist принимает ваш токен.",
+  "Things n'existe que sur Mac.": "Things есть только на Mac.",
+  "Things n'est pas installé sur ce Mac.": "Things не установлен на этом Mac.",
+  "Impossible d'ouvrir Things.": "Не удалось открыть Things.",
+  "Things s'est ouvert sur ta boîte de réception.": "Things открылся на ваших «Входящих».",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "Этот токен Todoist недействителен: скопируйте его заново.",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "Встреча > Отправить в: создайте задачи встречи в Notion, Todoist или Things (на Mac). Вебхук тоже их получает, для n8n, Make или Zapier.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist отклоняет задачу ($1).",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ Задачи отправлены в $1: $2, с ошибкой: $3.",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ Задачи отправлены в $1: $2.",
+  "^Tâches de la réunion : (.+)$": "Задачи встречи: $1",
+});

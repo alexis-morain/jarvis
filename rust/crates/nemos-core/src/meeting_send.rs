@@ -100,6 +100,16 @@ async fn export(data_dir: &Path, id: &str, c: &Value, m: &Value, b: &Value) -> S
 }
 
 async fn tasks(data_dir: &Path, m: &Value, b: &Value) -> Sent {
+    let app = connectors::full(data_dir, &text(b, "connector"))
+        .filter(|c| ["todoist", "things"].contains(&text(c, "type").as_str()));
+    if let Some(c) = app {
+        let r = crate::task_apps::create(&c, &b["tasks"], &title_of(m)).await;
+        sent_out(data_dir, &c, r.is_err(), "");
+        if r.is_ok() {
+            keep_tasks(data_dir, &text(m, "id"), &b["tasks"]);
+        }
+        return r.map_err(bad);
+    }
     // the connector chosen in the Send menu, else the one the meeting was filed with (the tasks then link to the same
     // pages), else the first with a task base
     let c = [text(b, "connector"), text(&m["exported"], "connector")]
@@ -125,7 +135,24 @@ async fn tasks(data_dir: &Path, m: &Value, b: &Value) -> Sent {
     };
     let r = notion::create_tasks(data_dir, &c, &b["tasks"], &values, &title_of(m)).await;
     sent_out(data_dir, &c, r.is_err(), "");
+    if r.is_ok() {
+        keep_tasks(data_dir, &text(m, "id"), &b["tasks"]);
+    }
     r.map_err(bad)
+}
+
+/// The meeting's tasks, last found or sent, kept in its note for the webhook.
+fn keep_tasks(data_dir: &Path, id: &str, tasks: &Value) {
+    let Some(mut fresh) = meetings::read(data_dir, id) else {
+        return;
+    };
+    let list: Vec<Value> = tasks.as_array().into_iter().flatten()
+        .filter(|t| !text(t, "title").trim().is_empty())
+        .take(30)
+        .map(|t| json!({ "title": text(t, "title"), "due": text(t, "due"), "description": text(t, "description") }))
+        .collect();
+    fresh["tasks"] = json!(list);
+    meetings::write(data_dir, &fresh);
 }
 
 /// The tasks the AI finds in the report, for the user to check.
@@ -180,7 +207,9 @@ Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.{lang}
     let linked = m["exported"]["values"]
         .as_object()
         .is_some_and(|v| !v.is_empty());
-    Ok(json!({ "ok": true, "tasks": parse_tasks(&raw), "linked": linked, "title": title }))
+    let found = parse_tasks(&raw);
+    keep_tasks(data_dir, &text(m, "id"), &json!(found));
+    Ok(json!({ "ok": true, "tasks": found, "linked": linked, "title": title }))
 }
 
 fn parse_tasks(raw: &str) -> Vec<Value> {
@@ -264,6 +293,7 @@ fn event(m: &Value) -> Value {
     json!({ "event": "meeting", "meeting": {
         "title": title_of(m), "start": or_null(start_of(m)), "end": or_null(end_of(m)), "attendees": attendees(m),
         "enhancedNotes": enhanced(m), "notes": text(m, "notes"), "transcript": transcript.join("\n"),
+        "tasks": notion::items(m, "tasks").cloned().collect::<Vec<_>>(),
     } })
 }
 
@@ -291,5 +321,38 @@ mod tests {
         );
         let t = json!({ "body": "{titre}, {date}\nAvec {participants}\n{compte rendu}" });
         assert_eq!(message(&m, &t), "Point, lundi 21 décembre\nDécidé");
+    }
+
+    #[tokio::test]
+    async fn gives_the_webhook_the_tasks_of_the_meeting() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-22-1000-task";
+        meetings::write(dir.path(), &json!({ "id": id, "title": "Point" }));
+        let m = meetings::read(dir.path(), id).unwrap();
+        assert_eq!(event(&m)["meeting"]["tasks"], json!([]));
+        keep_tasks(
+            dir.path(),
+            id,
+            &json!([{ "title": "Appeler Léa", "due": "2026-12-24", "description": "Devis", "extra": 1 }, { "title": "" }]),
+        );
+        let m = meetings::read(dir.path(), id).unwrap();
+        assert_eq!(
+            event(&m)["meeting"]["tasks"],
+            json!([{ "title": "Appeler Léa", "due": "2026-12-24", "description": "Devis" }])
+        );
+    }
+
+    #[tokio::test]
+    async fn sends_the_tasks_to_the_app_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-22-1000-todo";
+        meetings::write(dir.path(), &json!({ "id": id, "title": "Point" }));
+        let c = connectors::create(dir.path(), &json!({ "type": "todoist", "name": "Todoist" }))
+            .unwrap();
+        let b = json!({ "connector": c["connector"]["id"], "tasks": [{ "title": "Appeler Léa" }] });
+        // no token yet: Todoist is asked for, not Notion
+        let (status, e) = run(dir.path(), id, "tasks", &b).await.unwrap_err();
+        assert_eq!(status, 400);
+        assert!(e.contains("jeton Todoist"), "{e}");
     }
 }

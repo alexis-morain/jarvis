@@ -63,7 +63,7 @@
     { id: "dialog-meetings", text: "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes." },
     { id: "copy-notion", text: "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion." },
     { id: "send-to", text: "« Envoyer vers » publie tes notes dans Notion, Slack, Teams, Discord, Google Chat, par e-mail ou vers un webhook." },
-    { id: "notion-tasks", text: "« Tâches Notion » relit ta réunion et propose les actions à faire : décoche ou corrige avant de créer les tâches." },
+    { id: "meeting-tasks-apps", text: "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier." },
     { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Nemos." },
     { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Nemos connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },

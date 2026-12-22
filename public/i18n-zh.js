@@ -3099,3 +3099,36 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "实时转写服务拒绝了此模型。请在设置中检查模型。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "实时转写服务暂时没有响应。请检查你的网络连接。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Tâches des réunions, sur ce Mac": "会议任务，在这台 Mac 上",
+  "Par jeton : pour les tâches des réunions": "通过令牌：用于会议任务",
+  "Jeton enregistré (caché)": "令牌已保存（隐藏）",
+  "Jeton d'API": "API 令牌",
+  "Boîte de réception": "收件箱",
+  "Ou avec ton jeton personnel": "或使用你的个人令牌",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "用于在 Todoist 中创建会议任务。令牌位于 Todoist > 设置 > 集成 > 开发者。",
+  "Projet (facultatif : son lien ou son identifiant)": "项目（可选：链接或 ID）",
+  "Colle d'abord ton jeton Todoist.": "请先粘贴你的 Todoist 令牌。",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos 会把会议任务添加到这台 Mac 上 Things 的收件箱。无需关联账户：第一次使用时，Things 会请你允许它的链接。",
+  "Où créer les tâches ?": "在哪里创建任务？",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "无法连接 Todoist（请检查网络连接）。",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist 拒绝了这个令牌：请在 设置 > 服务 > Todoist 中重新粘贴。",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist 收到的请求过多：请一分钟后再试。",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "请先在 设置 > 服务 中粘贴你的 Todoist 令牌。",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "请粘贴 Todoist 项目的 ID 或链接。",
+  "Todoist accepte ton jeton.": "Todoist 已接受你的令牌。",
+  "Things n'existe que sur Mac.": "Things 只有 Mac 版。",
+  "Things n'est pas installé sur ce Mac.": "这台 Mac 上没有安装 Things。",
+  "Impossible d'ouvrir Things.": "无法打开 Things。",
+  "Things s'est ouvert sur ta boîte de réception.": "Things 已打开你的收件箱。",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "这个 Todoist 令牌无效：请重新复制。",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "会议 > 发送到：在 Notion、Todoist 或 Things（Mac）中创建会议任务。Webhook 也会收到这些任务，可用于 n8n、Make 或 Zapier。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist 拒绝了该任务（$1）。",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ 已将任务发送到 $1：$2 个，失败 $3 个。",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ 已将任务发送到 $1：$2 个。",
+  "^Tâches de la réunion : (.+)$": "会议任务：$1",
+});

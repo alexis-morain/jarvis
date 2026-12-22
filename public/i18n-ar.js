@@ -3099,3 +3099,36 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ترفض خدمة النسخ المباشر هذا النموذج. تحقّق من النموذج في الإعدادات.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "لا تستجيب خدمة النسخ المباشر حاليًا. تحقّق من اتصالك بالإنترنت.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Tâches des réunions, sur ce Mac": "مهام الاجتماعات، على جهاز Mac هذا",
+  "Par jeton : pour les tâches des réunions": "عبر رمز: لمهام الاجتماعات",
+  "Jeton enregistré (caché)": "الرمز محفوظ (مخفي)",
+  "Jeton d'API": "رمز API",
+  "Boîte de réception": "صندوق الوارد",
+  "Ou avec ton jeton personnel": "أو باستخدام رمزك الشخصي",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "لإنشاء مهام اجتماعاتك في Todoist. تجد رمزك في Todoist > الإعدادات > التكاملات > المطوّر.",
+  "Projet (facultatif : son lien ou son identifiant)": "المشروع (اختياري: رابطه أو معرّفه)",
+  "Colle d'abord ton jeton Todoist.": "الصق رمز Todoist أولًا.",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "يضيف Nemos مهام اجتماعاتك إلى صندوق الوارد في Things على جهاز Mac هذا. لا حساب لربطه: في المرة الأولى يطلب منك Things السماح بروابطه.",
+  "Où créer les tâches ?": "أين تُنشأ المهام؟",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "تعذّر الوصول إلى Todoist (تحقّق من اتصالك).",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "يرفض Todoist هذا الرمز: الصقه من جديد في الإعدادات > الخدمات > Todoist.",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "يتلقى Todoist طلبات كثيرة جدًا: أعد المحاولة بعد دقيقة.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "الصق رمز Todoist أولًا في الإعدادات > الخدمات.",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "الصق معرّف مشروع Todoist أو رابطه.",
+  "Todoist accepte ton jeton.": "قبل Todoist رمزك.",
+  "Things n'existe que sur Mac.": "Things متوفر على Mac فقط.",
+  "Things n'est pas installé sur ce Mac.": "Things غير مثبّت على جهاز Mac هذا.",
+  "Impossible d'ouvrir Things.": "تعذّر فتح Things.",
+  "Things s'est ouvert sur ta boîte de réception.": "فُتح Things على صندوق الوارد.",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "رمز Todoist هذا غير صالح: انسخه من جديد.",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "الاجتماع > إرسال إلى: أنشئ مهام الاجتماع في Notion أو Todoist أو Things (على Mac). يستقبلها webhook أيضًا، لـ n8n أو Make أو Zapier.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "يرفض Todoist المهمة ($1).",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ أُرسلت المهام إلى $1: $2، وفشل $3.",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ أُرسلت المهام إلى $1: $2.",
+  "^Tâches de la réunion : (.+)$": "مهام الاجتماع: $1",
+});

@@ -72,6 +72,7 @@ pub mod status;
 pub mod stt;
 pub mod stt_live;
 pub mod summary_templates;
+pub mod task_apps;
 pub mod tools;
 pub mod transcribe;
 pub mod tts;

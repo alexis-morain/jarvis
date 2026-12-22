@@ -3099,3 +3099,36 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Tâches des réunions, sur ce Mac": "মিটিংয়ের কাজ, এই Mac-এ",
+  "Par jeton : pour les tâches des réunions": "টোকেন দিয়ে: মিটিংয়ের কাজের জন্য",
+  "Jeton enregistré (caché)": "টোকেন সংরক্ষিত (লুকানো)",
+  "Jeton d'API": "API টোকেন",
+  "Boîte de réception": "ইনবক্স",
+  "Ou avec ton jeton personnel": "অথবা আপনার ব্যক্তিগত টোকেন দিয়ে",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "আপনার মিটিংয়ের কাজ Todoist-এ তৈরি করতে। টোকেন আছে Todoist > সেটিংস > ইন্টিগ্রেশন > ডেভেলপার-এ।",
+  "Projet (facultatif : son lien ou son identifiant)": "প্রজেক্ট (ঐচ্ছিক: এর লিংক বা আইডি)",
+  "Colle d'abord ton jeton Todoist.": "আগে আপনার Todoist টোকেন পেস্ট করুন।",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos আপনার মিটিংয়ের কাজ এই Mac-এ Things-এর ইনবক্সে যোগ করে। কোনো অ্যাকাউন্ট যুক্ত করতে হয় না: প্রথমবার Things তার লিংকের অনুমতি চায়।",
+  "Où créer les tâches ?": "কাজগুলো কোথায় তৈরি হবে?",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Todoist-এ পৌঁছানো যাচ্ছে না (সংযোগ পরীক্ষা করুন)।",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist এই টোকেন প্রত্যাখ্যান করছে: সেটিংস > সার্ভিস > Todoist-এ আবার পেস্ট করুন।",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist অনেক বেশি অনুরোধ পাচ্ছে: এক মিনিট পরে আবার চেষ্টা করুন।",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "আগে সেটিংস > সার্ভিস-এ আপনার Todoist টোকেন পেস্ট করুন।",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Todoist প্রজেক্টের আইডি বা তার লিংক পেস্ট করুন।",
+  "Todoist accepte ton jeton.": "Todoist আপনার টোকেন গ্রহণ করেছে।",
+  "Things n'existe que sur Mac.": "Things শুধু Mac-এ আছে।",
+  "Things n'est pas installé sur ce Mac.": "এই Mac-এ Things ইনস্টল করা নেই।",
+  "Impossible d'ouvrir Things.": "Things খোলা গেল না।",
+  "Things s'est ouvert sur ta boîte de réception.": "Things আপনার ইনবক্সে খুলেছে।",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "এই Todoist টোকেনটি বৈধ নয়: আবার কপি করুন।",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "মিটিং > পাঠান: মিটিংয়ের কাজ Notion, Todoist বা Things (Mac-এ) তৈরি করুন। একটি webhook-ও এগুলো পায়, n8n, Make বা Zapier-এর জন্য।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist কাজটি প্রত্যাখ্যান করেছে ($1)।",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ কাজ $1-এ পাঠানো হয়েছে: $2, ব্যর্থ $3।",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ কাজ $1-এ পাঠানো হয়েছে: $2।",
+  "^Tâches de la réunion : (.+)$": "মিটিংয়ের কাজ: $1",
+});

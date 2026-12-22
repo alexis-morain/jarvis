@@ -3099,3 +3099,36 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Tâches des réunions, sur ce Mac": "会議のタスク（この Mac で）",
+  "Par jeton : pour les tâches des réunions": "トークンで接続：会議のタスク用",
+  "Jeton enregistré (caché)": "トークンは保存済み（非表示）",
+  "Jeton d'API": "API トークン",
+  "Boîte de réception": "受信箱",
+  "Ou avec ton jeton personnel": "または個人用トークンで",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "会議のタスクを Todoist に作成するためのものです。トークンは Todoist > 設定 > 連携機能 > 開発者 にあります。",
+  "Projet (facultatif : son lien ou son identifiant)": "プロジェクト（任意：リンクまたは ID）",
+  "Colle d'abord ton jeton Todoist.": "先に Todoist のトークンを貼り付けてください。",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos は会議のタスクを、この Mac の Things の受信箱に追加します。アカウントの連携は不要です。初回は Things がリンクの許可を求めます。",
+  "Où créer les tâches ?": "タスクをどこに作成しますか？",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Todoist に接続できません（接続を確認してください）。",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist がこのトークンを拒否しました。設定 > サービス > Todoist でもう一度貼り付けてください。",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist へのリクエストが多すぎます。1 分後にもう一度お試しください。",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "先に 設定 > サービス で Todoist のトークンを貼り付けてください。",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Todoist プロジェクトの ID またはリンクを貼り付けてください。",
+  "Todoist accepte ton jeton.": "Todoist はトークンを受け付けました。",
+  "Things n'existe que sur Mac.": "Things は Mac 専用です。",
+  "Things n'est pas installé sur ce Mac.": "この Mac には Things がインストールされていません。",
+  "Impossible d'ouvrir Things.": "Things を開けませんでした。",
+  "Things s'est ouvert sur ta boîte de réception.": "Things が受信箱を開きました。",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "この Todoist トークンは無効です。もう一度コピーしてください。",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "会議 > 送信先：会議のタスクを Notion、Todoist、Things（Mac）に作成できます。Webhook にも届くので、n8n、Make、Zapier で使えます。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist がタスクを拒否しました（$1）。",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ $1 にタスクを送信しました：$2 件、失敗 $3 件。",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ $1 にタスクを送信しました：$2 件。",
+  "^Tâches de la réunion : (.+)$": "会議のタスク：$1",
+});

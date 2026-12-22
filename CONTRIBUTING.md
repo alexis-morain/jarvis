@@ -212,25 +212,28 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
 
 A service is connected once, in Settings > Services, for every app (#545). `tools.js` derives from the connectors ready the actions the AI may propose in a chat (`service-<name>`); the older ones of `outils.json` are turned into connectors at start. The Notion bases and the templates (`template: { subject, body }`, with `{titre}`, `{date}`, `{participants}`, `{compte rendu}`) are set in the Réunions app.
 A one-click Notion is an MCP server; `linkNotion()` ties it to a Notion connector (`mcp: <server id>`), which then goes through `notion-mcp.js` and forgets its older key.
-`connectors.json` holds `{ connectors: [{ id, type, name, ...settings }] }`, `type` being `email`, `notion`, `slack`, `discord`, `teams`, `gchat` or `webhook`; `id` is 10 hex characters.
-Settings without secret: `host`, `port`, `security`, `user`, `fromEmail`, `fromName` (E-mail); `meetingsDb`, `tasksDb`, `hidden` (Notion); `method` (Webhook).
-Each secret is in `MES_CLES.txt`: `CONNECTOR_<ID>_PASSWORD` (base64, `b64:` prefix), `CONNECTOR_<ID>_TOKEN` (Notion) or `CONNECTOR_<ID>_URL` (Slack, Webhook). No route ever returns one: the page gets `hasPassword`, `hasToken` or `hasUrl`.
+`connectors.json` holds `{ connectors: [{ id, type, name, ...settings }] }`, `type` being `email`, `notion`, `slack`, `discord`, `teams`, `gchat`, `webhook`, `todoist` or `things`; `id` is 10 hex characters.
+Settings without secret: `host`, `port`, `security`, `user`, `fromEmail`, `fromName` (E-mail); `meetingsDb`, `tasksDb`, `hidden` (Notion); `method` (Webhook); `project` (Todoist, empty = the inbox). Things has no setting and no secret: it is ready on macOS only.
+Each secret is in `MES_CLES.txt`: `CONNECTOR_<ID>_PASSWORD` (base64, `b64:` prefix), `CONNECTOR_<ID>_TOKEN` (Notion, Todoist's personal token) or `CONNECTOR_<ID>_URL` (Slack, Webhook). No route ever returns one: the page gets `hasPassword`, `hasToken` or `hasUrl`.
 
 At the first start without `connectors.json`, `NOTION_TOKEN` + `notion.json` become a Notion connector named "Notion", and `mail.json` + `SMTP_PASSWORD` an E-mail connector named "E-mail".
 The old keys are removed only once the new file and keys read back as written; otherwise the file is dropped and the migration runs again at the next start.
 
 Routes (errors are `{ error }`, a French sentence):
 
-- `GET /api/connectors` → `{ connectors: [view] }`; a view is the settings above plus `ready` (and `tasks` for Notion: a key and a task base).
+- `GET /api/connectors` → `{ connectors: [view] }`; a view is the settings above plus `ready` (and `tasks`, the destinations of "Create the tasks": Notion with a key and a task base, Todoist with its token, Things on macOS).
 - `POST /api/connectors` `{ type, name }` → `{ connector, connectors }`.
 - `GET /api/connectors/:id` → the view, plus `notion` (fields of the meetings base, as in Settings) for Notion.
 - `PUT /api/connectors/:id` `{ name?, ...settings, token? | password? | url? }`: a Notion key is checked with Notion before it is saved. → `{ connector, connectors, notion? }`.
 - `DELETE /api/connectors/:id` forgets the connector and its secret.
-- `POST /api/connectors/:id/test`: a test e-mail to the sender, a key check for Notion, a test message for Slack, `{ event: "test" }` for a webhook.
+- `POST /api/connectors/:id/test`: a test e-mail to the sender, a key check for Notion, a read of the projects for Todoist, the Things inbox opened, a test message for Slack, `{ event: "test" }` for a webhook.
 - `GET /api/connectors/:id/databases` and `/options` (`?refresh=1`): Notion bases, and the lists offered when filing a meeting.
 
 A note is sent with `POST /api/meeting/:id/export` (Notion), `/email`, `/send` (Slack, Webhook) or `/tasks`, each with `connector` in the body.
 `reunion.json` keeps the Notion connector used in `exported.connector`; "Create the tasks" uses the one chosen in the Send menu, else that one.
+`/tasks` with a Todoist connector posts each task to `https://api.todoist.com/api/v1/tasks` (`content`, `description`, `due_date`, `project_id`; 20 s timeout); with Things it opens a `things:///json` link (`open`, macOS only) that adds them to the inbox ([task_apps.rs](rust/crates/nemos-core/src/task_apps.rs)).
+The tasks last found (`/tasks/extract`) or sent are kept in `reunion.json` as `tasks` (`[{ title, due, description }]`), and a webhook gets them in `meeting.tasks` (an empty list when there are none).
+Linear, GitHub or any other MCP server that creates tasks is not offered there yet.
 The chat tools "E-mail" and "Notion: create a task" use the first E-mail connector ready and the first Notion connector with a task base.
 
 ### No reminders, scheduled tasks nor notifications (#341)
