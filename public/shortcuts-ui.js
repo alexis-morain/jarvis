@@ -1,4 +1,4 @@
-// Settings > Voix > Keyboard shortcuts: the keys for dictating, talking to Jarvis, hands-free and the assistant (#349).
+// Settings > Voix > Keyboard shortcuts: the keys for talking to Jarvis and dictating, held or hands-free (#349, #625).
 // The keys are recorded here, in the page; the server checks them and writes raccourcis.json, which the desktop host rereads.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -6,16 +6,14 @@
   const box = $("shortcuts-box");
   if (!box) return;
 
+  // The four shortcuts (#625), named as in the first-launch guide. The Assistant's Alt + Windows is gone: Ctrl + click on the sphere opens it.
   const ROWS = [
     { field: "dialog", name: "Parler à Jarvis", desc: "Maintiens les touches, parle, relâche : le Dialogue s'ouvre et Jarvis te répond.", canBeOff: true },
-    { field: "dialogfree", name: "Mains libres", desc: "Le Dialogue s'ouvre et Jarvis t'écoute sans que tu tiennes les touches. Un simple appui l'arrête.", canBeOff: true },
-    { field: "talk", name: "Dicter", desc: "Maintiens les touches et parle : le texte s'écrit dans le champ où tu es, dans une autre appli comme dans Jarvis (Focus, Assistant, Dialogue, note)." },
-    { field: "handsfree", name: "Dictée continue", desc: "Dicte en continu dans le champ où tu es, sans tenir les touches. Un simple appui l'arrête.", canBeOff: true },
-    { field: "assistant", name: "Assistant", desc: "Maintiens les touches et pose ta question : Jarvis regarde la fenêtre où tu es et te répond.", canBeOff: true,
-      note: "Une capture de cette fenêtre part avec ta question à l'IA de « Conversation et synthèses ». Elle n'est pas enregistrée. Jarvis refuse les gestionnaires de mots de passe et la navigation privée ; évite quand même une fenêtre qui montre des données sensibles." },
+    { field: "dialogfree", name: "Parler à Jarvis en mode mains libres", desc: "Le Dialogue s'ouvre et Jarvis t'écoute sans que tu tiennes les touches. Un simple appui l'arrête.", canBeOff: true },
+    { field: "talk", name: "Dictée", desc: "Maintiens les touches et parle : le texte s'écrit dans le champ où tu es, dans une autre appli comme dans Jarvis (Focus, Assistant, Dialogue, note)." },
+    { field: "handsfree", name: "Dictée en mode mains libres", desc: "Dicte en continu dans le champ où tu es, sans tenir les touches. Un simple appui l'arrête.", canBeOff: true },
   ];
-  // Wayland keeps the keys of the other apps to itself: they work in Jarvis's window only, without the assistant,
-  // which looks at another window (#177).
+  // Wayland keeps the keys of the other apps to itself: they work in Jarvis's window only (#177).
   const IN_JARVIS = {
     talk: "Maintiens les touches et parle : le texte s'écrit dans le champ de Jarvis où tu es (Focus, Dialogue, note).",
     handsfree: "Dicte en continu dans le champ de Jarvis où tu es, sans tenir les touches. Un simple appui l'arrête.",
@@ -31,7 +29,6 @@
     box.innerHTML = "";
     const inside = state.available === false;
     for (const r of ROWS) {
-      if (inside && r.field === "assistant") continue;
       const row = document.createElement("div");
       row.style.cssText = "margin: 10px 0";
       const head = document.createElement("div");
@@ -71,16 +68,12 @@
       desc.style.margin = "4px 0 0";
       desc.textContent = (inside && IN_JARVIS[r.field]) || r.desc;
       row.append(head, desc);
-      if (r.note) {
-        const note = document.createElement("p");
-        note.className = "muted small";
-        note.style.margin = "4px 0 0";
-        note.textContent = r.note;
-        row.append(note);
-      }
       box.append(row);
     }
+    for (const fn of listeners) fn();
   }
+  // The first-launch guide (welcome.js) shows the same shortcuts and records new keys through this file.
+  const listeners = new Set();
 
   async function load() {
     try {
@@ -285,4 +278,11 @@
   const sec = box.closest(".set-sec");
   if (sec) new MutationObserver(() => { if (!sec.hidden) load(); else stop(); }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
   load();
+  window.ShortcutsUi = {
+    ROWS, label, load,
+    state: () => state,
+    recording: () => (capture ? { field: capture.field, seen: capture.seen.slice() } : null),
+    record: start, cancel: stop, pause,
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
 })();

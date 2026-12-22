@@ -25,27 +25,19 @@ For voice it uses the dictation engine you chose (your system, or the AI service
 **Check the download**: every release publishes a [`SHA256SUMS.txt`](https://github.com/jarvis-la-suite/jarvis/releases/latest/download/SHA256SUMS.txt) file with the SHA-256 of each installer. Compare it with the one of your file: Windows, `certutil -hashfile Jarvis-Setup.exe SHA256`; Mac and Linux, `shasum -a 256 Jarvis-Setup.exe`. If they differ, the download is incomplete or corrupted: download again.
 
 ## First launch
-Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
-1. **Your language**: Jarvis picks your computer's language; change it here if needed. Its screens, voice, answers and notes follow.
-2. **Your AI**: choose where Jarvis's artificial intelligence runs. It does three things: understanding your voice, answering you and transcribing your meetings.
-   - **Free, with Google**: open the Google AI Studio keys page (link in the guide, https://aistudio.google.com/apikey), sign in with your Google account,
-     click **Create API key**, copy the key and paste it into Jarvis, then click **Check**. Jarvis asks Google whether the key works before saving it.
-   - **Private, on your computer**: your voice and your meetings stay at home. Jarvis looks at your computer's memory and free space and picks the right model; click **Download** and follow the progress bar.
-     To answer you: if Ollama already runs on your computer, Jarvis connects to it by itself. Otherwise, choose Gemini, Scaleway (in France) or **Connect Ollama** (editable address, **Test the connection** button).
-   - **Private, hosted in France**: a single key from Scaleway (data centres in Paris) or Mistral (servers in Europe), for all three uses. Pay as you go.
-   - **I already have a key**: Groq (free), OpenAI, Claude, Mistral, OpenRouter or any other OpenAI-compatible service.
-   - **Customise**: a different choice for dictation, conversation and meeting transcription.
+Open **Jarvis**: a Jarvis window opens with a short guide in six steps (five while your version has no live model).
+1. **Welcome**: Jarvis picks your computer's language; change it here if needed. Its screens, voice, answers and notes follow.
+2. **Conversation**: the model that answers you and summarizes your meetings. Without one, Jarvis shows "No model available" and the list of providers: pick one and paste its key (Google AI Studio is free: https://aistudio.google.com/apikey), or connect a Claude or ChatGPT subscription already signed in on your computer.
+3. **Voice**: the **To listen to you** list (the models that transcribe your voice and your meetings) and **To talk to you** (Jarvis's voice). On Windows and macOS, the **Dictate with the Windows/macOS tool** switch sends dictation, Dialogue and the Assistant through the system's speech recognition: free and offline. It is greyed out when the language isn't installed (a link opens the settings) and missing on Linux.
+4. **Live**: the model that writes while people talk, without waiting for the end, for your meetings and the Assistant.
+5. **Permissions**: turn on the **Microphone**; speak, the bar moves and Jarvis says it hears you. If access is denied, the guide says where to turn it back on. **Computer access** is optional and off at first: turn it on so Jarvis can open your apps and files, search the web or fill in a field, then choose what it may do without asking you ("Ask every time" at first).
+6. **Shortcuts**: the four keyboard shortcuts, each with what it does, an example and a key test. **Change the keys** picks other ones.
 
-   The **Where your data goes** box says, for each use, whether your data stays on your computer, goes to France or to Google.
-   A preset only shows up once your version of Jarvis can run it.
-   **Later** skips this step: Jarvis asks again in Settings > Artificial intelligence.
-3. **Your microphone**: click **Allow the microphone**, then **Allow** in the browser. Speak: the bar moves when Jarvis hears you.
-   If it doesn't, the guide says what to check (a blocked microphone, another app using it, no microphone found).
-4. **Voice test**: **Listen to Jarvis** plays its voice; **Talk** checks that Jarvis understands you.
+In each list, Jarvis tries the models in order: if the first one is down or has hit its limit, it moves on to the next by itself. **+ Add another model** adds one, **Install another provider** opens the list of providers. **Later** skips a step with no model: you'll find it in **Settings > Choix des modèles** (Model choice).
 
 Then click **Let's go!**. You can replay the guide from **Settings > General > Replay the getting-started guide**.
 
-Just after, a **mini-tutorial** of 5 short cards shows the main features once: talking to Jarvis, dictating anywhere, meeting notes (live transcription, summary and tasks), the calendar and focus mode, and connecting your tools (Slack, Teams, e-mail, Notion…). Use **Next** or the right and left arrow keys to move, **Skip** or Esc to close it. Replay it from **Settings > General > Replay the mini-tutorial**.
+Just after, a **mini-tutorial** of 3 short cards shows once: meeting notes (live transcription, summary and tasks), the calendar and focus mode, and connecting your tools (Slack, Teams, e-mail, Notion…). Use **Next** or the right and left arrow keys to move, **Skip** or Esc to close it. Replay it from **Settings > General > Replay the mini-tutorial**.
 On Windows, Jarvis grants its own microphone access; if Chrome still asks, choose **Allow on every visit** (not "Allow this time", or the question comes back).
 
 ## Everyday use
@@ -53,11 +45,11 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 
 | To… | Do… |
 |---|---|
-| Talk once | **Hold Ctrl + Space**, speak, then let go: Jarvis opens Dialog, listens, and answers when you let go. |
-| Continuous dictation | **Hold Ctrl and press Windows twice**, in another app or in Jarvis: the text is written phrase by phrase into the field you are in (app, open note, Focus, Dialog…), until you press Ctrl + Windows again. It never opens Dialog. You can type or correct while it listens: only a new Ctrl + Windows press stops it. While it is on, the small sphere turns green with a pulsing ring. |
-| Turn on hands-free mode | **Hold Ctrl and press Space twice**, from any window, or say "Jarvis" if you turned that on: Dialog opens and Jarvis keeps listening. |
+| Talk to Jarvis | **Hold Ctrl + Space**, speak, then let go: Jarvis opens Dialog, listens, and answers when you let go. |
+| Hands-free dictation | **Hold Ctrl and press Windows twice**, in another app or in Jarvis: the text is written phrase by phrase into the field you are in (app, open note, Focus, Dialog…), until you press Ctrl + Windows again. It never opens Dialog. You can type or correct while it listens: only a new Ctrl + Windows press stops it. While it is on, the small sphere turns green with a pulsing ring. |
+| Talk to Jarvis hands-free | **Hold Ctrl and press Space twice**, from any window, or say "Jarvis" if you turned that on: Dialog opens and Jarvis keeps listening. |
 | Turn off hands-free mode | **Ctrl + Space** (a single press). |
-| Turn off continuous dictation | **Ctrl + Windows** (a single press). |
+| Turn off hands-free dictation | **Ctrl + Windows** (a single press). |
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
 | Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Space to answer it). |
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
@@ -68,7 +60,6 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | Change the key or the voice | **Settings** button (gear) at the top right. |
 | Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
 | Dictate inside Jarvis | **Hold Ctrl + Windows** in a Jarvis field (Focus, Assistant, the Dialog bar…): the text is written there when you let go, without being sent. In Notes or Réunion, with a note open, it is inserted where the cursor is (or over the selected text). With no field to write in, Jarvis says so and does nothing. |
-| Ask about your window | **Hold Alt + Windows** in any app, ask your question, let go: Jarvis captures that window, opens and answers with what it sees in mind. |
 | Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
 | Answer length, AI model | **Sliders** button in the text bar. |
 
@@ -76,9 +67,8 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 - **Ton profil** (Your profile): who you are (first name, job, projects, family, habits…).
   - **Source du profil** (Profile source): instead of retyping your profile, point to a `.md`/`.txt` file on your computer or a web address (raw GitHub file, Gist, public page). Jarvis re-reads it (the file on every question, the page every 15 minutes, keeping the last version if it stops answering), caps it at 20,000 characters and adds it to your text. **Tester / Actualiser** (Test / Refresh) shows a preview, the size and the read time, or the error. Its content is sent to the AI with each question.
 - **Tes préférences** (Your preferences): how it should answer you.
-- **Intelligence artificielle** (AI): the same choices as in the getting-started guide (free with Google, private on your computer, private hosted in France, your own key, or one choice per use), with the "Where your data goes" summary. A ✓ marks the mode in use. Each note carries a badge saying where its audio was transcribed: locally, in France, in Europe or at Google.
-  - **Backup AIs and limits**, below: two ordered lists, one for the conversation and one for meeting transcription. Jarvis tries them in order and moves on to the next one when an AI is overloaded, out of quota, too slow to answer or at its daily limit. When an AI's quota is reached, the warning shows once, on that AI's card, rather than on each of its models. Free AIs are preset: add **Groq** or **OpenRouter** (its free `:free` models are ticked first), paste the key (**Get a key** opens the right page), and that's it.
-    Next to each key, **Daily limit** is the most requests Jarvis sends to it per day (reset at midnight; empty = no limit), with today's count, for example `312 / 1000`. **Models** lists what the service offers: tick the ones Jarvis may use, in the order it tries them (↑ moves one up). Each answer shows, in small print below it, the AI and model that wrote it (for example `Groq · openai/gpt-oss-120b`), and the conversation keeps it.
+- **Fournisseurs d'IA** (AI providers): one card per account, with its state (Available, Paid, Paused until…), today's usage and the lists it serves. **Change the key** and **Remove** are on the card; **Install another provider** adds one; **Set limits** caps the requests per day (reset at midnight; empty = no limit). The Windows (or macOS) card shows what the system already does: speech recognition for dictation, and its voice.
+- **Choix des modèles** (Model choice): three tabs, **Conversation** (the list and Jarvis's instructions), **Voix** (To listen to you, the language spoken in meetings, To talk to you with **Hear the voice**, the system dictation switch and the dictation clean-up instructions) and **Live** (the list and **Use live for**: My meetings, The Assistant). Drag the rows to sort a list; Jarvis moves on to the next model when one is overloaded, out of quota, too slow or at its limit. Each answer shows, in small print below it, the AI and model that wrote it (for example `Groq · openai/gpt-oss-120b`). The apps follow these lists: their settings keep only their instructions.
 - **Connectors** (Réglages > Connecteurs et outils, Connectors and tools): where Jarvis can send your notes. Four types: **E-mail**, **Notion**, **Slack** and **Webhook** (n8n, Make, Zapier…). You can add several of the same type, each with its own name (for example "Notion · Club A" and "Notion · Club B", "Slack · #management"): they are what a note's **Envoyer vers** (Send to) button offers.
   - At the top, the list of your connectors (**Aucun connecteur**, No connector, until you add one). Click a row to open all its settings at once; the small pencil that appears to the right of the name when you hover it renames the connector. Below, **Ajouter un connecteur** (Add a connector): the available types as cards, each with a **Connecter** (Connect) button. The layout is the same on wide and narrow screens. In a connector's settings: **Débrancher** (Disconnect), and depending on the type:
   - **E-mail**: your mailbox's outgoing server. Pick your provider in the list to prefill, enter your address and password, then **Envoyer un test** (Send a test). **Gmail** needs an "app password" (myaccount.google.com/apppasswords, with 2-step verification on), not your usual password. If your antivirus scans e-mails (Avast, AVG…), keep **STARTTLS, port 587**.
@@ -122,7 +112,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - On Windows, recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records. On a Mac or Linux, the Jarvis engine records (see [macOS and Linux](#macos-and-linux)).
 - **Live transcript**: each minute of audio is transcribed by the chosen engine (Gemini by default, your computer or an online service), telling apart "Moi" (your microphone) and the others. Gemini also tells each voice apart ("Interlocuteur 1", "Interlocuteur 2"…). The text appears 15 to 30 seconds after it was said (about a minute on a Mac or Linux), in the pill's panel (click the arrow). Consecutive chunks from the same person are grouped in one bubble. The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
 - **Live**: during a recording, the **Show live text** button at the top of the transcript panel cuts the audio into chunks of 5 to 10 seconds (10 seconds on a Mac or Linux): the text follows the conversation more closely. It makes more calls to the AI: if the AI can't keep up (too many chunks waiting, AI overloaded or limit reached), Jarvis goes back to the usual chunks by itself for the rest of the recording, and says so under the transcript. The choice is kept for the next meetings and also applies right away to the recording in progress.
-- **Meeting language**: Jarvis recognises the spoken language in each chunk, whatever the language of its interface (a meeting in English stays in English). For quiet or noisy passages, it uses the language that dominates the meeting. If detection gets it wrong, choose the language in **Settings > AI > Transcription > Meeting language**. The enhanced notes stay in Jarvis's language.
+- **Meeting language**: Jarvis recognises the spoken language in each chunk, whatever the language of its interface (a meeting in English stays in English). For quiet or noisy passages, it uses the language that dominates the meeting. If detection gets it wrong, choose the language in **Settings > Choix des modèles > Voix > Langue parlée en réunion** (Model choice > Voice > Language spoken in meetings). The enhanced notes stay in Jarvis's language.
 - **If transcription gets stuck** (free limit or credit used up, wrong key, engine down): an orange banner appears at the top, in Dialogue and in Réunion, with the reason, the number of chunks waiting, then **Ouvrir les réglages de l'IA** (Open AI settings) and **Réessayer les morceaux en échec** (Retry the failed chunks) below it. It is the only message: the transcript doesn't repeat it. The audio of those minutes is kept, never deleted before it is transcribed, and a marker "⚠ 2 min non transcrite" shows where each missing passage is (consecutive chunks make a single marker). After fixing the key or the credit, click retry: the text replaces the markers, without restarting the meeting. The enhanced notes are only written once nothing is missing.
 - Questions asked from a note use the transcript too.
 - Hover a transcript block: the small bin removes it (two clicks to confirm).
@@ -170,7 +160,7 @@ The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep
 
 **Change the shortcuts**: Settings > Voix (Voice) > Keyboard shortcuts. Click a shortcut, press the keys you want and let go; for a double press (like Ctrl + Windows + Windows), keep the other keys down and press the last one twice. Jarvis refuses a combination another shortcut already uses, or one that would get in the way of typing (Ctrl + C, a lone letter…). **Default** restores the original keys, **Turn off** disables the shortcut (except **Dicter**). The change works at once, without restarting. Shortcuts are kept in `raccourcis.json`. Jarvis's help texts still name the original shortcuts.
 
-**The assistant (Alt + Windows)**: the capture is only the window you are in (or, if that is Jarvis, the last one you used), taken when you press the keys. It goes with your question to the "Conversation and summaries" AI, which must read images (Gemini, Claude, GPT-4o…): otherwise Jarvis says so. It is never saved, and is forgotten if you say nothing. Jarvis refuses password managers (KeePass, Bitwarden, 1Password…) and private browsing, as for "Read the screen".
+**The assistant**: the capture is only the window you are in (or, if that is Jarvis, the last one you used), taken when you press the keys. It goes with your question to the "Conversation and summaries" AI, which must read images (Gemini, Claude, GPT-4o…): otherwise Jarvis says so. It is never saved, and is forgotten if you say nothing. Jarvis refuses password managers (KeePass, Bitwarden, 1Password…) and private browsing, as for "Read the screen".
 
 ## Dictionary
 The **Dictionary** button (the book, at the bottom of the right-hand panel opened by the gear, just above **Settings**) has two parts:
@@ -216,7 +206,7 @@ Everything is in **Settings > Connectors and tools > MCP servers (plugins)**:
 ## My computer
 The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
 When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.
-If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Artificial intelligence**.
+If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Fournisseurs d'IA**.
 Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings, and **Dictionary**, just above it, opens the dictionary.
 
 **Statistics**, under the gauges: four figures, kept on your computer only: words dictated, words per minute (dictation speed), total meeting time, and exchanges in Dialogue.
@@ -325,7 +315,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 | Call Jarvis by name | The microphone's sound, while the window is open (paused while a meeting is recorded) | Always Google, to spot the word "Jarvis" | Leave the option unticked (Settings > Voice) |
 | Chat, improved notes, questions about a note, suggested tasks | Your question with your profile, preferences, memories, appointments for the next 7 days and parts of your notes; for a summary, your notes and the transcript | The chosen AI: **Gemini (Google)** by default. Nothing leaves your computer **only with Ollama**, an AI on your computer | Ollama (Jarvis connects on its own if it is already running; otherwise **Connect Ollama**), Scaleway (France), Mistral (Europe), Groq, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (for example Infomaniak, hosted in Switzerland) |
 | Read the screen | A capture of the last window you used | The chosen AI | Don't ask on a window showing passwords or sensitive data |
-| Assistant shortcut (Alt + Windows) | A capture of the window you are in, with your question | The chosen AI | Turn it off in Settings > Voix, or don't use it on a sensitive window |
+| Assistant | A capture of the window you are in, with your question | The chosen AI | Don't use it on a sensitive window |
 | Meeting transcription | The audio, one minute at a time, deleted from your computer as soon as it is transcribed | Your choice: **Gemini (Google)** by default, **your computer** (nothing leaves it), or the chosen service (Scaleway, Mistral, OpenAI…). Each note's badge says where its audio was transcribed | The transcription engine |
 | Installing the local engine | Nothing about you: Jarvis downloads the transcription engine and its model once | GitHub (whisper.cpp) and Hugging Face (the model) | Don't pick **Private, on your computer** |
 | Calendar | Nothing: Jarvis reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |
@@ -335,7 +325,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 
 Keep in mind:
 - **Private, on your computer** keeps your dictation and meetings on your machine. Chat and summaries stay there only with Ollama: if you pick Gemini or Scaleway to answer you, they go there.
-- **Models on this PC** (Settings > Artificial intelligence): download, delete and try models without a terminal, Whisper for voice, Ollama for conversation. Jarvis recommends some for your computer's memory and takes a Hugging Face address. On Windows, **Install Ollama** downloads the official installer (2 GB) and opens it only if its signature is Ollama's. A meeting too long for the model is read in several parts: slower, but its start counts as much as its end.
+- **Models on this PC** (Settings > Fournisseurs d'IA): download, delete and try models without a terminal, Whisper for voice, Ollama for conversation. Jarvis recommends some for your computer's memory and takes a Hugging Face address. On Windows, **Install Ollama** downloads the official installer (2 GB) and opens it only if its signature is Ollama's. A meeting too long for the model is read in several parts: slower, but its start counts as much as its end.
 - Your key is private: do not share `MES_CLES.txt`.
 - With the free key, Google may use your exchanges with Gemini, meeting audio included, to improve its products. For very sensitive topics, pick a private mode, use a paid key, or don't record.
 - Hands-free mode and Call Jarvis by name always go through Chrome's speech recognition, at Google: avoid saying very sensitive information.

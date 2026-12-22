@@ -665,74 +665,91 @@
   <div id="welcome" class="modal" hidden>
     <div class="modal-box wel-box" role="dialog" aria-modal="true" aria-labelledby="wel-title-lang" aria-describedby="wel-count">
       <button type="button" id="wel-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <ol class="wel-dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+      <ol class="wel-dots" aria-hidden="true"></ol>
       <p id="wel-count" class="sr-only" role="status"></p>
 
       <section class="wel-step" data-step="lang" hidden>
         <h2 id="wel-title-lang" tabindex="-1">Bienvenue !</h2>
-        <p class="muted">Cinq petites étapes et Jarvis est prêt à te répondre.</p>
-        <p id="wel-browser" class="wel-alert" hidden></p>
-        <a id="wel-chrome" class="pill-btn" href="https://www.google.com/chrome/" target="_blank" rel="noopener" hidden>Télécharger Google Chrome</a>
-        <h3>Ta langue</h3>
-        <div class="row"><select id="wel-lang" data-noi18n aria-label="Langue"></select></div>
-        <div class="modal-foot"><button type="button" class="pill-btn primary" data-go="ai">Continuer</button></div>
+        <p class="muted" id="wel-lead-lang">Six petites étapes et Jarvis est prêt à te répondre.</p>
+        <div class="wel-lang-row"><label for="wel-lang">Ta langue</label><select id="wel-lang" data-noi18n></select></div>
+        <div class="modal-foot"><button type="button" class="pill-btn primary" data-next>Continuer</button></div>
       </section>
 
-      <section class="wel-step" data-step="ai" hidden>
-        <h2 id="wel-title-ai" tabindex="-1">Ajoute ta première IA</h2>
-        <div id="wel-ai"></div>
-        <div id="wel-try-offer" class="wel-trouve">
-          <p class="titre">Pas envie de brancher une IA tout de suite ?</p>
-          <p>Tu peux déjà dicter une phrase sans compte ni clé, avec la reconnaissance vocale de Chrome.</p>
-          <div class="actions"><button type="button" class="pill-btn" data-go="try">Essayer la dictée</button></div>
-        </div>
+      <section class="wel-step" data-step="chat" hidden>
+        <div class="wel-head"><h2 id="wel-title-chat" tabindex="-1">Conversation</h2><span class="wel-caps" data-caps="chat"></span></div>
+        <p class="muted">Le modèle qui te répond et résume tes réunions.</p>
+        <div class="wel-ai" data-view="chat"></div>
         <div class="modal-foot wel-foot">
-          <button type="button" class="link-btn" data-go="lang">← Retour</button>
-          <button type="button" class="link-btn" data-go="mic">Plus tard</button>
-          <button type="button" id="wel-ai-next" class="pill-btn primary" data-go="mic" disabled>Continuer</button>
-        </div>
-      </section>
-
-      <section class="wel-step" data-step="try" hidden>
-        <h2 id="wel-title-try" tabindex="-1">Essaie tout de suite</h2>
-        <p class="muted">Aucun compte, aucune clé : clique, puis dicte une phrase. La reconnaissance vocale de Chrome écrit ce qu'elle entend, sur ton ordinateur.</p>
-        <p id="wel-try-browser" class="wel-alert" hidden></p>
-        <div class="row"><button type="button" id="wel-try-btn" class="pill-btn primary">Dicter une phrase</button></div>
-        <p id="wel-try-msg" class="muted"></p>
-        <p id="wel-try-text" class="wel-said" data-noi18n></p>
-        <p class="muted">Tu brancheras une IA quand tu veux (clé, abonnement, Ollama ou Whisper sur ce PC) dans Réglages > Intelligence artificielle : elle corrigera aussi le texte dicté.</p>
-        <div class="modal-foot wel-foot">
-          <button type="button" class="link-btn" data-go="ai">← Retour</button>
-          <button type="button" class="pill-btn primary" data-go="mic">Continuer</button>
-        </div>
-      </section>
-
-      <section class="wel-step" data-step="mic" hidden>
-        <h2 id="wel-title-mic" tabindex="-1">Ton micro</h2>
-        <p class="muted">Pour t'entendre, Jarvis a besoin de ton micro. Ton navigateur va te demander la permission : clique sur « Autoriser ».</p>
-        <div class="row"><button type="button" id="wel-mic-btn" class="pill-btn primary">Autoriser le micro</button></div>
-        <div class="wel-meter" aria-hidden="true"><span id="wel-meter-bar"></span></div>
-        <p id="wel-mic-msg" class="muted"></p>
-        <div class="modal-foot wel-foot">
-          <button type="button" class="link-btn" data-go="try">← Retour</button>
-          <button type="button" class="link-btn" data-go="voice">Passer</button>
-          <button type="button" id="wel-mic-next" class="pill-btn primary" data-go="voice" disabled>Continuer</button>
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
         </div>
       </section>
 
       <section class="wel-step" data-step="voice" hidden>
-        <h2 id="wel-title-voice" tabindex="-1">Essai de la voix</h2>
-        <p class="muted">1. Écoute Jarvis. Tu ne l'entends pas ? Monte le son de ton ordinateur.</p>
-        <div class="row"><button type="button" id="wel-hear" class="pill-btn">Écouter Jarvis</button></div>
-        <p id="wel-voices" class="warn" hidden></p>
-        <p class="muted">2. Parle-lui : clique, puis dis une phrase.</p>
-        <div class="row"><button type="button" id="wel-talk" class="pill-btn">Parler</button></div>
-        <p id="wel-talk-msg" class="muted"></p>
-        <p id="wel-said" class="wel-said" data-noi18n></p>
-        <p class="muted">C'est prêt ! Pour parler à Jarvis, clique sur la sphère.</p>
-        <p id="wel-hotkey" class="muted" hidden>Tu peux aussi maintenir Ctrl + Espace, depuis n'importe quelle fenêtre.</p>
+        <div class="wel-head"><h2 id="wel-title-voice" tabindex="-1">Voix</h2><span class="wel-caps" data-caps="voice"></span></div>
+        <p class="muted">Les modèles qui t'écoutent et ceux qui te parlent.</p>
+        <div class="wel-ai" data-view="voice"></div>
         <div class="modal-foot wel-foot">
-          <button type="button" class="link-btn" data-go="mic">← Retour</button>
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="live" hidden>
+        <div class="wel-head"><h2 id="wel-title-live" tabindex="-1">Live</h2><span class="wel-caps" data-caps="live"></span></div>
+        <p class="muted">Le modèle qui écrit pendant que tu parles, sans attendre la fin : en réunion, et quand tu parles à l'Assistant. Sans live, le texte arrive par morceaux.</p>
+        <div class="wel-ai" data-view="live"></div>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="perm" hidden>
+        <h2 id="wel-title-perm" tabindex="-1">Autorisations</h2>
+        <p class="muted">Ce que Jarvis peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.</p>
+        <div class="ai-perm">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
+          <div class="ai-perm-body">
+            <strong>Micro</strong>
+            <p class="muted small">Pour t'entendre quand tu parles, dictes ou enregistres une réunion.</p>
+            <div id="wel-mic-box" class="wel-sound" hidden>
+              <div class="wel-meter" aria-hidden="true"><span id="wel-meter-bar"></span></div>
+              <p id="wel-mic-msg" class="muted small" role="status"></p>
+            </div>
+          </div>
+          <div class="ai-perm-act"><button type="button" id="wel-mic" class="ai-switch" role="switch" aria-checked="false" aria-label="Micro"></button></div>
+        </div>
+        <div class="ai-perm" id="wel-pc-row">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          <div class="ai-perm-body">
+            <strong>Accès à l'ordinateur</strong> <span class="muted small">· facultatif</span>
+            <p class="muted small">Pour ouvrir tes applis et tes fichiers, chercher sur le web ou remplir un champ à ta place.</p>
+            <div id="wel-pc-box" class="wel-sound" hidden>
+              <label for="wel-pc-mode" class="wel-mode-label">Ce que Jarvis peut faire sans te demander</label>
+              <select id="wel-pc-mode" aria-describedby="wel-pc-desc"></select>
+              <p id="wel-pc-desc" class="muted small"></p>
+            </div>
+            <p id="wel-pc-msg" class="warn small" hidden></p>
+          </div>
+          <div class="ai-perm-act"><button type="button" id="wel-pc" class="ai-switch" role="switch" aria-checked="false" aria-label="Accès à l'ordinateur"></button></div>
+        </div>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="pill-btn primary" data-next>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="keys" hidden>
+        <h2 id="wel-title-keys" tabindex="-1">Raccourcis</h2>
+        <p class="muted" id="wel-keys-lead">Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.</p>
+        <ul class="wel-keys" id="wel-keys"></ul>
+        <p class="muted small">Tu les retrouveras dans Réglages > Voix > Raccourcis clavier.</p>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
           <button type="button" id="wel-finish" class="pill-btn primary">C'est parti !</button>
         </div>
       </section>
@@ -748,7 +765,8 @@
         <button type="button" data-sec="profil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil et mémoire</span></button>
         <button type="button" data-sec="voix"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span>Voix</span></button>
         <button type="button" data-sec="focus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mode focus</span></button>
-        <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Intelligence artificielle</span></button>
+        <button type="button" data-sec="fournisseurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Fournisseurs d'IA</span></button>
+        <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Choix des modèles</span></button>
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
         <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Services</span></button>
         <button type="button" data-sec="harnais"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Dossier des outils de code</span></button>
@@ -870,10 +888,14 @@
         <span id="set-focus-msg" class="ok-msg" role="status"></span>
       </div>
       </section>
-      <section class="set-sec" data-sec="ia" hidden>
-      <h3>Intelligence artificielle</h3>
-      <div id="set-ai"></div>
+      <section class="set-sec" data-sec="fournisseurs" hidden>
+      <h3>Fournisseurs d'IA</h3>
+      <div id="set-providers"></div>
       <details class="more more-block" id="set-local-box"><summary>Modèles sur ce PC</summary><div id="set-local-models" class="ai-flow"></div></details>
+      </section>
+      <section class="set-sec" data-sec="ia" hidden>
+      <h3>Choix des modèles</h3>
+      <div id="set-ai"></div>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
       <h3>Agenda Google</h3>
