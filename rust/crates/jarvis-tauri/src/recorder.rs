@@ -287,6 +287,13 @@ fn post(client: &reqwest::Client, port: u16, path: &str, body: Value) {
     });
 }
 
+/// Without any recorder for a track, how to get one.
+fn track_error(track: &Option<Capture>) -> String {
+    track
+        .as_ref()
+        .map_or_else(jarvis_core::recorder::unavailable_message, Capture::error)
+}
+
 async fn send_status(client: &reqwest::Client, port: u16) {
     let body = {
         let g = lock();
@@ -299,8 +306,8 @@ async fn send_status(client: &reqwest::Client, port: u16) {
             "mic": round3(s.mic.as_ref().map(|m| m.level()).unwrap_or(0.0)),
             "sys": round3(s.sys.as_ref().map(|m| m.level()).unwrap_or(0.0)),
             "elapsed": round1(elapsed(s)),
-            "micError": s.mic.as_ref().map(|m| m.error()).unwrap_or_default(),
-            "sysError": s.sys.as_ref().map(|m| m.error()).unwrap_or_default(),
+            "micError": track_error(&s.mic),
+            "sysError": track_error(&s.sys),
         })
     };
     post(client, port, "/api/recorder/status", body);
@@ -318,8 +325,8 @@ async fn send_status_stopped(client: &reqwest::Client, port: u16) {
             "mic": 0.0,
             "sys": 0.0,
             "elapsed": round1(elapsed(s)),
-            "micError": s.mic.as_ref().map(|m| m.error()).unwrap_or_default(),
-            "sysError": s.sys.as_ref().map(|m| m.error()).unwrap_or_default(),
+            "micError": track_error(&s.mic),
+            "sysError": track_error(&s.sys),
         })
     };
     post(client, port, "/api/recorder/status", body);
