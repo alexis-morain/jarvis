@@ -121,9 +121,11 @@ fn info(h: Win) -> Option<Info> {
     if h.0 <= 0 {
         return None;
     }
-    let mut list = infos(kCGWindowListOptionIncludingWindow, h.0 as u32);
-    list.retain(|i| i.id == h.0);
-    list.pop()
+    let find = |list: Vec<Info>| list.into_iter().find(|i| i.id == h.0);
+    // this short query leaves out minimised windows and those of another Space, which
+    // `windows()` lists and `activate` brings back: look them up in the full list then
+    find(infos(kCGWindowListOptionIncludingWindow, h.0 as u32))
+        .or_else(|| find(infos(kCGWindowListOptionAll, kCGNullWindowID)))
 }
 
 /// The ordinary windows on screen, the one on top first; not the specks some apps keep there.
