@@ -23,7 +23,7 @@ if (-not (Test-Path $run)) { New-Item $run | Out-Null }
 Set-ItemProperty $run "Jarvis" "`"$env:LOCALAPPDATA\Jarvis\Jarvis.exe`" --tray"
 
 Install "dist\Nemos-Desktop-Setup.exe"
-$exe = "$env:LOCALAPPDATA\Nemos Desktop\Nemos.exe"
+$exe = "$env:LOCALAPPDATA\Nemos\Nemos.exe"
 Check (Test-Path $exe) "Nemos Desktop is installed"
 Check (Test-Path "$uninstall\Nemos Desktop") "Windows lists Nemos Desktop"
 Check (-not (Test-Path "$uninstall\Jarvis")) "Windows no longer lists Jarvis"

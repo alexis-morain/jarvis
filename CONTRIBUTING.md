@@ -7,8 +7,8 @@ What to work on next: [ROADMAP.md](ROADMAP.md). Roles, decisions and the path to
 ## How Nemos works
 
 Nemos was called Jarvis up to 1.63. Some technical names stay: the crates (`jarvis-*`), the `JARVIS_*` variables, the
-`X-Jarvis` header, the agent id `jarvis`, the bundle identifier and the data folder (`%APPDATA%\Jarvis`), which the
-notes, the keys and the harnesses' links of every installed version depend on. Changing them needs a migration.
+`X-Jarvis` header, the agent id `jarvis` and the bundle identifier. Changing them needs a migration. The data folder
+(`%APPDATA%\Jarvis` up to 1.64) is renamed to `%APPDATA%\Nemos` at the first start (`renamed` in `jarvis-tauri/src/main.rs`).
 
 Nemos has no dependencies to install: a desktop app (Tauri v2) that embeds a Rust server and shows
 the page of [public/](public/) in the system webview (WebView2, WKWebView, WebKitGTK). No Node.js, no
@@ -89,7 +89,7 @@ flowchart LR
 
 ### Where data lives
 
-The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/Application Support/Jarvis/data` (macOS) or `~/.local/share/jarvis/data` (Linux); in dev mode, next to the binary (git-ignored).
+The installed app keeps everything in `%APPDATA%\Nemos` (Windows), `~/Library/Application Support/Nemos/data` (macOS) or `~/.local/share/nemos/data` (Linux); in dev mode, next to the binary (git-ignored).
 
 | File | Content |
 |---|---|

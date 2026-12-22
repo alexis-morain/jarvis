@@ -15,7 +15,7 @@ For voice it uses the dictation engine you chose (your system, or the AI service
 1. Download **[`Nemos-Desktop-Setup.exe`](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Setup.exe)**, then double-click it.
    - If Windows says "Windows protected your PC": **More info** > **Run anyway**.
    - If your antivirus (Avast…) complains: the program is home-made and not signed. Allow it.
-   - If the installer says "Access denied" or your antivirus scans or quarantines Nemos (Avast: CyberCapture, `IDP.ALEXA.54`): it's a false positive. The install has usually worked; wait for the scan to end (a minute or two), then open Nemos from the Start menu. If it was quarantined, restore it from the antivirus, add an exception for `%LOCALAPPDATA%\Nemos Desktop`, then run `Nemos-Desktop-Setup.exe` again.
+   - If the installer says "Access denied" or your antivirus scans or quarantines Nemos (Avast: CyberCapture, `IDP.ALEXA.54`): it's a false positive. The install has usually worked; wait for the scan to end (a minute or two), then open Nemos from the Start menu. If it was quarantined, restore it from the antivirus, add an exception for `%LOCALAPPDATA%\Nemos`, then run `Nemos-Desktop-Setup.exe` again.
 2. Click **Install**. Nemos installs for you only, without administrator rights.
 3. Nemos appears on the **desktop** and in the **Start menu**.
 
@@ -92,7 +92,7 @@ Nemos starts with Windows and waits quietly (icon next to the clock).
   - **Correcting a skill**: if Nemos was following a skill or a know-how and you tell it that it is wrong, it suggests correcting its text, with before and after on the card. **Previous version**, in the list of skills or know-how, goes back to the text as it was (and the other way round).
   - After reading a meeting, a web page, your window or an MCP server, nothing is remembered without a card that names the source.
 
-This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it (see [Where your data goes](#where-your-data-goes)).
+This information is saved on your PC (`%APPDATA%\Nemos`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it (see [Where your data goes](#where-your-data-goes)).
 
 **The small sphere**: when you close the window, a small sphere appears at the bottom right of the screen, always on top of your windows (except over a full-screen video, game or presentation).
 - Click it to reopen Nemos, drag it to move it (its position is remembered).
@@ -169,7 +169,7 @@ The **Dictionary** button (the book, at the bottom of the right-hand panel opene
 - **Words to recognise**: names, tools and acronyms Nemos must always spell right. They are added to the instructions sent to the transcription engine, for dictation and for meetings (one word per line).
 - **Text shortcuts**: what you should never have to say twice. Pick a trigger word (for example "my link") and the text to write (a URL, an intro, a signature, a prompt). When you dictate and say the trigger, Nemos writes the saved text instead. Case, accents and punctuation do not matter, and a longer trigger wins over a shorter one. Nothing is replaced in meeting transcripts or in the dialog with Nemos.
 
-Both are saved in `%APPDATA%\Jarvis\dictionnaire.json`, on your computer.
+Both are saved in `%APPDATA%\Nemos\dictionnaire.json`, on your computer.
 
 ## Computer control
 Nemos can **act on your computer**, but only once you turn it on: **Settings > Computer control** (off by default).
@@ -189,7 +189,7 @@ Nemos can **act on your computer**, but only once you turn it on: **Settings > C
 **Always allow**: on a proposal to open or download, tick the box to stop confirming that kind of action on that target (that app, site or folder). The list is in the settings, where you can remove everything. Never for the keyboard, printing, sequences or anything coming from a web page.
 **Safeguards**: only your allowed apps and folders are reachable; never a free command (command prompt, PowerShell), installation, password or payment; Nemos refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
 **Emergency stop**: **Ctrl + Alt + Esc**, the **Stop** button of the orange banner shown during an action, or saying "stop Nemos".
-**Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Jarvis\actions.log`; **Show the log** in the settings.
+**Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Nemos\actions.log`; **Show the log** in the settings.
 **Activity**: the button at the bottom of the home page shows what Nemos and the agents did in the last 90 days (computer, files, commands, web, MCP tools, sends), who did it, on what, and whether you had approved it. The content of messages and the keys are never there.
 On Mac and Linux, some of these actions have limits: see [macOS and Linux](#macos-and-linux).
 
@@ -236,19 +236,19 @@ Nemos asks whether you also want to erase your key and your conversations.
 ## Where things are
 | What | Where |
 |---|---|
-| The app | `%LOCALAPPDATA%\Nemos Desktop` |
-| Your key and saved conversations | `%APPDATA%\Jarvis` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
-| Your meeting notes | `%APPDATA%\Jarvis\reunions` by default (one folder per note). To see or change it: **Settings > Data and backup > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
-| Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
-| Your dictionary (words and text shortcuts) | `%APPDATA%\Jarvis\dictionnaire.json` |
-| Your summary templates, tools and connectors | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
-| Your MCP servers (plugins) | `%APPDATA%\Jarvis\mcp.json` (their environment variables and headers are in `MES_CLES.txt`) |
-| Local transcription (whisper.cpp and its model) | `%APPDATA%\Jarvis\whisper` (75 MB to 1.5 GB depending on the model chosen) |
-| The driven browser's profile | `%APPDATA%\Jarvis\navigateur-pilote` |
+| The app | `%LOCALAPPDATA%\Nemos` |
+| Your key and saved conversations | `%APPDATA%\Nemos` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
+| Your meeting notes | `%APPDATA%\Nemos\reunions` by default (one folder per note). To see or change it: **Settings > Data and backup > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
+| Your focus sessions | `%APPDATA%\Nemos\focus.json` |
+| Your dictionary (words and text shortcuts) | `%APPDATA%\Nemos\dictionnaire.json` |
+| Your summary templates, tools and connectors | `%APPDATA%\Nemos\modeles-synthese.json`, `%APPDATA%\Nemos\outils.json`, `%APPDATA%\Nemos\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
+| Your MCP servers (plugins) | `%APPDATA%\Nemos\mcp.json` (their environment variables and headers are in `MES_CLES.txt`) |
+| Local transcription (whisper.cpp and its model) | `%APPDATA%\Nemos\whisper` (75 MB to 1.5 GB depending on the model chosen) |
+| The driven browser's profile | `%APPDATA%\Nemos\navigateur-pilote` |
 
 **Disk space**: **Settings > Data and backup > Disk space > Calculate the space used** shows the room taken by each category above. Meeting audio is deleted once transcribed, and `jarvis.log` is emptied past 500 KB. Each one-click update downloads an installer of about 40 MB into Windows' temporary folder: Nemos deletes the old ones at every start (and the **Delete the old installers** button does it right away).
 
-**Back up and restore**: **Settings > Data and backup > Back up** downloads a single `.zip` file with your meetings, conversations, memories, agents, skills, know-how, dictionary, connectors and settings. Tick **Include my keys and accesses** to add your API keys, MCP servers, connector passwords and calendar address: the file must then stay private. **Restore…** shows the date and the content before you confirm, backs up the current state in `%APPDATA%\Jarvis\sauvegardes` (the last 3), then restarts Nemos. Settings, memories and agents are replaced; meetings and conversations are added to those of the computer. The file moves from one system to another; allowed folders and programs that don't exist on the new computer are left aside. Not included: local models, logs, the driven browser and the code tools' folder (Claude Code, Codex… have their own sign-ins).
+**Back up and restore**: **Settings > Data and backup > Back up** downloads a single `.zip` file with your meetings, conversations, memories, agents, skills, know-how, dictionary, connectors and settings. Tick **Include my keys and accesses** to add your API keys, MCP servers, connector passwords and calendar address: the file must then stay private. **Restore…** shows the date and the content before you confirm, backs up the current state in `%APPDATA%\Nemos\sauvegardes` (the last 3), then restarts Nemos. Settings, memories and agents are replaced; meetings and conversations are added to those of the computer. The file moves from one system to another; allowed folders and programs that don't exist on the new computer are left aside. Not included: local models, logs, the driven browser and the code tools' folder (Claude Code, Codex… have their own sign-ins).
 
 ## Troubleshooting
 | Message | Solution |
@@ -301,7 +301,7 @@ To update, install the new version the same way: your key and notes are kept. Th
 | What | macOS | Linux |
 |---|---|---|
 | The app | `/Applications/Nemos Desktop.app` | `nemos-desktop` package |
-| Your key, conversations, notes, log | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
+| Your key, conversations, notes, log | `~/Library/Application Support/Nemos/data` | `~/.local/share/nemos/data` |
 | The command | `/Applications/Nemos Desktop.app/Contents/MacOS/Nemos` | `Nemos` |
 
 ## For developers
