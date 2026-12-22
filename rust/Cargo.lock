@@ -861,7 +861,7 @@ dependencies = [
 
 [[package]]
 name = "nemos-core"
-version = "1.65.0"
+version = "1.65.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -888,7 +888,7 @@ dependencies = [
 
 [[package]]
 name = "nemos-http"
-version = "1.65.0"
+version = "1.65.1"
 dependencies = [
  "axum",
  "chrono",
@@ -904,7 +904,7 @@ dependencies = [
 
 [[package]]
 name = "nemos-server"
-version = "1.65.0"
+version = "1.65.1"
 dependencies = [
  "axum",
  "nemos-core",
