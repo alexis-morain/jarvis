@@ -53,7 +53,7 @@ La variable CSS proposée remplace les points par des tirets.
 | `fond.accent-doux` | violet.150 | #EFE8FF | `--soft`, `#f1edfc` | `--fond-accent-doux` |
 | `fond.neutre` | gris.100 | #F4F2F8 | `--lav-2` | `--fond-neutre` |
 | `fond.bulle-utilisateur` | violet.100 | #F3EFFF | `.msg.user` | `--fond-bulle-utilisateur` |
-| `fond.bulle-jarvis` | gris.100 | #F4F2F8 | `.msg.jarvis` | `--fond-bulle-jarvis` |
+| `fond.bulle-nemos` | gris.100 | #F4F2F8 | `.msg.nemos` | `--fond-bulle-nemos` |
 | `fond.champ-creux` | gris.100 | #F4F2F8 | champ de recherche | `--fond-champ-creux` |
 | `fond.creux` | encre-voile | rgba(40,30,80,.06) | fonds en creux | `--fond-creux` |
 | `fond.voile-modale` | encre-voile-25 | rgba(42,33,64,.25) | `.modal` (voile derrière les modales) | `--fond-voile-modale` |
@@ -156,7 +156,7 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | `typo.legende` | 12 | légendes |
 | `typo.etiquette` | 12 semi-gras, majuscules | titres de liste (`.day`) |
 | `typo.touche` | 12 | `kbd` |
-| `typo.marque` | 16, très espacé, majuscules | logo JARVIS |
+| `typo.marque` | 16, très espacé, majuscules | logo NEMOS |
 | `typo.ligne-titre` | 16 medium | titre d'une ligne de liste |
 | `typo.heure` | 16 semi-gras | heures (transcription) |
 | `typo.transcription` | 15 | texte de la transcription |

@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$app = Join-Path $root "rust\crates\jarvis-tauri"
+$app = Join-Path $root "rust\crates\nemos-tauri"
 
 Push-Location $app
 try {

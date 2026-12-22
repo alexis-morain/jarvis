@@ -4,7 +4,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-cd "$ROOT/rust/crates/jarvis-tauri"
+cd "$ROOT/rust/crates/nemos-tauri"
 
 # the prebuilt CLI: compiling it with cargo install takes 8 minutes (#620)
 tauri() { npx --yes "@tauri-apps/cli@2" "$@"; }
@@ -15,7 +15,7 @@ case "$(uname -s)" in
     # ad-hoc without a certificate: macOS ties the microphone's permission to a signed app
     [ -n "${APPLE_SIGNING_IDENTITY:-}" ] || export APPLE_SIGNING_IDENTITY=-
     # tauri.macos.conf.json puts it next to the program in Nemos Desktop.app
-    sh "$ROOT/installer/macos/build-audio.sh" "$ROOT/dist/jarvis-audio"
+    sh "$ROOT/installer/macos/build-audio.sh" "$ROOT/dist/nemos-audio"
     tauri build --bundles dmg
     cp target/release/bundle/dmg/*.dmg "$ROOT/dist/Nemos-Desktop-macOS.dmg"
     echo "Installer: dist/Nemos-Desktop-macOS.dmg"

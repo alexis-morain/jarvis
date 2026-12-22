@@ -9,7 +9,7 @@
   const NO_SERVER = "Impossible de joindre le moteur de Nemos.";
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json", "X-Jarvis": "1" } : { "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json", "X-Nemos": "1" } : { "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       const data = await r.json().catch(() => ({}));
       if (!r.ok && !data.error) data.error = r.status === 404 ? "Cette version de Nemos ne connaît pas encore ce réglage." : NO_SERVER;
       return data;

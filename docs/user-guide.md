@@ -175,7 +175,7 @@ Both are saved in `%APPDATA%\Nemos\dictionnaire.json`, on your computer.
 Nemos can **act on your computer**, but only once you turn it on: **Settings > Computer control** (off by default).
 - **Open** an app from your list ("open the spreadsheet"), a folder or a file from your allowed folders, or a website.
 - **Search the web** ("find the manual of washing machine X"): Google by default (the search goes through your Gemini key), or DuckDuckGo, or Brave Search (`BRAVE_API_KEY` in `MES_CLES.txt`). Nemos reads the results and answers with the links; it can also read a page.
-- **Download** a document (PDF, Word, Excel, images… never a program) into `Documents\Jarvis\Téléchargements`, 50 MB at most; Windows marks it as coming from the Internet.
+- **Download** a document (PDF, Word, Excel, images… never a program) into `Documents\Nemos\Téléchargements`, 50 MB at most; Windows marks it as coming from the Internet.
 - **Print** a document from your allowed folders, on the default printer or the one you name, 1 to 5 copies. Printing goes through the app that opens that kind of file: if it can't print directly, Nemos tells you.
 - **Read the active window** or the **clipboard** (text only) and send it to the AI to answer you.
 - **Keyboard and clicks** in an app from your list: type a text, press a key from a closed list (Ctrl + S, Tab, Enter…), scroll, click a button or fill a field by its name.
@@ -237,7 +237,7 @@ Nemos asks whether you also want to erase your key and your conversations.
 | What | Where |
 |---|---|
 | The app | `%LOCALAPPDATA%\Nemos` |
-| Your key and saved conversations | `%APPDATA%\Nemos` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
+| Your key and saved conversations | `%APPDATA%\Nemos` (`MES_CLES.txt` file, `sessions` folder, `nemos.log` log) |
 | Your meeting notes | `%APPDATA%\Nemos\reunions` by default (one folder per note). To see or change it: **Settings > Data and backup > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
 | Your focus sessions | `%APPDATA%\Nemos\focus.json` |
 | Your dictionary (words and text shortcuts) | `%APPDATA%\Nemos\dictionnaire.json` |
@@ -246,7 +246,7 @@ Nemos asks whether you also want to erase your key and your conversations.
 | Local transcription (whisper.cpp and its model) | `%APPDATA%\Nemos\whisper` (75 MB to 1.5 GB depending on the model chosen) |
 | The driven browser's profile | `%APPDATA%\Nemos\navigateur-pilote` |
 
-**Disk space**: **Settings > Data and backup > Disk space > Calculate the space used** shows the room taken by each category above. Meeting audio is deleted once transcribed, and `jarvis.log` is emptied past 500 KB. Each one-click update downloads an installer of about 40 MB into Windows' temporary folder: Nemos deletes the old ones at every start (and the **Delete the old installers** button does it right away).
+**Disk space**: **Settings > Data and backup > Disk space > Calculate the space used** shows the room taken by each category above. Meeting audio is deleted once transcribed, and `nemos.log` is emptied past 500 KB. Each one-click update downloads an installer of about 40 MB into Windows' temporary folder: Nemos deletes the old ones at every start (and the **Delete the old installers** button does it right away).
 
 **Back up and restore**: **Settings > Data and backup > Back up** downloads a single `.zip` file with your meetings, conversations, memories, agents, skills, know-how, dictionary, connectors and settings. Tick **Include my keys and accesses** to add your API keys, MCP servers, connector passwords and calendar address: the file must then stay private. **Restore…** shows the date and the content before you confirm, backs up the current state in `%APPDATA%\Nemos\sauvegardes` (the last 3), then restarts Nemos. Settings, memories and agents are replaced; meetings and conversations are added to those of the computer. The file moves from one system to another; allowed folders and programs that don't exist on the new computer are left aside. Not included: local models, logs, the driven browser and the code tools' folder (Claude Code, Codex… have their own sign-ins).
 
@@ -283,7 +283,7 @@ To update, install the new version the same way: your key and notes are kept. Th
 | Hands-free mode | Hold **Ctrl** and press **Space** twice. |
 | Quit Nemos | Right-click its icon > **Quit Nemos**. |
 | Uninstall | Mac: drag Nemos from Applications to the Bin. Ubuntu/Debian: `sudo apt remove nemos-desktop`. Your key and notes are kept: delete the data folder below to erase them. |
-| Try it without installing | `cargo run -p jarvis-server` in `rust/`: keys and notes then stay in that folder. |
+| Try it without installing | `cargo run -p nemos-server` in `rust/`: keys and notes then stay in that folder. |
 
 **Recording a meeting** works as on Windows: your microphone ("Me") and the computer sound ("the others") are transcribed minute by minute.
 - **Mac**: the first time you record, macOS asks for two permissions for Nemos: the **microphone** and **screen recording**. Accept both. The screen is only used to hear the other participants: Nemos doesn't film anything. If you said no, open **System Settings > Privacy & Security**, turn on Nemos under **Microphone** and **Screen Recording**, then start the recording again. The computer sound needs macOS 13 or later; before that, only the microphone is recorded.

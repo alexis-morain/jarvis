@@ -66,7 +66,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
       - name: Build Nemos-Desktop-Setup.exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
       # SignPath signs a workflow artifact, not a file on the runner, and checks it was built on GitHub-hosted runners.
@@ -121,7 +121,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
       - name: Import the Developer ID certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
         env:
@@ -174,7 +174,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
       - name: Install the desktop libraries
         run: |
           sudo apt-get update
@@ -200,7 +200,7 @@ jobs:
         with:
           workspaces: |
             rust -> target
-            rust/crates/jarvis-tauri -> target
+            rust/crates/nemos-tauri -> target
       - name: Install the desktop libraries
         run: |
           sudo apt-get update

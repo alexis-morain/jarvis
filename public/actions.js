@@ -11,7 +11,7 @@
 
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
     } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
@@ -471,7 +471,7 @@
   // "stop Nemos" / "arrête tout" said out loud
   window.actionsVoiceStop = (text) => {
     const n = norm(text);
-    if (!/^(stop|stoppe|arrete|arretes|arrete tout|stop tout|halte)( tout)?( nemos?| jarvis)?$/.test(n) || n === "stop" && banner.hidden) return false;
+    if (!/^(stop|stoppe|arrete|arretes|arrete tout|stop tout|halte)( tout)?( nemos?)?$/.test(n) || n === "stop" && banner.hidden) return false;
     stopAll("voix");
     return true;
   };

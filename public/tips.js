@@ -105,21 +105,21 @@
   ];
   // Nemos.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
   const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "screen-look", "floating-sphere"];
-  const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id) || (window.JARVIS_KEYS && t.id !== "dictate-continuous"));
+  const TIPS = !window.NEMOS_OS || window.NEMOS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id) || (window.NEMOS_KEYS && t.id !== "dictate-continuous"));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");
   if (!box) return;
-  const OFF_KEY = "jarvis.tips";           // "0" = tips turned off
-  const SEEN_KEY = "jarvis.tipsSeen";      // ids of the tips shown lately, oldest first
-  const VOTES_KEY = "jarvis.tipsVotes";    // { tipId: 1 | -1 }, local only, never sent anywhere
-  const LAST_KEY = "jarvis.tipLastAt";     // ms timestamp of the last tip shown (what's-new does not count)
+  const OFF_KEY = "nemos.tips";           // "0" = tips turned off
+  const SEEN_KEY = "nemos.tipsSeen";      // ids of the tips shown lately, oldest first
+  const VOTES_KEY = "nemos.tipsVotes";    // { tipId: 1 | -1 }, local only, never sent anywhere
+  const LAST_KEY = "nemos.tipLastAt";     // ms timestamp of the last tip shown (what's-new does not count)
   const MIN_GAP = 4 * 3600 * 1000;         // minimum delay between two tips
   const CHECK_EVERY = 10 * 60 * 1000;      // how often an open page looks for a due tip
   const UP_WEIGHT = 3;                     // a liked tip is drawn this many times more often
   const on = () => localStorage.getItem(OFF_KEY) !== "0";
   const busy = () => {
     const h = document.documentElement.classList;
-    return h.contains("welcoming") || h.contains("tutoring") || localStorage.getItem("jarvis.welcome") !== "done";
+    return h.contains("welcoming") || h.contains("tutoring") || localStorage.getItem("nemos.welcome") !== "done";
   };
   let current = null;
 
@@ -156,7 +156,7 @@
   function hide() { box.hidden = true; box.classList.remove("whatsnew"); }
 
   // Release notes shown once after an update, in place of a tip (issue #118). Rendered as text only, never as HTML.
-  const SEEN_VERSION_KEY = "jarvis.seenVersion";
+  const SEEN_VERSION_KEY = "nemos.seenVersion";
   let noteVersion = "";
   function cleanNotes(md) {
     // GitHub's generated notes: keep only the user-facing PR titles
@@ -172,7 +172,7 @@
       .replace(/\n{3,}/g, "\n\n").trim();
   }
   async function showWhatsNew() {
-    const done = localStorage.getItem("jarvis.welcome") === "done";
+    const done = localStorage.getItem("nemos.welcome") === "done";
     let info = null;
     try { const r = await fetch("/api/whatsnew"); if (r.ok) info = await r.json(); } catch (_) {}
     if (!info || !info.version) return false;

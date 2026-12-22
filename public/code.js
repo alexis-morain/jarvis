@@ -20,7 +20,7 @@
 
   async function api(method, url, body) {
     try {
-      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       const d = await r.json();
       return d && d.error && !r.ok ? { failed: T(d.error) } : d;
     } catch (_) { return { failed: T("Impossible de joindre le moteur de Nemos.") }; }
@@ -308,7 +308,7 @@
     if (!harness) { flash("code-start-state", T("Installe d'abord un outil de code (Claude Code, Codex…), puis rouvre cette page.")); return; }
     btn.disabled = true;
     flash("code-start-state", "");
-    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "jarvis", model, text, ...size });
+    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "nemos", model, text, ...size });
     btn.disabled = false;
     if (d.failed) { flash("code-start-state", d.failed); return; }
     input.value = "";
@@ -391,7 +391,7 @@
     let live = false;
     ended("");
     try {
-      const r = await fetch("/api/code/terminal?id=" + encodeURIComponent(id), { headers: { "X-Jarvis": "1" }, signal: me.ctl.signal });
+      const r = await fetch("/api/code/terminal?id=" + encodeURIComponent(id), { headers: { "X-Nemos": "1" }, signal: me.ctl.signal });
       if (!mine()) return;
       term.reset();
       if (!r.ok) { stream = null; ended("stopped"); return; }
@@ -431,7 +431,7 @@
   function renderHead() {
     const s = sessionOf(chosen), h = harnessOf(s.harnessId);
     $("code-title").textContent = s.title || T("Nouvelle session");
-    const who = agent && s.agentId !== "jarvis" && window.Identity ? (window.Identity.get(s.agentId) || {}).name : "";
+    const who = agent && s.agentId !== "nemos" && window.Identity ? (window.Identity.get(s.agentId) || {}).name : "";
     $("code-about").textContent = [baseName(s.path), h ? h.name : "", who, s.model].filter(Boolean).join(" · ");
     $("code-about").title = s.path;
     $("code-dot").className = "code-dot " + s.state;

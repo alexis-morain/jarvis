@@ -29,7 +29,7 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
-  const KEY = "jarvis.timers";
+  const KEY = "nemos.timers";
   let items = [];
   try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { items = []; }
   // reminders are gone (#341): one kept by an older version is dropped
@@ -85,7 +85,7 @@
     box.hidden = !items.length;
   }
   window.renderTimers = render;
-  window.jarvisAnnounce = announce;
+  window.nemosAnnounce = announce;
 
   function tick() {
     const now = Date.now();
@@ -108,7 +108,7 @@
   setInterval(tick, 1000);
   tick();
 
-  window.handleJarvisAction = async (a) => {
+  window.handleNemosAction = async (a) => {
     if (!a || !a.type) return;
     const now = Date.now();
     if (a.type === "casquette") { if (window.proposeCasquette) window.proposeCasquette(a); }   // a new skill to confirm (#330)

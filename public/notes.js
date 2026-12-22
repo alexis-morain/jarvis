@@ -229,7 +229,7 @@ function showView(v) {
   $("view-dialog").classList.toggle("on", view === "dialog");
   $("view-code").classList.toggle("on", view === "code");
   for (const [id, on] of [["view-notes", notes], ["view-dialog", view === "dialog"], ["view-code", view === "code"], ["home-btn", view === "home"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
-  if (view !== "home") localStorage.setItem("jarvis.view", view);
+  if (view !== "home") localStorage.setItem("nemos.view", view);
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Nemos would answer the meeting or the dictation.
   if (view !== "dialog" && listenMode === "handsfree") toggleHandsFree();
@@ -245,7 +245,7 @@ const isLive = (e) => { const now = Date.now(); return now >= Date.parse(e.start
 async function showHome() {
   await saveNow();
   openNote = null;
-  localStorage.removeItem("jarvis.openNote");
+  localStorage.removeItem("nemos.openNote");
   $("note-view").hidden = true;
   window.reportView();
   $("notes-home").hidden = false;
@@ -419,7 +419,7 @@ function meetingPickerEl() {
 
 function showNote(note) {
   openNote = note;
-  localStorage.setItem("jarvis.openNote", note.id);
+  localStorage.setItem("nemos.openNote", note.id);
   askHistory = [];
   const mp = meetingPickerEl();
   if (mp) mp.set(note.agentId);
@@ -504,7 +504,7 @@ $("note-title").addEventListener("keydown", (e) => {
     if (r.error) { $("note-saved").textContent = r.error; return; }
     dirty = false;
     openNote = null;
-    localStorage.removeItem("jarvis.openNote");
+    localStorage.removeItem("nemos.openNote");
     showHome();
   });
 })();
@@ -1008,14 +1008,14 @@ window.openMeeting = async (id) => {
   if (st.liveText && st.id) liveText = { id: st.id, ...st.liveText };
   window.onMeetingState(st);
   const recId = st.active && (st.recording || st.stopping) ? st.id : null;
-  const wantNotes = localStorage.getItem("jarvis.view") === "notes";
-  const last = localStorage.getItem("jarvis.openNote");
+  const wantNotes = localStorage.getItem("nemos.view") === "notes";
+  const last = localStorage.getItem("nemos.openNote");
   const id = recId || (wantNotes ? last : null);
   if (id) {
     try {
       const r = await fetch("/api/meeting/" + encodeURIComponent(id));
       if (r.ok) showNote(await r.json());
-      else localStorage.removeItem("jarvis.openNote");
+      else localStorage.removeItem("nemos.openNote");
     } catch (_) {}
   }
   // Réunions (meetings) opens first at launch (#192), unless the user already switched tab meanwhile;
@@ -1081,7 +1081,7 @@ function renderSummary() {
 }
 
 function noteViewOf(n) {
-  const saved = localStorage.getItem("jarvis.noteView." + n.id);
+  const saved = localStorage.getItem("nemos.noteView." + n.id);
   if (saved === "mine" || saved === "enh") return saved;
   return String(n.summary || "").trim() ? "enh" : "mine";
 }
@@ -1105,7 +1105,7 @@ function applyNoteView() {
 $("note-viewtog").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-v]");
   if (!b || !openNote) return;
-  localStorage.setItem("jarvis.noteView." + openNote.id, b.dataset.v);
+  localStorage.setItem("nemos.noteView." + openNote.id, b.dataset.v);
   applyNoteView();
   if (b.dataset.v === "mine") editor.focus();
 });
@@ -1115,7 +1115,7 @@ $("note-viewtog").addEventListener("keydown", (e) => {
   const to = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
   if (i < 0 || to < 0 || !openNote) return;
   e.preventDefault();
-  localStorage.setItem("jarvis.noteView." + openNote.id, tabs[to].dataset.v);
+  localStorage.setItem("nemos.noteView." + openNote.id, tabs[to].dataset.v);
   applyNoteView();
   tabs[to].focus();
 });
@@ -1146,7 +1146,7 @@ $("summary-run").addEventListener("click", async () => {
   if (!openNote || summaryState === "generating") return;
   const id = openNote.id;
   if (dirty) await saveNow();
-  summaryState = "generating"; summaryError = ""; localStorage.setItem("jarvis.noteView." + id, "enh");
+  summaryState = "generating"; summaryError = ""; localStorage.setItem("nemos.noteView." + id, "enh");
   renderSummary();
   const r = await fetch(`/api/meeting/${id}/summary`, {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -1155,7 +1155,7 @@ $("summary-run").addEventListener("click", async () => {
   if (!openNote || openNote.id !== id) return;
   summaryState = "";
   if (r.error) summaryError = r.error;
-  else { openNote.summary = r.summary; openNote.summaryCut = !!r.summaryCut; openNote.summaryTemplate = r.summaryTemplate; localStorage.setItem("jarvis.noteView." + id, "enh"); }
+  else { openNote.summary = r.summary; openNote.summaryCut = !!r.summaryCut; openNote.summaryTemplate = r.summaryTemplate; localStorage.setItem("nemos.noteView." + id, "enh"); }
   renderSummary();
   if (!r.error) $("note-summary").scrollIntoView({ behavior: window.scrollMotion(), block: "start" });
 });

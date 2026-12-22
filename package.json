@@ -10,8 +10,8 @@
     "linux"
   ],
   "scripts": {
-    "build:app": "cargo tauri build --manifest-path rust/crates/jarvis-tauri/Cargo.toml",
+    "build:app": "cargo tauri build --manifest-path rust/crates/nemos-tauri/Cargo.toml",
     "build:installer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1",
-    "server": "cargo run --manifest-path rust/Cargo.toml -p jarvis-server"
+    "server": "cargo run --manifest-path rust/Cargo.toml -p nemos-server"
   }
 }

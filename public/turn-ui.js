@@ -65,7 +65,7 @@
     return linkBtn("Ce qui a été envoyé", async (b) => {
       if (panel) { panel.remove(); panel = null; b.setAttribute("aria-expanded", "false"); return; }
       let s;
-      try { s = await (await fetch("/api/sent/" + id, { headers: { "X-Jarvis": "1" } })).json(); } catch (_) { s = { error: "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
+      try { s = await (await fetch("/api/sent/" + id, { headers: { "X-Nemos": "1" } })).json(); } catch (_) { s = { error: "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
       panel = el("div", "sent-box");
       panel.dataset.noi18n = "";
       const num = (n) => n.toLocaleString(window.LOCALE) + " " + T("caractères");

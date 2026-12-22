@@ -23,7 +23,7 @@
     try {
       const r = await fetch("/api/feedback", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Jarvis": "1" },
+        headers: { "Content-Type": "application/json", "X-Nemos": "1" },
         body: JSON.stringify({ type: $("feedback-type").value, message: $("feedback-message").value, nom: $("feedback-name").value, email: $("feedback-email").value }),
       });
       const j = await r.json().catch(() => ({}));

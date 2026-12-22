@@ -54,7 +54,7 @@ jobs:
 
       - name: Start the engine and read /api/status
         run: |
-          JARVIS_DATA="$RUNNER_TEMP/jarvis-ci" ./rust/target/debug/jarvis-server &
+          NEMOS_DATA="$RUNNER_TEMP/nemos-ci" ./rust/target/debug/nemos-server &
           for i in $(seq 1 30); do curl -fsS http://localhost:47821/api/status >/dev/null 2>&1 && break; sleep 0.5; done
           # no grep -q: it stops at the first match and curl then fails to write the rest (exit 23)
           curl -fsS http://localhost:47821/ | grep -i "<html" >/dev/null

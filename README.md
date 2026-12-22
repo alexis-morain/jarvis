@@ -178,9 +178,6 @@ Yes. The free Gemini key does have limits and overloaded days: if it stalls mid-
 **Is my Claude or ChatGPT plan enough?**
 For chatting and summarizing, yes, as long as Claude Code or Codex is signed in on your computer. With the Claude plan, an answer can take more than ten seconds; that's [still being worked on](https://github.com/nemos-suite/nemos-desktop/issues/574). For transcription you need another model or **This PC**.
 
-**I was using Jarvis, do I need to do anything?**
-Install Nemos Desktop: it replaces Jarvis and finds your notes, settings and keys. The data folder keeps its old name (`Jarvis`), that's expected. On a Mac, move the old app to the Bin yourself.
-
 **Do I need to code?**
 No. If you're curious about how it's made, [CONTRIBUTING.md](CONTRIBUTING.md) is waiting for you; [ROADMAP.md](ROADMAP.md) says where to start and [GOVERNANCE.md](GOVERNANCE.md) who decides what.
 

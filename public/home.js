@@ -90,9 +90,9 @@
       }));
     }
     if (I) {
-      const jarvis = I.get("jarvis");
-      agentsGrid.appendChild(card({ face: I.avatarEl(jarvis, 48), name: jarvis.name, text: jarvis.personality || T("Assistant personnel"), mine: true,
-        open: () => window.showView("dialog"), edit: () => I.edit("jarvis"), editLabel: T("Modifier l'agent") }));
+      const nemos = I.get("nemos");
+      agentsGrid.appendChild(card({ face: I.avatarEl(nemos, 48), name: nemos.name, text: nemos.personality || T("Assistant personnel"), mine: true,
+        open: () => window.showView("dialog"), edit: () => I.edit("nemos"), editLabel: T("Modifier l'agent") }));
     }
     for (const a of (I ? I.list().agents : [])) {
       const attended = a.triggers.some((t) => t.type === "manual" || t.type === "shortcut");
@@ -117,9 +117,9 @@
   // The Assistant (#251): the desktop host captures the window used before Nemos and opens the Assistant's window;
   // in a plain browser a popup, where the user captures the screen. question: words said after its name (#247).
   window.openAssistant = async (question) => {
-    const r = await fetch("/api/assistant/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ question: question || "" }) }).then((x) => x.json()).catch(() => ({}));
+    const r = await fetch("/api/assistant/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ question: question || "" }) }).then((x) => x.json()).catch(() => ({}));
     if (r.error) alert(r.error);
-    else if (r.popup) window.open("/assistant.html", "jarvis-assistant", "popup,width=440,height=640");
+    else if (r.popup) window.open("/assistant.html", "nemos-assistant", "popup,width=440,height=640");
   };
   render();
   if (window.Identity) window.Identity.onChange(render);

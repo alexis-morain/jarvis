@@ -16,7 +16,7 @@ var LANGS = {
   // ar-SA would show dates in the Hijri calendar: dates use ar-EG, speech recognition ar-SA
   ar: { name: "العربية", locale: "ar-EG", speech: "ar-SA", dir: "rtl" },
 };
-var LANG = (function () { const l = localStorage.getItem("jarvis.lang"); return l && Object.prototype.hasOwnProperty.call(LANGS, l) ? l : "fr"; })();
+var LANG = (function () { const l = localStorage.getItem("nemos.lang"); return l && Object.prototype.hasOwnProperty.call(LANGS, l) ? l : "fr"; })();
 var LOCALE = LANGS[LANG].locale;
 var SPEECH_LOCALE = LANGS[LANG].speech || LOCALE;
 document.documentElement.lang = LANG;

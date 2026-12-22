@@ -179,9 +179,6 @@ Oui. La clé Gemini gratuite a quand même ses limites et ses jours de surcharge
 **Mon abonnement Claude ou ChatGPT suffit ?**
 Pour discuter et résumer, oui, à condition d'avoir Claude Code ou Codex connecté sur ton ordinateur. Avec l'abonnement Claude, une réponse peut prendre plus de dix secondes, c'est [un chantier ouvert](https://github.com/nemos-suite/nemos-desktop/issues/574). Pour transcrire, il te faut un autre modèle ou **Ce PC**.
 
-**J'utilisais Jarvis, je dois faire quelque chose ?**
-Installe Nemos Desktop : il remplace Jarvis et retrouve tes notes, tes réglages et tes clés. Le dossier de données garde son ancien nom (`Jarvis`), c'est normal. Sur Mac, mets l'ancienne application à la Corbeille toi-même.
-
 **Il faut savoir coder ?**
 Non. Si tu es curieux de voir comment c'est fait, [CONTRIBUTING.md](CONTRIBUTING.md) t'attend ; [ROADMAP.md](ROADMAP.md) dit par où commencer et [GOVERNANCE.md](GOVERNANCE.md) qui décide de quoi.
 

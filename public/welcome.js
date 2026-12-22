@@ -12,7 +12,7 @@
   let current = "";
   const mounts = {};
   const ready = { chat: false, voice: false, live: false };
-  const store = (v) => localStorage.setItem("jarvis.welcome", v);
+  const store = (v) => localStorage.setItem("nemos.welcome", v);
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   const t = (s) => (window.tr ? window.tr(s) : s);
   let micStream = null, micTimer = null, audioCtx = null;
@@ -64,11 +64,11 @@
     keysActive(false);
     for (const m of Object.values(mounts)) m.stop();
     // #585: the guide is enough; the AI settings no longer pop up on their own at the next launch
-    localStorage.setItem("jarvis.tried", "1");
+    localStorage.setItem("nemos.tried", "1");
     store("done");
     box.hidden = true;
     document.documentElement.classList.remove("welcoming");
-    document.dispatchEvent(new Event("jarvis:welcome-closed"));   // tutorial.js shows its cards next
+    document.dispatchEvent(new Event("nemos:welcome-closed"));   // tutorial.js shows its cards next
   }
   box.addEventListener("click", (e) => {
     if (e.target.closest("[data-next]")) show(steps[steps.indexOf(current) + 1] || current);
@@ -91,8 +91,8 @@
   async function setLanguage(l) {
     if (!Object.prototype.hasOwnProperty.call(LANGS, l) || l === LANG) return;
     try { await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: l }) }); } catch (_) {}
-    localStorage.setItem("jarvis.lang", l);
-    localStorage.removeItem("jarvis.voice");
+    localStorage.setItem("nemos.lang", l);
+    localStorage.removeItem("nemos.voice");
     location.reload();
   }
   sel.addEventListener("change", () => setLanguage(sel.value));
@@ -175,7 +175,7 @@
   let pc = null;
   async function pcApi(method, body) {
     try {
-      const r = await fetch("/api/actions", { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch("/api/actions", { method, headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: body ? JSON.stringify(body) : undefined });
       return await r.json();
     } catch (_) { return { error: "Impossible de joindre le moteur de Nemos." }; }
   }
@@ -343,7 +343,7 @@
 
   // ---------- start ----------
   async function start() {
-    const state = localStorage.getItem("jarvis.welcome");
+    const state = localStorage.getItem("nemos.welcome");
     if (state === "done") return;
     let isReady = true;
     try { const s = await (await fetch("/api/status")).json(); isReady = s.ready !== undefined ? s.ready : s.hasKey; } catch (_) { return; }

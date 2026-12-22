@@ -258,5 +258,5 @@
     }
   }
 
-  window.JarvisSphere = Sphere;
+  window.NemosSphere = Sphere;
 })();

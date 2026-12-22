@@ -17,8 +17,8 @@
     + "musique minuteur journal agenda mail email courriel idee idees liste tache taches projet bureau maison travail demain hier "
     + "dialogue reunion reunions assistant music timer list task tasks home work help today tomorrow yes no hello meeting meetings")
     .split(" "));
-  // Nemos's own names stay with app.js's WAKE_RE. "Jarvis", its name up to 1.63, still calls it.
-  const JARVIS = /^(nemos+e?|nemo|nemoz|nimos|jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jar vis|jervis|charvis)$/;
+  // Nemos's own names stay with app.js's WAKE_RE.
+  const NEMOS = /^(nemos+e?|nemo|nemoz|nimos)$/;
 
   // "" when the name can be called; "short" (under 3 letters: never called) or "common" (called only after "dis", "ok"…).
   function nameIssue(name) {
@@ -33,7 +33,7 @@
     const out = [];
     const add = (id, kind, name, extra) => {
       const issue = nameIssue(name), tokens = norm(name).split(" ").filter(Boolean);
-      if (issue === "short" || !tokens.length || JARVIS.test(tokens.join(" "))) return;
+      if (issue === "short" || !tokens.length || NEMOS.test(tokens.join(" "))) return;
       out.push({ id, kind, name, tokens, common: issue === "common", ...extra });
     };
     for (const b of (data && data.builtin) || []) add(b.id, "builtin", b.name);
@@ -45,7 +45,7 @@
     return out.sort((x, y) => y.tokens.length - x.tokens.length);
   }
 
-  // A heard word matches a name word: exact, or with one more final h, e or s ("Jarvish", "Clarah") for 4 letters and more.
+  // A heard word matches a name word: exact, or with one more final h, e or s ("Nemosh", "Clarah") for 4 letters and more.
   const same = (heard, want) => heard === want || (want.length >= 4 && heard.length === want.length + 1 && heard.startsWith(want) && /[hes]$/.test(heard));
 
   // The name must open the sentence (after "dis", "hey"…), so a name said in passing never calls anyone.

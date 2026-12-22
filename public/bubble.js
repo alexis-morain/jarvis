@@ -1,9 +1,9 @@
 // The small sphere's page: a click opens Nemos, Ctrl + click the Assistant, dragging moves it, right click its menu.
 (() => {
   const canvas = document.getElementById("sphere");
-  const sphere = new window.JarvisSphere(canvas, 220);
+  const sphere = new window.NemosSphere(canvas, 220);
   const send = (action) => fetch("/api/bubble", {
-    method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ action }),
+    method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ action }),
   }).catch(() => {});
 
   let from = null;

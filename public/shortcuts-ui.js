@@ -14,7 +14,7 @@
     { field: "handsfree", name: "Dictée en mode mains libres", desc: "Dicte en continu dans le champ où tu es, sans tenir les touches. Un simple appui l'arrête.", canBeOff: true },
   ];
   // Wayland keeps the keys of the other apps to itself: they work in Nemos's window only (#177).
-  const IN_JARVIS = {
+  const IN_NEMOS = {
     talk: "Maintiens les touches et parle : le texte s'écrit dans le champ de Nemos où tu es (Focus, Dialogue, note).",
     handsfree: "Dicte en continu dans le champ de Nemos où tu es, sans tenir les touches. Un simple appui l'arrête.",
   };
@@ -66,7 +66,7 @@
       const desc = document.createElement("p");
       desc.className = "muted small";
       desc.style.margin = "4px 0 0";
-      desc.textContent = (inside && IN_JARVIS[r.field]) || r.desc;
+      desc.textContent = (inside && IN_NEMOS[r.field]) || r.desc;
       row.append(head, desc);
       box.append(row);
     }
@@ -218,7 +218,7 @@
   function resync(e) {
     const flags = { Ctrl: e.ctrlKey, Alt: e.altKey, Shift: e.shiftKey, Win: e.metaKey };
     for (const k of [...L.down]) if (IS_MOD(k) && !flags[k]) L.down.delete(k);
-    if (!e.metaKey && window.JARVIS_OS === "mac") for (const k of [...L.down]) if (!IS_MOD(k)) L.down.delete(k);
+    if (!e.metaKey && window.NEMOS_OS === "mac") for (const k of [...L.down]) if (!IS_MOD(k)) L.down.delete(k);
   }
   function reset() {
     clearTimeout(L.timer);

@@ -5,7 +5,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
-  const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
+  const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
 
   let state = null;
   let loadFailed = false;
@@ -77,11 +77,11 @@
     for (const h of state.harnesses) list.append(row(h));
   }
 
-  // the server refuses a read without X-Jarvis (#440): a refusal is said, never shown as an empty state
+  // the server refuses a read without X-Nemos (#440): a refusal is said, never shown as an empty state
   async function load() {
     let d;
     try {
-      const r = await fetch("/api/harnais", { headers: { "X-Jarvis": "1" } });
+      const r = await fetch("/api/harnais", { headers: { "X-Nemos": "1" } });
       d = await r.json();
     } catch (_) { d = { error: T("Impossible de joindre le moteur de Nemos.") }; }
     if (!d || d.error || !Array.isArray(d.harnesses)) {
