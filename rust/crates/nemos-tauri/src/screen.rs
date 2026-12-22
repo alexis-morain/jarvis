@@ -15,6 +15,8 @@ use crate::win::{self, Win};
 
 pub const TEXT_MAX: usize = 40_000;
 
+// only the Windows capture (win.rs) needs it
+#[cfg(any(windows, test))]
 pub fn looks_blank(b: &RgbImage) -> bool {
     (1..8).all(|x| {
         (1..8).all(|y| {
