@@ -3099,3 +3099,34 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Mes agendas": "আমার ক্যালেন্ডার",
+  "Ajouter un agenda": "ক্যালেন্ডার যোগ করুন",
+  "Il vient de": "এটি কোথা থেকে",
+  "Google Agenda": "Google ক্যালেন্ডার",
+  "Autre (lien .ics)": "অন্য (.ics লিংক)",
+  "Nom (facultatif)": "নাম (ঐচ্ছিক)",
+  "Illisible pour l'instant :": "এখন পড়া যাচ্ছে না:",
+  "Retirer cet agenda de Jarvis ?": "এই ক্যালেন্ডারটি Jarvis থেকে সরাবেন?",
+  "lien ICS": "ICS লিংক",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "ওয়েবে Outlook-এ সেটিংস > ক্যালেন্ডার > শেয়ার করা ক্যালেন্ডার খুলুন।",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "“ক্যালেন্ডার প্রকাশ করুন”-এর নিচে আপনার ক্যালেন্ডার আর “সব বিবরণ দেখতে পারবে” বেছে নিন, তারপর “প্রকাশ করুন”।",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "“ক্যালেন্ডার প্রকাশ করুন” না দেখালে আপনার প্রতিষ্ঠানের অ্যাডমিন এটি বন্ধ রেখেছেন। Outlook এই লিংক দেরিতে হালনাগাদ করে, কখনো কয়েক ঘণ্টা পরে।",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "Nextcloud ক্যালেন্ডারে আপনার ক্যালেন্ডারের শেয়ারিং খুলে একটি পাবলিক লিংক তৈরি করুন (“লিংক শেয়ার করুন”)।",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "সেই লিংকের মেনু থেকে “সাবস্ক্রিপশন লিংক কপি করুন” বেছে নিন।",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "icloud.com-এ বা iPhone-এর ক্যালেন্ডারে আপনার ক্যালেন্ডারের শেয়ারিং খুলুন।",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "“পাবলিক ক্যালেন্ডার” চালু করে লিংকটি কপি করুন: এটি webcal:// দিয়ে শুরু হয়।",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "যে কোনো ক্যালেন্ডার যা iCal (.ics) লিংক দেয়, তা চলবে: সেই লিংকটি কপি করুন।",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "নিচে লিংকটি পেস্ট করুন। এটি আপনার কম্পিউটারেই থাকে এবং আর কখনো দেখানো হয় না: কাউকে দেবেন না।",
+  "L'agenda ne répond pas.": "ক্যালেন্ডার সাড়া দিচ্ছে না।",
+  "Impossible de joindre l'agenda.": "ক্যালেন্ডারে পৌঁছানো যাচ্ছে না।",
+  "Cet agenda est déjà relié.": "এই ক্যালেন্ডারটি আগেই যুক্ত আছে।",
+  "Dix agendas au plus.": "সর্বোচ্চ দশটি ক্যালেন্ডার।",
+  "Agenda introuvable.": "ক্যালেন্ডার পাওয়া যায়নি।",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "সেটিংস > ক্যালেন্ডার-এ আপনার Google, Outlook, Nextcloud বা iCloud ক্যালেন্ডার (iCal লিংক) যুক্ত করুন: তাদের অ্যাপয়েন্টমেন্ট মিটিং-এ একসাথে দেখা যায়।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^(\\d+) rendez-vous$": "$1টি অ্যাপয়েন্টমেন্ট",
+});

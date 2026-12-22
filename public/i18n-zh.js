@@ -3099,3 +3099,34 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "实时转写服务拒绝了此模型。请在设置中检查模型。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "实时转写服务暂时没有响应。请检查你的网络连接。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Mes agendas": "我的日历",
+  "Ajouter un agenda": "添加日历",
+  "Il vient de": "来源",
+  "Google Agenda": "Google 日历",
+  "Autre (lien .ics)": "其他（.ics 链接）",
+  "Nom (facultatif)": "名称（可选）",
+  "Illisible pour l'instant :": "暂时无法读取：",
+  "Retirer cet agenda de Jarvis ?": "要从 Jarvis 移除此日历吗？",
+  "lien ICS": "ICS 链接",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "在网页版 Outlook 中，打开 设置 > 日历 > 共享日历。",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "在“发布日历”下，选择你的日历和“可以查看所有详细信息”，然后点击“发布”。",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "如果没有“发布日历”，说明你公司的管理员已将其停用。Outlook 更新此链接会有延迟，有时长达数小时。",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "在 Nextcloud 日历中，打开日历的共享设置并创建公开链接（“共享链接”）。",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "在该链接的菜单中，选择“复制订阅链接”。",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "在 icloud.com 或 iPhone 的“日历”中，打开日历的共享设置。",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "打开“公开日历”并复制链接：它以 webcal:// 开头。",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "任何提供 iCal（.ics）链接的日历都可以：复制该链接。",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "把链接粘贴到下面。它只保存在你的电脑上，不会再次显示：不要分享给任何人。",
+  "L'agenda ne répond pas.": "日历没有响应。",
+  "Impossible de joindre l'agenda.": "无法连接到日历。",
+  "Cet agenda est déjà relié.": "此日历已关联。",
+  "Dix agendas au plus.": "最多十个日历。",
+  "Agenda introuvable.": "找不到该日历。",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "在 设置 > 日历 中关联你的 Google、Outlook、Nextcloud 或 iCloud 日历（iCal 链接）：它们的日程会一起显示在“会议”中。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^(\\d+) rendez-vous$": "$1 个日程",
+});

@@ -3099,3 +3099,34 @@ Object.assign(I18N_PACKS.es.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "El servicio de transcripción en directo rechaza este modelo. Revisa el modelo en los ajustes.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "El servicio de transcripción en directo no responde en este momento. Revisa tu conexión a Internet.",
 });
+
+Object.assign(I18N_PACKS.es.strings, {
+  "Mes agendas": "Mis calendarios",
+  "Ajouter un agenda": "Añadir un calendario",
+  "Il vient de": "Viene de",
+  "Google Agenda": "Google Calendar",
+  "Autre (lien .ics)": "Otro (enlace .ics)",
+  "Nom (facultatif)": "Nombre (opcional)",
+  "Illisible pour l'instant :": "Ilegible por ahora:",
+  "Retirer cet agenda de Jarvis ?": "¿Quitar este calendario de Jarvis?",
+  "lien ICS": "vínculo ICS",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "En Outlook en la web, abre Configuración > Calendario > Calendarios compartidos.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "En «Publicar un calendario», elige tu calendario y «Puede ver todos los detalles», y luego «Publicar».",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "Si «Publicar un calendario» no aparece, el administrador de tu empresa lo ha desactivado. Outlook actualiza este enlace con retraso, a veces varias horas.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "En Nextcloud Calendario, abre el uso compartido de tu calendario y crea un enlace público («Compartir enlace»).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "En el menú de ese enlace, elige «Copiar enlace de suscripción».",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "En icloud.com o en Calendario del iPhone, abre el uso compartido de tu calendario.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "Activa «Calendario público» y copia el enlace: empieza por webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "Cualquier calendario que dé un enlace iCal (.ics) funciona: copia ese enlace.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "Pega el enlace abajo. Se queda en tu ordenador y nunca se vuelve a mostrar: no lo compartas con nadie.",
+  "L'agenda ne répond pas.": "El calendario no responde.",
+  "Impossible de joindre l'agenda.": "No se puede contactar con el calendario.",
+  "Cet agenda est déjà relié.": "Este calendario ya está vinculado.",
+  "Dix agendas au plus.": "Diez calendarios como máximo.",
+  "Agenda introuvable.": "Calendario no encontrado.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Vincula tus calendarios de Google, Outlook, Nextcloud o iCloud (enlace iCal) en Ajustes > Agenda: sus citas se muestran juntas en Reunión.",
+});
+
+Object.assign(I18N_PACKS.es.rules, {
+  "^(\\d+) rendez-vous$": "$1 citas",
+});

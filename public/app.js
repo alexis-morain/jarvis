@@ -2330,41 +2330,10 @@ $("meeting-dismiss").addEventListener("click", () => {
   checkMeetingStart();
 });
 
+// Settings > Agenda: the list and the add form live in agenda-ui.js.
 function refreshAgendaState() {
-  const st = $("agenda-state");
-  if (!agendaData.configured) { st.textContent = "Aucun agenda relié pour l'instant."; $("agenda-remove").hidden = true; return; }
-  $("agenda-remove").hidden = false;
-  st.textContent = agendaData.error
-    ? "Agenda relié, mais illisible pour l'instant : " + agendaData.error
-    : `Agenda relié : ${agendaData.events.length} rendez-vous sur les 15 prochains jours. Nemos peut répondre à tes questions sur ton agenda.`;
+  if (window.renderAgendaSettings) window.renderAgendaSettings(agendaData);
 }
-
-$("agenda-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const url = $("agenda-input").value.trim();
-  if (!url) return;
-  $("agenda-msg").textContent = "Lecture de l'agenda…";
-  try {
-    const r = await (await fetch("/api/agenda/url", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-      signal: AbortSignal.timeout(30000),
-    })).json();
-    if (r.ok) {
-      $("agenda-input").value = "";
-      $("agenda-msg").textContent = "";
-      await loadAgenda();
-    } else $("agenda-msg").textContent = r.error || "Impossible de lire cet agenda.";
-  } catch (_) {
-    $("agenda-msg").textContent = "Impossible de joindre le moteur de Nemos.";
-  }
-});
-$("agenda-remove").addEventListener("click", async () => {
-  if (!confirm("Retirer l'agenda de Nemos ?")) return;
-  await fetch("/api/agenda/url", { method: "DELETE" }).catch(() => {});
-  await loadAgenda();
-});
 
 loadAgenda();
 setInterval(() => loadAgenda(), 60000);

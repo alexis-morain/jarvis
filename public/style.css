@@ -1234,6 +1234,8 @@ body.focus-on .focus-dot { display: block; }
 .set-sec .muted { margin-bottom: 10px; line-height: 1.45; }
 .set-sec .row { margin: 10px 0; gap: 10px; flex-wrap: wrap; }
 .set-sec .row input { min-width: 0; }
+.agenda-list { list-style: none; padding: 0; margin: var(--espace-8) 0; }
+.agenda-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--espace-8); padding: var(--espace-6) 0; }
 .set-sec .save-row { margin-top: var(--espace-16); }
 .set-sec textarea { margin: var(--espace-6) 0 var(--espace-4); }
 .set-sec ol { margin: var(--espace-8) 0 var(--espace-12); padding-left: 22px; }

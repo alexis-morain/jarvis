@@ -2973,3 +2973,34 @@ Object.assign(I18N_PACKS.de.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Der Live-Transkriptionsdienst lehnt dieses Modell ab. Prüfe das Modell in den Einstellungen.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Der Live-Transkriptionsdienst antwortet gerade nicht. Prüfe deine Internetverbindung.",
 });
+
+Object.assign(I18N_PACKS.de.strings, {
+  "Mes agendas": "Meine Kalender",
+  "Ajouter un agenda": "Kalender hinzufügen",
+  "Il vient de": "Er stammt aus",
+  "Google Agenda": "Google Kalender",
+  "Autre (lien .ics)": "Andere (.ics-Link)",
+  "Nom (facultatif)": "Name (optional)",
+  "Illisible pour l'instant :": "Vorerst unlesbar:",
+  "Retirer cet agenda de Jarvis ?": "Diesen Kalender aus Jarvis entfernen?",
+  "lien ICS": "ICS-Link",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "Öffne in Outlook im Web Einstellungen > Kalender > Freigegebene Kalender.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "Wähle unter „Kalender veröffentlichen“ deinen Kalender und „Kann alle Details anzeigen“, dann „Veröffentlichen“.",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "Fehlt „Kalender veröffentlichen“, hat der Administrator deines Unternehmens es deaktiviert. Outlook aktualisiert diesen Link verzögert, manchmal erst nach mehreren Stunden.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "Öffne in Nextcloud Kalender die Freigabe deines Kalenders und erstelle einen öffentlichen Link („Link teilen“).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "Wähle im Menü dieses Links „Abonnement-Link kopieren“.",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "Öffne auf icloud.com oder in Kalender auf dem iPhone die Freigabe deines Kalenders.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "Aktiviere „Öffentlicher Kalender“ und kopiere den Link: Er beginnt mit webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "Jeder Kalender mit einem iCal-Link (.ics) funktioniert: Kopiere diesen Link.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "Füge den Link unten ein. Er bleibt auf deinem Computer und wird nie wieder angezeigt: Teile ihn mit niemandem.",
+  "L'agenda ne répond pas.": "Der Kalender antwortet nicht.",
+  "Impossible de joindre l'agenda.": "Der Kalender ist nicht erreichbar.",
+  "Cet agenda est déjà relié.": "Dieser Kalender ist bereits verknüpft.",
+  "Dix agendas au plus.": "Höchstens zehn Kalender.",
+  "Agenda introuvable.": "Kalender nicht gefunden.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Verknüpfe deine Google-, Outlook-, Nextcloud- oder iCloud-Kalender (iCal-Link) unter Einstellungen > Kalender: Ihre Termine erscheinen gemeinsam in Besprechung.",
+});
+
+Object.assign(I18N_PACKS.de.rules, {
+  "^(\\d+) rendez-vous$": "$1 Termine",
+});

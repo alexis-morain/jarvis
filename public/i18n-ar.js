@@ -3099,3 +3099,34 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ترفض خدمة النسخ المباشر هذا النموذج. تحقّق من النموذج في الإعدادات.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "لا تستجيب خدمة النسخ المباشر حاليًا. تحقّق من اتصالك بالإنترنت.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Mes agendas": "تقويماتي",
+  "Ajouter un agenda": "إضافة تقويم",
+  "Il vient de": "مصدره",
+  "Google Agenda": "تقويم Google",
+  "Autre (lien .ics)": "آخر (رابط ‎.ics)",
+  "Nom (facultatif)": "الاسم (اختياري)",
+  "Illisible pour l'instant :": "غير مقروء حاليًا:",
+  "Retirer cet agenda de Jarvis ?": "هل تريد إزالة هذا التقويم من Jarvis؟",
+  "lien ICS": "رابط ICS",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "في Outlook على الويب، افتح الإعدادات > التقويم > التقويمات المشتركة.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "ضمن «نشر تقويم»، اختر تقويمك و«يمكنه عرض كل التفاصيل»، ثم «نشر».",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "إذا لم يظهر «نشر تقويم»، فقد عطّله مسؤول شركتك. يحدّث Outlook هذا الرابط متأخرًا، أحيانًا بعد عدة ساعات.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "في تقويم Nextcloud، افتح مشاركة تقويمك وأنشئ رابطًا عامًا («مشاركة الرابط»).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "من قائمة هذا الرابط، اختر «نسخ رابط الاشتراك».",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "على icloud.com أو في تطبيق التقويم على iPhone، افتح مشاركة تقويمك.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "فعّل «تقويم عام» وانسخ الرابط: يبدأ بـ webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "يعمل أي تقويم يوفّر رابط iCal (‎.ics): انسخ ذلك الرابط.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "الصق الرابط أدناه. يبقى على حاسوبك ولا يُعرض مرة أخرى أبدًا: لا تشاركه مع أحد.",
+  "L'agenda ne répond pas.": "التقويم لا يستجيب.",
+  "Impossible de joindre l'agenda.": "تعذّر الوصول إلى التقويم.",
+  "Cet agenda est déjà relié.": "هذا التقويم مرتبط بالفعل.",
+  "Dix agendas au plus.": "عشرة تقاويم على الأكثر.",
+  "Agenda introuvable.": "التقويم غير موجود.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "اربط تقويمات Google أو Outlook أو Nextcloud أو iCloud (رابط iCal) من الإعدادات > التقويم: تظهر مواعيدها معًا في الاجتماع.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^(\\d+) rendez-vous$": "$1 مواعيد",
+});
