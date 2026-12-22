@@ -403,7 +403,7 @@ pub fn meeting_agent(data_dir: &Path, id: &str, chosen: &str) -> String {
 /// Writes the summary of a meeting with the RÉUNION app's list; keeps it in the note (#408).
 /// `agent_id`: who writes it, the meeting's own agent when empty.
 pub async fn generate(data_dir: &Path, id: &str, template_id: &str, agent_id: &str) -> Value {
-    let Some(m) = crate::meetings::read(data_dir, id) else {
+    let Some(m) = crate::meetings::read(data_dir, id).map(|m| crate::speakers::named(&m)) else {
         return json!({ "error": "Note introuvable." });
     };
     let transcript = transcript_text(&m);

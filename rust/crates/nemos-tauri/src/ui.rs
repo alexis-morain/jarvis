@@ -10,7 +10,7 @@ use nemos_core::wake_log::wake_log;
 use serde_json::json;
 use serde_json::Value;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem};
-use tauri::webview::{NewWindowResponse, PermissionKind, PermissionResponse};
+use tauri::webview::{DownloadEvent, NewWindowResponse, PermissionKind, PermissionResponse};
 use tauri::{
     AppHandle, Manager, PhysicalPosition, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     Window, WindowEvent, Wry,
@@ -80,11 +80,17 @@ fn builder<'a>(
     path: &str,
 ) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let home = page(app, "/");
+    let own = home.clone();
     let handle = app.clone();
     WebviewWindowBuilder::new(app, label, WebviewUrl::External(page(app, path)))
         .additional_browser_args(BROWSER_ARGS)
         // only Nemos's own page may use the microphone: nothing else is ever loaded in these windows
         .on_navigation(move |url| url.origin() == home.origin() || url.scheme() == "about")
+        // WKWebView cancels every download without a handler; the default place is the Downloads folder
+        .on_download(move |_, event| match event {
+            DownloadEvent::Requested { url, .. } => url.origin() == own.origin(),
+            _ => true,
+        })
         .on_permission_request(|_, kind| match kind {
             PermissionKind::Microphone | PermissionKind::Notifications => PermissionResponse::Allow,
             _ => PermissionResponse::Default,
@@ -571,6 +577,11 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
         }
         "assistant" => start_assistant(app),
         "assistant-restore" => open_assistant(app),
+        "print" => {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.print();
+            }
+        }
         "bubble-drag" | "focus-drag" => {
             let label = if cmd == "focus-drag" {
                 "focus-timer"

@@ -67,6 +67,7 @@ pub mod sessions;
 pub mod settings;
 pub mod shortcuts;
 pub mod skills_store;
+pub mod speakers;
 pub mod stats;
 pub mod status;
 pub mod stt;

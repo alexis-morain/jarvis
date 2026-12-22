@@ -3099,3 +3099,31 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "实时转写服务拒绝了此模型。请在设置中检查模型。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "实时转写服务暂时没有响应。请检查你的网络连接。",
 });
+// #643, #644, #646
+Object.assign(I18N_PACKS.zh.strings, {
+  "Renommer ce locuteur dans toute la note": "在整条笔记中重命名此发言人",
+  "Nom du locuteur": "发言人姓名",
+  "Revenir à": "恢复为",
+  "Rien à télécharger : la note est vide.": "没有可下载的内容：笔记为空。",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT 字幕 (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT 字幕 (.vtt)",
+  "PDF (par l'impression)": "PDF（通过打印）",
+  "Prévenir les participants": "告知参会者",
+  "À coller dans le chat de la visio": "粘贴到视频会议的聊天中",
+  "Copier le message": "复制消息",
+  "Masquer pour cette note": "在此笔记中隐藏",
+  "Pour information, je prends des notes de cette réunion avec Jarvis, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "告知一下：我正在用 Jarvis 记录这次会议，它会转写大家说的话。如果您不希望这样，请告诉我。",
+  "✓ Copié": "✓ 已复制",
+  "Copie impossible.": "无法复制。",
+  "Message aux participants": "给参会者的消息",
+  "Le proposer quand j'enregistre une réunion": "在我录制会议时提示",
+  "Revenir au texte de Jarvis": "恢复 Jarvis 的文本",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "录制会议时粘贴到视频会议聊天中的消息。录制前请征得参会者同意。",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "会议 > 下载：将笔记保存为 Markdown、带每位发言人姓名的 SRT 或 WebVTT 字幕，或通过打印窗口保存为 PDF。",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "在会议转写中，点击“其他人”等名称即可换成真实姓名，笔记、总结和发送内容中都会更新。",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "录制会议时，“复制消息”会给你一句话，可粘贴到视频会议聊天中告知参会者。文本可在“会议”应用的设置中修改。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ 已下载：$1",
+});

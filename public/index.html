@@ -169,6 +169,15 @@
                 <button type="button" data-copy="all">Tout (synthèse, notes, transcription)</button>
               </div>
             </div>
+            <div class="dl-menu">
+              <button type="button" id="note-download" class="note-icon" title="Télécharger" aria-label="Télécharger" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></button>
+              <div id="dl-pop" class="copy-pop" hidden>
+                <button type="button" data-dl="md">Markdown (.md)</button>
+                <button type="button" data-dl="srt">Sous-titres SRT (.srt)</button>
+                <button type="button" data-dl="vtt">Sous-titres WebVTT (.vtt)</button>
+                <button type="button" data-dl="pdf">PDF (par l'impression)</button>
+              </div>
+            </div>
             <div class="notion-menu">
               <button type="button" id="note-notion" class="note-icon" title="Envoyer vers…" aria-label="Envoyer vers" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></button>
               <div id="notion-pop" class="notion-pop" hidden>
@@ -260,6 +269,7 @@
         <div id="transcript-dots" class="tr-dots" role="status" aria-label="Transcription en cours" hidden><i></i><i></i><i></i></div>
         <p id="transcript-status" class="muted"></p>
       </div>
+      <div id="consent-line" class="consent-line" hidden><span>Prévenir les participants</span> <button type="button" id="consent-copy" class="btn-ghost small" title="À coller dans le chat de la visio">Copier le message</button> <button type="button" id="consent-never" class="link-btn small">Ne plus afficher</button> <button type="button" id="consent-x" class="icon-btn consent-x" title="Masquer pour cette note" aria-label="Masquer pour cette note">×</button></div>
       <p id="rec-msg" class="rec-msg"></p>
       <p id="rec-warn" class="rec-msg" role="status"></p>
       <div id="rec-idle" class="rec-idle" role="alert" hidden><span id="rec-idle-text"></span> <button type="button" id="rec-idle-keep" class="btn-ghost small">Continuer</button></div>
@@ -487,7 +497,7 @@
     </div>
   </div>
 
-  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="meeting-send" hidden></div><div id="app-model-editor"></div></div></div>
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="meeting-consent" hidden></div><div id="meeting-send" hidden></div><div id="app-model-editor"></div></div></div>
 
   <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
   <div id="code-settings" class="modal" hidden>
@@ -1086,7 +1096,9 @@
   <script src="/turn-ui.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
+  <script src="/note-export.js"></script>
   <script src="/notes.js"></script>
+  <script src="/meeting-consent.js"></script>
   <script src="/home.js"></script>
   <script src="/code.js"></script>
   <script src="/focus-ui.js"></script>

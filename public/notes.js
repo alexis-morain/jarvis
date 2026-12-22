@@ -620,8 +620,9 @@ function renderRecBar() {
   const st = recState;
   const anyRec = st.active && (st.recording || st.stopping);
   $("view-notes").classList.toggle("rec", !!anyRec);
-  if (!openNote) { document.documentElement.classList.remove("recording"); return; }
+  if (!openNote) { document.documentElement.classList.remove("recording"); if (window.MeetingConsent) window.MeetingConsent.update("", false); return; }
   const mine = anyRec && st.id === openNote.id;
+  if (window.MeetingConsent) window.MeetingConsent.update(openNote.id, mine && !st.stopping);
   const pill = $("rec-pill");
   pill.classList.toggle("on", !!mine);
   pill.classList.toggle("open", !$("rec-panel").hidden);
@@ -788,9 +789,14 @@ function renderTranscript(jump) {
     bubble.className = "tseg-bubble";
     const head = document.createElement("span");
     head.className = "tseg-head";
-    const who = document.createElement("b");
-    // stored labels stay French in reunion.json; only their display is translated (#595)
-    who.textContent = tr(first.speaker || (me ? "Moi" : "Les autres"));
+    const label = first.speaker || (me ? "Moi" : "Les autres");
+    const who = document.createElement("button");
+    who.type = "button";
+    who.className = "tseg-who";
+    // stored labels stay French in reunion.json; only their display is translated (#595), a chosen name never
+    who.textContent = speakerLabel(label);
+    who.title = tr("Renommer ce locuteur dans toute la note");
+    who.addEventListener("click", (ev) => { ev.stopPropagation(); openSpeakerPop(who, label); });
     head.append(who, " · " + hms(first.at));
     bubble.append(head);
     for (const s of segs) bubble.append(segmentPart(s));
@@ -815,6 +821,92 @@ function renderTranscript(jump) {
   } else if (jump || nearBottom) box.scrollTop = box.scrollHeight;
   renderTranscriptStatus();
 }
+
+// The name the user gave a speaker (kept in speakerNames, the segments untouched), else its label translated.
+function speakerLabel(label) {
+  const name = window.NoteExport.speakerOf({ speaker: label }, (openNote && openNote.speakerNames) || {});
+  return name !== label ? name : tr(label);
+}
+
+// Click on a speaker's name: rename it everywhere in the note, with the event's guests offered.
+const openSpeakerPop = (() => {
+  const pop = document.createElement("div");
+  pop.className = "spk-pop";
+  pop.hidden = true;
+  pop.setAttribute("role", "dialog");
+  const head = document.createElement("p");
+  head.className = "spk-head";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 80;
+  input.setAttribute("data-noi18n", "");
+  input.setAttribute("aria-label", tr("Nom du locuteur"));
+  const guests = document.createElement("div");
+  guests.className = "spk-guests";
+  guests.setAttribute("data-noi18n", "");
+  const row = document.createElement("div");
+  row.className = "spk-row";
+  const ok = document.createElement("button");
+  ok.type = "button";
+  ok.className = "btn-primary small";
+  ok.textContent = "Renommer";
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "btn-ghost small";
+  const msg = document.createElement("p");
+  msg.className = "spk-msg";
+  msg.setAttribute("role", "status");
+  row.append(ok, back);
+  pop.append(head, input, guests, row, msg);
+  document.body.append(pop);
+  let label = "";
+  const close = () => { pop.hidden = true; };
+  async function save(name) {
+    if (!openNote) return;
+    const r = await fetch(`/api/meeting/${encodeURIComponent(openNote.id)}/speakers`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ speakerNames: { [label]: name } }), signal: AbortSignal.timeout(10000),
+    }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
+    if (r.error) { msg.textContent = tr(r.error); return; }
+    openNote.speakerNames = r.speakerNames || {};
+    close();
+    renderTranscript(false);
+  }
+  ok.addEventListener("click", () => save(input.value.trim()));
+  back.addEventListener("click", () => save(""));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); save(input.value.trim()); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", () => { if (!pop.hidden) close(); });
+  return (anchor, lab) => {
+    label = lab;
+    const names = (openNote && openNote.speakerNames) || {};
+    head.textContent = tr("Renommer") + " « " + tr(lab) + " »";
+    input.value = names[lab] || "";
+    input.placeholder = tr(lab);
+    back.textContent = tr("Revenir à") + " « " + tr(lab) + " »";
+    back.hidden = !names[lab];
+    msg.textContent = "";
+    guests.innerHTML = "";
+    for (const g of othersOf(openNote && openNote.attendees)) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip spk-guest";
+      b.textContent = g;
+      b.addEventListener("click", () => save(g));
+      guests.append(b);
+    }
+    guests.hidden = !guests.children.length;
+    const r = anchor.getBoundingClientRect();
+    pop.hidden = false;
+    pop.style.top = Math.min(r.bottom + 6, innerHeight - pop.offsetHeight - 8) + "px";
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + "px";
+    input.focus();
+    input.select();
+  };
+})();
 
 // One segment inside a bubble, with its own delete button (two clicks).
 function segmentPart(s) {
@@ -1192,7 +1284,7 @@ async function deleteSegment(index, seg) {
 // Copy as HTML too, so formatting survives pasting into Notion.
 const hm = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 function transcriptMd(note) {
-  return (note.transcript || []).map((s) => `**${s.speaker}** (${hm(s.at)}) : ${s.text}`).join("\n\n");
+  return (note.transcript || []).map((s) => `**${window.NoteExport.speakerOf(s, note.speakerNames)}** (${hm(s.at)}) : ${s.text}`).join("\n\n");
 }
 function copyParts(kind) {
   const n = openNote;
@@ -1244,6 +1336,89 @@ async function copyNote(kind) {
     copyNote(b.dataset.copy);
   });
   document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".copy-menu")) close(); });
+})();
+
+// A note as a file: Markdown, subtitles, or a PDF through the system's print dialog.
+(() => {
+  const btn = $("note-download"), pop = $("dl-pop");
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const named = () => ({ ...openNote, title: openNote.title || tr("Sans titre") });
+  // the desktop host saves it in the Downloads folder (same as a browser)
+  function saveFile(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $("note-saved").textContent = "✓ Téléchargé : " + name;
+  }
+  function sheet() {
+    let s = $("print-sheet");
+    if (!s) {
+      s = document.createElement("div");
+      s.id = "print-sheet";
+      s.className = "print-sheet";
+      s.setAttribute("data-noi18n", "");
+      document.body.append(s);
+    }
+    return s;
+  }
+  async function printNote() {
+    const n = openNote, when = n.eventStart || n.createdAt;
+    const s = sheet();
+    s.innerHTML = mdToHtml(copyParts("all"));
+    for (const p of s.querySelectorAll("p")) if (!p.textContent.trim()) p.remove();
+    const meta = document.createElement("p");
+    meta.className = "print-meta";
+    const who = othersOf(n.attendees);
+    // a file outlives "today": the full date
+    const day = new Date(when).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    meta.textContent = `${day} · ${tFmt(when)}` + (who.length ? " · " + speakerLabel("Moi") + ", " + who.join(", ") : "");
+    const h1 = s.querySelector("h1");
+    if (h1) h1.after(meta); else s.prepend(meta);
+    document.documentElement.classList.add("print-note");
+    // the print dialog names the PDF after the page title
+    const title = document.title;
+    document.title = window.NoteExport.fileName(named(), "pdf").replace(/\.pdf$/, "");
+    const r = await fetch("/api/print", { method: "POST", signal: AbortSignal.timeout(5000) }).then((x) => x.json()).catch(() => ({ browser: true }));
+    if (r.browser) window.print();
+    setTimeout(() => { document.title = title; }, 4000);
+  }
+  window.addEventListener("afterprint", () => document.documentElement.classList.remove("print-note"));
+  function download(kind) {
+    if (!openNote) return;
+    const label = (s) => tr(s);
+    if (kind === "md") {
+      const md = copyParts("all");
+      if (!md) { $("note-saved").textContent = "Rien à télécharger : la note est vide."; return; }
+      saveFile(window.NoteExport.fileName(named(), "md"), md + "\n", "text/markdown;charset=utf-8");
+    } else if (kind === "srt") {
+      // Windows players read a subtitle file without this mark as ANSI
+      saveFile(window.NoteExport.fileName(named(), "srt"), "﻿" + window.NoteExport.srt(openNote, label), "application/x-subrip;charset=utf-8");
+    } else if (kind === "vtt") {
+      saveFile(window.NoteExport.fileName(named(), "vtt"), window.NoteExport.vtt(openNote, label), "text/vtt;charset=utf-8");
+    } else if (kind === "pdf") printNote();
+  }
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) return close();
+    const n = openNote || {};
+    const said = !!(n.transcript || []).length;
+    pop.querySelector('[data-dl="srt"]').disabled = !said;
+    pop.querySelector('[data-dl="vtt"]').disabled = !said;
+    pop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+  });
+  pop.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-dl]");
+    if (!b || b.disabled) return;
+    close();
+    download(b.dataset.dl);
+  });
+  document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".dl-menu")) close(); });
 })();
 
 

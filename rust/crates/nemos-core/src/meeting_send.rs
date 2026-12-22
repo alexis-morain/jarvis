@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 use crate::notion::{attendees, end_of, enhanced, spoken, start_of, text, title_of, whole_day};
-use crate::{activity, connectors, dialogue, languages, meetings, notion, settings};
+use crate::{activity, connectors, dialogue, languages, meetings, notion, settings, speakers};
 
 type Sent = Result<Value, (u16, String)>;
 
@@ -32,9 +32,14 @@ fn sent_out(data_dir: &Path, c: &Value, failed: bool, to: &str) {
     );
 }
 
+/// The meeting with the names the user chose for its speakers.
+fn read_named(data_dir: &Path, id: &str) -> Option<Value> {
+    meetings::read(data_dir, id).map(|m| speakers::named(&m))
+}
+
 /// Runs one of the four; `action`: "export", "email", "tasks", "tasks/extract", "send".
 pub async fn run(data_dir: &Path, id: &str, action: &str, b: &Value) -> Sent {
-    let m = meetings::read(data_dir, id).ok_or((404, "Note introuvable.".to_owned()))?;
+    let m = read_named(data_dir, id).ok_or((404, "Note introuvable.".to_owned()))?;
     let connector = |wanted: &[&str]| {
         connectors::full(data_dir, &text(b, "connector"))
             .filter(|c| wanted.contains(&text(c, "type").as_str()))
@@ -291,5 +296,24 @@ mod tests {
         );
         let t = json!({ "body": "{titre}, {date}\nAvec {participants}\n{compte rendu}" });
         assert_eq!(message(&m, &t), "Point, lundi 21 décembre\nDécidé");
+    }
+
+    #[test]
+    fn sends_the_names_chosen_for_the_speakers() {
+        let dir = tempfile::tempdir().unwrap();
+        let m = json!({
+            "id": "2026-12-22-1000-wxyz", "title": "Point",
+            "speakerNames": { "Les autres": "Claire" },
+            "transcript": [
+                { "speaker": "Moi", "text": "Bonjour", "at": "2026-12-22T09:00:00Z" },
+                { "speaker": "Les autres", "text": "Salut", "at": "2026-12-22T09:00:05Z" }
+            ]
+        });
+        meetings::write(dir.path(), &m);
+        let hook = event(&read_named(dir.path(), "2026-12-22-1000-wxyz").unwrap());
+        assert_eq!(
+            hook["meeting"]["transcript"],
+            "Moi : Bonjour\nClaire : Salut"
+        );
     }
 }

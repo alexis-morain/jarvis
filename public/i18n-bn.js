@@ -3099,3 +3099,31 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
 });
+// #643, #644, #646
+Object.assign(I18N_PACKS.bn.strings, {
+  "Renommer ce locuteur dans toute la note": "পুরো নোটে এই বক্তার নাম বদলান",
+  "Nom du locuteur": "বক্তার নাম",
+  "Revenir à": "ফিরে যান",
+  "Rien à télécharger : la note est vide.": "ডাউনলোড করার কিছু নেই: নোট খালি।",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT সাবটাইটেল (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT সাবটাইটেল (.vtt)",
+  "PDF (par l'impression)": "PDF (প্রিন্টের মাধ্যমে)",
+  "Prévenir les participants": "অংশগ্রহণকারীদের জানান",
+  "À coller dans le chat de la visio": "ভিডিও কলের চ্যাটে পেস্ট করার জন্য",
+  "Copier le message": "বার্তা কপি করুন",
+  "Masquer pour cette note": "এই নোটের জন্য লুকান",
+  "Pour information, je prends des notes de cette réunion avec Jarvis, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "জানিয়ে রাখি: আমি Jarvis দিয়ে এই মিটিংয়ের নোট নিচ্ছি, যা বলা কথা লিখে নেয়। আপনারা না চাইলে আমাকে বলুন।",
+  "✓ Copié": "✓ কপি হয়েছে",
+  "Copie impossible.": "কপি করা গেল না।",
+  "Message aux participants": "অংশগ্রহণকারীদের বার্তা",
+  "Le proposer quand j'enregistre une réunion": "মিটিং রেকর্ড করার সময় প্রস্তাব করুন",
+  "Revenir au texte de Jarvis": "Jarvis-এর লেখায় ফিরে যান",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "মিটিং রেকর্ড করার সময় ভিডিও কলের চ্যাটে পেস্ট করার বার্তা। রেকর্ড করার আগে অংশগ্রহণকারীদের সম্মতি নিন।",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "মিটিং > ডাউনলোড: নোটটি Markdown-এ, প্রত্যেক বক্তার নামসহ SRT বা WebVTT সাবটাইটেলে, বা প্রিন্ট উইন্ডো থেকে PDF-এ।",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "মিটিংয়ের ট্রান্সক্রিপ্টে «অন্যরা»-র মতো নামে ক্লিক করে আসল নাম বসান, পুরো নোট, সারাংশ আর পাঠানো সবকিছুতে।",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "মিটিং রেকর্ড করার সময় «বার্তা কপি করুন» আপনাকে ভিডিও কলের চ্যাটে পেস্ট করার একটি বাক্য দেয়, যাতে অংশগ্রহণকারীরা জানেন। লেখাটি মিটিং অ্যাপের সেটিংসে বদলান।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ ডাউনলোড হয়েছে: $1",
+});
