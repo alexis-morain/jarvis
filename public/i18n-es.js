@@ -3092,3 +3092,10 @@ Object.assign(I18N_PACKS.es.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Ajustes > Elección de modelos: pasa el ratón sobre una IA para ver qué sabe hacer (texto, imágenes, razonamiento, escucha, voz), su oferta gratuita y sus precios.",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Ajustes > Elección de modelos: las instrucciones de Jarvis están bajo la lista Conversación, las de limpieza del dictado en la pestaña Voz; «Volver al texto por defecto» restaura el original.",
 });
+
+Object.assign(I18N_PACKS.es.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "El servicio de transcripción en directo rechaza la clave. Revísala en los ajustes.",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "El servicio de transcripción en directo ha alcanzado su límite, o tu crédito se ha agotado. Inténtalo más tarde.",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "El servicio de transcripción en directo rechaza este modelo. Revisa el modelo en los ajustes.",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "El servicio de transcripción en directo no responde en este momento. Revisa tu conexión a Internet.",
+});

@@ -3092,3 +3092,10 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "सेटिंग्स > मॉडल का चुनाव: किसी AI पर माउस ले जाएँ और देखें कि वह क्या कर सकता है (टेक्स्ट, चित्र, तर्क, सुनना, बोलना), उसकी मुफ़्त सुविधा और कीमतें।",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "सेटिंग्स > मॉडल का चुनाव: Jarvis के निर्देश बातचीत सूची के नीचे हैं, डिक्टेशन साफ़ करने के निर्देश आवाज़ टैब में; “डिफ़ॉल्ट टेक्स्ट पर लौटें” मूल वापस लाता है।",
 });
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "लाइव ट्रांसक्रिप्शन सेवा कुंजी अस्वीकार कर रही है। सेटिंग्स में इसे जांचें।",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "लाइव ट्रांसक्रिप्शन सेवा अपनी सीमा तक पहुंच गई है, या आपका क्रेडिट खत्म हो गया है। बाद में फिर से कोशिश करें।",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "लाइव ट्रांसक्रिप्शन सेवा इस मॉडल को अस्वीकार कर रही है। सेटिंग्स में मॉडल जांचें।",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "लाइव ट्रांसक्रिप्शन सेवा अभी जवाब नहीं दे रही है। अपना इंटरनेट कनेक्शन जांचें।",
+});

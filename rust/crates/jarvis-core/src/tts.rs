@@ -392,6 +392,133 @@ pub async fn speak(r: &TtsRequest) -> Result<Speech, TtsError> {
     read(&r.provider, &content_type, &body)
 }
 
+// ---- the `tts` list (#625): the first model that answers ----
+
+/// Longest text read in one request: a long answer is cut rather than refused.
+pub const MAX_TEXT: usize = 5000;
+
+/// What the walk of the `tts` list gives.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Spoken {
+    /// The audio, and the label of the model that made it.
+    Audio(Speech, String),
+    /// The system voice comes next in the list: the page reads the text itself (speechSynthesis).
+    System,
+    /// No model answered: the first failure, as `TtsError::to_json`, `{ code: "allPaused" }` or `{ code: "noModel" }`.
+    Failed(Value),
+}
+
+fn cut(text: &str) -> String {
+    let t = text.trim();
+    if t.chars().count() <= MAX_TEXT {
+        return t.to_owned();
+    }
+    t.chars().take(MAX_TEXT).collect()
+}
+
+/// The request for one model of the list.
+fn request_for(item: &Value, key: String, text: &str, language: &str, voice: &str) -> TtsRequest {
+    TtsRequest {
+        provider: string(item.get("provider")),
+        model: string(item.get("model")),
+        api_key: key,
+        base_url: if string(item.get("provider")) == "custom" {
+            crate::chain::base_of_item(item)
+        } else {
+            String::new()
+        },
+        text: text.to_owned(),
+        language: language.to_owned(),
+        voice: voice.to_owned(),
+    }
+}
+
+/// What `chain::settle` reads from one attempt: the model's state and the usage counter follow it.
+fn attempt_result(r: &Result<Speech, TtsError>, chars: usize) -> Value {
+    match r {
+        Ok(_) => {
+            json!({ "ok": true, "status": 200, "headers": {}, "usage": { "prompt": 0, "out": 0 }, "characters": chars })
+        }
+        Err(e) => json!({
+            "status": e.status,
+            "missing": matches!(e.code, "noKey" | "noUrl" | "unknown"),
+            "timedOut": e.status == 0 && e.detail == "timeout",
+            "body": { "error": { "message": e.detail } },
+            "error": e.error,
+            "code": e.code,
+        }),
+    }
+}
+
+/// Walks `list` (the `tts` list, or the one being tried in the settings): each model paused or failing hands over to
+/// the next, `system` ends the walk. `say` is the call to the service, replaced in the tests.
+pub async fn speak_list<F, Fut>(
+    data_dir: &std::path::Path,
+    list: &[Value],
+    text: &str,
+    language: &str,
+    voice: &str,
+    say: F,
+) -> Spoken
+where
+    F: Fn(TtsRequest) -> Fut,
+    Fut: std::future::Future<Output = Result<Speech, TtsError>>,
+{
+    let text = cut(text);
+    if text.is_empty() {
+        return Spoken::Failed(TtsError::new("noText", 0, "").to_json());
+    }
+    let settings = crate::settings::read_settings(data_dir);
+    let keys = crate::keys::read_keys(data_dir);
+    let states = crate::chain::states_for(data_dir);
+    let mut first: Option<Value> = None;
+    let mut all_paused = !list.is_empty();
+    for item in list {
+        if string(item.get("provider")) == "system" {
+            return Spoken::System;
+        }
+        let key = crate::chain::key_for("tts", item, &keys, &settings);
+        let key_print = crate::chain::fingerprint(&key);
+        if !states.available(item, &key_print) {
+            continue;
+        }
+        all_paused = false;
+        let r = say(request_for(item, key, &text, language, voice)).await;
+        let result = attempt_result(&r, text.chars().count());
+        crate::chain::settle(data_dir, item, &result, &key_print);
+        match r {
+            Ok(speech) => return Spoken::Audio(speech, crate::chain::label_of(item)),
+            Err(e) => {
+                if first.is_none() {
+                    first = Some(e.to_json());
+                }
+            }
+        }
+    }
+    if let Some(f) = first {
+        return Spoken::Failed(f);
+    }
+    if all_paused {
+        return Spoken::Failed(json!({ "code": "allPaused", "status": 0,
+            "error": "Les modèles de voix sont en pause : ils ont atteint leur limite. Jarvis reprend la voix du système." }));
+    }
+    Spoken::Failed(json!({ "code": "noModel", "status": 0,
+        "error": "Aucun modèle de voix n'est choisi. Choisis-en un dans Réglages > Choix des modèles." }))
+}
+
+/// The `tts` list of the settings, read with the real services.
+pub async fn speak_saved(data_dir: &std::path::Path, text: &str, language: &str) -> Spoken {
+    let settings = crate::settings::read_settings(data_dir);
+    let list: Vec<Value> = settings["chains"]["tts"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    speak_list(data_dir, &list, text, language, "", |r| async move {
+        speak(&r).await
+    })
+    .await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -567,6 +694,117 @@ mod tests {
     fn gives_a_long_text_more_time() {
         assert_eq!(timeout_for("a"), Duration::from_millis(15_020));
         assert_eq!(timeout_for(&"a".repeat(10_000)), Duration::from_secs(90));
+    }
+
+    fn speech() -> Speech {
+        Speech {
+            audio: vec![1, 2, 3],
+            mime: "audio/mpeg".into(),
+        }
+    }
+
+    fn data_with_keys() -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("MES_CLES.txt"),
+            "GEMINI_API_KEY=g-key\nMISTRAL_API_KEY=m-key\n",
+        )
+        .unwrap();
+        dir
+    }
+
+    #[tokio::test]
+    async fn moves_to_the_next_model_when_one_fails() {
+        let dir = data_with_keys();
+        let list = vec![
+            json!({ "provider": "gemini", "model": "gemini-3.8-flash-tts" }),
+            json!({ "provider": "mistral", "model": "voxtral-mini-tts-3-0" }),
+            json!({ "provider": "system", "model": "" }),
+        ];
+        let asked = std::sync::Mutex::new(Vec::new());
+        let got = speak_list(dir.path(), &list, "Bonjour", "fr-FR", "", |r| {
+            asked
+                .lock()
+                .unwrap()
+                .push((r.provider.clone(), r.api_key.clone()));
+            async move {
+                if r.provider == "gemini" {
+                    Err(failure(503, b"overloaded"))
+                } else {
+                    Ok(speech())
+                }
+            }
+        })
+        .await;
+        assert!(matches!(got, Spoken::Audio(ref s, _) if s.audio == vec![1, 2, 3]));
+        assert_eq!(
+            *asked.lock().unwrap(),
+            vec![
+                ("gemini".to_owned(), "g-key".to_owned()),
+                ("mistral".to_owned(), "m-key".to_owned())
+            ]
+        );
+        // the overloaded model rests: the next reading starts with Mistral
+        asked.lock().unwrap().clear();
+        speak_list(dir.path(), &list, "Encore", "fr-FR", "", |r| {
+            asked
+                .lock()
+                .unwrap()
+                .push((r.provider.clone(), String::new()));
+            async move { Ok(speech()) }
+        })
+        .await;
+        assert_eq!(asked.lock().unwrap()[0].0, "mistral");
+        // counted like the other calls
+        let usage = std::fs::read_to_string(dir.path().join("consommation-ia.json")).unwrap();
+        assert!(usage.contains("voxtral-mini-tts-3-0"), "{usage}");
+    }
+
+    #[tokio::test]
+    async fn the_system_voice_ends_the_walk() {
+        let dir = data_with_keys();
+        let list = vec![
+            json!({ "provider": "mistral", "model": "voxtral-mini-tts-3-0" }),
+            json!({ "provider": "system", "model": "" }),
+            json!({ "provider": "gemini", "model": "gemini-3.8-flash-tts" }),
+        ];
+        let got = speak_list(dir.path(), &list, "Bonjour", "fr", "", |r| async move {
+            assert_ne!(r.provider, "gemini");
+            Err(failure(429, br#"{"error":{"message":"Quota exceeded"}}"#))
+        })
+        .await;
+        assert_eq!(got, Spoken::System);
+        let first = vec![json!({ "provider": "system", "model": "" })];
+        let got = speak_list(dir.path(), &first, "Bonjour", "fr", "", |_| async {
+            panic!("no service for the system voice")
+        })
+        .await;
+        assert_eq!(got, Spoken::System);
+    }
+
+    #[tokio::test]
+    async fn says_why_when_no_model_answers() {
+        let dir = tempfile::tempdir().unwrap();
+        let list = vec![json!({ "provider": "gemini", "model": "gemini-3.8-flash-tts" })];
+        let got = speak_list(dir.path(), &list, "Bonjour", "fr", "", |r| async move {
+            speak(&r).await
+        })
+        .await;
+        let Spoken::Failed(v) = got else {
+            panic!("{got:?}")
+        };
+        assert_eq!(v["code"], "noKey");
+        let got = speak_list(dir.path(), &list, "  ", "fr", "", |_| async {
+            Ok(speech())
+        })
+        .await;
+        assert!(matches!(got, Spoken::Failed(ref v) if v["code"] == "noText"));
+        let got = speak_list(dir.path(), &[], "Bonjour", "fr", "", |_| async {
+            Ok(speech())
+        })
+        .await;
+        assert!(matches!(got, Spoken::Failed(ref v) if v["code"] == "noModel"));
+        assert_eq!(cut(&"é".repeat(MAX_TEXT + 10)).chars().count(), MAX_TEXT);
     }
 
     /// Asks the real services, with the keys of JARVIS_DATA: cargo test real_voice -- --ignored

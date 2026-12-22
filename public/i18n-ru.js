@@ -3092,3 +3092,10 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Настройки > Выбор моделей: наведите на ИИ, чтобы увидеть, что он умеет (текст, изображения, рассуждение, слух, речь), его бесплатный тариф и цены.",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Настройки > Выбор моделей: инструкция Jarvis — под списком Разговор, инструкция очистки диктовки — на вкладке Голос; «Вернуть текст по умолчанию» восстанавливает исходный.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "Сервис живой расшифровки отклоняет ключ. Проверь его в настройках.",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "Сервис живой расшифровки достиг лимита, или твой кредит исчерпан. Попробуй позже.",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
+});

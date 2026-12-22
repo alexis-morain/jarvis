@@ -3092,3 +3092,10 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "設定 > モデルの選択：AI にカーソルを合わせると、できること（テキスト、画像、推論、聞き取り、読み上げ）、無料枠、料金が表示されます。",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "設定 > モデルの選択：Jarvis への指示は会話リストの下、音声入力の整形指示は音声タブにあります。「既定のテキストに戻す」で元に戻ります。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "ライブ文字起こしサービスがキーを拒否しています。設定で確認してください。",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "ライブ文字起こしサービスが上限に達したか、クレジットを使い切りました。後でもう一度お試しください。",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
+});

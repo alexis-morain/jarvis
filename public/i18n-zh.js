@@ -3092,3 +3092,10 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "设置 > 模型选择：将鼠标悬停在某个 AI 上，可查看它能做什么（文本、图片、推理、听、语音）、免费额度和价格。",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "设置 > 模型选择：Jarvis 的指令在“对话”列表下方，听写清理指令在“语音”标签页中；“恢复默认文本”可还原原文。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "实时转写服务拒绝了该密钥。请在设置中检查。",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "实时转写服务已达到上限，或你的额度已用完。请稍后再试。",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "实时转写服务拒绝了此模型。请在设置中检查模型。",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "实时转写服务暂时没有响应。请检查你的网络连接。",
+});

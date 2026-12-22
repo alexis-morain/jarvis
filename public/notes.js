@@ -683,7 +683,7 @@ const transcriptBlocked = () => !!openNote && (blockedIds.has(openNote.id) || !!
   };
 })();
 
-// "En direct": a live stream when Gemini heads the meeting list (#159), short chunks (5 to 10 s) otherwise.
+// "En direct": a live stream with the first model of the `live` list that can open (#625), short chunks (5 to 10 s) otherwise.
 // Saved for the next recordings, applied at once to the current one.
 const liveBtn = document.createElement("button");
 liveBtn.type = "button";

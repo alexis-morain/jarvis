@@ -3092,3 +3092,10 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "সেটিংস > মডেল বাছাই: কোনো AI-এর ওপর মাউস রাখুন, দেখবেন সেটি কী পারে (লেখা, ছবি, যুক্তি, শোনা, কথা), তার বিনামূল্যের সুবিধা আর দাম।",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "সেটিংস > মডেল বাছাই: Jarvis-এর নির্দেশনা কথোপকথন তালিকার নিচে, ডিক্টেশন পরিষ্কারের নির্দেশনা ভয়েস ট্যাবে; “ডিফল্ট লেখায় ফিরুন” মূলটি ফিরিয়ে আনে।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা কী-টি প্রত্যাখ্যান করছে। সেটিংসে এটি যাচাই করো।",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "লাইভ ট্রান্সক্রিপশন সেবা তার সীমায় পৌঁছেছে, অথবা তোমার ক্রেডিট শেষ। পরে আবার চেষ্টা করো।",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
+});

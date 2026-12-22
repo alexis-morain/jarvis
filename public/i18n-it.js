@@ -2966,3 +2966,10 @@ Object.assign(I18N_PACKS.it.strings, {
   "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Impostazioni > Scelta dei modelli: passa sopra un'IA per vedere cosa sa fare (testo, immagini, ragionamento, ascolto, voce), la sua offerta gratuita e i prezzi.",
   "Réglages > Choix des modèles : la consigne de Jarvis est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Impostazioni > Scelta dei modelli: le istruzioni di Jarvis sono sotto l'elenco Conversazione, quelle di pulizia della dettatura nella scheda Voce; «Torna al testo predefinito» ripristina l'originale.",
 });
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.": "Il servizio di trascrizione in diretta rifiuta la chiave. Controllala nelle impostazioni.",
+  "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "Il servizio di trascrizione in diretta ha raggiunto il suo limite, o il tuo credito è esaurito. Riprova più tardi.",
+  "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Il servizio di trascrizione in diretta rifiuta questo modello. Controlla il modello nelle impostazioni.",
+  "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Il servizio di trascrizione in diretta non risponde al momento. Controlla la connessione a Internet.",
+});
