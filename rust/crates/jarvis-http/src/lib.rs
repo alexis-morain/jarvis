@@ -476,12 +476,15 @@ fn open_folder(dir: &str) {
 /// The models of the Assistant, its head and the casquettes of the agent (server.js `assistantOptions`).
 fn assistant_options(data_dir: &Path) -> Value {
     let st = read_settings(data_dir);
-    let list: Vec<Value> = st
-        .get("chains")
-        .and_then(|c| c.get("assistant"))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
+    // the conversation list, with the model chosen in the Assistant first (#625: no list of its own)
+    let list: Vec<Value> = chain::pinned_first(
+        st.get("chains")
+            .and_then(|c| c.get("chat"))
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default(),
+        st.get("assistantModel").filter(|m| m.is_object()),
+    );
     let models: Vec<Value> = list
         .iter()
         .map(|i| {
@@ -747,7 +750,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let st = read_settings(&paths.data_dir);
         let list = st
             .get("chains")
-            .and_then(|c| c.get("dialogue"))
+            .and_then(|c| c.get("chat"))
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();
@@ -978,17 +981,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     &json!({ "error": "Choisis un modèle de la liste." }),
                 );
             };
-            let st = read_settings(&paths.data_dir);
-            let list = st
-                .get("chains")
-                .and_then(|c| c.get("assistant"))
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            save_settings(
-                &paths.data_dir,
-                &json!({ "chains": { "assistant": chain::pinned_first(list, Some(&m)) } }),
-            );
+            save_settings(&paths.data_dir, &json!({ "assistantModel": m }));
             return json_response(&assistant_options(&paths.data_dir));
         }
         if path == "/api/assistant/type" {
@@ -1147,8 +1140,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&ai_settings::ai_state(&paths.data_dir).await);
     }
     if method == Method::GET && path == "/api/apps" {
-        let ai = ai_settings::ai_state(&paths.data_dir).await;
-        return json_response(&ai_settings::apps_state(&ai, ""));
+        return json_response(&ai_settings::apps_state(""));
     }
     if method == Method::GET && path == "/api/engines" {
         return json_response(&ai_settings::engines_state(&paths.data_dir).await);
@@ -1162,10 +1154,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_status(StatusCode::NOT_FOUND, &json!({ "error": "App inconnue." }));
         }
         if is_models && method == Method::PUT {
-            let b = read_body(body, MAX_BODY)
-                .await
-                .unwrap_or_else(|_| json!({}));
-            let r = ai_settings::save_app_models(&paths.data_dir, id, &b).await;
+            // #625: the apps follow the lists of Settings > AI, what is sent is ignored
+            let _ = read_body(body, MAX_BODY).await;
+            let r = ai_settings::save_app_models(id).await;
             let is_err = r.get("error").is_some();
             return json_status(
                 if is_err {
@@ -1177,8 +1168,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             );
         }
         if !is_models && method == Method::GET {
-            let ai = ai_settings::ai_state(&paths.data_dir).await;
-            return json_response(&ai_settings::apps_state(&ai, id));
+            return json_response(&ai_settings::apps_state(id));
         }
     }
     if method == Method::PUT && path == "/api/ai/chains" {
@@ -1246,7 +1236,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if let Some(id) = path.strip_prefix("/api/ai/providers/") {
             if !id.is_empty() && !id.contains('/') && (2..=20).contains(&id.len()) {
                 let base_url = query_param(&query, "baseUrl");
-                let r = ai_settings::remove_provider(&paths.data_dir, id, &base_url).await;
+                // ?account=n removes one account (#625); none removes the whole provider
+                let account = query_param(&query, "account").parse::<u64>().unwrap_or(0);
+                let r = ai_settings::remove_provider(&paths.data_dir, id, &base_url, account).await;
                 let is_err = r.get("error").is_some();
                 return json_status(
                     if is_err {
@@ -3024,7 +3016,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             "remove" if b.get("engine") == Some(&json!("whisper")) => {
                 let r = local_engine::remove_model(dir, &name).await;
                 if r.get("error").is_none() && !local_engine::installed(dir) {
-                    ai_settings::remove_provider(dir, "local", "").await;
+                    ai_settings::remove_provider(dir, "local", "", 0).await;
                 }
                 r
             }
@@ -4726,7 +4718,7 @@ mod tests {
         let st: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(st["length"], "normal");
         assert_eq!(st["appCode"]["harnesses"].as_array().unwrap().len(), 5);
-        assert_eq!(st["chains"]["dialogue"][0]["provider"], "gemini");
+        assert_eq!(st["chains"]["chat"][0]["provider"], "gemini");
         assert_eq!(st["memories"], json!([]));
 
         let mut req = request(

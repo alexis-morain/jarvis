@@ -15,7 +15,8 @@ pub const MODS: [&str; 4] = ["Ctrl", "Alt", "Shift", "Win"];
 /// Windows alone lets a program see Ctrl or Windows pressed on their own: elsewhere a shortcut ends with a real key.
 const NEEDS_KEY: bool = !cfg!(windows);
 
-pub const FIELDS: [(&str, &str, &str); 5] = [
+// The Assistant's Alt + Windows is gone (#625): an older raccourcis.json that still has it is read without it.
+pub const FIELDS: [(&str, &str, &str); 4] = [
     // field, default, name
     (
         "talk",
@@ -24,7 +25,7 @@ pub const FIELDS: [(&str, &str, &str); 5] = [
         } else {
             "Ctrl+Win"
         },
-        "Dicter",
+        "Dictée",
     ),
     (
         "handsfree",
@@ -33,14 +34,13 @@ pub const FIELDS: [(&str, &str, &str); 5] = [
         } else {
             "Ctrl+Win+Win"
         },
-        "Dictée continue",
+        "Dictée en mode mains libres",
     ),
     ("dialog", "Ctrl+Space", "Parler à Jarvis"),
-    ("dialogfree", "Ctrl+Space+Space", "Mains libres"),
     (
-        "assistant",
-        if NEEDS_KEY { "Ctrl+Alt+A" } else { "Alt+Win" },
-        "Assistant",
+        "dialogfree",
+        "Ctrl+Space+Space",
+        "Parler à Jarvis en mode mains libres",
     ),
 ];
 
@@ -65,7 +65,7 @@ fn name_of(field: &str) -> &'static str {
 
 fn kind_of(field: &str) -> &'static str {
     match field {
-        "talk" | "dialog" | "assistant" => "hold",
+        "talk" | "dialog" => "hold",
         _ => "tap",
     }
 }
@@ -416,7 +416,25 @@ mod tests {
         assert_eq!(read(&d)["talk"], "Ctrl+Alt+K");
         let r = save(&d, &json!({ "dialog": "Ctrl+Alt+K" }));
         assert_eq!(r["field"], "dialog");
-        assert!(r["error"].as_str().unwrap().contains("Dicter"));
+        assert!(r["error"].as_str().unwrap().contains("Dictée"));
         assert!(save(&d, &json!({ "talk": "A" }))["error"].is_string());
+    }
+
+    #[test]
+    fn an_old_file_with_the_assistant_shortcut_still_reads() {
+        let d = dir("old-assistant");
+        std::fs::write(
+            d.join(FILE),
+            r#"{ "talk": "Ctrl+Alt+K", "assistant": "Alt+Win", "dialog": "Ctrl+Space" }"#,
+        )
+        .unwrap();
+        let r = read(&d);
+        assert!(r.get("assistant").is_none());
+        assert_eq!(r["talk"], "Ctrl+Alt+K");
+        // saving writes the file again without it, and Alt + Windows is free for another shortcut
+        let r = save(&d, &json!({ "assistant": "Alt+Win" }));
+        assert!(r["shortcuts"].get("assistant").is_none());
+        let text = std::fs::read_to_string(d.join(FILE)).unwrap();
+        assert!(!text.contains("assistant"));
     }
 }

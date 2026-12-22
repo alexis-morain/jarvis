@@ -58,6 +58,30 @@ pub fn set_ready(on: bool) {
     READY.store(on, Ordering::Relaxed);
 }
 
+/// The languages the system can recognize ("fr-FR", "en-US"); None while the host has not said.
+static LANGUAGES: Mutex<Option<Vec<String>>> = Mutex::new(None);
+
+/// The host lists the languages of its recognizers (Windows only: macOS says nothing).
+pub fn set_languages(list: Option<Vec<String>>) {
+    *LANGUAGES.lock().unwrap() = list;
+}
+
+/// A recognizer knows this language ("fr", or "fr-FR"), or the same one of another country. True
+/// when the host did not list its languages: nothing says one is missing.
+pub fn has_language(language: &str) -> bool {
+    let family = |l: &str| {
+        l.split(['-', '_'])
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase()
+    };
+    let wanted = family(language);
+    match &*LANGUAGES.lock().unwrap() {
+        None => true,
+        Some(list) => wanted.is_empty() || list.iter().any(|l| family(l) == wanted),
+    }
+}
+
 /// The name of the system's engine in the settings; Linux has none.
 pub const PROVIDER: &str = if cfg!(target_os = "macos") {
     "apple"
@@ -161,5 +185,15 @@ mod tests {
             ]
         );
         set_ready(false);
+    }
+
+    #[test]
+    fn says_when_the_language_is_missing() {
+        assert!(has_language("fr"));
+        set_languages(Some(vec!["en-US".to_owned(), "fr-CA".to_owned()]));
+        assert!(has_language("fr"));
+        assert!(has_language("en-GB"));
+        assert!(!has_language("de"));
+        set_languages(None);
     }
 }
