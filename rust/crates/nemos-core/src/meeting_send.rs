@@ -201,6 +201,17 @@ Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.{lang}
 {src}
 {heard}"
     );
+    // without a usable model the chain only says its answer is empty
+    let (st, keys) = (
+        settings::read_settings(data_dir),
+        crate::keys::read_keys(data_dir),
+    );
+    let usable = crate::agents::chain_for(data_dir, None, "reunion", false)
+        .iter()
+        .any(|i| crate::ai_settings::item_usable(data_dir, "chat", i, &st, &keys));
+    if !usable {
+        return Err(bad(dialogue::NO_CHAT_MODEL.to_owned()));
+    }
     let raw = dialogue::complete(data_dir, "reunion", "", &prompt, 4000, 120_000)
         .await
         .ok_or_else(|| bad("Réponse vide de l'IA.".to_owned()))?;
@@ -340,6 +351,21 @@ mod tests {
             event(&m)["meeting"]["tasks"],
             json!([{ "title": "Appeler Léa", "due": "2026-12-24", "description": "Devis" }])
         );
+    }
+
+    #[tokio::test]
+    async fn asks_for_an_ai_before_finding_the_tasks() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-22-1000-noai";
+        meetings::write(
+            dir.path(),
+            &json!({ "id": id, "title": "Point", "notes": "Léa envoie le devis vendredi." }),
+        );
+        let (status, e) = run(dir.path(), id, "tasks/extract", &json!({}))
+            .await
+            .unwrap_err();
+        assert_eq!(status, 400);
+        assert_eq!(e, dialogue::NO_CHAT_MODEL);
     }
 
     #[tokio::test]

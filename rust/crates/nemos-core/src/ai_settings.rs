@@ -180,7 +180,7 @@ fn stt_usable(data_dir: &Path, item: &Value, st: &Value, keys: &HashMap<String, 
 }
 
 /// server.js `itemUsable`: the chat lists only need a key, the speech engines go through stt.
-fn item_usable(
+pub fn item_usable(
     data_dir: &Path,
     usage: &str,
     item: &Value,
