@@ -3099,3 +3099,17 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Notes en Markdown": "Markdown-এ নোট",
+  "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "Jarvis প্রতিটি নোট একটি .md ফাইলেও লিখতে পারে, যেমন Obsidian ভল্ট বা সিঙ্ক করা ফোল্ডারে। এটি কখনো সেই ফোল্ডার আবার পড়ে না, আর Jarvis-এ নোট মুছলে তার .md ফাইল মোছে না।",
+  "Écrire aussi mes notes en Markdown dans…": "আমার নোটগুলো Markdown-এও লিখো এখানে…",
+  "Où Jarvis doit-il écrire tes notes en Markdown ?": "Jarvis তোমার Markdown নোট কোথায় লিখবে?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ তোমার নোটগুলো এই ফোল্ডারেও লেখা হবে।",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown ফাইল আর লেখা হচ্ছে না। আগে লেখা ফাইলগুলো তাদের ফোল্ডারেই থাকবে।",
+  "Jarvis ne peut pas enregistrer ce réglage.": "Jarvis এই সেটিং সংরক্ষণ করতে পারছে না।",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "তোমার নোটগুলো Markdown ফাইল হিসেবেও লেখা যায়, যেমন Obsidian ভল্টে: সেটিংস > ডেটা ও ব্যাকআপ > Markdown-এ নোট।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Jarvis écrira les fichiers Markdown quand il sera de retour\\.$": "বেছে নেওয়া ফোল্ডারটি পাওয়া যাচ্ছে না ($1): ফোল্ডারটি ফিরে এলে Jarvis Markdown ফাইল লিখবে।",
+});

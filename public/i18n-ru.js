@@ -3099,3 +3099,17 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Notes en Markdown": "Заметки в Markdown",
+  "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "Jarvis может также записывать каждую заметку в файл .md, например в хранилище Obsidian или в синхронизируемую папку. Он никогда не читает эту папку, а удаление заметки в Jarvis не удаляет её файл .md.",
+  "Écrire aussi mes notes en Markdown dans…": "Также записывать мои заметки в Markdown в…",
+  "Où Jarvis doit-il écrire tes notes en Markdown ?": "Куда Jarvis должен записывать твои заметки в Markdown?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ Твои заметки также будут записываться в эту папку.",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Файлы Markdown больше не записываются. Уже записанные остаются в своей папке.",
+  "Jarvis ne peut pas enregistrer ce réglage.": "Jarvis не может сохранить эту настройку.",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "Твои заметки можно также записывать в файлы Markdown, например в хранилище Obsidian: Настройки > Данные и резервная копия > Заметки в Markdown.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Jarvis écrira les fichiers Markdown quand il sera de retour\\.$": "Выбранная папка не найдена ($1): Jarvis запишет файлы Markdown, когда она снова появится.",
+});

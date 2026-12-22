@@ -2406,6 +2406,14 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "The live transcription service has reached its limit, or your credit is used up. Try again later.",
     "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "The live transcription service refuses this model. Check the model in the settings.",
     "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "The live transcription service is not answering right now. Check your Internet connection.",
+    "Notes en Markdown": "Notes in Markdown",
+    "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "Jarvis can also write each note to a .md file, for example in an Obsidian vault or a synced folder. It never reads that folder back, and deleting a note in Jarvis does not delete its .md file.",
+    "Écrire aussi mes notes en Markdown dans…": "Also write my notes in Markdown to…",
+    "Où Jarvis doit-il écrire tes notes en Markdown ?": "Where should Jarvis write your notes in Markdown?",
+    "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ Your notes will also be written to this folder.",
+    "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown files are no longer written. Those already written stay in their folder.",
+    "Jarvis ne peut pas enregistrer ce réglage.": "Jarvis can't save this setting.",
+    "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "Your notes can also be written as Markdown files, in an Obsidian vault for example: Settings > Data and backup > Notes in Markdown.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2633,6 +2641,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Je ne trouve aucun modèle chez (.+)\. Choisis-en un dans les réglages \(Intelligence artificielle\)\.$/, "I can't find any model at $1. Pick one in the settings (Artificial intelligence)."],
     // "Connecter le MCP" card (connect-card.js)
     [/^Le serveur MCP « (.+) » n'est pas connecté\. Tu peux l'activer ou le tester dans les réglages\.$/, "MCP server “$1” is not connected. You can turn it on or test it in the settings."],
+    [/^Le dossier choisi est introuvable \((.+)\) : Jarvis écrira les fichiers Markdown quand il sera de retour\.$/, "The chosen folder can't be found ($1): Jarvis will write the Markdown files when it is back."],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

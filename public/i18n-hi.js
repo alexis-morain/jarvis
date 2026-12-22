@@ -3099,3 +3099,17 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "लाइव ट्रांसक्रिप्शन सेवा इस मॉडल को अस्वीकार कर रही है। सेटिंग्स में मॉडल जांचें।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "लाइव ट्रांसक्रिप्शन सेवा अभी जवाब नहीं दे रही है। अपना इंटरनेट कनेक्शन जांचें।",
 });
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Notes en Markdown": "Markdown में नोट्स",
+  "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "Jarvis हर नोट को एक .md फ़ाइल में भी लिख सकता है, जैसे Obsidian वॉल्ट या सिंक किए गए फ़ोल्डर में। वह इस फ़ोल्डर को कभी वापस नहीं पढ़ता, और Jarvis में नोट हटाने से उसकी .md फ़ाइल नहीं हटती।",
+  "Écrire aussi mes notes en Markdown dans…": "मेरे नोट्स Markdown में यहाँ भी लिखें…",
+  "Où Jarvis doit-il écrire tes notes en Markdown ?": "Jarvis तुम्हारे Markdown नोट्स कहाँ लिखे?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ तुम्हारे नोट्स इस फ़ोल्डर में भी लिखे जाएँगे।",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "अब Markdown फ़ाइलें नहीं लिखी जातीं। पहले से लिखी फ़ाइलें अपने फ़ोल्डर में रहती हैं।",
+  "Jarvis ne peut pas enregistrer ce réglage.": "Jarvis यह सेटिंग सहेज नहीं सकता।",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "तुम्हारे नोट्स Markdown फ़ाइलों के रूप में भी लिखे जा सकते हैं, जैसे Obsidian वॉल्ट में: सेटिंग्स > डेटा और बैकअप > Markdown में नोट्स।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Jarvis écrira les fichiers Markdown quand il sera de retour\\.$": "चुना गया फ़ोल्डर नहीं मिला ($1): उसके वापस आने पर Jarvis Markdown फ़ाइलें लिखेगा।",
+});

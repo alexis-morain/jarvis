@@ -35,6 +35,7 @@ use nemos_core::meeting_send;
 use nemos_core::meetings;
 use nemos_core::memory::{Agent, EditOpts, Memory};
 use nemos_core::native_speech;
+use nemos_core::notes_markdown;
 use nemos_core::notify;
 use nemos_core::notion;
 use nemos_core::ollama;
@@ -1765,6 +1766,25 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 );
             }
             return json_response(&json!({ "ok": true }));
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
+    // The Markdown copy of each note (Settings > Data): GET the folder, PUT { dir } ("" = off).
+    if path == "/api/notes-markdown" {
+        if method == Method::GET {
+            let dir = notes_markdown::chosen_dir(&paths.data_dir);
+            let missing = !dir.is_empty() && !Path::new(&dir).is_dir();
+            return json_response(&json!({ "dir": dir, "missing": missing }));
+        }
+        if method == Method::PUT {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            if let Err(e) = notes_markdown::set_dir(&paths.data_dir, &string(b.get("dir"))) {
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            }
+            let dir = notes_markdown::chosen_dir(&paths.data_dir);
+            return json_response(&json!({ "ok": true, "dir": dir, "missing": false }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }

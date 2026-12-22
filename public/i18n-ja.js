@@ -3099,3 +3099,17 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Notes en Markdown": "Markdown のメモ",
+  "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "Jarvis は各メモを .md ファイルにも書き出せます。たとえば Obsidian の保管庫や同期フォルダーです。このフォルダーを読み戻すことはなく、Jarvis でメモを削除しても .md ファイルは削除されません。",
+  "Écrire aussi mes notes en Markdown dans…": "メモを Markdown でも書き出す先…",
+  "Où Jarvis doit-il écrire tes notes en Markdown ?": "Jarvis はメモの Markdown をどこに書き出しますか？",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ メモはこのフォルダーにも書き出されます。",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown ファイルは書き出されなくなりました。書き出し済みのファイルはそのフォルダーに残ります。",
+  "Jarvis ne peut pas enregistrer ce réglage.": "Jarvis はこの設定を保存できません。",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "メモは Markdown ファイルとしても書き出せます。たとえば Obsidian の保管庫へ：設定 > データとバックアップ > Markdown のメモ。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Jarvis écrira les fichiers Markdown quand il sera de retour\\.$": "選んだフォルダーが見つかりません（$1）：フォルダーが戻ったら Jarvis が Markdown ファイルを書き出します。",
+});

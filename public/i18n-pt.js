@@ -3099,3 +3099,17 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "O serviço de transcrição ao vivo recusa este modelo. Verifique o modelo nas configurações.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "O serviço de transcrição ao vivo não está respondendo no momento. Verifique sua conexão com a Internet.",
 });
+
+Object.assign(I18N_PACKS.pt.strings, {
+  "Notes en Markdown": "Notas em Markdown",
+  "Jarvis peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Il ne relit jamais ce dossier, et supprimer une note dans Jarvis ne supprime pas son fichier .md.": "O Jarvis também pode escrever cada nota num ficheiro .md, por exemplo num cofre do Obsidian ou numa pasta sincronizada. Nunca volta a ler essa pasta, e apagar uma nota no Jarvis não apaga o seu ficheiro .md.",
+  "Écrire aussi mes notes en Markdown dans…": "Escrever também as minhas notas em Markdown em…",
+  "Où Jarvis doit-il écrire tes notes en Markdown ?": "Onde deve o Jarvis escrever as tuas notas em Markdown?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ As tuas notas também serão escritas nesta pasta.",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Os ficheiros Markdown deixaram de ser escritos. Os que já foram escritos ficam na sua pasta.",
+  "Jarvis ne peut pas enregistrer ce réglage.": "O Jarvis não consegue guardar esta definição.",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "As tuas notas também podem ser escritas como ficheiros Markdown, num cofre do Obsidian por exemplo: Definições > Dados e cópia de segurança > Notas em Markdown.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Jarvis écrira les fichiers Markdown quand il sera de retour\\.$": "A pasta escolhida não foi encontrada ($1): o Jarvis escreverá os ficheiros Markdown quando ela voltar.",
+});
