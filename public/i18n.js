@@ -2406,6 +2406,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Le service de transcription en direct a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.": "The live transcription service has reached its limit, or your credit is used up. Try again later.",
     "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "The live transcription service refuses this model. Check the model in the settings.",
     "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "The live transcription service is not answering right now. Check your Internet connection.",
+    // Jarvis as an MCP server for other AI apps (#640)
+    "Utiliser Jarvis dans d'autres IA": "Use Jarvis in other AI apps",
+    "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code or another MCP-compatible AI app can read and search your meetings (notes, summaries, transcripts), read only, even when Jarvis is closed. Nothing is shared until you add it to one of these apps.",
+    "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.": "In Claude Desktop, open Settings > Developer > Edit Config and paste this block into claude_desktop_config.json (if it already has “mcpServers”, only add the “jarvis” entry), then restart Claude.",
+    "Pour Claude Code, lance cette commande dans un terminal :": "For Claude Code, run this command in a terminal:",
+    "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "For another app (Cursor, VS Code…), give it this program with the --mcp argument:",
+    "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Each read by another app shows in the Activity window of the home page, without its content.",
+    "Copie impossible.": "Copy failed.",
+    "Réglages > Services > Utiliser Jarvis dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Jarvis est fermé.": "Settings > Services > Use Jarvis in other AI apps: Claude, Cursor or VS Code can read and search your meetings, even when Jarvis is closed.",
   };
   // sentences with a variable part
   const RULES = [

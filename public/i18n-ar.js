@@ -3099,3 +3099,14 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ترفض خدمة النسخ المباشر هذا النموذج. تحقّق من النموذج في الإعدادات.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "لا تستجيب خدمة النسخ المباشر حاليًا. تحقّق من اتصالك بالإنترنت.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Utiliser Jarvis dans d'autres IA": "استخدام Jarvis في تطبيقات ذكاء اصطناعي أخرى",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "يمكن لـ Claude أو Cursor أو VS Code أو أي تطبيق ذكاء اصطناعي آخر متوافق مع MCP قراءة اجتماعاتك والبحث فيها (الملاحظات والملخصات والنصوص المفرغة)، للقراءة فقط، حتى عندما يكون Jarvis مغلقًا. لا تتم مشاركة أي شيء حتى تضيفه إلى أحد هذه التطبيقات.",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.": "في Claude Desktop، افتح الإعدادات > المطوّر > تعديل الإعدادات، والصق هذه الكتلة في claude_desktop_config.json (إذا كان يحتوي بالفعل على «mcpServers»، فأضف إدخال «jarvis» فقط)، ثم أعد تشغيل Claude.",
+  "Pour Claude Code, lance cette commande dans un terminal :": "لـ Claude Code، شغّل هذا الأمر في الطرفية:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "لتطبيق آخر (Cursor، VS Code…)، حدّد هذا البرنامج مع الوسيط --mcp:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "تظهر كل قراءة يقوم بها تطبيق آخر في نافذة النشاط بالصفحة الرئيسية، دون محتواها.",
+  "Copie impossible.": "تعذّر النسخ.",
+  "Réglages > Services > Utiliser Jarvis dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Jarvis est fermé.": "الإعدادات > الخدمات > استخدام Jarvis في تطبيقات ذكاء اصطناعي أخرى: يمكن لـ Claude أو Cursor أو VS Code قراءة اجتماعاتك والبحث فيها، حتى عندما يكون Jarvis مغلقًا.",
+});

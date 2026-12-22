@@ -3099,3 +3099,14 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Utiliser Jarvis dans d'autres IA": "Использовать Jarvis в других ИИ",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code или другое ИИ-приложение с поддержкой MCP может читать твои встречи и искать в них (заметки, сводки, расшифровки), только для чтения, даже когда Jarvis закрыт. Ничего не передаётся, пока ты не добавишь его в одно из этих приложений.",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.": "В Claude Desktop открой Настройки > Разработчик > Изменить конфигурацию и вставь этот блок в claude_desktop_config.json (если там уже есть «mcpServers», добавь только запись «jarvis»), затем перезапусти Claude.",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Для Claude Code выполни эту команду в терминале:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "Для другого приложения (Cursor, VS Code…) укажи эту программу с аргументом --mcp:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Каждое чтение другим приложением отображается в окне «Активность» на главной, без содержимого.",
+  "Copie impossible.": "Не удалось скопировать.",
+  "Réglages > Services > Utiliser Jarvis dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Jarvis est fermé.": "Настройки > Сервисы > Использовать Jarvis в других ИИ: Claude, Cursor или VS Code могут читать твои встречи и искать в них, даже когда Jarvis закрыт.",
+});

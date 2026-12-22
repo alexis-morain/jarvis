@@ -2973,3 +2973,14 @@ Object.assign(I18N_PACKS.de.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Der Live-Transkriptionsdienst lehnt dieses Modell ab. Prüfe das Modell in den Einstellungen.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Der Live-Transkriptionsdienst antwortet gerade nicht. Prüfe deine Internetverbindung.",
 });
+
+Object.assign(I18N_PACKS.de.strings, {
+  "Utiliser Jarvis dans d'autres IA": "Jarvis in anderen KI-Apps nutzen",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code oder eine andere MCP-kompatible KI-App kann deine Besprechungen (Notizen, Zusammenfassungen, Transkripte) lesen und durchsuchen, nur lesend, auch wenn Jarvis geschlossen ist. Nichts wird geteilt, bevor du es in einer dieser Apps hinzufügst.",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.": "Öffne in Claude Desktop Einstellungen > Entwickler > Konfiguration bearbeiten und füge diesen Block in claude_desktop_config.json ein (enthält sie schon „mcpServers“, füge nur den Eintrag „jarvis“ hinzu), dann starte Claude neu.",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Für Claude Code führe diesen Befehl in einem Terminal aus:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "Für eine andere App (Cursor, VS Code…) gib dieses Programm mit dem Argument --mcp an:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Jeder Lesezugriff einer anderen App erscheint im Fenster Aktivität der Startseite, ohne Inhalt.",
+  "Copie impossible.": "Kopieren nicht möglich.",
+  "Réglages > Services > Utiliser Jarvis dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Jarvis est fermé.": "Einstellungen > Dienste > Jarvis in anderen KI-Apps nutzen: Claude, Cursor oder VS Code können deine Besprechungen lesen und durchsuchen, auch wenn Jarvis geschlossen ist.",
+});

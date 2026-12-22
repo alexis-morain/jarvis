@@ -916,6 +916,22 @@
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
       <div id="services"></div>
+      <div id="mcp-share" class="mcp-share">
+        <h3>Utiliser Jarvis dans d'autres IA</h3>
+        <p class="muted">Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.</p>
+        <h4>Claude Desktop</h4>
+        <p class="muted small">Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.</p>
+        <pre id="mcp-share-desktop" class="mcp-share-code" data-noi18n></pre>
+        <button type="button" class="pill-btn" data-copy-from="mcp-share-desktop">Copier</button>
+        <h4>Claude Code</h4>
+        <p class="muted small">Pour Claude Code, lance cette commande dans un terminal :</p>
+        <pre id="mcp-share-cli" class="mcp-share-code" data-noi18n></pre>
+        <button type="button" class="pill-btn" data-copy-from="mcp-share-cli">Copier</button>
+        <p class="muted small">Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :</p>
+        <pre id="mcp-share-path" class="mcp-share-code" data-noi18n></pre>
+        <p class="muted small">Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.</p>
+        <p id="mcp-share-msg" class="ok-msg"></p>
+      </div>
       </section>
       <section class="set-sec" data-sec="harnais" hidden>
       <h3>Dossier des skills et agents des outils de code</h3>
@@ -1111,6 +1127,7 @@
   <script src="/service-logos.js"></script>
   <script src="/services-catalog.js"></script>
   <script src="/connectors.js"></script>
+  <script src="/mcp-share.js"></script>
   <script src="/meeting-send.js"></script>
   <script src="/rich-select.js"></script>
 

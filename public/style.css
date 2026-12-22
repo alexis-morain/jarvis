@@ -2139,3 +2139,7 @@ button.svc-card:hover { background: var(--fond-lavande); }
 .wel-k-act { display: flex; gap: var(--espace-16); flex-wrap: wrap; }
 @media (min-width: 600px) { .ai-menu.inline .ai-group { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } .ai-menu.inline .ai-group-title, .ai-menu.inline .ai-group-note { grid-column: 1 / -1; } }
 @media (max-width: 599px) { .ai-row .ai-state { display: none; } .ai-perm { flex-wrap: wrap; } .wel-k-head { flex-wrap: wrap; } .wel-k-head strong { flex: 1 1 60%; } .ai-btn-out { margin-inline-start: 0; } }
+
+/* Settings > Services: Jarvis as an MCP server for other AI apps */
+.mcp-share { margin-top: var(--espace-24); }
+.mcp-share-code { margin: var(--espace-6) 0; padding: var(--espace-8) 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--taille-12); color: var(--ink); background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; user-select: all; }

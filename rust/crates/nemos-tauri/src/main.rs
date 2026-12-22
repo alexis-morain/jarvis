@@ -54,14 +54,32 @@ fn public_dir(app: &tauri::App) -> PathBuf {
 
 /// The data folder of the installed app.
 fn data_dir(app: &tauri::App) -> tauri::Result<PathBuf> {
-    let base = app.path().data_dir()?;
-    Ok(if cfg!(windows) {
+    Ok(data_dir_in(app.path().data_dir()?))
+}
+
+fn data_dir_in(base: PathBuf) -> PathBuf {
+    if cfg!(windows) {
         base.join("Nemos")
     } else if cfg!(target_os = "macos") {
         base.join("Nemos").join("data")
     } else {
         base.join("nemos").join("data")
-    })
+    }
+}
+
+/// `Nemos --mcp`: another AI app reads the meetings through stdin/stdout, with no window, tray nor
+/// port, whether Nemos runs or not. No Tauri app exists yet, so `dirs` gives the folder Tauri would.
+fn serve_mcp() {
+    let data = std::env::var_os("NEMOS_DATA")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| dirs::data_dir().map(data_dir_in));
+    let Some(data) = data else {
+        eprintln!("Nemos MCP : dossier de données introuvable");
+        std::process::exit(1);
+    };
+    eprintln!("Nemos MCP : lecture seule de {}", data.display());
+    nemos_core::mcp_server::run_stdio(&data);
 }
 
 /// 1.61.0 wrote its data next to the program: a first installation of that version gets it back.
@@ -156,6 +174,9 @@ fn quit(app: &tauri::AppHandle) {
 }
 
 fn main() {
+    if std::env::args().any(|a| a == "--mcp") {
+        return serve_mcp();
+    }
     let tray_only = std::env::args().any(|a| a == "--tray");
     let port = std::env::var("NEMOS_PORT")
         .ok()

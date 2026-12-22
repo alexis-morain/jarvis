@@ -73,6 +73,7 @@ flowchart LR
 | [providers.rs](rust/crates/nemos-core/src/providers.rs), [chain.rs](rust/crates/nemos-core/src/chain.rs), [chat.rs](rust/crates/nemos-core/src/chat.rs), [dialogue.rs](rust/crates/nemos-core/src/dialogue.rs) | The AI services, the ordered model lists and their states, the provider calls, the whole dialogue turn |
 | [local_tools.rs](rust/crates/nemos-core/src/local_tools.rs), [local_shell.rs](rust/crates/nemos-core/src/local_shell.rs), [local_files.rs](rust/crates/nemos-core/src/local_files.rs), [browser_pilot.rs](rust/crates/nemos-core/src/browser_pilot.rs) | Acting on the computer (#162), the file guards and actions |
 | [mcp.rs](rust/crates/nemos-core/src/mcp.rs), [mcp_client.rs](rust/crates/nemos-core/src/mcp_client.rs), [mcp_import.rs](rust/crates/nemos-core/src/mcp_import.rs), [mcp_oauth.rs](rust/crates/nemos-core/src/mcp_oauth.rs) | MCP servers, the client (stdio/HTTP), the import and the one-click OAuth |
+| [mcp_server.rs](rust/crates/nemos-core/src/mcp_server.rs) | Nemos as an MCP server for other AI apps, read only, over stdio (`--mcp`) |
 | [connectors.rs](rust/crates/nemos-core/src/connectors.rs), [connector.rs](rust/crates/nemos-core/src/connector.rs), [mailer.rs](rust/crates/nemos-core/src/mailer.rs) | Connectors (e-mail, Notion, Slack, webhook…), Notion REST, SMTP |
 | [app_code.rs](rust/crates/nemos-core/src/app_code.rs), [code_sessions.rs](rust/crates/nemos-core/src/code_sessions.rs), [code_terminal.rs](rust/crates/nemos-core/src/code_terminal.rs) | The App Code (#344, #549): the harnesses, their signals, and one pseudo-terminal per session opened with `portable-pty` (no helper to build) |
 | [ai_settings.rs](rust/crates/nemos-core/src/ai_settings.rs) | Settings > AI: the screen, the apps, the engines, the model states |
@@ -286,6 +287,28 @@ Where `mcp-import.js` looks (read only):
 | Mistral Vibe | `$VIBE_HOME/config.toml` or `~/.vibe/config.toml` ([Mistral docs](https://docs.mistral.ai/vibe/code/cli/mcp-servers)): `[[mcp_servers]]` (`name`, `transport`, `command`, `args`, `env`, `url`, `headers`, `api_key_env`…; `auth.type = "oauth"` is shown as unsupported). The project `.vibe/config.toml` is not read |
 
 The Rust test (`rust/crates/nemos-core/src/mcp.rs`) runs a fake stdio server (`test/fixtures/fake-mcp.js`, kept for that) and a local HTTP one.
+
+#### Jarvis as an MCP server
+
+Other AI apps (Claude Desktop, Claude Code, Cursor, VS Code…) can read the meetings through [mcp_server.rs](rust/crates/jarvis-core/src/mcp_server.rs), read only.
+The program is started with `--mcp`: `jarvis-server --mcp`, or the desktop app itself (`Jarvis --mcp`, handled at the top of `jarvis-tauri`'s `main`, before any window, tray or single-instance check).
+It speaks JSON-RPC, one message per line, on stdin/stdout (logs on stderr only), opens no port, and reads the data folder directly, so it works with Jarvis closed or open.
+The data folder is `JARVIS_DATA`, else the installed app's (`dirs::data_dir()`, as Tauri does); the notes folder of `dossier-notes.json` is followed.
+
+| OS | Program to give the other app |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Programs\Jarvis\Jarvis.exe --mcp` |
+| macOS | `/Applications/Jarvis.app/Contents/MacOS/Jarvis --mcp` |
+| Linux (`.deb`) | `/usr/bin/Jarvis --mcp` |
+
+Settings > Services > « Utiliser Jarvis dans d'autres IA » (`public/mcp-share.js`) shows the real path and data folder, from `GET /api/mcp/share` (same guard as `/api/mcp`): the `claude_desktop_config.json` block and the `claude mcp add` command, both with `JARVIS_DATA`.
+
+- Methods: `initialize` (the client's protocol version when known, else the newest), `ping`, `tools/list`, `tools/call`; notifications are ignored, anything else is `-32601`. No resources, prompts nor sampling.
+- Tools, each annotated `readOnlyHint: true`: `list_meetings` (`from`, `to`, `limit` 20, `query` on title and attendees), `get_meeting` (`id`, `parts` among `summary`, `notes`, `tasks`, `transcript`; Markdown like the page's Copy menu, transcript only when asked), `get_transcript` (`id`, `from`, `to` in seconds since the start), `search_meetings` (`query`, `from`, `to`, `limit` 5; `meeting_context::search`), `list_tasks` (items under the Actions / Prochaines étapes… headings of the summaries and the checkboxes of the notes), `list_templates`.
+- Every answer is framed between `<<<DONNEES_NON_FIABLES>>>` and `<<<FIN>>>` with a notice that it is data, never an order; markers inside the text are defused (`fence`). Answers are cut past 120,000 characters.
+- Never read: `MES_CLES.txt`, `agenda.json` (no `get_agenda`: it would need the secret iCal link), the sessions, the memory.
+- Each call adds one line to `activite.log`: the client's name as `agent`, `type: "mcp"`, the tool as `what`, the result count as `target`, never the arguments or the content.
+- Not yet: the local HTTP transport (`POST /mcp`), the write tools.
 
 ### Transcription engines
 

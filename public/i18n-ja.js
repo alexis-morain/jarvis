@@ -3099,3 +3099,14 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Utiliser Jarvis dans d'autres IA": "他のAIでJarvisを使う",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Jarvis est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude、Cursor、VS Code、またはMCP対応の他のAIアプリから、会議（メモ、要約、文字起こし）を読み取り専用で閲覧・検索できます。Jarvisを閉じていても使えます。これらのアプリに追加するまで、何も共有されません。",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « jarvis »), puis redémarre Claude.": "Claude Desktopで 設定 > 開発者 > 構成を編集 を開き、このブロックを claude_desktop_config.json に貼り付けてください（すでに「mcpServers」がある場合は「jarvis」の項目だけを追加）。その後Claudeを再起動します。",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Claude Codeの場合は、ターミナルでこのコマンドを実行してください：",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "他のアプリ（Cursor、VS Code…）では、このプログラムを引数 --mcp 付きで指定してください：",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "他のアプリによる読み取りは、ホームの「アクティビティ」ウィンドウに内容なしで表示されます。",
+  "Copie impossible.": "コピーできませんでした。",
+  "Réglages > Services > Utiliser Jarvis dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Jarvis est fermé.": "設定 > サービス > 他のAIでJarvisを使う：Claude、Cursor、VS Codeから会議を閲覧・検索できます。Jarvisを閉じていても使えます。",
+});
