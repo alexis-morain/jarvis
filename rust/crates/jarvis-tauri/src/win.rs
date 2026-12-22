@@ -460,7 +460,7 @@ const MAX_SCROLL_PX: u32 = 20_000;
 /// The text of the window into `d`, with captures while scrolling when there is little of it.
 pub fn read_into(app: &AppHandle, h: HWND, d: &mut Value) -> Result<(), String> {
     let ui = Ui::new()?;
-    let read = || {
+    let mut read = || -> windows::core::Result<()> {
         let root = unsafe { ui.0.ElementFromHandle(h)? };
         let (text, source) = read_text(app, &ui.0, &root);
         d["truncated"] = json!(text.chars().count() > TEXT_MAX);
@@ -472,7 +472,7 @@ pub fn read_into(app: &AppHandle, h: HWND, d: &mut Value) -> Result<(), String> 
         }
         Ok(())
     };
-    read().map_err(|e: windows::core::Error| e.message())
+    read().map_err(|e| e.message())
 }
 
 fn area(el: &IUIAutomationElement) -> i64 {
@@ -724,7 +724,7 @@ impl Ui {
             let mut kinds = is(UIA_ControlTypePropertyId, KINDS[0].0 .0.into())?;
             for (id, _) in &KINDS[1..] {
                 kinds = self
-                    .uia
+                    .0
                     .CreateOrCondition(&kinds, &is(UIA_ControlTypePropertyId, id.0.into())?)?;
             }
             for (p, v) in [
@@ -981,12 +981,12 @@ fn owner(h: HWND) -> Option<HWND> {
 
 /// Menus and flyouts open in windows of their own: those of the same program that belong to h or have a menu's class.
 pub fn popups(h: HWND) -> Vec<HWND> {
-    let pid = pid(h);
+    let program = pid(h);
     let mut found = visible_windows();
     found.retain(|w| {
         let c = class(*w);
         *w != h
-            && pid(*w) == pid
+            && pid(*w) == program
             && !is_shell_frame(&c)
             && (owner(*w) == Some(h)
                 || c == "#32768"

@@ -585,7 +585,9 @@ mod tests {
     use super::*;
 
     fn machine() -> (Machine, Instant) {
-        (Machine::new(&shortcuts::defaults()), Instant::now())
+        // the defaults of Windows: the other systems have their own
+        let cfg = json!({ "talk": "Ctrl+Win", "handsfree": "Ctrl+Win+Win" });
+        (Machine::new(&cfg), Instant::now())
     }
     const MS: Duration = Duration::from_millis(1);
 
@@ -626,6 +628,22 @@ mod tests {
             [Fx::Mask, Fx::StopContinuous]
         );
         assert!(m.tick(t + 6000 * MS).is_empty());
+    }
+
+    #[test]
+    fn a_shortcut_with_a_key_works_like_the_others() {
+        // the keys as grab.rs sends them: all of them again at each press, the last one alone at each release
+        let cfg = json!({ "talk": "Ctrl+Shift+Space", "handsfree": "Ctrl+Shift+Space+Space", "dialog": "Ctrl+Space" });
+        let (mut m, t) = (Machine::new(&cfg), Instant::now());
+        for at in [0, 150] {
+            for k in [SHIFT, CTRL, 0x20] {
+                assert!(m.press(k, t + at * MS, false, false).is_empty());
+            }
+            let fx = m.release(0x20, t + (at + 50) * MS, false);
+            assert_eq!(fx.contains(&Fx::Free(HandsFree)), at == 150);
+        }
+        m.press(0x20, t + 2000 * MS, false, false);
+        assert_eq!(m.tick(t + 2300 * MS), [Fx::Hold(Talk)]);
     }
 
     #[test]
