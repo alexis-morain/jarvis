@@ -58,14 +58,21 @@ pub fn set_ready(on: bool) {
     READY.store(on, Ordering::Relaxed);
 }
 
-/// The system's engine can answer. shortcut: Windows only, macOS needs its own helper in the Rust host.
+/// The name of the system's engine in the settings; Linux has none.
+pub const PROVIDER: &str = if cfg!(target_os = "macos") {
+    "apple"
+} else {
+    "windows"
+};
+
+/// The system's engine can answer.
 pub fn ready(provider: &str) -> bool {
-    provider == "windows" && READY.load(Ordering::Relaxed)
+    provider == PROVIDER && READY.load(Ordering::Relaxed)
 }
 
 /// Starts listening, in place of the session in progress. None when no engine can.
 pub fn start(mode: &str, language: &str) -> Option<String> {
-    if !ready("windows") {
+    if !ready(PROVIDER) {
         return None;
     }
     let mut buf = [0u8; 12];

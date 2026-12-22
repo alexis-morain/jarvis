@@ -1,27 +1,26 @@
 // Jarvis's shortcuts, from any window: hold to talk or dictate, double press for hands-free (#347, #349).
-// A low-level hook sees every key and only queues it; `Machine` decides, on its own thread, what the keys mean.
+// `keys` (hook.rs on Windows, grab.rs elsewhere) queues the keys; `Machine` decides, on its own thread, what they mean.
 // The shortcuts come from raccourcis.json, read again when it changes.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::mpsc::{sync_channel, RecvTimeoutError, SyncSender};
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{sync_channel, RecvTimeoutError};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use jarvis_core::{shortcuts, turns};
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
-use windows::Win32::UI::WindowsAndMessaging::*;
 
-use crate::{caret, ui, win};
+use crate::win::{self, Win};
+use crate::{caret, keys, screen, ui};
 
-const CTRL: u32 = 0x11;
-const ALT: u32 = 0x12;
-const SHIFT: u32 = 0x10;
-const WIN: u32 = 0x5B;
-const WIN_RIGHT: u32 = 0x5C;
+pub const CTRL: u32 = 0x11;
+pub const ALT: u32 = 0x12;
+pub const SHIFT: u32 = 0x10;
+pub const WIN: u32 = 0x5B;
+pub const WIN_RIGHT: u32 = 0x5C;
 const HOLD: Duration = Duration::from_millis(250);
 const DOUBLE: Duration = Duration::from_millis(450);
 
@@ -30,18 +29,13 @@ static HOLDING: AtomicBool = AtomicBool::new(false);
 static PAUSED: Mutex<Option<Instant>> = Mutex::new(None);
 /// The window dictated text goes to.
 static TARGET: Mutex<Option<isize>> = Mutex::new(None);
-static KEYS: OnceLock<SyncSender<(u32, bool)>> = OnceLock::new();
-/// (key, modifiers) of the shortcuts with a letter, Space or an F key: kept from the app in front.
-static SWALLOW: Mutex<Vec<(u32, u8)>> = Mutex::new(Vec::new());
-static SWALLOWED: AtomicU32 = AtomicU32::new(0);
-
 /// Text is being dictated into an app: the sphere shows it even when Jarvis is open.
 pub fn dictating() -> bool {
     CONTINUOUS.load(Ordering::Relaxed)
         || (HOLDING.load(Ordering::Relaxed) && TARGET.lock().unwrap().is_some())
 }
 
-fn paused() -> bool {
+pub fn paused() -> bool {
     PAUSED
         .lock()
         .unwrap()
@@ -51,14 +45,14 @@ fn paused() -> bool {
 // ---- one shortcut ----
 
 #[derive(Clone, Debug, PartialEq)]
-struct Shortcut {
-    keys: BTreeSet<u32>,
+pub struct Shortcut {
+    pub keys: BTreeSet<u32>,
     /// The key pressed twice of a double press ("Ctrl+Win+Win"), or the last one.
     trigger: u32,
     double: bool,
 }
 
-fn mod_bit(vk: u32) -> u8 {
+pub fn mod_bit(vk: u32) -> u8 {
     match vk {
         CTRL => 1,
         ALT => 2,
@@ -68,20 +62,9 @@ fn mod_bit(vk: u32) -> u8 {
     }
 }
 
-/// Left and right keys are the same key.
-fn norm(vk: u32) -> u32 {
-    match vk {
-        0xA2 | 0xA3 => CTRL,
-        0xA0 | 0xA1 => SHIFT,
-        0xA4 | 0xA5 => ALT,
-        WIN_RIGHT => WIN,
-        _ => vk,
-    }
-}
-
 impl Shortcut {
     /// "Ctrl+Win", "Ctrl+Win+Win" (double press), "F9". None when empty (turned off).
-    fn parse(s: &str) -> Option<Self> {
+    pub fn parse(s: &str) -> Option<Self> {
         let mut sc = Self {
             keys: BTreeSet::new(),
             trigger: 0,
@@ -113,10 +96,6 @@ impl Shortcut {
     /// Windows or Alt released alone opens the Start menu or a menu bar.
     fn masks(&self) -> bool {
         self.keys.contains(&WIN) || self.keys.contains(&ALT)
-    }
-    fn swallowed(&self) -> Option<(u32, u8)> {
-        let key = self.keys.iter().find(|k| mod_bit(**k) == 0)?;
-        Some((*key, self.keys.iter().map(|k| mod_bit(*k)).sum()))
     }
 }
 
@@ -287,40 +266,17 @@ impl Machine {
 // ---- a mission (#529): it stops as soon as the user touches the mouse, or presses Escape twice ----
 
 static MISSION: AtomicBool = AtomicBool::new(false);
-static TOUCHED: AtomicBool = AtomicBool::new(false);
-
-unsafe extern "system" fn mouse_hook(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
-    // Jarvis's own gestures are marked as injected by Windows
-    if code >= 0 && unsafe { &*(l.0 as *const MSLLHOOKSTRUCT) }.flags & LLMHF_INJECTED == 0 {
-        TOUCHED.store(true, Ordering::SeqCst);
-    }
-    unsafe { CallNextHookEx(None, code, w, l) }
-}
 
 fn mission(app: &AppHandle, on: bool) {
     if MISSION.swap(on, Ordering::SeqCst) == on || !on {
         return;
     }
-    TOUCHED.store(false, Ordering::SeqCst);
     let app = app.clone();
     // the mouse is only watched during a mission
     std::thread::spawn(move || {
-        let hook = unsafe { SetWindowsHookExW(WH_MOUSE_LL, Some(mouse_hook), None, 0) };
-        if let Err(e) = &hook {
-            ui::log(&app, &format!("Mission (souris) : {e}"));
-        }
-        while MISSION.load(Ordering::SeqCst) && !TOUCHED.load(Ordering::SeqCst) {
-            let mut msg = MSG::default();
-            unsafe {
-                MsgWaitForMultipleObjects(None, false, 50, QS_ALLINPUT);
-                while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {}
-            }
-        }
-        if let Ok(h) = hook {
-            let _ = unsafe { UnhookWindowsHookEx(h) };
-        }
-        if TOUCHED.load(Ordering::SeqCst) {
-            stop_mission(&app, "souris");
+        let source = keys::wait_touch(&app, || MISSION.load(Ordering::SeqCst));
+        if let Some(source) = source {
+            stop_mission(&app, source);
         }
     });
 }
@@ -334,76 +290,9 @@ fn stop_mission(app: &AppHandle, source: &str) {
 
 // ---- threads ----
 
-unsafe extern "system" fn hook(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
-    if code >= 0 {
-        let k = unsafe { &*(l.0 as *const KBDLLHOOKSTRUCT) };
-        if k.dwExtraInfo != win::MARKER {
-            let down = matches!(w.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
-            if let Some(tx) = KEYS.get() {
-                let _ = tx.try_send((norm(k.vkCode), down));
-            }
-            if swallow(k.vkCode, down) {
-                return LRESULT(1);
-            }
-        }
-    }
-    unsafe { CallNextHookEx(None, code, w, l) }
-}
-
-/// The letter, Space or F key of a shortcut must not also reach the app in front. Runs on every key: kept short.
-fn swallow(vk: u32, down: bool) -> bool {
-    let current = SWALLOWED.load(Ordering::Relaxed);
-    if !down {
-        if current == vk {
-            SWALLOWED.store(0, Ordering::Relaxed);
-        }
-        return current == vk;
-    }
-    if current == vk {
-        return true;
-    }
-    if mod_bit(norm(vk)) != 0 || paused() {
-        return false;
-    }
-    // never wait here: Windows drops a slow hook
-    let Ok(list) = SWALLOW.try_lock() else {
-        return false;
-    };
-    if !list.iter().any(|(k, _)| *k == vk) {
-        return false;
-    }
-    let bit = |vk: u32, bit: u8| if win::pressed(vk) { bit } else { 0 };
-    let mods = bit(CTRL, 1) | bit(ALT, 2) | bit(SHIFT, 4) | bit(WIN, 8) | bit(WIN_RIGHT, 8);
-    let hit = list.contains(&(vk, mods));
-    if hit {
-        SWALLOWED.store(vk, Ordering::Relaxed);
-    }
-    hit
-}
-
 pub fn start(app: &AppHandle, data: PathBuf) {
     let (tx, rx) = sync_channel(1024);
-    let _ = KEYS.set(tx);
-    let log = app.clone();
-    std::thread::spawn(move || unsafe {
-        let install = || SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), None, 0);
-        let mut current = install();
-        if let Err(e) = &current {
-            ui::log(&log, &format!("Raccourcis indisponibles : {e}"));
-        }
-        // Windows silently drops the hook (sleep, lock screen, slow PC): it is put back every minute
-        SetTimer(None, 0, 60_000, None);
-        let mut msg = MSG::default();
-        while GetMessageW(&mut msg, None, 0, 0).as_bool() {
-            if msg.message == WM_TIMER {
-                if let Ok(fresh) = install() {
-                    if let Ok(old) = std::mem::replace(&mut current, Ok(fresh)) {
-                        let _ = UnhookWindowsHookEx(old);
-                    }
-                }
-            }
-        }
-    });
+    keys::start(app, tx);
 
     let app = app.clone();
     std::thread::spawn(move || {
@@ -411,7 +300,7 @@ pub fn start(app: &AppHandle, data: PathBuf) {
         let stamp = || std::fs::metadata(&file).and_then(|m| m.modified()).ok();
         let load = || {
             let m = Machine::new(&shortcuts::read(&data));
-            *SWALLOW.lock().unwrap() = m.all.iter().filter_map(|(_, s)| s.swallowed()).collect();
+            keys::take(&app, m.all.iter().map(|(_, s)| s.clone()).collect());
             m
         };
         let mut read_at = stamp();
@@ -420,6 +309,7 @@ pub fn start(app: &AppHandle, data: PathBuf) {
         let mut last_key = Instant::now();
         let mut escape: Option<Instant> = None;
         loop {
+            keys::pause(&app, paused());
             let mut fx = match rx.recv_timeout(Duration::from_millis(25)) {
                 Ok((vk, down)) => {
                     last_key = Instant::now();
@@ -442,7 +332,7 @@ pub fn start(app: &AppHandle, data: PathBuf) {
                 Err(RecvTimeoutError::Timeout)
                     if last_key.elapsed() > Duration::from_millis(300) =>
                 {
-                    match m.down.iter().copied().find(|k| !really_down(*k)) {
+                    match m.down.iter().copied().find(|k| !keys::really_down(*k)) {
                         Some(k) => m.release(k, Instant::now(), paused()),
                         None => Vec::new(),
                     }
@@ -464,30 +354,22 @@ pub fn start(app: &AppHandle, data: PathBuf) {
     });
 }
 
-fn really_down(vk: u32) -> bool {
-    // Windows never saw a swallowed key go down
-    vk == SWALLOWED.load(Ordering::Relaxed)
-        || win::pressed(vk)
-        || (vk == WIN && win::pressed(WIN_RIGHT))
-}
-
 // ---- what Jarvis does ----
 
 enum Place {
     /// An app, or the Assistant's window: the text is typed there.
-    App(HWND),
+    App(Win),
     /// Jarvis's own page writes in its focused field.
     Page,
     Nowhere,
 }
 
 fn place(app: &AppHandle) -> Place {
-    let fg = win::foreground();
     let is = |label: &str| {
         app.get_webview_window(label)
-            .and_then(|w| w.hwnd().ok())
-            .is_some_and(|h| h == fg)
+            .is_some_and(|w| win::is_front(&w))
     };
+    let fg = win::foreground();
     if is("main") {
         Place::Page
     } else if is("assistant") {
@@ -497,8 +379,8 @@ fn place(app: &AppHandle) -> Place {
     }
 }
 
-fn aim(h: Option<HWND>) {
-    *TARGET.lock().unwrap() = h.map(|h| h.0 as isize);
+fn aim(h: Option<Win>) {
+    *TARGET.lock().unwrap() = h.map(win::id);
 }
 
 fn set_continuous(on: bool) {
@@ -549,7 +431,7 @@ fn run(app: &AppHandle, fx: Fx) {
                 (Assistant, _) => {
                     turns::broadcast("assistant-start");
                     // the window is captured before Jarvis comes to the front
-                    let shot = win::screenshot(app, "assistant", win::target());
+                    let shot = screen::screenshot(app, "assistant", win::target());
                     ui::show_main(app);
                     let app = app.clone();
                     std::thread::spawn(move || post(&app, "/api/screen/result", &shot));
@@ -606,6 +488,7 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
         }
         "level" => caret::level(msg.get("level").and_then(Value::as_f64).unwrap_or(0.0)),
         "caret-click" => caret::clicked(app),
+        #[cfg(not(target_os = "linux"))]
         "speech-start" | "speech-stop" => crate::speech::command(cmd, msg),
         "act-mission" => mission(app, on),
         "type" => {
@@ -617,8 +500,10 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
             static TYPING: Mutex<()> = Mutex::new(());
             std::thread::spawn(move || {
                 let _one = TYPING.lock();
-                type_dictation(&text, more);
-                if !error.is_empty() {
+                let typed = type_dictation(&app, &text, more);
+                if !typed {
+                    caret::fail(&app, "paste");
+                } else if !error.is_empty() {
                     caret::fail(&app, &error);
                 } else if !more {
                     caret::done();
@@ -633,7 +518,7 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
                 .to_owned();
             let app = app.clone();
             std::thread::spawn(move || {
-                let shot = win::screenshot(&app, &id, win::target());
+                let shot = screen::screenshot(&app, &id, win::target());
                 post(&app, "/api/screen/result", &shot);
             });
         }
@@ -649,27 +534,29 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
     }
 }
 
-/// `more`: continuous dictation goes on, into whichever window is in front now.
-fn type_dictation(text: &str, more: bool) {
+/// `more`: continuous dictation goes on, into whichever window is in front now. False when the text could only be copied.
+fn type_dictation(app: &AppHandle, text: &str, more: bool) -> bool {
     let target = {
         let mut t = TARGET.lock().unwrap();
         if more {
             if let Some(h) = win::app_window(win::foreground()) {
-                *t = Some(h.0 as isize);
+                *t = Some(win::id(h));
             }
             *t
         } else {
             t.take()
         }
     };
-    let Some(h) = target
-        .map(|h| HWND(h as *mut _))
-        .filter(|h| win::exists(*h))
-    else {
-        return;
+    let Some(h) = target.map(win::from_id).filter(|h| win::exists(*h)) else {
+        return true;
     };
     if text.is_empty() {
-        return;
+        return true;
+    }
+    // the system does not let Jarvis type: the text is not lost, the user pastes it
+    if win::prepare(true).is_err() {
+        win::copy(app, text);
+        return false;
     }
     // with a modifier still held, the text would turn into Ctrl + letter shortcuts
     for _ in 0..60 {
@@ -686,10 +573,11 @@ fn type_dictation(text: &str, more: bool) {
         std::thread::sleep(Duration::from_millis(120));
         // never type into another window than the one dictated to
         if win::foreground() != h {
-            return;
+            return true;
         }
     }
-    win::type_text(text, || win::foreground() == h);
+    win::type_text(app, text, || win::foreground() == h);
+    true
 }
 
 #[cfg(test)]
@@ -706,8 +594,6 @@ mod tests {
         let s = Shortcut::parse("Ctrl+Win+Win").unwrap();
         assert!(s.double && s.trigger == WIN && s.keys.len() == 2);
         assert_eq!(Shortcut::parse("F9").unwrap().trigger, 0x78);
-        let space = Shortcut::parse("Ctrl+Space").unwrap();
-        assert_eq!(space.swallowed(), Some((0x20, 1)));
         assert_eq!(Shortcut::parse(""), None);
     }
 

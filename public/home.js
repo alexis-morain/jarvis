@@ -114,13 +114,12 @@
     renderSkills();
   }
   function renderSkills() { if (window.refreshCasquettes) window.refreshCasquettes(); }
-  // The Assistant (#251): on Windows, Jarvis.exe captures the window used before Jarvis and opens the Assistant's window;
-  // elsewhere a popup, where the user captures the screen. question: words said after its name (#247).
+  // The Assistant (#251): the desktop host captures the window used before Jarvis and opens the Assistant's window;
+  // in a plain browser a popup, where the user captures the screen. question: words said after its name (#247).
   window.openAssistant = async (question) => {
-    const pop = window.JARVIS_OS !== "win" ? window.open("/assistant.html", "jarvis-assistant", "popup,width=440,height=640") : null;
     const r = await fetch("/api/assistant/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ question: question || "" }) }).then((x) => x.json()).catch(() => ({}));
     if (r.error) alert(r.error);
-    else if (pop) pop.focus();
+    else if (r.popup) window.open("/assistant.html", "jarvis-assistant", "popup,width=440,height=640");
   };
   render();
   if (window.Identity) window.Identity.onChange(render);

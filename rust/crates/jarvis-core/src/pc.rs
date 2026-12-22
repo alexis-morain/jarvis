@@ -14,7 +14,6 @@ use tokio::sync::oneshot;
 use crate::gesture::class_of_gesture;
 use crate::local_tools::{
     clip, doc_ext, find_app, never, never_app, norm, proc_name, resolve_path, str_arg, KEYS,
-    NOT_YET,
 };
 use crate::recorder;
 
@@ -190,9 +189,6 @@ fn never_procs(s: &Value) -> Vec<String> {
 
 /// What the user will read on the card, and `_cmd` / `_order` for the host. `families` and "enabled" are already checked.
 pub fn plan(tool: &str, args: &Value, s: &Value) -> Value {
-    if !cfg!(windows) {
-        return error(NOT_YET);
-    }
     match tool {
         "pc-imprimer" => plan_print(args, s),
         "pc-lire-ecran" => json!({
@@ -507,7 +503,7 @@ pub async fn run(p: &Value) -> Value {
     ))
 }
 
-#[cfg(all(test, windows))]
+#[cfg(test)]
 mod tests {
     use super::*;
 

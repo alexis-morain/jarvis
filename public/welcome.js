@@ -208,7 +208,7 @@
         : "Aucune voix n'est installée sur cet ordinateur : Jarvis répondra par écrit.";
     };
     setTimeout(look, 800);
-    $("wel-hotkey").hidden = OS !== "win";
+    $("wel-hotkey").hidden = OS !== "win" && !window.JARVIS_KEYS;
   }
   $("wel-hear").addEventListener("click", () => { if (typeof speak === "function") speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi.", true); });
   $("wel-talk").addEventListener("click", () => {

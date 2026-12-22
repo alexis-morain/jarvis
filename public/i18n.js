@@ -518,9 +518,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Couldn't send the message: check your connection, then try again.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "A problem or an idea? In the right-hand panel, “Got a problem or an idea?” sends me your message by e-mail.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
-    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "On this computer, these shortcuts work while Jarvis's window is in front. From another app, they only work on Windows for now.",
-    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "To start hands-free mode from anywhere: open the Shortcuts app, create a shortcut with the “Run Shell Script” action and the command below, then give it a keyboard shortcut.",
-    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "To start hands-free mode from anywhere: in the keyboard settings, create a custom shortcut with the command below.",
+    "Sous Wayland, ces raccourcis ne marchent que quand la fenêtre de Jarvis est au premier plan. Pour les avoir depuis toutes les applis, ouvre une session X11.": "On Wayland, these shortcuts only work while Jarvis's window is in front. To have them from every app, open an X11 session.",
+    "Sous Wayland, la dictée dans les autres applications demande une session X11. Ici, clique sur la sphère et parle.": "On Wayland, dictating into other applications needs an X11 session. Here, click the sphere and speak.",
+    "Ajoute une lettre, un chiffre, Espace ou une touche F1 à F24 : ce système ne laisse pas Jarvis prendre un raccourci fait seulement de Ctrl, Alt, Maj ou Windows.": "Add a letter, a digit, Space or a key from F1 to F24: this system doesn't let Jarvis take a shortcut made only of Ctrl, Alt, Shift or Windows.",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "Live",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Live transcription: the text appears a few seconds after it was said. It makes more calls to the AI; if it can't keep up, Jarvis goes back to chunks of 15 to 30 seconds.",
@@ -547,7 +547,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Clavier et clics dans les applis autorisées": "Keyboard and clicks in the allowed apps",
     "Séquences d'actions validées en une fois": "Action sequences approved in one go",
     "Navigateur piloté (profil Chrome séparé)": "Driven browser (separate Chrome profile)",
-    "Pas encore disponible sur ce système.": "Not available on this system yet.",
     "Moteur de recherche": "Search engine",
     "Google (par Gemini)": "Google (through Gemini)",
     "Brave Search (clé BRAVE_API_KEY)": "Brave Search (BRAVE_API_KEY key)",
@@ -582,7 +581,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Jarvis agit sur l'ordinateur :": "Jarvis is acting on the computer:",
     "Arrêt d'urgence : les actions sur l'ordinateur sont annulées.": "Emergency stop: the actions on the computer are cancelled.",
     "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation.": "Settings > Computer control: Jarvis can open an app, search the web, download and print a document, always after you confirm.",
-    "Pas encore disponible sur ce système : cette action ne marche que sur Windows pour l'instant.": "Not available on this system yet: this action only works on Windows for now.",
     "Le contrôle de l'ordinateur est désactivé : active-le dans Réglages > Contrôle de l'ordinateur.": "Computer control is off: turn it on in Settings > Computer control.",
     "Action arrêtée (arrêt d'urgence).": "Action stopped (emergency stop).",
     "Adresse interne refusée : Jarvis ne va que sur des sites publics.": "Internal address refused: Jarvis only goes to public sites.",
@@ -848,7 +846,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Parle à Jarvis": "Talk to Jarvis",
     "Clique sur la sphère, puis parle : Jarvis t'écoute et te répond à voix haute. Tu peux aussi lui écrire.": "Click the sphere, then speak: Jarvis listens and answers out loud. You can also type to it.",
     "Dicte partout": "Dictate anywhere",
-    "La dictée dans les autres applications fonctionne pour l'instant sous Windows. Ici, clique sur la sphère et parle.": "Dictating into other applications works on Windows for now. Here, click the sphere and speak.",
     "Des notes de réunion toutes seules": "Meeting notes that write themselves",
     "Ouvre Notes : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Open Notes: Jarvis transcribes your meeting live, writes a summary and pulls out the tasks to do.",
     "Agenda et mode focus": "Calendar and focus mode",
@@ -1263,7 +1260,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre.": "Jarvis can't write to this folder. Choose another one.",
     "Impossible d'enregistrer ce réglage.": "Couldn't save this setting.",
     // features that need Jarvis.exe (Windows only for now)
-    "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.": "Showing your screen to Jarvis is only available on Windows for now.",
     "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.": "Recording a meeting is only available on Windows for now. You can still type your notes here.",
     // meeting recording on macOS and Linux (recorder.js)
     "Pour enregistrer les réunions, Jarvis a besoin du paquet « pulseaudio-utils ». Installe-le (sudo apt install pulseaudio-utils), puis réessaie.": "To record meetings, Jarvis needs the “pulseaudio-utils” package. Install it (sudo apt install pulseaudio-utils), then try again.",

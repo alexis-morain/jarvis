@@ -5,16 +5,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use crate::win::{self, Win, RECT};
+use crate::{hotkeys, ui};
 use jarvis_core::turns;
 use serde_json::json;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize};
-use windows::Win32::Foundation::{HWND, POINT, RECT};
-use windows::Win32::Graphics::Gdi::ClientToScreen;
-use windows::Win32::System::Com::*;
-use windows::Win32::UI::Accessibility::*;
-use windows::Win32::UI::WindowsAndMessaging::*;
-
-use crate::{hotkeys, ui, win};
 
 const SIZE: f64 = 34.0;
 const ERROR_WIDTH: f64 = 360.0;
@@ -27,14 +22,14 @@ enum State {
     Hold,
     Continuous,
     Transcribing,
-    /// "ai" or "mic".
+    /// "ai", "mic", or "paste": the text is in the clipboard.
     Error(&'static str),
 }
 use State::*;
 
 static STATE: Mutex<(State, Option<Instant>)> = Mutex::new((Hidden, None));
 static LEVEL: Mutex<f64> = Mutex::new(0.0);
-/// The cursor found by UI Automation, in which window and when.
+/// The cursor found in the app's controls, in which window and when.
 static FOUND: Mutex<Option<(isize, RECT, Instant)>> = Mutex::new(None);
 
 pub fn enabled(app: &AppHandle) -> bool {
@@ -64,7 +59,7 @@ fn state() -> (State, Duration) {
 }
 
 pub fn begin(app: &AppHandle, continuous: bool) {
-    if !enabled(app) {
+    if !enabled(app) || !win::sees_windows() {
         return;
     }
     *FOUND.lock().unwrap() = None;
@@ -87,7 +82,11 @@ pub fn done() {
 
 pub fn fail(app: &AppHandle, kind: &str) {
     if enabled(app) {
-        set(Error(if kind == "mic" { "mic" } else { "ai" }));
+        set(Error(match kind {
+            "mic" => "mic",
+            "paste" => "paste",
+            _ => "ai",
+        }));
         run(app);
     }
 }
@@ -96,6 +95,9 @@ pub fn fail(app: &AppHandle, kind: &str) {
 pub fn clicked(app: &AppHandle) {
     let (Error(kind), _) = state() else { return };
     set(Hidden);
+    if kind == "paste" {
+        return;
+    }
     if kind == "ai" {
         turns::broadcast("open-ai-settings");
     }
@@ -123,7 +125,7 @@ fn run(app: &AppHandle) {
     if RUNNING.swap(true, Ordering::SeqCst) {
         return;
     }
-    look_with_uia();
+    look_in_the_app();
     let app = app.clone();
     std::thread::spawn(move || {
         let mut at: Option<(f64, f64)> = None;
@@ -154,11 +156,10 @@ fn run(app: &AppHandle) {
 }
 
 fn show(app: &AppHandle, s: State, at: &mut Option<(f64, f64)>) -> tauri::Result<()> {
-    let mut mouse = POINT::default();
-    let _ = unsafe { GetCursorPos(&mut mouse) };
+    let mouse = win::mouse();
     let caret = win::app_window(win::foreground()).and_then(caret);
-    let (x, y) = caret.map_or((mouse.x, mouse.y), |c| (c.left, c.top));
-    let Some(m) = app.monitor_from_point(x as f64, y as f64)? else {
+    let (x, y) = caret.map_or(mouse, |c| (c.left, c.top));
+    let Some(m) = ui::monitor_at(app, x, y) else {
         return Ok(());
     };
     let k = m.scale_factor();
@@ -170,7 +171,7 @@ fn show(app: &AppHandle, s: State, at: &mut Option<(f64, f64)>) -> tauri::Result
     let area = m.work_area();
     let goal = place(
         caret,
-        (mouse.x, mouse.y),
+        mouse,
         (size.width, size.height),
         RECT {
             left: area.position.x,
@@ -192,11 +193,9 @@ fn show(app: &AppHandle, s: State, at: &mut Option<(f64, f64)>) -> tauri::Result
         _ => goal,
     };
     *at = Some(next);
-    w.set_size(PhysicalSize::new(size.width as u32, size.height as u32))?;
-    w.set_position(PhysicalPosition::new(
-        next.0.round() as i32,
-        next.1.round() as i32,
-    ))?;
+    let to = PhysicalPosition::new(next.0.round() as i32, next.1.round() as i32);
+    let size = PhysicalSize::new(size.width as u32, size.height as u32);
+    ui::put(app, &w, to, Some(size))?;
     w.set_ignore_cursor_events(!error)?;
     let (name, text) = match s {
         Hold => ("hold", String::new()),
@@ -207,6 +206,14 @@ fn show(app: &AppHandle, s: State, at: &mut Option<(f64, f64)>) -> tauri::Result
                 app,
                 "Micro indisponible : clique pour ouvrir Jarvis",
                 "Mic unavailable: click to open Jarvis",
+            ),
+        ),
+        Error("paste") => (
+            "error",
+            ui::l(
+                app,
+                "Texte copié : colle-le où tu veux",
+                "Text copied: paste it where you want",
             ),
         ),
         Error(_) => (
@@ -225,7 +232,7 @@ fn show(app: &AppHandle, s: State, at: &mut Option<(f64, f64)>) -> tauri::Result
     if !shown {
         w.show()?;
     }
-    win::keep_on_top(w.hwnd()?);
+    win::keep_on_top(&w);
     Ok(())
 }
 
@@ -254,103 +261,34 @@ fn place(
     )
 }
 
-/// The cursor Windows knows, else the one UI Automation found (browsers, Word…).
-fn caret(h: HWND) -> Option<RECT> {
-    let thread = unsafe { GetWindowThreadProcessId(h, None) };
-    let mut info = GUITHREADINFO {
-        cbSize: size_of::<GUITHREADINFO>() as u32,
-        ..Default::default()
-    };
-    if thread != 0
-        && unsafe { GetGUIThreadInfo(thread, &mut info) }.is_ok()
-        && !info.hwndCaret.is_invalid()
-    {
-        let r = info.rcCaret;
-        let mut a = POINT {
-            x: r.left,
-            y: r.top,
-        };
-        let mut b = POINT {
-            x: r.right,
-            y: r.bottom,
-        };
-        let ok = unsafe {
-            ClientToScreen(info.hwndCaret, &mut a).as_bool()
-                && ClientToScreen(info.hwndCaret, &mut b).as_bool()
-        };
-        if ok && (1..400).contains(&(b.y - a.y)) {
-            return Some(RECT {
-                left: a.x,
-                top: a.y,
-                right: b.x,
-                bottom: b.y,
-            });
-        }
-    }
-    FOUND
-        .lock()
-        .unwrap()
-        .filter(|(w, _, at)| *w == h.0 as isize && at.elapsed() < Duration::from_secs(2))
-        .map(|(_, r, _)| r)
+/// The cursor the system knows, else the one found in the app's controls (browsers, Word…).
+fn caret(h: Win) -> Option<RECT> {
+    win::caret(h).or_else(|| {
+        FOUND
+            .lock()
+            .unwrap()
+            .filter(|(w, _, at)| *w == win::id(h) && at.elapsed() < Duration::from_secs(2))
+            .map(|(_, r, _)| r)
+    })
 }
 
 /// On a thread of its own: an app that does not answer blocks it, not the sphere.
-fn look_with_uia() {
+fn look_in_the_app() {
     static LOOKING: AtomicBool = AtomicBool::new(false);
     if LOOKING.swap(true, Ordering::SeqCst) {
         return;
     }
     std::thread::spawn(|| {
-        unsafe {
-            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            let uia: windows::core::Result<IUIAutomation> =
-                CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER);
-            while let (Ok(uia), true) = (&uia, state().0 != Hidden) {
-                if let Some(h) = win::app_window(win::foreground()) {
-                    let found = query(uia, win::pid(h));
-                    *FOUND.lock().unwrap() = found.map(|r| (h.0 as isize, r, Instant::now()));
-                }
-                std::thread::sleep(Duration::from_millis(250));
+        let ui = win::Ui::new();
+        while let (Ok(ui), true) = (&ui, state().0 != Hidden) {
+            if let Some(h) = win::app_window(win::foreground()) {
+                let found = ui.caret(h);
+                *FOUND.lock().unwrap() = found.map(|r| (win::id(h), r, Instant::now()));
             }
+            std::thread::sleep(Duration::from_millis(250));
         }
         LOOKING.store(false, Ordering::SeqCst);
     });
-}
-
-unsafe fn query(uia: &IUIAutomation, pid: u32) -> Option<RECT> {
-    let el = uia.GetFocusedElement().ok()?;
-    if el.CurrentProcessId().ok()? as u32 != pid {
-        return None;
-    }
-    let p: IUIAutomationTextPattern = el.GetCurrentPatternAs(UIA_TextPatternId).ok()?;
-    let range = p.GetSelection().ok()?.GetElement(0).ok()?;
-    let boxes = |r: &IUIAutomationTextRange| -> Option<Vec<RECT>> {
-        let a = r.GetBoundingRectangles().ok()?;
-        let mut list = std::ptr::null_mut();
-        let n = uia.SafeArrayToRectNativeArray(a, &mut list);
-        let _ = windows::Win32::System::Ole::SafeArrayDestroy(a);
-        let n = n.ok()?;
-        if list.is_null() {
-            return Some(Vec::new());
-        }
-        let out = std::slice::from_raw_parts(list, n.max(0) as usize).to_vec();
-        CoTaskMemFree(Some(list as _));
-        Some(out)
-    };
-    let selected = boxes(&range)?;
-    let r = match selected.last() {
-        Some(r) => RECT {
-            left: r.right,
-            ..*r
-        },
-        None => {
-            // an empty selection is a cursor: the box of the next character starts where it is
-            range.ExpandToEnclosingUnit(TextUnit_Character).ok()?;
-            let r = *boxes(&range)?.first()?;
-            RECT { right: r.left, ..r }
-        }
-    };
-    (1..400).contains(&(r.bottom - r.top)).then_some(r)
 }
 
 #[cfg(test)]
