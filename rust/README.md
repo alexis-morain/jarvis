@@ -89,15 +89,7 @@ cargo build --manifest-path crates/jarvis-tauri/Cargo.toml
 
 ## Not ported yet
 
-- The live WebSocket stream (`stt-live.js`) and the local whisper engine (`stt.js`'s `local`).
-- The recorder on Linux/macOS (`recorder.js`, which runs `parec`/`pw-record`/`arecord`).
-- The harness folder **move** (`/api/harnais/dir|redirect|restore|migrate`): the copy, the verify and
-  the junction of `harnais-store.js`. Rust's standard library has no Windows junction, so the read
-  side is ported and the move answers an honest error.
+- The choice of the model for the live transcription (#625).
 - `mcp.js`: `onConnected` (the callback server.js uses to link a fresh Notion connection).
-- The Tauri host's native features (#607): the tray, the global shortcuts, the floating sphere, the
-  screen capture, the native dictation, the meeting recorder's audio and the C# launcher tools. The
-  host crate is `crates/jarvis-tauri` (see its README); it builds and shows the page, the tray and
-  the shortcuts.
-- The final switch-over and the removal of Node/C# (#608). `rust.yml` publishes the release binary of
-  the server (`artifact` job) so the installers can take it from there.
+
+The desktop host has its own README, with the limits of each system: `crates/jarvis-tauri/README.md`.

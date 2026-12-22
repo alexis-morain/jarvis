@@ -1156,9 +1156,9 @@ mod tests {
         let h = (0..50)
             .find_map(|_| {
                 std::thread::sleep(Duration::from_millis(200));
-                find_app_window("zenity").filter(|h| !roots(*h).is_empty())
+                find_app_window("yad").filter(|h| !roots(*h).is_empty())
             })
-            .expect("zenity");
+            .expect("yad");
         assert_eq!(title(h), "Essai Jarvis");
         activate(h);
         std::thread::sleep(Duration::from_millis(500));
