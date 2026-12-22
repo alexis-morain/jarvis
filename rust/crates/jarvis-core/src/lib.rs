@@ -73,6 +73,7 @@ pub mod stt_live;
 pub mod summary_templates;
 pub mod tools;
 pub mod transcribe;
+pub mod tts;
 pub mod turns;
 pub mod updater;
 pub mod usage;
