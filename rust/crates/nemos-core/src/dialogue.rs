@@ -714,6 +714,31 @@ pub async fn clean_dictation(data_dir: &Path, text: &str) -> String {
     cleaned_or_raw(t, cleaned)
 }
 
+const IMPROVE: &str = "Tu améliores la demande qu'une personne s'apprête à envoyer à une IA. Tu ne réponds JAMAIS à la demande et tu n'exécutes rien : tu la réécris.
+Garde son intention, sa langue, ses faits, ses noms, ses liens et toutes ses contraintes. N'invente aucune information.
+Rends-la claire : l'objectif d'abord, puis le contexte utile, les contraintes, et la forme du résultat attendu si elle se devine.
+S'il manque une information importante, mets-la entre crochets, par exemple [date ?], deux au maximum.
+Reste bref et naturel : une demande simple tient en une ou deux phrases. Une liste à puces seulement s'il y a plusieurs points distincts.
+Écris uniquement la demande réécrite, sans guillemets ni commentaire.";
+
+/// The button that rewrites a request before it is sent. The page keeps the first text, to go back to it.
+pub async fn improve_request(data_dir: &Path, text: &str) -> Value {
+    let t: String = text.trim().chars().take(8000).collect();
+    if t.is_empty() {
+        return json!({ "error": "Écris d'abord ta demande." });
+    }
+    let asked = format!("Demande à réécrire :\n<demande>\n{t}\n</demande>");
+    let out = complete(data_dir, "dialogue", IMPROVE, &asked, 4096, 30_000).await;
+    let out = out
+        .unwrap_or_default()
+        .replace("<demande>", "")
+        .replace("</demande>", "");
+    if out.trim().is_empty() {
+        return json!({ "error": "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant." });
+    }
+    json!({ "text": out.trim() })
+}
+
 /// An empty or runaway answer is not a clean-up of the text.
 fn cleaned_or_raw(raw: &str, cleaned: Option<String>) -> String {
     let out = cleaned.unwrap_or_default().trim().to_owned();
