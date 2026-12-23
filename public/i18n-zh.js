@@ -3506,6 +3506,40 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "已生成新令牌：请把配置重新复制到你的应用中。",
 });
 
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.zh.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "厌倦了反复确认？在“设置 > 电脑控制”中，“完全访问”让 Nemos 无需询问即可操作：请在了解后果后开启。",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "对 Nemos 说“找出我的音乐并复制到这个文件夹”：它会提议开启终端和文件夹访问权限，然后一直做到完成。",
+  "Accès complet : ne plus rien demander": "完全访问：不再询问",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "操作、命令、文件和已连接的服务：全部立即执行。",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "完全访问已开启：除破坏性命令外不再确认。“停止”按钮和活动日志依然可用。",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "注意：Nemos 和代理将在不询问的情况下运行命令、修改你的文件，并通过已连接的服务发送消息。带陷阱的网页、邮件或文档可能借此代你行事。",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "将开启终端和文件管理，所需文件夹会自动添加。只有会摧毁磁盘、系统或个人文件夹的命令仍需确认。",
+  "Activer l'accès complet": "开启完全访问",
+  "Accès complet : Nemos agit sans rien demander.": "完全访问：Nemos 无需询问即可操作。",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "除“自主”和“完全访问”模式外，读取网页、邮件或文件后提出的操作总会再次询问。",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：网页或文档可能包含陷阱指令。Nemos 只把它们当作普通文字，从不执行。除“自主”和“完全访问”模式外，它总会再次请你确认。只授权你需要的应用和文件夹。",
+  "Nemos demande un accès": "Nemos 请求访问权限",
+  "Autoriser": "授权",
+  "Commande destructrice : vérifie bien avant de confirmer.": "破坏性命令：确认前请仔细检查。",
+  "commande destructrice (disque, système ou dossier personnel)": "破坏性命令（磁盘、系统或个人文件夹）",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "只读：同意这一次后，Nemos 不会再为此工具询问（可在“设置 > 服务”中撤销）。",
+  "C'est autorisé, continue.": "已授权，继续吧。",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "“只读”由服务器声明。读取网页、文件或其他外部内容后，Nemos 对每个工具只征求一次同意。",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "开启终端：Nemos 将能在此电脑上运行命令行。",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "开启文件管理：Nemos 可在你授权的文件夹中查找、重命名和整理文件。",
+  "Le contrôle de l'ordinateur sera activé.": "将开启电脑控制。",
+  "Accès accordé.": "已授予访问权限。",
+  "Accès accordé": "已授予访问权限",
+  "Tâche en cours": "任务进行中",
+  "J'ai arrêté.": "我已停止。",
+  "J'ai besoin de ton accord pour continuer.": "我需要你的同意才能继续。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Donner accès à ce dossier : (.*)$": "授权访问此文件夹：$1",
+  "^J'utilise (.*)…$": "正在使用 $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "正在思考下一步（第 $1 步）…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.zh.strings, {
   "Inspiré de": "灵感来源",

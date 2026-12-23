@@ -1188,7 +1188,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 quick: true,
                 // "tout automatique" with computer control on: an objective becomes a mission (#529)
                 mission: pc.get("enabled") == Some(&Value::Bool(true))
-                    && pc.get("approval") == Some(&json!("auto")),
+                    && matches!(
+                        pc.get("approval").and_then(Value::as_str),
+                        Some("auto" | "full")
+                    ),
                 source: ctx.as_ref().map_or(String::new(), |c| {
                     let title = string(c.get("title"));
                     let shown = if title.is_empty() {
