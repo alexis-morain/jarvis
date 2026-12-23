@@ -6,6 +6,8 @@
   const ALL_TIPS = [
     { id: "import-assistants", text: "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs." },
     { id: "skills-inspiration", text: "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer." },
+    { id: "full-access", text: "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause." },
+    { id: "terminal-task", text: "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout." },
     { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Nemos te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
     { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Nemos), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "shared-system-speech", text: "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système." },

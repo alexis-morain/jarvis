@@ -3541,6 +3541,40 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Recherche sur cet ordinateur…": "इस कंप्यूटर में खोज…",
 });
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.hi.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "बार-बार पुष्टि से थक गए? सेटिंग्स > कंप्यूटर नियंत्रण में «पूर्ण पहुँच» से Nemos बिना पूछे काम करता है: सोच-समझकर चालू करें।",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Nemos से कहें «मेरा संगीत ढूँढो और इस फ़ोल्डर में कॉपी करो»: वह टर्मिनल और फ़ोल्डर की पहुँच चालू करने का प्रस्ताव देता है, फिर काम पूरा करता है।",
+  "Accès complet : ne plus rien demander": "पूर्ण पहुँच: कुछ न पूछें",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "क्रियाएँ, कमांड, फ़ाइलें और जुड़ी सेवाएँ: सब तुरंत चलता है।",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "पूर्ण पहुँच चालू: विनाशकारी कमांड को छोड़कर कोई पुष्टि नहीं। «रोकें» बटन और गतिविधि लॉग मौजूद हैं।",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "सावधान: Nemos और एजेंट बिना पूछे कमांड चलाएँगे, आपकी फ़ाइलें बदलेंगे और जुड़ी सेवाओं से संदेश भेजेंगे। कोई जाल वाला वेब पेज, ईमेल या दस्तावेज़ उनसे आपकी जगह काम करा सकता है।",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "टर्मिनल और फ़ाइल प्रबंधन चालू होंगे, और माँगे गए फ़ोल्डर अपने-आप जुड़ेंगे। केवल डिस्क, सिस्टम या आपके होम फ़ोल्डर को नष्ट करने वाले कमांड की पुष्टि होगी।",
+  "Activer l'accès complet": "पूर्ण पहुँच चालू करें",
+  "Accès complet : Nemos agit sans rien demander.": "पूर्ण पहुँच: Nemos बिना पूछे काम करता है।",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "«स्वायत्त» और «पूर्ण पहुँच» मोड के बाहर, वेब पेज, ईमेल या फ़ाइल पढ़ने के बाद प्रस्तावित क्रिया हमेशा दोबारा पूछी जाती है।",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "सावधान: वेब पेज या दस्तावेज़ में जाल वाले निर्देश हो सकते हैं। Nemos उन्हें साधारण पाठ मानता है और कभी नहीं मानता। «स्वायत्त» और «पूर्ण पहुँच» मोड के बाहर वह हमेशा दोबारा पुष्टि माँगता है। केवल ज़रूरी ऐप और फ़ोल्डर की अनुमति दें।",
+  "Nemos demande un accès": "Nemos पहुँच माँग रहा है",
+  "Autoriser": "अनुमति दें",
+  "Commande destructrice : vérifie bien avant de confirmer.": "विनाशकारी कमांड: पुष्टि से पहले ध्यान से जाँचें।",
+  "commande destructrice (disque, système ou dossier personnel)": "विनाशकारी कमांड (डिस्क, सिस्टम या होम फ़ोल्डर)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "केवल पढ़ना: इस «हाँ» के बाद Nemos इस टूल के लिए दोबारा नहीं पूछेगा (वापस लेने के लिए सेटिंग्स > सेवाएँ)।",
+  "C'est autorisé, continue.": "अनुमति दे दी, आगे बढ़ो।",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«केवल पढ़ना» सर्वर घोषित करता है। वेब पेज, फ़ाइल या अन्य बाहरी सामग्री पढ़ने के बाद Nemos हर टूल के लिए केवल एक बार अनुमति माँगता है।",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "टर्मिनल चालू करें: Nemos इस कंप्यूटर पर कमांड चला सकेगा।",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "फ़ाइल प्रबंधन चालू करें: Nemos अनुमत फ़ोल्डरों में फ़ाइलें खोज, नाम बदल और सहेज सकेगा।",
+  "Le contrôle de l'ordinateur sera activé.": "कंप्यूटर नियंत्रण चालू होगा।",
+  "Accès accordé.": "पहुँच दे दी गई।",
+  "Accès accordé": "पहुँच दी गई",
+  "Tâche en cours": "काम जारी है",
+  "J'ai arrêté.": "मैंने रोक दिया।",
+  "J'ai besoin de ton accord pour continuer.": "आगे बढ़ने के लिए मुझे आपकी अनुमति चाहिए।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Donner accès à ce dossier : (.*)$": "इस फ़ोल्डर की पहुँच दें: $1",
+  "^J'utilise (.*)…$": "$1 का उपयोग जारी…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "आगे सोच रहा हूँ (चरण $1)…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.hi.strings, {
   "Inspiré de": "प्रेरणा स्रोत",

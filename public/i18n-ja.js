@@ -3541,6 +3541,40 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.strings, {
   "Recherche sur cet ordinateur…": "このコンピューターを検索中…",
 });
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.ja.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "確認にうんざり？設定 > コンピューター操作の「フルアクセス」で、Nemos は確認せずに実行します。内容を理解したうえで有効にしてください。",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Nemos に「私の音楽を探してこのフォルダーにコピーして」と頼むと、ターミナルとフォルダーの許可を提案し、最後までやり遂げます。",
+  "Accès complet : ne plus rien demander": "フルアクセス：一切確認しない",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "操作、コマンド、ファイル、接続サービス：すべてすぐに実行します。",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "フルアクセス有効：破壊的なコマンド以外は確認しません。「停止」ボタンと活動ログは使えます。",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "注意：Nemos とエージェントは確認なしでコマンドを実行し、ファイルを変更し、接続サービスでメッセージを送ります。罠を仕掛けたページ、メール、文書があなたの代わりに操作させる恐れがあります。",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "ターミナルとファイル管理が有効になり、必要なフォルダーは自動で追加されます。ディスク、システム、ホームフォルダーを破壊するコマンドだけは確認します。",
+  "Activer l'accès complet": "フルアクセスを有効にする",
+  "Accès complet : Nemos agit sans rien demander.": "フルアクセス：Nemos は確認せずに実行します。",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "「自律」と「フルアクセス」以外では、ページ、メール、ファイルを読んだ後に提案された操作は必ず再確認します。",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：ページや文書には罠の指示が含まれることがあります。Nemos はただのテキストとして扱い、従いません。「自律」と「フルアクセス」以外では必ず再確認します。必要なアプリとフォルダーだけを許可してください。",
+  "Nemos demande un accès": "Nemos がアクセスを求めています",
+  "Autoriser": "許可",
+  "Commande destructrice : vérifie bien avant de confirmer.": "破壊的なコマンドです。確認する前によく見てください。",
+  "commande destructrice (disque, système ou dossier personnel)": "破壊的なコマンド（ディスク、システム、ホームフォルダー）",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "読み取り専用：この「はい」以降、このツールについては確認しません（取り消しは設定 > サービス）。",
+  "C'est autorisé, continue.": "許可しました、続けてください。",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "「読み取り専用」はサーバーの申告です。ページやファイルなど外部の内容を読んだ後は、ツールごとに一度だけ確認します。",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "ターミナルを有効化：Nemos がこのコンピューターでコマンドを実行できるようになります。",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "ファイル管理を有効化：許可したフォルダー内のファイルを検索、名前変更、整理できます。",
+  "Le contrôle de l'ordinateur sera activé.": "コンピューター操作が有効になります。",
+  "Accès accordé.": "アクセスを許可しました。",
+  "Accès accordé": "アクセスを許可",
+  "Tâche en cours": "タスク実行中",
+  "J'ai arrêté.": "停止しました。",
+  "J'ai besoin de ton accord pour continuer.": "続けるには許可が必要です。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Donner accès à ce dossier : (.*)$": "このフォルダーへのアクセスを許可：$1",
+  "^J'utilise (.*)…$": "$1 を使用中…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "次を考えています（ステップ $1）…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.ja.strings, {
   "Inspiré de": "着想元",

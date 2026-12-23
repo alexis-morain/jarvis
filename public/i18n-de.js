@@ -3415,6 +3415,40 @@ Object.assign(I18N_PACKS.de.strings, {
 Object.assign(I18N_PACKS.de.strings, {
   "Recherche sur cet ordinateur…": "Suche auf diesem Computer …",
 });
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.de.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "Keine Lust mehr zu bestätigen? Unter Einstellungen > Computersteuerung lässt „Vollzugriff“ Nemos ohne Rückfrage handeln: Aktiviere ihn bewusst.",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Sag Nemos „finde meine Musik und kopiere sie in diesen Ordner“: Er bietet an, das Terminal und den Ordnerzugriff zu aktivieren, und erledigt alles.",
+  "Accès complet : ne plus rien demander": "Vollzugriff: nie mehr fragen",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "Aktionen, Befehle, Dateien und verbundene Dienste: alles läuft sofort.",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "Vollzugriff aktiv: keine Bestätigungen mehr, außer bei zerstörerischen Befehlen. „Stopp“-Taste und Aktivitätsprotokoll bleiben.",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "Achtung: Nemos und die Agenten führen Befehle aus, ändern deine Dateien und senden Nachrichten über verbundene Dienste, ohne zu fragen. Eine präparierte Webseite, E-Mail oder Datei kann sie dann an deiner Stelle handeln lassen.",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "Terminal und Dateiverwaltung werden aktiviert, angefragte Ordner automatisch hinzugefügt. Nur Befehle, die ein Laufwerk, das System oder deinen Benutzerordner zerstören, werden noch bestätigt.",
+  "Activer l'accès complet": "Vollzugriff aktivieren",
+  "Accès complet : Nemos agit sans rien demander.": "Vollzugriff: Nemos handelt ohne Rückfrage.",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "Außerhalb der Modi „Autonom“ und „Vollzugriff“ wird eine Aktion, die nach dem Lesen einer Webseite, E-Mail oder Datei vorgeschlagen wird, immer erneut erfragt.",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Achtung: Eine Webseite oder ein Dokument kann Fallen-Anweisungen enthalten. Nemos behandelt sie als reinen Text und folgt ihnen nie. Außerhalb der Modi „Autonom“ und „Vollzugriff“ fragt er immer erneut nach. Erlaube nur die Apps und Ordner, die du brauchst.",
+  "Nemos demande un accès": "Nemos bittet um Zugriff",
+  "Autoriser": "Erlauben",
+  "Commande destructrice : vérifie bien avant de confirmer.": "Zerstörerischer Befehl: genau prüfen, bevor du bestätigst.",
+  "commande destructrice (disque, système ou dossier personnel)": "zerstörerischer Befehl (Laufwerk, System oder Benutzerordner)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "Nur Lesen: Nach diesem „Ja“ fragt Nemos für dieses Werkzeug nicht mehr (rückgängig unter Einstellungen > Dienste).",
+  "C'est autorisé, continue.": "Erlaubt, mach weiter.",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "„Nur Lesen“ wird vom Server angegeben. Nach dem Lesen einer Webseite, Datei oder anderer externer Inhalte fragt Nemos nur einmal pro Werkzeug.",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "Terminal aktivieren: Nemos kann dann Befehlszeilen auf diesem Computer ausführen.",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "Dateiverwaltung aktivieren: Nemos kann Dateien in den erlaubten Ordnern suchen, umbenennen und sortieren.",
+  "Le contrôle de l'ordinateur sera activé.": "Die Computersteuerung wird aktiviert.",
+  "Accès accordé.": "Zugriff erteilt.",
+  "Accès accordé": "Zugriff erteilt",
+  "Tâche en cours": "Aufgabe läuft",
+  "J'ai arrêté.": "Ich habe aufgehört.",
+  "J'ai besoin de ton accord pour continuer.": "Ich brauche deine Zustimmung, um weiterzumachen.",
+});
+Object.assign(I18N_PACKS.de.rules, {
+  "^Donner accès à ce dossier : (.*)$": "Zugriff auf diesen Ordner geben: $1",
+  "^J'utilise (.*)…$": "Ich nutze $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "Ich überlege den nächsten Schritt (Schritt $1)…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.de.strings, {
   "Inspiré de": "Inspiriert von",
