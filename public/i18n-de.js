@@ -3380,6 +3380,107 @@ Object.assign(I18N_PACKS.de.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Neuer Token erstellt: Kopiere die Konfiguration erneut in deine Apps.",
 });
 
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.de.strings, {
+  "Connexions d'IA": "KI-Verbindungen",
+  "Connecteurs (MCP)": "Konnektoren (MCP)",
+  "Consigne coupée à 2 000 caractères.": "Anweisung auf 2.000 Zeichen gekürzt.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Wähle aus, was du in Nemos kopieren willst. Die Dateien der anderen Apps werden nicht geändert, nichts wird ersetzt und Abo-Anmeldungen werden nicht übernommen.",
+  "Coche au moins un élément.": "Wähle mindestens ein Element aus.",
+  "Importer depuis un autre assistant": "Aus einem anderen Assistenten importieren",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos kann ihre KI-Verbindungen, Agenten, Skills und Konnektoren übernehmen.",
+  "Rien à importer sur cet ordinateur.": "Auf diesem Computer gibt es nichts zu importieren.",
+  "Trouvé sur cet ordinateur :": "Auf diesem Computer gefunden:",
+  "Voir ce que je peux importer": "Zeigen, was ich importieren kann",
+  "Voir les skills du moment": "Aktuelle Skills anzeigen",
+  "Inspiration": "Inspiration",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "Bis zu 50 Skills aus den GitHub-Repositorys mit den meisten Sternen (die Sterne gelten dem Repository). Nemos hat sie nicht geprüft: Lies jeden vor der Installation. Nur der Text wird gespeichert, kein Skript wird heruntergeladen oder ausgeführt.",
+  "Installer": "Installieren",
+  "Installer ce skill": "Diesen Skill installieren",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "Diesem Text folgt die KI, wenn sie den Skill nutzt. Er stammt von Dritten, Nemos hat ihn nicht geprüft.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "Suche auf GitHub … (bis zu einer Minute)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub begrenzt die Suchanfragen. Versuche es in einer Stunde erneut.",
+  "GitHub n'a pas répondu comme prévu.": "GitHub hat nicht wie erwartet geantwortet.",
+  "Ce fichier est trop gros.": "Diese Datei ist zu groß.",
+  "Ce fichier n'est pas du texte.": "Diese Datei ist kein Text.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "Derzeit wurde auf GitHub kein Skill gefunden.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "Dieser Skill ist nicht mehr in der Liste: lade sie neu.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "Die Datei wurde seit dem Lesen geändert: lies sie erneut.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Nutzt du Hermes Agent oder OpenClaw? Unter Einstellungen > Ordner der Code-Werkzeuge übernimmst du ihre KI-Verbindungen, Agenten, Skills und Konnektoren.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Einstellungen > Skills > Inspiration schlägt beliebte GitHub-Skills vor: Lies sie vor der Installation.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.de.strings, {
+  "Recherche sur cet ordinateur…": "Suche auf diesem Computer …",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.de.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "Keine Lust mehr zu bestätigen? Unter Einstellungen > Computersteuerung lässt „Vollzugriff“ Nemos ohne Rückfrage handeln: Aktiviere ihn bewusst.",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Sag Nemos „finde meine Musik und kopiere sie in diesen Ordner“: Er bietet an, das Terminal und den Ordnerzugriff zu aktivieren, und erledigt alles.",
+  "Accès complet : ne plus rien demander": "Vollzugriff: nie mehr fragen",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "Aktionen, Befehle, Dateien und verbundene Dienste: alles läuft sofort.",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "Vollzugriff aktiv: keine Bestätigungen mehr, außer bei zerstörerischen Befehlen. „Stopp“-Taste und Aktivitätsprotokoll bleiben.",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "Achtung: Nemos und die Agenten führen Befehle aus, ändern deine Dateien und senden Nachrichten über verbundene Dienste, ohne zu fragen. Eine präparierte Webseite, E-Mail oder Datei kann sie dann an deiner Stelle handeln lassen.",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "Terminal und Dateiverwaltung werden aktiviert, angefragte Ordner automatisch hinzugefügt. Nur Befehle, die ein Laufwerk, das System oder deinen Benutzerordner zerstören, werden noch bestätigt.",
+  "Activer l'accès complet": "Vollzugriff aktivieren",
+  "Accès complet : Nemos agit sans rien demander.": "Vollzugriff: Nemos handelt ohne Rückfrage.",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "Außerhalb der Modi „Autonom“ und „Vollzugriff“ wird eine Aktion, die nach dem Lesen einer Webseite, E-Mail oder Datei vorgeschlagen wird, immer erneut erfragt.",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Achtung: Eine Webseite oder ein Dokument kann Fallen-Anweisungen enthalten. Nemos behandelt sie als reinen Text und folgt ihnen nie. Außerhalb der Modi „Autonom“ und „Vollzugriff“ fragt er immer erneut nach. Erlaube nur die Apps und Ordner, die du brauchst.",
+  "Nemos demande un accès": "Nemos bittet um Zugriff",
+  "Autoriser": "Erlauben",
+  "Commande destructrice : vérifie bien avant de confirmer.": "Zerstörerischer Befehl: genau prüfen, bevor du bestätigst.",
+  "commande destructrice (disque, système ou dossier personnel)": "zerstörerischer Befehl (Laufwerk, System oder Benutzerordner)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "Nur Lesen: Nach diesem „Ja“ fragt Nemos für dieses Werkzeug nicht mehr (rückgängig unter Einstellungen > Dienste).",
+  "C'est autorisé, continue.": "Erlaubt, mach weiter.",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "„Nur Lesen“ wird vom Server angegeben. Nach dem Lesen einer Webseite, Datei oder anderer externer Inhalte fragt Nemos nur einmal pro Werkzeug.",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "Terminal aktivieren: Nemos kann dann Befehlszeilen auf diesem Computer ausführen.",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "Dateiverwaltung aktivieren: Nemos kann Dateien in den erlaubten Ordnern suchen, umbenennen und sortieren.",
+  "Le contrôle de l'ordinateur sera activé.": "Die Computersteuerung wird aktiviert.",
+  "Accès accordé.": "Zugriff erteilt.",
+  "Accès accordé": "Zugriff erteilt",
+  "Tâche en cours": "Aufgabe läuft",
+  "J'ai arrêté.": "Ich habe aufgehört.",
+  "J'ai besoin de ton accord pour continuer.": "Ich brauche deine Zustimmung, um weiterzumachen.",
+});
+Object.assign(I18N_PACKS.de.rules, {
+  "^Donner accès à ce dossier : (.*)$": "Zugriff auf diesen Ordner geben: $1",
+  "^J'utilise (.*)…$": "Ich nutze $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "Ich überlege den nächsten Schritt (Schritt $1)…",
+});
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.de.strings, {
+  "Inspiré de": "Inspiriert von",
+  "Ouvrir l'Assistant": "Assistenten öffnen",
+  "Réglages de l'app": "App-Einstellungen",
+  "Texte vers parole": "Text-zu-Sprache",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "Die Modelle, die Nemos nutzt, nach Art der KI und in Reihenfolge.",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "Die Modelle, die dir zuhören: Diktat, Dialog, Assistent und Meetings.",
+  "Les modèles qui te parlent.": "Die Modelle, die mit dir sprechen.",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linux hat kein eingebautes Diktierwerkzeug. Diktat, Dialog und Assistent nutzen die Modelle dieser Liste.",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "Diktat, Dialog und Assistent nutzen die Spracherkennung von macOS: kostenlos, ohne Internet, und der Text erscheint, während du sprichst. Antwortet sie nicht, wechselt Nemos zu den Modellen dieser Liste.",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "Diktat, Dialog und Assistent nutzen die Spracherkennung von Windows: kostenlos, ohne Internet, und der Text erscheint, während du sprichst. Antwortet sie nicht, wechselt Nemos zu den Modellen dieser Liste.",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "Diktat, Dialog und Assistent nutzen die Modelle dieser Liste, wie die Meetings.",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "Der Text kommt stückweise, mit den Transkriptionsmodellen.",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "Deine Frage wird geschrieben, wenn du fertig gesprochen hast, mit den Transkriptionsmodellen.",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "Acht kleine Schritte und Nemos ist bereit, dir zu antworten.",
+  "LLM": "LLM",
+  "Réglages d'app": "App-Einstellungen",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "Das Mikrofon bleibt dann offen, und der Ton geht an einen Online-Spracherkennungsdienst, um deinen Ruf zu erkennen.",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "Beispiel: „Nemos, wie wird das Wetter morgen?“. Das Mikrofon bleibt dann dauerhaft offen, und die Spracherkennung des Fensters, ein Online-Dienst, erhält den Ton, um das Wort „Nemos“ zu erkennen. Während einer Meeting-Aufnahme pausiert das Zuhören.",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "Unter deinen Terminen führen drei Abkürzungen zu Gedächtnis, Konnektoren und Skills.",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "Einstellungen > App-Einstellungen: Anweisung und Einstellungen jeder App, von Meeting bis Diktat, und was sie inspiriert hat.",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Einstellungen > App-Einstellungen > Meeting: Aktiviere „Live für meine Meetings“, um den Text zu sehen, während gesprochen wird.",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "Einstellungen > App-Einstellungen: Die Anweisung von Nemos steht unter Dialog, die zur Diktatbereinigung unter Diktat; „Zum Standardtext zurück“ stellt das Original wieder her.",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Was sich Nemos über dich gemerkt hat und was es vergessen soll.",
+  "Voir la mémoire": "Gedächtnis ansehen",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "Verbinde deine Dienste einmal: Notion, E-Mail, Slack…",
+  "Voir les connecteurs": "Konnektoren ansehen",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "Die Fachkenntnisse, die Nemos und deine Agenten bei Bedarf nutzen.",
+  "Voir les skills": "Skills ansehen",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.de.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "Hast du deine Schritte schon? Schreib „Aufgabe: Schritt 1, Schritt 2“ oder eine Liste: Nemos übernimmt sie unverändert.",

@@ -3506,6 +3506,107 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "已生成新令牌：请把配置重新复制到你的应用中。",
 });
 
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.zh.strings, {
+  "Connexions d'IA": "AI 连接",
+  "Connecteurs (MCP)": "连接器 (MCP)",
+  "Consigne coupée à 2 000 caractères.": "指令已截断至 2000 个字符。",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "勾选要复制到 Nemos 的内容。其他应用的文件不会被修改，不会替换任何内容，订阅登录也不会沿用。",
+  "Coche au moins un élément.": "请至少勾选一项。",
+  "Importer depuis un autre assistant": "从其他助手导入",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent、OpenClaw、OpenCode、Goose、Cline：Nemos 可以接收它们的 AI 连接、代理、技能和连接器。",
+  "Rien à importer sur cet ordinateur.": "本机上没有可导入的内容。",
+  "Trouvé sur cet ordinateur :": "在本机上找到：",
+  "Voir ce que je peux importer": "查看可导入的内容",
+  "Voir les skills du moment": "查看当下热门技能",
+  "Inspiration": "灵感",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "最多 50 个来自 GitHub 星标最多仓库的技能（星标属于仓库）。Nemos 未对其进行检查：安装前请逐一阅读。只保留文本，不下载也不运行任何脚本。",
+  "Installer": "安装",
+  "Installer ce skill": "安装此技能",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI 使用此技能时将遵循这段文字。它来自第三方，Nemos 未对其进行检查。",
+  "Recherche sur GitHub… (jusqu'à une minute)": "正在 GitHub 上搜索…（最多一分钟）",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "无法连接 GitHub。请检查网络后重试。",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub 正在限制搜索。请一小时后重试。",
+  "GitHub n'a pas répondu comme prévu.": "GitHub 的响应异常。",
+  "Ce fichier est trop gros.": "此文件过大。",
+  "Ce fichier n'est pas du texte.": "此文件不是文本。",
+  "Aucun skill trouvé sur GitHub pour le moment.": "暂时没有在 GitHub 上找到技能。",
+  "Ce skill n'est plus dans la liste : recharge-la.": "此技能已不在列表中：请重新加载。",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "文件在你阅读后已更改：请重新阅读。",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "在用 Hermes Agent 或 OpenClaw？在“设置 > 代码工具文件夹”中导入它们的 AI 连接、代理、技能和连接器。",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "“设置 > 技能 > 灵感”推荐 GitHub 上的热门技能：安装前请先阅读。",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.zh.strings, {
+  "Recherche sur cet ordinateur…": "正在本机上查找…",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.zh.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "厌倦了反复确认？在“设置 > 电脑控制”中，“完全访问”让 Nemos 无需询问即可操作：请在了解后果后开启。",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "对 Nemos 说“找出我的音乐并复制到这个文件夹”：它会提议开启终端和文件夹访问权限，然后一直做到完成。",
+  "Accès complet : ne plus rien demander": "完全访问：不再询问",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "操作、命令、文件和已连接的服务：全部立即执行。",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "完全访问已开启：除破坏性命令外不再确认。“停止”按钮和活动日志依然可用。",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "注意：Nemos 和代理将在不询问的情况下运行命令、修改你的文件，并通过已连接的服务发送消息。带陷阱的网页、邮件或文档可能借此代你行事。",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "将开启终端和文件管理，所需文件夹会自动添加。只有会摧毁磁盘、系统或个人文件夹的命令仍需确认。",
+  "Activer l'accès complet": "开启完全访问",
+  "Accès complet : Nemos agit sans rien demander.": "完全访问：Nemos 无需询问即可操作。",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "除“自主”和“完全访问”模式外，读取网页、邮件或文件后提出的操作总会再次询问。",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：网页或文档可能包含陷阱指令。Nemos 只把它们当作普通文字，从不执行。除“自主”和“完全访问”模式外，它总会再次请你确认。只授权你需要的应用和文件夹。",
+  "Nemos demande un accès": "Nemos 请求访问权限",
+  "Autoriser": "授权",
+  "Commande destructrice : vérifie bien avant de confirmer.": "破坏性命令：确认前请仔细检查。",
+  "commande destructrice (disque, système ou dossier personnel)": "破坏性命令（磁盘、系统或个人文件夹）",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "只读：同意这一次后，Nemos 不会再为此工具询问（可在“设置 > 服务”中撤销）。",
+  "C'est autorisé, continue.": "已授权，继续吧。",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "“只读”由服务器声明。读取网页、文件或其他外部内容后，Nemos 对每个工具只征求一次同意。",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "开启终端：Nemos 将能在此电脑上运行命令行。",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "开启文件管理：Nemos 可在你授权的文件夹中查找、重命名和整理文件。",
+  "Le contrôle de l'ordinateur sera activé.": "将开启电脑控制。",
+  "Accès accordé.": "已授予访问权限。",
+  "Accès accordé": "已授予访问权限",
+  "Tâche en cours": "任务进行中",
+  "J'ai arrêté.": "我已停止。",
+  "J'ai besoin de ton accord pour continuer.": "我需要你的同意才能继续。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Donner accès à ce dossier : (.*)$": "授权访问此文件夹：$1",
+  "^J'utilise (.*)…$": "正在使用 $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "正在思考下一步（第 $1 步）…",
+});
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.zh.strings, {
+  "Inspiré de": "灵感来源",
+  "Ouvrir l'Assistant": "打开助手",
+  "Réglages de l'app": "应用设置",
+  "Texte vers parole": "文字转语音",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "Nemos 使用的模型，按 AI 类型依次排列。",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "听你说话的模型：听写、对话、助手和会议。",
+  "Les modèles qui te parlent.": "对你说话的模型。",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linux 没有内置听写工具。听写、对话和助手使用此列表中的模型。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "听写、对话和助手使用 macOS 的语音识别：免费、无需联网，边说边出文字。如果没有响应，Nemos 会改用此列表中的模型。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "听写、对话和助手使用 Windows 的语音识别：免费、无需联网，边说边出文字。如果没有响应，Nemos 会改用此列表中的模型。",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "听写、对话和助手与会议一样，使用此列表中的模型。",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "文字由转写模型分段给出。",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "你说完后，由转写模型写出你的问题。",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "八个小步骤，Nemos 就能回答你了。",
+  "LLM": "LLM",
+  "Réglages d'app": "应用设置",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "麦克风会保持开启，声音会发送到在线语音识别服务以识别你的呼叫。",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "示例：“Nemos，明天天气怎么样？”。麦克风会一直开启，窗口的语音识别（在线服务）会接收声音以识别“Nemos”一词。录制会议时监听会暂停。",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "在日程下方，有三个入口通往记忆、连接器和技能。",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "设置 > 应用设置：从会议到听写，每个应用的指令、设置和灵感来源。",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "设置 > 应用设置 > 会议：开启“会议实时转写”，说话时即可看到文字。",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "设置 > 应用设置：Nemos 的指令在“对话”中，听写清理指令在“听写”中；“恢复默认文本”可还原原文。",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemos 记住了关于你的什么，以及该忘掉什么。",
+  "Voir la mémoire": "查看记忆",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "一次连接你的服务：Notion、邮件、Slack…",
+  "Voir les connecteurs": "查看连接器",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "Nemos 和你的智能体按需使用的专长。",
+  "Voir les skills": "查看技能",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.zh.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "已经有步骤了？写“任务：步骤 1，步骤 2”或列一个清单：Nemos 会原样保留。",

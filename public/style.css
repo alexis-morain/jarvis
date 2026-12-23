@@ -2293,6 +2293,29 @@ body.bubble.voice #sphere { width: 61px; height: 61px; margin: 0 auto; }
 .voice-draft { display: flex; flex-direction: column; align-items: flex-start; gap: var(--espace-6); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8) var(--espace-12); }
 .voice-draft-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
+/* import from other assistants, and skills from GitHub */
+.hi-block { margin-top: var(--espace-20); }
+.hi-info { min-width: 0; overflow-wrap: anywhere; }
+.hi-scroll { max-height: 40vh; overflow: auto; }
+.hi-skill { list-style: none; }
+.hi-preview { padding: var(--espace-8) var(--espace-12); }
+.hi-text { max-height: 16em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--taille-12); border: 1px solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8); }
+
+/* app settings as sub-entries, the home's three bands, "Inspiré de" */
+.set-sub { display: flex; flex-direction: column; gap: var(--espace-2); margin-inline-start: var(--espace-24); }
+.set-nav .set-sub button { padding-block: var(--espace-4); }
+@media (max-width: 680px) { .set-sub { flex: none; flex-direction: row; margin: 0; } }
+.home-bands { margin-top: var(--espace-24); }
+.home-band { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-16); padding: var(--espace-12) var(--espace-6); }
+.home-band p { margin: var(--espace-2) 0 0; }
+.home-band button { flex: none; }
+.inspired:empty { display: none; }
+.inspired { margin-top: var(--espace-24); }
+.inspired-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--espace-8) var(--espace-16); }
+.inspired-list a { display: flex; align-items: center; gap: var(--espace-6); font-size: var(--taille-14); color: var(--ink); }
+.inspired-mark { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--lav); color: var(--texte-accent-sombre); font-size: var(--taille-12); }
+img.inspired-mark { border-radius: 0; background: none; }
+
 /* ===== The boxes written to an AI (rich-box.js) and its formatted answers ===== */
 .rich-box { min-width: 0; min-height: 1.5em; max-height: 13em; overflow-x: hidden; overflow-y: auto; overflow-wrap: anywhere; outline: none; font: inherit; line-height: 1.5; color: var(--ink); caret-color: var(--accent); cursor: text; }
 .rich-box > * { margin: 0; }

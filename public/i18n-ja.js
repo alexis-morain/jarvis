@@ -3506,6 +3506,107 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "新しいトークンを作成しました。設定をアプリにもう一度コピーしてください。",
 });
 
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.ja.strings, {
+  "Connexions d'IA": "AI 接続",
+  "Connecteurs (MCP)": "コネクタ (MCP)",
+  "Consigne coupée à 2 000 caractères.": "指示は2,000文字で切り詰められます。",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Nemos にコピーするものにチェックを入れてください。他のアプリのファイルは変更されず、何も上書きされず、サブスクリプションのログインは引き継がれません。",
+  "Coche au moins un élément.": "少なくとも1つ選んでください。",
+  "Importer depuis un autre assistant": "別のアシスタントからインポート",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent、OpenClaw、OpenCode、Goose、Cline：Nemos はそれらの AI 接続、エージェント、スキル、コネクタを引き継げます。",
+  "Rien à importer sur cet ordinateur.": "このコンピューターにインポートできるものはありません。",
+  "Trouvé sur cet ordinateur :": "このコンピューターで見つかりました：",
+  "Voir ce que je peux importer": "インポートできるものを見る",
+  "Voir les skills du moment": "今話題のスキルを見る",
+  "Inspiration": "インスピレーション",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "GitHub でスターの多いリポジトリから最大50件のスキル（スターはリポジトリのもの）。Nemos は内容を確認していません。インストール前に必ず読んでください。保存するのはテキストのみで、スクリプトのダウンロードや実行はしません。",
+  "Installer": "インストール",
+  "Installer ce skill": "このスキルをインストール",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI がこのスキルを使うときに従う文章です。第三者のもので、Nemos は確認していません。",
+  "Recherche sur GitHub… (jusqu'à une minute)": "GitHub を検索中…（最大1分）",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub に接続できません。接続を確認して、もう一度お試しください。",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub が検索を制限しています。1時間後にもう一度お試しください。",
+  "GitHub n'a pas répondu comme prévu.": "GitHub から想定外の応答がありました。",
+  "Ce fichier est trop gros.": "このファイルは大きすぎます。",
+  "Ce fichier n'est pas du texte.": "このファイルはテキストではありません。",
+  "Aucun skill trouvé sur GitHub pour le moment.": "現在 GitHub にスキルは見つかりません。",
+  "Ce skill n'est plus dans la liste : recharge-la.": "このスキルは一覧にありません。再読み込みしてください。",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "読んだ後にファイルが変更されました。もう一度読んでください。",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent や OpenClaw をお使いですか？「設定 > コードツールのフォルダー」で AI 接続、エージェント、スキル、コネクタを引き継げます。",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "「設定 > スキル > インスピレーション」で GitHub の人気スキルを紹介しています。インストール前に読んでください。",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.ja.strings, {
+  "Recherche sur cet ordinateur…": "このコンピューターを検索中…",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.ja.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "確認にうんざり？設定 > コンピューター操作の「フルアクセス」で、Nemos は確認せずに実行します。内容を理解したうえで有効にしてください。",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Nemos に「私の音楽を探してこのフォルダーにコピーして」と頼むと、ターミナルとフォルダーの許可を提案し、最後までやり遂げます。",
+  "Accès complet : ne plus rien demander": "フルアクセス：一切確認しない",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "操作、コマンド、ファイル、接続サービス：すべてすぐに実行します。",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "フルアクセス有効：破壊的なコマンド以外は確認しません。「停止」ボタンと活動ログは使えます。",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "注意：Nemos とエージェントは確認なしでコマンドを実行し、ファイルを変更し、接続サービスでメッセージを送ります。罠を仕掛けたページ、メール、文書があなたの代わりに操作させる恐れがあります。",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "ターミナルとファイル管理が有効になり、必要なフォルダーは自動で追加されます。ディスク、システム、ホームフォルダーを破壊するコマンドだけは確認します。",
+  "Activer l'accès complet": "フルアクセスを有効にする",
+  "Accès complet : Nemos agit sans rien demander.": "フルアクセス：Nemos は確認せずに実行します。",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "「自律」と「フルアクセス」以外では、ページ、メール、ファイルを読んだ後に提案された操作は必ず再確認します。",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "注意：ページや文書には罠の指示が含まれることがあります。Nemos はただのテキストとして扱い、従いません。「自律」と「フルアクセス」以外では必ず再確認します。必要なアプリとフォルダーだけを許可してください。",
+  "Nemos demande un accès": "Nemos がアクセスを求めています",
+  "Autoriser": "許可",
+  "Commande destructrice : vérifie bien avant de confirmer.": "破壊的なコマンドです。確認する前によく見てください。",
+  "commande destructrice (disque, système ou dossier personnel)": "破壊的なコマンド（ディスク、システム、ホームフォルダー）",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "読み取り専用：この「はい」以降、このツールについては確認しません（取り消しは設定 > サービス）。",
+  "C'est autorisé, continue.": "許可しました、続けてください。",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "「読み取り専用」はサーバーの申告です。ページやファイルなど外部の内容を読んだ後は、ツールごとに一度だけ確認します。",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "ターミナルを有効化：Nemos がこのコンピューターでコマンドを実行できるようになります。",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "ファイル管理を有効化：許可したフォルダー内のファイルを検索、名前変更、整理できます。",
+  "Le contrôle de l'ordinateur sera activé.": "コンピューター操作が有効になります。",
+  "Accès accordé.": "アクセスを許可しました。",
+  "Accès accordé": "アクセスを許可",
+  "Tâche en cours": "タスク実行中",
+  "J'ai arrêté.": "停止しました。",
+  "J'ai besoin de ton accord pour continuer.": "続けるには許可が必要です。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Donner accès à ce dossier : (.*)$": "このフォルダーへのアクセスを許可：$1",
+  "^J'utilise (.*)…$": "$1 を使用中…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "次を考えています（ステップ $1）…",
+});
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.ja.strings, {
+  "Inspiré de": "着想元",
+  "Ouvrir l'Assistant": "アシスタントを開く",
+  "Réglages de l'app": "アプリの設定",
+  "Texte vers parole": "音声合成",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "Nemosが使うモデルをAIの種類ごとに順番で表示します。",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "あなたの声を聞くモデル：音声入力、対話、アシスタント、会議。",
+  "Les modèles qui te parlent.": "あなたに話しかけるモデル。",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linuxには標準の音声入力がありません。音声入力、対話、アシスタントはこのリストのモデルを使います。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "音声入力、対話、アシスタントはmacOSの音声認識を使います。無料でインターネット不要、話しながら文字が表示されます。応答がない場合、Nemosはこのリストのモデルに切り替えます。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "音声入力、対話、アシスタントはWindowsの音声認識を使います。無料でインターネット不要、話しながら文字が表示されます。応答がない場合、Nemosはこのリストのモデルに切り替えます。",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "音声入力、対話、アシスタントは会議と同じくこのリストのモデルを使います。",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "テキストは文字起こしモデルから区切りごとに届きます。",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "話し終えると、文字起こしモデルが質問を書き起こします。",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "8つの短いステップで、Nemosが答えられるようになります。",
+  "LLM": "LLM",
+  "Réglages d'app": "アプリの設定",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "マイクはオンのままになり、呼びかけを検出するため音声がオンラインの音声認識サービスに送られます。",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "例：「Nemos、明日の天気は？」。マイクは常にオンになり、ウィンドウの音声認識（オンラインサービス）が音声を受け取って「Nemos」という言葉を検出します。会議の録音中は聞き取りを一時停止します。",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "予定の下の3つのショートカットから、記憶、コネクター、スキルに移動できます。",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "設定 > アプリの設定：会議から音声入力まで、各アプリの指示文と設定、そして着想元。",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "設定 > アプリの設定 > 会議：「会議でライブを使う」をオンにすると、発言中に文字が表示されます。",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "設定 > アプリの設定：Nemosの指示文は「対話」、音声入力の整形の指示文は「音声入力」にあります。「デフォルトの文章に戻す」で元に戻せます。",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemosがあなたについて覚えたことと、忘れるべきこと。",
+  "Voir la mémoire": "記憶を見る",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "サービスは一度接続すれば完了：Notion、メール、Slack…",
+  "Voir les connecteurs": "コネクターを見る",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "Nemosやエージェントが必要に応じて使う専門知識。",
+  "Voir les skills": "スキルを見る",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.ja.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "手順が決まっているなら「タスク：手順1、手順2」またはリストで書いてください。Nemos はそのまま使います。",

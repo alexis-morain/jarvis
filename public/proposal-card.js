@@ -35,7 +35,7 @@
     actions.className = "tool-actions";
     actions.append(status);
     if (p.local) {
-      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : "Nemos veut agir sur l'ordinateur");
+      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.kind === "acces" ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur");
       card.append(head);
       if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; if (p.kind === "commande") d.dataset.noi18n = ""; card.append(d); }
       // a command classified risky (#478): why it asks even in the smart mode
@@ -52,6 +52,9 @@
       card.append(dl);
     }
     if (p.untrusted) card.append(warnLine(p.source));
+    if (p.cls === "danger") card.append(Object.assign(document.createElement("p"), { className: "warn small", textContent: T("Commande destructrice : vérifie bien avant de confirmer.") }));
+    // a read-only tool: this "yes" is kept, and the card says so
+    if (p.remember && !p.error) card.append(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).") }));
     card.append(actions);
     log.append(card);
     window.TurnUI.follow(log);
@@ -66,7 +69,7 @@
     const no = document.createElement("button");
     no.type = "button"; no.className = "link-btn"; no.textContent = T(p.kind === "main" ? "Abandonner" : "Annuler");
     const ok = document.createElement("button");
-    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T(p.kind === "main" ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : "Confirmer");
+    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T(p.kind === "main" ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : p.kind === "acces" ? "Autoriser" : "Confirmer");
     actions.append(no, ok);
     if (p.kind === "main") card.insertBefore(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Nemos est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini.") }), actions);
     // A card left alone expires (#224): the Assistant can ask for a shorter life (p.expiresIn).

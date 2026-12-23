@@ -7,8 +7,9 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
-pub const MAX_ROUNDS: usize = 6;
-pub const MAX_MS: i64 = 2 * 60_000;
+// a long task (find, copy, fill a form) goes to the end; the stop button is the way out
+pub const MAX_ROUNDS: usize = 30;
+pub const MAX_MS: i64 = 15 * 60_000;
 
 pub const PROMPT: &str = "MISSION SUR L'ORDINATEUR : l'utilisateur te confie un objectif à réaliser sur son ordinateur, en mode « tout automatique » : ses actions s'exécutent sans confirmation.
 Procède par petites étapes : à chaque réponse, propose UNE seule action [[OUTIL: …]] (clavier, clics ou fichiers), Nemos l'exécute, relit la fenêtre et te donne ce qu'il voit, puis tu décides de la suite. Ne fais pas deux fois le même geste sans changement de la fenêtre.
@@ -79,8 +80,8 @@ impl Mission {
 /// Why the loop stopped on its own, told to the model for its final sentence.
 pub fn reason_text(why: &str) -> &'static str {
     match why {
-        "rounds" => "la mission a atteint sa limite de 6 tours",
-        "time" => "la mission a atteint sa limite de 2 minutes",
+        "rounds" => "la mission a atteint sa limite de 30 tours",
+        "time" => "la mission a atteint sa limite de 15 minutes",
         "repeat" => "Nemos allait répéter le même geste sans que la fenêtre change",
         "paused" => "l'utilisateur a touché la souris : la mission s'est mise en pause",
         "stopped" => "l'utilisateur a arrêté la mission",
@@ -109,8 +110,9 @@ mod tests {
         m.took("pc-clavier", &b);
         assert_eq!(m.allow("pc-clavier", &a, 1), "repeat"); // twice already
         assert_eq!(m.allow("pc-clavier", &json!({ "x": 3 }), MAX_MS), "time");
-        m.took("pc-clavier", &json!({ "x": 4 }));
-        m.took("pc-clavier", &json!({ "x": 5 }));
+        for x in m.rounds..MAX_ROUNDS {
+            m.took("pc-clavier", &json!({ "x": 100 + x }));
+        }
         assert_eq!(m.allow("pc-clavier", &json!({ "x": 6 }), 1), "rounds");
     }
 }

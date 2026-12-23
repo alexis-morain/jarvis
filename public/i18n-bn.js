@@ -3506,6 +3506,107 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "নতুন টোকেন তৈরি হয়েছে: কনফিগারেশনটি আপনার অ্যাপগুলোতে আবার কপি করুন।",
 });
 
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.bn.strings, {
+  "Connexions d'IA": "AI সংযোগ",
+  "Connecteurs (MCP)": "কানেক্টর (MCP)",
+  "Consigne coupée à 2 000 caractères.": "নির্দেশনা ২,০০০ অক্ষরে কাটা হয়েছে।",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Nemos-এ যা কপি করতে চাও তা টিক দাও। অন্য অ্যাপের ফাইল বদলায় না, কিছু প্রতিস্থাপিত হয় না, আর সাবস্ক্রিপশন সাইন-ইন নেওয়া হয় না।",
+  "Coche au moins un élément.": "অন্তত একটি বেছে নাও।",
+  "Importer depuis un autre assistant": "অন্য সহকারী থেকে আমদানি",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos তাদের AI সংযোগ, এজেন্ট, স্কিল ও কানেক্টর নিতে পারে।",
+  "Rien à importer sur cet ordinateur.": "এই কম্পিউটারে আমদানি করার কিছু নেই।",
+  "Trouvé sur cet ordinateur :": "এই কম্পিউটারে পাওয়া গেছে:",
+  "Voir ce que je peux importer": "কী আমদানি করা যায় দেখো",
+  "Voir les skills du moment": "এই সময়ের স্কিল দেখো",
+  "Inspiration": "অনুপ্রেরণা",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "সবচেয়ে বেশি স্টার পাওয়া GitHub রিপোজিটরি থেকে সর্বোচ্চ ৫০টি স্কিল (স্টার রিপোজিটরির)। Nemos এগুলো যাচাই করেনি: ইনস্টলের আগে প্রতিটি পড়ো। শুধু লেখাটি রাখা হয়, কোনো স্ক্রিপ্ট ডাউনলোড বা চালানো হয় না।",
+  "Installer": "ইনস্টল",
+  "Installer ce skill": "এই স্কিল ইনস্টল করো",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI এই স্কিল ব্যবহার করলে এই লেখাটি মেনে চলবে। এটি তৃতীয় পক্ষের, Nemos যাচাই করেনি।",
+  "Recherche sur GitHub… (jusqu'à une minute)": "GitHub-এ খোঁজা হচ্ছে… (এক মিনিট পর্যন্ত)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub-এ পৌঁছানো যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করো।",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub অনুসন্ধান সীমিত করছে। এক ঘণ্টা পরে আবার চেষ্টা করো।",
+  "GitHub n'a pas répondu comme prévu.": "GitHub প্রত্যাশামতো সাড়া দেয়নি।",
+  "Ce fichier est trop gros.": "ফাইলটি অনেক বড়।",
+  "Ce fichier n'est pas du texte.": "ফাইলটি লেখা নয়।",
+  "Aucun skill trouvé sur GitHub pour le moment.": "এই মুহূর্তে GitHub-এ কোনো স্কিল পাওয়া যায়নি।",
+  "Ce skill n'est plus dans la liste : recharge-la.": "স্কিলটি আর তালিকায় নেই: আবার লোড করো।",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "পড়ার পর ফাইলটি বদলেছে: আবার পড়ো।",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent বা OpenClaw ব্যবহার করো? সেটিংস > কোড টুলের ফোল্ডার থেকে তাদের AI সংযোগ, এজেন্ট, স্কিল ও কানেক্টর নিয়ে এসো।",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "সেটিংস > স্কিল > অনুপ্রেরণায় GitHub-এর জনপ্রিয় স্কিল আছে: ইনস্টলের আগে পড়ে নাও।",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.bn.strings, {
+  "Recherche sur cet ordinateur…": "এই কম্পিউটারে খোঁজা হচ্ছে…",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.bn.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "বারবার নিশ্চিত করতে ক্লান্ত? সেটিংস > কম্পিউটার নিয়ন্ত্রণ-এ «পূর্ণ অ্যাক্সেস» Nemos-কে না জিজ্ঞেস করেই কাজ করতে দেয়: বুঝেশুনে চালু করো।",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Nemos-কে বলো «আমার গান খুঁজে এই ফোল্ডারে কপি করো»: সে টার্মিনাল ও ফোল্ডার অ্যাক্সেস চালুর প্রস্তাব দেয়, তারপর কাজ শেষ করে।",
+  "Accès complet : ne plus rien demander": "পূর্ণ অ্যাক্সেস: আর কিছু জিজ্ঞেস নয়",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "কাজ, কমান্ড, ফাইল ও সংযুক্ত পরিষেবা: সবই সঙ্গে সঙ্গে চলে।",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "পূর্ণ অ্যাক্সেস চালু: ধ্বংসাত্মক কমান্ড ছাড়া আর কোনো নিশ্চিতকরণ নেই। «থামাও» বোতাম ও কার্যকলাপ লগ থাকছে।",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "সতর্কতা: Nemos ও এজেন্টরা না জিজ্ঞেস করেই কমান্ড চালাবে, ফাইল বদলাবে এবং সংযুক্ত পরিষেবা দিয়ে বার্তা পাঠাবে। ফাঁদ পাতা ওয়েবপেজ, মেইল বা নথি তখন তোমার হয়ে ওদের দিয়ে কাজ করাতে পারে।",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "টার্মিনাল ও ফাইল ব্যবস্থাপনা চালু হবে, আর চাওয়া ফোল্ডার নিজে থেকেই যোগ হবে। শুধু ডিস্ক, সিস্টেম বা তোমার হোম ফোল্ডার ধ্বংস করে এমন কমান্ডই নিশ্চিত করতে হবে।",
+  "Activer l'accès complet": "পূর্ণ অ্যাক্সেস চালু করো",
+  "Accès complet : Nemos agit sans rien demander.": "পূর্ণ অ্যাক্সেস: Nemos না জিজ্ঞেস করেই কাজ করে।",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "«স্বয়ংক্রিয়» ও «পূর্ণ অ্যাক্সেস» মোড ছাড়া, ওয়েবপেজ, মেইল বা ফাইল পড়ার পর প্রস্তাবিত কাজ সবসময় আবার জিজ্ঞেস করা হয়।",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "সতর্কতা: ওয়েবপেজ বা নথিতে ফাঁদ নির্দেশ থাকতে পারে। Nemos সেগুলোকে সাধারণ লেখা ধরে, কখনো মানে না। «স্বয়ংক্রিয়» ও «পূর্ণ অ্যাক্সেস» মোড ছাড়া সে সবসময় আবার নিশ্চিত করতে বলে। শুধু দরকারি অ্যাপ ও ফোল্ডার অনুমতি দাও।",
+  "Nemos demande un accès": "Nemos অ্যাক্সেস চাইছে",
+  "Autoriser": "অনুমতি দাও",
+  "Commande destructrice : vérifie bien avant de confirmer.": "ধ্বংসাত্মক কমান্ড: নিশ্চিত করার আগে ভালো করে দেখো।",
+  "commande destructrice (disque, système ou dossier personnel)": "ধ্বংসাত্মক কমান্ড (ডিস্ক, সিস্টেম বা হোম ফোল্ডার)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "শুধু পড়া: এই «হ্যাঁ»-র পর Nemos এই টুলের জন্য আর জিজ্ঞেস করবে না (ফেরাতে সেটিংস > পরিষেবা)।",
+  "C'est autorisé, continue.": "অনুমতি দিলাম, চালিয়ে যাও।",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«শুধু পড়া» সার্ভার ঘোষণা করে। ওয়েবপেজ, ফাইল বা অন্য বাইরের বিষয় পড়ার পর Nemos প্রতি টুলের জন্য একবারই অনুমতি চায়।",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "টার্মিনাল চালু করো: Nemos এই কম্পিউটারে কমান্ড চালাতে পারবে।",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "ফাইল ব্যবস্থাপনা চালু করো: Nemos অনুমোদিত ফোল্ডারে ফাইল খুঁজতে, নাম বদলাতে ও গোছাতে পারবে।",
+  "Le contrôle de l'ordinateur sera activé.": "কম্পিউটার নিয়ন্ত্রণ চালু হবে।",
+  "Accès accordé.": "অ্যাক্সেস দেওয়া হলো।",
+  "Accès accordé": "অ্যাক্সেস দেওয়া",
+  "Tâche en cours": "কাজ চলছে",
+  "J'ai arrêté.": "আমি থেমে গেছি।",
+  "J'ai besoin de ton accord pour continuer.": "চালিয়ে যেতে তোমার অনুমতি দরকার।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Donner accès à ce dossier : (.*)$": "এই ফোল্ডারে অ্যাক্সেস দাও: $1",
+  "^J'utilise (.*)…$": "$1 ব্যবহার করছি…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "পরেরটা ভাবছি (ধাপ $1)…",
+});
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.bn.strings, {
+  "Inspiré de": "অনুপ্রেরণা",
+  "Ouvrir l'Assistant": "সহকারী খুলুন",
+  "Réglages de l'app": "অ্যাপের সেটিংস",
+  "Texte vers parole": "লেখা থেকে কথা",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "Nemos যে মডেলগুলো ব্যবহার করে, AI-এর ধরন অনুযায়ী, ক্রমানুসারে।",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "যে মডেলগুলো তোমার কথা শোনে: ডিক্টেশন, সংলাপ, সহকারী ও মিটিং।",
+  "Les modèles qui te parlent.": "যে মডেলগুলো তোমার সাথে কথা বলে।",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linux-এ বিল্ট-ইন ডিক্টেশন টুল নেই। ডিক্টেশন, সংলাপ ও সহকারী এই তালিকার মডেল ব্যবহার করে।",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "ডিক্টেশন, সংলাপ ও সহকারী macOS-এর ভয়েস রিকগনিশন ব্যবহার করে: বিনামূল্যে, ইন্টারনেট ছাড়া, আর বলার সাথে সাথে লেখা হয়। সাড়া না দিলে Nemos এই তালিকার মডেলে চলে যায়।",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "ডিক্টেশন, সংলাপ ও সহকারী Windows-এর ভয়েস রিকগনিশন ব্যবহার করে: বিনামূল্যে, ইন্টারনেট ছাড়া, আর বলার সাথে সাথে লেখা হয়। সাড়া না দিলে Nemos এই তালিকার মডেলে চলে যায়।",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "ডিক্টেশন, সংলাপ ও সহকারী মিটিং-এর মতোই এই তালিকার মডেল ব্যবহার করে।",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "ট্রান্সক্রিপশন মডেল থেকে লেখা খণ্ডে খণ্ডে আসে।",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "কথা শেষ হলে ট্রান্সক্রিপশন মডেল তোমার প্রশ্ন লেখে।",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "আটটি ছোট ধাপ, তারপর Nemos উত্তর দিতে প্রস্তুত।",
+  "LLM": "LLM",
+  "Réglages d'app": "অ্যাপ সেটিংস",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "তখন মাইক চালু থাকে, আর তোমার ডাক ধরতে শব্দ একটি অনলাইন ভয়েস রিকগনিশন সেবায় যায়।",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "উদাহরণ: « Nemos, কাল আবহাওয়া কেমন থাকবে? »। তখন মাইক সবসময় চালু থাকে, আর উইন্ডোর ভয়েস রিকগনিশন, একটি অনলাইন সেবা, « Nemos » শব্দটি ধরতে শব্দ পায়। মিটিং রেকর্ডের সময় শোনা থেমে থাকে।",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "তোমার অ্যাপয়েন্টমেন্টের নিচে তিনটি শর্টকাট মেমরি, কানেক্টর ও স্কিলে নিয়ে যায়।",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "সেটিংস > অ্যাপ সেটিংস: মিটিং থেকে ডিক্টেশন পর্যন্ত প্রতিটি অ্যাপের নির্দেশ, সেটিংস ও অনুপ্রেরণা।",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "সেটিংস > অ্যাপ সেটিংস > মিটিং: কথা বলার সময় লেখা দেখতে « আমার মিটিং-এর জন্য লাইভ » চালু করো।",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "সেটিংস > অ্যাপ সেটিংস: Nemos-এর নির্দেশ আছে সংলাপে, ডিক্টেশন পরিষ্কারের নির্দেশ ডিক্টেশনে; « ডিফল্ট লেখায় ফিরুন » মূলটি ফিরিয়ে আনে।",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemos তোমার সম্পর্কে কী মনে রেখেছে, আর কী ভুলে যাবে।",
+  "Voir la mémoire": "মেমরি দেখুন",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "তোমার সেবাগুলো একবার যুক্ত করো: Notion, ই-মেইল, Slack…",
+  "Voir les connecteurs": "কানেক্টর দেখুন",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "যে দক্ষতাগুলো Nemos ও তোমার এজেন্টরা প্রয়োজনে নেয়।",
+  "Voir les skills": "স্কিল দেখুন",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.bn.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "ধাপগুলো আগেই ঠিক আছে? «কাজ: ধাপ ১, ধাপ ২» বা একটি তালিকা লেখো: Nemos সেগুলো হুবহু রাখবে।",

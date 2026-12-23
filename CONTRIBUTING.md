@@ -44,8 +44,7 @@ flowchart LR
    note, and deletes the audio; it stitches the sentences of the same speaker back together as soon as
    the transcript covers them, and once everything is transcribed an AI pass on the Réunion app's chat
    list cleans the transcript up (the raw transcript is kept in `transcriptRaw`).
-   Settings > AI > Meeting transcription shows "Par morceaux" / "En direct" only when Gemini heads the
-   list. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
+   The Réunion app's settings turn the live text on or off. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
    An audio file can also become a note (#647): `POST /api/meeting/import?name=&modified=` (raw file in the body,
    500 MB at most, page only: Origin + `X-Nemos`), from « Importer un enregistrement » or a file dropped on the notes
    list (`public/notes-import.js`). [audio_import.rs](rust/crates/nemos-core/src/audio_import.rs) reads WAV itself;
@@ -74,6 +73,7 @@ flowchart LR
 | [caldav.rs](rust/crates/nemos-core/src/caldav.rs) | CalDAV accounts (Yahoo, iCloud, Nextcloud, others), read only, with an app password: finds the calendars and reads their events for `agenda.rs` |
 | [harnais.rs](rust/crates/nemos-core/src/harnais.rs) | The harnesses' common folder (#372, #518): the state, the environment each harness is started with, and its move (copy → verify → switch → dated archive) |
 | [claude_agents.rs](rust/crates/nemos-core/src/claude_agents.rs) | Lists the Claude Code agents of this computer (`~/.claude/agents`, each project's `.claude/agents`), read only |
+| [harness_import.rs](rust/crates/nemos-core/src/harness_import.rs), [loose_formats.rs](rust/crates/nemos-core/src/loose_formats.rs), [skills_catalog.rs](rust/crates/nemos-core/src/skills_catalog.rs) | Import from Hermes Agent, OpenClaw, OpenCode, Goose and Cline (their files read only, keys masked); the YAML and JSON5 readers it needs; the skills of popular GitHub repositories (`skills-inspiration.json`, a one-day cache left out of the backup) |
 | [meetings.rs](rust/crates/nemos-core/src/meetings.rs), [transcribe.rs](rust/crates/nemos-core/src/transcribe.rs), [summary_templates.rs](rust/crates/nemos-core/src/summary_templates.rs), [audio_import.rs](rust/crates/nemos-core/src/audio_import.rs) | Meeting notes, chunk transcription, summaries and their templates, imported audio files |
 | [stt.rs](rust/crates/nemos-core/src/stt.rs) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API |
 | [recorder.rs](rust/crates/nemos-core/src/recorder.rs) | The recorder protocol: the state, the commands, the chunks, the silence count |

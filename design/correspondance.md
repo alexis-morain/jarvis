@@ -264,7 +264,7 @@ Les noms, réunions et clients affichés sont fictifs.
 | Modale / Focus | Mode focus | `#focus`, `public/focus-ui.js` |
 | Modale / Dictionnaire | mots à reconnaître et raccourcis texte | `#dictionary` |
 | Modale / Bienvenue | premier lancement, étape 1 | `#welcome`, `public/welcome.js` |
-| Modale / Réglages IA · Réunion, Dialogue, Focus, Assistant, Dictée | Réglages > Apps, « Régler » | `#app-settings`, `openAppSettings` dans `public/app-settings.js` |
+| Modale / Réglages IA · Réunion, Dialogue, Focus, Assistant, Dictée | Réglages > Réglages d'app | `#app-settings`, `openAppSettings` dans `public/app-settings.js` |
 | Modale / Réglages IA · Code | crayon de la carte Code | `#code-settings`, `openCodeSettings` |
 | Modale / Réglages · Profil et mémoire, Général | modale Réglages | `#setup`, `section[data-sec="profil"]`, `section[data-sec="general"]` |
 | Modale / Réglages · IA · Parcours, Ajouter une IA, Dictée, Transcription de réunion | modale Réglages, section IA | `#set-ai`, `public/chain-ui.js` |
