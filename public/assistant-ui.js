@@ -24,6 +24,14 @@
     return d;
   }
   function note(text) { const d = el("div", "msg system", text); log.append(d); scroll(); return d; }
+  // A cited meeting (#645) opens in the main window: localStorage says which, the server brings that window forward.
+  async function openCite(id, t) {
+    try { localStorage.setItem("nemos.openCite", JSON.stringify({ id, t })); } catch (_) { return; }
+    const r = await post("/api/assistant/dialogue", {});
+    if (r.error) say("error", T(r.error));
+    // no desktop host, no event from the server: the other window hears the storage
+    else if (r.popup) try { localStorage.setItem("nemos.openCiteNow", String(Date.now())); } catch (_) {}
+  }
 
   // identity (#242): the name and avatar of the agent answering in this window
   function identity() {
@@ -213,8 +221,9 @@
     if (steps) log.append(steps);
     const shown = r.text || (r.draft ? "" : "…");
     const bubble = shown ? say("assistant", shown) : null;
+    if (bubble) window.Cites.link(bubble, r.cites, openCite);
     if (bubble && r.sent) { const acts = el("div", "msg-acts"); acts.append(window.TurnUI.sentLink(r.sent)); bubble.append(acts); }
-    if (r.draft) draftBox(r.draft);
+    if (r.draft) draftBox(window.Cites.unspoken(r.draft, r.cites));
     for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : c.kind === "guide" ? "C'est cliqué, montre-moi la suite." : "Réponds-moi avec le résultat de l'outil.")) });
     // what it keeps (#493): the window is outside content, so a memory is always a card
     for (const m of r.memorized || []) note(T("Retenu : " + m));
@@ -230,7 +239,7 @@
     if (r.connect && window.ConnectCard) scroll();
     // clarifying question (#302): the answer is the next question
     if (r.ask && window.AskCard) { log.append(window.AskCard.build(r.ask, (t) => ask(t))); scroll(); }
-    history.push({ role: "assistant", text: (r.text || "") + (r.draft ? "\n[[BROUILLON]]\n" + r.draft + "\n[[/BROUILLON]]" : "") });
+    history.push({ role: "assistant", text: (r.text || "") + (r.draft ? "\n[[BROUILLON]]\n" + r.draft + "\n[[/BROUILLON]]" : ""), cites: r.cites });
   }
 
   const input = $("asst-input");
@@ -461,10 +470,10 @@
       if (r.ok) messages = ((await r.json()).messages || []).filter((m) => (m.role === "user" || m.role === "assistant") && m.text);
     } catch (_) { return; }
     session = id;
-    history = messages.map((m) => ({ role: m.role, text: m.text }));
+    history = messages.map((m) => ({ role: m.role, text: m.text, cites: m.cites }));
     log.innerHTML = "";
     hideCard();
-    for (const m of history) say(m.role, m.text);
+    for (const m of history) window.Cites.link(say(m.role, m.text), m.cites, openCite);
   }
 
   // Ctrl + click again, or "Réduire", brings this window back: the conversation handed over, then the new capture

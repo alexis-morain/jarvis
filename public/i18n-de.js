@@ -3142,6 +3142,11 @@ Object.assign(I18N_PACKS.de.strings, {
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Unter einer Antwort zeigt „Was gesendet wurde“, was die KI gelesen hat, sowie die gesendeten, aus dem Cache gelesenen und empfangenen Tokens.",
 });
 
+// meeting citations (#645)
+Object.assign(I18N_PACKS.de.strings, {
+  "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Wenn Nemos eine Besprechung mit Uhrzeit zitiert, etwa [Budget, 12:34], klick darauf: Die Notiz öffnet sich an dieser Stelle der Mitschrift.",
+});
+
 // macOS update (#651)
 Object.assign(I18N_PACKS.de.strings, {
   "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos läuft vom Disk-Image oder aus einer temporären Kopie: Ziehe Nemos Desktop in den Ordner „Programme“ und öffne es erneut.",

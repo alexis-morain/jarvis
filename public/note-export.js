@@ -19,8 +19,15 @@
       const length = (+s.end_time || 0) - (+s.start_time || 0);
       const own = names[s.speaker];
       const who = own ? speakerOf(s, names) : label(String(s.speaker || ""));
-      return { start, end: start + (length > 0 ? length : 1), who, text: String(s.text).replace(/\s*\n\s*/g, " ").trim() };
+      return { seg: s, start, end: start + (length > 0 ? length : 1), who, text: String(s.text).replace(/\s*\n\s*/g, " ").trim() };
     }).sort((a, b) => a.start - b.start);
+  }
+
+  // The index in note.transcript of the segment at `t` seconds on that timeline (#645), -1 without any.
+  function segmentAt(note, t) {
+    const list = cues(note, (s) => s);
+    const hit = list.find((c) => c.start >= t - 0.05) || list[list.length - 1];
+    return hit ? note.transcript.indexOf(hit.seg) : -1;
   }
 
   function clock(sec, sep) {
@@ -69,5 +76,5 @@
     return shift ? md.replace(/^(#{1,6})(?=\s)/gm, (h) => "#".repeat(Math.min(6, h.length + shift))) : md;
   }
 
-  window.NoteExport = { speakerOf, srt, vtt, fileName, mdText, transcriptMd, plainText, nestHeadings };
+  window.NoteExport = { segmentAt, speakerOf, srt, vtt, fileName, mdText, transcriptMd, plainText, nestHeadings };
 })();

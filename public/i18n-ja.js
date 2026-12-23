@@ -3268,6 +3268,11 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "回答の下の「送信した内容」で、AI が読んだ内容と、送信・キャッシュ読み取り・受信のトークン数を確認できます。",
 });
 
+// meeting citations (#645)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Nemos が [予算会議, 12:34] のように時刻付きで会議を引用したら、クリックしてください。文字起こしのその時点でノートが開きます。",
+});
+
 // macOS update (#651)
 Object.assign(I18N_PACKS.ja.strings, {
   "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos はディスクイメージまたは一時的なコピーから起動しています。Nemos Desktop を「アプリケーション」にドラッグしてから、もう一度開いてください。",

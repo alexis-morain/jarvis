@@ -201,6 +201,8 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
   const div = document.createElement("div");
   div.className = "msg " + role;
   div.textContent = text;
+  const cites = m && m.cites;
+  if (role === "assistant") window.Cites.link(div, cites, (id, t) => window.openCite(id, t));
   if (role === "assistant" && window.Identity) {
     const it = window.Identity.get(agent || "dialogue");
     if (it.avatar !== "g:nemos") { const av = window.Identity.avatarEl(it, 40); av.classList.add("msg-avatar"); div.prepend(av); div.classList.add("has-avatar"); }
@@ -225,7 +227,7 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
     sk.className = "link-btn msg-skill-btn";
     sk.dataset.noi18n = "";
     sk.textContent = T("→ Skill");
-    sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: text }); });
+    sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: window.Cites.unspoken(text, cites) }); });
     acts.append(sk);
     if (div.querySelector(".msg-via")) acts.append(div.querySelector(".msg-via"));
     if (m && sentOf.get(m)) acts.append(window.TurnUI.sentLink(sentOf.get(m)));
@@ -366,7 +368,7 @@ function pushMsg(role, text, via, agent, extra) {
   const m = { role, text, at: new Date().toISOString() };
   if (via) m.via = via;
   if (agent) m.agent = agent;
-  if (extra) { if (extra.did) m.did = true; if (extra.sent) sentOf.set(m, extra.sent); }
+  if (extra) { if (extra.did) m.did = true; if (extra.sent) sentOf.set(m, extra.sent); if (extra.cites) m.cites = extra.cites; }
   session.messages.push(m);
   persist();
   addMsg(role, text, logEl, via, agent, m);
@@ -533,7 +535,7 @@ async function say(text, record = true, via, agent, extra) {
   const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Nemos parle… (clique sur la sphère pour l'interrompre)");
   speakingMsg = msg;
-  try { await speak(text, false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
+  try { await speak(window.Cites.unspoken(text, extra && extra.cites), false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
 }
 // What the model sees of the history: a message cut off by the user says so.
 const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
@@ -1363,7 +1365,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       const did = (reply.reads || []).some((r) => r.kind === "commande") || (reply.proposals || []).some((p) => p.autoResult && !p.autoResult.error)
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
-      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent });
+      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites });
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {
         const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
@@ -1475,6 +1477,8 @@ function connectHotkeys() {
         else dropAssistantShot();
         break;
       case "assistant-session":
+        // a meeting cited in the Assistant (#645) opens here instead
+        if (window.openPendingCite && window.openPendingCite()) break;
         // "Agrandir" (#340): the Assistant handed this conversation to the Dialogue; it is in localStorage.
         if (window.showView) window.showView("dialog");
         loadCurrentSession();

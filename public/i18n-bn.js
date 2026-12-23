@@ -3268,6 +3268,11 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "উত্তরের নিচে “কী পাঠানো হয়েছে” দেখায় AI কী পড়েছে, এবং কত টোকেন পাঠানো, ক্যাশ থেকে পড়া ও পাওয়া হয়েছে।",
 });
 
+// meeting citations (#645)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Nemos যখন সময়সহ কোনো মিটিং উদ্ধৃত করে, যেমন [বাজেট, 12:34], তাতে ক্লিক করুন: নোটটি ট্রান্সক্রিপ্টের সেই মুহূর্তে খোলে।",
+});
+
 // macOS update (#651)
 Object.assign(I18N_PACKS.bn.strings, {
   "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos ডিস্ক ইমেজ বা একটি অস্থায়ী কপি থেকে চলছে: Nemos Desktop-কে Applications ফোল্ডারে টেনে আনুন, তারপর আবার খুলুন।",

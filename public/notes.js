@@ -933,6 +933,7 @@ function segmentPart(s) {
   del.setAttribute("aria-label", "Supprimer ce bloc");
   del.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
   const segIndex = openNote.transcript.indexOf(s);
+  part.dataset.seg = segIndex;
   del.addEventListener("click", (ev) => {
     ev.stopPropagation();
     if (!del.classList.contains("armed")) {
@@ -1047,13 +1048,46 @@ window.onTranscript = (msg) => {
   renderRecBar();
 };
 
+// A citation of an answer (#645): the note opens on the transcript, at the segment, briefly highlighted.
+window.openCite = async (id, t) => {
+  await saveNow();
+  let note;
+  try {
+    const r = await fetch("/api/meeting/" + encodeURIComponent(id));
+    if (!r.ok) throw new Error();
+    note = await r.json();
+  } catch (_) { alert("Impossible d'ouvrir cette note."); return; }
+  showNote(note);
+  showView("notes");
+  panelClosedByUser = false;
+  openPanel();
+  const part = $("transcript").querySelector(`[data-seg="${window.NoteExport.segmentAt(note, t)}"]`);
+  if (!part) return;
+  requestAnimationFrame(() => {
+    part.scrollIntoView({ block: "center", behavior: window.scrollMotion() });
+    part.classList.add("cited");
+    setTimeout(() => part.classList.remove("cited"), 2500);
+  });
+};
+
+// The Assistant's window leaves the citation clicked there in localStorage. -> true when there was one.
+window.openPendingCite = () => {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem("nemos.openCite") || "null"); localStorage.removeItem("nemos.openCite"); } catch (_) {}
+  if (!c || !c.id) return false;
+  window.openCite(String(c.id), Number(c.t) || 0);
+  return true;
+};
+// without the desktop host, the Assistant is a popup of this browser: no event from the server
+window.addEventListener("storage", (e) => { if (e.key === "nemos.openCiteNow") window.openPendingCite(); });
+
 function renderAnswers() {
   const box = $("note-answers-list");
   box.innerHTML = "";
   for (const m of askHistory) {
     const d = document.createElement("div");
     d.className = "msg " + m.role;
-    if (m.role === "assistant") { d.classList.add("md"); d.innerHTML = mdToHtml(m.text); } else d.textContent = m.text;
+    if (m.role === "assistant") { d.classList.add("md"); d.innerHTML = mdToHtml(m.text); window.Cites.link(d, m.cites, window.openCite); } else d.textContent = m.text;
     box.appendChild(d);
     if (m.cards) box.append(...m.cards);   // what Nemos proposes to keep, with its state
   }
@@ -1077,7 +1111,7 @@ $("note-ask").addEventListener("submit", async (e) => {
       body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1).map(({ role, text }) => ({ role, text })), agentId: meetingPicker ? meetingPicker.value : "" }),
     })).json();
   } catch (_) { r = { error: "Impossible de joindre le moteur de Nemos." }; }
-  askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse.",
+  askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse.", cites: r.cites,
     cards: window.learnCard ? (r.learn || []).map(window.learnCard) : [] };
   renderAnswers();
   for (const l of r.learned || []) window.notifyLearned(l);
