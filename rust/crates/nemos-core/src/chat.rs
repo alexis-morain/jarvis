@@ -618,9 +618,10 @@ pub async fn chat(
     Value::Object(out)
 }
 
-// ---------- the subscription, through the headless CLI (#565) ----------
-// One process per question: the conversation goes to stdin, the answer comes from stdout. The work
-// happens in a throw-away folder so nothing of the user's is touched.
+// ---------- the subscriptions, through the user's own CLI (#565) ----------
+// Claude is asked in claude_agent.rs. Codex: one process per question, the conversation goes to stdin,
+// the answer comes from stdout. The work happens in a throw-away folder so nothing of the user's is
+// touched.
 
 /// The CLI's own name, for the messages.
 pub const CLI_NAMED: [(&str, &str); 2] = [("claude-sub", "Claude Code"), ("openai-sub", "Codex")];
@@ -635,35 +636,17 @@ fn cli_named(id: &str) -> &'static str {
 
 /// The command line of the question, per CLI.
 pub fn cli_args(id: &str, model: &str) -> Vec<String> {
-    let mut args: Vec<String> = match id {
-        // A light Claude Code (#574): JSON output, no settings, plan mode so nothing is written.
-        "claude-sub" => vec![
-            "-p",
-            "--output-format",
-            "json",
-            "--setting-sources",
-            "",
-            "--strict-mcp-config",
-            "--permission-mode",
-            "plan",
-            "--tools",
-            "Read",
-        ],
-        "openai-sub" => vec!["exec", "--json", "--skip-git-repo-check"],
+    match id {
+        "claude-sub" => crate::claude_agent::args(model),
+        "openai-sub" => {
+            let mut args = vec!["exec", "--json", "--skip-git-repo-check"];
+            if !model.is_empty() {
+                args.extend(["-m", model]);
+            }
+            args.into_iter().map(str::to_owned).collect()
+        }
         _ => Vec::new(),
     }
-    .into_iter()
-    .map(str::to_owned)
-    .collect();
-    if !model.is_empty() {
-        if id == "claude-sub" {
-            args.push("--model".to_owned());
-        } else if id == "openai-sub" {
-            args.push("-m".to_owned());
-        }
-        args.push(model.to_owned());
-    }
-    args
 }
 
 /// The answer read from the CLI's output: `{ text }` or `{ error }`.
@@ -757,6 +740,12 @@ pub fn cli_error(id: &str, stderr: &str, stdout: &str) -> String {
         return format!(
             "{} n'est pas connecté. Ouvre « {} » dans un terminal, connecte-toi une fois, puis réessaie.",
             p.name, p.command
+        );
+    }
+    if id == "claude-sub" && re(r"(?i)plan has ended|payment is past due").is_match(&t) {
+        return format!(
+            "{} : l'abonnement est terminé ou un paiement est en attente. Vérifie-le chez ton fournisseur, puis réessaie.",
+            p.name
         );
     }
     let line = t
@@ -902,7 +891,7 @@ pub fn cli_prompt(system: &Value, history: &[Value], dir: &std::path::Path) -> S
     parts.join("\n\n")
 }
 
-fn kill_tree(pid: u32) {
+pub(crate) fn kill_tree(pid: u32) {
     if pid == 0 {
         return;
     }
@@ -926,35 +915,28 @@ fn kill_tree(pid: u32) {
     }
 }
 
-/// Asks the subscription's CLI, headless: one process per question, in a throw-away folder.
-pub async fn cli_chat(
-    id: &str,
-    model: &str,
-    system: &Value,
-    history: &[Value],
-    timeout_ms: u64,
-) -> Value {
-    let Some(p) = providers::get(id) else {
-        return json!({ "status": 0, "error": "Fournisseur inconnu." });
-    };
-    let platform = crate::updater::platform();
-    let env: HashMap<String, String> = std::env::vars().collect();
-    let args = cli_args(id, model);
-    let Some(spec) = cli_spawn_spec(p.command, &args, platform, &env) else {
-        return json!({ "status": 0, "error": cli_missing(id) });
-    };
+/// A throw-away folder for a CLI to work in.
+pub(crate) fn cli_dir() -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!(
         "nemos-cli-{}-{}",
         std::process::id(),
         crate::app_code::new_id()
     ));
     let _ = std::fs::create_dir_all(&dir);
-    let prompt = cli_prompt(system, history, &dir);
+    dir
+}
+
+/// The CLI ready to start in `dir`, its three streams held by Nemos.
+pub(crate) fn cli_command(
+    spec: &SpawnSpec,
+    env: &HashMap<String, String>,
+    dir: &std::path::Path,
+) -> tokio::process::Command {
     let mut command = tokio::process::Command::new(&spec.cmd);
     command
-        .current_dir(&dir)
+        .current_dir(dir)
         .env_clear()
-        .envs(cli_env(&env))
+        .envs(cli_env(env))
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
@@ -976,6 +958,33 @@ pub async fn cli_chat(
     {
         command.args(&spec.args);
     }
+    command
+}
+
+/// Asks the subscription's CLI.
+pub async fn cli_chat(
+    id: &str,
+    model: &str,
+    system: &Value,
+    history: &[Value],
+    timeout_ms: u64,
+) -> Value {
+    let Some(p) = providers::get(id) else {
+        return json!({ "status": 0, "error": "Fournisseur inconnu." });
+    };
+    if id == "claude-sub" {
+        return crate::claude_agent::ask(p, model, &string(Some(system)), history, timeout_ms)
+            .await;
+    }
+    let platform = crate::updater::platform();
+    let env: HashMap<String, String> = std::env::vars().collect();
+    let args = cli_args(id, model);
+    let Some(spec) = cli_spawn_spec(p.command, &args, platform, &env) else {
+        return json!({ "status": 0, "error": cli_missing(id) });
+    };
+    let dir = cli_dir();
+    let prompt = cli_prompt(system, history, &dir);
+    let mut command = cli_command(&spec, &env, &dir);
     let mut child = match command.spawn() {
         Ok(c) => c,
         Err(_) => {
@@ -1151,6 +1160,10 @@ mod tests {
     fn explains_a_cli_failure() {
         assert!(cli_error("claude-sub", "", "usage limit reached").contains("limite"));
         assert!(cli_error("claude-sub", "not logged in", "").contains("n'est pas connecté"));
+        assert!(
+            cli_error("claude-sub", "", "usually because your plan has ended")
+                .contains("abonnement est terminé")
+        );
         assert!(cli_error("openai-sub", "boom", "").contains("Codex"));
         assert!(cli_missing("claude-sub").contains("n'est pas installé"));
         let mut env = HashMap::new();

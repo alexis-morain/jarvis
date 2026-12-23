@@ -2877,6 +2877,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.": "مشمول في اشتراكك في ChatGPT (Plus, Pro أو Business): دون مفتاح API ودون فوترة لكل طلب. تنطبق حدود استخدام الاشتراك.",
   "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.": "دون تكلفة استخدام: الاشتراك يخدم أداة CLI وNemos معًا.",
   "Claude (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "Claude (اشتراك): تم بلوغ حد استخدام الاشتراك. حاول لاحقًا.",
+  "Claude (abonnement) : l'abonnement est terminé ou un paiement est en attente. Vérifie-le chez ton fournisseur, puis réessaie.": "Claude (اشتراك): انتهى الاشتراك أو هناك دفعة معلّقة. تحقّق من ذلك لدى مزوّدك، ثم حاول مجددًا.",
   "ChatGPT (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "ChatGPT (اشتراك): تم بلوغ حد استخدام الاشتراك. حاول لاحقًا.",
   "Claude (abonnement) n'est pas connecté. Ouvre « claude » dans un terminal, connecte-toi une fois, puis réessaie.": "Claude (اشتراك) غير مسجَّل الدخول. افتح «claude» في الطرفية، وسجّل الدخول مرة واحدة، ثم حاول مجددًا.",
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (اشتراك) غير مسجَّل الدخول. افتح «codex» في الطرفية، وسجّل الدخول مرة واحدة، ثم حاول مجددًا.",

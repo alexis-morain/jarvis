@@ -2877,6 +2877,7 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.": "Incluído na tua subscrição ChatGPT (Plus, Pro ou Business): sem chave API nem faturação por pedido. Aplicam-se os limites de utilização da subscrição.",
   "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.": "Sem custo de utilização: a subscrição serve a CLI e o Nemos.",
   "Claude (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "Claude (subscrição): limite de utilização da subscrição atingido. Tenta mais tarde.",
+  "Claude (abonnement) : l'abonnement est terminé ou un paiement est en attente. Vérifie-le chez ton fournisseur, puis réessaie.": "Claude (subscrição): a subscrição terminou ou há um pagamento pendente. Verifica junto do teu fornecedor e tenta de novo.",
   "ChatGPT (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "ChatGPT (subscrição): limite de utilização da subscrição atingido. Tenta mais tarde.",
   "Claude (abonnement) n'est pas connecté. Ouvre « claude » dans un terminal, connecte-toi une fois, puis réessaie.": "Claude (subscrição) não está ligado. Abre «claude» num terminal, inicia sessão uma vez e tenta de novo.",
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (subscrição) não está ligado. Abre «codex» num terminal, inicia sessão uma vez e tenta de novo.",

@@ -2877,6 +2877,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.": "包含在你的 ChatGPT 订阅（Plus, Pro 或 Business）中：无需 API 密钥，不按请求计费。适用订阅的使用限额。",
   "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.": "无使用费用：订阅同时用于 CLI 和 Nemos。",
   "Claude (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "Claude（订阅）：已达到订阅的使用上限。请稍后再试。",
+  "Claude (abonnement) : l'abonnement est terminé ou un paiement est en attente. Vérifie-le chez ton fournisseur, puis réessaie.": "Claude（订阅）：订阅已结束或有一笔付款待处理。请向你的服务商确认后再试。",
   "ChatGPT (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "ChatGPT（订阅）：已达到订阅的使用上限。请稍后再试。",
   "Claude (abonnement) n'est pas connecté. Ouvre « claude » dans un terminal, connecte-toi une fois, puis réessaie.": "Claude（订阅）未登录。请在终端中打开“claude”，登录一次，然后重试。",
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT（订阅）未登录。请在终端中打开“codex”，登录一次，然后重试。",
