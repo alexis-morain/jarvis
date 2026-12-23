@@ -889,6 +889,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&json!({ "models": list }));
     }
 
+    // A request rewritten more clearly, before it is sent.
+    if method == Method::POST && path == "/api/prompt/improve" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let text = string(b.get("text"));
+        return json_response(&dialogue::improve_request(&paths.data_dir, &text).await);
+    }
+
     // Dialogue with the AI: POST /api/chat with a history (the page sends the messages so far).
     if method == Method::POST && path == "/api/chat" {
         let Ok(b) = read_body(body, MAX_BODY).await else {

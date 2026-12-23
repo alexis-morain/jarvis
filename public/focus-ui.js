@@ -170,9 +170,6 @@
   });
   // #410: Enter goes to the next line (the field holds several); Ctrl + Enter (Cmd + Enter on a Mac) starts the focus
   $("focus-task").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("focus-setup").requestSubmit(); } });
-  // the field grows with the text, up to about ten lines, then scrolls
-  const fitTask = () => { const ta = $("focus-task"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 240) + "px"; };
-  $("focus-task").addEventListener("input", fitTask);
   // the task being written survives a reload (#554), until its focus starts
   const DRAFT = "nemos.focusDraft";
   $("focus-task").value = localStorage.getItem(DRAFT) || "";
@@ -194,7 +191,6 @@
     if (r.error) { $("focus-msg").textContent = r.error; return; }
     $("focus-task").value = "";
     localStorage.removeItem(DRAFT);
-    fitTask();
   });
   $("focus-stop").addEventListener("click", () => post("/api/focus/stop"));
   $("focus-again").addEventListener("click", () => start());
