@@ -1,0 +1,28 @@
+{
+  "title": "Refonte du site",
+  "notes": "- tarifs : attendre validation\n- date à revoir (salon)\n- espagnol ?",
+  "transcript": [
+    {"id": "1-0-0", "rec": 1, "chunk": 0, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 0, "end_time": 12, "text": "Bonjour à tous, on fait le point sur la refonte du site avant la mise en ligne."},
+    {"id": "1-0-1", "rec": 1, "chunk": 0, "source": "speaker", "attribution": "them", "speaker": "Karim", "start_time": 14, "end_time": 26, "text": "Côté intégration, les pages d'accueil et de contact sont terminées, il reste la page des tarifs."},
+    {"id": "1-1-2", "rec": 1, "chunk": 1, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 28, "end_time": 40, "text": "Qu'est-ce qui bloque sur les tarifs ?"},
+    {"id": "1-1-3", "rec": 1, "chunk": 1, "source": "speaker", "attribution": "them", "speaker": "Karim", "start_time": 42, "end_time": 54, "text": "On attend les montants définitifs. Je peux finir en deux jours une fois que je les ai."},
+    {"id": "1-2-4", "rec": 1, "chunk": 2, "source": "speaker", "attribution": "them", "speaker": "Sophie", "start_time": 56, "end_time": 68, "text": "Je les fais valider par la direction demain matin et je te les envoie avant midi."},
+    {"id": "1-2-5", "rec": 1, "chunk": 2, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 70, "end_time": 82, "text": "Parfait. Et les traductions ?"},
+    {"id": "1-3-6", "rec": 1, "chunk": 3, "source": "speaker", "attribution": "them", "speaker": "Sophie", "start_time": 84, "end_time": 96, "text": "L'anglais est relu, l'allemand revient vendredi. L'espagnol n'a pas été commandé."},
+    {"id": "1-3-7", "rec": 1, "chunk": 3, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 98, "end_time": 110, "text": "On décide de lancer sans l'espagnol, on l'ajoutera en février."},
+    {"id": "1-4-8", "rec": 1, "chunk": 4, "source": "speaker", "attribution": "them", "speaker": "Karim", "start_time": 112, "end_time": 124, "text": "D'accord, je masque la langue dans le menu en attendant."},
+    {"id": "1-4-9", "rec": 1, "chunk": 4, "source": "microphone", "attribution": "me", "speaker": "Moi", "start_time": 126, "end_time": 138, "text": "J'ai testé le formulaire de contact : les messages arrivent, mais l'accusé de réception part en double."},
+    {"id": "1-5-10", "rec": 1, "chunk": 5, "source": "speaker", "attribution": "them", "speaker": "Karim", "start_time": 140, "end_time": 152, "text": "Je regarde ça cet après-midi, c'est sûrement la règle d'envoi qui est déclarée deux fois."},
+    {"id": "1-5-11", "rec": 1, "chunk": 5, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 154, "end_time": 166, "text": "Pour la date, on avait dit le 20 janvier. Est-ce que cela tient ?"},
+    {"id": "1-6-12", "rec": 1, "chunk": 6, "source": "speaker", "attribution": "them", "speaker": "Karim", "start_time": 168, "end_time": 180, "text": "Oui si j'ai les tarifs demain. Sinon il faut compter le 22."},
+    {"id": "1-6-13", "rec": 1, "chunk": 6, "source": "speaker", "attribution": "them", "speaker": "Sophie", "start_time": 182, "end_time": 194, "text": "Le 20 tombe pendant le salon, l'équipe commerciale sera absente."},
+    {"id": "1-7-14", "rec": 1, "chunk": 7, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 196, "end_time": 208, "text": "Alors on retient le mardi 27 janvier, cela laisse une semaine de tests."},
+    {"id": "1-7-15", "rec": 1, "chunk": 7, "source": "microphone", "attribution": "me", "speaker": "Moi", "start_time": 210, "end_time": 222, "text": "Je m'occupe du plan de redirection des anciennes adresses, je le partage lundi."},
+    {"id": "1-8-16", "rec": 1, "chunk": 8, "source": "speaker", "attribution": "them", "speaker": "Karim", "start_time": 224, "end_time": 236, "text": "Il me faut aussi un accès à l'hébergement, le mien a expiré."},
+    {"id": "1-8-17", "rec": 1, "chunk": 8, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 238, "end_time": 250, "text": "Je demande un nouvel accès aujourd'hui."},
+    {"id": "1-9-18", "rec": 1, "chunk": 9, "source": "speaker", "attribution": "them", "speaker": "Sophie", "start_time": 252, "end_time": 264, "text": "Dernière question : garde-t-on le blog actuel ?"},
+    {"id": "1-9-19", "rec": 1, "chunk": 9, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 266, "end_time": 278, "text": "On garde les vingt articles les plus lus, les autres seront archivés. Le choix du moteur de recherche reste ouvert."},
+    {"id": "1-10-20", "rec": 1, "chunk": 10, "source": "microphone", "attribution": "me", "speaker": "Moi", "start_time": 280, "end_time": 292, "text": "Je sors la liste des articles les plus lus depuis les statistiques."},
+    {"id": "1-10-21", "rec": 1, "chunk": 10, "source": "speaker", "attribution": "them", "speaker": "Claire", "start_time": 294, "end_time": 306, "text": "Merci. Prochain point jeudi prochain à dix heures."}
+  ]
+}
