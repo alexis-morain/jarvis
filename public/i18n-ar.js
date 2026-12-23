@@ -3541,6 +3541,38 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.strings, {
   "Recherche sur cet ordinateur…": "جارٍ البحث في هذا الحاسوب…",
 });
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.ar.strings, {
+  "Inspiré de": "مستوحى من",
+  "Ouvrir l'Assistant": "فتح المساعد",
+  "Réglages de l'app": "إعدادات التطبيق",
+  "Texte vers parole": "تحويل النص إلى كلام",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "النماذج التي يستخدمها Nemos، حسب نوع الذكاء الاصطناعي وبالترتيب.",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "النماذج التي تستمع إليك: الإملاء والحوار والمساعد والاجتماعات.",
+  "Les modèles qui te parlent.": "النماذج التي تتحدث إليك.",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "لا يتضمن Linux أداة إملاء مدمجة. يستخدم الإملاء والحوار والمساعد نماذج هذه القائمة.",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "يستخدم الإملاء والحوار والمساعد التعرف على الكلام في macOS: مجاني وبلا إنترنت، ويُكتب النص أثناء حديثك. إذا لم يستجب، ينتقل Nemos إلى نماذج هذه القائمة.",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "يستخدم الإملاء والحوار والمساعد التعرف على الكلام في Windows: مجاني وبلا إنترنت، ويُكتب النص أثناء حديثك. إذا لم يستجب، ينتقل Nemos إلى نماذج هذه القائمة.",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "يستخدم الإملاء والحوار والمساعد نماذج هذه القائمة، مثل الاجتماعات.",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "يصل النص على دفعات، عبر نماذج النسخ.",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "يُكتب سؤالك عند انتهائك من الحديث، عبر نماذج النسخ.",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "ثماني خطوات قصيرة ويصبح Nemos جاهزًا للإجابة.",
+  "LLM": "LLM",
+  "Réglages d'app": "إعدادات التطبيقات",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "يبقى الميكروفون مفتوحًا، ويُرسل الصوت إلى خدمة تعرف على الكلام عبر الإنترنت لالتقاط ندائك.",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "مثال: «Nemos، كيف سيكون الطقس غدًا؟». يبقى الميكروفون مفتوحًا دائمًا، ويستقبل التعرف على الكلام في النافذة، وهو خدمة عبر الإنترنت، الصوت لالتقاط كلمة «Nemos». يتوقف الاستماع مؤقتًا أثناء تسجيل اجتماع.",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "أسفل مواعيدك، ثلاثة اختصارات تقود إلى ذاكرتك وموصلاتك ومهاراتك.",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "الإعدادات > إعدادات التطبيقات: تعليمات كل تطبيق وإعداداته، من الاجتماع إلى الإملاء، وما ألهمه.",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "الإعدادات > إعدادات التطبيقات > الاجتماع: فعّل «البث المباشر لاجتماعاتي» لترى النص أثناء حديث الناس.",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > إعدادات التطبيقات: تعليمات Nemos في الحوار، وتعليمات تنقيح الإملاء في الإملاء؛ «العودة إلى النص الافتراضي» تعيد الأصل.",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "ما يتذكره Nemos عنك وما يجب أن ينساه.",
+  "Voir la mémoire": "عرض الذاكرة",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "اربط خدماتك مرة واحدة: Notion والبريد وSlack…",
+  "Voir les connecteurs": "عرض الموصلات",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "الخبرات التي يستعين بها Nemos ووكلاؤك عند الحاجة.",
+  "Voir les skills": "عرض المهارات",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.ar.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "لديك خطواتك بالفعل؟ اكتب «المهمة: الخطوة 1، الخطوة 2» أو قائمة: يحتفظ بها Nemos كما هي.",

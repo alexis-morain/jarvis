@@ -86,7 +86,7 @@
   }
   document.addEventListener("click", (e) => { for (const o of document.querySelectorAll("#casq-list details.menu[open]")) if (!o.contains(e.target)) o.open = false; });
 
-  // Three views inside the block (#330): the list (shown on the home too), the Claude Code scan, the form.
+  // Three views inside the block (#330): the list, the Claude Code scan, the form.
   // In the Agents modal, the agent-only parts above (#agents-own) hide while the scan or the form shows.
   function setView(view) {
     $("casq-view").hidden = view !== "list";

@@ -44,8 +44,7 @@ flowchart LR
    note, and deletes the audio; it stitches the sentences of the same speaker back together as soon as
    the transcript covers them, and once everything is transcribed an AI pass on the Réunion app's chat
    list cleans the transcript up (the raw transcript is kept in `transcriptRaw`).
-   Settings > AI > Meeting transcription shows "Par morceaux" / "En direct" only when Gemini heads the
-   list. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
+   The Réunion app's settings turn the live text on or off. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
    An audio file can also become a note (#647): `POST /api/meeting/import?name=&modified=` (raw file in the body,
    500 MB at most, page only: Origin + `X-Nemos`), from « Importer un enregistrement » or a file dropped on the notes
    list (`public/notes-import.js`). [audio_import.rs](rust/crates/nemos-core/src/audio_import.rs) reads WAV itself;

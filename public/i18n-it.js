@@ -3415,6 +3415,38 @@ Object.assign(I18N_PACKS.it.strings, {
 Object.assign(I18N_PACKS.it.strings, {
   "Recherche sur cet ordinateur…": "Ricerca su questo computer…",
 });
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.it.strings, {
+  "Inspiré de": "Ispirato a",
+  "Ouvrir l'Assistant": "Apri l'Assistente",
+  "Réglages de l'app": "Impostazioni dell'app",
+  "Texte vers parole": "Sintesi vocale",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "I modelli che Nemos usa, per tipo di IA, in ordine.",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "I modelli che ti ascoltano: dettatura, Dialogo, Assistente e riunioni.",
+  "Les modèles qui te parlent.": "I modelli che ti parlano.",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linux non ha uno strumento di dettatura integrato. Dettatura, Dialogo e Assistente usano i modelli di questa lista.",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "Dettatura, Dialogo e Assistente usano il riconoscimento vocale di macOS: gratuito, senza internet, e il testo appare mentre parli. Se non risponde, Nemos passa ai modelli di questa lista.",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "Dettatura, Dialogo e Assistente usano il riconoscimento vocale di Windows: gratuito, senza internet, e il testo appare mentre parli. Se non risponde, Nemos passa ai modelli di questa lista.",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "Dettatura, Dialogo e Assistente usano i modelli di questa lista, come le riunioni.",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "Il testo arriva a blocchi, con i modelli di trascrizione.",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "La tua domanda viene scritta quando finisci di parlare, con i modelli di trascrizione.",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "Otto piccoli passi e Nemos è pronto a risponderti.",
+  "LLM": "LLM",
+  "Réglages d'app": "Impostazioni delle app",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "Il microfono resta aperto e l'audio va a un servizio di riconoscimento vocale online per cogliere la tua chiamata.",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "Esempio: «Nemos, che tempo farà domani?». Il microfono resta sempre aperto e il riconoscimento vocale della finestra, un servizio online, riceve l'audio per cogliere la parola «Nemos». L'ascolto si ferma durante la registrazione di una riunione.",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "Sotto i tuoi appuntamenti, tre scorciatoie portano alla memoria, ai connettori e alle skill.",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "Impostazioni > Impostazioni delle app: istruzioni e impostazioni di ogni app, da Riunione a Dettatura, e chi l'ha ispirata.",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Impostazioni > Impostazioni delle app > Riunione: attiva «Live per le mie riunioni» per vedere il testo mentre si parla.",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "Impostazioni > Impostazioni delle app: le istruzioni di Nemos sono in Dialogo, quelle di pulizia della dettatura in Dettatura; «Torna al testo predefinito» ripristina l'originale.",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Cosa Nemos ricorda di te e cosa deve dimenticare.",
+  "Voir la mémoire": "Vedi la memoria",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "Collega i tuoi servizi una volta: Notion, e-mail, Slack…",
+  "Voir les connecteurs": "Vedi i connettori",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "Le competenze che Nemos e i tuoi agenti usano al bisogno.",
+  "Voir les skills": "Vedi le skill",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.it.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "Hai già i tuoi passaggi? Scrivi «attività: passo 1, passo 2» o un elenco: Nemos li mantiene così come sono.",

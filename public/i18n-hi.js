@@ -3541,6 +3541,38 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Recherche sur cet ordinateur…": "इस कंप्यूटर में खोज…",
 });
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.hi.strings, {
+  "Inspiré de": "प्रेरणा स्रोत",
+  "Ouvrir l'Assistant": "सहायक खोलें",
+  "Réglages de l'app": "ऐप की सेटिंग",
+  "Texte vers parole": "टेक्स्ट से आवाज़",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "Nemos जो मॉडल उपयोग करता है, AI के प्रकार के अनुसार, क्रम में।",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "वे मॉडल जो तुम्हें सुनते हैं: डिक्टेशन, संवाद, सहायक और मीटिंग।",
+  "Les modèles qui te parlent.": "वे मॉडल जो तुमसे बोलते हैं।",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linux में अंतर्निहित डिक्टेशन टूल नहीं है। डिक्टेशन, संवाद और सहायक इस सूची के मॉडल उपयोग करते हैं।",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "डिक्टेशन, संवाद और सहायक macOS की आवाज़ पहचान उपयोग करते हैं: मुफ़्त, बिना इंटरनेट, और बोलते ही टेक्स्ट लिखा जाता है। जवाब न मिलने पर Nemos इस सूची के मॉडल पर चला जाता है।",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "डिक्टेशन, संवाद और सहायक Windows की आवाज़ पहचान उपयोग करते हैं: मुफ़्त, बिना इंटरनेट, और बोलते ही टेक्स्ट लिखा जाता है। जवाब न मिलने पर Nemos इस सूची के मॉडल पर चला जाता है।",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "डिक्टेशन, संवाद और सहायक मीटिंग की तरह इस सूची के मॉडल उपयोग करते हैं।",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "टेक्स्ट ट्रांसक्रिप्शन मॉडल से टुकड़ों में आता है।",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "बोलना खत्म करने पर ट्रांसक्रिप्शन मॉडल तुम्हारा सवाल लिखते हैं।",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "आठ छोटे कदम और Nemos जवाब देने को तैयार।",
+  "LLM": "LLM",
+  "Réglages d'app": "ऐप सेटिंग",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "तब माइक खुला रहता है और तुम्हारी पुकार पहचानने के लिए आवाज़ ऑनलाइन आवाज़ पहचान सेवा को जाती है।",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "उदाहरण: « Nemos, कल मौसम कैसा रहेगा? »। तब माइक हमेशा खुला रहता है और विंडो की आवाज़ पहचान, जो एक ऑनलाइन सेवा है, « Nemos » शब्द पहचानने के लिए आवाज़ पाती है। मीटिंग रिकॉर्ड होते समय सुनना रुक जाता है।",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "तुम्हारी अपॉइंटमेंट के नीचे तीन शॉर्टकट मेमोरी, कनेक्टर और स्किल तक ले जाते हैं।",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "सेटिंग > ऐप सेटिंग: मीटिंग से डिक्टेशन तक हर ऐप के निर्देश, सेटिंग और प्रेरणा।",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "सेटिंग > ऐप सेटिंग > मीटिंग: लोगों के बोलते समय टेक्स्ट देखने के लिए « मेरी मीटिंग के लिए लाइव » चालू करो।",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "सेटिंग > ऐप सेटिंग: Nemos के निर्देश संवाद में हैं, डिक्टेशन साफ़ करने के निर्देश डिक्टेशन में; « डिफ़ॉल्ट टेक्स्ट पर लौटें » से मूल वापस आता है।",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemos ने तुम्हारे बारे में क्या याद रखा है, और क्या भूलना है।",
+  "Voir la mémoire": "मेमोरी देखें",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "अपनी सेवाएँ एक बार जोड़ो: Notion, ई-मेल, Slack…",
+  "Voir les connecteurs": "कनेक्टर देखें",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "वे विशेषज्ञताएँ जो Nemos और तुम्हारे एजेंट ज़रूरत पर अपनाते हैं।",
+  "Voir les skills": "स्किल देखें",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.hi.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "चरण पहले से तय हैं? «काम: चरण 1, चरण 2» या सूची लिखो: Nemos उन्हें वैसे ही रखेगा।",
