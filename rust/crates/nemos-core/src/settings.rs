@@ -408,6 +408,11 @@ pub fn read_settings(data_dir: &Path) -> Value {
         "sphereMood".to_owned(),
         Value::Bool(s.get("sphereMood") == Some(&Value::Bool(true))),
     );
+    // #642: offer to take notes when a call app opens the microphone (on by default).
+    out.insert(
+        "callDetect".to_owned(),
+        Value::Bool(s.get("callDetect") != Some(&Value::Bool(false))),
+    );
     out.insert(
         "notifyEvents".to_owned(),
         notify_events(s.get("notifyEvents")),
@@ -430,7 +435,20 @@ pub fn read_settings(data_dir: &Path) -> Value {
         "harnais".to_owned(),
         harnais::clean_settings(s.get("harnais")),
     );
+    out.insert(
+        "meetingConsent".to_owned(),
+        meeting_consent(s.get("meetingConsent")),
+    );
     Value::Object(out)
+}
+
+/// The message that warns a meeting's participants: "" means Nemos's own text.
+fn meeting_consent(v: Option<&Value>) -> Value {
+    let v = v.cloned().unwrap_or_default();
+    json!({
+        "text": truncate_chars(string(v.get("text")).trim(), 1000),
+        "hide": v.get("hide") == Some(&Value::Bool(true)),
+    })
 }
 
 fn chat_head_from(prev: &Value, patch: &Value, list: Vec<Value>) -> Vec<Value> {
@@ -671,6 +689,10 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
         "sphereMood".to_owned(),
         Value::Bool(merged.get("sphereMood") == Some(&Value::Bool(true))),
     );
+    clean.insert(
+        "callDetect".to_owned(),
+        Value::Bool(merged.get("callDetect") != Some(&Value::Bool(false))),
+    );
     {
         let mut notify = prev
             .get("notifyEvents")
@@ -733,6 +755,10 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
         "harnais".to_owned(),
         harnais::clean_settings(merged.get("harnais")),
     );
+    clean.insert(
+        "meetingConsent".to_owned(),
+        meeting_consent(merged.get("meetingConsent")),
+    );
     for k in LEGACY_FIELDS {
         if let Some(v) = raw.get(k) {
             clean.insert(k.to_owned(), v.clone());
@@ -765,6 +791,31 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn keeps_the_message_that_warns_the_participants() {
+        let d = dir("consent");
+        assert_eq!(
+            read_settings(&d)["meetingConsent"],
+            json!({ "text": "", "hide": false })
+        );
+        let saved = save_settings(
+            &d,
+            &json!({ "meetingConsent": { "text": "  Je prends des notes.  ", "hide": true, "x": 1 } }),
+        );
+        assert_eq!(
+            saved["meetingConsent"],
+            json!({ "text": "Je prends des notes.", "hide": true })
+        );
+        save_settings(&d, &json!({ "preferences": "y" }));
+        assert_eq!(read_settings(&d)["meetingConsent"]["hide"], true);
+        let long = save_settings(
+            &d,
+            &json!({ "meetingConsent": { "text": "a".repeat(3000) } }),
+        );
+        assert_eq!(long["meetingConsent"]["text"].as_str().unwrap().len(), 1000);
+        assert_eq!(long["meetingConsent"]["hide"], false);
     }
 
     #[test]

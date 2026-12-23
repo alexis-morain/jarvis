@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 use crate::notion::{attendees, end_of, enhanced, spoken, start_of, text, title_of, whole_day};
-use crate::{activity, connectors, dialogue, languages, meetings, notion, settings};
+use crate::{activity, connectors, dialogue, languages, meetings, notion, settings, speakers};
 
 type Sent = Result<Value, (u16, String)>;
 
@@ -32,9 +32,14 @@ fn sent_out(data_dir: &Path, c: &Value, failed: bool, to: &str) {
     );
 }
 
+/// The meeting with the names the user chose for its speakers.
+fn read_named(data_dir: &Path, id: &str) -> Option<Value> {
+    meetings::read(data_dir, id).map(|m| speakers::named(&m))
+}
+
 /// Runs one of the four; `action`: "export", "email", "tasks", "tasks/extract", "send".
 pub async fn run(data_dir: &Path, id: &str, action: &str, b: &Value) -> Sent {
-    let m = meetings::read(data_dir, id).ok_or((404, "Note introuvable.".to_owned()))?;
+    let m = read_named(data_dir, id).ok_or((404, "Note introuvable.".to_owned()))?;
     let connector = |wanted: &[&str]| {
         connectors::full(data_dir, &text(b, "connector"))
             .filter(|c| wanted.contains(&text(c, "type").as_str()))
@@ -100,6 +105,16 @@ async fn export(data_dir: &Path, id: &str, c: &Value, m: &Value, b: &Value) -> S
 }
 
 async fn tasks(data_dir: &Path, m: &Value, b: &Value) -> Sent {
+    let app = connectors::full(data_dir, &text(b, "connector"))
+        .filter(|c| ["todoist", "things"].contains(&text(c, "type").as_str()));
+    if let Some(c) = app {
+        let r = crate::task_apps::create(&c, &b["tasks"], &title_of(m)).await;
+        sent_out(data_dir, &c, r.is_err(), "");
+        if r.is_ok() {
+            keep_tasks(data_dir, &text(m, "id"), &b["tasks"]);
+        }
+        return r.map_err(bad);
+    }
     // the connector chosen in the Send menu, else the one the meeting was filed with (the tasks then link to the same
     // pages), else the first with a task base
     let c = [text(b, "connector"), text(&m["exported"], "connector")]
@@ -125,7 +140,24 @@ async fn tasks(data_dir: &Path, m: &Value, b: &Value) -> Sent {
     };
     let r = notion::create_tasks(data_dir, &c, &b["tasks"], &values, &title_of(m)).await;
     sent_out(data_dir, &c, r.is_err(), "");
+    if r.is_ok() {
+        keep_tasks(data_dir, &text(m, "id"), &b["tasks"]);
+    }
     r.map_err(bad)
+}
+
+/// The meeting's tasks, last found or sent, kept in its note for the webhook.
+fn keep_tasks(data_dir: &Path, id: &str, tasks: &Value) {
+    let Some(mut fresh) = meetings::read(data_dir, id) else {
+        return;
+    };
+    let list: Vec<Value> = tasks.as_array().into_iter().flatten()
+        .filter(|t| !text(t, "title").trim().is_empty())
+        .take(30)
+        .map(|t| json!({ "title": text(t, "title"), "due": text(t, "due"), "description": text(t, "description") }))
+        .collect();
+    fresh["tasks"] = json!(list);
+    meetings::write(data_dir, &fresh);
 }
 
 /// The tasks the AI finds in the report, for the user to check.
@@ -174,13 +206,26 @@ Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.{lang}
 {src}
 {heard}"
     );
+    // without a usable model the chain only says its answer is empty
+    let (st, keys) = (
+        settings::read_settings(data_dir),
+        crate::keys::read_keys(data_dir),
+    );
+    let usable = crate::agents::chain_for(data_dir, None, "reunion", false)
+        .iter()
+        .any(|i| crate::ai_settings::item_usable(data_dir, "chat", i, &st, &keys));
+    if !usable {
+        return Err(bad(dialogue::NO_CHAT_MODEL.to_owned()));
+    }
     let raw = dialogue::complete(data_dir, "reunion", "", &prompt, 4000, 120_000)
         .await
         .ok_or_else(|| bad("Réponse vide de l'IA.".to_owned()))?;
     let linked = m["exported"]["values"]
         .as_object()
         .is_some_and(|v| !v.is_empty());
-    Ok(json!({ "ok": true, "tasks": parse_tasks(&raw), "linked": linked, "title": title }))
+    let found = parse_tasks(&raw);
+    keep_tasks(data_dir, &text(m, "id"), &json!(found));
+    Ok(json!({ "ok": true, "tasks": found, "linked": linked, "title": title }))
 }
 
 fn parse_tasks(raw: &str) -> Vec<Value> {
@@ -264,6 +309,7 @@ fn event(m: &Value) -> Value {
     json!({ "event": "meeting", "meeting": {
         "title": title_of(m), "start": or_null(start_of(m)), "end": or_null(end_of(m)), "attendees": attendees(m),
         "enhancedNotes": enhanced(m), "notes": text(m, "notes"), "transcript": transcript.join("\n"),
+        "tasks": notion::items(m, "tasks").cloned().collect::<Vec<_>>(),
     } })
 }
 
@@ -291,5 +337,72 @@ mod tests {
         );
         let t = json!({ "body": "{titre}, {date}\nAvec {participants}\n{compte rendu}" });
         assert_eq!(message(&m, &t), "Point, lundi 21 décembre\nDécidé");
+    }
+
+    #[test]
+    fn sends_the_names_chosen_for_the_speakers() {
+        let dir = tempfile::tempdir().unwrap();
+        let m = json!({
+            "id": "2026-12-22-1000-wxyz", "title": "Point",
+            "speakerNames": { "Les autres": "Claire" },
+            "transcript": [
+                { "speaker": "Moi", "text": "Bonjour", "at": "2026-12-22T09:00:00Z" },
+                { "speaker": "Les autres", "text": "Salut", "at": "2026-12-22T09:00:05Z" }
+            ]
+        });
+        meetings::write(dir.path(), &m);
+        let hook = event(&read_named(dir.path(), "2026-12-22-1000-wxyz").unwrap());
+        assert_eq!(
+            hook["meeting"]["transcript"],
+            "Moi : Bonjour\nClaire : Salut"
+        );
+    }
+
+    #[tokio::test]
+    async fn gives_the_webhook_the_tasks_of_the_meeting() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-22-1000-task";
+        meetings::write(dir.path(), &json!({ "id": id, "title": "Point" }));
+        let m = meetings::read(dir.path(), id).unwrap();
+        assert_eq!(event(&m)["meeting"]["tasks"], json!([]));
+        keep_tasks(
+            dir.path(),
+            id,
+            &json!([{ "title": "Appeler Léa", "due": "2026-12-24", "description": "Devis", "extra": 1 }, { "title": "" }]),
+        );
+        let m = meetings::read(dir.path(), id).unwrap();
+        assert_eq!(
+            event(&m)["meeting"]["tasks"],
+            json!([{ "title": "Appeler Léa", "due": "2026-12-24", "description": "Devis" }])
+        );
+    }
+
+    #[tokio::test]
+    async fn asks_for_an_ai_before_finding_the_tasks() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-22-1000-noai";
+        meetings::write(
+            dir.path(),
+            &json!({ "id": id, "title": "Point", "notes": "Léa envoie le devis vendredi." }),
+        );
+        let (status, e) = run(dir.path(), id, "tasks/extract", &json!({}))
+            .await
+            .unwrap_err();
+        assert_eq!(status, 400);
+        assert_eq!(e, dialogue::NO_CHAT_MODEL);
+    }
+
+    #[tokio::test]
+    async fn sends_the_tasks_to_the_app_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-22-1000-todo";
+        meetings::write(dir.path(), &json!({ "id": id, "title": "Point" }));
+        let c = connectors::create(dir.path(), &json!({ "type": "todoist", "name": "Todoist" }))
+            .unwrap();
+        let b = json!({ "connector": c["connector"]["id"], "tasks": [{ "title": "Appeler Léa" }] });
+        // no token yet: Todoist is asked for, not Notion
+        let (status, e) = run(dir.path(), id, "tasks", &b).await.unwrap_err();
+        assert_eq!(status, 400);
+        assert!(e.contains("jeton Todoist"), "{e}");
     }
 }

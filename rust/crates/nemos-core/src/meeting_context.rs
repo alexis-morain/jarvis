@@ -454,12 +454,13 @@ pub fn resolve(tag: &str, list: &[Value]) -> Option<Value> {
         .cloned()
 }
 
-fn fence(t: &str) -> String {
+pub(crate) fn fence(t: &str) -> String {
     re(r"<<<|>>>").replace_all(t, "« »").replace("[[", "[ [")
 }
 
 /// One meeting's summary, notes and end of transcript, framed: a transcript holds other people's words.
 pub fn note_block(meta: &Value, full: &Value, share: usize, find: Option<&Value>) -> String {
+    let full = &crate::speakers::named(full);
     let mut body = String::new();
     let summary = string(full.get("summary"));
     if !summary.is_empty() {
@@ -563,6 +564,7 @@ pub fn note_block(meta: &Value, full: &Value, share: usize, find: Option<&Value>
 
 /// One meeting cut into passages: paragraphs of the summary and the notes, lines of the transcript.
 pub fn passages(full: &Value) -> Vec<Value> {
+    let full = &crate::speakers::named(full);
     let mut out: Vec<Value> = Vec::new();
     let mut add = |kind: &str, lines: Vec<String>| {
         let mut cur = String::new();
@@ -642,6 +644,7 @@ fn best_passages(list: &[Value], ts: &[String], hits: &Value, max: usize) -> Vec
             json!({
                 "kind": p.get("kind").cloned().unwrap_or(json!("")),
                 "text": p.get("text").cloned().unwrap_or(json!("")),
+                "meta": p.get("meta").cloned().unwrap_or(Value::Null),
                 "i": i,
                 "score": score,
             })
@@ -955,6 +958,16 @@ mod tests {
         assert_eq!(r["text"], "");
         assert_eq!(r["queries"][0]["words"], "budget");
         assert_eq!(r["queries"][0]["from"], "2026-01-01");
+    }
+
+    #[test]
+    fn search_keeps_the_meeting_of_each_passage() {
+        let list = vec![meeting("note-aaaaa", "Atelier", "2026-02-01T10:00:00.000Z")];
+        let full = json!({ "summary": "Le budget est gelé.", "notes": "" });
+        let q = history_search::parse_query("budget", "2026-12-20").unwrap();
+        let found = search(&list, |_| Some(full.clone()), &q, "2026-12-20");
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0]["meta"]["id"], "note-aaaaa");
     }
 
     #[test]

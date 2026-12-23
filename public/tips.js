@@ -63,8 +63,8 @@
     { id: "dialog-meetings", text: "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes." },
     { id: "copy-notion", text: "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion." },
     { id: "send-to", text: "« Envoyer vers » publie tes notes dans Notion, Slack, Teams, Discord, Google Chat, par e-mail ou vers un webhook." },
-    { id: "notion-tasks", text: "« Tâches Notion » relit ta réunion et propose les actions à faire : décoche ou corrige avant de créer les tâches." },
-    { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Nemos." },
+    { id: "agendas-ics", text: "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion." },
+    { id: "meeting-tasks-apps", text: "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier." },
     { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Nemos connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },
     { id: "meeting-transcript-fix", text: "À la fin d'une réunion, Nemos corrige la transcription avec l'IA (mots mal entendus, phrases coupées, doublons) ; la transcription brute reste disponible, et la consigne se règle dans les réglages de l'app Réunion." },
@@ -77,6 +77,7 @@
     { id: "languages", text: "Nemos parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
     { id: "my-computer-panel", text: "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local." },
     { id: "notes-folder", text: "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Données et sauvegarde > Dossier de tes notes." },
+    { id: "notes-markdown", text: "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown." },
     { id: "backup", text: "Réglages > Données et sauvegarde > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur." },
     { id: "transcript-blocked", text: "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec »." },
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },
@@ -102,6 +103,11 @@
     { id: "feedback-form", text: "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail." },
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
     { id: "notion-relations", text: "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux." },
+    { id: "mcp-server-share", text: "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé." },
+    { id: "import-recording", text: "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite." },
+    { id: "note-download", text: "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression." },
+    { id: "speaker-names", text: "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois." },
+    { id: "meeting-consent", text: "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions." },
   ];
   // Nemos.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
   const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "screen-look", "floating-sphere"];

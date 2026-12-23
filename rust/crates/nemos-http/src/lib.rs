@@ -35,6 +35,7 @@ use nemos_core::meeting_send;
 use nemos_core::meetings;
 use nemos_core::memory::{Agent, EditOpts, Memory};
 use nemos_core::native_speech;
+use nemos_core::notes_markdown;
 use nemos_core::notify;
 use nemos_core::notion;
 use nemos_core::ollama;
@@ -321,6 +322,32 @@ async fn read_body(body: Body, max: usize) -> Result<Value, Response<Body>> {
 
 async fn read_raw(body: Body, max: usize) -> Result<Bytes, Response<Body>> {
     to_bytes(body, max).await.map_err(|_| internal_error())
+}
+
+/// Streams a large upload to `file` instead of memory. Err(true) past `max` bytes, Err(false) on a disk
+/// or connection error; the partial file is removed in both cases.
+async fn save_upload(body: Body, file: &std::path::Path, max: usize) -> Result<(), bool> {
+    use futures_util::StreamExt;
+    use tokio::io::AsyncWriteExt;
+    let r = async {
+        let mut out = tokio::fs::File::create(file).await.map_err(|_| false)?;
+        let mut stream = body.into_data_stream();
+        let mut size = 0usize;
+        while let Some(part) = stream.next().await {
+            let part = part.map_err(|_| false)?;
+            size += part.len();
+            if size > max {
+                return Err(true);
+            }
+            out.write_all(&part).await.map_err(|_| false)?;
+        }
+        out.flush().await.map_err(|_| false)
+    }
+    .await;
+    if r.is_err() {
+        let _ = tokio::fs::remove_file(file).await;
+    }
+    r
 }
 
 fn has_refresh(query: &str) -> bool {
@@ -1686,47 +1713,85 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or(Value::Null);
         return json_response(&json!({ "event": event }));
     }
-    if path == "/api/agenda/url" {
-        if method == Method::PUT {
-            let Ok(b) = read_body(body, MAX_BODY).await else {
-                return internal_error();
-            };
-            let link = nemos_core::js::string(b.get("url"));
-            let mut clean = link.trim().to_owned();
-            if clean.len() >= 9 && clean[..9].eq_ignore_ascii_case("webcal://") {
-                clean = format!("https://{}", &clean[9..]);
-            }
-            let valid = clean.len() <= 2000
-                && clean.len() >= 8
-                && clean[..8].eq_ignore_ascii_case("https://")
-                && !clean.chars().any(char::is_whitespace);
-            if !valid {
-                return json_status(
-                    StatusCode::BAD_REQUEST,
-                    &json!({ "error": "Colle l'adresse complète, elle commence par https://" }),
-                );
-            }
-            match state.agenda.test_url(&clean).await {
-                Ok(count) => {
-                    let _ = state.agenda.save_url(&clean);
-                    state.agenda.refresh(true).await;
-                    return json_response(&json!({ "ok": true, "count": count }));
-                }
-                Err(message) => {
-                    let message = if message.is_empty() {
-                        "Impossible de lire cet agenda.".to_owned()
-                    } else {
-                        message
-                    };
-                    return json_status(StatusCode::BAD_REQUEST, &json!({ "error": message }));
-                }
-            }
-        }
-        if method == Method::DELETE {
-            state.agenda.clear_url();
+    let agenda_error = |message: String| {
+        let message = if message.is_empty() {
+            "Impossible de lire cet agenda.".to_owned()
+        } else {
+            message
+        };
+        json_status(StatusCode::BAD_REQUEST, &json!({ "error": message }))
+    };
+    // Former single-calendar route: PUT adds a calendar, DELETE removes them all.
+    if path == "/api/agenda/url" || (method == Method::POST && path == "/api/agenda/calendars") {
+        if path == "/api/agenda/url" && method == Method::DELETE {
+            state.agenda.clear();
             return json_response(&json!({ "ok": true }));
         }
-        return empty(StatusCode::METHOD_NOT_ALLOWED);
+        let expected = if path == "/api/agenda/url" {
+            Method::PUT
+        } else {
+            Method::POST
+        };
+        if method != expected {
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        // The server fetches the link and keeps it as a secret: only Nemos's own page may add one.
+        if path != "/api/agenda/url" && !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let clean = match nemos_core::agenda::normalize_url(&nemos_core::js::string(b.get("url"))) {
+            Ok(clean) => clean,
+            Err(message) => return agenda_error(message),
+        };
+        let calendar = match state
+            .agenda
+            .add(&nemos_core::js::string(b.get("name")), &clean)
+        {
+            Ok(calendar) => calendar,
+            Err(message) => return agenda_error(message),
+        };
+        // Saved first, then read once: an unreadable link is removed again.
+        let count = match state.agenda.test_calendar(&calendar.id).await {
+            Ok(count) => count,
+            Err(message) => {
+                state.agenda.remove(&calendar.id);
+                return agenda_error(message);
+            }
+        };
+        return json_response(&json!({ "ok": true, "count": count, "calendar": calendar }));
+    }
+    if let Some(rest) = path.strip_prefix("/api/agenda/calendars/") {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let missing = || {
+            json_status(
+                StatusCode::NOT_FOUND,
+                &json!({ "error": "Agenda introuvable." }),
+            )
+        };
+        if let Some(id) = rest.strip_suffix("/test") {
+            if method != Method::POST {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            if !state.agenda.get_view().calendars.iter().any(|c| c.id == id) {
+                return missing();
+            }
+            return match state.agenda.test_calendar(id).await {
+                Ok(count) => json_response(&json!({ "ok": true, "count": count })),
+                Err(message) => agenda_error(message),
+            };
+        }
+        if method != Method::DELETE {
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if !state.agenda.remove(rest) {
+            return missing();
+        }
+        return json_response(&json!({ "ok": true }));
     }
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
@@ -1769,12 +1834,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
+    // The Markdown copy of each note (Settings > Data): GET the folder, PUT { dir } ("" = off).
+    if path == "/api/notes-markdown" {
+        if method == Method::GET {
+            let dir = notes_markdown::chosen_dir(&paths.data_dir);
+            let missing = !dir.is_empty() && !Path::new(&dir).is_dir();
+            return json_response(&json!({ "dir": dir, "missing": missing }));
+        }
+        if method == Method::PUT {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            if let Err(e) = notes_markdown::set_dir(&paths.data_dir, &string(b.get("dir"))) {
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            }
+            let dir = notes_markdown::chosen_dir(&paths.data_dir);
+            return json_response(&json!({ "ok": true, "dir": dir, "missing": false }));
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
     // Choosing the notes folder (Settings > Meetings): the picker of this computer.
     if method == Method::POST && path == "/api/notes-folder/pick" {
         let b = read_body(body, MAX_BODY)
             .await
             .unwrap_or_else(|_| json!({}));
-        let start = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let notes = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let start = notes_markdown::picker_start(&string(b.get("start")), &notes);
         let title = string(b.get("title"));
         let env: std::collections::HashMap<String, String> = std::env::vars().collect();
         let r = tokio::task::spawn_blocking(move || {
@@ -3149,6 +3234,46 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or_else(|| json!("fr-FR"));
         return json_response(&out);
     }
+    // A recording made elsewhere becomes a note (#647): the raw file in the body, ?name= and ?modified= (ms).
+    if method == Method::POST && path == "/api/meeting/import" {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let dir = meetings::folder(&paths.data_dir).0;
+        let _ = std::fs::create_dir_all(&dir);
+        // two uploads in the same millisecond must not share a file
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let file = dir.join(format!(
+            "import-{}-{seq}.part",
+            chrono::Utc::now().timestamp_millis()
+        ));
+        match save_upload(body, &file, nemos_core::audio_import::MAX_BYTES).await {
+            Ok(()) => {}
+            Err(true) => {
+                return json_status(
+                    StatusCode::PAYLOAD_TOO_LARGE,
+                    &json!({ "error": "Fichier trop gros (500 Mo au plus)." }),
+                )
+            }
+            Err(false) => return internal_error(),
+        }
+        let data_dir = paths.data_dir.clone();
+        let (name, modified) = (query_param(&query, "name"), query_param(&query, "modified"));
+        let r = tokio::task::spawn_blocking(move || {
+            nemos_core::audio_import::import_file(&data_dir, &file, &name, &modified)
+        })
+        .await
+        .unwrap_or_else(|_| json!({ "error": "Erreur interne de Nemos." }));
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::UNPROCESSABLE_ENTITY
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
     if method == Method::POST && path == "/api/meeting/start" {
         let b = read_body(body, MAX_BODY)
             .await
@@ -3538,6 +3663,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
     }
+    // WKWebView ignores window.print(): the desktop host opens the print dialog of its window.
+    if method == Method::POST && path == "/api/print" {
+        if !nemos_core::recorder::recorder_ready() {
+            return json_response(&json!({ "browser": true }));
+        }
+        nemos_core::recorder::send_recorder(&json!({ "cmd": "print" }));
+        return json_response(&json!({ "ok": true }));
+    }
+    // The names given to a meeting's speakers, kept apart from the segments.
+    if let Some(id) = path
+        .strip_prefix("/api/meeting/")
+        .and_then(|rest| rest.strip_suffix("/speakers"))
+    {
+        if method == Method::POST && (5..=60).contains(&id.len()) {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = nemos_core::speakers::rename(&paths.data_dir, id, &b);
+            let status = if r.get("error").is_some() {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            };
+            return json_status(status, &r);
+        }
+    }
     if let Some(rest) = path.strip_prefix("/api/meeting/") {
         if let Some(id) = rest.strip_suffix("/transcript/delete") {
             if method == Method::POST && (5..=60).contains(&id.len()) {
@@ -3621,7 +3772,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .await
             .unwrap_or_else(|_| json!({}));
         let id = b.get("id").and_then(Value::as_str).unwrap_or("");
-        let m = meetings::get(&paths.data_dir, id);
+        let m = nemos_core::speakers::named(&meetings::get(&paths.data_dir, id));
         if m.is_null() {
             return json_status(
                 StatusCode::NOT_FOUND,
@@ -3995,6 +4146,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Some("focus-back") => "focus-back",
             Some("caret-click") => "caret-click",
             Some("focus-snooze") => "focus-snooze",
+            Some("call-close") => "call-close",
+            Some("call-notes") => "call-notes",
             _ => {
                 return json_status(
                     StatusCode::BAD_REQUEST,
@@ -4256,6 +4409,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     Ok(r) => json_response(&with_servers(r)),
                     Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
                 };
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if path == "/api/mcp/share" {
+            if method == Method::GET {
+                let exe = std::env::current_exe().unwrap_or_default();
+                return json_response(&nemos_core::mcp_server::share(&exe, &paths.data_dir));
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
@@ -4645,6 +4805,26 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn gives_the_mcp_server_config_to_the_page_only() {
+        let f = fixture();
+        let (status, _, _) = send(
+            app(&f),
+            request("GET", "/api/mcp/share", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        let mut req = request("GET", "/api/mcp/share", "localhost:47821", None);
+        req.headers_mut()
+            .insert("x-nemos", HeaderValue::from_static("1"));
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::OK);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["args"], json!(["--mcp"]));
+        assert_eq!(v["dataDir"], f.data.to_string_lossy().as_ref());
+        assert!(v["claudeCode"].as_str().unwrap().ends_with(" --mcp"));
+    }
+
+    #[tokio::test]
     async fn rejects_foreign_host_and_origin() {
         let f = fixture();
         let (status, _, body) =
@@ -4861,6 +5041,54 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn names_the_speakers_of_a_meeting() {
+        let f = fixture();
+        nemos_core::meetings::write(
+            &f.data,
+            &json!({ "id": "2026-12-22-1000-spkr", "transcript": [{ "speaker": "Les autres", "text": "Salut" }] }),
+        );
+        let (status, _, body) = send(
+            app(&f),
+            request(
+                "POST",
+                "/api/meeting/2026-12-22-1000-spkr/speakers",
+                "localhost:47821",
+                Some(r#"{"speakerNames":{"Les autres":"Claire"}}"#),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["speakerNames"]["Les autres"], "Claire");
+        let (_, _, body) = send(
+            app(&f),
+            request(
+                "GET",
+                "/api/meeting/2026-12-22-1000-spkr",
+                "localhost:47821",
+                None,
+            ),
+        )
+        .await;
+        let m: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(m["speakerNames"]["Les autres"], "Claire");
+        assert_eq!(m["transcript"][0]["speaker"], "Les autres");
+    }
+
+    #[tokio::test]
+    async fn a_browser_prints_the_page_itself() {
+        let f = fixture();
+        let (status, _, body) = send(
+            app(&f),
+            request("POST", "/api/print", "localhost:47821", Some("{}")),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["browser"], true);
+    }
+
+    #[tokio::test]
     async fn unknown_method_is_405() {
         let f = fixture();
         let (status, _, body) = send(
@@ -5004,5 +5232,202 @@ mod tests {
         let ag: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(ag["configured"], false);
         assert_eq!(ag["events"], json!([]));
+        assert_eq!(ag["calendars"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn agenda_calendar_routes_hide_links_and_need_the_page() {
+        let f = fixture();
+        // A link from an older version; port 9 refuses at once, so the refresh fails without waiting.
+        fs::write(
+            f.data.join("agenda.json"),
+            r#"{ "icalUrl": "https://127.0.0.1:9/private-SECRET/basic.ics" }"#,
+        )
+        .unwrap();
+        let page = |method: &str, uri: &str, body: Option<&str>| {
+            let mut req = request(method, uri, "localhost:47821", body);
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("http://localhost:47821"),
+            );
+            req.headers_mut()
+                .insert("x-nemos", HeaderValue::from_static("1"));
+            req
+        };
+
+        let (status, _, body) = send(
+            app(&f),
+            request("GET", "/api/agenda?refresh=1", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let text = String::from_utf8(body).unwrap();
+        assert!(
+            !text.contains("SECRET") && !text.contains("basic.ics"),
+            "{text}"
+        );
+        let ag: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(ag["configured"], true);
+        assert_eq!(ag["calendars"][0]["host"], "127.0.0.1");
+        assert_ne!(ag["calendars"][0]["error"], "");
+        let id = ag["calendars"][0]["id"].as_str().unwrap().to_owned();
+
+        // Without X-Nemos, adding a calendar is refused.
+        let mut req = request(
+            "POST",
+            "/api/agenda/calendars",
+            "localhost:47821",
+            Some(r#"{"url":"https://x.test/a.ics"}"#),
+        );
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        let (status, _, _) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, _, body) = send(
+            app(&f),
+            page(
+                "POST",
+                "/api/agenda/calendars",
+                Some(r#"{"url":"http://x.test/a.ics"}"#),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        let err: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            err["error"],
+            "Colle l'adresse complète, elle commence par https://"
+        );
+
+        let (status, _, body) = send(
+            app(&f),
+            page(
+                "POST",
+                &format!("/api/agenda/calendars/{id}/test"),
+                Some("{}"),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(!String::from_utf8(body).unwrap().contains("SECRET"));
+
+        let (status, _, _) = send(
+            app(&f),
+            page("DELETE", "/api/agenda/calendars/inconnu", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        let (status, _, _) = send(
+            app(&f),
+            page("DELETE", &format!("/api/agenda/calendars/{id}"), None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(!f.data.join("agenda.json").exists());
+    }
+
+    fn short_wav(seconds: f64) -> Vec<u8> {
+        let n = (16_000.0 * seconds) as usize;
+        let mut out = Vec::new();
+        out.extend_from_slice(b"RIFF");
+        out.extend_from_slice(&(36 + 2 * n as u32).to_le_bytes());
+        out.extend_from_slice(b"WAVEfmt ");
+        for v in [
+            16u32.to_le_bytes().to_vec(),
+            vec![1, 0, 1, 0],
+            16_000u32.to_le_bytes().to_vec(),
+            32_000u32.to_le_bytes().to_vec(),
+            vec![2, 0, 16, 0],
+        ] {
+            out.extend_from_slice(&v);
+        }
+        out.extend_from_slice(b"data");
+        out.extend_from_slice(&(2 * n as u32).to_le_bytes());
+        for i in 0..n {
+            let v = ((i as f64 * 0.17).sin() * 8000.0) as i16;
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        out
+    }
+
+    fn import_request(name: &str, body: Vec<u8>, page: bool) -> Request<Body> {
+        let mut req = Request::builder()
+            .method("POST")
+            .uri(format!(
+                "/api/meeting/import?name={name}&modified=1767261725000"
+            ))
+            .header(header::HOST, "localhost:47821")
+            .body(Body::from(body))
+            .unwrap();
+        if page {
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("http://localhost:47821"),
+            );
+            req.headers_mut()
+                .insert("x-nemos", HeaderValue::from_static("1"));
+        }
+        req
+    }
+
+    #[tokio::test]
+    async fn imports_an_audio_file_as_a_note() {
+        let f = fixture();
+        let (status, _, _) = send(app(&f), import_request("memo.wav", short_wav(3.0), false)).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, _, body) = send(
+            app(&f),
+            import_request("M%C3%A9mo.wav", short_wav(3.0), true),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["chunks"], 1);
+        let id = r["id"].as_str().unwrap().to_owned();
+        let (_, _, body) = send(
+            app(&f),
+            request(
+                "GET",
+                &format!("/api/meeting/{id}"),
+                "localhost:47821",
+                None,
+            ),
+        )
+        .await;
+        let note: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(note["title"], "Mémo");
+        assert_eq!(note["source"], "import");
+        assert_eq!(note["chunks"], 1);
+
+        let (status, _, body) = send(
+            app(&f),
+            import_request("notes.txt", b"pas du son".to_vec(), true),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(serde_json::from_slice::<Value>(&body).unwrap()["error"].is_string());
+        // nothing is left behind by the uploads
+        let left: Vec<_> = fs::read_dir(f.data.join("reunions"))
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().is_file())
+            .collect();
+        assert!(left.is_empty());
+    }
+
+    #[tokio::test]
+    async fn stops_an_upload_past_the_limit() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("big.part");
+        let r = save_upload(Body::from(vec![0u8; 2048]), &file, 1024).await;
+        assert_eq!(r, Err(true));
+        assert!(!file.exists());
+        let r = save_upload(Body::from(vec![0u8; 512]), &file, 1024).await;
+        assert_eq!(r, Ok(()));
+        assert_eq!(fs::metadata(&file).unwrap().len(), 512);
     }
 }

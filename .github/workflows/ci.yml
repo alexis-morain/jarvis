@@ -59,8 +59,10 @@ jobs:
           fi
 
       # the sphere, the shortcuts and the data folder: only this crate has them, and rust.yml leaves it out
-      - name: Test the desktop host
-        run: cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
+      - name: Check and test the desktop host
+        run: |
+          cargo clippy --release --all-targets --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml -- -D warnings
+          cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml
 
       - name: Build Nemos-Desktop-Setup.exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-app.ps1
@@ -188,7 +190,7 @@ jobs:
     if: ${{ needs.mac-needed.outputs.needed == 'true' }}
     runs-on: macos-26-intel
     env:
-      # a pull request is only tested: the app for both architectures takes twice the time
+      # a pull request is only tested: the app for both architectures takes longer to build
       NEMOS_MAC_NATIVE: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7

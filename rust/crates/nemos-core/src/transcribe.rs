@@ -474,6 +474,7 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         .map(|d| d.timestamp_millis())
         .unwrap_or(0);
     let hush = quiet_chunk(&fc);
+    let imported = string(fresh.get("source")) == "import";
     let added: Vec<Value> = segments
         .iter()
         .filter(|s| !string(s.get("text")).trim().is_empty())
@@ -490,10 +491,7 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
                 "chunk": job.index,
                 "source": if me { "microphone" } else { "speaker" },
                 "attribution": if me { "me" } else { "them" },
-                "speaker": if me { "Moi".to_owned() } else {
-                    let sp = string(s.get("speaker"));
-                    if sp.is_empty() { "Les autres".to_owned() } else { sp.chars().take(60).collect() }
-                },
+                "speaker": if me { "Moi".to_owned() } else { other_speaker(&string(s.get("speaker")), imported) },
                 "start_time": ((offset + start) * 100.0).round() / 100.0,
                 "end_time": ((offset + end) * 100.0).round() / 100.0,
                 "at": chrono::DateTime::from_timestamp_millis(at_ms).map(|d| d.to_rfc3339_opts(chrono::SecondsFormat::Millis, true)).unwrap_or_default(),
@@ -599,6 +597,14 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         fix_meeting_pass(data_dir, &job.id).await;
     }
     json!({ "ok": true })
+}
+
+/// The name of a voice heard on the PC track; an imported file has a single track, nobody is "the others" (#647).
+fn other_speaker(sp: &str, imported: bool) -> String {
+    if sp.is_empty() || (imported && sp == "Les autres") {
+        return if imported { "Locuteur" } else { "Les autres" }.to_owned();
+    }
+    sp.chars().take(60).collect()
 }
 
 fn quiet_chunk(c: &Value) -> bool {
@@ -1245,6 +1251,14 @@ mod tests {
         let kept = drop_overlapped(&existing, &added, &fc);
         assert_eq!(kept.len(), 1);
         assert_eq!(string(kept[0].get("text")), "une autre phrase différente");
+    }
+
+    #[test]
+    fn names_the_voices_of_an_imported_file() {
+        assert_eq!(other_speaker("", false), "Les autres");
+        assert_eq!(other_speaker("", true), "Locuteur");
+        assert_eq!(other_speaker("Les autres", true), "Locuteur");
+        assert_eq!(other_speaker("Interlocuteur 2", true), "Interlocuteur 2");
     }
 
     #[test]

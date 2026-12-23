@@ -3100,3 +3100,161 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ترفض خدمة النسخ المباشر هذا النموذج. تحقّق من النموذج في الإعدادات.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "لا تستجيب خدمة النسخ المباشر حاليًا. تحقّق من اتصالك بالإنترنت.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Mes agendas": "تقويماتي",
+  "Ajouter un agenda": "إضافة تقويم",
+  "Il vient de": "مصدره",
+  "Google Agenda": "تقويم Google",
+  "Autre (lien .ics)": "آخر (رابط ‎.ics)",
+  "Nom (facultatif)": "الاسم (اختياري)",
+  "Illisible pour l'instant :": "غير مقروء حاليًا:",
+  "Retirer cet agenda de Nemos ?": "هل تريد إزالة هذا التقويم من Nemos؟",
+  "lien ICS": "رابط ICS",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "في Outlook على الويب، افتح الإعدادات > التقويم > التقويمات المشتركة.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "ضمن «نشر تقويم»، اختر تقويمك و«يمكنه عرض كل التفاصيل»، ثم «نشر».",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "إذا لم يظهر «نشر تقويم»، فقد عطّله مسؤول شركتك. يحدّث Outlook هذا الرابط متأخرًا، أحيانًا بعد عدة ساعات.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "في تقويم Nextcloud، افتح مشاركة تقويمك وأنشئ رابطًا عامًا («مشاركة الرابط»).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "من قائمة هذا الرابط، اختر «نسخ رابط الاشتراك».",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "على icloud.com أو في تطبيق التقويم على iPhone، افتح مشاركة تقويمك.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "فعّل «تقويم عام» وانسخ الرابط: يبدأ بـ webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "يعمل أي تقويم يوفّر رابط iCal (‎.ics): انسخ ذلك الرابط.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "الصق الرابط أدناه. يبقى على حاسوبك ولا يُعرض مرة أخرى أبدًا: لا تشاركه مع أحد.",
+  "L'agenda ne répond pas.": "التقويم لا يستجيب.",
+  "Impossible de joindre l'agenda.": "تعذّر الوصول إلى التقويم.",
+  "Cet agenda est déjà relié.": "هذا التقويم مرتبط بالفعل.",
+  "Dix agendas au plus.": "عشرة تقاويم على الأكثر.",
+  "Agenda introuvable.": "التقويم غير موجود.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "اربط تقويمات Google أو Outlook أو Nextcloud أو iCloud (رابط iCal) من الإعدادات > التقويم: تظهر مواعيدها معًا في الاجتماع.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^(\\d+) rendez-vous$": "$1 مواعيد",
+});
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Test en cours…": "جارٍ الاختبار…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "لا تعرض قائمة «القادمة» في الاجتماع إلا مواعيد اليوم والغد، دون أحداث «طوال اليوم» (العطل الرسمية، الإجازات). ومع ذلك يعرفها Nemos.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "تم التحقق من الرابط: عُثر على $1 مواعيد.",
+});
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Notes en Markdown": "الملاحظات بصيغة Markdown",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "يستطيع Nemos أيضًا كتابة كل ملاحظة في ملف ‎.md، مثلًا في خزنة Obsidian أو مجلد متزامن. هذا الملف مجرد نسخة: إذا عدّلته يدويًا (في Obsidian أو غيره)، تُستبدل تعديلاتك عند الحفظ التالي للملاحظة في Nemos. لا يقرأ Nemos هذا المجلد أبدًا، وحذف ملاحظة في Nemos لا يحذف ملف ‎.md الخاص بها.",
+  "Écrire aussi mes notes en Markdown dans…": "اكتب ملاحظاتي أيضًا بصيغة Markdown في…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "أين يكتب Nemos ملاحظاتك بصيغة Markdown؟",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ ستُكتب ملاحظاتك أيضًا في هذا المجلد.",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "لم تعد ملفات Markdown تُكتب. الملفات المكتوبة سابقًا تبقى في مجلدها.",
+  "Nemos ne peut pas enregistrer ce réglage.": "لا يستطيع Nemos حفظ هذا الإعداد.",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "يمكن أيضًا كتابة ملاحظاتك كملفات Markdown، في خزنة Obsidian مثلًا: الإعدادات > البيانات والنسخ الاحتياطي > الملاحظات بصيغة Markdown.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "تعذّر العثور على المجلد المختار ($1): سيكتب Nemos ملفات Markdown عند عودته.",
+});
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Utiliser Nemos dans d'autres IA": "استخدام Nemos في تطبيقات ذكاء اصطناعي أخرى",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "يمكن لـ Claude أو Cursor أو VS Code أو أي تطبيق ذكاء اصطناعي آخر متوافق مع MCP قراءة اجتماعاتك والبحث فيها (الملاحظات والملخصات والنصوص المفرغة)، للقراءة فقط، حتى عندما يكون Nemos مغلقًا. لا تتم مشاركة أي شيء حتى تضيفه إلى أحد هذه التطبيقات.",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "في Claude Desktop، افتح الإعدادات > المطوّر > تعديل الإعدادات، والصق هذه الكتلة في claude_desktop_config.json (إذا كان يحتوي بالفعل على «mcpServers»، فأضف إدخال «nemos» فقط)، ثم أعد تشغيل Claude.",
+  "Pour Claude Code, lance cette commande dans un terminal :": "لـ Claude Code، شغّل هذا الأمر في الطرفية:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "لتطبيق آخر (Cursor، VS Code…)، حدّد هذا البرنامج مع الوسيط --mcp:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "تظهر كل قراءة يقوم بها تطبيق آخر في نافذة النشاط بالصفحة الرئيسية، دون محتواها.",
+  "Copie impossible.": "تعذّر النسخ.",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "الإعدادات > الخدمات > استخدام Nemos في تطبيقات ذكاء اصطناعي أخرى: يمكن لـ Claude أو Cursor أو VS Code قراءة اجتماعاتك والبحث فيها، حتى عندما يكون Nemos مغلقًا.",
+});
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "على macOS، افتح Nemos مرة واحدة من Finder قبل ربطه بتطبيق ذكاء اصطناعي آخر: وإلا فعند أول تشغيل له من ذلك التطبيق، يتحقق macOS من التنزيل ويوقفه بعد بضع ثوانٍ.",
+});
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Importer un enregistrement": "استيراد تسجيل",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "يتحول ملف صوتي (مسجّل، مذكرة صوتية، اجتماع سابق) إلى ملاحظة مكتوبة. يمكنك أيضًا سحبه إلى هنا.",
+  "Import de l'enregistrement…": "جارٍ استيراد التسجيل…",
+  "L'import de l'enregistrement a échoué.": "تعذّر استيراد التسجيل.",
+  "Fichier audio vide ou illisible.": "ملف صوتي فارغ أو غير مقروء.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "يتطلب هذا التنسيق ffmpeg، وهو غير مثبّت على هذا الحاسوب. حوّل الملف إلى WAV أو ثبّت ffmpeg، ثم أعد المحاولة.",
+  "Ce fichier audio n'a pas pu être converti.": "تعذّر تحويل هذا الملف الصوتي.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "تعذّر حفظ الصوت على القرص.",
+  "Fichier trop gros (500 Mo au plus).": "الملف كبير جدًا (500 ميغابايت كحد أقصى).",
+  "Locuteur": "متحدث",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "الاجتماعات > «استيراد تسجيل»، أو اسحب ملفًا صوتيًا إلى القائمة: تتحول مذكرة صوتية أو اجتماع سابق إلى ملاحظة مكتوبة.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "تفريغ التسجيل: $1 من $2 مقاطع",
+});
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.ar.strings, {
+  "Renommer ce locuteur dans toute la note": "إعادة تسمية هذا المتحدث في الملاحظة كلها",
+  "Nom du locuteur": "اسم المتحدث",
+  "Revenir à": "العودة إلى",
+  "Rien à télécharger : la note est vide.": "لا شيء للتنزيل: الملاحظة فارغة.",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "ترجمة SRT (.srt)",
+  "Sous-titres WebVTT (.vtt)": "ترجمة WebVTT (.vtt)",
+  "PDF (par l'impression)": "PDF (عبر الطباعة)",
+  "Prévenir les participants": "إعلام المشاركين",
+  "À coller dans le chat de la visio": "للصقه في دردشة مكالمة الفيديو",
+  "Copier le message": "نسخ الرسالة",
+  "Masquer pour cette note": "إخفاء لهذه الملاحظة",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "للعلم، أدوّن ملاحظات هذا الاجتماع باستخدام Nemos الذي يحوّل الكلام إلى نص. أخبروني إن كنتم تفضّلون ألا أفعل ذلك.",
+  "✓ Copié": "✓ تم النسخ",
+  "Copie impossible.": "تعذّر النسخ.",
+  "Message aux participants": "رسالة إلى المشاركين",
+  "Le proposer quand j'enregistre une réunion": "اقتراحها عندما أسجّل اجتماعًا",
+  "Revenir au texte de Nemos": "العودة إلى نص Nemos",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "الرسالة التي تُلصق في دردشة مكالمة الفيديو عندما تسجّل اجتماعًا. اطلب موافقة المشاركين قبل التسجيل.",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "اجتماع > تنزيل: الملاحظة بصيغة Markdown، أو ترجمة SRT أو WebVTT مع اسم كل متحدث، أو PDF من نافذة الطباعة.",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "في نص الاجتماع، انقر على اسم مثل «الآخرون» لوضع الاسم الحقيقي في الملاحظة كلها والملخص وما ترسله.",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "عندما تسجّل اجتماعًا، يعطيك «نسخ الرسالة» جملة تلصقها في دردشة مكالمة الفيديو لإعلام المشاركين. يُغيَّر النص في إعدادات تطبيق الاجتماعات.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ تم التنزيل: $1",
+});
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Tâches des réunions, sur ce Mac": "مهام الاجتماعات، على جهاز Mac هذا",
+  "Par jeton : pour les tâches des réunions": "عبر رمز: لمهام الاجتماعات",
+  "Jeton enregistré (caché)": "الرمز محفوظ (مخفي)",
+  "Jeton d'API": "رمز API",
+  "Boîte de réception": "صندوق الوارد",
+  "Ou avec ton jeton personnel": "أو باستخدام رمزك الشخصي",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "لإنشاء مهام اجتماعاتك في Todoist. تجد رمزك في Todoist > الإعدادات > التكاملات > المطوّر.",
+  "Projet (facultatif : son lien ou son identifiant)": "المشروع (اختياري: رابطه أو معرّفه)",
+  "Colle d'abord ton jeton Todoist.": "الصق رمز Todoist أولًا.",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "يضيف Nemos مهام اجتماعاتك إلى صندوق الوارد في Things على جهاز Mac هذا. لا حساب لربطه: في المرة الأولى يطلب منك Things السماح بروابطه.",
+  "Où créer les tâches ?": "أين تُنشأ المهام؟",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "تعذّر الوصول إلى Todoist (تحقّق من اتصالك).",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "يرفض Todoist هذا الرمز: الصقه من جديد في الإعدادات > الخدمات > Todoist.",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "يتلقى Todoist طلبات كثيرة جدًا: أعد المحاولة بعد دقيقة.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "الصق رمز Todoist أولًا في الإعدادات > الخدمات.",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "الصق معرّف مشروع Todoist أو رابطه.",
+  "Todoist accepte ton jeton.": "قبل Todoist رمزك.",
+  "Things n'existe que sur Mac.": "Things متوفر على Mac فقط.",
+  "Things n'est pas installé sur ce Mac.": "Things غير مثبّت على جهاز Mac هذا.",
+  "Impossible d'ouvrir Things.": "تعذّر فتح Things.",
+  "Things s'est ouvert sur ta boîte de réception.": "فُتح Things على صندوق الوارد.",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "رمز Todoist هذا غير صالح: انسخه من جديد.",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "الاجتماع > إرسال إلى: أنشئ مهام الاجتماع في Notion أو Todoist أو Things (على Mac). يستقبلها webhook أيضًا، لـ n8n أو Make أو Zapier.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "يرفض Todoist المهمة ($1).",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ أُرسلت المهام إلى $1: $2، وفشل $3.",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ أُرسلت المهام إلى $1: $2.",
+  "^Tâches de la réunion : (.+)$": "مهام الاجتماع: $1",
+});
+
+// call offer (#642)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Appel détecté": "تم رصد مكالمة",
+  "Appel terminé": "انتهت المكالمة",
+  "Appel": "مكالمة",
+  "Appels": "المكالمات",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "اقترح تدوين الملاحظات عند بدء مكالمة (Zoom وTeams وMeet…)",
+});

@@ -1051,6 +1051,11 @@ pub fn print(file: &str, printer: &str) -> Result<(), PrintError> {
     Ok(())
 }
 
+/// The call app whose microphone is open (#642): not yet on this system.
+pub fn call_app() -> Option<String> {
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

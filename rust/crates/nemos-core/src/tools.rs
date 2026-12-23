@@ -194,6 +194,8 @@ pub fn usable(data_dir: &Path) -> Vec<Value> {
         let skip = match ctype {
             "email" => !c.get("ready").and_then(Value::as_bool).unwrap_or(false),
             "notion" => !c.get("tasks").and_then(Value::as_bool).unwrap_or(false),
+            // only for a meeting's tasks, from its Send menu
+            "todoist" | "things" => true,
             _ => !c.get("ready").and_then(Value::as_bool).unwrap_or(false),
         };
         if skip {

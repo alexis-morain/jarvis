@@ -10,7 +10,7 @@ use nemos_core::wake_log::wake_log;
 use serde_json::json;
 use serde_json::Value;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem};
-use tauri::webview::{NewWindowResponse, PermissionKind, PermissionResponse};
+use tauri::webview::{DownloadEvent, NewWindowResponse, PermissionKind, PermissionResponse};
 use tauri::{
     AppHandle, Manager, PhysicalPosition, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     Window, WindowEvent, Wry,
@@ -74,17 +74,23 @@ fn page(app: &AppHandle, path: &str) -> Url {
         .expect("a local address")
 }
 
-fn builder<'a>(
+pub(crate) fn builder<'a>(
     app: &'a AppHandle,
     label: &str,
     path: &str,
 ) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let home = page(app, "/");
+    let own = home.clone();
     let handle = app.clone();
     WebviewWindowBuilder::new(app, label, WebviewUrl::External(page(app, path)))
         .additional_browser_args(BROWSER_ARGS)
         // only Nemos's own page may use the microphone: nothing else is ever loaded in these windows
         .on_navigation(move |url| url.origin() == home.origin() || url.scheme() == "about")
+        // WKWebView cancels every download without a handler; the default place is the Downloads folder
+        .on_download(move |_, event| match event {
+            DownloadEvent::Requested { url, .. } => url.origin() == own.origin(),
+            _ => true,
+        })
         .on_permission_request(|_, kind| match kind {
             PermissionKind::Microphone | PermissionKind::Notifications => PermissionResponse::Allow,
             _ => PermissionResponse::Default,
@@ -110,6 +116,8 @@ pub fn build_main(app: &AppHandle, visible: bool) -> tauri::Result<()> {
         .inner_size(1100.0, 780.0)
         .min_inner_size(720.0, 520.0)
         .visible(visible)
+        // Tauri's own drop handler keeps dropped files from the page (attachments, audio import, #647)
+        .disable_drag_drop_handler()
         // "Nemos · écoute": the taskbar shows it, and a busy Nemos is not minimised
         .on_document_title_changed(|w, title| {
             let _ = w.set_title(&title);
@@ -571,6 +579,11 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
         }
         "assistant" => start_assistant(app),
         "assistant-restore" => open_assistant(app),
+        "print" => {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.print();
+            }
+        }
         "bubble-drag" | "focus-drag" => {
             let label = if cmd == "focus-drag" {
                 "focus-timer"
@@ -584,6 +597,7 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
         "bubble-menu" => {
             let _ = bubble_menu(app);
         }
+        "call-close" | "call-notes" => crate::calls::command(app, cmd),
         _ => crate::hotkeys::command(app, cmd, msg),
     }
 }

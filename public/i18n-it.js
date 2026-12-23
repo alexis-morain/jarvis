@@ -2974,3 +2974,161 @@ Object.assign(I18N_PACKS.it.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Il servizio di trascrizione in diretta rifiuta questo modello. Controlla il modello nelle impostazioni.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Il servizio di trascrizione in diretta non risponde al momento. Controlla la connessione a Internet.",
 });
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Mes agendas": "I miei calendari",
+  "Ajouter un agenda": "Aggiungi un calendario",
+  "Il vient de": "Proviene da",
+  "Google Agenda": "Google Calendar",
+  "Autre (lien .ics)": "Altro (link .ics)",
+  "Nom (facultatif)": "Nome (facoltativo)",
+  "Illisible pour l'instant :": "Illeggibile per ora:",
+  "Retirer cet agenda de Nemos ?": "Rimuovere questo calendario da Nemos?",
+  "lien ICS": "link ICS",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "In Outlook sul web, apri Impostazioni > Calendario > Calendari condivisi.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "In «Pubblica un calendario», scegli il tuo calendario e «Può visualizzare tutti i dettagli», poi «Pubblica».",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "Se «Pubblica un calendario» non compare, l'amministratore della tua azienda l'ha disattivato. Outlook aggiorna questo link in ritardo, a volte di diverse ore.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "In Nextcloud Calendario, apri la condivisione del tuo calendario e crea un link pubblico («Condividi link»).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "Nel menu di quel link, scegli «Copia link di iscrizione».",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "Su icloud.com o in Calendario su iPhone, apri la condivisione del tuo calendario.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "Attiva «Calendario pubblico» e copia il link: inizia con webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "Qualsiasi calendario che fornisce un link iCal (.ics) funziona: copia quel link.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "Incolla il link qui sotto. Resta sul tuo computer e non viene mai più mostrato: non condividerlo con nessuno.",
+  "L'agenda ne répond pas.": "Il calendario non risponde.",
+  "Impossible de joindre l'agenda.": "Impossibile raggiungere il calendario.",
+  "Cet agenda est déjà relié.": "Questo calendario è già collegato.",
+  "Dix agendas au plus.": "Dieci calendari al massimo.",
+  "Agenda introuvable.": "Calendario non trovato.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Collega i tuoi calendari Google, Outlook, Nextcloud o iCloud (link iCal) in Impostazioni > Agenda: i loro appuntamenti compaiono insieme in Riunione.",
+});
+
+Object.assign(I18N_PACKS.it.rules, {
+  "^(\\d+) rendez-vous$": "$1 appuntamenti",
+});
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Test en cours…": "Test in corso…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "L'elenco «In arrivo» di Riunione mostra solo gli appuntamenti di oggi e domani, senza gli eventi «tutto il giorno» (festività, vacanze). Nemos li conosce comunque.",
+});
+
+Object.assign(I18N_PACKS.it.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Link verificato: $1 appuntamenti trovati.",
+});
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Notes en Markdown": "Note in Markdown",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos può anche scrivere ogni nota in un file .md, per esempio in un vault di Obsidian o in una cartella sincronizzata. Quel file è solo una copia: se lo modifichi a mano (in Obsidian o altrove), le tue modifiche vengono sovrascritte al prossimo salvataggio della nota in Nemos. Nemos non rilegge mai quella cartella, e eliminare una nota in Nemos non elimina il suo file .md.",
+  "Écrire aussi mes notes en Markdown dans…": "Scrivi anche le mie note in Markdown in…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Dove deve scrivere Nemos le tue note in Markdown?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ Le tue note verranno scritte anche in questa cartella.",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "I file Markdown non vengono più scritti. Quelli già scritti restano nella loro cartella.",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos non riesce a salvare questa impostazione.",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "Le tue note possono anche essere scritte come file Markdown, per esempio in un vault di Obsidian: Impostazioni > Dati e backup > Note in Markdown.",
+});
+Object.assign(I18N_PACKS.it.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "La cartella scelta non si trova ($1): Nemos scriverà i file Markdown quando sarà di nuovo disponibile.",
+});
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Utiliser Nemos dans d'autres IA": "Usare Nemos in altre IA",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code o un'altra app di IA compatibile con MCP può leggere e cercare nelle tue riunioni (note, sintesi, trascrizioni), in sola lettura, anche quando Nemos è chiuso. Nulla viene condiviso finché non lo aggiungi a una di queste app.",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "In Claude Desktop, apri Impostazioni > Sviluppatore > Modifica configurazione e incolla questo blocco in claude_desktop_config.json (se contiene già «mcpServers», aggiungi solo la voce «nemos»), poi riavvia Claude.",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Per Claude Code, esegui questo comando in un terminale:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "Per un'altra app (Cursor, VS Code…), indica questo programma con l'argomento --mcp:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Ogni lettura fatta da un'altra app compare nella finestra Attività della pagina iniziale, senza il suo contenuto.",
+  "Copie impossible.": "Copia non riuscita.",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Impostazioni > Servizi > Usare Nemos in altre IA: Claude, Cursor o VS Code possono leggere e cercare nelle tue riunioni, anche quando Nemos è chiuso.",
+});
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "Su macOS, apri Nemos una volta dal Finder prima di collegarlo a un'altra IA: altrimenti, al primo avvio da parte di quell'app, macOS controlla il download e lo interrompe dopo qualche secondo.",
+});
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Importer un enregistrement": "Importa una registrazione",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Un file audio (registratore, memo vocale, riunione passata) diventa una nota trascritta. Puoi anche trascinarlo qui.",
+  "Import de l'enregistrement…": "Importazione della registrazione…",
+  "L'import de l'enregistrement a échoué.": "Impossibile importare la registrazione.",
+  "Fichier audio vide ou illisible.": "File audio vuoto o illeggibile.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Questo formato richiede ffmpeg, che non è installato su questo computer. Converti il file in WAV o installa ffmpeg, poi riprova.",
+  "Ce fichier audio n'a pas pu être converti.": "Impossibile convertire questo file audio.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "Impossibile salvare l'audio sul disco.",
+  "Fichier trop gros (500 Mo au plus).": "File troppo grande (500 MB al massimo).",
+  "Locuteur": "Interlocutore",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Riunioni > «Importa una registrazione», oppure trascina un file audio sull'elenco: un memo vocale o una riunione passata diventa una nota trascritta.",
+});
+
+Object.assign(I18N_PACKS.it.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Trascrizione della registrazione: $1 di $2 parti",
+});
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.it.strings, {
+  "Renommer ce locuteur dans toute la note": "Rinomina questo interlocutore in tutta la nota",
+  "Nom du locuteur": "Nome dell'interlocutore",
+  "Revenir à": "Torna a",
+  "Rien à télécharger : la note est vide.": "Niente da scaricare: la nota è vuota.",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "Sottotitoli SRT (.srt)",
+  "Sous-titres WebVTT (.vtt)": "Sottotitoli WebVTT (.vtt)",
+  "PDF (par l'impression)": "PDF (tramite stampa)",
+  "Prévenir les participants": "Avvisa i partecipanti",
+  "À coller dans le chat de la visio": "Da incollare nella chat della videochiamata",
+  "Copier le message": "Copia il messaggio",
+  "Masquer pour cette note": "Nascondi per questa nota",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "Per informazione: prendo appunti di questa riunione con Nemos, che trascrive ciò che viene detto. Ditemi se preferite che non lo faccia.",
+  "✓ Copié": "✓ Copiato",
+  "Copie impossible.": "Impossibile copiare.",
+  "Message aux participants": "Messaggio ai partecipanti",
+  "Le proposer quand j'enregistre une réunion": "Proporlo quando registro una riunione",
+  "Revenir au texte de Nemos": "Torna al testo di Nemos",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "Il messaggio da incollare nella chat della videochiamata quando registri una riunione. Chiedi il consenso dei partecipanti prima di registrare.",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "Riunione > Scarica: la nota in Markdown, in sottotitoli SRT o WebVTT con il nome di ogni interlocutore, o in PDF dalla finestra di stampa.",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "Nella trascrizione di una riunione, clicca su un nome come «Gli altri» per mettere il nome vero, in tutta la nota, nel riepilogo e negli invii.",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "Quando registri una riunione, «Copia il messaggio» ti dà una frase da incollare nella chat della videochiamata per avvisare i partecipanti. Il testo si cambia nelle impostazioni dell'app Riunioni.",
+});
+Object.assign(I18N_PACKS.it.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ Scaricato: $1",
+});
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Tâches des réunions, sur ce Mac": "Attività delle riunioni, su questo Mac",
+  "Par jeton : pour les tâches des réunions": "Con token: per le attività delle riunioni",
+  "Jeton enregistré (caché)": "Token salvato (nascosto)",
+  "Jeton d'API": "Token API",
+  "Boîte de réception": "Posta in arrivo",
+  "Ou avec ton jeton personnel": "Oppure con il tuo token personale",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "Per creare le attività delle tue riunioni in Todoist. Il token si trova in Todoist > Impostazioni > Integrazioni > Sviluppatore.",
+  "Projet (facultatif : son lien ou son identifiant)": "Progetto (facoltativo: il suo link o il suo identificativo)",
+  "Colle d'abord ton jeton Todoist.": "Incolla prima il tuo token Todoist.",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos aggiunge le attività delle tue riunioni alla posta in arrivo di Things, su questo Mac. Nessun account da collegare: la prima volta, Things ti chiede di autorizzare i suoi link.",
+  "Où créer les tâches ?": "Dove creare le attività?",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Impossibile raggiungere Todoist (controlla la connessione).",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist rifiuta questo token: incollalo di nuovo in Impostazioni > Servizi > Todoist.",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist riceve troppe richieste: riprova tra un minuto.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Incolla prima il tuo token Todoist in Impostazioni > Servizi.",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Incolla l'identificativo del progetto Todoist, o il suo link.",
+  "Todoist accepte ton jeton.": "Todoist accetta il tuo token.",
+  "Things n'existe que sur Mac.": "Things esiste solo su Mac.",
+  "Things n'est pas installé sur ce Mac.": "Things non è installato su questo Mac.",
+  "Impossible d'ouvrir Things.": "Impossibile aprire Things.",
+  "Things s'est ouvert sur ta boîte de réception.": "Things si è aperto sulla posta in arrivo.",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "Questo token Todoist non è valido: copialo di nuovo.",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "Riunione > Invia a: crea le attività della riunione in Notion, Todoist o Things (su Mac). Anche un webhook le riceve, per n8n, Make o Zapier.",
+});
+
+Object.assign(I18N_PACKS.it.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist rifiuta l'attività ($1).",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ Attività inviate a $1: $2, $3 non riuscite.",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ Attività inviate a $1: $2.",
+  "^Tâches de la réunion : (.+)$": "Attività della riunione: $1",
+});
+
+// call offer (#642)
+Object.assign(I18N_PACKS.it.strings, {
+  "Appel détecté": "Chiamata rilevata",
+  "Appel terminé": "Chiamata terminata",
+  "Appel": "Chiamata",
+  "Appels": "Chiamate",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Proponi di prendere appunti quando inizia una chiamata (Zoom, Teams, Meet…)",
+});

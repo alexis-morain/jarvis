@@ -139,7 +139,8 @@
     <div id="notes-home" class="notes-home">
       <div class="notes-home-head">
         <h2>Réunions</h2>
-        <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button>
+        <span class="notes-home-actions"><button type="button" id="note-import" class="btn-ghost" title="Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici."><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg><span>Importer un enregistrement</span></button>
+        <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button></span>
       </div>
       <p class="notes-sub">Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.</p>
       <div id="notes-upcoming"></div>
@@ -169,6 +170,15 @@
                 <button type="button" data-copy="all">Tout (synthèse, notes, transcription)</button>
               </div>
             </div>
+            <div class="dl-menu">
+              <button type="button" id="note-download" class="note-icon" title="Télécharger" aria-label="Télécharger" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></button>
+              <div id="dl-pop" class="copy-pop" hidden>
+                <button type="button" data-dl="md">Markdown (.md)</button>
+                <button type="button" data-dl="srt">Sous-titres SRT (.srt)</button>
+                <button type="button" data-dl="vtt">Sous-titres WebVTT (.vtt)</button>
+                <button type="button" data-dl="pdf">PDF (par l'impression)</button>
+              </div>
+            </div>
             <div class="notion-menu">
               <button type="button" id="note-notion" class="note-icon" title="Envoyer vers…" aria-label="Envoyer vers" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></button>
               <div id="notion-pop" class="notion-pop" hidden>
@@ -184,7 +194,7 @@
                 </div>
                 <div id="sv-tasks" hidden>
                   <button type="button" class="np-back np-link">‹ Envoyer vers</button>
-                  <p class="np-title">Créer les tâches dans Notion</p>
+                  <p class="np-title">Créer les tâches</p>
                   <div id="sv-tasks-box"></div>
                 </div>
                 <div id="sv-notion" hidden>
@@ -260,6 +270,7 @@
         <div id="transcript-dots" class="tr-dots" role="status" aria-label="Transcription en cours" hidden><i></i><i></i><i></i></div>
         <p id="transcript-status" class="muted"></p>
       </div>
+      <div id="consent-line" class="consent-line" hidden><span>Prévenir les participants</span> <button type="button" id="consent-copy" class="btn-ghost small" title="À coller dans le chat de la visio">Copier le message</button> <button type="button" id="consent-never" class="link-btn small">Ne plus afficher</button> <button type="button" id="consent-x" class="icon-btn consent-x" title="Masquer pour cette note" aria-label="Masquer pour cette note">×</button></div>
       <p id="rec-msg" class="rec-msg"></p>
       <p id="rec-warn" class="rec-msg" role="status"></p>
       <div id="rec-idle" class="rec-idle" role="alert" hidden><span id="rec-idle-text"></span> <button type="button" id="rec-idle-keep" class="btn-ghost small">Continuer</button></div>
@@ -487,7 +498,7 @@
     </div>
   </div>
 
-  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="meeting-send" hidden></div><div id="app-model-editor"></div></div></div>
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="meeting-consent" hidden></div><div id="meeting-send" hidden></div><div id="app-model-editor"></div></div></div>
 
   <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
   <div id="code-settings" class="modal" hidden>
@@ -898,24 +909,71 @@
       <div id="set-ai"></div>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
-      <h3>Agenda Google</h3>
+      <h3>Mes agendas</h3>
       <p id="agenda-state" class="muted"></p>
-      <ol>
+      <ul id="agenda-list" class="agenda-list"></ul>
+      <h3>Ajouter un agenda</h3>
+      <div class="row">
+        <label for="agenda-kind">Il vient de</label>
+        <select id="agenda-kind">
+          <option value="google">Google Agenda</option>
+          <option value="outlook">Outlook</option>
+          <option value="nextcloud">Nextcloud</option>
+          <option value="icloud">iCloud</option>
+          <option value="other">Autre (lien .ics)</option>
+        </select>
+      </div>
+      <ol data-agenda-help="google">
         <li>Ouvre <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener">les paramètres de Google Agenda</a>.</li>
         <li>À gauche, sous « Paramètres de mes agendas », clique sur ton agenda.</li>
         <li>Descends jusqu'à « Intégrer l'agenda » et copie l'<strong>Adresse secrète au format iCal</strong>.</li>
-        <li>Colle-la ci-dessous. Elle reste sur ton PC : ne la partage avec personne.</li>
       </ol>
+      <ol data-agenda-help="outlook" hidden>
+        <li>Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.</li>
+        <li>Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».</li>
+        <li>Copie le <strong>lien ICS</strong>.</li>
+        <li>Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.</li>
+      </ol>
+      <ol data-agenda-help="nextcloud" hidden>
+        <li>Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).</li>
+        <li>Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».</li>
+      </ol>
+      <ol data-agenda-help="icloud" hidden>
+        <li>Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.</li>
+        <li>Active « Agenda public » et copie le lien : il commence par webcal://.</li>
+      </ol>
+      <ol data-agenda-help="other" hidden>
+        <li>Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.</li>
+      </ol>
+      <p class="muted">Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.</p>
       <form id="agenda-form" class="row" autocomplete="off">
+        <input id="agenda-name" type="text" maxlength="60" placeholder="Nom (facultatif)" />
         <input id="agenda-input" type="password" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" />
-        <button type="submit" class="pill-btn primary">Enregistrer</button>
+        <button type="submit" class="pill-btn primary">Ajouter</button>
       </form>
       <p id="agenda-msg" class="warn"></p>
-      <button type="button" id="agenda-remove" class="link-btn danger-link" hidden>Retirer l'agenda</button>
+      <p class="muted">La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.</p>
 
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
       <div id="services"></div>
+      <div id="mcp-share" class="mcp-share">
+        <h3>Utiliser Nemos dans d'autres IA</h3>
+        <p class="muted">Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.</p>
+        <p id="mcp-share-mac" class="muted small" hidden>Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.</p>
+        <h4>Claude Desktop</h4>
+        <p class="muted small">Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.</p>
+        <pre id="mcp-share-desktop" class="mcp-share-code" data-noi18n></pre>
+        <button type="button" class="pill-btn" data-copy-from="mcp-share-desktop">Copier</button>
+        <h4>Claude Code</h4>
+        <p class="muted small">Pour Claude Code, lance cette commande dans un terminal :</p>
+        <pre id="mcp-share-cli" class="mcp-share-code" data-noi18n></pre>
+        <button type="button" class="pill-btn" data-copy-from="mcp-share-cli">Copier</button>
+        <p class="muted small">Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :</p>
+        <pre id="mcp-share-path" class="mcp-share-code" data-noi18n></pre>
+        <p class="muted small">Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.</p>
+        <p id="mcp-share-msg" class="ok-msg"></p>
+      </div>
       </section>
       <section class="set-sec" data-sec="harnais" hidden>
       <h3>Dossier des skills et agents des outils de code</h3>
@@ -956,6 +1014,16 @@
       </div>
       <p id="notes-dir-msg" class="ok-msg"></p>
 
+      <h3>Notes en Markdown</h3>
+      <p class="muted">Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.</p>
+      <label class="check-row"><input type="checkbox" id="md-dir-on" /> <span>Écrire aussi mes notes en Markdown dans…</span></label>
+      <div class="row" id="md-dir-row" hidden>
+        <input type="text" id="md-dir" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
+        <button type="button" id="md-dir-pick" class="pill-btn">Parcourir…</button>
+        <button type="button" id="md-dir-save" class="pill-btn primary">Utiliser ce dossier</button>
+      </div>
+      <p id="md-dir-msg" class="ok-msg"></p>
+
       <h3>Espace disque</h3>
       <p class="muted">Ce que Nemos enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.</p>
       <div class="row">
@@ -988,6 +1056,9 @@
       </div>
       <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
       <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
+
+      <h3 class="mac-only">Appels</h3>
+      <label class="check-row mac-only"><input type="checkbox" id="call-detect" checked /> <span>Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)</span></label>
 
       <h3>Assistant</h3>
       <label class="check-row"><input type="checkbox" id="mood-check" /> <span>La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)</span></label>
@@ -1086,7 +1157,11 @@
   <script src="/turn-ui.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
+  <script src="/note-export.js"></script>
   <script src="/notes.js"></script>
+  <script src="/agenda-ui.js"></script>
+  <script src="/notes-import.js"></script>
+  <script src="/meeting-consent.js"></script>
   <script src="/home.js"></script>
   <script src="/code.js"></script>
   <script src="/focus-ui.js"></script>
@@ -1105,12 +1180,14 @@
   <script src="/memory-ui.js"></script>
   <script src="/learning-ui.js"></script>
 <script src="/notify-ui.js"></script>
+<script src="/call-detect-ui.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>
   <script src="/harnais-ui.js"></script>
   <script src="/service-logos.js"></script>
   <script src="/services-catalog.js"></script>
   <script src="/connectors.js"></script>
+  <script src="/mcp-share.js"></script>
   <script src="/meeting-send.js"></script>
   <script src="/rich-select.js"></script>
 

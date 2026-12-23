@@ -3100,3 +3100,161 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Mes agendas": "マイカレンダー",
+  "Ajouter un agenda": "カレンダーを追加",
+  "Il vient de": "取得元",
+  "Google Agenda": "Google カレンダー",
+  "Autre (lien .ics)": "その他（.ics リンク）",
+  "Nom (facultatif)": "名前（任意）",
+  "Illisible pour l'instant :": "現在読み取れません：",
+  "Retirer cet agenda de Nemos ?": "このカレンダーを Nemos から削除しますか？",
+  "lien ICS": "ICS リンク",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "Web 版 Outlook で、設定 > 予定表 > 共有予定表 を開きます。",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "「予定表を公開する」で予定表と「すべての詳細を表示可能」を選び、「公開」を押します。",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "「予定表を公開する」がない場合は、会社の管理者が無効にしています。Outlook はこのリンクを遅れて更新し、数時間かかることもあります。",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "Nextcloud カレンダーでカレンダーの共有を開き、公開リンクを作成します（「リンクを共有」）。",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "そのリンクのメニューで「購読リンクをコピー」を選びます。",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "icloud.com または iPhone のカレンダーで、カレンダーの共有を開きます。",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "「公開カレンダー」をオンにしてリンクをコピーします。リンクは webcal:// で始まります。",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "iCal（.ics）リンクを出せるカレンダーなら使えます。そのリンクをコピーしてください。",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "下にリンクを貼り付けてください。リンクはこのコンピューターにだけ保存され、二度と表示されません。誰とも共有しないでください。",
+  "L'agenda ne répond pas.": "カレンダーが応答しません。",
+  "Impossible de joindre l'agenda.": "カレンダーに接続できません。",
+  "Cet agenda est déjà relié.": "このカレンダーはすでに連携済みです。",
+  "Dix agendas au plus.": "カレンダーは最大 10 個までです。",
+  "Agenda introuvable.": "カレンダーが見つかりません。",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "設定 > カレンダー で Google、Outlook、Nextcloud、iCloud のカレンダー（iCal リンク）を連携すると、予定が「会議」にまとめて表示されます。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^(\\d+) rendez-vous$": "予定 $1 件",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Test en cours…": "テスト中…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "「会議」の「今後の予定」には今日と明日の予定だけが表示され、終日の予定（祝日、休暇）は含まれません。Nemos はそれらも把握しています。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "リンクを確認しました：予定が $1 件見つかりました。",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Notes en Markdown": "Markdown のメモ",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos は各メモを .md ファイルにも書き出せます。たとえば Obsidian の保管庫や同期フォルダーです。このファイルはコピーにすぎません。手で編集すると（Obsidian などで）、次に Nemos でメモが保存されたときに変更は上書きされます。Nemos はこのフォルダーを読み戻すことはなく、Nemos でメモを削除しても .md ファイルは削除されません。",
+  "Écrire aussi mes notes en Markdown dans…": "メモを Markdown でも書き出す先…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Nemos はメモの Markdown をどこに書き出しますか？",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ メモはこのフォルダーにも書き出されます。",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown ファイルは書き出されなくなりました。書き出し済みのファイルはそのフォルダーに残ります。",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos はこの設定を保存できません。",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "メモは Markdown ファイルとしても書き出せます。たとえば Obsidian の保管庫へ：設定 > データとバックアップ > Markdown のメモ。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "選んだフォルダーが見つかりません（$1）：フォルダーが戻ったら Nemos が Markdown ファイルを書き出します。",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Utiliser Nemos dans d'autres IA": "他のAIでNemosを使う",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude、Cursor、VS Code、またはMCP対応の他のAIアプリから、会議（メモ、要約、文字起こし）を読み取り専用で閲覧・検索できます。Nemosを閉じていても使えます。これらのアプリに追加するまで、何も共有されません。",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "Claude Desktopで 設定 > 開発者 > 構成を編集 を開き、このブロックを claude_desktop_config.json に貼り付けてください（すでに「mcpServers」がある場合は「nemos」の項目だけを追加）。その後Claudeを再起動します。",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Claude Codeの場合は、ターミナルでこのコマンドを実行してください：",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "他のアプリ（Cursor、VS Code…）では、このプログラムを引数 --mcp 付きで指定してください：",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "他のアプリによる読み取りは、ホームの「アクティビティ」ウィンドウに内容なしで表示されます。",
+  "Copie impossible.": "コピーできませんでした。",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "設定 > サービス > 他のAIでNemosを使う：Claude、Cursor、VS Codeから会議を閲覧・検索できます。Nemosを閉じていても使えます。",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "macOSでは、他のAIにつなぐ前にFinderからNemosを一度開いてください。そうしないと、そのアプリが初めて起動したときにmacOSがダウンロードを確認し、数秒後に停止させます。",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Importer un enregistrement": "録音を読み込む",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "音声ファイル(ボイスレコーダー、ボイスメモ、過去の会議)が文字起こし付きのメモになります。ここにドラッグすることもできます。",
+  "Import de l'enregistrement…": "録音を読み込んでいます…",
+  "L'import de l'enregistrement a échoué.": "録音を読み込めませんでした。",
+  "Fichier audio vide ou illisible.": "音声ファイルが空か、読み取れません。",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "この形式には ffmpeg が必要ですが、このコンピューターにはインストールされていません。ファイルを WAV に変換するか ffmpeg をインストールして、もう一度お試しください。",
+  "Ce fichier audio n'a pas pu être converti.": "この音声ファイルを変換できませんでした。",
+  "L'audio n'a pas pu être enregistré sur le disque.": "音声をディスクに保存できませんでした。",
+  "Fichier trop gros (500 Mo au plus).": "ファイルが大きすぎます(最大 500 MB)。",
+  "Locuteur": "話者",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "会議 >「録音を読み込む」、または音声ファイルを一覧にドラッグ:ボイスメモや過去の会議が文字起こし付きのメモになります。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "録音の文字起こし:$2 区間中 $1",
+});
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.ja.strings, {
+  "Renommer ce locuteur dans toute la note": "このノート全体で話者の名前を変更",
+  "Nom du locuteur": "話者の名前",
+  "Revenir à": "元に戻す：",
+  "Rien à télécharger : la note est vide.": "ダウンロードするものがありません：ノートが空です。",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT 字幕 (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT 字幕 (.vtt)",
+  "PDF (par l'impression)": "PDF（印刷から）",
+  "Prévenir les participants": "参加者に知らせる",
+  "À coller dans le chat de la visio": "ビデオ会議のチャットに貼り付ける",
+  "Copier le message": "メッセージをコピー",
+  "Masquer pour cette note": "このノートでは非表示",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "お知らせ：この会議のメモを Nemos で取っています。発言は文字起こしされます。ご希望でなければお知らせください。",
+  "✓ Copié": "✓ コピーしました",
+  "Copie impossible.": "コピーできません。",
+  "Message aux participants": "参加者へのメッセージ",
+  "Le proposer quand j'enregistre une réunion": "会議を録音するときに表示する",
+  "Revenir au texte de Nemos": "Nemos の文に戻す",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "会議を録音するときにビデオ会議のチャットに貼り付けるメッセージです。録音の前に参加者の同意を得てください。",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "会議 > ダウンロード：ノートを Markdown、話者名付きの SRT または WebVTT 字幕、または印刷画面から PDF で保存できます。",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "会議の文字起こしで「他の人」などの名前をクリックすると、本当の名前に変えられます。ノート、要約、送信内容すべてに反映されます。",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "会議を録音するとき、「メッセージをコピー」でビデオ会議のチャットに貼る一文が得られ、参加者に知らせられます。文面は「会議」アプリの設定で変更できます。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ ダウンロードしました：$1",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Tâches des réunions, sur ce Mac": "会議のタスク（この Mac で）",
+  "Par jeton : pour les tâches des réunions": "トークンで接続：会議のタスク用",
+  "Jeton enregistré (caché)": "トークンは保存済み（非表示）",
+  "Jeton d'API": "API トークン",
+  "Boîte de réception": "受信箱",
+  "Ou avec ton jeton personnel": "または個人用トークンで",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "会議のタスクを Todoist に作成するためのものです。トークンは Todoist > 設定 > 連携機能 > 開発者 にあります。",
+  "Projet (facultatif : son lien ou son identifiant)": "プロジェクト（任意：リンクまたは ID）",
+  "Colle d'abord ton jeton Todoist.": "先に Todoist のトークンを貼り付けてください。",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos は会議のタスクを、この Mac の Things の受信箱に追加します。アカウントの連携は不要です。初回は Things がリンクの許可を求めます。",
+  "Où créer les tâches ?": "タスクをどこに作成しますか？",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Todoist に接続できません（接続を確認してください）。",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist がこのトークンを拒否しました。設定 > サービス > Todoist でもう一度貼り付けてください。",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist へのリクエストが多すぎます。1 分後にもう一度お試しください。",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "先に 設定 > サービス で Todoist のトークンを貼り付けてください。",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Todoist プロジェクトの ID またはリンクを貼り付けてください。",
+  "Todoist accepte ton jeton.": "Todoist はトークンを受け付けました。",
+  "Things n'existe que sur Mac.": "Things は Mac 専用です。",
+  "Things n'est pas installé sur ce Mac.": "この Mac には Things がインストールされていません。",
+  "Impossible d'ouvrir Things.": "Things を開けませんでした。",
+  "Things s'est ouvert sur ta boîte de réception.": "Things が受信箱を開きました。",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "この Todoist トークンは無効です。もう一度コピーしてください。",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "会議 > 送信先：会議のタスクを Notion、Todoist、Things（Mac）に作成できます。Webhook にも届くので、n8n、Make、Zapier で使えます。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist がタスクを拒否しました（$1）。",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ $1 にタスクを送信しました：$2 件、失敗 $3 件。",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ $1 にタスクを送信しました：$2 件。",
+  "^Tâches de la réunion : (.+)$": "会議のタスク：$1",
+});
+
+// call offer (#642)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Appel détecté": "通話を検出しました",
+  "Appel terminé": "通話が終了しました",
+  "Appel": "通話",
+  "Appels": "通話",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通話が始まったらメモを取るか尋ねる（Zoom、Teams、Meet…）",
+});

@@ -3100,3 +3100,161 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "লাইভ ট্রান্সক্রিপশন সেবা এই মডেলটি প্রত্যাখ্যান করছে। সেটিংসে মডেলটি যাচাই করো।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "লাইভ ট্রান্সক্রিপশন সেবা এই মুহূর্তে সাড়া দিচ্ছে না। তোমার ইন্টারনেট সংযোগ যাচাই করো।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Mes agendas": "আমার ক্যালেন্ডার",
+  "Ajouter un agenda": "ক্যালেন্ডার যোগ করুন",
+  "Il vient de": "এটি কোথা থেকে",
+  "Google Agenda": "Google ক্যালেন্ডার",
+  "Autre (lien .ics)": "অন্য (.ics লিংক)",
+  "Nom (facultatif)": "নাম (ঐচ্ছিক)",
+  "Illisible pour l'instant :": "এখন পড়া যাচ্ছে না:",
+  "Retirer cet agenda de Nemos ?": "এই ক্যালেন্ডারটি Nemos থেকে সরাবেন?",
+  "lien ICS": "ICS লিংক",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "ওয়েবে Outlook-এ সেটিংস > ক্যালেন্ডার > শেয়ার করা ক্যালেন্ডার খুলুন।",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "“ক্যালেন্ডার প্রকাশ করুন”-এর নিচে আপনার ক্যালেন্ডার আর “সব বিবরণ দেখতে পারবে” বেছে নিন, তারপর “প্রকাশ করুন”।",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "“ক্যালেন্ডার প্রকাশ করুন” না দেখালে আপনার প্রতিষ্ঠানের অ্যাডমিন এটি বন্ধ রেখেছেন। Outlook এই লিংক দেরিতে হালনাগাদ করে, কখনো কয়েক ঘণ্টা পরে।",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "Nextcloud ক্যালেন্ডারে আপনার ক্যালেন্ডারের শেয়ারিং খুলে একটি পাবলিক লিংক তৈরি করুন (“লিংক শেয়ার করুন”)।",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "সেই লিংকের মেনু থেকে “সাবস্ক্রিপশন লিংক কপি করুন” বেছে নিন।",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "icloud.com-এ বা iPhone-এর ক্যালেন্ডারে আপনার ক্যালেন্ডারের শেয়ারিং খুলুন।",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "“পাবলিক ক্যালেন্ডার” চালু করে লিংকটি কপি করুন: এটি webcal:// দিয়ে শুরু হয়।",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "যে কোনো ক্যালেন্ডার যা iCal (.ics) লিংক দেয়, তা চলবে: সেই লিংকটি কপি করুন।",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "নিচে লিংকটি পেস্ট করুন। এটি আপনার কম্পিউটারেই থাকে এবং আর কখনো দেখানো হয় না: কাউকে দেবেন না।",
+  "L'agenda ne répond pas.": "ক্যালেন্ডার সাড়া দিচ্ছে না।",
+  "Impossible de joindre l'agenda.": "ক্যালেন্ডারে পৌঁছানো যাচ্ছে না।",
+  "Cet agenda est déjà relié.": "এই ক্যালেন্ডারটি আগেই যুক্ত আছে।",
+  "Dix agendas au plus.": "সর্বোচ্চ দশটি ক্যালেন্ডার।",
+  "Agenda introuvable.": "ক্যালেন্ডার পাওয়া যায়নি।",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "সেটিংস > ক্যালেন্ডার-এ আপনার Google, Outlook, Nextcloud বা iCloud ক্যালেন্ডার (iCal লিংক) যুক্ত করুন: তাদের অ্যাপয়েন্টমেন্ট মিটিং-এ একসাথে দেখা যায়।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^(\\d+) rendez-vous$": "$1টি অ্যাপয়েন্টমেন্ট",
+});
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Test en cours…": "পরীক্ষা চলছে…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "মিটিং-এর “আসন্ন” তালিকায় শুধু আজ ও আগামীকালের অ্যাপয়েন্টমেন্ট দেখায়, “সারাদিনের” ইভেন্ট (ছুটির দিন, অবকাশ) ছাড়া। Nemos তবুও সেগুলো জানে।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "লিংক যাচাই হয়েছে: $1টি অ্যাপয়েন্টমেন্ট পাওয়া গেছে।",
+});
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Notes en Markdown": "Markdown-এ নোট",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos প্রতিটি নোট একটি .md ফাইলেও লিখতে পারে, যেমন Obsidian ভল্ট বা সিঙ্ক করা ফোল্ডারে। এই ফাইলটি শুধু একটি কপি: তুমি হাতে বদলালে (Obsidian-এ বা অন্য কোথাও), Nemos-এ নোটটি পরের বার সংরক্ষণের সময় তোমার বদল মুছে যাবে। Nemos কখনো সেই ফোল্ডার আবার পড়ে না, আর Nemos-এ নোট মুছলে তার .md ফাইল মোছে না।",
+  "Écrire aussi mes notes en Markdown dans…": "আমার নোটগুলো Markdown-এও লিখো এখানে…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Nemos তোমার Markdown নোট কোথায় লিখবে?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ তোমার নোটগুলো এই ফোল্ডারেও লেখা হবে।",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown ফাইল আর লেখা হচ্ছে না। আগে লেখা ফাইলগুলো তাদের ফোল্ডারেই থাকবে।",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos এই সেটিং সংরক্ষণ করতে পারছে না।",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "তোমার নোটগুলো Markdown ফাইল হিসেবেও লেখা যায়, যেমন Obsidian ভল্টে: সেটিংস > ডেটা ও ব্যাকআপ > Markdown-এ নোট।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "বেছে নেওয়া ফোল্ডারটি পাওয়া যাচ্ছে না ($1): ফোল্ডারটি ফিরে এলে Nemos Markdown ফাইল লিখবে।",
+});
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Utiliser Nemos dans d'autres IA": "অন্য AI-তে Nemos ব্যবহার করো",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code বা MCP-সমর্থিত অন্য কোনো AI অ্যাপ তোমার মিটিং (নোট, সারাংশ, ট্রান্সক্রিপ্ট) পড়তে ও খুঁজতে পারে, শুধু পড়ার জন্য, Nemos বন্ধ থাকলেও। এই অ্যাপগুলোর কোনোটিতে যোগ না করা পর্যন্ত কিছুই শেয়ার হয় না।",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "Claude Desktop-এ সেটিংস > ডেভেলপার > কনফিগ সম্পাদনা খোলো এবং এই ব্লকটি claude_desktop_config.json-এ পেস্ট করো (যদি আগে থেকেই “mcpServers” থাকে, শুধু “nemos” এন্ট্রিটি যোগ করো), তারপর Claude আবার চালু করো।",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Claude Code-এর জন্য, টার্মিনালে এই কমান্ডটি চালাও:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "অন্য অ্যাপের জন্য (Cursor, VS Code…), এই প্রোগ্রামটি --mcp আর্গুমেন্টসহ দাও:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "অন্য অ্যাপের প্রতিটি পড়া হোম পেজের কার্যকলাপ উইন্ডোতে দেখা যায়, বিষয়বস্তু ছাড়া।",
+  "Copie impossible.": "কপি করা যায়নি।",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "সেটিংস > পরিষেবা > অন্য AI-তে Nemos ব্যবহার করো: Claude, Cursor বা VS Code তোমার মিটিং পড়তে ও খুঁজতে পারে, Nemos বন্ধ থাকলেও।",
+});
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "macOS-এ, Nemos-কে অন্য AI-এর সঙ্গে যুক্ত করার আগে একবার Finder থেকে খোলো: নাহলে সেই অ্যাপ প্রথমবার চালু করলে macOS ডাউনলোডটি যাচাই করে এবং কয়েক সেকেন্ড পরে সেটি বন্ধ করে দেয়।",
+});
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Importer un enregistrement": "একটি রেকর্ডিং ইমপোর্ট করো",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "একটি অডিও ফাইল (ভয়েস রেকর্ডার, ভয়েস মেমো, আগের মিটিং) লিখিত নোটে পরিণত হয়। চাইলে এখানে টেনেও আনতে পারো।",
+  "Import de l'enregistrement…": "রেকর্ডিং ইমপোর্ট হচ্ছে…",
+  "L'import de l'enregistrement a échoué.": "রেকর্ডিংটি ইমপোর্ট করা যায়নি।",
+  "Fichier audio vide ou illisible.": "অডিও ফাইলটি খালি বা পড়া যাচ্ছে না।",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "এই ফরম্যাটের জন্য ffmpeg লাগে, যা এই কম্পিউটারে ইনস্টল করা নেই। ফাইলটি WAV-এ রূপান্তর করো বা ffmpeg ইনস্টল করো, তারপর আবার চেষ্টা করো।",
+  "Ce fichier audio n'a pas pu être converti.": "এই অডিও ফাইলটি রূপান্তর করা যায়নি।",
+  "L'audio n'a pas pu être enregistré sur le disque.": "অডিওটি ডিস্কে সংরক্ষণ করা যায়নি।",
+  "Fichier trop gros (500 Mo au plus).": "ফাইলটি খুব বড় (সর্বোচ্চ 500 MB)।",
+  "Locuteur": "বক্তা",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "মিটিং > «একটি রেকর্ডিং ইমপোর্ট করো», অথবা তালিকায় একটি অডিও ফাইল টেনে আনো: একটি ভয়েস মেমো বা আগের মিটিং লিখিত নোটে পরিণত হয়।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "রেকর্ডিং লিখিত হচ্ছে: $2টির মধ্যে $1টি অংশ",
+});
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.bn.strings, {
+  "Renommer ce locuteur dans toute la note": "পুরো নোটে এই বক্তার নাম বদলান",
+  "Nom du locuteur": "বক্তার নাম",
+  "Revenir à": "ফিরে যান",
+  "Rien à télécharger : la note est vide.": "ডাউনলোড করার কিছু নেই: নোট খালি।",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT সাবটাইটেল (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT সাবটাইটেল (.vtt)",
+  "PDF (par l'impression)": "PDF (প্রিন্টের মাধ্যমে)",
+  "Prévenir les participants": "অংশগ্রহণকারীদের জানান",
+  "À coller dans le chat de la visio": "ভিডিও কলের চ্যাটে পেস্ট করার জন্য",
+  "Copier le message": "বার্তা কপি করুন",
+  "Masquer pour cette note": "এই নোটের জন্য লুকান",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "জানিয়ে রাখি: আমি Nemos দিয়ে এই মিটিংয়ের নোট নিচ্ছি, যা বলা কথা লিখে নেয়। আপনারা না চাইলে আমাকে বলুন।",
+  "✓ Copié": "✓ কপি হয়েছে",
+  "Copie impossible.": "কপি করা গেল না।",
+  "Message aux participants": "অংশগ্রহণকারীদের বার্তা",
+  "Le proposer quand j'enregistre une réunion": "মিটিং রেকর্ড করার সময় প্রস্তাব করুন",
+  "Revenir au texte de Nemos": "Nemos-এর লেখায় ফিরে যান",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "মিটিং রেকর্ড করার সময় ভিডিও কলের চ্যাটে পেস্ট করার বার্তা। রেকর্ড করার আগে অংশগ্রহণকারীদের সম্মতি নিন।",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "মিটিং > ডাউনলোড: নোটটি Markdown-এ, প্রত্যেক বক্তার নামসহ SRT বা WebVTT সাবটাইটেলে, বা প্রিন্ট উইন্ডো থেকে PDF-এ।",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "মিটিংয়ের ট্রান্সক্রিপ্টে «অন্যরা»-র মতো নামে ক্লিক করে আসল নাম বসান, পুরো নোট, সারাংশ আর পাঠানো সবকিছুতে।",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "মিটিং রেকর্ড করার সময় «বার্তা কপি করুন» আপনাকে ভিডিও কলের চ্যাটে পেস্ট করার একটি বাক্য দেয়, যাতে অংশগ্রহণকারীরা জানেন। লেখাটি মিটিং অ্যাপের সেটিংসে বদলান।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ ডাউনলোড হয়েছে: $1",
+});
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Tâches des réunions, sur ce Mac": "মিটিংয়ের কাজ, এই Mac-এ",
+  "Par jeton : pour les tâches des réunions": "টোকেন দিয়ে: মিটিংয়ের কাজের জন্য",
+  "Jeton enregistré (caché)": "টোকেন সংরক্ষিত (লুকানো)",
+  "Jeton d'API": "API টোকেন",
+  "Boîte de réception": "ইনবক্স",
+  "Ou avec ton jeton personnel": "অথবা আপনার ব্যক্তিগত টোকেন দিয়ে",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "আপনার মিটিংয়ের কাজ Todoist-এ তৈরি করতে। টোকেন আছে Todoist > সেটিংস > ইন্টিগ্রেশন > ডেভেলপার-এ।",
+  "Projet (facultatif : son lien ou son identifiant)": "প্রজেক্ট (ঐচ্ছিক: এর লিংক বা আইডি)",
+  "Colle d'abord ton jeton Todoist.": "আগে আপনার Todoist টোকেন পেস্ট করুন।",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos আপনার মিটিংয়ের কাজ এই Mac-এ Things-এর ইনবক্সে যোগ করে। কোনো অ্যাকাউন্ট যুক্ত করতে হয় না: প্রথমবার Things তার লিংকের অনুমতি চায়।",
+  "Où créer les tâches ?": "কাজগুলো কোথায় তৈরি হবে?",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Todoist-এ পৌঁছানো যাচ্ছে না (সংযোগ পরীক্ষা করুন)।",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist এই টোকেন প্রত্যাখ্যান করছে: সেটিংস > সার্ভিস > Todoist-এ আবার পেস্ট করুন।",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist অনেক বেশি অনুরোধ পাচ্ছে: এক মিনিট পরে আবার চেষ্টা করুন।",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "আগে সেটিংস > সার্ভিস-এ আপনার Todoist টোকেন পেস্ট করুন।",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Todoist প্রজেক্টের আইডি বা তার লিংক পেস্ট করুন।",
+  "Todoist accepte ton jeton.": "Todoist আপনার টোকেন গ্রহণ করেছে।",
+  "Things n'existe que sur Mac.": "Things শুধু Mac-এ আছে।",
+  "Things n'est pas installé sur ce Mac.": "এই Mac-এ Things ইনস্টল করা নেই।",
+  "Impossible d'ouvrir Things.": "Things খোলা গেল না।",
+  "Things s'est ouvert sur ta boîte de réception.": "Things আপনার ইনবক্সে খুলেছে।",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "এই Todoist টোকেনটি বৈধ নয়: আবার কপি করুন।",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "মিটিং > পাঠান: মিটিংয়ের কাজ Notion, Todoist বা Things (Mac-এ) তৈরি করুন। একটি webhook-ও এগুলো পায়, n8n, Make বা Zapier-এর জন্য।",
+});
+
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist কাজটি প্রত্যাখ্যান করেছে ($1)।",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ কাজ $1-এ পাঠানো হয়েছে: $2, ব্যর্থ $3।",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ কাজ $1-এ পাঠানো হয়েছে: $2।",
+  "^Tâches de la réunion : (.+)$": "মিটিংয়ের কাজ: $1",
+});
+
+// call offer (#642)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Appel détecté": "কল শনাক্ত হয়েছে",
+  "Appel terminé": "কল শেষ হয়েছে",
+  "Appel": "কল",
+  "Appels": "কল",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "কল শুরু হলে নোট নেওয়ার প্রস্তাব দাও (Zoom, Teams, Meet…)",
+});

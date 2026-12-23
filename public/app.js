@@ -2055,7 +2055,7 @@ function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
   // every section: the menu leads from one to the other, whatever the one it was opened on
-  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder();
+  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadNotesMarkdown();
   if (window.loadConnectors) window.loadConnectors();
   if (window.loadNotify) window.loadNotify();   // phone notifications (#524): the ntfy state may have changed
   showSetupSection(section || localStorage.getItem("nemos.setupSection") || "profil");
@@ -2263,6 +2263,46 @@ $("notes-dir-pick").addEventListener("click", async () => {
     if (r.dir) { $("notes-dir").value = r.dir; saveNotesFolder(r.dir); }
   } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 });
+// a Markdown copy of each note in a folder of the user's (Obsidian, Logseq, a synced folder)
+function showNotesMarkdown(r, text, warn) {
+  $("md-dir-on").checked = !!r.dir;
+  $("md-dir-row").hidden = !r.dir;
+  $("md-dir").value = r.dir || "";
+  const msg = $("md-dir-msg");
+  msg.className = warn || r.missing ? "warn" : "ok-msg";
+  msg.textContent = text || (r.missing ? "Le dossier choisi est introuvable (" + r.dir + ") : Nemos écrira les fichiers Markdown quand il sera de retour." : "");
+}
+async function loadNotesMarkdown() {
+  try { showNotesMarkdown(await (await fetch("/api/notes-markdown")).json()); } catch (_) {}
+}
+async function saveNotesMarkdown(dir) {
+  const msg = $("md-dir-msg");
+  try {
+    const r = await (await fetch("/api/notes-markdown", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir }) })).json();
+    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
+    showNotesMarkdown(r, dir ? "✓ Tes notes seront aussi écrites dans ce dossier." : "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.");
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
+}
+$("md-dir-on").addEventListener("change", () => {
+  if ($("md-dir-on").checked) { $("md-dir-row").hidden = false; $("md-dir").focus(); return; }
+  $("md-dir-row").hidden = true;
+  saveNotesMarkdown("");
+});
+$("md-dir-save").addEventListener("click", () => {
+  const dir = $("md-dir").value.trim();
+  if (!dir) { $("md-dir-msg").className = "warn"; $("md-dir-msg").textContent = "Choisis d'abord un dossier."; return; }
+  saveNotesMarkdown(dir);
+});
+$("md-dir-pick").addEventListener("click", async () => {
+  const msg = $("md-dir-msg");
+  msg.className = "ok-msg"; msg.textContent = "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…";
+  try {
+    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Nemos doit-il écrire tes notes en Markdown ?"), start: $("md-dir").value.trim() }) })).json();
+    if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("md-dir").focus(); return; }
+    msg.textContent = "";
+    if (r.dir) { $("md-dir").value = r.dir; saveNotesMarkdown(r.dir); }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
+});
 // language: kept by the engine (for answers and notes) and in this browser (for the interface)
 async function loadLanguage() {
   try {
@@ -2330,41 +2370,10 @@ $("meeting-dismiss").addEventListener("click", () => {
   checkMeetingStart();
 });
 
+// Settings > Agenda: the list and the add form live in agenda-ui.js.
 function refreshAgendaState() {
-  const st = $("agenda-state");
-  if (!agendaData.configured) { st.textContent = "Aucun agenda relié pour l'instant."; $("agenda-remove").hidden = true; return; }
-  $("agenda-remove").hidden = false;
-  st.textContent = agendaData.error
-    ? "Agenda relié, mais illisible pour l'instant : " + agendaData.error
-    : `Agenda relié : ${agendaData.events.length} rendez-vous sur les 15 prochains jours. Nemos peut répondre à tes questions sur ton agenda.`;
+  if (window.renderAgendaSettings) window.renderAgendaSettings(agendaData);
 }
-
-$("agenda-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const url = $("agenda-input").value.trim();
-  if (!url) return;
-  $("agenda-msg").textContent = "Lecture de l'agenda…";
-  try {
-    const r = await (await fetch("/api/agenda/url", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-      signal: AbortSignal.timeout(30000),
-    })).json();
-    if (r.ok) {
-      $("agenda-input").value = "";
-      $("agenda-msg").textContent = "";
-      await loadAgenda();
-    } else $("agenda-msg").textContent = r.error || "Impossible de lire cet agenda.";
-  } catch (_) {
-    $("agenda-msg").textContent = "Impossible de joindre le moteur de Nemos.";
-  }
-});
-$("agenda-remove").addEventListener("click", async () => {
-  if (!confirm("Retirer l'agenda de Nemos ?")) return;
-  await fetch("/api/agenda/url", { method: "DELETE" }).catch(() => {});
-  await loadAgenda();
-});
 
 loadAgenda();
 setInterval(() => loadAgenda(), 60000);

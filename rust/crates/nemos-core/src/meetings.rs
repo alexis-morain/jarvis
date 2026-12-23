@@ -206,6 +206,7 @@ fn write_note(data_dir: &Path, m: &Value) {
             let _ = std::fs::rename(&tmp, &file);
         }
     }
+    crate::notes_markdown::export(data_dir, &d, m);
 }
 
 /// Chunks whose audio is kept but not transcribed yet.

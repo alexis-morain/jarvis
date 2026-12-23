@@ -3100,3 +3100,161 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Mes agendas": "Мои календари",
+  "Ajouter un agenda": "Добавить календарь",
+  "Il vient de": "Откуда он",
+  "Google Agenda": "Google Календарь",
+  "Autre (lien .ics)": "Другой (ссылка .ics)",
+  "Nom (facultatif)": "Название (необязательно)",
+  "Illisible pour l'instant :": "Пока не читается:",
+  "Retirer cet agenda de Nemos ?": "Убрать этот календарь из Nemos?",
+  "lien ICS": "ссылку ICS",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "В Outlook в интернете откройте Параметры > Календарь > Общие календари.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "В разделе «Опубликовать календарь» выберите свой календарь и «Может просматривать все сведения», затем «Опубликовать».",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "Если пункта «Опубликовать календарь» нет, его отключил администратор вашей компании. Outlook обновляет эту ссылку с задержкой, иногда в несколько часов.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "В Nextcloud Календаре откройте общий доступ к календарю и создайте публичную ссылку («Поделиться ссылкой»).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "В меню этой ссылки выберите «Копировать ссылку для подписки».",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "На icloud.com или в Календаре на iPhone откройте общий доступ к календарю.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "Включите «Общий календарь» и скопируйте ссылку: она начинается с webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "Подойдёт любой календарь со ссылкой iCal (.ics): скопируйте эту ссылку.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "Вставьте ссылку ниже. Она остаётся на вашем компьютере и больше не показывается: никому её не передавайте.",
+  "L'agenda ne répond pas.": "Календарь не отвечает.",
+  "Impossible de joindre l'agenda.": "Не удаётся связаться с календарём.",
+  "Cet agenda est déjà relié.": "Этот календарь уже подключён.",
+  "Dix agendas au plus.": "Не больше десяти календарей.",
+  "Agenda introuvable.": "Календарь не найден.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Подключите календари Google, Outlook, Nextcloud или iCloud (ссылка iCal) в Настройки > Календарь: их встречи показываются вместе во вкладке Встреча.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^(\\d+) rendez-vous$": "Встреч: $1",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Test en cours…": "Идёт проверка…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "Список «Предстоящие» во вкладке Встреча показывает только встречи на сегодня и завтра, без событий на весь день (праздники, каникулы). Nemos всё равно о них знает.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Ссылка проверена: найдено встреч: $1.",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Notes en Markdown": "Заметки в Markdown",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos может также записывать каждую заметку в файл .md, например в хранилище Obsidian или в синхронизируемую папку. Этот файл лишь копия: если ты изменишь его вручную (в Obsidian или где-то ещё), твои правки будут перезаписаны при следующем сохранении заметки в Nemos. Nemos никогда не читает эту папку, а удаление заметки в Nemos не удаляет её файл .md.",
+  "Écrire aussi mes notes en Markdown dans…": "Также записывать мои заметки в Markdown в…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Куда Nemos должен записывать твои заметки в Markdown?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ Твои заметки также будут записываться в эту папку.",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Файлы Markdown больше не записываются. Уже записанные остаются в своей папке.",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos не может сохранить эту настройку.",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "Твои заметки можно также записывать в файлы Markdown, например в хранилище Obsidian: Настройки > Данные и резервная копия > Заметки в Markdown.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "Выбранная папка не найдена ($1): Nemos запишет файлы Markdown, когда она снова появится.",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Utiliser Nemos dans d'autres IA": "Использовать Nemos в других ИИ",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code или другое ИИ-приложение с поддержкой MCP может читать твои встречи и искать в них (заметки, сводки, расшифровки), только для чтения, даже когда Nemos закрыт. Ничего не передаётся, пока ты не добавишь его в одно из этих приложений.",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "В Claude Desktop открой Настройки > Разработчик > Изменить конфигурацию и вставь этот блок в claude_desktop_config.json (если там уже есть «mcpServers», добавь только запись «nemos»), затем перезапусти Claude.",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Для Claude Code выполни эту команду в терминале:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "Для другого приложения (Cursor, VS Code…) укажи эту программу с аргументом --mcp:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Каждое чтение другим приложением отображается в окне «Активность» на главной, без содержимого.",
+  "Copie impossible.": "Не удалось скопировать.",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Настройки > Сервисы > Использовать Nemos в других ИИ: Claude, Cursor или VS Code могут читать твои встречи и искать в них, даже когда Nemos закрыт.",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "В macOS один раз открой Nemos из Finder, прежде чем подключать его к другому ИИ: иначе при первом запуске из этого приложения macOS проверит загрузку и остановит его через несколько секунд.",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Importer un enregistrement": "Импортировать запись",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Аудиофайл (диктофон, голосовая заметка, прошедшая встреча) превращается в заметку с расшифровкой. Его можно также перетащить сюда.",
+  "Import de l'enregistrement…": "Импорт записи…",
+  "L'import de l'enregistrement a échoué.": "Не удалось импортировать запись.",
+  "Fichier audio vide ou illisible.": "Аудиофайл пуст или не читается.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Для этого формата нужен ffmpeg, а он не установлен на этом компьютере. Преобразуй файл в WAV или установи ffmpeg, затем попробуй снова.",
+  "Ce fichier audio n'a pas pu être converti.": "Не удалось преобразовать этот аудиофайл.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "Не удалось сохранить аудио на диск.",
+  "Fichier trop gros (500 Mo au plus).": "Файл слишком большой (не более 500 МБ).",
+  "Locuteur": "Говорящий",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Встречи > «Импортировать запись» или перетащи аудиофайл в список: голосовая заметка или прошедшая встреча становится заметкой с расшифровкой.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Расшифровка записи: $1 из $2 фрагментов",
+});
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.ru.strings, {
+  "Renommer ce locuteur dans toute la note": "Переименовать этого говорящего во всей заметке",
+  "Nom du locuteur": "Имя говорящего",
+  "Revenir à": "Вернуть",
+  "Rien à télécharger : la note est vide.": "Нечего скачивать: заметка пуста.",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "Субтитры SRT (.srt)",
+  "Sous-titres WebVTT (.vtt)": "Субтитры WebVTT (.vtt)",
+  "PDF (par l'impression)": "PDF (через печать)",
+  "Prévenir les participants": "Предупредить участников",
+  "À coller dans le chat de la visio": "Чтобы вставить в чат видеозвонка",
+  "Copier le message": "Скопировать сообщение",
+  "Masquer pour cette note": "Скрыть для этой заметки",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "К сведению: я веду заметки этой встречи с помощью Nemos, он расшифровывает сказанное. Скажите, если вы против.",
+  "✓ Copié": "✓ Скопировано",
+  "Copie impossible.": "Не удалось скопировать.",
+  "Message aux participants": "Сообщение участникам",
+  "Le proposer quand j'enregistre une réunion": "Предлагать, когда я записываю встречу",
+  "Revenir au texte de Nemos": "Вернуть текст Nemos",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "Сообщение для чата видеозвонка, когда вы записываете встречу. Спросите согласия участников перед записью.",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "Встреча > Скачать: заметка в Markdown, в субтитрах SRT или WebVTT с именем каждого говорящего или в PDF через окно печати.",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "В расшифровке встречи нажмите на имя, например «Остальные», чтобы указать настоящее имя — во всей заметке, в сводке и в отправках.",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "Когда вы записываете встречу, «Скопировать сообщение» даёт фразу для чата видеозвонка, чтобы предупредить участников. Текст меняется в настройках приложения «Встречи».",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ Скачано: $1",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Tâches des réunions, sur ce Mac": "Задачи встреч, на этом Mac",
+  "Par jeton : pour les tâches des réunions": "По токену: для задач встреч",
+  "Jeton enregistré (caché)": "Токен сохранён (скрыт)",
+  "Jeton d'API": "API-токен",
+  "Boîte de réception": "Входящие",
+  "Ou avec ton jeton personnel": "Или с вашим личным токеном",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "Чтобы создавать задачи ваших встреч в Todoist. Токен находится в Todoist > Настройки > Интеграции > Разработчик.",
+  "Projet (facultatif : son lien ou son identifiant)": "Проект (необязательно: ссылка или идентификатор)",
+  "Colle d'abord ton jeton Todoist.": "Сначала вставьте токен Todoist.",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos добавляет задачи ваших встреч во «Входящие» Things на этом Mac. Учётная запись не нужна: в первый раз Things попросит разрешить свои ссылки.",
+  "Où créer les tâches ?": "Куда добавить задачи?",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Не удаётся связаться с Todoist (проверьте подключение).",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist отклоняет этот токен: вставьте его заново в Настройки > Сервисы > Todoist.",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist получает слишком много запросов: попробуйте через минуту.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Сначала вставьте токен Todoist в Настройки > Сервисы.",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Вставьте идентификатор проекта Todoist или его ссылку.",
+  "Todoist accepte ton jeton.": "Todoist принимает ваш токен.",
+  "Things n'existe que sur Mac.": "Things есть только на Mac.",
+  "Things n'est pas installé sur ce Mac.": "Things не установлен на этом Mac.",
+  "Impossible d'ouvrir Things.": "Не удалось открыть Things.",
+  "Things s'est ouvert sur ta boîte de réception.": "Things открылся на ваших «Входящих».",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "Этот токен Todoist недействителен: скопируйте его заново.",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "Встреча > Отправить в: создайте задачи встречи в Notion, Todoist или Things (на Mac). Вебхук тоже их получает, для n8n, Make или Zapier.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist отклоняет задачу ($1).",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ Задачи отправлены в $1: $2, с ошибкой: $3.",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ Задачи отправлены в $1: $2.",
+  "^Tâches de la réunion : (.+)$": "Задачи встречи: $1",
+});
+
+// call offer (#642)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Appel détecté": "Обнаружен звонок",
+  "Appel terminé": "Звонок завершён",
+  "Appel": "Звонок",
+  "Appels": "Звонки",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Предлагать делать заметки, когда начинается звонок (Zoom, Teams, Meet…)",
+});

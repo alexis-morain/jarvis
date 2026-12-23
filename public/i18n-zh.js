@@ -3100,3 +3100,161 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "实时转写服务拒绝了此模型。请在设置中检查模型。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "实时转写服务暂时没有响应。请检查你的网络连接。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Mes agendas": "我的日历",
+  "Ajouter un agenda": "添加日历",
+  "Il vient de": "来源",
+  "Google Agenda": "Google 日历",
+  "Autre (lien .ics)": "其他（.ics 链接）",
+  "Nom (facultatif)": "名称（可选）",
+  "Illisible pour l'instant :": "暂时无法读取：",
+  "Retirer cet agenda de Nemos ?": "要从 Nemos 移除此日历吗？",
+  "lien ICS": "ICS 链接",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "在网页版 Outlook 中，打开 设置 > 日历 > 共享日历。",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "在“发布日历”下，选择你的日历和“可以查看所有详细信息”，然后点击“发布”。",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "如果没有“发布日历”，说明你公司的管理员已将其停用。Outlook 更新此链接会有延迟，有时长达数小时。",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "在 Nextcloud 日历中，打开日历的共享设置并创建公开链接（“共享链接”）。",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "在该链接的菜单中，选择“复制订阅链接”。",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "在 icloud.com 或 iPhone 的“日历”中，打开日历的共享设置。",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "打开“公开日历”并复制链接：它以 webcal:// 开头。",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "任何提供 iCal（.ics）链接的日历都可以：复制该链接。",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "把链接粘贴到下面。它只保存在你的电脑上，不会再次显示：不要分享给任何人。",
+  "L'agenda ne répond pas.": "日历没有响应。",
+  "Impossible de joindre l'agenda.": "无法连接到日历。",
+  "Cet agenda est déjà relié.": "此日历已关联。",
+  "Dix agendas au plus.": "最多十个日历。",
+  "Agenda introuvable.": "找不到该日历。",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "在 设置 > 日历 中关联你的 Google、Outlook、Nextcloud 或 iCloud 日历（iCal 链接）：它们的日程会一起显示在“会议”中。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^(\\d+) rendez-vous$": "$1 个日程",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Test en cours…": "正在测试…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "“会议”中的“即将开始”列表只显示今天和明天的日程，不含“全天”事件（节假日、假期）。Nemos 仍然知道它们。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "链接已验证：找到 $1 个日程。",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Notes en Markdown": "Markdown 笔记",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos 还可以把每条笔记写成 .md 文件，例如写入 Obsidian 库或同步文件夹。该文件只是副本：如果你手动修改它（在 Obsidian 或其他地方），下次在 Nemos 中保存这条笔记时，你的修改会被覆盖。Nemos 从不读取该文件夹，在 Nemos 中删除笔记也不会删除对应的 .md 文件。",
+  "Écrire aussi mes notes en Markdown dans…": "同时将我的笔记以 Markdown 写入…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Nemos 应把你的 Markdown 笔记写到哪里？",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ 你的笔记也会写入此文件夹。",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "不再写入 Markdown 文件。已写入的文件仍保留在原文件夹中。",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos 无法保存此设置。",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "你的笔记也可以写成 Markdown 文件，例如写入 Obsidian 库：设置 > 数据与备份 > Markdown 笔记。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "找不到所选文件夹（$1）：文件夹恢复后，Nemos 会写入 Markdown 文件。",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Utiliser Nemos dans d'autres IA": "在其他 AI 中使用 Nemos",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude、Cursor、VS Code 或其他支持 MCP 的 AI 应用可以只读地查看和搜索你的会议（笔记、摘要、转写），即使 Nemos 已关闭。在你把它添加到这些应用之前，不会共享任何内容。",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "在 Claude Desktop 中，打开 设置 > 开发者 > 编辑配置，把这段内容粘贴到 claude_desktop_config.json 中（如果其中已有“mcpServers”，只需添加“nemos”这一项），然后重启 Claude。",
+  "Pour Claude Code, lance cette commande dans un terminal :": "对于 Claude Code，在终端中运行此命令：",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "对于其他应用（Cursor、VS Code…），请填写此程序并加上参数 --mcp：",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "其他应用的每次读取都会显示在主页的“活动”窗口中，不含内容。",
+  "Copie impossible.": "无法复制。",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "设置 > 服务 > 在其他 AI 中使用 Nemos：Claude、Cursor 或 VS Code 可以查看和搜索你的会议，即使 Nemos 已关闭。",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "在 macOS 上，把 Nemos 连接到其他 AI 之前，请先从访达打开一次 Nemos：否则该应用第一次启动它时，macOS 会检查下载内容，并在几秒后将其终止。",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Importer un enregistrement": "导入录音",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "音频文件(录音笔、语音备忘录、过去的会议)会变成带转写的笔记。也可以把它拖到这里。",
+  "Import de l'enregistrement…": "正在导入录音…",
+  "L'import de l'enregistrement a échoué.": "无法导入录音。",
+  "Fichier audio vide ou illisible.": "音频文件为空或无法读取。",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "此格式需要 ffmpeg,但这台电脑上没有安装。请将文件转换为 WAV 或安装 ffmpeg,然后重试。",
+  "Ce fichier audio n'a pas pu être converti.": "无法转换此音频文件。",
+  "L'audio n'a pas pu être enregistré sur le disque.": "无法将音频保存到磁盘。",
+  "Fichier trop gros (500 Mo au plus).": "文件太大(最多 500 MB)。",
+  "Locuteur": "说话人",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "会议 >「导入录音」,或把音频文件拖到列表上:语音备忘录或过去的会议会变成带转写的笔记。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "录音转写:$1 / $2 段",
+});
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.zh.strings, {
+  "Renommer ce locuteur dans toute la note": "在整条笔记中重命名此发言人",
+  "Nom du locuteur": "发言人姓名",
+  "Revenir à": "恢复为",
+  "Rien à télécharger : la note est vide.": "没有可下载的内容：笔记为空。",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT 字幕 (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT 字幕 (.vtt)",
+  "PDF (par l'impression)": "PDF（通过打印）",
+  "Prévenir les participants": "告知参会者",
+  "À coller dans le chat de la visio": "粘贴到视频会议的聊天中",
+  "Copier le message": "复制消息",
+  "Masquer pour cette note": "在此笔记中隐藏",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "告知一下：我正在用 Nemos 记录这次会议，它会转写大家说的话。如果您不希望这样，请告诉我。",
+  "✓ Copié": "✓ 已复制",
+  "Copie impossible.": "无法复制。",
+  "Message aux participants": "给参会者的消息",
+  "Le proposer quand j'enregistre une réunion": "在我录制会议时提示",
+  "Revenir au texte de Nemos": "恢复 Nemos 的文本",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "录制会议时粘贴到视频会议聊天中的消息。录制前请征得参会者同意。",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "会议 > 下载：将笔记保存为 Markdown、带每位发言人姓名的 SRT 或 WebVTT 字幕，或通过打印窗口保存为 PDF。",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "在会议转写中，点击“其他人”等名称即可换成真实姓名，笔记、总结和发送内容中都会更新。",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "录制会议时，“复制消息”会给你一句话，可粘贴到视频会议聊天中告知参会者。文本可在“会议”应用的设置中修改。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ 已下载：$1",
+});
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Tâches des réunions, sur ce Mac": "会议任务，在这台 Mac 上",
+  "Par jeton : pour les tâches des réunions": "通过令牌：用于会议任务",
+  "Jeton enregistré (caché)": "令牌已保存（隐藏）",
+  "Jeton d'API": "API 令牌",
+  "Boîte de réception": "收件箱",
+  "Ou avec ton jeton personnel": "或使用你的个人令牌",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "用于在 Todoist 中创建会议任务。令牌位于 Todoist > 设置 > 集成 > 开发者。",
+  "Projet (facultatif : son lien ou son identifiant)": "项目（可选：链接或 ID）",
+  "Colle d'abord ton jeton Todoist.": "请先粘贴你的 Todoist 令牌。",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos 会把会议任务添加到这台 Mac 上 Things 的收件箱。无需关联账户：第一次使用时，Things 会请你允许它的链接。",
+  "Où créer les tâches ?": "在哪里创建任务？",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "无法连接 Todoist（请检查网络连接）。",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist 拒绝了这个令牌：请在 设置 > 服务 > Todoist 中重新粘贴。",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist 收到的请求过多：请一分钟后再试。",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "请先在 设置 > 服务 中粘贴你的 Todoist 令牌。",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "请粘贴 Todoist 项目的 ID 或链接。",
+  "Todoist accepte ton jeton.": "Todoist 已接受你的令牌。",
+  "Things n'existe que sur Mac.": "Things 只有 Mac 版。",
+  "Things n'est pas installé sur ce Mac.": "这台 Mac 上没有安装 Things。",
+  "Impossible d'ouvrir Things.": "无法打开 Things。",
+  "Things s'est ouvert sur ta boîte de réception.": "Things 已打开你的收件箱。",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "这个 Todoist 令牌无效：请重新复制。",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "会议 > 发送到：在 Notion、Todoist 或 Things（Mac）中创建会议任务。Webhook 也会收到这些任务，可用于 n8n、Make 或 Zapier。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "Todoist 拒绝了该任务（$1）。",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ 已将任务发送到 $1：$2 个，失败 $3 个。",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ 已将任务发送到 $1：$2 个。",
+  "^Tâches de la réunion : (.+)$": "会议任务：$1",
+});
+
+// call offer (#642)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Appel détecté": "检测到通话",
+  "Appel terminé": "通话已结束",
+  "Appel": "通话",
+  "Appels": "通话",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通话开始时提议做笔记（Zoom、Teams、Meet…）",
+});

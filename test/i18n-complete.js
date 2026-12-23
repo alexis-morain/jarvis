@@ -45,5 +45,5 @@ assert.ok(skip.includes("#summary-body") && !skip.includes("#note-summary"), "su
 const home = fs.readFileSync(path.join(pub, "home.js"), "utf8");
 assert.ok(home.includes("name: T(c.name)") && home.includes("text: T(c.text)"), "home app cards translated at render");
 const notes = fs.readFileSync(path.join(pub, "notes.js"), "utf8");
-assert.ok(notes.includes('tr(first.speaker') && notes.includes('tr(n.chunks ? "Enregistrée"'), "speaker and status translated at render");
+assert.ok(notes.includes("speakerLabel(label)") && notes.includes("name !== label ? name : tr(label)") && notes.includes('tr(n.chunks ? "Enregistrée"'), "speaker and status translated at render");
 console.log("i18n-complete: ok (" + langs.join(", ") + ")");
