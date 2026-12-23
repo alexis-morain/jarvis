@@ -43,9 +43,8 @@ pub fn length_text(key: &str) -> Option<&'static str> {
 }
 
 fn valid_semver(v: &str) -> bool {
-    regex::Regex::new(r"^\d{1,5}\.\d{1,5}\.\d{1,5}$")
-        .map(|re| re.is_match(v))
-        .unwrap_or(false)
+    crate::regex_once::optional_regex(r"^\d{1,5}\.\d{1,5}\.\d{1,5}$")
+        .is_some_and(|re| re.is_match(v))
 }
 
 /// Which events send a phone notification; unknown values are false, nothing is on by default (#524).

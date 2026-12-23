@@ -65,8 +65,8 @@ fn fence(t: &str) -> String {
         .replace("]]", "] ]")
 }
 
-fn agent_re() -> Regex {
-    Regex::new(r"^[0-9a-z]{3,30}$").unwrap()
+fn agent_re() -> &'static Regex {
+    crate::regex_once::optional_regex(r"^[0-9a-z]{3,30}$").unwrap()
 }
 
 fn agent_ids(list: Option<&Value>) -> Vec<Value> {

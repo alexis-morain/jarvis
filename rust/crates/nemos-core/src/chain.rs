@@ -941,12 +941,12 @@ pub fn state(settings: &Value, keys: &HashMap<String, String>) -> Value {
     })
 }
 
-fn url_re() -> regex::Regex {
-    regex::Regex::new(r#"(?i)^https?://[^\s"'<>]{3,300}$"#).unwrap()
+fn url_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r#"(?i)^https?://[^\s"'<>]{3,300}$"#).unwrap()
 }
 
-fn key_re() -> regex::Regex {
-    regex::Regex::new(r"^[\x21-\x7e]{8,400}$").unwrap()
+fn key_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r"^[\x21-\x7e]{8,400}$").unwrap()
 }
 
 /// Saves the keys the page sent; `Some(error)` when one is refused (server.js `saveKeys`).
