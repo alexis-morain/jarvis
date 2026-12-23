@@ -1019,11 +1019,12 @@ fn shown(item: &Item, mine: &Mine) -> Value {
                     .filter_map(|a| a.as_str().map(str::to_owned)),
             );
             let url = text(server, "url");
+            let secrets = [names(&server["env"]), names(&server["headers"])].concat();
             json!({
                 "kind": "mcp",
                 "name": text(server, "name"),
                 "about": mask_secrets(if url.is_empty() { &line.join(" ") } else { url }),
-                "secrets": [names(&server["env"]), names(&server["headers"])].concat(),
+                "secrets": secrets,
                 "unsupported": text(server, "unsupported"),
                 "disabled": server["disabled"],
             })
