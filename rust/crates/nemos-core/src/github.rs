@@ -27,6 +27,15 @@ fn parse_repo(raw: &str) -> Option<(String, String)> {
     (!repo.chars().all(|x| x == '.')).then(|| (c[1].to_owned(), repo))
 }
 
+/// The repository on GitHub a folder was cloned from.
+pub(crate) async fn repo_of(folder: &Path) -> Option<(String, String)> {
+    let folder = folder.to_string_lossy();
+    if folder.is_empty() {
+        return None;
+    }
+    parse_repo(&git(&folder, &["config", "--get", "remote.origin.url"]).await)
+}
+
 /// The issues and PRs of a session: "#123" in its title, or a number standing alone in the branch of its
 /// folder (claude/feat-570-github), never the parts of a version such as 1.59.0.
 fn numbers_of(title: &str, branch: &str) -> BTreeSet<u64> {
@@ -72,10 +81,10 @@ fn failure(status: u16, remaining: &str) -> String {
 const LIMIT: &str =
     "Limite de l'API GitHub atteinte (60 requêtes par heure sans jeton) : réessaie plus tard.";
 
-async fn fetch(owner: &str, repo: &str, kind: &str) -> Result<Vec<Value>, String> {
-    let url = format!("https://api.github.com/repos/{owner}/{repo}/{kind}?state=open&sort=updated&direction=desc&per_page={MAX_ITEMS}");
+/// One answer of the public API, with a readable reason when it fails.
+pub(crate) async fn get_json(path: &str) -> Result<Value, String> {
     let res = reqwest::Client::new()
-        .get(url)
+        .get(format!("https://api.github.com/repos/{path}"))
         .header("Accept", "application/vnd.github+json")
         .header("User-Agent", "Nemos")
         .header("X-GitHub-Api-Version", "2022-11-28")
@@ -88,9 +97,16 @@ async fn fetch(owner: &str, repo: &str, kind: &str) -> Result<Vec<Value>, String
         let left = left.and_then(|v| v.to_str().ok()).unwrap_or("");
         return Err(failure(res.status().as_u16(), left));
     }
-    let unreadable = || "Réponse de GitHub illisible.".to_owned();
-    let raw: Value = res.json().await.map_err(|_| unreadable())?;
-    let list = raw.as_array().ok_or_else(unreadable)?;
+    res.json().await.map_err(|_| UNREADABLE.to_owned())
+}
+pub(crate) const UNREADABLE: &str = "Réponse de GitHub illisible.";
+
+async fn fetch(owner: &str, repo: &str, kind: &str) -> Result<Vec<Value>, String> {
+    let path = format!(
+        "{owner}/{repo}/{kind}?state=open&sort=updated&direction=desc&per_page={MAX_ITEMS}"
+    );
+    let raw = get_json(&path).await?;
+    let list = raw.as_array().ok_or_else(|| UNREADABLE.to_owned())?;
     Ok(items_of(list, owner, repo, kind))
 }
 
@@ -144,12 +160,7 @@ async fn list(owner: &str, repo: &str, kind: &str, refresh: bool) -> Answer {
 /// `kind`: "repo" (no request to GitHub), "issues" or "pulls".
 pub async fn state(folder: &Path, kind: &str, title: &str, refresh: bool) -> Value {
     let folder = folder.to_string_lossy();
-    let remote = if folder.is_empty() {
-        String::new()
-    } else {
-        git(&folder, &["config", "--get", "remote.origin.url"]).await
-    };
-    let Some((owner, repo)) = parse_repo(&remote) else {
+    let Some((owner, repo)) = repo_of(Path::new(folder.as_ref())).await else {
         return json!({ "repo": null, "kind": kind, "branch": "", "numbers": [], "items": [], "error": "" });
     };
     let branch = git(&folder, &["symbolic-ref", "--quiet", "--short", "HEAD"]).await;
