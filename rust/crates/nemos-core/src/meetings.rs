@@ -94,6 +94,7 @@ fn summary(m: &Value) -> Value {
     put(&mut out, "id", m.get("id"));
     put(&mut out, "title", m.get("title"));
     put(&mut out, "eventId", m.get("eventId"));
+    put(&mut out, "agentId", m.get("agentId"));
     put(
         &mut out,
         "createdAt",
@@ -254,9 +255,13 @@ pub fn create(data_dir: &Path, b: &Value) -> Value {
                 .collect()
         })
         .unwrap_or_default();
+    // the agent whose project the meeting belongs to; a note without one is Nemos's
+    let agent = string(b.get("agentId"));
+    let agent = crate::agents::find_agent(data_dir, &agent).map(|a| a.id);
     let now = now_iso();
     let m = json!({
         "id": new_id(),
+        "agentId": agent,
         "title": truncate_chars(&string(b.get("title")), 200),
         "eventId": if truthy(b.get("eventId")).is_some() {
             json!(truncate_chars(&string(b.get("eventId")), 300))

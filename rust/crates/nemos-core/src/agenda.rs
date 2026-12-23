@@ -1,5 +1,6 @@
-// Agenda: iCal feeds (Google, Outlook, Nextcloud, iCloud…) kept in memory, merged, and summarised for
-// the assistant's prompt. Each iCal URL is a secret: it stays in agenda.json and never goes back to the page.
+// Agenda: iCal links (Google, Outlook…) and CalDAV accounts (Yahoo, iCloud, Nextcloud…, caldav.rs) kept in
+// memory, merged, and summarised for the assistant's prompt. The links and the app passwords are secrets: they
+// stay in agenda.json and never go back to the page.
 // Port of agenda.js; same parsing, recurrence rules, cache and prompt summary.
 
 use std::collections::{HashMap, HashSet};
@@ -72,12 +73,16 @@ pub struct CalendarView {
     pub updated_at: i64,
 }
 
-/// One entry of agenda.json; `url` is the secret.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+/// One entry of agenda.json: a secret link, or a CalDAV account when it has a login (`url` is then its server).
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 struct Calendar {
     id: String,
     name: String,
     url: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    user: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    password: String,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -968,6 +973,8 @@ pub fn default_name(url: &str) -> String {
     let host = host_of(url).to_lowercase();
     if host == "calendar.google.com" {
         "Google Agenda".to_owned()
+    } else if host == "yahoo.com" || host.ends_with(".yahoo.com") {
+        "Yahoo Agenda".to_owned()
     } else if host.starts_with("outlook.") {
         "Outlook".to_owned()
     } else if host == "icloud.com" || host.ends_with(".icloud.com") {
@@ -1065,6 +1072,7 @@ impl Agenda {
                 id: id_of(url),
                 name: default_name(url),
                 url: url.clone(),
+                ..Calendar::default()
             }],
             _ => Vec::new(),
         }
@@ -1084,15 +1092,44 @@ impl Agenda {
             }
         }
         // `icalUrl` keeps the first link for an older Nemos reinstalled over this one.
-        let body = serde_json::json!({ "calendars": list, "icalUrl": list[0].url });
+        let link = list.iter().find(|c| c.user.is_empty()).map(|c| &c.url);
+        let body = serde_json::json!({ "calendars": list, "icalUrl": link });
         let text = serde_json::to_string_pretty(&body).map_err(io::Error::other)?;
         fs::write(&file, text)
     }
 
     /// Adds a calendar whose link was already checked (`test_url`).
     pub fn add(&self, name: &str, url: &str) -> Result<CalendarView, String> {
+        self.add_entry(name, url, "", "")
+    }
+
+    /// Adds a CalDAV account: all its calendars, read with its app password.
+    pub fn add_account(
+        &self,
+        name: &str,
+        url: &str,
+        user: &str,
+        password: &str,
+    ) -> Result<CalendarView, String> {
+        let (user, password) = (user.trim(), password.trim());
+        if user.is_empty() || password.is_empty() {
+            return Err("Écris ton identifiant et ton mot de passe d'application.".to_owned());
+        }
+        if user.len() > 300 || password.len() > 300 {
+            return Err(crate::caldav::REFUSED.to_owned());
+        }
+        self.add_entry(name, url, user, password)
+    }
+
+    fn add_entry(
+        &self,
+        name: &str,
+        url: &str,
+        user: &str,
+        password: &str,
+    ) -> Result<CalendarView, String> {
         let mut list = self.calendars();
-        if list.iter().any(|c| c.url == url) {
+        if list.iter().any(|c| c.url == url && c.user == user) {
             return Err("Cet agenda est déjà relié.".to_owned());
         }
         if list.len() >= MAX_CALENDARS {
@@ -1112,6 +1149,8 @@ impl Agenda {
                 name
             },
             url: url.to_owned(),
+            user: user.to_owned(),
+            password: password.to_owned(),
         };
         list.push(calendar.clone());
         self.write(&list)
@@ -1223,8 +1262,8 @@ impl Agenda {
         }
         let mut tasks = tokio::task::JoinSet::new();
         for c in &list {
-            let (id, url) = (c.id.clone(), c.url.clone());
-            tasks.spawn(async move { (id, Self::load(&url).await) });
+            let c = c.clone();
+            tasks.spawn(async move { (c.id.clone(), Self::load(&c).await) });
         }
         let mut results = Vec::new();
         while let Some(done) = tasks.join_next().await {
@@ -1260,8 +1299,24 @@ impl Agenda {
         self.get_view()
     }
 
-    async fn load(url: &str) -> Result<(Vec<Event>, Vec<String>), String> {
+    async fn load(c: &Calendar) -> Result<(Vec<Event>, Vec<String>), String> {
         let (from, to) = window_now();
+        let url = c.url.as_str();
+        if !c.user.is_empty() {
+            let account = crate::caldav::Account {
+                url: c.url.clone(),
+                user: c.user.clone(),
+                password: c.password.clone(),
+            };
+            let found = crate::caldav::read(&account, from, to).await?;
+            let lists: Vec<Vec<Event>> = found
+                .calendars
+                .iter()
+                .map(|text| build_events(&parse_ics(text), from, to, &found.me))
+                .collect();
+            let lists: Vec<&[Event]> = lists.iter().map(Vec::as_slice).collect();
+            return Ok((merge_events(&lists, &found.me), found.me));
+        }
         let text = download(url).await?;
         let me = owner_emails(&text, url);
         let events = build_events(&parse_ics(&text), from, to, &me);
@@ -1281,7 +1336,7 @@ impl Agenda {
         let Some(c) = self.calendars().into_iter().find(|c| c.id == id) else {
             return Err("Agenda introuvable.".to_owned());
         };
-        let result = Self::load(&c.url).await;
+        let result = Self::load(&c).await;
         let updated_at = now_ms();
         let Ok(mut cache) = self.inner.cache.lock() else {
             return result.map(|(events, _)| events.len());

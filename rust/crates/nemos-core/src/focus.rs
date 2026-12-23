@@ -272,7 +272,7 @@ pub fn start(
     ai_text: Option<&str>,
 ) -> Value {
     let task = task.trim().chars().take(500).collect::<String>();
-    let agent_id = if Regex::new(r"^[0-9a-z]{3,30}$").unwrap().is_match(agent_id) {
+    let agent_id = if Regex::new(r"^[0-9a-z-]{3,30}$").unwrap().is_match(agent_id) {
         agent_id.to_owned()
     } else {
         String::new()

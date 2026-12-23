@@ -1742,14 +1742,27 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let Ok(b) = read_body(body, MAX_BODY).await else {
             return internal_error();
         };
-        let clean = match nemos_core::agenda::normalize_url(&nemos_core::js::string(b.get("url"))) {
+        let field = |key: &str| nemos_core::js::string(b.get(key));
+        // An account (Yahoo, iCloud, Nextcloud…) comes with a login; the known providers have their own server.
+        let account = !field("kind").is_empty();
+        let mut link = field("url").trim().to_owned();
+        if let Some(server) = nemos_core::caldav::server_of(&field("kind")) {
+            link = server.to_owned();
+        } else if account && !link.is_empty() && !link.contains("://") {
+            link = format!("https://{link}");
+        }
+        let clean = match nemos_core::agenda::normalize_url(&link) {
             Ok(clean) => clean,
             Err(message) => return agenda_error(message),
         };
-        let calendar = match state
-            .agenda
-            .add(&nemos_core::js::string(b.get("name")), &clean)
-        {
+        let added = if account {
+            state
+                .agenda
+                .add_account(&field("name"), &clean, &field("user"), &field("password"))
+        } else {
+            state.agenda.add(&field("name"), &clean)
+        };
+        let calendar = match added {
             Ok(calendar) => calendar,
             Err(message) => return agenda_error(message),
         };
@@ -2908,7 +2921,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 Some(base) => (base, true),
                 None => (rest, false),
             };
-            // the identity route takes a 3..20 lowercase id; the stored agents 5..30 [0-9a-z]
+            // the identity route takes a 3..20 lowercase id; the stored agents 5..30 [0-9a-z-]
             let identity_id = identity
                 && (3..=20).contains(&id.len())
                 && id.chars().all(|c| c.is_ascii_lowercase());
@@ -2916,7 +2929,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 && (5..=30).contains(&id.len())
                 && id
                     .chars()
-                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
             if identity_id && method == Method::PUT {
                 return match nemos_core::agents::set_identity(&paths.data_dir, id, &body) {
                     Ok(r) => send(Value::Object(r)),
@@ -5271,6 +5284,19 @@ mod tests {
         assert_eq!(ag["calendars"][0]["host"], "127.0.0.1");
         assert_ne!(ag["calendars"][0]["error"], "");
         let id = ag["calendars"][0]["id"].as_str().unwrap().to_owned();
+
+        // An account that does not answer is not kept, and its password never comes back.
+        let account =
+            r#"{"kind":"nextcloud","url":"127.0.0.1:9","user":"lea","password":"MOTDEPASSE"}"#;
+        let (status, _, body) = send(
+            app(&f),
+            page("POST", "/api/agenda/calendars", Some(account)),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(!String::from_utf8(body).unwrap().contains("MOTDEPASSE"));
+        let kept = fs::read_to_string(f.data.join("agenda.json")).unwrap();
+        assert!(!kept.contains("MOTDEPASSE"), "{kept}");
 
         // Without X-Nemos, adding a calendar is refused.
         let mut req = request(
