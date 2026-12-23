@@ -3216,3 +3216,36 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.rules, {
   "^✓ Téléchargé : (.+)$": "✓ Baixado: $1",
 });
+
+Object.assign(I18N_PACKS.pt.strings, {
+  "Tâches des réunions, sur ce Mac": "Tarefas das reuniões, neste Mac",
+  "Par jeton : pour les tâches des réunions": "Por token: para as tarefas das reuniões",
+  "Jeton enregistré (caché)": "Token salvo (oculto)",
+  "Jeton d'API": "Token de API",
+  "Boîte de réception": "Caixa de entrada",
+  "Ou avec ton jeton personnel": "Ou com o seu token pessoal",
+  "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "Para criar as tarefas das suas reuniões no Todoist. O token está em Todoist > Configurações > Integrações > Desenvolvedor.",
+  "Projet (facultatif : son lien ou son identifiant)": "Projeto (opcional: o link ou o identificador)",
+  "Colle d'abord ton jeton Todoist.": "Cole primeiro o seu token do Todoist.",
+  "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "O Nemos adiciona as tarefas das suas reuniões à caixa de entrada do Things, neste Mac. Nenhuma conta para vincular: na primeira vez, o Things pede para autorizar os links dele.",
+  "Où créer les tâches ?": "Onde criar as tarefas?",
+  "Impossible de joindre Todoist (vérifie ta connexion).": "Não foi possível acessar o Todoist (verifique a sua conexão).",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "O Todoist recusa este token: cole-o de novo em Configurações > Serviços > Todoist.",
+  "Todoist reçoit trop de demandes : réessaie dans une minute.": "O Todoist está recebendo pedidos demais: tente de novo em um minuto.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Cole primeiro o seu token do Todoist em Configurações > Serviços.",
+  "Colle l'identifiant du projet Todoist, ou son lien.": "Cole o identificador do projeto do Todoist, ou o link dele.",
+  "Todoist accepte ton jeton.": "O Todoist aceita o seu token.",
+  "Things n'existe que sur Mac.": "O Things só existe no Mac.",
+  "Things n'est pas installé sur ce Mac.": "O Things não está instalado neste Mac.",
+  "Impossible d'ouvrir Things.": "Não foi possível abrir o Things.",
+  "Things s'est ouvert sur ta boîte de réception.": "O Things abriu na sua caixa de entrada.",
+  "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "Este token do Todoist não é válido: copie-o de novo.",
+  "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "Reunião > Enviar para: crie as tarefas da reunião no Notion, Todoist ou Things (no Mac). Um webhook também as recebe, para n8n, Make ou Zapier.",
+});
+
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Todoist refuse la tâche \\((\\d+)\\)\\.$": "O Todoist recusa a tarefa ($1).",
+  "^✓ Tâches envoyées à (.+) : (\\d+), (\\d+) en échec\\.$": "✓ Tarefas enviadas para $1: $2, $3 com falha.",
+  "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ Tarefas enviadas para $1: $2.",
+  "^Tâches de la réunion : (.+)$": "Tarefas da reunião: $1",
+});

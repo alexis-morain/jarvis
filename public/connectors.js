@@ -27,8 +27,10 @@
     for (const c of connectors) {
       // a Notion connected in one click is already there as a server
       if (c.type === "notion") { if (c.hasToken && !c.mcp) out.push({ key: "c" + c.id, type: "notion", name: c.name, connector: c, sub: "Par clé : pour les réunions seulement" }); continue; }
+      if (!CATALOG[c.type]) continue;   // Things, away from a Mac
       const mail = c.type === "email";
-      out.push({ key: "c" + c.id, type: mail && /gmail/.test(c.host || "") ? "gmail" : c.type, name: c.name, connector: c, bad: c.ready ? "" : "À terminer", sub: (mail && c.fromEmail) || CATALOG[c.type].desc, raw: mail && !!c.fromEmail });
+      const sub = c.type === "todoist" ? "Par jeton : pour les tâches des réunions" : CATALOG[c.type].desc;
+      out.push({ key: "c" + c.id, type: mail && /gmail/.test(c.host || "") ? "gmail" : c.type, name: c.name, connector: c, bad: c.ready ? "" : "À terminer", sub: (mail && c.fromEmail) || sub, raw: mail && !!c.fromEmail });
     }
     if (brevo.hasKey) out.push({ key: "brevo", type: "brevo", name: "Brevo", sub: CATALOG.brevo.desc });
     return out;
@@ -153,6 +155,7 @@
     if (c.how === "mcp" || c.how === "key") return window.McpUi.form(box, null, async (s) => { await load(); service("m" + s.id); testServer(s.id); }, c.how === "key" ? { name: c.name, url: keys[id] } : {});
     if (c.how === "brevo") return brevoPanel(box);
     if (c.how === "email") return emailPanel(box, { type: "email", name: id === "gmail" ? "Gmail" : t("E-mail"), host: id === "gmail" ? "smtp.gmail.com" : "", port: 587, security: "starttls" });
+    if (c.how === "things") return thingsPanel(box, { type: "things", name: c.name });
     hookPanel(box, { type: id, name: c.name });
   }
 
@@ -183,6 +186,7 @@
     });
     box.append(el("p", "muted", "Une page de ce service s'ouvre dans ton navigateur. Tu acceptes, et c'est fini."), go);
     root.append(box);
+    if (c.id === "todoist" && !serverId) todoistPanel(box, { type: "todoist", name: c.name }, true);
   }
 
   // ---- one service ----
@@ -217,8 +221,10 @@
       box.append(btn("pill-btn primary", "Passer à la connexion en un clic", () => connect("notion")));
       toMeetings(box);
     } else if (c.type === "email") emailPanel(box, c);
+    else if (c.type === "todoist") todoistPanel(box, c);
+    else if (c.type === "things") thingsPanel(box, c);
     else hookPanel(box, c);
-    foot(box, { test: c.ready ? () => runTest(c.id) : null, another: c.type === "notion" ? "" : s.type, rename: c, remove: "/api/connectors/" + c.id });
+    foot(box, { test: c.ready ? () => runTest(c.id) : null, another: ["notion", "things"].includes(c.type) ? "" : s.type, rename: c, remove: "/api/connectors/" + c.id });
   }
 
   async function runTest(id) {
@@ -296,8 +302,8 @@
     if (r.error) { if (!c.id) await api("DELETE", "/api/connectors/" + id); return say(r.error, true); }
     await load();
     service("c" + id);
-    // a test e-mail only reaches the user; a channel or a scenario may concern other people
-    if (c.type === "email") runTest(id);
+    // a test e-mail or a read of Todoist only reaches the user; a channel or a scenario may concern other people
+    if (c.type === "email" || c.type === "todoist") runTest(id);
     else say("✓ Enregistré. Clique sur « Tester » pour vérifier.");
   }
   const field = (label, input) => { const l = el("label", "mcp-l"); l.append(el("span", "", label), input); return l; };
@@ -359,6 +365,23 @@
       save(c, { url: url.value, description: desc.value, ...(hook ? { method: method.value } : {}) });
     }));
     if (c.id && !hook) toMeetings(box);
+  }
+
+  // alt: under the one-click connection, which does not create a meeting's tasks
+  function todoistPanel(box, c, alt) {
+    const token = input("password", "", c.hasToken ? "Jeton enregistré (caché)" : "Jeton d'API"), project = input("text", c.project, "Boîte de réception");
+    if (alt) box.append(el("h4", "svc-part", "Ou avec ton jeton personnel"));
+    box.append(el("p", "muted small", "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur."),
+      field("Jeton d'API", token), field("Projet (facultatif : son lien ou son identifiant)", project));
+    box.append(btn("pill-btn primary svc-save", c.id ? "Enregistrer" : "Connecter et tester", () => {
+      if (!token.value.trim() && !c.hasToken) return say("Colle d'abord ton jeton Todoist.", true);
+      save(c, { token: token.value.trim(), project: project.value.trim() });
+    }));
+  }
+
+  function thingsPanel(box, c) {
+    box.append(el("p", "", "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens."));
+    if (!c.id) box.append(btn("pill-btn primary svc-save", "Connecter", () => save(c, {})));
   }
 
   function brevoPanel(box, on) {

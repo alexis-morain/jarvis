@@ -1,6 +1,6 @@
 // Connector model
 // Port of connectors-store.js: named connectors (email, notion, slack, discord, teams, gchat,
-// webhook) kept in connectors.json as { "connectors": [ ... ] }; each secret lives in
+// webhook, todoist, things) kept in connectors.json as { "connectors": [ ... ] }; each secret lives in
 // MES_CLES.txt under CONNECTOR_<ID>_<SECRET> and never goes back to the page.
 
 use std::collections::HashMap;
@@ -15,7 +15,7 @@ use crate::js::string;
 use crate::keys::read_keys;
 
 pub const TYPES: &[&str] = &[
-    "email", "notion", "slack", "discord", "teams", "gchat", "webhook",
+    "email", "notion", "slack", "discord", "teams", "gchat", "webhook", "todoist", "things",
 ];
 pub const CHAT: &[&str] = &["slack", "discord", "teams", "gchat"];
 const SECRET: &[(&str, &str)] = &[
@@ -26,6 +26,7 @@ const SECRET: &[(&str, &str)] = &[
     ("teams", "URL"),
     ("gchat", "URL"),
     ("webhook", "URL"),
+    ("todoist", "TOKEN"),
 ];
 
 /// The secret name for a connector, e.g. `CONNECTOR_ABCDEF0123_URL`.
@@ -175,6 +176,18 @@ fn view(
             out.insert("ready".into(), Value::Bool(on && !meetings.is_empty()));
             out.insert("tasks".into(), Value::Bool(on && !tasks.is_empty()));
         }
+        "todoist" => {
+            out.insert("project".into(), json!(string(c.get("project"))));
+            out.insert("hasToken".into(), Value::Bool(has_secret));
+            out.insert("ready".into(), Value::Bool(has_secret));
+            out.insert("tasks".into(), Value::Bool(has_secret));
+        }
+        // no account: Things opens a link, and only exists on macOS
+        "things" => {
+            let mac = cfg!(target_os = "macos");
+            out.insert("ready".into(), Value::Bool(mac));
+            out.insert("tasks".into(), Value::Bool(mac));
+        }
         _ => {
             out.insert("hasUrl".into(), Value::Bool(has_secret));
             if kind == "webhook" {
@@ -236,6 +249,9 @@ pub fn create(data_dir: &Path, body: &Value) -> Result<Map<String, Value>, Strin
     if kind == "webhook" {
         c.insert("method".into(), json!("POST"));
     }
+    if kind == "todoist" {
+        c.insert("project".into(), json!(""));
+    }
     list.push(c);
     write(data_dir, &list);
     let out = view(&list[list.len() - 1], &read_keys(data_dir), &[]);
@@ -253,7 +269,10 @@ pub async fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<Strin
         .and_then(Value::as_str)
         .unwrap_or("")
         .trim();
-    if !token.is_empty() {
+    let notion = read(data_dir)
+        .iter()
+        .any(|c| string(c.get("id")) == id && string(c.get("type")) == "notion");
+    if !token.is_empty() && notion {
         if !connector::token_ok(token) {
             return Err(
                 "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_)."
@@ -312,6 +331,17 @@ pub async fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<Strin
                 secret = encode(&password);
             }
         }
+        "todoist" => {
+            if token.chars().any(char::is_whitespace) || token.chars().count() > 200 {
+                return Err("Ce jeton Todoist n'est pas valide : copie-le à nouveau.".to_owned());
+            }
+            secret = token.to_owned();
+            if let Some(p) = body.get("project") {
+                let project = crate::task_apps::todoist_project(&string(Some(p)))?;
+                c.insert("project".into(), json!(project));
+            }
+        }
+        "things" => {}
         _ => {
             let url = string(body.get("url")).trim().to_owned();
             if !url.is_empty() {
@@ -386,6 +416,14 @@ pub async fn test(data_dir: &Path, id: &str) -> Result<Value, String> {
     let done = |message: String| Ok(json!({ "ok": true, "message": message }));
     if kind == "notion" {
         return done(crate::notion::check(data_dir, &c).await?);
+    }
+    if kind == "todoist" {
+        let token = string(c.get("token"));
+        return done(crate::task_apps::todoist_check(crate::task_apps::TODOIST_API, &token).await?);
+    }
+    if kind == "things" {
+        crate::task_apps::things_open("things:///show?id=inbox").await?;
+        return done("Things s'est ouvert sur ta boîte de réception.".to_owned());
     }
     if kind == "email" {
         let to = string(c.get("fromEmail"));
@@ -570,6 +608,8 @@ pub fn full(data_dir: &Path, id: &str) -> Option<Value> {
             out.entry(k).or_insert(d);
         }
         out.insert("password".into(), Value::String(decode(&secret)));
+    } else if kind == "todoist" {
+        out.insert("token".into(), Value::String(secret));
     } else if kind == "notion" {
         out.insert("token".into(), Value::String(secret));
         out.insert(
@@ -834,6 +874,42 @@ mod tests {
             &v,
         );
         assert_eq!(out, "Titre : Point\nTout va bien");
+    }
+
+    #[tokio::test]
+    async fn keeps_the_todoist_token_out_of_the_page() {
+        let d = dir("todoist");
+        let made = create(&d, &json!({ "type": "todoist", "name": "Todoist" })).unwrap();
+        let id = made["connector"]["id"].as_str().unwrap().to_owned();
+        assert_eq!(list(&d)[0]["ready"], false);
+        let link = "https://app.todoist.com/app/project/travail-6XGgm6PHrGgMpCFX";
+        let r = update(
+            &d,
+            &id,
+            &json!({ "token": " 0123456789abcdef ", "project": link }),
+        )
+        .await
+        .unwrap();
+        assert_eq!(r["connector"]["project"], "6XGgm6PHrGgMpCFX");
+        let shown = Value::Object(list(&d)[0].clone());
+        assert_eq!(shown["hasToken"], true);
+        assert_eq!(shown["tasks"], true);
+        assert!(!shown.to_string().contains("0123456789abcdef"));
+        assert_eq!(full(&d, &id).unwrap()["token"], "0123456789abcdef");
+        assert!(update(&d, &id, &json!({ "project": "pas un projet !" }))
+            .await
+            .is_err());
+        remove(&d, &id).unwrap();
+        assert!(!read_keys(&d).contains_key(&key_name(&id, "todoist")));
+    }
+
+    #[test]
+    fn offers_things_on_a_mac_only() {
+        let d = dir("things");
+        create(&d, &json!({ "type": "things", "name": "Things" })).unwrap();
+        let mac = cfg!(target_os = "macos");
+        assert_eq!(list(&d)[0]["ready"], mac);
+        assert_eq!(list(&d)[0]["tasks"], mac);
     }
 
     /// A Notion OAuth server, as the one-click connection leaves it in mcp.json.

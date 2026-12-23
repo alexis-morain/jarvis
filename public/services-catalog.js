@@ -1,6 +1,7 @@
 // What the Services page offers (#545): [id, name, description, how]. how:
 // login = one click, the service's own page asks for the user's agreement (addresses in services.js);
-// email, hook, brevo = something to paste; key = its MCP server with a key; zapier = reached through Zapier; soon = not yet.
+// email, hook, brevo = something to paste; key = its MCP server with a key; zapier = reached through Zapier; soon = not yet;
+// things = nothing to paste (macOS only, added at the end).
 window.SERVICE_CATALOG = {
   groups: [
     ["Messages", [["gmail", "Gmail", "Envoyer des e-mails", "email"], ["email", "Autre messagerie", "Outlook, OVH, IONOS, Orange…", "email"], ["slack", "Slack", "Publier dans un canal", "hook"],
@@ -23,3 +24,5 @@ window.SERVICE_CATALOG = {
   // the MCP form, already filled; Authorization is the only thing to paste
   keys: { github: "https://api.githubcopilot.com/mcp/", stripe: "https://mcp.stripe.com" },
 };
+// Things has no account to connect: Nemos opens its links, which only exist on macOS
+if (/Mac/i.test(navigator.platform)) window.SERVICE_CATALOG.groups.find(([g]) => g === "Projets et tâches")[1].splice(3, 0, ["things", "Things", "Tâches des réunions, sur ce Mac", "things"]);

@@ -1693,13 +1693,9 @@ async function copyNote(kind) {
           if (notionId !== c.id) { notionId = c.id; opts = null; }
           if (opts || (await load(false))) { guess(openNote); showExported(openNote); }
         });
-        if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => {
-          sendView("tasks");
-          const box = $("sv-tasks-box");
-          box.innerHTML = "";
-          if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title, false, c.id));
-        });
-      } else add(c.name, c.type === "webhook" ? "Envoyer la réunion à ce webhook" : "Publier les notes améliorées dans ce canal", () => openTool(c));
+        if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => toTasks(c.id));
+      } else if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => toTasks(c.id, c.name));
+      else add(c.name, c.type === "webhook" ? "Envoyer la réunion à ce webhook" : "Publier les notes améliorées dans ce canal", () => openTool(c));
     }
     const toSettings = () => { close(); if (window.loadConnectors) window.loadConnectors(); if (window.openSetup) window.openSetup("", "connecteurs"); };
     if (!items.children.length) {
@@ -1715,6 +1711,13 @@ async function copyNote(kind) {
       items.lastChild.querySelector("strong").textContent = tr("+ Ajouter un service");
     }
   });
+  // dest: the name of Todoist or Things, for the result line; Notion keeps its own
+  function toTasks(id, dest) {
+    sendView("tasks");
+    const box = $("sv-tasks-box");
+    box.innerHTML = "";
+    if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title, false, id, dest));
+  }
   function sendView(v) {
     $("sv-list").hidden = v !== "list";
     $("sv-notion").hidden = v !== "notion";

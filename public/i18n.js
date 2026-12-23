@@ -2487,6 +2487,29 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "Meeting > Download: the note as Markdown, as SRT or WebVTT subtitles with each speaker's name, or as a PDF through the print window.",
     "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "In a meeting's transcript, click a name such as “The others” to put the real name, everywhere in the note, the summary and what you send.",
     "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "When you record a meeting, “Copy the message” gives you a sentence to paste in the video call's chat to let the participants know. Change the text in the Meetings app settings.",
+    "Tâches des réunions, sur ce Mac": "Meeting tasks, on this Mac",
+    "Par jeton : pour les tâches des réunions": "With a token: for meeting tasks",
+    "Jeton enregistré (caché)": "Token saved (hidden)",
+    "Jeton d'API": "API token",
+    "Boîte de réception": "Inbox",
+    "Ou avec ton jeton personnel": "Or with your personal token",
+    "Pour créer les tâches de tes réunions dans Todoist. Ton jeton est dans Todoist > Paramètres > Intégrations > Développeur.": "To create your meeting tasks in Todoist. Your token is in Todoist > Settings > Integrations > Developer.",
+    "Projet (facultatif : son lien ou son identifiant)": "Project (optional: its link or its ID)",
+    "Colle d'abord ton jeton Todoist.": "Paste your Todoist token first.",
+    "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos adds your meeting tasks to the Things inbox, on this Mac. No account to link: the first time, Things asks you to allow its links.",
+    "Où créer les tâches ?": "Where should the tasks go?",
+    "Impossible de joindre Todoist (vérifie ta connexion).": "Can't reach Todoist (check your connection).",
+    "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist refuses this token: paste it again in Settings > Services > Todoist.",
+    "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist is getting too many requests: try again in a minute.",
+    "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Paste your Todoist token in Settings > Services first.",
+    "Colle l'identifiant du projet Todoist, ou son lien.": "Paste the Todoist project's ID, or its link.",
+    "Todoist accepte ton jeton.": "Todoist accepts your token.",
+    "Things n'existe que sur Mac.": "Things only exists on Mac.",
+    "Things n'est pas installé sur ce Mac.": "Things is not installed on this Mac.",
+    "Impossible d'ouvrir Things.": "Couldn't open Things.",
+    "Things s'est ouvert sur ta boîte de réception.": "Things opened on your inbox.",
+    "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "This Todoist token is not valid: copy it again.",
+    "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "Meeting > Send to: create the meeting's tasks in Notion, Todoist or Things (on Mac). A webhook receives them too, for n8n, Make or Zapier.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2720,6 +2743,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // importing a recording (#647)
     [/^Transcription de l'enregistrement : (\d+) sur (\d+) extraits$/, "Transcribing the recording: $1 of $2 chunks"],
     [/^✓ Téléchargé : (.+)$/, "✓ Downloaded: $1"],
+    [/^Todoist refuse la tâche \((\d+)\)\.$/, "Todoist refuses the task ($1)."],
+    [/^✓ Tâches envoyées à (.+) : (\d+), (\d+) en échec\.$/, "✓ Tasks sent to $1: $2, $3 failed."],
+    [/^✓ Tâches envoyées à (.+) : (\d+)\.$/, "✓ Tasks sent to $1: $2."],
+    [/^Tâches de la réunion : (.+)$/, "Meeting tasks: $1"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {
