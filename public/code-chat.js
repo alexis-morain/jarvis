@@ -63,8 +63,8 @@
     localStorage.setItem(KEY, chat ? "chat" : "term");
     why.hidden = true;
     apply();
-    if (!chat) { window.CodeView.focus(); return; }
-    input.focus();
+    if (!chat) window.CodeView.focus();
+    else if (shown) input.focus();
   }
   function apply() {
     if (!wanted) set(false);
@@ -98,7 +98,12 @@
       return;
     }
     if (d) {
-      if (!shown) { set(true); log.scrollTop = log.scrollHeight; }
+      if (!shown) {
+        const typing = $("code-term").contains(document.activeElement) || document.activeElement === document.body || document.activeElement === asChat;
+        set(true);
+        log.scrollTop = log.scrollHeight;
+        if (typing) input.focus();
+      }
       live = !!d.live;
       choice = !!d.choice;
       if (d.items) { version = d.version; draw(d.items); }
