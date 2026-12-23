@@ -1,0 +1,199 @@
+// The right side of the Dialogue: the document open (preview, resizable), or else a slim bar with the
+// conversation's documents, attached files and connectors. Server side: documents_api.rs.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const T = (s) => (window.tr ? window.tr(s) : s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // names and content
+  const btn = (cls, text, act) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", act); return b; };
+  const workarea = document.querySelector(".workarea");
+  if (!workarea) return;
+
+  const COLLAPSED = "nemos.docsBar", WIDTH = "nemos.docsWidth";
+  const NARROW = matchMedia("(max-width: 1000px)");
+  const root = el("aside", "docs-panel");
+  root.id = "docs-panel"; root.hidden = true; root.setAttribute("aria-label", T("Documents"));
+  workarea.appendChild(root);
+
+  let session = "", data = { docs: [], imports: [] }, services = [], shown = null, wanted = 0;
+  const collapsed = () => (localStorage.getItem(COLLAPSED) === null ? NARROW.matches : localStorage.getItem(COLLAPSED) === "1");
+  const base = () => "/api/docs/" + encodeURIComponent(session);
+  const fileUrl = (name, imported) => base() + "/file?name=" + encodeURIComponent(name) + (imported ? "&import=1" : "");
+  async function get(url) {
+    try {
+      const r = await fetch(url, { headers: { "X-Nemos": "1" }, signal: AbortSignal.timeout(15000) });
+      return r.ok ? await r.json() : null;
+    } catch (_) { return null; }
+  }
+  async function post(action, body) {
+    try {
+      const r = await fetch(base() + "/" + action, { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+      const d = await r.json();
+      return r.ok ? d : { error: d.error || "Impossible d'ouvrir ce fichier." };
+    } catch (_) { return { error: "Nemos ne répond pas. Réessaie." }; }
+  }
+
+  async function load() {
+    const asked = session;
+    if (!asked) return;
+    const [list, mcp, con] = await Promise.all([get(base()), get("/api/mcp"), get("/api/connectors")]);
+    if (asked !== session) return;
+    data = list || { docs: [], imports: [] };
+    services = [...((mcp && mcp.servers) || []).filter((s) => s.enabled !== false), ...((con && con.connectors) || []).filter((c) => c.ready)].map((s) => s.name);
+    if (!shown) render();
+  }
+
+  // ---- the slim bar ----
+  function section(title, names, open) {
+    if (!names.length) return null;
+    const s = el("div", "dp-section");
+    s.appendChild(el("h3", "dp-h", T(title)));
+    for (const name of names) {
+      const b = btn("dp-item", null, () => open(name));
+      b.appendChild(own("span", "", name)); b.title = name;
+      s.appendChild(b);
+    }
+    return s;
+  }
+  function bar() {
+    const names = data.docs.map((d) => d.name);
+    root.hidden = !names.length && !data.imports.length && !services.length;
+    root.className = "docs-panel dp-bar" + (collapsed() ? " dp-collapsed" : "");
+    root.style.width = "";
+    const toggle = btn("dp-toggle", collapsed() ? "‹" : "›", () => { localStorage.setItem(COLLAPSED, collapsed() ? "0" : "1"); render(); });
+    toggle.title = T(collapsed() ? "Afficher les documents" : "Replier");
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.setAttribute("aria-expanded", String(!collapsed()));
+    root.replaceChildren(toggle);
+    if (collapsed()) return;
+    const parts = [
+      section("Documents", names, (n) => openFile(n, false)),
+      section("Fichiers importés", data.imports, (n) => openFile(n, true)),
+      section("Connecteurs", services, () => window.openSetup("", "connecteurs")),
+    ];
+    root.append(...parts.filter(Boolean));
+  }
+
+  // ---- the open file ----
+  function table(rows) {
+    const t = el("table", "dp-table");
+    rows.forEach((row, i) => {
+      const tr = el("tr");
+      for (const cell of row) tr.appendChild(own(i ? "td" : "th", "", cell));
+      t.appendChild(tr);
+    });
+    return t;
+  }
+  function preview(box, f) {
+    if (f.imported) {
+      if (/\.(png|jpe?g|gif|webp)$/i.test(f.name)) { const im = el("img", "dp-img"); im.src = fileUrl(f.name, true); im.alt = f.name; box.appendChild(im); return; }
+      if (/\.(txt|md|csv|json|log|xml|ya?ml)$/i.test(f.name)) {
+        const pre = own("pre", "dp-pre", "");
+        box.appendChild(pre);
+        fetch(fileUrl(f.name, true)).then((r) => r.text()).then((t) => { pre.textContent = t.slice(0, 200000); }).catch(() => {});
+        return;
+      }
+      box.appendChild(el("p", "muted", T("Pas d'aperçu : ouvre le fichier.")));
+    } else if (f.kind === "html") {
+      const frame = el("iframe", "dp-frame");
+      frame.setAttribute("sandbox", "");   // before the content: nothing runs, no access to Nemos
+      frame.title = T("Aperçu de la maquette");
+      frame.srcdoc = f.preview.html;
+      box.appendChild(frame);
+    } else if (f.kind === "xlsx") {
+      for (const s of f.preview.sheets) box.append(own("h4", "", s.name), table(s.rows));
+    } else if (f.kind === "pptx") {
+      for (const s of f.preview.slides) {
+        const card = own("div", "dp-slide" + (s.cover ? " dp-cover" : ""));
+        card.appendChild(el("h4", "", s.title));
+        for (const l of s.lines) card.appendChild(el("p", (l.bullet ? "dp-bullet " : "") + "dp-l" + l.level, l.text));
+        box.appendChild(card);
+      }
+    } else if (window.answerHtml) {
+      const md = own("div", "dp-md");
+      md.innerHTML = window.answerHtml(f.source);   // escapes everything it did not make itself
+      box.appendChild(md);
+    } else box.appendChild(own("pre", "dp-pre", f.source));
+  }
+
+  function resizer() {
+    const grip = el("div", "dp-grip");
+    grip.setAttribute("role", "separator"); grip.setAttribute("aria-orientation", "vertical");
+    grip.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      grip.setPointerCapture(e.pointerId);
+      root.classList.add("dp-resizing");   // the frame would swallow the pointer
+      const move = (ev) => {
+        const w = Math.round(Math.max(320, Math.min(workarea.getBoundingClientRect().right - ev.clientX, window.innerWidth - 360)));
+        root.style.width = w + "px";
+        localStorage.setItem(WIDTH, String(w));
+      };
+      const up = () => { grip.removeEventListener("pointermove", move); root.classList.remove("dp-resizing"); };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up, { once: true });
+    });
+    return grip;
+  }
+
+  function view() {
+    const f = shown;
+    root.hidden = false;
+    root.className = "docs-panel dp-open";
+    root.style.width = (Number(localStorage.getItem(WIDTH)) || 520) + "px";
+    const head = el("div", "dp-head"), tools = el("div", "dp-tools"), msg = el("p", "dp-msg");
+    msg.setAttribute("role", "status");
+    const close = btn("dp-toggle", "×", () => { shown = null; render(); load(); });
+    close.title = T("Fermer"); close.setAttribute("aria-label", close.title);
+    head.append(own("strong", "dp-name", f.name), close);
+    const act = async (action, body) => { const r = await post(action, body); msg.textContent = r.error ? T(r.error) : ""; return !r.error; };
+    const target = { name: f.name, import: f.imported };
+    const save = el("a", "btn-ghost small", T("Télécharger"));
+    save.href = fileUrl(f.name, f.imported); save.download = f.name;
+    tools.append(
+      btn("btn-ghost small", T("Ouvrir"), () => act("open", target)),
+      btn("btn-ghost small", T("Afficher dans le dossier"), () => act("reveal", target)),
+      save,
+    );
+    if (f.versions) tools.appendChild(btn("btn-ghost small", T("Annuler la dernière modification"), async () => { if (await act("undo", target)) openFile(f.name, false); }));
+    const box = el("div", "dp-body");
+    preview(box, f);
+    root.replaceChildren(resizer(), head, tools, msg, box);
+  }
+  const render = () => (shown ? view() : bar());
+
+  async function openFile(name, imported) {
+    const turn = ++wanted, asked = session;
+    const f = imported ? { name, imported: true } : await get(base() + "/doc?name=" + encodeURIComponent(name));
+    if (turn !== wanted || asked !== session) return;
+    shown = f ? { ...f, imported } : null;
+    render();
+    if (!f) load();
+  }
+
+  function setSession(id) {
+    if (!id || id === session) return;
+    session = id; shown = null; data = { docs: [], imports: [] };
+    root.hidden = true;
+    load();
+  }
+
+  document.addEventListener("nemos:session", (e) => setSession(e.detail));
+  document.addEventListener("nemos:reply", async (e) => {
+    const reply = e.detail || {};
+    setSession(window.DialogView && window.DialogView.current());
+    await load();
+    for (const m of reply.documentErrors || []) window.addMsg("memo", m);
+    const written = reply.documents || [];
+    for (const name of written) {
+      const chip = btn("dp-chip", null, () => openFile(name, false));
+      chip.append(el("span", "", T("Document :")), own("span", "", " " + name));
+      $("log").appendChild(chip);
+    }
+    if (written.length) openFile(written[written.length - 1], false);
+    if (window.TurnUI && written.length) window.TurnUI.follow($("log"));
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown && root.contains(document.activeElement)) { shown = null; render(); load(); } });
+
+  setSession(window.DialogView && window.DialogView.current());
+  window.DocsPanel = { open: (name) => openFile(name, false), refresh: load };
+})();

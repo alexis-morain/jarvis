@@ -759,6 +759,8 @@ pub struct Turn {
     pub quick: bool,
     /// An objective may be pursued step by step on the computer (#529).
     pub mission: bool,
+    /// Plan mode: the model proposes a plan and does nothing.
+    pub plan: bool,
     /// An agent on a task from Nemos (#479): it may not hand it on, nor keep anything.
     pub delegated: bool,
 }
@@ -1042,10 +1044,25 @@ async fn answer_loop(
     if correcting {
         extra += &crate::learning::correction_hint(data_dir, learn_ask, followed.as_ref());
     }
-    let system = json!([system_prompt(data_dir, &settings, &agent_id), overlay]);
     // a long conversation is summarized at its start (#218), so the whole thing is not sent again
     let (history, summarized) =
         long_history(data_dir, &settings, &keys, &list, history, &turn.session_id).await;
+
+    // the documents and the plan of the conversation (dialogue_plan.rs)
+    let mut desk = crate::dialogue_plan::Desk::new(
+        data_dir,
+        &turn.session_id,
+        app == "dialogue" && !turn.delegated,
+        turn.plan,
+    );
+    overlay += &desk.orders();
+    let (desk_context, plan_untrusted) = desk.context();
+    extra += &desk_context;
+    outside |= plan_untrusted;
+    if plan_untrusted {
+        outside_source = joined(&[&outside_source, "le plan suivi"]);
+    }
+    let system = json!([system_prompt(data_dir, &settings, &agent_id), overlay]);
 
     // ---- nothing about the meetings is sent unless the question is about them (#198, #200) ----
     let (meetings, read_meeting) = meeting_context::list_and_read(data_dir);
@@ -1142,8 +1159,10 @@ async fn answer_loop(
             &secrets,
             &tokens,
         );
+        // the documents come out before any tag is read: what they contain is never an order
+        let raw = desk.take(&string(r.get("raw")), tainted || !learn_from.is_empty());
         // the sphere's mood goes first: it is never spoken, saved nor copied (#523)
-        let m = mood::parse(&string(r.get("raw")));
+        let m = mood::parse(&raw);
         if !string(m.get("mood")).is_empty() {
             mood_out = string(m.get("mood"));
         }
@@ -1218,6 +1237,12 @@ async fn answer_loop(
                 cards.push((p, tainted));
             }
         }
+        // plan mode only reads: nothing runs, no card, no delegation
+        if turn.plan {
+            now.commands.clear();
+            now.mission.clear();
+            cards.clear();
+        }
         // the same thing is never read twice in a turn
         let mut fresh = |kind: &str, x: &str| done.insert(format!("{kind}:{}", x.to_lowercase()));
         let to_read: Vec<Value> = asked
@@ -1241,7 +1266,8 @@ async fn answer_loop(
             None
         };
         // one delegation per turn, never from an agent (#479)
-        let may_delegate = !turn.delegated && agent_id == agents::NEMOS && delegations.is_empty();
+        let may_delegate =
+            !turn.plan && !turn.delegated && agent_id == agents::NEMOS && delegations.is_empty();
         let to_delegate = Some(&asked.delegate).filter(|d| may_delegate && !d.is_null());
         let nothing = now.reads.is_empty()
             && now.commands.is_empty()
@@ -1254,7 +1280,8 @@ async fn answer_loop(
             && asked.skills.is_empty()
             && asked.tools.is_empty()
             && to_wear.is_none()
-            && to_delegate.is_none();
+            && to_delegate.is_none()
+            && !desk.wants_read();
         if round == 0 && !turn.mission && !now.commands.is_empty() {
             rounds = 6;
         }
@@ -1265,6 +1292,20 @@ async fn answer_loop(
             break;
         }
         round += 1;
+
+        if desk.wants_read() {
+            turns::step("Je relis le document…");
+            let (more, from_outside, labels) = desk.read();
+            extra += &more;
+            if from_outside {
+                (tainted, far, guarded) = (true, true, true);
+            }
+            reads.extend(
+                labels
+                    .into_iter()
+                    .map(|l| json!({ "tool": "document", "label": l })),
+            );
+        }
 
         if let Some(d) = to_delegate {
             let name = string(d.get("name"));
@@ -1635,11 +1676,16 @@ async fn answer_loop(
     }
     let q = clarify::parse(&text);
     let mut take = |k: &str| json!(kept.remove(k).unwrap_or_default());
-    let actions = take("actions");
+    let mut actions = take("actions");
+    if turn.plan {
+        actions = json!([]);
+        open_app = Value::Null;
+    }
     let (said, mut cites) = refs.cite(&string(q.get("text")));
     cites.extend(delegated_cites);
     let answer_text = match said {
         t if !t.is_empty() => t,
+        _ if desk.done_text().is_some() => desk.done_text().unwrap_or_default(),
         _ if !proposals.is_empty() || actions != json!([]) => "C'est noté.".to_owned(),
         _ => "Je n'ai pas de réponse à ça, désolé.".to_owned(),
     };
@@ -1681,6 +1727,7 @@ async fn answer_loop(
             out[key] = value;
         }
     }
+    desk.finish(&mut out);
     out
 }
 

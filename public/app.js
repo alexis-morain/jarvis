@@ -274,7 +274,7 @@ function dropExchange(q) {
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
-  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "DELETE" }).catch(() => {}); }
+  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
   stopEdit();
   return did;
 }
@@ -344,6 +344,7 @@ function renderSession() {
   markLast();
   const first = session.messages.find((m) => m.role === "user");
   setTitle(first ? first.text : "");
+  document.dispatchEvent(new CustomEvent("nemos:session", { detail: session.id }));   // docs-panel.js, plan-panel.js
 }
 // The identities arrive after the first paint: draw the bubbles again once, with the right avatars.
 if (window.Identity) {
@@ -1319,7 +1320,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // agentId: the agent chosen in the Dialogue (agent-picker.js, #311)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(window.PlanPanel ? window.PlanPanel.body() : {}), ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
       });
       reply = await res.json();
     } catch (_) {
@@ -1366,6 +1367,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
       const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites });
+      document.dispatchEvent(new CustomEvent("nemos:reply", { detail: reply }));
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {
         const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
@@ -1943,7 +1945,7 @@ $("detail-resume").addEventListener("click", () => {
   closeDrawer();
 });
 $("detail-delete").addEventListener("click", async () => {
-  if (!viewing || !confirm("Supprimer définitivement cette session ?")) return;
+  if (!viewing || !confirm(tr("Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?"))) return;
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
   if (window.LeftPanel) window.LeftPanel.refresh();
   if (viewing.id === session.id) {

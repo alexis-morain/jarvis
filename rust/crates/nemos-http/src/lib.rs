@@ -1,3 +1,4 @@
+mod documents_api;
 mod screen;
 
 use std::path::{Path, PathBuf};
@@ -21,6 +22,7 @@ use nemos_core::code_terminal;
 use nemos_core::connectors;
 use nemos_core::dialogue;
 use nemos_core::dictionary::Dictionary;
+use nemos_core::documents;
 use nemos_core::feedback;
 use nemos_core::focus;
 use nemos_core::github;
@@ -906,6 +908,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if let Some(e) = att.get("error").and_then(Value::as_str) {
             return json_response(&json!({ "error": e }));
         }
+        let plan = b.get("plan") == Some(&Value::Bool(true));
+        documents::keep_imports(
+            &paths.data_dir,
+            &string(b.get("sessionId")),
+            b.get("attachments").unwrap_or(&Value::Null),
+        );
         let last_user = history
             .iter()
             .rev()
@@ -923,7 +931,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             by_name: b.get("byName") == Some(&Value::Bool(true)),
             confirm_reads: any,
             learn_from: if any { "pièces jointes" } else { "" }.to_owned(),
-            quick: !any && pinned.is_none(),
+            quick: !any && !plan && pinned.is_none(),
+            plan,
             extra: string(att.get("extra")),
             images: att.get("need").cloned().unwrap_or(Value::Bool(false)),
             casquette: b
@@ -1603,6 +1612,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let turn = dialogue::Turn {
             app: "dialogue".to_owned(),
             agent_id: string(b.get("agentId")),
+            plan: b.get("plan") == Some(&Value::Bool(true)),
             extra,
             images: json!(true),
             user_text,
@@ -4919,6 +4929,19 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
+    if path.starts_with("/api/docs/") {
+        return documents_api::route(
+            &paths.data_dir,
+            port,
+            &method,
+            &path,
+            &query,
+            &headers,
+            body,
+        )
+        .await;
+    }
+
     // Dialogue history (sessions).
     if method == Method::GET && path == "/api/sessions" {
         return json_response(&sessions::list_sessions(&paths.data_dir));
@@ -4984,6 +5007,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         if method == Method::DELETE {
             sessions::delete_session(&paths.data_dir, &id);
+            // "Refaire" empties a conversation that goes on: its documents stay
+            if query_param(&query, "keepDocs") != "1" {
+                documents::delete_all(&paths.data_dir, &id);
+            }
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);

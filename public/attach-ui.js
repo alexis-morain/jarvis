@@ -1,5 +1,5 @@
 // Files and photos attached to a Dialogue question (#163): a paperclip (or drag and drop) and a camera in the text bar.
-// Everything stays in memory until the question is sent; nothing is written to disk (the session keeps only a mention).
+// Everything stays in memory until the question is sent; the server then keeps a copy with the conversation (documents.rs).
 // The camera is asked for when the user clicks it, never before. Server side: attachments.js.
 (function () {
   const MAX_FILES = 4;

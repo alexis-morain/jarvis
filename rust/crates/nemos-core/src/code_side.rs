@@ -1092,7 +1092,11 @@ pub fn open(f: &NewFile) -> bool {
         .is_ok()
 }
 
-fn open_command(path: &Path, openable: bool, os: &str) -> (&'static str, Vec<std::ffi::OsString>) {
+pub(crate) fn open_command(
+    path: &Path,
+    openable: bool,
+    os: &str,
+) -> (&'static str, Vec<std::ffi::OsString>) {
     let parent = path.parent().unwrap_or(path);
     let target = if openable { path } else { parent };
     match os {
