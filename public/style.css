@@ -2278,3 +2278,18 @@ html:not(.left-closed):not([data-view="code"]) .workarea { padding-inline-start:
 @media (prefers-reduced-motion: reduce) { .tuto-hole, .tuto-card { transition: none; animation: none; } }
 .lp-session .code-dot { flex: none; margin-inline: auto 0; }
 .ag-folder .btn-ghost, .ag-start .btn-ghost, .side-card .small, .agenda-kinds .small { margin-top: 0; }
+
+/* app settings as sub-entries, the home's three bands, "Inspiré de" */
+.set-sub { display: flex; flex-direction: column; gap: var(--espace-2); margin-inline-start: var(--espace-24); }
+.set-nav .set-sub button { padding-block: var(--espace-4); }
+@media (max-width: 680px) { .set-sub { flex: none; flex-direction: row; margin: 0; } }
+.home-bands { margin-top: var(--espace-24); }
+.home-band { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-16); padding: var(--espace-12) var(--espace-6); }
+.home-band p { margin: var(--espace-2) 0 0; }
+.home-band button { flex: none; }
+.inspired:empty { display: none; }
+.inspired { margin-top: var(--espace-24); }
+.inspired-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--espace-8) var(--espace-16); }
+.inspired-list a { display: flex; align-items: center; gap: var(--espace-6); font-size: var(--taille-14); color: var(--ink); }
+.inspired-mark { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--lav); color: var(--texte-accent-sombre); font-size: var(--taille-12); }
+img.inspired-mark { border-radius: 0; background: none; }
