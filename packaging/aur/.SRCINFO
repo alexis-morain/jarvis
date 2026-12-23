@@ -1,0 +1,37 @@
+pkgbase = nemos-desktop-bin
+	pkgdesc = Personal AI assistant: dictation, meeting notes, agenda and focus mode
+	pkgver = {{VERSION}}
+	pkgrel = 1
+	url = https://github.com/nemos-suite/nemos-desktop
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	depends = cairo
+	depends = dbus
+	depends = gcc-libs
+	depends = gdk-pixbuf2
+	depends = glib2
+	depends = glibc
+	depends = gtk3
+	depends = libayatana-appindicator
+	depends = libpulse
+	depends = libsoup3
+	depends = webkit2gtk-4.1
+	depends = xdg-utils
+	optdepends = alsa-utils: record with arecord
+	optdepends = ffmpeg: import MP3, M4A or OGG recordings
+	optdepends = grim: screen captures on Wayland
+	optdepends = imagemagick: screen captures on X11
+	optdepends = pipewire: record with pw-record
+	provides = nemos-desktop={{VERSION}}
+	conflicts = nemos-desktop
+	options = !strip
+	options = !debug
+	source = LICENSE-{{VERSION}}::https://raw.githubusercontent.com/nemos-suite/nemos-desktop/v{{VERSION}}/LICENSE
+	sha256sums = {{SHA256_LICENSE}}
+	source_x86_64 = nemos-desktop-{{VERSION}}-x86_64.deb::https://github.com/nemos-suite/nemos-desktop/releases/download/v{{VERSION}}/Nemos-Desktop-Linux-x64.deb
+	sha256sums_x86_64 = {{SHA256_LINUX_X64}}
+	source_aarch64 = nemos-desktop-{{VERSION}}-aarch64.deb::https://github.com/nemos-suite/nemos-desktop/releases/download/v{{VERSION}}/Nemos-Desktop-Linux-arm64.deb
+	sha256sums_aarch64 = {{SHA256_LINUX_ARM64}}
+
+pkgname = nemos-desktop-bin

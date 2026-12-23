@@ -1,0 +1,29 @@
+# Maintainer: Nemos <https://github.com/nemos-suite/nemos-desktop>
+pkgname=nemos-desktop-bin
+pkgver={{VERSION}}
+pkgrel=1
+pkgdesc="Personal AI assistant: dictation, meeting notes, agenda and focus mode"
+arch=('x86_64' 'aarch64')
+url="https://github.com/nemos-suite/nemos-desktop"
+license=('MIT')
+depends=('cairo' 'dbus' 'gcc-libs' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk3' 'libayatana-appindicator' 'libpulse' 'libsoup3' 'webkit2gtk-4.1' 'xdg-utils')
+optdepends=('alsa-utils: record with arecord'
+            'ffmpeg: import MP3, M4A or OGG recordings'
+            'grim: screen captures on Wayland'
+            'imagemagick: screen captures on X11'
+            'pipewire: record with pw-record')
+provides=("nemos-desktop=$pkgver")
+conflicts=('nemos-desktop')
+# the published binary, left as it is
+options=('!strip' '!debug')
+source=("LICENSE-$pkgver::https://raw.githubusercontent.com/nemos-suite/nemos-desktop/v$pkgver/LICENSE")
+source_x86_64=("nemos-desktop-$pkgver-x86_64.deb::$url/releases/download/v$pkgver/Nemos-Desktop-Linux-x64.deb")
+source_aarch64=("nemos-desktop-$pkgver-aarch64.deb::$url/releases/download/v$pkgver/Nemos-Desktop-Linux-arm64.deb")
+sha256sums=('{{SHA256_LICENSE}}')
+sha256sums_x86_64=('{{SHA256_LINUX_X64}}')
+sha256sums_aarch64=('{{SHA256_LINUX_ARM64}}')
+
+package() {
+  bsdtar -xf "$srcdir/data.tar.gz" -C "$pkgdir"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

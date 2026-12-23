@@ -30,6 +30,8 @@ function verdict(run, jobs, { release = false } = {}) {
   for (const j of jobs || []) {
     if (GOOD.has(j.conclusion)) continue;
     if (j.name === WATCH && j.conclusion === "cancelled") continue;
+    // the package managers' jobs of release.yml come after the release is out: their failure does not undo it
+    if (release && String(j.name || "").startsWith("packages-")) continue;
     if (isMac(j) && neverStarted(j)) abandoned.push(j.name);
     else failed.push(j.name);
   }
