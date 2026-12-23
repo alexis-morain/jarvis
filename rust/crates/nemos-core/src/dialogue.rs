@@ -1780,8 +1780,9 @@ mod tests {
             ics_time(start + chrono::Duration::hours(1))
         );
         // the agenda the server keeps and refreshes on /api/agenda
+        let config = json!({ "icalUrl": serve_ics(ics) });
+        std::fs::write(dir.path().join("agenda.json"), config.to_string()).unwrap();
         let server = crate::agenda_shared::get(dir.path());
-        server.save_url(&serve_ics(ics)).unwrap();
         assert_eq!(server.refresh(true).await.events.len(), 1);
         let context = turn_context(dir.path());
         assert!(context.contains("SON AGENDA"), "{context}");
