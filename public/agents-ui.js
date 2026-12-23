@@ -1,5 +1,4 @@
-// Agents (#161): the bar of the Dialogue (active agent, agents with a button, ways to the agents and the connectors),
-// the agents' page (an agent runs a project: its form, its sessions, the examples to start from) and the in-page shortcuts. The server (agents.js) keeps, checks and runs everything;
+// Agents (#161): choosing an agent by its button, the agents' page (an agent runs a project: its form, its sessions, the examples to start from) and the in-page shortcuts. The server (agents.js) keeps, checks and runs everything;
 // the chosen agent goes with each chat request as agentId (app.js).
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -16,7 +15,6 @@
   const btn = (cls, text, title) => { const b = el("button", cls, text); b.type = "button"; if (title) b.title = title; return b; };
 
   let data = { agents: [], builtin: [], families: [], models: [] };
-  let active = null;      // { id, name, icon }
   let editing = null;     // agent being edited, or {} for a new one
   let editingBuiltin = false;
 
@@ -24,7 +22,7 @@
     const d = await api("GET", "/api/agents");
     if (!d.error) apply(d);
   }
-  // identity.js keeps the one copy of the agents; this file redraws when it changes
+  // identity.js keeps the one copy of the agents; this file follows it
   function apply(d) {
     if (!d || !d.agents) return;
     if (window.Identity) window.Identity.set(d); else onData(d);
@@ -32,41 +30,16 @@
   if (window.Identity) window.Identity.onChange(onData);
   function onData(d) {
     data = d;
-    if (active && !data.agents.some((a) => a.id === active.id && a.enabled)) active = null;
-    renderBar();
   }
 
   // ---- Dialogue ----
-  window.activeAgentId = () => (active ? active.id : "");
-  window.onAgentReply = (a) => { if (!active || active.id !== a.id) memo(T("Agent") + " : " + (a.icon ? a.icon + " " : "") + a.name); };
+  // a reply from another agent than the one chosen in the Dialogue says who answered
+  window.onAgentReply = (a) => { if (!window.DialogView || window.DialogView.agent() !== a.id) memo(T("Agent") + " : " + (a.icon ? a.icon + " " : "") + a.name); };
   const face = (a, size) => (window.Identity ? window.Identity.avatarEl(a, size) : el("span", "", a.icon || ""));
+  // an agent called by its button (name alone or shortcut) stays chosen in the Dialogue's picker
   function activate(a) {
-    active = a && (!active || active.id !== a.id) ? { id: a.id, name: a.name, icon: a.icon, avatar: a.avatar } : null;
-    renderBar();
-    if (active) memo(T("Agent activé") + " : " + active.name);
+    if (window.DialogView && window.DialogView.choose(a.id)) memo(T("Agent activé") + " : " + a.name);
   }
-  function renderBar() {
-    const chips = $("agents-chips"), act = $("agents-active");
-    if (!chips || !act) return;
-    chips.innerHTML = "";
-    for (const a of data.agents) {
-      if (!a.enabled || !a.triggers.some((t) => t.type === "manual") || (active && active.id === a.id)) continue;
-      const b = btn("chip agent-chip", "", T("Parler à cet agent"));
-      b.append(face(a, 20), own("span", "", a.name));
-      b.addEventListener("click", () => activate(a));
-      chips.append(b);
-    }
-    act.hidden = !active;
-    act.innerHTML = "";
-    if (active) {
-      act.append(el("span", "", "Agent"), " ", face(active, 20), " ", own("strong", "", active.name));
-      const x = btn("link-btn", "✕", T("Revenir au Dialogue habituel"));
-      x.setAttribute("aria-label", T("Revenir au Dialogue habituel"));
-      x.addEventListener("click", () => activate(null));
-      act.append(" ", x);
-    }
-  }
-  if ($("agents-connectors")) $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
 
   // shortcuts of the agents, while Nemos's window is in front (Nemos.exe's global shortcuts are not concerned)
   const comboOf = (e) => {
@@ -83,7 +56,7 @@
     if (!a) return;
     e.preventDefault();
     if (window.showView) window.showView("dialog");
-    if (!active || active.id !== a.id) activate(a);
+    activate(a);
     const input = $("text-input");
     if (input) input.focus();
   });
@@ -92,7 +65,7 @@
   let from = "notes";   // the page the user came from: "← Retour" goes back there
   function show() { const v = document.documentElement.dataset.view; if (v !== "agents") from = v; window.showView("agents"); }
   function leave() { editing = null; window.showView(from); }
-  window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
+  window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a) activate(a); };
   window.openAgentForm = (id) => { const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) { show(); showForm(a); } };
   window.openAgentExamples = () => { show(); showExamples(); };
 
