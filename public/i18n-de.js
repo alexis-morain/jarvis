@@ -3298,3 +3298,17 @@ Object.assign(I18N_PACKS.de.strings, {
 Object.assign(I18N_PACKS.de.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Wenn Nemos eine Besprechung mit Uhrzeit zitiert, etwa [Budget, 12:34], klick darauf: Die Notiz öffnet sich an dieser Stelle der Mitschrift.",
 });
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.de.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos läuft vom Disk-Image oder aus einer temporären Kopie: Ziehe Nemos Desktop in den Ordner „Programme“ und öffne es erneut.",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos kann die App in ihrem Ordner nicht ersetzen (fehlende Rechte).",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "Diese Version hat keine Signatur: Installiere sie über die Download-Seite.",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "Die Signatur des Updates ist ungültig: Es wurde nichts installiert.",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "Die heruntergeladene Datei enthält keine neuere Version von Nemos: Es wurde nichts installiert.",
+  "Pas assez de place sur le disque pour la mise à jour.": "Nicht genug Speicherplatz für das Update.",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "Eine Besprechung wird gerade aufgenommen: Beende die Aufnahme vor dem Update.",
+  "Une mise à jour est déjà en cours.": "Ein Update läuft bereits.",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "Das Update konnte nicht installiert werden: Die aktuelle Version bleibt erhalten.",
+  "Mise à jour installée : Nemos redémarre.": "Update installiert: Nemos startet neu.",
+});

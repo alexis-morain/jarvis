@@ -232,6 +232,9 @@ jobs:
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          # signs the .dmg for the Mac's one-click update (#651); empty without the secret
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.NEMOS_UPDATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.NEMOS_UPDATE_KEY_PASSWORD }}
         run: sh .github/scripts/publish-release.sh create "${{ github.ref_name }}"
 
   # Also runs after "Re-run failed jobs" on a macOS job that had no machine the first time.
@@ -248,6 +251,9 @@ jobs:
       - name: Put this version's .dmg in the release
         env:
           GH_TOKEN: ${{ github.token }}
+          # signs the .dmg for the Mac's one-click update (#651); empty without the secret
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.NEMOS_UPDATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.NEMOS_UPDATE_KEY_PASSWORD }}
         run: sh .github/scripts/publish-release.sh macos "${{ github.ref_name }}"
 
   # Points the Microsoft Store listing at this release's installer. The product must already exist in Partner Center.

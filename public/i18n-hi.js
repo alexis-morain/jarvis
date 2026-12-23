@@ -3424,3 +3424,17 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "जब Nemos समय के साथ किसी मीटिंग का हवाला दे, जैसे [बजट, 12:34], तो उस पर क्लिक करें: नोट ट्रांसक्रिप्ट के उसी पल पर खुलता है।",
 });
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos डिस्क इमेज या किसी अस्थायी कॉपी से चल रहा है: Nemos Desktop को Applications फ़ोल्डर में खींचें, फिर उसे दोबारा खोलें।",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos अपने फ़ोल्डर में ऐप को बदल नहीं सकता (पर्याप्त अनुमति नहीं है)।",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "इस संस्करण पर कोई हस्ताक्षर नहीं है: इसे डाउनलोड पेज से इंस्टॉल करें।",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "अपडेट का हस्ताक्षर अमान्य है: कुछ भी इंस्टॉल नहीं किया गया।",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "डाउनलोड की गई फ़ाइल में Nemos का कोई नया संस्करण नहीं है: कुछ भी इंस्टॉल नहीं किया गया।",
+  "Pas assez de place sur le disque pour la mise à jour.": "अपडेट के लिए डिस्क पर पर्याप्त जगह नहीं है।",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "एक मीटिंग रिकॉर्ड हो रही है: अपडेट करने से पहले उसे रोकें।",
+  "Une mise à jour est déjà en cours.": "एक अपडेट पहले से चल रहा है।",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "अपडेट इंस्टॉल नहीं हो सका: मौजूदा संस्करण बना रहेगा।",
+  "Mise à jour installée : Nemos redémarre.": "अपडेट इंस्टॉल हो गया: Nemos फिर से शुरू हो रहा है।",
+});

@@ -29,6 +29,7 @@ use nemos_core::keys::{read_keys, save_key};
 use nemos_core::learning;
 use nemos_core::local_engine;
 use nemos_core::local_tools;
+use nemos_core::mac_update;
 use nemos_core::mcp;
 use nemos_core::mcp_oauth;
 use nemos_core::meeting_send;
@@ -392,13 +393,35 @@ fn from_page(port: u16, headers: &HeaderMap) -> bool {
     allowed && flag
 }
 
-/// The one-click update is only offered by the installed Windows app (Nemos.exe next to the binary).
+/// The one-click update is only offered by the installed Windows app (Nemos.exe next to the binary)
+/// and by a Mac app that can be replaced where it is (#651).
 fn can_self_update() -> bool {
+    if cfg!(target_os = "macos") {
+        return mac_update::ready();
+    }
     cfg!(windows)
         && std::env::current_exe()
             .ok()
             .and_then(|p| p.parent().map(|d| d.join("Nemos.exe")))
             .is_some_and(|p| p.exists())
+}
+
+fn update_response(cache: &Value, settings: &Value) -> Response<Body> {
+    let mut out = updater::update_state(
+        cache,
+        settings,
+        version(),
+        updater::platform(),
+        can_self_update(),
+        &updater::last_error(),
+    );
+    // on a Mac, say why the button only opens the download page
+    if cfg!(target_os = "macos") && out["available"] == true && out["oneClick"] == false {
+        if let Some(why) = mac_update::why_not(&cache["latest"]) {
+            out["blocker"] = json!(why);
+        }
+    }
+    json_response(&out)
 }
 
 /// The view the page shows ("dialog" or "notes"); the launcher reads it to route Ctrl + Windows.
@@ -3055,25 +3078,36 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let st = read_settings(&paths.data_dir);
         let force = query.split('&').any(|p| p == "refresh=1");
         let cache = updater::check(&paths.data_dir, &st, force, updater::UPDATE_EVERY_MS).await;
-        return json_response(&updater::update_state(
-            &cache,
-            &st,
-            version(),
-            updater::platform(),
-            can_self_update(),
-            &updater::last_error(),
-        ));
+        return update_response(&cache, &st);
     }
-    // One-click update: only the installed Windows app (server.js `installUpdate`).
+    // One-click update: the installed Windows app (server.js `installUpdate`) or Mac app (#651).
     if method == Method::POST && path == "/api/update/install" {
-        if !can_self_update() {
-            return json_status(
-                StatusCode::BAD_REQUEST,
-                &json!({ "error": "La mise à jour en un clic n'est disponible que dans l'application Windows installée." }),
-            );
-        }
         let cache = updater::read_cache(&paths.data_dir);
         let latest = cache.get("latest").cloned().unwrap_or(Value::Null);
+        if !can_self_update() {
+            let error = mac_update::why_not(&latest).unwrap_or(
+                "La mise à jour en un clic n'est disponible que dans l'application Windows installée.",
+            );
+            return json_status(StatusCode::BAD_REQUEST, &json!({ "error": error }));
+        }
+        if cfg!(target_os = "macos") {
+            let found = updater::latest_for(&latest, "darwin");
+            let dmg = string(found.get("dmgUrl"));
+            let sig = string(found.get("sigUrl"));
+            if !updater::newer_than(&string(found.get("version")), version())
+                || !updater::is_setup_url(&dmg)
+                || !(sig.is_empty() || updater::is_setup_url(&sig))
+            {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Aucune mise à jour à installer." }),
+                );
+            }
+            return match mac_update::install(&dmg, &sig, version()).await {
+                Ok(()) => json_response(&json!({ "ok": true })),
+                Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+            };
+        }
         let v = string(latest.get("version"));
         let setup = string(latest.get("setupUrl"));
         if !updater::newer_than(&v, version()) || !updater::is_setup_url(&setup) {
@@ -3149,14 +3183,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         } else {
             updater::read_cache(&paths.data_dir)
         };
-        return json_response(&updater::update_state(
-            &cache,
-            &st,
-            version(),
-            updater::platform(),
-            can_self_update(),
-            &updater::last_error(),
-        ));
+        return update_response(&cache, &st);
     }
     if method == Method::POST && path == "/api/update/skip" {
         let b = read_body(body, MAX_BODY)
@@ -3171,14 +3198,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         save_settings(&paths.data_dir, &json!({ "skipVersion": skip }));
         let st = read_settings(&paths.data_dir);
         let cache = updater::read_cache(&paths.data_dir);
-        return json_response(&updater::update_state(
-            &cache,
-            &st,
-            version(),
-            updater::platform(),
-            can_self_update(),
-            &updater::last_error(),
-        ));
+        return update_response(&cache, &st);
     }
 
     // The Gemini key pasted on the first-run page.
