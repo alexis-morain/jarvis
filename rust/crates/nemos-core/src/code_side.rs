@@ -540,7 +540,7 @@ impl Ctx {
                 (f.file_name().is_some_and(|n| n == "MEMORY.md"), at, f)
             })
             .collect();
-        files.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+        files.sort_by_key(|f| std::cmp::Reverse((f.0, f.1)));
         files.into_iter().map(|(_, _, f)| f).collect()
     }
 
