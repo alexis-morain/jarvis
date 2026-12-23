@@ -161,7 +161,8 @@ fn build_state(paths: NemosPaths) -> AppState {
     // A focus session left running comes back (focus.js at startup).
     focus::restore(&paths.data_dir);
     AppState {
-        agenda: Agenda::new(&paths.data_dir),
+        // the Dialogue reads the same events (#668)
+        agenda: nemos_core::agenda_shared::get(&paths.data_dir),
         memory: Arc::new(Mutex::new(memory)),
         stats: Arc::new(Mutex::new(stats)),
         backup: Arc::new(Backup::new(places, version())),

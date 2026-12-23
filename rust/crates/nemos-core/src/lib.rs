@@ -1,5 +1,6 @@
 pub mod activity;
 pub mod agenda;
+pub mod agenda_shared;
 pub mod agents;
 pub mod ai_settings;
 pub mod app_code;
