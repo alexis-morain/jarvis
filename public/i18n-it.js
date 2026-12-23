@@ -3317,3 +3317,44 @@ Object.assign(I18N_PACKS.it.strings, {
   "Clique sur « Créer les tâches » pour les envoyer à ce service.": "Fai clic su «Crea le attività» per inviarle a questo servizio.",
   "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "Riunione > Invia a: nella lista compare anche un servizio MCP collegato che sa creare un'attività o una issue (Linear, GitHub…).",
 });
+// #567
+Object.assign(I18N_PACKS.it.strings, {
+  "Contexte": "Contesto",
+  "Contexte de la session": "Contesto della sessione",
+  "Instructions": "Istruzioni",
+  "Fichiers créés": "File creati",
+  "utilisateur": "utente",
+  "projet": "progetto",
+  "local": "locale",
+  "configuré": "configurato",
+  "Ouvrir dans le navigateur": "Apri nel browser",
+  "Montrer dans le dossier": "Mostra nella cartella",
+  "Non disponible pour cet outil de code": "Non disponibile per questo strumento di codice",
+  "Aucun fichier d'instructions.": "Nessun file di istruzioni.",
+  "Aucune mémoire pour ce projet.": "Nessuna memoria per questo progetto.",
+  "Aucun connecteur configuré.": "Nessun connettore configurato.",
+  "Aucun fichier créé depuis le début de la session.": "Nessun file creato dall'inizio della sessione.",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "Letti dai file di configurazione: Nemos non sa se sono connessi. Quelli delle estensioni e del tuo account non sono elencati.",
+  "Liste incomplète : trop de fichiers.": "Elenco incompleto: troppi file.",
+  "Aperçu sans script ni contenu extérieur.": "Anteprima senza script né contenuti esterni.",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "Impossibile mostrare l'anteprima (file troppo grande?).",
+  "Élément introuvable : actualise la liste.": "Elemento non trovato: aggiorna l'elenco.",
+  "Impossible d'ouvrir ce fichier.": "Impossibile aprire questo file.",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "Questo progetto tiene la memoria in una cartella propria: Nemos non la legge.",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "La cartella di memoria impostata in Claude Code non è un percorso completo.",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Nell'app Code, il pulsante Contesto mostra ciò che segue lo strumento di codice: istruzioni, memoria, connettori e file creati durante la sessione.",
+});
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.it.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos è avviato dall'immagine disco o da una copia temporanea: trascina Nemos Desktop in Applicazioni, poi riaprilo.",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos non può sostituire l'app nella sua cartella (permessi insufficienti).",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "Questa versione non ha una firma: installala dalla pagina di download.",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "La firma dell'aggiornamento non è valida: non è stato installato nulla.",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "Il file scaricato non contiene una versione più recente di Nemos: non è stato installato nulla.",
+  "Pas assez de place sur le disque pour la mise à jour.": "Spazio su disco insufficiente per l'aggiornamento.",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "È in corso la registrazione di una riunione: fermala prima di aggiornare.",
+  "Une mise à jour est déjà en cours.": "Un aggiornamento è già in corso.",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "Non è stato possibile installare l'aggiornamento: resta la versione attuale.",
+  "Mise à jour installée : Nemos redémarre.": "Aggiornamento installato: Nemos si riavvia.",
+});

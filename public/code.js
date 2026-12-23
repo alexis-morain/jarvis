@@ -66,6 +66,7 @@
     $("code-start").hidden = !!chosen;
     $("code-detail").hidden = !chosen;
     if (chosen) renderHead(); else renderStart();
+    if (!chosen) window.CodeSide.update(null);
     refreshGithubButton();
   }
 
@@ -373,6 +374,7 @@
     // "open": no way to know whether it works, so the button stays
     $("code-interrupt").hidden = !s.live || !["running", "open"].includes(s.state);
     $("code-stop").disabled = !s.live;
+    window.CodeSide.update(s);
   }
   // The harness starts again if it was stopped: it resumes the session by its own id.
   async function openSession(id) {
@@ -543,7 +545,7 @@
   const agent = window.AgentPicker ? window.AgentPicker({ app: "code" }) : null;
   if (agent) $("code-agent").append(agent.el);
   $("code-scrim").addEventListener("click", () => setGithubPanel(false));
-  $("code-github-btn").addEventListener("click", () => setGithubPanel(!gh.open));
+  $("code-github-btn").addEventListener("click", () => { window.CodeSide.close(); setGithubPanel(!gh.open); });
   $("code-gh-close").addEventListener("click", () => { setGithubPanel(false); $("code-github-btn").focus(); });
   $("code-gh-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setGithubPanel(false); $("code-github-btn").focus(); } });
   $("code-gh-refresh").addEventListener("click", () => loadGithub(true));
@@ -566,7 +568,7 @@
   document.addEventListener("click", (e) => { if (!$("code-more").contains(e.target)) $("code-more").open = false; });
   $("code-more").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("code-more").open = false; $("code-more").firstElementChild.focus(); } });
   // another view: the harnesses go on, the display is read again on the way back
-  new MutationObserver(() => { if ($("code").hidden) { detach(); setGithubPanel(false); gh.session = ""; gh.checked = false; } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if ($("code").hidden) { detach(); setGithubPanel(false); window.CodeSide.update(null); gh.session = ""; gh.checked = false; } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
   $("code-settings-x").addEventListener("click", () => { $("code-settings").hidden = true; });
   $("code-settings").addEventListener("click", (e) => { if (e.target === $("code-settings")) $("code-settings").hidden = true; });
   $("code-harness-add").addEventListener("click", () => { edit.push({ name: "", command: "", args: [] }); renderSettings(); });

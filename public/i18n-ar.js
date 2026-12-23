@@ -3443,3 +3443,44 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Clique sur « Créer les tâches » pour les envoyer à ce service.": "انقر على «إنشاء المهام» لإرسالها إلى هذه الخدمة.",
   "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "الاجتماع > إرسال إلى: تظهر في القائمة أيضًا خدمة MCP المربوطة القادرة على إنشاء مهمة أو issue (مثل Linear وGitHub).",
 });
+// #567
+Object.assign(I18N_PACKS.ar.strings, {
+  "Contexte": "السياق",
+  "Contexte de la session": "سياق الجلسة",
+  "Instructions": "التعليمات",
+  "Fichiers créés": "الملفات المنشأة",
+  "utilisateur": "المستخدم",
+  "projet": "المشروع",
+  "local": "محلي",
+  "configuré": "مُهيّأ",
+  "Ouvrir dans le navigateur": "فتح في المتصفح",
+  "Montrer dans le dossier": "إظهار في المجلد",
+  "Non disponible pour cet outil de code": "غير متاح لأداة البرمجة هذه",
+  "Aucun fichier d'instructions.": "لا يوجد ملف تعليمات.",
+  "Aucune mémoire pour ce projet.": "لا توجد ذاكرة لهذا المشروع.",
+  "Aucun connecteur configuré.": "لا يوجد موصل مُهيّأ.",
+  "Aucun fichier créé depuis le début de la session.": "لم يُنشأ أي ملف منذ بدء الجلسة.",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "قُرئت من ملفات الإعداد: لا يعرف Nemos إن كانت متصلة. موصلات الإضافات وحسابك غير مدرجة.",
+  "Liste incomplète : trop de fichiers.": "القائمة غير كاملة: الملفات كثيرة جدًا.",
+  "Aperçu sans script ni contenu extérieur.": "معاينة دون نصوص برمجية أو محتوى خارجي.",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "تعذّر عرض المعاينة (الملف كبير جدًا؟).",
+  "Élément introuvable : actualise la liste.": "العنصر غير موجود: حدّث القائمة.",
+  "Impossible d'ouvrir ce fichier.": "تعذّر فتح هذا الملف.",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "يحفظ هذا المشروع ذاكرته في مجلد خاص به: لا يقرؤه Nemos.",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "مجلد الذاكرة المحدد في Claude Code ليس مسارًا كاملًا.",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "في تطبيق Code، يعرض زر السياق ما تتبعه أداة البرمجة: التعليمات والذاكرة والموصلات والملفات المنشأة خلال الجلسة.",
+});
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "يعمل Nemos من صورة القرص أو من نسخة مؤقتة: اسحب Nemos Desktop إلى مجلد التطبيقات ثم افتحه من جديد.",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "لا يستطيع Nemos استبدال التطبيق في مجلده (الأذونات غير كافية).",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "هذا الإصدار بلا توقيع: ثبّته من صفحة التنزيل.",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "توقيع التحديث غير صالح: لم يُثبَّت أي شيء.",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "الملف المنزَّل لا يحتوي على إصدار أحدث من Nemos: لم يُثبَّت أي شيء.",
+  "Pas assez de place sur le disque pour la mise à jour.": "لا توجد مساحة كافية على القرص للتحديث.",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "يجري تسجيل اجتماع: أوقفه قبل التحديث.",
+  "Une mise à jour est déjà en cours.": "هناك تحديث قيد التنفيذ.",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "تعذّر تثبيت التحديث: أُبقي على الإصدار الحالي.",
+  "Mise à jour installée : Nemos redémarre.": "تم تثبيت التحديث: يعيد Nemos تشغيل نفسه.",
+});

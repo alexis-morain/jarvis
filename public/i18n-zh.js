@@ -3443,3 +3443,44 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Clique sur « Créer les tâches » pour les envoyer à ce service.": "请点击“创建任务”将其发送到此服务。",
   "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "会议 > 发送到：能创建任务或 issue 的已连接 MCP 服务（Linear、GitHub 等）也会出现在列表中。",
 });
+// #567
+Object.assign(I18N_PACKS.zh.strings, {
+  "Contexte": "上下文",
+  "Contexte de la session": "会话上下文",
+  "Instructions": "指令",
+  "Fichiers créés": "新建的文件",
+  "utilisateur": "用户",
+  "projet": "项目",
+  "local": "本地",
+  "configuré": "已配置",
+  "Ouvrir dans le navigateur": "在浏览器中打开",
+  "Montrer dans le dossier": "在文件夹中显示",
+  "Non disponible pour cet outil de code": "此编程工具不支持",
+  "Aucun fichier d'instructions.": "没有指令文件。",
+  "Aucune mémoire pour ce projet.": "此项目没有记忆。",
+  "Aucun connecteur configuré.": "未配置任何连接器。",
+  "Aucun fichier créé depuis le début de la session.": "会话开始以来没有新建文件。",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "从配置文件读取：Nemos 无法得知它们是否已连接。扩展和你账户中的连接器未列出。",
+  "Liste incomplète : trop de fichiers.": "列表不完整：文件过多。",
+  "Aperçu sans script ni contenu extérieur.": "预览不运行脚本，也不加载外部内容。",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "无法显示预览（文件太大？）。",
+  "Élément introuvable : actualise la liste.": "找不到该项：请刷新列表。",
+  "Impossible d'ouvrir ce fichier.": "无法打开此文件。",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "此项目将记忆存放在自己的文件夹中：Nemos 不读取它。",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code 中设置的记忆文件夹不是完整路径。",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "在 Code 应用中，“上下文”按钮显示编程工具所依据的内容：指令、记忆、连接器和会话期间新建的文件。",
+});
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos 正从磁盘映像或临时副本运行：请将 Nemos Desktop 拖到“应用程序”文件夹，然后重新打开。",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos 无法替换所在文件夹中的应用（权限不足）。",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "此版本没有签名：请从下载页面安装。",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "更新的签名无效：未安装任何内容。",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "下载的文件中没有更新版本的 Nemos：未安装任何内容。",
+  "Pas assez de place sur le disque pour la mise à jour.": "磁盘空间不足，无法更新。",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "正在录制会议：请先停止录制再更新。",
+  "Une mise à jour est déjà en cours.": "已有更新正在进行。",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "无法安装更新：保留当前版本。",
+  "Mise à jour installée : Nemos redémarre.": "更新已安装：Nemos 正在重新启动。",
+});

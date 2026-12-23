@@ -105,6 +105,14 @@ This information is saved on your PC (`%APPDATA%\Nemos`), but it is sent to the 
 - **Agents**: each agent runs a project, with its instructions, its folder and its sessions. The **+** opens a dialogue, a meeting or a code session with it; the pencil opens its page. At the bottom, **Skills** and **Connectors** lead to the settings.
 - The **sessions of the open app** (meetings, dialogues, code or focus), grouped by agent, latest first.
 
+**Context of a code session** (the **Contexte** button above the terminal): a panel on the right shows what the session's coding tool follows, and what it produced.
+- **Instructions**: the `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`… files the tool reads for this folder. Click for the full text (files imported with `@` are not followed).
+- **Memory**: what Claude Code noted about the project. Not available for the other tools.
+- **Connectors**: the MCP servers written in the configuration files, name and type only. Nemos does not know whether they are connected.
+- **Created files**: the files that appeared in the folder since the session started (in a git repository, those it neither tracks nor ignores yet). Images have a thumbnail; an HTML page has a preview without scripts and opens in your browser; programs and scripts are never run, only their folder opens.
+
+The lists are read when the panel opens, when a turn ends and with the refresh button.
+
 **Calendar** (its appointments show in the Meetings app):
 - Link one or more calendars from **My calendars**, in Meetings, or **Settings > Calendar**. Nemos reads them and never changes them.
   - **Google** and **Outlook**: paste your calendar's private link (Google Calendar > Settings > your calendar > "Integrate calendar" > secret address in iCal format; Outlook > shared calendars > "Publish a calendar" > ICS link). Do not share this link.
@@ -227,7 +235,8 @@ Measurements refresh every 2 seconds, only while the panel is open, and need no 
 When a new version of Nemos is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Notes, Dialog, Réunion); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
 - **Windows** (installed app): **Update** downloads the new installer, which runs without asking anything (a small "Updating Nemos…" window closes by itself); Nemos restarts on its own, with your key, settings, notes and desktop shortcut choice kept. Running the installer by hand on a PC where Nemos is already installed does the same.
 - **Versions 1.48 and 1.49**: the **Update** button can no longer install (the repository moved) and opens the download page instead. Download [`Nemos-Desktop-Setup.exe`](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Setup.exe) and run it once: from 1.50 on, the button works again.
-- **macOS and Linux**: **Open the download page** and install the new `.dmg` or `.deb` the same way (see [macOS and Linux](#macos-and-linux)).
+- **macOS**: **Update** downloads the new disk image, checks its signature, replaces the app and restarts Nemos. If Nemos cannot replace itself (run from the disk image, folder not writable, meeting being recorded…), it says why and offers **Open the download page**. macOS may ask for the microphone permission again after an update.
+- **Linux**: **Open the download page** and install the new `.deb` the same way (see [macOS and Linux](#macos-and-linux)).
 
 The **×** (or a click elsewhere, or Esc) just closes the panel; **Skip this version** hides the button until an even newer version comes out.
 To turn the check off, or check right away: **Settings > General > Updates**. Nemos asks GitHub for the latest version at startup, then every 12 hours at most; nothing about you is sent. Under the **Check now** button, Nemos shows the installed version and the time of the last successful check; if a check fails, it says why (no connection, GitHub too slow, error such as HTTP 403…). If GitHub's API is rate-limited, Nemos falls back on the public release page.

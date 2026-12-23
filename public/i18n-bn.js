@@ -3443,3 +3443,44 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Clique sur « Créer les tâches » pour les envoyer à ce service.": "এই পরিষেবায় পাঠাতে «কাজ তৈরি করুন» ক্লিক করুন।",
   "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "মিটিং > পাঠান: কাজ বা issue তৈরি করতে পারে এমন সংযুক্ত MCP পরিষেবাও (Linear, GitHub…) তালিকায় দেখা যায়।",
 });
+// #567
+Object.assign(I18N_PACKS.bn.strings, {
+  "Contexte": "প্রসঙ্গ",
+  "Contexte de la session": "সেশনের প্রসঙ্গ",
+  "Instructions": "নির্দেশনা",
+  "Fichiers créés": "তৈরি করা ফাইল",
+  "utilisateur": "ব্যবহারকারী",
+  "projet": "প্রকল্প",
+  "local": "স্থানীয়",
+  "configuré": "কনফিগার করা",
+  "Ouvrir dans le navigateur": "ব্রাউজারে খুলুন",
+  "Montrer dans le dossier": "ফোল্ডারে দেখান",
+  "Non disponible pour cet outil de code": "এই কোডিং টুলের জন্য উপলব্ধ নয়",
+  "Aucun fichier d'instructions.": "কোনো নির্দেশনা ফাইল নেই।",
+  "Aucune mémoire pour ce projet.": "এই প্রকল্পের কোনো মেমরি নেই।",
+  "Aucun connecteur configuré.": "কোনো সংযোগকারী কনফিগার করা নেই।",
+  "Aucun fichier créé depuis le début de la session.": "সেশন শুরুর পর কোনো ফাইল তৈরি হয়নি।",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "কনফিগারেশন ফাইল থেকে পড়া: সেগুলো সংযুক্ত কি না Nemos জানে না। এক্সটেনশন ও আপনার অ্যাকাউন্টেরগুলো তালিকায় নেই।",
+  "Liste incomplète : trop de fichiers.": "তালিকা অসম্পূর্ণ: অনেক বেশি ফাইল।",
+  "Aperçu sans script ni contenu extérieur.": "স্ক্রিপ্ট ও বাইরের বিষয়বস্তু ছাড়া প্রিভিউ।",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "প্রিভিউ দেখানো যাচ্ছে না (ফাইল খুব বড়?)।",
+  "Élément introuvable : actualise la liste.": "আইটেম পাওয়া যায়নি: তালিকা রিফ্রেশ করুন।",
+  "Impossible d'ouvrir ce fichier.": "ফাইলটি খোলা যাচ্ছে না।",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "এই প্রকল্প নিজস্ব ফোল্ডারে মেমরি রাখে: Nemos তা পড়ে না।",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code-এ সেট করা মেমরি ফোল্ডারটি পূর্ণ পাথ নয়।",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code অ্যাপে প্রসঙ্গ বোতামটি দেখায় কোডিং টুল কী অনুসরণ করে: নির্দেশনা, মেমরি, সংযোগকারী ও সেশনে তৈরি ফাইল।",
+});
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos ডিস্ক ইমেজ বা একটি অস্থায়ী কপি থেকে চলছে: Nemos Desktop-কে Applications ফোল্ডারে টেনে আনুন, তারপর আবার খুলুন।",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos তার ফোল্ডারে থাকা অ্যাপটি প্রতিস্থাপন করতে পারছে না (যথেষ্ট অনুমতি নেই)।",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "এই সংস্করণে কোনো স্বাক্ষর নেই: ডাউনলোড পেজ থেকে ইনস্টল করুন।",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "আপডেটের স্বাক্ষরটি অবৈধ: কিছুই ইনস্টল করা হয়নি।",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "ডাউনলোড করা ফাইলে Nemos-এর কোনো নতুন সংস্করণ নেই: কিছুই ইনস্টল করা হয়নি।",
+  "Pas assez de place sur le disque pour la mise à jour.": "আপডেটের জন্য ডিস্কে যথেষ্ট জায়গা নেই।",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "একটি মিটিং রেকর্ড হচ্ছে: আপডেটের আগে রেকর্ডিং বন্ধ করুন।",
+  "Une mise à jour est déjà en cours.": "একটি আপডেট ইতিমধ্যে চলছে।",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "আপডেটটি ইনস্টল করা যায়নি: বর্তমান সংস্করণটিই রাখা হয়েছে।",
+  "Mise à jour installée : Nemos redémarre.": "আপডেট ইনস্টল হয়েছে: Nemos আবার চালু হচ্ছে।",
+});

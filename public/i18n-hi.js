@@ -3443,3 +3443,44 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Clique sur « Créer les tâches » pour les envoyer à ce service.": "इन्हें इस सेवा को भेजने के लिए «कार्य बनाएँ» पर क्लिक करें।",
   "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "बैठक > भेजें: कार्य या issue बना सकने वाली जुड़ी हुई MCP सेवा (Linear, GitHub…) भी सूची में दिखती है।",
 });
+// #567
+Object.assign(I18N_PACKS.hi.strings, {
+  "Contexte": "संदर्भ",
+  "Contexte de la session": "सत्र का संदर्भ",
+  "Instructions": "निर्देश",
+  "Fichiers créés": "बनाई गई फ़ाइलें",
+  "utilisateur": "उपयोगकर्ता",
+  "projet": "प्रोजेक्ट",
+  "local": "स्थानीय",
+  "configuré": "कॉन्फ़िगर किया गया",
+  "Ouvrir dans le navigateur": "ब्राउज़र में खोलें",
+  "Montrer dans le dossier": "फ़ोल्डर में दिखाएँ",
+  "Non disponible pour cet outil de code": "इस कोडिंग टूल के लिए उपलब्ध नहीं",
+  "Aucun fichier d'instructions.": "कोई निर्देश फ़ाइल नहीं।",
+  "Aucune mémoire pour ce projet.": "इस प्रोजेक्ट के लिए कोई मेमोरी नहीं।",
+  "Aucun connecteur configuré.": "कोई कनेक्टर कॉन्फ़िगर नहीं है।",
+  "Aucun fichier créé depuis le début de la session.": "सत्र शुरू होने के बाद कोई फ़ाइल नहीं बनी।",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "कॉन्फ़िगरेशन फ़ाइलों से पढ़े गए: Nemos नहीं जानता कि वे जुड़े हैं या नहीं। एक्सटेंशन और आपके खाते वाले सूची में नहीं हैं।",
+  "Liste incomplète : trop de fichiers.": "सूची अधूरी है: बहुत अधिक फ़ाइलें।",
+  "Aperçu sans script ni contenu extérieur.": "बिना स्क्रिप्ट और बाहरी सामग्री वाला पूर्वावलोकन।",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "पूर्वावलोकन नहीं दिखाया जा सकता (फ़ाइल बहुत बड़ी?)।",
+  "Élément introuvable : actualise la liste.": "आइटम नहीं मिला: सूची रीफ़्रेश करें।",
+  "Impossible d'ouvrir ce fichier.": "यह फ़ाइल नहीं खोली जा सकती।",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "यह प्रोजेक्ट अपनी मेमोरी अपने फ़ोल्डर में रखता है: Nemos उसे नहीं पढ़ता।",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code में सेट मेमोरी फ़ोल्डर पूरा पथ नहीं है।",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code ऐप में संदर्भ बटन दिखाता है कि कोडिंग टूल किसका पालन करता है: निर्देश, मेमोरी, कनेक्टर और सत्र में बनी फ़ाइलें।",
+});
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos डिस्क इमेज या किसी अस्थायी कॉपी से चल रहा है: Nemos Desktop को Applications फ़ोल्डर में खींचें, फिर उसे दोबारा खोलें।",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos अपने फ़ोल्डर में ऐप को बदल नहीं सकता (पर्याप्त अनुमति नहीं है)।",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "इस संस्करण पर कोई हस्ताक्षर नहीं है: इसे डाउनलोड पेज से इंस्टॉल करें।",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "अपडेट का हस्ताक्षर अमान्य है: कुछ भी इंस्टॉल नहीं किया गया।",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "डाउनलोड की गई फ़ाइल में Nemos का कोई नया संस्करण नहीं है: कुछ भी इंस्टॉल नहीं किया गया।",
+  "Pas assez de place sur le disque pour la mise à jour.": "अपडेट के लिए डिस्क पर पर्याप्त जगह नहीं है।",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "एक मीटिंग रिकॉर्ड हो रही है: अपडेट करने से पहले उसे रोकें।",
+  "Une mise à jour est déjà en cours.": "एक अपडेट पहले से चल रहा है।",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "अपडेट इंस्टॉल नहीं हो सका: मौजूदा संस्करण बना रहेगा।",
+  "Mise à jour installée : Nemos redémarre.": "अपडेट इंस्टॉल हो गया: Nemos फिर से शुरू हो रहा है।",
+});

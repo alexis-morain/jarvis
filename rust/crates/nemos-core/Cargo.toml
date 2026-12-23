@@ -9,6 +9,7 @@ base64.workspace = true
 chrono.workspace = true
 chrono-tz.workspace = true
 getrandom.workspace = true
+minisign-verify.workspace = true
 portable-pty.workspace = true
 percent-encoding.workspace = true
 regex.workspace = true

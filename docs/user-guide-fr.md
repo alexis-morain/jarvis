@@ -105,6 +105,14 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Nemos`), mais elles s
 - **Agents** : chaque agent dirige un projet, avec sa consigne, son dossier et ses sessions. Le **+** ouvre avec lui un dialogue, une réunion ou une session de code ; le crayon ouvre sa page. En bas, **Skills** et **Connecteurs** mènent aux réglages.
 - Les **sessions de l'app ouverte** (réunions, dialogues, code ou focus), rangées par agent, les dernières en premier.
 
+**Contexte d'une session de code** (bouton **Contexte** au-dessus du terminal) : un panneau à droite montre ce que suit l'outil de code de la session, et ce qu'il a produit.
+- **Instructions** : les fichiers `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`… lus par l'outil pour ce dossier. Clic pour le texte complet (les fichiers importés par `@` ne sont pas suivis).
+- **Mémoire** : ce que Claude Code a retenu du projet. Pas disponible pour les autres outils.
+- **Connecteurs** : les serveurs MCP inscrits dans les fichiers de configuration, avec leur nom et leur type seulement. Nemos ne sait pas s'ils sont connectés.
+- **Fichiers créés** : les fichiers apparus dans le dossier depuis le début de la session (dans un dépôt git, ceux qu'il ne suit pas encore ni n'ignore). Les images ont une vignette ; une page HTML a un aperçu sans script, et s'ouvre dans ton navigateur ; les programmes et scripts ne sont jamais lancés, seul leur dossier s'ouvre.
+
+La liste est relue à l'ouverture du panneau, à la fin d'un tour et par le bouton « Actualiser ».
+
 **Agenda** (ses rendez-vous apparaissent dans l'app Réunions) :
 - Relie un ou plusieurs agendas depuis **Mes agendas**, dans Réunions, ou **Réglages > Agenda**. Nemos les lit, il ne les modifie pas.
   - **Google** et **Outlook** : colle le lien privé de ton agenda (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda » > adresse secrète au format iCal ; Outlook > calendriers partagés > « Publier un calendrier » > lien ICS). Ne partage pas ce lien.
@@ -228,7 +236,8 @@ Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que le pann
 Quand une nouvelle version de Nemos sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Notes, Dialogue, Réunion) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
 - **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Nemos… » se ferme toute seule) ; Nemos redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Nemos est déjà installé fait pareil.
 - **Versions 1.48 et 1.49** : le bouton « Mettre à jour » ne peut plus installer (le dépôt a changé d'adresse) et ouvre la page de téléchargement. Télécharge [`Nemos-Desktop-Setup.exe`](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Setup.exe) et lance-le une fois : à partir de la 1.50, le bouton fonctionne de nouveau.
-- **macOS et Linux** : « Ouvrir la page de téléchargement » et installe le nouveau `.dmg` ou `.deb` de la même façon (voir [macOS et Linux](#macos-et-linux)).
+- **macOS** : « Mettre à jour » télécharge la nouvelle image disque, vérifie sa signature, remplace l’application et relance Nemos. S’il ne peut pas se remplacer (lancé depuis l’image disque, dossier non modifiable, réunion en cours d’enregistrement…), il dit pourquoi et propose « Ouvrir la page de téléchargement ». macOS peut redemander l’accès au micro après une mise à jour.
+- **Linux** : « Ouvrir la page de téléchargement » et installe le nouveau `.deb` de la même façon (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.
 Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Nemos demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé. Sous le bouton « Vérifier maintenant », Nemos affiche la version installée et l'heure de la dernière vérification réussie ; si une vérification échoue, il dit pourquoi (pas de connexion, GitHub trop lent, erreur type HTTP 403…). Si l'API de GitHub est saturée, Nemos se rabat sur la page publique des versions.
