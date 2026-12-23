@@ -3492,3 +3492,16 @@ Object.assign(I18N_PACKS.bn.strings, {
   "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "আপডেটটি ইনস্টল করা যায়নি: বর্তমান সংস্করণটিই রাখা হয়েছে।",
   "Mise à jour installée : Nemos redémarre.": "আপডেট ইনস্টল হয়েছে: Nemos আবার চালু হচ্ছে।",
 });
+
+// HTTP transport of the MCP server (#640)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Par HTTP (option)": "HTTP দিয়ে (ঐচ্ছিক)",
+  "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "উপরের সেটিংস যথেষ্ট হলে সেগুলোই ব্যবহার করুন: সেগুলো Nemos-এ কোনো প্রবেশপথ খোলে না। যে অ্যাপ কোনো প্রোগ্রাম চালু করতে পারে না তাদের জন্য HTTP, আর তখন Nemos খোলা থাকতে হবে।",
+  "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "এই কম্পিউটারের অন্য AI-গুলোকে HTTP দিয়ে আপনার মিটিং পড়তে দিন",
+  "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "যে অ্যাপের কাছে টোকেনটি আছে সে আপনার মিটিং পড়তে পারে। টোকেন একটি পাসওয়ার্ড: এটি দেখানো হয় না (তার জায়গায় « JETON »), কপি বোতাম এটি যোগ করে।",
+  "À ajouter dans ~/.cursor/mcp.json :": "~/.cursor/mcp.json-এ যোগ করুন:",
+  "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "~/.copilot/mcp-config.json-এ যোগ করুন (VS Code-এর পুরনো mcp.json ফাইলে « mcpServers »-এর বদলে « servers » লিখুন):",
+  "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "টোকেন ফাঁস হয়ে থাকতে পারে মনে হলে নবায়ন করুন: পুরনোটি সঙ্গে সঙ্গে অকেজো হয়ে যায়, আর প্রতিটি অ্যাপ আবার সেট করতে হয়।",
+  "Renouveler le jeton": "টোকেন নবায়ন করুন",
+  "Nouveau jeton créé : recopie la configuration dans tes apps.": "নতুন টোকেন তৈরি হয়েছে: কনফিগারেশনটি আপনার অ্যাপগুলোতে আবার কপি করুন।",
+});

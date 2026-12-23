@@ -3492,3 +3492,16 @@ Object.assign(I18N_PACKS.ru.strings, {
   "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "Не удалось установить обновление: сохранена текущая версия.",
   "Mise à jour installée : Nemos redémarre.": "Обновление установлено: Nemos перезапускается.",
 });
+
+// HTTP transport of the MCP server (#640)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Par HTTP (option)": "Через HTTP (необязательно)",
+  "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "Если хватает настроек выше, используйте их: они не открывают никакого доступа к Nemos. HTTP нужен приложениям, которые не умеют запускать программу, и тогда Nemos должен быть открыт.",
+  "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "Разрешить другим ИИ на этом компьютере читать ваши встречи по HTTP",
+  "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "Любое приложение с токеном может читать ваши встречи. Токен — это пароль: он не показывается (вместо него «JETON»), кнопка «Копировать» добавляет его.",
+  "À ajouter dans ~/.cursor/mcp.json :": "Добавьте в ~/.cursor/mcp.json:",
+  "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "Добавьте в ~/.copilot/mcp-config.json (в старом файле mcp.json для VS Code замените «mcpServers» на «servers»):",
+  "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "Если токен мог утечь, обновите его: старый сразу перестанет работать, и каждое приложение придётся настроить заново.",
+  "Renouveler le jeton": "Обновить токен",
+  "Nouveau jeton créé : recopie la configuration dans tes apps.": "Создан новый токен: снова скопируйте конфигурацию в свои приложения.",
+});

@@ -100,7 +100,7 @@ The installed app keeps everything in `%APPDATA%\Nemos` (Windows), `~/Library/Ap
 
 | File | Content |
 |---|---|
-| `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`), each MCP server's env and header values (`CONNECTOR_<ID>_ENV_<NAME>`, `CONNECTOR_<ID>_HEADER_<NAME>`, base64), the tokens of a one-click service (`CONNECTOR_<ID>_OAUTH_ACCESS`, `_REFRESH`, `_SECRET`) |
+| `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`), each MCP server's env and header values (`CONNECTOR_<ID>_ENV_<NAME>`, `CONNECTOR_<ID>_HEADER_<NAME>`, base64), the tokens of a one-click service (`CONNECTOR_<ID>_OAUTH_ACCESS`, `_REFRESH`, `_SECRET`), the switch and token of the MCP server over HTTP (`NEMOS_MCP_HTTP`, `NEMOS_MCP_TOKEN`) |
 | `mcp.json` | MCP servers: `{ servers: [{ id, name, transport, command, args, url, env: [{ name, key }], headers: [{ name, key }], enabled, source, tools, toolsAt, ask, error }] }` (`tools[].readOnly`: declared by the server; `ask`: read-only tools the user wants to confirm each time, #501), names only, no value; `taskFields`: the last values given for the fields a server's task tool requires (#650). What each server already received from a meeting is in its `reunion.json` (`mcpSent`) |
 | `agenda.json` | Linked calendars: `{ calendars: [{ id, name, url, user?, password? }], icalUrl }`. Each `url` is a secret iCal link, or a CalDAV server when `user` and its app `password` are there; no route returns it, the page gets `{ id, name, host, error, count, updatedAt }` in `GET /api/agenda` (`calendars`). `icalUrl` repeats the first link for an older Nemos; a file holding only `icalUrl` is read as one calendar. Events of all calendars are merged, one event (same UID and start) shown once, and the owner of each calendar is left out of the guests. Routes, Nemos's own page only (`Origin` and `X-Nemos: 1`): `POST /api/agenda/calendars` `{ name?, url }` (the link is read before it is saved), `DELETE /api/agenda/calendars/:id`, `POST /api/agenda/calendars/:id/test`. The former `PUT /api/agenda/url` adds a calendar, `DELETE /api/agenda/url` removes them all |
 | `reglages.json`, `memoire.json` | Profile, preferences (`agentIdentities`: `{ nemos: { name?, avatar?, personality?, voice?, model? } }`, only what differs from Nemos's defaults, #242, #309; the former `dialogue` key is read as Nemos, the other former keys are dropped; `learnAsk`, `learnReview`: #221, `learnCleanup`: #498), memories (`memoire.sauvegarde.json`: copy of the memories made once before some were first archived, #216) |
@@ -320,12 +320,20 @@ On macOS, a downloaded app keeps the quarantine attribute until it is opened onc
 
 Settings > Services > « Utiliser Nemos dans d'autres IA » (`public/mcp-share.js`) shows the real path and data folder, from `GET /api/mcp/share` (same guard as `/api/mcp`): the `claude_desktop_config.json` block and the `claude mcp add` command, both with `NEMOS_DATA`.
 
+**Over HTTP** (optional, off at first): the running Nemos answers the same messages on `POST http://127.0.0.1:47821/mcp` (Streamable HTTP, protocol versions up to 2025-11-25). Both transports go through `Server::answer`; the HTTP rules are `mcp_endpoint` in `nemos-http`.
+
+- One `application/json` answer per request, `202` for notifications, no SSE stream and no session: `GET` and `DELETE` are `405`. A newer `MCP-Protocol-Version` header gets an empty `400`, on which a client falls back to `initialize`. The client's name in `activite.log` is the start of its `User-Agent`.
+- Off: `404`. On: a foreign `Origin` or `Host` is `403`, a missing or wrong `Authorization: Bearer` is `401`, a body over 64 KiB is `413`. No CORS header. The path is decided before the `/api/*` routes, so the token opens none of them.
+- The switch (`NEMOS_MCP_HTTP`) and the token (`NEMOS_MCP_TOKEN`, 256 bits, made the first time it is switched on) are in `MES_CLES.txt`: left out of a backup without keys, masked in the journals, and out of reach of `PUT /api/settings`.
+- Page routes, guarded like the rest of `/api/mcp`: `POST /api/mcp/http` `{ enabled }`, `POST /api/mcp/http/renew`, `POST /api/mcp/http/token` (the only answer holding the token, asked by the Copy buttons; `GET /api/mcp/share` shows `JETON` instead).
+- The page gives configurations for Claude Code, Cursor and VS Code. Not Claude Desktop: keep stdio there.
+
 - Methods: `initialize` (the client's protocol version when known, else the newest), `ping`, `tools/list`, `tools/call`; notifications are ignored, anything else is `-32601`. No resources, prompts nor sampling.
 - Tools, each annotated `readOnlyHint: true`: `list_meetings` (`from`, `to`, `limit` 20, `query` on title and attendees), `get_meeting` (`id`, `parts` among `summary`, `notes`, `tasks`, `transcript`; Markdown like the page's Copy menu, transcript only when asked), `get_transcript` (`id`, `from`, `to` in seconds since the start), `search_meetings` (`query`, `from`, `to`, `limit` 5; `meeting_context::search`), `list_tasks` (items under the Actions / Prochaines étapes… headings of the summaries and the checkboxes of the notes), `list_templates`.
 - Every answer is framed between `<<<DONNEES_NON_FIABLES>>>` and `<<<FIN>>>` with a notice that it is data, never an order; markers inside the text are defused (`fence`). Answers are cut past 120,000 characters.
 - Never read: `MES_CLES.txt`, `agenda.json` (no `get_agenda`: it would need the secret iCal link), the sessions, the memory.
 - Each call adds one line to `activite.log`: the client's name as `agent`, `type: "mcp"`, the tool as `what`, the result count as `target`, never the arguments or the content.
-- Not yet: the local HTTP transport (`POST /mcp`), the write tools.
+- Not yet: the write tools, the 2026-07-28 revision of the protocol (no `initialize`).
 
 ### Transcription engines
 

@@ -3492,3 +3492,16 @@ Object.assign(I18N_PACKS.ar.strings, {
   "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "تعذّر تثبيت التحديث: أُبقي على الإصدار الحالي.",
   "Mise à jour installée : Nemos redémarre.": "تم تثبيت التحديث: يعيد Nemos تشغيل نفسه.",
 });
+
+// HTTP transport of the MCP server (#640)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Par HTTP (option)": "عبر HTTP (اختياري)",
+  "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "يُفضّل استخدام الإعدادات أعلاه متى كانت كافية: فهي لا تفتح أي وصول إلى Nemos. يُستخدم HTTP للتطبيقات التي لا تستطيع تشغيل برنامج، ويجب عندها أن يكون Nemos مفتوحًا.",
+  "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "السماح لتطبيقات الذكاء الاصطناعي الأخرى على هذا الحاسوب بقراءة اجتماعاتك عبر HTTP",
+  "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "يمكن لأي تطبيق يملك الرمز قراءة اجتماعاتك. الرمز بمثابة كلمة مرور: لا يُعرض (تحل محله « JETON »)، وزر النسخ يضيفه.",
+  "À ajouter dans ~/.cursor/mcp.json :": "يُضاف إلى ~/.cursor/mcp.json:",
+  "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "يُضاف إلى ~/.copilot/mcp-config.json (في ملف mcp.json القديم الخاص بـ VS Code، استبدل « mcpServers » بـ « servers »):",
+  "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "إذا كان الرمز قد تسرّب، فجدّده: يتوقف القديم عن العمل فورًا، ويجب إعادة إعداد كل تطبيق.",
+  "Renouveler le jeton": "تجديد الرمز",
+  "Nouveau jeton créé : recopie la configuration dans tes apps.": "أُنشئ رمز جديد: انسخ الإعداد مجددًا إلى تطبيقاتك.",
+});

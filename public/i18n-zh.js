@@ -3492,3 +3492,16 @@ Object.assign(I18N_PACKS.zh.strings, {
   "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "无法安装更新：保留当前版本。",
   "Mise à jour installée : Nemos redémarre.": "更新已安装：Nemos 正在重新启动。",
 });
+
+// HTTP transport of the MCP server (#640)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Par HTTP (option)": "通过 HTTP（可选）",
+  "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "如果上面的设置够用，请优先使用：它们不会开放任何对 Nemos 的访问。HTTP 适用于无法启动程序的应用，此时 Nemos 必须处于打开状态。",
+  "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "允许本机上的其他 AI 通过 HTTP 读取你的会议",
+  "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "任何持有令牌的应用都能读取你的会议。令牌就是密码：它不会显示（以“JETON”代替），点击“复制”按钮时才会加入。",
+  "À ajouter dans ~/.cursor/mcp.json :": "添加到 ~/.cursor/mcp.json：",
+  "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "添加到 ~/.copilot/mcp-config.json（在 VS Code 旧版的 mcp.json 文件中，请将“mcpServers”改为“servers”）：",
+  "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "如果令牌可能已泄露，请更新它：旧令牌立即失效，每个应用都需要重新配置。",
+  "Renouveler le jeton": "更新令牌",
+  "Nouveau jeton créé : recopie la configuration dans tes apps.": "已生成新令牌：请把配置重新复制到你的应用中。",
+});

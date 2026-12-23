@@ -224,6 +224,14 @@ Tout se règle dans **Réglages > Connecteurs et outils > Serveurs MCP (plugins)
 **Garde-fous** : ce qu'un outil renvoie est traité comme une donnée non fiable, jamais comme un ordre ; toute action proposée juste après est marquée « contenu non fiable » et doit être reconfirmée, et ce que Nemos voudrait en retenir passe toujours par une carte à valider, qui cite la source. Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance. Il s'arrête après 10 minutes sans appel, et toujours avec Nemos.
 **Secrets** : les valeurs des variables d'environnement et des en-têtes vont dans `MES_CLES.txt` (lignes `CONNECTOR_<ID>_ENV_…` et `CONNECTOR_<ID>_HEADER_…`), jamais dans `mcp.json` ni dans le journal ; la page des réglages n'affiche que leur nom.
 
+## Nemos dans d'autres IA
+Claude, Cursor, VS Code ou une autre application compatible MCP peuvent lire et chercher tes réunions, **en lecture seule** : **Réglages > Services > Utiliser Nemos dans d'autres IA**.
+- **Le plus simple** (à préférer) : l'autre application lance elle-même Nemos (`--mcp`). Copie le bloc ou la commande affichés. Aucun accès réseau n'est ouvert, et ça marche même Nemos fermé.
+- **Par HTTP** (désactivé au départ), pour une application qui ne sait pas lancer un programme : coche **Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP**, puis copie la commande (Claude Code) ou la configuration (Cursor, VS Code). Nemos doit être ouvert. L'adresse ne répond que sur cet ordinateur.
+- La copie contient un **jeton** : traite-le comme un mot de passe, toute application qui l'a peut lire tes réunions. **Renouveler le jeton** coupe l'ancien ; décocher la case ferme l'accès.
+
+Chaque lecture apparaît dans la fenêtre **Activité**, sans son contenu.
+
 ## Mon ordinateur
 Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
 Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.

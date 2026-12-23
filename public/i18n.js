@@ -2452,6 +2452,16 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Copie impossible.": "Copy failed.",
     "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Settings > Services > Use Nemos in other AI apps: Claude, Cursor or VS Code can read and search your meetings, even when Nemos is closed.",
     "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "On macOS, open Nemos once from the Finder before connecting it to another AI app: otherwise, the first time that app starts it, macOS checks the download and stops it after a few seconds.",
+    // the HTTP transport of that MCP server (mcp-share.js, #640)
+    "Par HTTP (option)": "Over HTTP (optional)",
+    "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "Prefer the settings above when they are enough: they open no access to Nemos. HTTP is for apps that cannot start a program, and Nemos must then be open.",
+    "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "Let the other AI apps on this computer read your meetings over HTTP",
+    "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "Any application that has the token can read your meetings. The token is a password: it is not shown (“JETON” stands for it), the Copy button adds it.",
+    "À ajouter dans ~/.cursor/mcp.json :": "To add to ~/.cursor/mcp.json:",
+    "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "To add to ~/.copilot/mcp-config.json (in the older mcp.json file of VS Code, replace “mcpServers” with “servers”):",
+    "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "If the token may have leaked, renew it: the old one stops working at once, and each app has to be set up again.",
+    "Renouveler le jeton": "Renew the token",
+    "Nouveau jeton créé : recopie la configuration dans tes apps.": "New token created: copy the configuration into your apps again.",
     // importing a recording (notes-import.js, audio_import.rs, #647)
     "Importer un enregistrement": "Import a recording",
     "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "An audio file (voice recorder, voice memo, past meeting) becomes a transcribed note. You can also drop it here.",

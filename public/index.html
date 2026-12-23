@@ -979,6 +979,25 @@
         <p class="muted small">Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :</p>
         <pre id="mcp-share-path" class="mcp-share-code" data-noi18n></pre>
         <p class="muted small">Chaque lecture faite par une autre app apparaît dans la fenêtre Activité (Réglages > Données et sauvegarde), sans son contenu.</p>
+        <h4>Par HTTP (option)</h4>
+        <p class="muted small">Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.</p>
+        <label class="check-row"><input type="checkbox" id="mcp-http-on" /> <span>Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP</span></label>
+        <p class="muted small">Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.</p>
+        <div id="mcp-http-box" hidden>
+          <h4>Claude Code</h4>
+          <pre id="mcp-http-cli" class="mcp-share-code" data-noi18n></pre>
+          <button type="button" class="pill-btn" data-copy-token="mcp-http-cli">Copier</button>
+          <h4>Cursor</h4>
+          <p class="muted small">À ajouter dans ~/.cursor/mcp.json :</p>
+          <pre id="mcp-http-cursor" class="mcp-share-code" data-noi18n></pre>
+          <button type="button" class="pill-btn" data-copy-token="mcp-http-cursor">Copier</button>
+          <h4>VS Code</h4>
+          <p class="muted small">À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :</p>
+          <pre id="mcp-http-vscode" class="mcp-share-code" data-noi18n></pre>
+          <button type="button" class="pill-btn" data-copy-token="mcp-http-vscode">Copier</button>
+          <p class="muted small">Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.</p>
+          <button type="button" id="mcp-http-renew" class="pill-btn">Renouveler le jeton</button>
+        </div>
         <p id="mcp-share-msg" class="ok-msg"></p>
       </div>
       </section>

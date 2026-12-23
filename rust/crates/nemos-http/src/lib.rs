@@ -33,6 +33,7 @@ use nemos_core::local_tools;
 use nemos_core::mac_update;
 use nemos_core::mcp;
 use nemos_core::mcp_oauth;
+use nemos_core::mcp_server;
 use nemos_core::meeting_send;
 use nemos_core::meetings;
 use nemos_core::memory::{Agent, EditOpts, Memory};
@@ -63,6 +64,8 @@ use serde_json::{json, Map, Value};
 
 const MAX_BODY: usize = 6_000_000;
 const MAX_BACKUP: usize = 512 * 1024 * 1024;
+/// A JSON-RPC message to `/mcp`: a method and a few arguments.
+const MAX_MCP_BODY: usize = 64 * 1024;
 
 #[derive(Clone)]
 struct AppState {
@@ -566,6 +569,73 @@ fn assistant_options(data_dir: &Path) -> Value {
     })
 }
 
+/// Nemos as an MCP server over HTTP (#640): the messages of `--mcp`, one JSON answer each, no SSE
+/// stream and no session. Off at first; then only with the token of Settings > Services.
+async fn mcp_endpoint(
+    paths: &NemosPaths,
+    method: &Method,
+    headers: &HeaderMap,
+    body: Body,
+) -> Response<Body> {
+    let data_dir = paths.data_dir.clone();
+    if !mcp_server::http_enabled(&data_dir) {
+        return empty(StatusCode::NOT_FOUND);
+    }
+    let text = |name: &str| headers.get(name).map(|v| v.to_str().unwrap_or("?"));
+    // no CORS header anywhere: a web page is refused, whatever its method
+    let port = paths.port;
+    if text("origin").is_some_and(|o| {
+        o != format!("http://localhost:{port}") && o != format!("http://127.0.0.1:{port}")
+    }) {
+        return empty(StatusCode::FORBIDDEN);
+    }
+    if !mcp_server::authorized(&data_dir, text("authorization").unwrap_or("")) {
+        let mut res = empty(StatusCode::UNAUTHORIZED);
+        res.headers_mut()
+            .insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
+        return res;
+    }
+    if method != Method::POST {
+        let mut res = empty(StatusCode::METHOD_NOT_ALLOWED);
+        res.headers_mut()
+            .insert(header::ALLOW, HeaderValue::from_static("POST"));
+        return res;
+    }
+    let Ok(raw) = to_bytes(body, MAX_MCP_BODY).await else {
+        return empty(StatusCode::PAYLOAD_TOO_LARGE);
+    };
+    // An empty 400 tells a client of a newer protocol to fall back to `initialize`, which is where
+    // the version is negotiated, as with stdio.
+    let initialize = serde_json::from_slice::<Value>(&raw)
+        .is_ok_and(|m| m.get("method").and_then(Value::as_str) == Some("initialize"));
+    if !initialize && text("mcp-protocol-version").is_some_and(|v| !mcp_server::speaks(v)) {
+        return empty(StatusCode::BAD_REQUEST);
+    }
+    // "claude-code/2.1.0 (cli)" is noted as "claude-code" in the activity journal
+    let client = text("user-agent")
+        .and_then(|a| a.split(['/', ' ']).next())
+        .filter(|a| !a.is_empty())
+        .unwrap_or("Client MCP (HTTP)")
+        .to_owned();
+    let answer = tokio::task::spawn_blocking(move || {
+        mcp_server::Server::for_client(&data_dir, &client).answer(&raw)
+    })
+    .await;
+    match answer {
+        Ok(Some(a)) => {
+            let unreadable = matches!(a["error"]["code"].as_i64(), Some(-32700 | -32600));
+            let status = if unreadable {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            };
+            json_status(status, &a)
+        }
+        Ok(None) => empty(StatusCode::ACCEPTED),
+        Err(_) => internal_error(),
+    }
+}
+
 async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<Body> {
     let paths = &state.paths;
     let port = paths.port;
@@ -599,6 +669,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     let query = req.uri().query().unwrap_or("").to_owned();
     let headers = req.headers().clone();
     let body = req.into_body();
+
+    // Decided before any /api route, so its token opens none of them.
+    if path == "/mcp" {
+        return mcp_endpoint(paths, &method, &headers, body).await;
+    }
 
     if method == Method::GET && path == "/api/status" {
         let value = serde_json::to_value(status(&paths.data_dir)).unwrap_or_else(|_| json!({}));
@@ -4563,9 +4638,37 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if path == "/api/mcp/share" {
             if method == Method::GET {
                 let exe = std::env::current_exe().unwrap_or_default();
-                return json_response(&nemos_core::mcp_server::share(&exe, &paths.data_dir));
+                return json_response(&mcp_server::share(&exe, &paths.data_dir, port));
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        // the HTTP transport of that server: its switch and its token
+        if path == "/api/mcp/http" || path.starts_with("/api/mcp/http/") {
+            if method != Method::POST {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            let done = match path.as_str() {
+                "/api/mcp/http" => {
+                    let Ok(b) = read_body(body, MAX_BODY).await else {
+                        return internal_error();
+                    };
+                    let on = b.get("enabled") == Some(&Value::Bool(true));
+                    mcp_server::set_http(&paths.data_dir, on).map(|()| json!({ "enabled": on }))
+                }
+                "/api/mcp/http/renew" => {
+                    mcp_server::renew_token(&paths.data_dir).map(|()| json!({ "ok": true }))
+                }
+                // the only answer that holds the token: the Copy buttons ask for it
+                "/api/mcp/http/token" => match mcp_server::http_token(&paths.data_dir) {
+                    Some(token) => Ok(json!({ "token": token })),
+                    None => return empty(StatusCode::NOT_FOUND),
+                },
+                _ => return empty(StatusCode::NOT_FOUND),
+            };
+            return match done {
+                Ok(v) => json_response(&v),
+                Err(e) => json_status(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e })),
+            };
         }
         if path == "/api/mcp/import" {
             if method == Method::GET {
@@ -4970,6 +5073,184 @@ mod tests {
         assert_eq!(v["args"], json!(["--mcp"]));
         assert_eq!(v["dataDir"], f.data.to_string_lossy().as_ref());
         assert!(v["claudeCode"].as_str().unwrap().ends_with(" --mcp"));
+    }
+
+    /// A request to /mcp as Claude Code, Cursor or VS Code send it.
+    fn mcp_request(token: &str, body: &str) -> Request<Body> {
+        let mut req = request("POST", "/mcp", "127.0.0.1:47821", Some(body));
+        let h = req.headers_mut();
+        h.insert(
+            header::AUTHORIZATION,
+            HeaderValue::from_str(&format!("Bearer {token}")).unwrap(),
+        );
+        h.insert(
+            header::ACCEPT,
+            HeaderValue::from_static("application/json, text/event-stream"),
+        );
+        h.insert(
+            header::USER_AGENT,
+            HeaderValue::from_static("claude-code/2.1.0 (cli)"),
+        );
+        req
+    }
+
+    /// A POST from Nemos's own page.
+    fn page_post(uri: &str, body: &str) -> Request<Body> {
+        let mut req = request("POST", uri, "localhost:47821", Some(body));
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        req.headers_mut()
+            .insert("x-nemos", HeaderValue::from_static("1"));
+        req
+    }
+
+    /// Switches the HTTP transport on as the page does, and returns the token.
+    async fn mcp_on(f: &Fixture) -> String {
+        let (status, _, _) = send(app(f), page_post("/api/mcp/http", r#"{"enabled":true}"#)).await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, _, body) = send(app(f), page_post("/api/mcp/http/token", "{}")).await;
+        assert_eq!(status, StatusCode::OK);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        v["token"].as_str().unwrap().to_owned()
+    }
+
+    const LIST: &str = r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#;
+
+    #[tokio::test]
+    async fn mcp_over_http_does_not_exist_until_switched_on() {
+        let f = fixture();
+        for method in ["POST", "GET", "DELETE"] {
+            let req = request(method, "/mcp", "127.0.0.1:47821", None);
+            assert_eq!(send(app(&f), req).await.0, StatusCode::NOT_FOUND);
+        }
+        // switched off again: the token it had opens nothing
+        let token = mcp_on(&f).await;
+        send(app(&f), page_post("/api/mcp/http", r#"{"enabled":false}"#)).await;
+        let (status, _, _) = send(app(&f), mcp_request(&token, LIST)).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn mcp_over_http_needs_the_token_and_a_local_caller() {
+        let f = fixture();
+        let token = mcp_on(&f).await;
+        assert_eq!(token.len(), 64);
+
+        let none = request("POST", "/mcp", "127.0.0.1:47821", Some(LIST));
+        let (status, headers, body) = send(app(&f), none).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        assert_eq!(headers[header::WWW_AUTHENTICATE], "Bearer");
+        assert!(body.is_empty());
+        for wrong in ["", "nope", &token[1..], &"0".repeat(64)] {
+            let (status, _, _) = send(app(&f), mcp_request(wrong, LIST)).await;
+            assert_eq!(status, StatusCode::UNAUTHORIZED, "{wrong}");
+        }
+
+        for method in ["POST", "GET"] {
+            let mut req = mcp_request(&token, LIST);
+            *req.method_mut() = method.parse().unwrap();
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("https://evil.test"),
+            );
+            let (status, headers, _) = send(app(&f), req).await;
+            assert_eq!(status, StatusCode::FORBIDDEN);
+            assert!(!headers.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
+        }
+        let mut req = mcp_request(&token, LIST);
+        req.headers_mut()
+            .insert(header::HOST, HeaderValue::from_static("evil.test:47821"));
+        assert_eq!(send(app(&f), req).await.0, StatusCode::FORBIDDEN);
+
+        let mut req = mcp_request(&token, "");
+        *req.method_mut() = Method::GET;
+        assert_eq!(send(app(&f), req).await.0, StatusCode::METHOD_NOT_ALLOWED);
+        let big = " ".repeat(MAX_MCP_BODY + 1);
+        let (status, _, _) = send(app(&f), mcp_request(&token, &big)).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+
+        // renewed: only the new token works
+        let (status, _, _) = send(app(&f), page_post("/api/mcp/http/renew", "{}")).await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, _, _) = send(app(&f), mcp_request(&token, LIST)).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        let new = mcp_on(&f).await;
+        assert_ne!(new, token);
+        let (status, _, _) = send(app(&f), mcp_request(&new, LIST)).await;
+        assert_eq!(status, StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn mcp_over_http_answers_like_stdio() {
+        let f = fixture();
+        let token = mcp_on(&f).await;
+        let ask = |body: &'static str| send(app(&f), mcp_request(&token, body));
+
+        let (status, headers, body) = ask(
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}"#,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            headers[header::CONTENT_TYPE],
+            "application/json; charset=utf-8"
+        );
+        assert!(!headers.contains_key("mcp-session-id"));
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["result"]["protocolVersion"], "2025-06-18");
+
+        let (status, _, body) =
+            ask(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert!(body.is_empty());
+
+        let (_, _, body) = ask(LIST).await;
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["result"]["tools"][0]["name"], "list_meetings");
+
+        let (status, _, body) = ask(
+            r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_meetings"}}"#,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        let text = v["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("<<<DONNEES_NON_FIABLES>>>"));
+        let journal = fs::read_to_string(f.data.join("activite.log")).unwrap();
+        assert_eq!(journal.lines().count(), 1);
+        assert!(journal.contains("claude-code") && journal.contains("list_meetings"));
+        assert!(!journal.contains(&token));
+
+        assert_eq!(ask("{nope").await.0, StatusCode::BAD_REQUEST);
+        // a client of a newer protocol is told to fall back
+        let mut req = mcp_request(&token, LIST);
+        req.headers_mut().insert(
+            "mcp-protocol-version",
+            HeaderValue::from_static("2026-07-28"),
+        );
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(body.is_empty());
+    }
+
+    #[tokio::test]
+    async fn the_mcp_token_opens_no_api_route() {
+        let f = fixture();
+        let token = mcp_on(&f).await;
+        for uri in ["/api/mcp/share", "/api/mcp", "/api/mcp/http/token"] {
+            let mut req = mcp_request(&token, "{}");
+            *req.uri_mut() = uri.parse().unwrap();
+            assert_eq!(send(app(&f), req).await.0, StatusCode::FORBIDDEN, "{uri}");
+        }
+        // and the page's own view of the server never holds it
+        let mut req = request("GET", "/api/mcp/share", "localhost:47821", None);
+        req.headers_mut()
+            .insert("x-nemos", HeaderValue::from_static("1"));
+        let (_, _, body) = send(app(&f), req).await;
+        let text = String::from_utf8(body).unwrap();
+        assert!(text.contains("JETON") && !text.contains(&token));
     }
 
     #[tokio::test]

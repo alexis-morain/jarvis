@@ -3366,3 +3366,16 @@ Object.assign(I18N_PACKS.de.strings, {
   "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "Das Update konnte nicht installiert werden: Die aktuelle Version bleibt erhalten.",
   "Mise à jour installée : Nemos redémarre.": "Update installiert: Nemos startet neu.",
 });
+
+// HTTP transport of the MCP server (#640)
+Object.assign(I18N_PACKS.de.strings, {
+  "Par HTTP (option)": "Über HTTP (optional)",
+  "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "Nutze lieber die Einstellungen oben, wenn sie ausreichen: Sie öffnen keinen Zugang zu Nemos. HTTP ist für Apps, die kein Programm starten können, und Nemos muss dann geöffnet sein.",
+  "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "Anderen KI-Apps auf diesem Computer erlauben, deine Besprechungen über HTTP zu lesen",
+  "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "Jede Anwendung, die den Token hat, kann deine Besprechungen lesen. Der Token ist ein Passwort: Er wird nicht angezeigt („JETON“ steht dafür), die Schaltfläche Kopieren fügt ihn ein.",
+  "À ajouter dans ~/.cursor/mcp.json :": "In ~/.cursor/mcp.json einfügen:",
+  "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "In ~/.copilot/mcp-config.json einfügen (in der älteren Datei mcp.json von VS Code „mcpServers“ durch „servers“ ersetzen):",
+  "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "Falls der Token durchgesickert sein könnte, erneuere ihn: Der alte funktioniert sofort nicht mehr, und jede App muss neu eingerichtet werden.",
+  "Renouveler le jeton": "Token erneuern",
+  "Nouveau jeton créé : recopie la configuration dans tes apps.": "Neuer Token erstellt: Kopiere die Konfiguration erneut in deine Apps.",
+});
