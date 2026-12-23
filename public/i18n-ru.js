@@ -3505,3 +3505,39 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Renouveler le jeton": "Обновить токен",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Создан новый токен: снова скопируйте конфигурацию в свои приложения.",
 });
+
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.ru.strings, {
+  "Connexions d'IA": "Подключения ИИ",
+  "Connecteurs (MCP)": "Коннекторы (MCP)",
+  "Consigne coupée à 2 000 caractères.": "Инструкция обрезана до 2000 символов.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Отметь, что скопировать в Nemos. Файлы других приложений не изменяются, ничего не заменяется, а входы по подписке не переносятся.",
+  "Coche au moins un élément.": "Отметь хотя бы один элемент.",
+  "Importer depuis un autre assistant": "Импорт из другого ассистента",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos может перенести их подключения ИИ, агентов, навыки и коннекторы.",
+  "Rien à importer sur cet ordinateur.": "На этом компьютере нечего импортировать.",
+  "Trouvé sur cet ordinateur :": "Найдено на этом компьютере:",
+  "Voir ce que je peux importer": "Показать, что можно импортировать",
+  "Voir les skills du moment": "Показать популярные навыки",
+  "Inspiration": "Вдохновение",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "До 50 навыков из самых популярных репозиториев GitHub (звёзды относятся к репозиторию). Nemos их не проверял: прочитай каждый перед установкой. Сохраняется только текст, скрипты не скачиваются и не запускаются.",
+  "Installer": "Установить",
+  "Installer ce skill": "Установить этот навык",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "Этому тексту будет следовать ИИ, применяя навык. Он от стороннего автора, Nemos его не проверял.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "Поиск на GitHub… (до минуты)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "Не удаётся подключиться к GitHub. Проверь соединение и попробуй снова.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub ограничивает поиск. Попробуй через час.",
+  "GitHub n'a pas répondu comme prévu.": "GitHub ответил не так, как ожидалось.",
+  "Ce fichier est trop gros.": "Этот файл слишком большой.",
+  "Ce fichier n'est pas du texte.": "Этот файл не текстовый.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "Пока на GitHub навыков не найдено.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "Этого навыка больше нет в списке: обнови список.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "Файл изменился после того, как ты его прочитал: прочитай снова.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Пользуешься Hermes Agent или OpenClaw? В Настройки > Папка инструментов кода перенеси их подключения ИИ, агентов, навыки и коннекторы.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Настройки > Навыки > Вдохновение предлагает популярные навыки с GitHub: прочитай их перед установкой.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.ru.strings, {
+  "Recherche sur cet ordinateur…": "Поиск на этом компьютере…",
+});

@@ -3379,3 +3379,39 @@ Object.assign(I18N_PACKS.it.strings, {
   "Renouveler le jeton": "Rinnova il token",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Nuovo token creato: ricopia la configurazione nelle tue app.",
 });
+
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.it.strings, {
+  "Connexions d'IA": "Connessioni IA",
+  "Connecteurs (MCP)": "Connettori (MCP)",
+  "Consigne coupée à 2 000 caractères.": "Istruzioni tagliate a 2.000 caratteri.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Spunta ciò che vuoi copiare in Nemos. I file delle altre app non vengono modificati, nulla viene sostituito e gli accessi in abbonamento non vengono ripresi.",
+  "Coche au moins un élément.": "Spunta almeno un elemento.",
+  "Importer depuis un autre assistant": "Importa da un altro assistente",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos può riprendere le loro connessioni IA, agenti, skill e connettori.",
+  "Rien à importer sur cet ordinateur.": "Niente da importare su questo computer.",
+  "Trouvé sur cet ordinateur :": "Trovato su questo computer:",
+  "Voir ce que je peux importer": "Vedi cosa posso importare",
+  "Voir les skills du moment": "Vedi le skill del momento",
+  "Inspiration": "Ispirazione",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "Fino a 50 skill dai repository GitHub con più stelle (le stelle sono del repository). Nemos non le ha verificate: leggile prima di installarle. Si conserva solo il testo, nessuno script viene scaricato o eseguito.",
+  "Installer": "Installa",
+  "Installer ce skill": "Installa questa skill",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "Questo è il testo che l'IA seguirà quando userà la skill. Viene da terzi, Nemos non l'ha verificato.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "Ricerca su GitHub… (fino a un minuto)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "Impossibile raggiungere GitHub. Controlla la connessione e riprova.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub sta limitando le ricerche. Riprova tra un'ora.",
+  "GitHub n'a pas répondu comme prévu.": "GitHub non ha risposto come previsto.",
+  "Ce fichier est trop gros.": "Questo file è troppo grande.",
+  "Ce fichier n'est pas du texte.": "Questo file non è di testo.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "Per ora nessuna skill trovata su GitHub.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "Questa skill non è più nell'elenco: ricaricalo.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "Il file è cambiato da quando l'hai letto: rileggilo.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Usi Hermes Agent o OpenClaw? In Impostazioni > Cartella degli strumenti di codice, riprendi le loro connessioni IA, agenti, skill e connettori.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Impostazioni > Skill > Ispirazione propone skill popolari di GitHub: leggile prima di installarle.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.it.strings, {
+  "Recherche sur cet ordinateur…": "Ricerca su questo computer…",
+});

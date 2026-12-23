@@ -54,6 +54,7 @@
       if (c.agents && c.agents.length) meta.append(el("span", "", "Portée par"), " : ", own("span", "", c.agents.map(nameOf).join(", ")));
       if (c.model) meta.append(meta.childNodes.length ? " · " : "", own("span", "", c.model.model || c.model.provider));
       if (meta.childNodes.length) info.append(meta);
+      if (c.origin) info.append(own("div", "muted small", c.origin));
       const menu = el("details", "menu"), list = el("div", "menu-list"), dots = el("summary", "icon-btn", "⋯");
       dots.title = T("Autres actions"); dots.setAttribute("aria-label", T("Autres actions") + " : " + c.name); dots.dataset.noi18n = "";
       const act = (label, fn) => { const b = btn("", label); b.addEventListener("click", () => { menu.open = false; fn(); }); list.append(b); };

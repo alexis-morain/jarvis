@@ -3505,3 +3505,39 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Renouveler le jeton": "تجديد الرمز",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "أُنشئ رمز جديد: انسخ الإعداد مجددًا إلى تطبيقاتك.",
 });
+
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.ar.strings, {
+  "Connexions d'IA": "اتصالات الذكاء الاصطناعي",
+  "Connecteurs (MCP)": "الموصلات (MCP)",
+  "Consigne coupée à 2 000 caractères.": "اقتُطعت التعليمات عند 2000 حرف.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "حدّد ما تريد نسخه إلى Nemos. لا تُعدَّل ملفات التطبيقات الأخرى، ولا يُستبدل شيء، ولا تُنقل تسجيلات الدخول بالاشتراك.",
+  "Coche au moins un élément.": "حدّد عنصرًا واحدًا على الأقل.",
+  "Importer depuis un autre assistant": "الاستيراد من مساعد آخر",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent وOpenClaw وOpenCode وGoose وCline: يمكن لـ Nemos استعادة اتصالاتها بالذكاء الاصطناعي ووكلائها ومهاراتها وموصلاتها.",
+  "Rien à importer sur cet ordinateur.": "لا يوجد ما يُستورد على هذا الحاسوب.",
+  "Trouvé sur cet ordinateur :": "عُثر على هذا الحاسوب على:",
+  "Voir ce que je peux importer": "اعرض ما يمكنني استيراده",
+  "Voir les skills du moment": "اعرض المهارات الرائجة",
+  "Inspiration": "إلهام",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "حتى 50 مهارة من أكثر مستودعات GitHub حصولًا على النجوم (النجوم تخص المستودع). لم يتحقق Nemos منها: اقرأ كلًا منها قبل تثبيتها. يُحتفظ بالنص فقط، ولا يُنزَّل أي برنامج نصي ولا يُنفَّذ.",
+  "Installer": "تثبيت",
+  "Installer ce skill": "ثبّت هذه المهارة",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "هذا هو النص الذي سيتبعه الذكاء الاصطناعي عند استخدام المهارة. مصدره طرف ثالث ولم يتحقق Nemos منه.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "جارٍ البحث في GitHub… (حتى دقيقة)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "تعذّر الوصول إلى GitHub. تحقّق من اتصالك ثم أعد المحاولة.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "يقيّد GitHub عمليات البحث. أعد المحاولة بعد ساعة.",
+  "GitHub n'a pas répondu comme prévu.": "لم يستجب GitHub كما هو متوقع.",
+  "Ce fichier est trop gros.": "هذا الملف كبير جدًا.",
+  "Ce fichier n'est pas du texte.": "هذا الملف ليس نصًا.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "لم يُعثر على أي مهارة في GitHub حاليًا.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "لم تعد هذه المهارة في القائمة: أعد تحميلها.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "تغيّر الملف منذ أن قرأته: اقرأه من جديد.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "هل تستخدم Hermes Agent أو OpenClaw؟ من الإعدادات > مجلد أدوات البرمجة، استعد اتصالاتها بالذكاء الاصطناعي ووكلاءها ومهاراتها وموصلاتها.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "الإعدادات > المهارات > إلهام يقترح مهارات رائجة على GitHub: اقرأها قبل تثبيتها.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.ar.strings, {
+  "Recherche sur cet ordinateur…": "جارٍ البحث في هذا الحاسوب…",
+});

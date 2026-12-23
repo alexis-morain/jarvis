@@ -435,6 +435,19 @@ pub fn rewrite(data_dir: &Path, id: &str, consigne: &str) -> Value {
     }
 }
 
+/// Where a skill installed from the web comes from; edits keep it.
+pub fn set_origin(data_dir: &Path, id: &str, origin: &str) {
+    let mut data = read(data_dir);
+    if let Some(items) = data.get_mut("items").and_then(Value::as_array_mut) {
+        for c in items.iter_mut() {
+            if c.get("id").and_then(Value::as_str) == Some(id) {
+                c["origin"] = json!(origin);
+            }
+        }
+    }
+    write_value(data_dir, &data);
+}
+
 /// Back to the version before the last change.
 pub fn restore(data_dir: &Path, id: &str) -> Value {
     let c = get(data_dir, id);

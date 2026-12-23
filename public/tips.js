@@ -4,6 +4,8 @@
 (() => {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
   const ALL_TIPS = [
+    { id: "import-assistants", text: "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs." },
+    { id: "skills-inspiration", text: "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer." },
     { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Nemos te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
     { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Nemos), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "shared-system-speech", text: "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système." },

@@ -3505,3 +3505,39 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Renouveler le jeton": "টোকেন নবায়ন করুন",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "নতুন টোকেন তৈরি হয়েছে: কনফিগারেশনটি আপনার অ্যাপগুলোতে আবার কপি করুন।",
 });
+
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.bn.strings, {
+  "Connexions d'IA": "AI সংযোগ",
+  "Connecteurs (MCP)": "কানেক্টর (MCP)",
+  "Consigne coupée à 2 000 caractères.": "নির্দেশনা ২,০০০ অক্ষরে কাটা হয়েছে।",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Nemos-এ যা কপি করতে চাও তা টিক দাও। অন্য অ্যাপের ফাইল বদলায় না, কিছু প্রতিস্থাপিত হয় না, আর সাবস্ক্রিপশন সাইন-ইন নেওয়া হয় না।",
+  "Coche au moins un élément.": "অন্তত একটি বেছে নাও।",
+  "Importer depuis un autre assistant": "অন্য সহকারী থেকে আমদানি",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos তাদের AI সংযোগ, এজেন্ট, স্কিল ও কানেক্টর নিতে পারে।",
+  "Rien à importer sur cet ordinateur.": "এই কম্পিউটারে আমদানি করার কিছু নেই।",
+  "Trouvé sur cet ordinateur :": "এই কম্পিউটারে পাওয়া গেছে:",
+  "Voir ce que je peux importer": "কী আমদানি করা যায় দেখো",
+  "Voir les skills du moment": "এই সময়ের স্কিল দেখো",
+  "Inspiration": "অনুপ্রেরণা",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "সবচেয়ে বেশি স্টার পাওয়া GitHub রিপোজিটরি থেকে সর্বোচ্চ ৫০টি স্কিল (স্টার রিপোজিটরির)। Nemos এগুলো যাচাই করেনি: ইনস্টলের আগে প্রতিটি পড়ো। শুধু লেখাটি রাখা হয়, কোনো স্ক্রিপ্ট ডাউনলোড বা চালানো হয় না।",
+  "Installer": "ইনস্টল",
+  "Installer ce skill": "এই স্কিল ইনস্টল করো",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI এই স্কিল ব্যবহার করলে এই লেখাটি মেনে চলবে। এটি তৃতীয় পক্ষের, Nemos যাচাই করেনি।",
+  "Recherche sur GitHub… (jusqu'à une minute)": "GitHub-এ খোঁজা হচ্ছে… (এক মিনিট পর্যন্ত)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub-এ পৌঁছানো যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করো।",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub অনুসন্ধান সীমিত করছে। এক ঘণ্টা পরে আবার চেষ্টা করো।",
+  "GitHub n'a pas répondu comme prévu.": "GitHub প্রত্যাশামতো সাড়া দেয়নি।",
+  "Ce fichier est trop gros.": "ফাইলটি অনেক বড়।",
+  "Ce fichier n'est pas du texte.": "ফাইলটি লেখা নয়।",
+  "Aucun skill trouvé sur GitHub pour le moment.": "এই মুহূর্তে GitHub-এ কোনো স্কিল পাওয়া যায়নি।",
+  "Ce skill n'est plus dans la liste : recharge-la.": "স্কিলটি আর তালিকায় নেই: আবার লোড করো।",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "পড়ার পর ফাইলটি বদলেছে: আবার পড়ো।",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent বা OpenClaw ব্যবহার করো? সেটিংস > কোড টুলের ফোল্ডার থেকে তাদের AI সংযোগ, এজেন্ট, স্কিল ও কানেক্টর নিয়ে এসো।",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "সেটিংস > স্কিল > অনুপ্রেরণায় GitHub-এর জনপ্রিয় স্কিল আছে: ইনস্টলের আগে পড়ে নাও।",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.bn.strings, {
+  "Recherche sur cet ordinateur…": "এই কম্পিউটারে খোঁজা হচ্ছে…",
+});

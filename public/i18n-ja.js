@@ -3505,3 +3505,39 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Renouveler le jeton": "トークンを更新",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "新しいトークンを作成しました。設定をアプリにもう一度コピーしてください。",
 });
+
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.ja.strings, {
+  "Connexions d'IA": "AI 接続",
+  "Connecteurs (MCP)": "コネクタ (MCP)",
+  "Consigne coupée à 2 000 caractères.": "指示は2,000文字で切り詰められます。",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Nemos にコピーするものにチェックを入れてください。他のアプリのファイルは変更されず、何も上書きされず、サブスクリプションのログインは引き継がれません。",
+  "Coche au moins un élément.": "少なくとも1つ選んでください。",
+  "Importer depuis un autre assistant": "別のアシスタントからインポート",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent、OpenClaw、OpenCode、Goose、Cline：Nemos はそれらの AI 接続、エージェント、スキル、コネクタを引き継げます。",
+  "Rien à importer sur cet ordinateur.": "このコンピューターにインポートできるものはありません。",
+  "Trouvé sur cet ordinateur :": "このコンピューターで見つかりました：",
+  "Voir ce que je peux importer": "インポートできるものを見る",
+  "Voir les skills du moment": "今話題のスキルを見る",
+  "Inspiration": "インスピレーション",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "GitHub でスターの多いリポジトリから最大50件のスキル（スターはリポジトリのもの）。Nemos は内容を確認していません。インストール前に必ず読んでください。保存するのはテキストのみで、スクリプトのダウンロードや実行はしません。",
+  "Installer": "インストール",
+  "Installer ce skill": "このスキルをインストール",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI がこのスキルを使うときに従う文章です。第三者のもので、Nemos は確認していません。",
+  "Recherche sur GitHub… (jusqu'à une minute)": "GitHub を検索中…（最大1分）",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub に接続できません。接続を確認して、もう一度お試しください。",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub が検索を制限しています。1時間後にもう一度お試しください。",
+  "GitHub n'a pas répondu comme prévu.": "GitHub から想定外の応答がありました。",
+  "Ce fichier est trop gros.": "このファイルは大きすぎます。",
+  "Ce fichier n'est pas du texte.": "このファイルはテキストではありません。",
+  "Aucun skill trouvé sur GitHub pour le moment.": "現在 GitHub にスキルは見つかりません。",
+  "Ce skill n'est plus dans la liste : recharge-la.": "このスキルは一覧にありません。再読み込みしてください。",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "読んだ後にファイルが変更されました。もう一度読んでください。",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent や OpenClaw をお使いですか？「設定 > コードツールのフォルダー」で AI 接続、エージェント、スキル、コネクタを引き継げます。",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "「設定 > スキル > インスピレーション」で GitHub の人気スキルを紹介しています。インストール前に読んでください。",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.ja.strings, {
+  "Recherche sur cet ordinateur…": "このコンピューターを検索中…",
+});

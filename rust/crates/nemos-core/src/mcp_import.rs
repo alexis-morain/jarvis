@@ -424,7 +424,7 @@ fn str_list(a: Option<&Value>) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-fn from_json_entry(name: &str, e: &Value) -> Value {
+pub(crate) fn from_json_entry(name: &str, e: &Value) -> Value {
     let Some(o) = e.as_object() else {
         return Value::Null;
     };
