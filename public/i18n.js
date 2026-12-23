@@ -2733,6 +2733,13 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Une mise à jour est déjà en cours.": "An update is already in progress.",
     "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "The update could not be installed: the current version is kept.",
     "Mise à jour installée : Nemos redémarre.": "Update installed: Nemos is restarting.",
+    // the small sphere listening and answering
+    "Je t'écoute… (Ctrl + Espace pour arrêter)": "I'm listening… (Ctrl + Space to stop)",
+    "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "Microphone refused: allow it in your system's privacy settings.",
+    "Ouvrir Nemos pour brancher ce service": "Open Nemos to connect this service",
+    "le lien": "the link",
+    "Brouillon": "Draft",
+    "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "When only the small sphere is left, hold Ctrl + Space: Nemos listens and answers at the top of the screen, without opening a window, and sees the one you are in.",
   };
   // sentences with a variable part
   const RULES = [

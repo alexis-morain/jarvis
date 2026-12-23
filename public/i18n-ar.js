@@ -3505,3 +3505,13 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Renouveler le jeton": "تجديد الرمز",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "أُنشئ رمز جديد: انسخ الإعداد مجددًا إلى تطبيقاتك.",
 });
+
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.ar.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "أنا أستمع… (Ctrl + مسافة للإيقاف)",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "رُفض الميكروفون: اسمح به في إعدادات الخصوصية في نظامك.",
+  "Ouvrir Nemos pour brancher ce service": "افتح Nemos لربط هذه الخدمة",
+  "le lien": "الرابط",
+  "Brouillon": "مسودة",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "عندما لا يبقى سوى الكرة الصغيرة، استمر في ضغط Ctrl + مسافة: يستمع Nemos ويجيب أعلى الشاشة دون فتح أي نافذة، ويرى النافذة التي أنت فيها.",
+});

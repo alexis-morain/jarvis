@@ -159,6 +159,15 @@ pub fn blocked(app: &AppHandle, h: Win) -> Option<String> {
 static GRABBING: AtomicBool = AtomicBool::new(false);
 
 pub fn grab_for_assistant(app: &AppHandle) {
+    grab(app, ui::open_assistant);
+}
+
+/// A question asked to the small sphere: the window in front goes with it, and nothing opens.
+pub fn grab_for_voice(app: &AppHandle) {
+    grab(app, |app| ui::tell_voice(app, "seen"));
+}
+
+fn grab(app: &AppHandle, then: fn(&AppHandle)) {
     if GRABBING.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -179,7 +188,7 @@ pub fn grab_for_assistant(app: &AppHandle) {
             ),
         );
         GRABBING.store(false, Ordering::SeqCst);
-        ui::open_assistant(&app);
+        then(&app);
     });
 }
 

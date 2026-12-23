@@ -1157,6 +1157,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre.".to_owned(),
                 ),
             };
+            // asked aloud to the small sphere (voice.js)
+            let voice = b.get("voice") == Some(&Value::Bool(true));
+            let (overlay, extra) = if voice {
+                window_context::spoken(overlay, extra, ctx.is_some())
+            } else {
+                (overlay, extra)
+            };
             let user_text = string(history.last().and_then(|m| m.get("text")));
             let pc = local_tools::read(&paths.data_dir);
             let turn = dialogue::Turn {
@@ -1215,6 +1222,17 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "errorCode": r.get("errorCode").cloned().unwrap_or(Value::Null),
                 }));
             }
+            let mut other_actions = r
+                .get("actions")
+                .and_then(Value::as_array)
+                .is_some_and(|a| !a.is_empty());
+            // timers and the like live in the main page, which goes on running while hidden
+            if voice && other_actions {
+                turns::broadcast_value(
+                    &json!({ "action": "nemos-actions", "actions": r["actions"] }),
+                );
+                other_actions = false;
+            }
             let out = window_context::parse_draft(&string(r.get("text")));
             let agent = r.get("agent").cloned().unwrap_or(Value::Null);
             let shown = [string(out.get("text")), string(out.get("draft"))]
@@ -1247,7 +1265,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 "memorized": r.get("memorized"),
                 "forgotten": r.get("forgotten"),
                 "memoryRefused": r.get("memoryRefused"),
-                "otherActions": r.get("actions").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false),
+                "otherActions": other_actions,
                 "mood": r.get("mood").cloned().unwrap_or(Value::Null),
             }));
         }
@@ -4371,6 +4389,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Some("focus-snooze") => "focus-snooze",
             Some("call-close") => "call-close",
             Some("call-notes") => "call-notes",
+            Some("voice") => "voice",
+            Some("look") => "voice-look",
             _ => {
                 return json_status(
                     StatusCode::BAD_REQUEST,
@@ -4378,7 +4398,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 )
             }
         };
-        nemos_core::recorder::send_recorder(&json!({ "cmd": action }));
+        // w and h: the size the sphere's window takes while it listens
+        nemos_core::recorder::send_recorder(
+            &json!({ "cmd": action, "w": b.get("w"), "h": b.get("h") }),
+        );
         return json_response(&json!({ "ok": true }));
     }
     // Keyboard shortcuts (shortcuts.rs).

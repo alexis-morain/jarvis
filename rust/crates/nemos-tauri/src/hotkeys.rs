@@ -396,6 +396,7 @@ fn run(app: &AppHandle, fx: Fx) {
         Fx::Mask => win::mask_key(),
         Fx::Tap => {
             turns::broadcast("ctrlwin-tap");
+            ui::tell_voice(app, "tap");
         }
         Fx::StopContinuous => {
             set_continuous(false);
@@ -405,7 +406,9 @@ fn run(app: &AppHandle, fx: Fx) {
             HOLDING.store(false, Ordering::Relaxed);
             caret::release();
             turns::broadcast("ptt-stop");
+            ui::tell_voice(app, "release");
         }
+        Fx::Free(DialogFree) if ui::reduced(app) => ui::tell_voice(app, "handsfree"),
         Fx::Free(DialogFree) => {
             turns::broadcast("handsfree-on");
             ui::show_main(app);
@@ -428,6 +431,8 @@ fn run(app: &AppHandle, fx: Fx) {
             match (kind, place(app)) {
                 (Talk, Place::App(h)) => {
                     aim(Some(h));
+                    // the sphere lets go of the microphone
+                    ui::tell_voice(app, "stop");
                     turns::broadcast("dictate-start");
                     caret::begin(app, false);
                 }
@@ -436,6 +441,7 @@ fn run(app: &AppHandle, fx: Fx) {
                     turns::broadcast("dictate-start");
                 }
                 // talking to Nemos; also when there is nowhere to write (desktop, taskbar)
+                _ if ui::reduced(app) => ui::tell_voice(app, "ptt"),
                 _ => {
                     turns::broadcast("ptt-start");
                     ui::show_main(app);

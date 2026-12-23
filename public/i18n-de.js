@@ -3379,3 +3379,13 @@ Object.assign(I18N_PACKS.de.strings, {
   "Renouveler le jeton": "Token erneuern",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Neuer Token erstellt: Kopiere die Konfiguration erneut in deine Apps.",
 });
+
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.de.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "Ich höre zu… (Strg + Leertaste zum Beenden)",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "Mikrofon verweigert: erlaube es in den Datenschutzeinstellungen deines Systems.",
+  "Ouvrir Nemos pour brancher ce service": "Nemos öffnen, um diesen Dienst zu verbinden",
+  "le lien": "der Link",
+  "Brouillon": "Entwurf",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "Wenn nur die kleine Kugel bleibt, halte Strg + Leertaste: Nemos hört zu und antwortet oben am Bildschirm, ohne ein Fenster zu öffnen, und sieht das, in dem du bist.",
+});

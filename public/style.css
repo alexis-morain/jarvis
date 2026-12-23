@@ -2278,3 +2278,21 @@ html:not(.left-closed):not([data-view="code"]) .workarea { padding-inline-start:
 @media (prefers-reduced-motion: reduce) { .tuto-hole, .tuto-card { transition: none; animation: none; } }
 .lp-session .code-dot { flex: none; margin-inline: auto 0; }
 .ag-folder .btn-ghost, .ag-start .btn-ghost, .side-card .small, .agenda-kinds .small { margin-top: 0; }
+
+/* ---- the small sphere listening, with its caption under it (bubble.html, voice.js) ---- */
+body.bubble { display: block; background: transparent; }
+body.bubble::before, body.bubble::after { display: none; }
+body.bubble.voice #sphere { width: 61px; height: 61px; margin: 0 auto; }
+#voice { position: relative; box-sizing: border-box; width: 372px; max-height: 490px; margin: var(--espace-4) auto 0; display: flex; flex-direction: column; gap: var(--espace-6); padding: var(--espace-12); background: var(--fond-surface); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); color: var(--ink); font-size: var(--taille-14); }
+#voice[hidden] { display: none; }
+#voice p { margin: 0; }
+#voice-x { position: absolute; top: var(--espace-6); inset-inline-end: var(--espace-8); }
+#voice-heard { padding-inline-end: var(--espace-20); color: var(--muted); max-height: 3em; overflow: auto; }
+#voice-log { display: flex; flex-direction: column; gap: var(--espace-8); overflow-y: auto; min-height: 0; user-select: text; }
+#voice-log:empty { display: none; }
+#voice-log > * { flex: none; }
+#voice-log .msg { max-width: 100%; margin: 0; font-size: var(--taille-14); line-height: 1.5; overflow-wrap: anywhere; }
+#voice-log .msg.assistant::before { display: none; }
+#voice-log .ask-other { display: none; }
+.voice-draft { display: flex; flex-direction: column; align-items: flex-start; gap: var(--espace-6); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8) var(--espace-12); }
+.voice-draft-text { white-space: pre-wrap; overflow-wrap: anywhere; }

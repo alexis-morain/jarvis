@@ -3505,3 +3505,13 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Renouveler le jeton": "トークンを更新",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "新しいトークンを作成しました。設定をアプリにもう一度コピーしてください。",
 });
+
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.ja.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "聞いています…（Ctrl + スペースで停止）",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "マイクが拒否されました。システムのプライバシー設定で許可してください。",
+  "Ouvrir Nemos pour brancher ce service": "Nemos を開いてこのサービスを接続",
+  "le lien": "リンク",
+  "Brouillon": "下書き",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "小さな球だけが残っているときは Ctrl + スペースを長押し。Nemos はウィンドウを開かずに画面上部で聞いて答え、今のウィンドウも見ます。",
+});

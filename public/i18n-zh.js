@@ -3505,3 +3505,13 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Renouveler le jeton": "更新令牌",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "已生成新令牌：请把配置重新复制到你的应用中。",
 });
+
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.zh.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "我在听…（按 Ctrl + 空格停止）",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "麦克风被拒绝：请在系统的隐私设置中允许。",
+  "Ouvrir Nemos pour brancher ce service": "打开 Nemos 连接此服务",
+  "le lien": "链接",
+  "Brouillon": "草稿",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "当只剩小球时，按住 Ctrl + 空格：Nemos 在屏幕顶部聆听并回答，不打开任何窗口，并能看到你所在的窗口。",
+});
