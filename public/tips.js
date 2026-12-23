@@ -104,6 +104,7 @@
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
     { id: "notion-relations", text: "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux." },
     { id: "mcp-server-share", text: "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé." },
+    { id: "import-recording", text: "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite." },
   ];
   // Nemos.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
   const WIN_ONLY = ["dictate-any-field", "talk-ctrl-space", "sphere-assistant", "dictate-continuous", "screen-look", "floating-sphere"];

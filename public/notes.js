@@ -902,6 +902,7 @@ function renderTranscriptStatus() {
   let t = "";
   if (banner) t = "";
   else if (transcriptError) t = transcriptError;
+  else if (p && openNote.source === "import" && openNote.chunks >= p) t = `Transcription de l'enregistrement : ${openNote.chunks - p} sur ${openNote.chunks} extraits`;
   else if (p) t = `Transcription en cours… (${p} extrait${p > 1 ? "s" : ""} en attente)`;
   else if (rec && recState.live && recState.stream) t = "En direct : le texte apparaît pendant que les gens parlent, puis la transcription le remplace.";
   else if (rec && recState.live) t = "En direct : le texte apparaît quelques secondes après avoir été dit.";

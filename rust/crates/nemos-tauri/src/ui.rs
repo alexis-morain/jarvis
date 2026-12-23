@@ -110,6 +110,8 @@ pub fn build_main(app: &AppHandle, visible: bool) -> tauri::Result<()> {
         .inner_size(1100.0, 780.0)
         .min_inner_size(720.0, 520.0)
         .visible(visible)
+        // Tauri's own drop handler keeps dropped files from the page (attachments, audio import, #647)
+        .disable_drag_drop_handler()
         // "Nemos · écoute": the taskbar shows it, and a busy Nemos is not minimised
         .on_document_title_changed(|w, title| {
             let _ = w.set_title(&title);

@@ -3169,3 +3169,21 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.strings, {
   "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "В macOS один раз открой Nemos из Finder, прежде чем подключать его к другому ИИ: иначе при первом запуске из этого приложения macOS проверит загрузку и остановит его через несколько секунд.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Importer un enregistrement": "Импортировать запись",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Аудиофайл (диктофон, голосовая заметка, прошедшая встреча) превращается в заметку с расшифровкой. Его можно также перетащить сюда.",
+  "Import de l'enregistrement…": "Импорт записи…",
+  "L'import de l'enregistrement a échoué.": "Не удалось импортировать запись.",
+  "Fichier audio vide ou illisible.": "Аудиофайл пуст или не читается.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Для этого формата нужен ffmpeg, а он не установлен на этом компьютере. Преобразуй файл в WAV или установи ffmpeg, затем попробуй снова.",
+  "Ce fichier audio n'a pas pu être converti.": "Не удалось преобразовать этот аудиофайл.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "Не удалось сохранить аудио на диск.",
+  "Fichier trop gros (500 Mo au plus).": "Файл слишком большой (не более 500 МБ).",
+  "Locuteur": "Говорящий",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Встречи > «Импортировать запись» или перетащи аудиофайл в список: голосовая заметка или прошедшая встреча становится заметкой с расшифровкой.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Расшифровка записи: $1 из $2 фрагментов",
+});

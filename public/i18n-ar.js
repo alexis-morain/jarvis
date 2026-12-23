@@ -3169,3 +3169,21 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.strings, {
   "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "على macOS، افتح Nemos مرة واحدة من Finder قبل ربطه بتطبيق ذكاء اصطناعي آخر: وإلا فعند أول تشغيل له من ذلك التطبيق، يتحقق macOS من التنزيل ويوقفه بعد بضع ثوانٍ.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Importer un enregistrement": "استيراد تسجيل",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "يتحول ملف صوتي (مسجّل، مذكرة صوتية، اجتماع سابق) إلى ملاحظة مكتوبة. يمكنك أيضًا سحبه إلى هنا.",
+  "Import de l'enregistrement…": "جارٍ استيراد التسجيل…",
+  "L'import de l'enregistrement a échoué.": "تعذّر استيراد التسجيل.",
+  "Fichier audio vide ou illisible.": "ملف صوتي فارغ أو غير مقروء.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "يتطلب هذا التنسيق ffmpeg، وهو غير مثبّت على هذا الحاسوب. حوّل الملف إلى WAV أو ثبّت ffmpeg، ثم أعد المحاولة.",
+  "Ce fichier audio n'a pas pu être converti.": "تعذّر تحويل هذا الملف الصوتي.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "تعذّر حفظ الصوت على القرص.",
+  "Fichier trop gros (500 Mo au plus).": "الملف كبير جدًا (500 ميغابايت كحد أقصى).",
+  "Locuteur": "متحدث",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "الاجتماعات > «استيراد تسجيل»، أو اسحب ملفًا صوتيًا إلى القائمة: تتحول مذكرة صوتية أو اجتماع سابق إلى ملاحظة مكتوبة.",
+});
+
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "تفريغ التسجيل: $1 من $2 مقاطع",
+});

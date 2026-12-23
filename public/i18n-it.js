@@ -3043,3 +3043,21 @@ Object.assign(I18N_PACKS.it.strings, {
 Object.assign(I18N_PACKS.it.strings, {
   "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "Su macOS, apri Nemos una volta dal Finder prima di collegarlo a un'altra IA: altrimenti, al primo avvio da parte di quell'app, macOS controlla il download e lo interrompe dopo qualche secondo.",
 });
+
+Object.assign(I18N_PACKS.it.strings, {
+  "Importer un enregistrement": "Importa una registrazione",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Un file audio (registratore, memo vocale, riunione passata) diventa una nota trascritta. Puoi anche trascinarlo qui.",
+  "Import de l'enregistrement…": "Importazione della registrazione…",
+  "L'import de l'enregistrement a échoué.": "Impossibile importare la registrazione.",
+  "Fichier audio vide ou illisible.": "File audio vuoto o illeggibile.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Questo formato richiede ffmpeg, che non è installato su questo computer. Converti il file in WAV o installa ffmpeg, poi riprova.",
+  "Ce fichier audio n'a pas pu être converti.": "Impossibile convertire questo file audio.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "Impossibile salvare l'audio sul disco.",
+  "Fichier trop gros (500 Mo au plus).": "File troppo grande (500 MB al massimo).",
+  "Locuteur": "Interlocutore",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Riunioni > «Importa una registrazione», oppure trascina un file audio sull'elenco: un memo vocale o una riunione passata diventa una nota trascritta.",
+});
+
+Object.assign(I18N_PACKS.it.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Trascrizione della registrazione: $1 di $2 parti",
+});

@@ -3169,3 +3169,21 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.strings, {
   "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "在 macOS 上，把 Nemos 连接到其他 AI 之前，请先从访达打开一次 Nemos：否则该应用第一次启动它时，macOS 会检查下载内容，并在几秒后将其终止。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Importer un enregistrement": "导入录音",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "音频文件(录音笔、语音备忘录、过去的会议)会变成带转写的笔记。也可以把它拖到这里。",
+  "Import de l'enregistrement…": "正在导入录音…",
+  "L'import de l'enregistrement a échoué.": "无法导入录音。",
+  "Fichier audio vide ou illisible.": "音频文件为空或无法读取。",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "此格式需要 ffmpeg,但这台电脑上没有安装。请将文件转换为 WAV 或安装 ffmpeg,然后重试。",
+  "Ce fichier audio n'a pas pu être converti.": "无法转换此音频文件。",
+  "L'audio n'a pas pu être enregistré sur le disque.": "无法将音频保存到磁盘。",
+  "Fichier trop gros (500 Mo au plus).": "文件太大(最多 500 MB)。",
+  "Locuteur": "说话人",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "会议 >「导入录音」,或把音频文件拖到列表上:语音备忘录或过去的会议会变成带转写的笔记。",
+});
+
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "录音转写:$1 / $2 段",
+});

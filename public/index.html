@@ -139,7 +139,8 @@
     <div id="notes-home" class="notes-home">
       <div class="notes-home-head">
         <h2>Réunions</h2>
-        <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button>
+        <span class="notes-home-actions"><button type="button" id="note-import" class="btn-ghost" title="Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici."><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg><span>Importer un enregistrement</span></button>
+        <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button></span>
       </div>
       <p class="notes-sub">Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.</p>
       <div id="notes-upcoming"></div>
@@ -1145,6 +1146,7 @@
   <script src="/attach-ui.js"></script>
   <script src="/notes.js"></script>
   <script src="/agenda-ui.js"></script>
+  <script src="/notes-import.js"></script>
   <script src="/home.js"></script>
   <script src="/code.js"></script>
   <script src="/focus-ui.js"></script>

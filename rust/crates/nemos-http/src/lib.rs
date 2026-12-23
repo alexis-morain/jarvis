@@ -324,6 +324,32 @@ async fn read_raw(body: Body, max: usize) -> Result<Bytes, Response<Body>> {
     to_bytes(body, max).await.map_err(|_| internal_error())
 }
 
+/// Streams a large upload to `file` instead of memory. Err(true) past `max` bytes, Err(false) on a disk
+/// or connection error; the partial file is removed in both cases.
+async fn save_upload(body: Body, file: &std::path::Path, max: usize) -> Result<(), bool> {
+    use futures_util::StreamExt;
+    use tokio::io::AsyncWriteExt;
+    let r = async {
+        let mut out = tokio::fs::File::create(file).await.map_err(|_| false)?;
+        let mut stream = body.into_data_stream();
+        let mut size = 0usize;
+        while let Some(part) = stream.next().await {
+            let part = part.map_err(|_| false)?;
+            size += part.len();
+            if size > max {
+                return Err(true);
+            }
+            out.write_all(&part).await.map_err(|_| false)?;
+        }
+        out.flush().await.map_err(|_| false)
+    }
+    .await;
+    if r.is_err() {
+        let _ = tokio::fs::remove_file(file).await;
+    }
+    r
+}
+
 fn has_refresh(query: &str) -> bool {
     query.split('&').any(|part| part == "refresh=1")
 }
@@ -3208,6 +3234,46 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or_else(|| json!("fr-FR"));
         return json_response(&out);
     }
+    // A recording made elsewhere becomes a note (#647): the raw file in the body, ?name= and ?modified= (ms).
+    if method == Method::POST && path == "/api/meeting/import" {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let dir = meetings::folder(&paths.data_dir).0;
+        let _ = std::fs::create_dir_all(&dir);
+        // two uploads in the same millisecond must not share a file
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let file = dir.join(format!(
+            "import-{}-{seq}.part",
+            chrono::Utc::now().timestamp_millis()
+        ));
+        match save_upload(body, &file, nemos_core::audio_import::MAX_BYTES).await {
+            Ok(()) => {}
+            Err(true) => {
+                return json_status(
+                    StatusCode::PAYLOAD_TOO_LARGE,
+                    &json!({ "error": "Fichier trop gros (500 Mo au plus)." }),
+                )
+            }
+            Err(false) => return internal_error(),
+        }
+        let data_dir = paths.data_dir.clone();
+        let (name, modified) = (query_param(&query, "name"), query_param(&query, "modified"));
+        let r = tokio::task::spawn_blocking(move || {
+            nemos_core::audio_import::import_file(&data_dir, &file, &name, &modified)
+        })
+        .await
+        .unwrap_or_else(|_| json!({ "error": "Erreur interne de Nemos." }));
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::UNPROCESSABLE_ENTITY
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
+    }
     if method == Method::POST && path == "/api/meeting/start" {
         let b = read_body(body, MAX_BODY)
             .await
@@ -5185,5 +5251,107 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert!(!f.data.join("agenda.json").exists());
+    }
+
+    fn short_wav(seconds: f64) -> Vec<u8> {
+        let n = (16_000.0 * seconds) as usize;
+        let mut out = Vec::new();
+        out.extend_from_slice(b"RIFF");
+        out.extend_from_slice(&(36 + 2 * n as u32).to_le_bytes());
+        out.extend_from_slice(b"WAVEfmt ");
+        for v in [
+            16u32.to_le_bytes().to_vec(),
+            vec![1, 0, 1, 0],
+            16_000u32.to_le_bytes().to_vec(),
+            32_000u32.to_le_bytes().to_vec(),
+            vec![2, 0, 16, 0],
+        ] {
+            out.extend_from_slice(&v);
+        }
+        out.extend_from_slice(b"data");
+        out.extend_from_slice(&(2 * n as u32).to_le_bytes());
+        for i in 0..n {
+            let v = ((i as f64 * 0.17).sin() * 8000.0) as i16;
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        out
+    }
+
+    fn import_request(name: &str, body: Vec<u8>, page: bool) -> Request<Body> {
+        let mut req = Request::builder()
+            .method("POST")
+            .uri(format!(
+                "/api/meeting/import?name={name}&modified=1767261725000"
+            ))
+            .header(header::HOST, "localhost:47821")
+            .body(Body::from(body))
+            .unwrap();
+        if page {
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("http://localhost:47821"),
+            );
+            req.headers_mut()
+                .insert("x-nemos", HeaderValue::from_static("1"));
+        }
+        req
+    }
+
+    #[tokio::test]
+    async fn imports_an_audio_file_as_a_note() {
+        let f = fixture();
+        let (status, _, _) = send(app(&f), import_request("memo.wav", short_wav(3.0), false)).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, _, body) = send(
+            app(&f),
+            import_request("M%C3%A9mo.wav", short_wav(3.0), true),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["chunks"], 1);
+        let id = r["id"].as_str().unwrap().to_owned();
+        let (_, _, body) = send(
+            app(&f),
+            request(
+                "GET",
+                &format!("/api/meeting/{id}"),
+                "localhost:47821",
+                None,
+            ),
+        )
+        .await;
+        let note: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(note["title"], "Mémo");
+        assert_eq!(note["source"], "import");
+        assert_eq!(note["chunks"], 1);
+
+        let (status, _, body) = send(
+            app(&f),
+            import_request("notes.txt", b"pas du son".to_vec(), true),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(serde_json::from_slice::<Value>(&body).unwrap()["error"].is_string());
+        // nothing is left behind by the uploads
+        let left: Vec<_> = fs::read_dir(f.data.join("reunions"))
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().is_file())
+            .collect();
+        assert!(left.is_empty());
+    }
+
+    #[tokio::test]
+    async fn stops_an_upload_past_the_limit() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("big.part");
+        let r = save_upload(Body::from(vec![0u8; 2048]), &file, 1024).await;
+        assert_eq!(r, Err(true));
+        assert!(!file.exists());
+        let r = save_upload(Body::from(vec![0u8; 512]), &file, 1024).await;
+        assert_eq!(r, Ok(()));
+        assert_eq!(fs::metadata(&file).unwrap().len(), 512);
     }
 }

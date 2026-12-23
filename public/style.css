@@ -469,6 +469,10 @@ html[data-view="notes"] #history-btn { visibility: hidden; display: inline-flex;
 .notes-home { overflow-y: auto; flex: 1; padding: var(--espace-4) var(--espace-2) var(--espace-20); }
 .notes-home[hidden], .note-view[hidden] { display: none; }
 .notes-home-head { display: flex; align-items: center; justify-content: space-between; margin: var(--espace-6) 0 var(--espace-6); }
+.notes-home-actions { display: flex; align-items: center; gap: var(--espace-8); }
+.notes-home-actions .btn-ghost { display: inline-flex; align-items: center; gap: var(--espace-6); }
+.notes-home.drop-audio { outline: 2px dashed var(--texte-accent); outline-offset: -6px; border-radius: var(--arrondi-4); }
+.notes-home.importing { cursor: progress; }
 .notes-home-head h2 { margin: 0; font-weight: 500; font-size: var(--taille-24); color: var(--ink); font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
 .note-item { width: 100%; text-align: left; display: flex; align-items: center; gap: var(--espace-12); cursor: pointer; background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-12); padding: 10px 14px; margin-bottom: var(--espace-6); transition: border-color .2s; }
 .note-item:hover { border-color: var(--accent); }

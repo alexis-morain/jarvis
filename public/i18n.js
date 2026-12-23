@@ -2452,6 +2452,18 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Copie impossible.": "Copy failed.",
     "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Settings > Services > Use Nemos in other AI apps: Claude, Cursor or VS Code can read and search your meetings, even when Nemos is closed.",
     "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "On macOS, open Nemos once from the Finder before connecting it to another AI app: otherwise, the first time that app starts it, macOS checks the download and stops it after a few seconds.",
+    // importing a recording (notes-import.js, audio_import.rs, #647)
+    "Importer un enregistrement": "Import a recording",
+    "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "An audio file (voice recorder, voice memo, past meeting) becomes a transcribed note. You can also drop it here.",
+    "Import de l'enregistrement…": "Importing the recording…",
+    "L'import de l'enregistrement a échoué.": "The recording could not be imported.",
+    "Fichier audio vide ou illisible.": "Empty or unreadable audio file.",
+    "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "This format needs ffmpeg, which is not installed on this computer. Convert the file to WAV or install ffmpeg, then try again.",
+    "Ce fichier audio n'a pas pu être converti.": "This audio file could not be converted.",
+    "L'audio n'a pas pu être enregistré sur le disque.": "The audio could not be saved to disk.",
+    "Fichier trop gros (500 Mo au plus).": "File too large (500 MB at most).",
+    "Locuteur": "Speaker",
+    "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Meetings > “Import a recording”, or drop an audio file on the list: a voice memo or a past meeting becomes a transcribed note.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2682,6 +2694,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // "Connecter le MCP" card (connect-card.js)
     [/^Le serveur MCP « (.+) » n'est pas connecté\. Tu peux l'activer ou le tester dans les réglages\.$/, "MCP server “$1” is not connected. You can turn it on or test it in the settings."],
     [/^Le dossier choisi est introuvable \((.+)\) : Nemos écrira les fichiers Markdown quand il sera de retour\.$/, "The chosen folder can't be found ($1): Nemos will write the Markdown files when it is back."],
+    // importing a recording (#647)
+    [/^Transcription de l'enregistrement : (\d+) sur (\d+) extraits$/, "Transcribing the recording: $1 of $2 chunks"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

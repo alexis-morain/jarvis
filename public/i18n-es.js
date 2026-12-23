@@ -3169,3 +3169,21 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.strings, {
   "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "En macOS, abre Nemos una vez desde el Finder antes de conectarlo a otra IA: si no, la primera vez que esa app lo inicie, macOS comprobará la descarga y lo detendrá a los pocos segundos.",
 });
+
+Object.assign(I18N_PACKS.es.strings, {
+  "Importer un enregistrement": "Importar una grabación",
+  "Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici.": "Un archivo de audio (grabadora, nota de voz, reunión pasada) se convierte en una nota transcrita. También puedes arrastrarlo aquí.",
+  "Import de l'enregistrement…": "Importando la grabación…",
+  "L'import de l'enregistrement a échoué.": "No se pudo importar la grabación.",
+  "Fichier audio vide ou illisible.": "Archivo de audio vacío o ilegible.",
+  "Ce format demande ffmpeg, qui n'est pas installé sur cet ordinateur. Convertis le fichier en WAV ou installe ffmpeg, puis réessaie.": "Este formato necesita ffmpeg, que no está instalado en este ordenador. Convierte el archivo a WAV o instala ffmpeg y vuelve a intentarlo.",
+  "Ce fichier audio n'a pas pu être converti.": "No se pudo convertir este archivo de audio.",
+  "L'audio n'a pas pu être enregistré sur le disque.": "No se pudo guardar el audio en el disco.",
+  "Fichier trop gros (500 Mo au plus).": "Archivo demasiado grande (500 MB como máximo).",
+  "Locuteur": "Hablante",
+  "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Reuniones > «Importar una grabación», o arrastra un archivo de audio a la lista: una nota de voz o una reunión pasada se convierte en una nota transcrita.",
+});
+
+Object.assign(I18N_PACKS.es.rules, {
+  "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Transcripción de la grabación: $1 de $2 fragmentos",
+});
