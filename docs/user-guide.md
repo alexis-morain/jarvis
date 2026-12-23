@@ -105,6 +105,14 @@ This information is saved on your PC (`%APPDATA%\Nemos`), but it is sent to the 
 - **Agents**: each agent runs a project, with its instructions, its folder and its sessions. The **+** opens a dialogue, a meeting or a code session with it; the pencil opens its page. At the bottom, **Skills** and **Connectors** lead to the settings.
 - The **sessions of the open app** (meetings, dialogues, code or focus), grouped by agent, latest first.
 
+**Context of a code session** (the **Contexte** button above the terminal): a panel on the right shows what the session's coding tool follows, and what it produced.
+- **Instructions**: the `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`… files the tool reads for this folder. Click for the full text (files imported with `@` are not followed).
+- **Memory**: what Claude Code noted about the project. Not available for the other tools.
+- **Connectors**: the MCP servers written in the configuration files, name and type only. Nemos does not know whether they are connected.
+- **Created files**: the files that appeared in the folder since the session started (in a git repository, those it neither tracks nor ignores yet). Images have a thumbnail; an HTML page has a preview without scripts and opens in your browser; programs and scripts are never run, only their folder opens.
+
+The lists are read when the panel opens, when a turn ends and with the refresh button.
+
 **Calendar** (its appointments show in the Meetings app):
 - Link one or more calendars from **My calendars**, in Meetings, or **Settings > Calendar**. Nemos reads them and never changes them.
   - **Google** and **Outlook**: paste your calendar's private link (Google Calendar > Settings > your calendar > "Integrate calendar" > secret address in iCal format; Outlook > shared calendars > "Publish a calendar" > ICS link). Do not share this link.

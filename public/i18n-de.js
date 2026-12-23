@@ -3298,3 +3298,30 @@ Object.assign(I18N_PACKS.de.strings, {
 Object.assign(I18N_PACKS.de.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Wenn Nemos eine Besprechung mit Uhrzeit zitiert, etwa [Budget, 12:34], klick darauf: Die Notiz öffnet sich an dieser Stelle der Mitschrift.",
 });
+// #567
+Object.assign(I18N_PACKS.de.strings, {
+  "Contexte": "Kontext",
+  "Contexte de la session": "Sitzungskontext",
+  "Instructions": "Anweisungen",
+  "Fichiers créés": "Erstellte Dateien",
+  "utilisateur": "Benutzer",
+  "projet": "Projekt",
+  "local": "lokal",
+  "configuré": "konfiguriert",
+  "Ouvrir dans le navigateur": "Im Browser öffnen",
+  "Montrer dans le dossier": "Im Ordner anzeigen",
+  "Non disponible pour cet outil de code": "Für dieses Code-Tool nicht verfügbar",
+  "Aucun fichier d'instructions.": "Keine Anweisungsdatei.",
+  "Aucune mémoire pour ce projet.": "Kein Gedächtnis für dieses Projekt.",
+  "Aucun connecteur configuré.": "Kein Konnektor konfiguriert.",
+  "Aucun fichier créé depuis le début de la session.": "Seit Beginn der Sitzung wurde keine Datei erstellt.",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "Aus den Konfigurationsdateien gelesen: Nemos weiß nicht, ob sie verbunden sind. Die von Erweiterungen und deinem Konto sind nicht aufgeführt.",
+  "Liste incomplète : trop de fichiers.": "Unvollständige Liste: zu viele Dateien.",
+  "Aperçu sans script ni contenu extérieur.": "Vorschau ohne Skripte und externe Inhalte.",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "Vorschau kann nicht angezeigt werden (Datei zu groß?).",
+  "Élément introuvable : actualise la liste.": "Element nicht gefunden: aktualisiere die Liste.",
+  "Impossible d'ouvrir ce fichier.": "Datei kann nicht geöffnet werden.",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "Dieses Projekt speichert sein Gedächtnis in einem eigenen Ordner: Nemos liest ihn nicht.",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Der in Claude Code eingestellte Gedächtnisordner ist kein vollständiger Pfad.",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "In der Code-App zeigt die Schaltfläche Kontext, woran sich das Code-Tool hält: Anweisungen, Gedächtnis, Konnektoren und die während der Sitzung erstellten Dateien.",
+});

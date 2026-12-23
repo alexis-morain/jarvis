@@ -40,6 +40,7 @@
     { id: "agent-plus", text: "Dans la barre de gauche, le + d'un agent ouvre avec lui un dialogue, une réunion ou une session de code." },
     { id: "agents-examples", text: "« Ajouter un agent », dans la barre de gauche, part d'un exemple pensé pour ton ordinateur : explique ma fenêtre, presse-papiers, rangement des Téléchargements…" },
     { id: "agents-import", text: "« Ajouter un agent » permet aussi d'importer des agents Claude Code et des projets claude.ai." },
+    { id: "code-context", text: "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session." },
     { id: "code-github", text: "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras." },
     { id: "code-left-sessions", text: "Dans l'app Code, choisis un dossier et un outil de code (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Nemos, et tes sessions t'attendent dans la barre de gauche." },
     { id: "skill-keep-answer", text: "Sous une réponse de Nemos, « → Skill » la garde comme un skill réutilisable ; Réglages > Skills reprend aussi tes fichiers .md de Claude." },

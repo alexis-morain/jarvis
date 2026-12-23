@@ -105,6 +105,14 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Nemos`), mais elles s
 - **Agents** : chaque agent dirige un projet, avec sa consigne, son dossier et ses sessions. Le **+** ouvre avec lui un dialogue, une réunion ou une session de code ; le crayon ouvre sa page. En bas, **Skills** et **Connecteurs** mènent aux réglages.
 - Les **sessions de l'app ouverte** (réunions, dialogues, code ou focus), rangées par agent, les dernières en premier.
 
+**Contexte d'une session de code** (bouton **Contexte** au-dessus du terminal) : un panneau à droite montre ce que suit l'outil de code de la session, et ce qu'il a produit.
+- **Instructions** : les fichiers `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`… lus par l'outil pour ce dossier. Clic pour le texte complet (les fichiers importés par `@` ne sont pas suivis).
+- **Mémoire** : ce que Claude Code a retenu du projet. Pas disponible pour les autres outils.
+- **Connecteurs** : les serveurs MCP inscrits dans les fichiers de configuration, avec leur nom et leur type seulement. Nemos ne sait pas s'ils sont connectés.
+- **Fichiers créés** : les fichiers apparus dans le dossier depuis le début de la session (dans un dépôt git, ceux qu'il ne suit pas encore ni n'ignore). Les images ont une vignette ; une page HTML a un aperçu sans script, et s'ouvre dans ton navigateur ; les programmes et scripts ne sont jamais lancés, seul leur dossier s'ouvre.
+
+La liste est relue à l'ouverture du panneau, à la fin d'un tour et par le bouton « Actualiser ».
+
 **Agenda** (ses rendez-vous apparaissent dans l'app Réunions) :
 - Relie un ou plusieurs agendas depuis **Mes agendas**, dans Réunions, ou **Réglages > Agenda**. Nemos les lit, il ne les modifie pas.
   - **Google** et **Outlook** : colle le lien privé de ton agenda (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda » > adresse secrète au format iCal ; Outlook > calendriers partagés > « Publier un calendrier » > lien ICS). Ne partage pas ce lien.

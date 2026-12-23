@@ -3298,3 +3298,30 @@ Object.assign(I18N_PACKS.it.strings, {
 Object.assign(I18N_PACKS.it.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Quando Nemos cita una riunione con un orario, come [Budget, 12:34], cliccaci: la nota si apre in quel momento della trascrizione.",
 });
+// #567
+Object.assign(I18N_PACKS.it.strings, {
+  "Contexte": "Contesto",
+  "Contexte de la session": "Contesto della sessione",
+  "Instructions": "Istruzioni",
+  "Fichiers créés": "File creati",
+  "utilisateur": "utente",
+  "projet": "progetto",
+  "local": "locale",
+  "configuré": "configurato",
+  "Ouvrir dans le navigateur": "Apri nel browser",
+  "Montrer dans le dossier": "Mostra nella cartella",
+  "Non disponible pour cet outil de code": "Non disponibile per questo strumento di codice",
+  "Aucun fichier d'instructions.": "Nessun file di istruzioni.",
+  "Aucune mémoire pour ce projet.": "Nessuna memoria per questo progetto.",
+  "Aucun connecteur configuré.": "Nessun connettore configurato.",
+  "Aucun fichier créé depuis le début de la session.": "Nessun file creato dall'inizio della sessione.",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "Letti dai file di configurazione: Nemos non sa se sono connessi. Quelli delle estensioni e del tuo account non sono elencati.",
+  "Liste incomplète : trop de fichiers.": "Elenco incompleto: troppi file.",
+  "Aperçu sans script ni contenu extérieur.": "Anteprima senza script né contenuti esterni.",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "Impossibile mostrare l'anteprima (file troppo grande?).",
+  "Élément introuvable : actualise la liste.": "Elemento non trovato: aggiorna l'elenco.",
+  "Impossible d'ouvrir ce fichier.": "Impossibile aprire questo file.",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "Questo progetto tiene la memoria in una cartella propria: Nemos non la legge.",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "La cartella di memoria impostata in Claude Code non è un percorso completo.",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Nell'app Code, il pulsante Contesto mostra ciò che segue lo strumento di codice: istruzioni, memoria, connettori e file creati durante la sessione.",
+});

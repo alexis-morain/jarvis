@@ -3424,3 +3424,30 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Quando o Nemos cita uma reunião com uma hora, como [Orçamento, 12:34], clica nela: a nota abre nesse momento da transcrição.",
 });
+// #567
+Object.assign(I18N_PACKS.pt.strings, {
+  "Contexte": "Contexto",
+  "Contexte de la session": "Contexto da sessão",
+  "Instructions": "Instruções",
+  "Fichiers créés": "Ficheiros criados",
+  "utilisateur": "utilizador",
+  "projet": "projeto",
+  "local": "local",
+  "configuré": "configurado",
+  "Ouvrir dans le navigateur": "Abrir no navegador",
+  "Montrer dans le dossier": "Mostrar na pasta",
+  "Non disponible pour cet outil de code": "Não disponível para esta ferramenta de código",
+  "Aucun fichier d'instructions.": "Nenhum ficheiro de instruções.",
+  "Aucune mémoire pour ce projet.": "Nenhuma memória para este projeto.",
+  "Aucun connecteur configuré.": "Nenhum conector configurado.",
+  "Aucun fichier créé depuis le début de la session.": "Nenhum ficheiro criado desde o início da sessão.",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "Lidos nos ficheiros de configuração: o Nemos não sabe se estão ligados. Os das extensões e da tua conta não são listados.",
+  "Liste incomplète : trop de fichiers.": "Lista incompleta: demasiados ficheiros.",
+  "Aperçu sans script ni contenu extérieur.": "Pré-visualização sem scripts nem conteúdo externo.",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "Não é possível mostrar esta pré-visualização (ficheiro demasiado grande?).",
+  "Élément introuvable : actualise la liste.": "Elemento não encontrado: atualiza a lista.",
+  "Impossible d'ouvrir ce fichier.": "Não é possível abrir este ficheiro.",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "Este projeto guarda a memória numa pasta própria: o Nemos não a lê.",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "A pasta de memória definida no Claude Code não é um caminho completo.",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Na app Code, o botão Contexto mostra o que a ferramenta de código segue: instruções, memória, conectores e ficheiros criados durante a sessão.",
+});

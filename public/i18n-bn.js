@@ -3424,3 +3424,30 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Nemos যখন সময়সহ কোনো মিটিং উদ্ধৃত করে, যেমন [বাজেট, 12:34], তাতে ক্লিক করুন: নোটটি ট্রান্সক্রিপ্টের সেই মুহূর্তে খোলে।",
 });
+// #567
+Object.assign(I18N_PACKS.bn.strings, {
+  "Contexte": "প্রসঙ্গ",
+  "Contexte de la session": "সেশনের প্রসঙ্গ",
+  "Instructions": "নির্দেশনা",
+  "Fichiers créés": "তৈরি করা ফাইল",
+  "utilisateur": "ব্যবহারকারী",
+  "projet": "প্রকল্প",
+  "local": "স্থানীয়",
+  "configuré": "কনফিগার করা",
+  "Ouvrir dans le navigateur": "ব্রাউজারে খুলুন",
+  "Montrer dans le dossier": "ফোল্ডারে দেখান",
+  "Non disponible pour cet outil de code": "এই কোডিং টুলের জন্য উপলব্ধ নয়",
+  "Aucun fichier d'instructions.": "কোনো নির্দেশনা ফাইল নেই।",
+  "Aucune mémoire pour ce projet.": "এই প্রকল্পের কোনো মেমরি নেই।",
+  "Aucun connecteur configuré.": "কোনো সংযোগকারী কনফিগার করা নেই।",
+  "Aucun fichier créé depuis le début de la session.": "সেশন শুরুর পর কোনো ফাইল তৈরি হয়নি।",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "কনফিগারেশন ফাইল থেকে পড়া: সেগুলো সংযুক্ত কি না Nemos জানে না। এক্সটেনশন ও আপনার অ্যাকাউন্টেরগুলো তালিকায় নেই।",
+  "Liste incomplète : trop de fichiers.": "তালিকা অসম্পূর্ণ: অনেক বেশি ফাইল।",
+  "Aperçu sans script ni contenu extérieur.": "স্ক্রিপ্ট ও বাইরের বিষয়বস্তু ছাড়া প্রিভিউ।",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "প্রিভিউ দেখানো যাচ্ছে না (ফাইল খুব বড়?)।",
+  "Élément introuvable : actualise la liste.": "আইটেম পাওয়া যায়নি: তালিকা রিফ্রেশ করুন।",
+  "Impossible d'ouvrir ce fichier.": "ফাইলটি খোলা যাচ্ছে না।",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "এই প্রকল্প নিজস্ব ফোল্ডারে মেমরি রাখে: Nemos তা পড়ে না।",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code-এ সেট করা মেমরি ফোল্ডারটি পূর্ণ পাথ নয়।",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code অ্যাপে প্রসঙ্গ বোতামটি দেখায় কোডিং টুল কী অনুসরণ করে: নির্দেশনা, মেমরি, সংযোগকারী ও সেশনে তৈরি ফাইল।",
+});

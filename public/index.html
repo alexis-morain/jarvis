@@ -330,6 +330,7 @@
         </div>
         <div class="code-detail-actions">
           <button type="button" id="code-new" class="pill-btn">+ Nouvelle</button>
+          <button type="button" id="code-side-btn" class="pill-btn" aria-controls="code-side" aria-expanded="false">Contexte</button>
           <details id="code-more" class="code-more">
             <summary class="icon-btn" title="Autres actions" aria-label="Autres actions"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
             <div class="code-more-list">
@@ -591,6 +592,43 @@
     </div>
     <p id="code-gh-state" class="muted small" role="status" hidden></p>
     <nav id="code-gh-list" class="drawer-list code-gh-list" role="tabpanel"></nav>
+  </aside>
+  <!-- App Code (#567): the right bar of a session, filled by code-side.js -->
+  <div id="code-side-scrim" class="scrim code-side-scrim" hidden></div>
+  <aside id="code-side" class="drawer drawer-right code-side" aria-label="Contexte de la session" aria-hidden="true" inert>
+    <div class="drawer-head">
+      <h2>Contexte</h2>
+      <span class="code-side-gap"></span>
+      <button type="button" id="code-side-refresh" class="icon-btn" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button type="button" id="code-side-close" class="icon-btn" aria-label="Fermer">✕</button>
+    </div>
+    <p id="code-side-state" class="muted small" role="status" hidden></p>
+    <div id="code-side-list" class="drawer-list">
+      <details class="code-side-sec" open>
+        <summary>Instructions</summary>
+        <div id="code-side-instructions" class="code-gh-list"></div>
+      </details>
+      <details class="code-side-sec" open>
+        <summary>Mémoire</summary>
+        <div id="code-side-memory" class="code-gh-list"></div>
+      </details>
+      <details class="code-side-sec" open>
+        <summary>Connecteurs</summary>
+        <div id="code-side-connectors" class="code-gh-list"></div>
+      </details>
+      <details class="code-side-sec" open>
+        <summary>Fichiers créés</summary>
+        <div id="code-side-files" class="code-gh-list"></div>
+      </details>
+    </div>
+    <div id="code-side-detail" class="drawer-detail" hidden>
+      <div class="code-side-actions">
+        <button type="button" id="code-side-back" class="pill-btn">Retour</button>
+        <button type="button" id="code-side-open" class="pill-btn" hidden>Ouvrir</button>
+      </div>
+      <h3 id="code-side-name" data-noi18n></h3>
+      <div id="code-side-body" class="drawer-list code-side-body"></div>
+    </div>
   </aside>
   <div id="code-scrim" class="scrim" hidden></div>
 
@@ -1132,6 +1170,7 @@
   <script src="/notes-import.js"></script>
   <script src="/meeting-consent.js"></script>
   <script src="/app-settings.js"></script>
+  <script src="/code-side.js"></script>
   <script src="/code.js"></script>
   <script src="/focus-ui.js"></script>
   <script src="/left-panel.js"></script>

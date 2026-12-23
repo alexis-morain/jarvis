@@ -3424,3 +3424,30 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Nemos が [予算会議, 12:34] のように時刻付きで会議を引用したら、クリックしてください。文字起こしのその時点でノートが開きます。",
 });
+// #567
+Object.assign(I18N_PACKS.ja.strings, {
+  "Contexte": "コンテキスト",
+  "Contexte de la session": "セッションのコンテキスト",
+  "Instructions": "指示",
+  "Fichiers créés": "作成されたファイル",
+  "utilisateur": "ユーザー",
+  "projet": "プロジェクト",
+  "local": "ローカル",
+  "configuré": "設定済み",
+  "Ouvrir dans le navigateur": "ブラウザーで開く",
+  "Montrer dans le dossier": "フォルダーに表示",
+  "Non disponible pour cet outil de code": "このコーディングツールでは利用できません",
+  "Aucun fichier d'instructions.": "指示ファイルはありません。",
+  "Aucune mémoire pour ce projet.": "このプロジェクトのメモリはありません。",
+  "Aucun connecteur configuré.": "コネクターは設定されていません。",
+  "Aucun fichier créé depuis le début de la session.": "セッション開始以降に作成されたファイルはありません。",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "設定ファイルから読み込んでいます。接続されているかどうかは Nemos には分かりません。拡張機能やアカウントのものは表示されません。",
+  "Liste incomplète : trop de fichiers.": "一覧は一部のみです。ファイルが多すぎます。",
+  "Aperçu sans script ni contenu extérieur.": "スクリプトや外部コンテンツを含まないプレビューです。",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "プレビューを表示できません（ファイルが大きすぎる可能性があります）。",
+  "Élément introuvable : actualise la liste.": "項目が見つかりません。一覧を更新してください。",
+  "Impossible d'ouvrir ce fichier.": "このファイルを開けません。",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "このプロジェクトはメモリを独自のフォルダーに保存しています。Nemos は読み込みません。",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code で設定されたメモリフォルダーは完全なパスではありません。",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code アプリの「コンテキスト」ボタンで、コーディングツールが従うもの（指示、メモリ、コネクター、セッション中に作成されたファイル）を確認できます。",
+});

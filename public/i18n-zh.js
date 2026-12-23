@@ -3424,3 +3424,30 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "当 Nemos 引用带时间的会议时，例如 [预算会议, 12:34]，点击它：笔记会在转写的这一刻打开。",
 });
+// #567
+Object.assign(I18N_PACKS.zh.strings, {
+  "Contexte": "上下文",
+  "Contexte de la session": "会话上下文",
+  "Instructions": "指令",
+  "Fichiers créés": "新建的文件",
+  "utilisateur": "用户",
+  "projet": "项目",
+  "local": "本地",
+  "configuré": "已配置",
+  "Ouvrir dans le navigateur": "在浏览器中打开",
+  "Montrer dans le dossier": "在文件夹中显示",
+  "Non disponible pour cet outil de code": "此编程工具不支持",
+  "Aucun fichier d'instructions.": "没有指令文件。",
+  "Aucune mémoire pour ce projet.": "此项目没有记忆。",
+  "Aucun connecteur configuré.": "未配置任何连接器。",
+  "Aucun fichier créé depuis le début de la session.": "会话开始以来没有新建文件。",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "从配置文件读取：Nemos 无法得知它们是否已连接。扩展和你账户中的连接器未列出。",
+  "Liste incomplète : trop de fichiers.": "列表不完整：文件过多。",
+  "Aperçu sans script ni contenu extérieur.": "预览不运行脚本，也不加载外部内容。",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "无法显示预览（文件太大？）。",
+  "Élément introuvable : actualise la liste.": "找不到该项：请刷新列表。",
+  "Impossible d'ouvrir ce fichier.": "无法打开此文件。",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "此项目将记忆存放在自己的文件夹中：Nemos 不读取它。",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code 中设置的记忆文件夹不是完整路径。",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "在 Code 应用中，“上下文”按钮显示编程工具所依据的内容：指令、记忆、连接器和会话期间新建的文件。",
+});
