@@ -492,7 +492,7 @@ pub fn check_input(
         .into_iter()
         .flatten()
         .filter_map(|a| serde_json::from_value::<AgentData>(a.clone()).ok())
-        .filter(|a| old.map_or(true, |o| o.id != a.id))
+        .filter(|a| old.is_none_or(|o| o.id != a.id))
         .collect();
 
     let mut out = old.cloned().unwrap_or_else(|| AgentData {

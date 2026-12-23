@@ -328,9 +328,7 @@ impl Client<'_> {
                 let events = r
                     .find("supported-calendar-component-set")
                     .filter(|s| !s.children.is_empty())
-                    .map_or(true, |s| {
-                        s.children.iter().any(|c| c.text.contains("VEVENT"))
-                    });
+                    .is_none_or(|s| s.children.iter().any(|c| c.text.contains("VEVENT")));
                 calendar && events
             })
             .filter_map(|r| Self::link(&at, r.child("href")?.text.trim()).ok())
