@@ -11,7 +11,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 use regex::Regex;
 use serde_json::{json, Value};
 
-pub const TIMEOUT: u64 = 5 * 60 * 1000;
+// long enough to copy a music folder to a network share
+pub const TIMEOUT: u64 = 15 * 60 * 1000;
 pub const OUT_MAX: usize = 8000;
 pub const CMD_MAX: usize = 4000;
 const RESULT_TTL: i64 = 10 * 60 * 1000;
@@ -204,6 +205,60 @@ pub fn paths_in(cmd: &str) -> Vec<String> {
         .collect()
 }
 
+/// A command that can wipe a disk, the system or the home folder: asked even with full access.
+/// A guard against accidents and crude injections, not a sandbox.
+pub fn catastrophic(cmd: &str, home: &str) -> bool {
+    let low = cmd.to_lowercase().replace('\\', "/");
+    let home = home.to_lowercase().replace('\\', "/");
+    let home = home.trim_end_matches('/');
+    let is = |p: &str| Regex::new(p).unwrap().is_match(&low);
+    // disks, boot and restore points
+    if is(
+        r"(^|[\s;&|(])(mkfs(\.\w+)?|diskpart|format-volume|clear-disk|initialize-disk|remove-partition|wipefs|bcdedit)\b",
+    ) || is(r"(^|[\s;&|(])format(\.com)?\s+[a-z]:")
+        || is(r"\bdd\b[^|;&]*\bof=/dev/")
+        || is(r">\s*/dev/(sd|nvme|mmcblk|disk)")
+        || is(
+            r"\bvssadmin\b[^|;&]*\bdelete\b|\bcipher\s+/w|\breg(\.exe)?\s+delete\s+(hklm|hkey_local_machine)",
+        )
+        || is(r":\(\)\s*\{\s*:\|:")
+    {
+        return true;
+    }
+    // a whole drive, a system folder or a home folder, as a target
+    let mut whole = vec![
+        r"/\*?".to_owned(),
+        r"~/?\*?".to_owned(),
+        r"\$\{?home\}?/?\*?".to_owned(),
+        r"\$env:(userprofile|systemdrive|systemroot|windir|homedrive)/?\*?".to_owned(),
+        r"%(userprofile|systemdrive|systemroot|windir|homedrive)%/?\*?".to_owned(),
+        r"/(home|users)(/[^/\s'\x22]+)?/?\*?".to_owned(),
+        r"/(etc|usr|var|boot|bin|sbin|lib|system|library|applications)/?\*?".to_owned(),
+        r"[a-z]:/?\*?".to_owned(),
+        r"[a-z]:/(windows|users|program files( \(x86\))?)(/[^/'\x22]+)?/?\*?".to_owned(),
+    ];
+    if !home.is_empty() {
+        whole.push(format!(r"{}/?\*?", regex::escape(home)));
+    }
+    let target = Regex::new(&format!(
+        r"(^|[\s'\x22=:,])({})([\s'\x22,)]|$)",
+        whole.join("|")
+    ))
+    .unwrap();
+    let delete = Regex::new(r"(^|[\s;&|({])(rm|remove-item|ri|rmdir|rd|del|erase)\b").unwrap();
+    let deep = Regex::new(r"(^|\s)(-[a-z]*r[a-z]*|--recursive|/s)\b").unwrap();
+    let chown = Regex::new(r"\bch(mod|own)\s+(-\S+\s+)*-r\S*\s+\S+\s+/(\s|$)").unwrap();
+    let find = Regex::new(r"\bfind\s+(/|~|\$home)\s.*(-delete|-exec\s+rm)").unwrap();
+    Regex::new(r"\|\||&&|[|;&\n]")
+        .unwrap()
+        .split(&low)
+        .any(|s| {
+            (delete.is_match(s) && deep.is_match(s) && target.is_match(s))
+                || chown.is_match(s)
+                || find.is_match(s)
+        })
+}
+
 /// `classify(cmd, cwd, inside, home)` -> the class and why.
 pub fn classify(
     cmd: &str,
@@ -213,6 +268,12 @@ pub fn classify(
 ) -> (&'static str, String) {
     let c = cmd.to_owned();
     let low = c.to_lowercase();
+    if catastrophic(&c, home) {
+        return (
+            "danger",
+            "commande destructrice (disque, système ou dossier personnel)".to_owned(),
+        );
+    }
     for re in risky() {
         if re.is_match(&low) {
             return (
@@ -664,10 +725,45 @@ mod tests {
             "read"
         );
         assert_eq!(classify("ffmpeg -i a.mp4 b.mp3", None, &no, "").0, "edit");
-        assert_eq!(classify("rm -rf /", None, &no, "").0, "risky");
+        assert_eq!(classify("rm -rf /", None, &no, "").0, "danger");
+        assert_eq!(classify("rm -rf ./build", None, &no, "").0, "risky");
         assert_eq!(classify("curl https://x.test", None, &no, "").0, "risky");
         assert_eq!(classify("ffmpeg --version", None, &no, "").0, "read");
         assert_eq!(classify("mystery-program --go", None, &no, "").0, "other");
+    }
+
+    #[test]
+    fn recognises_catastrophic_commands() {
+        for c in [
+            "rm -rf /",
+            "rm -rf ~",
+            "rm -fr $HOME/*",
+            "sudo rm -r /home/alex",
+            "cd /tmp && rm --recursive /etc",
+            "mkfs.ext4 /dev/sda1",
+            "dd if=/dev/zero of=/dev/sda",
+            "format C: /q",
+            "Remove-Item -Recurse -Force C:\\",
+            "Remove-Item $env:USERPROFILE -Recurse",
+            "rmdir /s /q C:\\Users\\alex",
+            "vssadmin delete shadows /all",
+            "find / -name '*.mp3' -delete",
+        ] {
+            assert!(catastrophic(c, "/home/alex"), "{c}");
+        }
+        for c in [
+            "rm -rf /home/alex/Downloads/old",
+            "rm /home/alex/a.txt",
+            "Remove-Item -Recurse C:\\Users\\alex\\Documents\\tmp",
+            "rm -rf ./node_modules",
+            "find /home/alex/Music -name '*.mp3'",
+            "cp -r ~/Music /mnt/nas/",
+            "Get-ChildItem C:\\ -Recurse",
+            "git log --format=%h",
+        ] {
+            assert!(!catastrophic(c, "/home/alex"), "{c}");
+        }
+        assert!(catastrophic("rm -rf /srv/me", "/srv/me"));
     }
 
     #[test]
