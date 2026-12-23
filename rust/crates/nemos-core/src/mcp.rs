@@ -2369,26 +2369,26 @@ mod tests {
         let read_tool = obj(json!({ "name": "search", "readOnly": true }));
         let send = obj(json!({ "name": "send", "readOnly": false }));
         let server =
-            json!({ "id": "a1", "name": "Mail", "tools": [read_tool.clone(), send.clone()] });
+            json!({ "id": "mail01", "name": "Mail", "tools": [read_tool.clone(), send.clone()] });
         write(&d, &[obj(server)]);
         let get = || super::read(&d).remove(0);
         // free at first, but not after outside content
         assert!(runs(&get(), &read_tool, false, false));
         assert!(!runs(&get(), &read_tool, true, false));
         assert!(first_yes(&get(), &read_tool));
-        remember_yes(&d, "a1", &read_tool);
+        remember_yes(&d, "mail01", &read_tool);
         assert!(runs(&get(), &read_tool, true, false));
         assert!(!first_yes(&get(), &read_tool));
         // a tool that writes is never remembered; full access alone runs it
-        remember_yes(&d, "a1", &send);
+        remember_yes(&d, "mail01", &send);
         assert!(!runs(&get(), &send, false, false));
         assert!(runs(&get(), &send, true, true));
         // "ask me" takes the yes back
-        update(&d, "a1", &json!({ "toolAsk": { "search": true } })).unwrap();
+        update(&d, "mail01", &json!({ "toolAsk": { "search": true } })).unwrap();
         assert!(!runs(&get(), &read_tool, false, false));
-        remember_yes(&d, "a1", &read_tool);
+        remember_yes(&d, "mail01", &read_tool);
         assert!(!runs(&get(), &read_tool, false, false));
-        update(&d, "a1", &json!({ "toolAsk": { "search": false } })).unwrap();
+        update(&d, "mail01", &json!({ "toolAsk": { "search": false } })).unwrap();
         assert!(runs(&get(), &read_tool, true, false));
     }
 
