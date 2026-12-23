@@ -1770,7 +1770,7 @@ html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:n
 .ex-item { position: relative; }
 .ex-item .ex-card { padding-inline-end: 64px; }
 .ex-item .ex-remix { position: absolute; top: var(--espace-6); inset-inline-end: var(--espace-6); }
-.ex-blank-bar { position: sticky; bottom: calc(-1 * var(--espace-20)); margin: var(--espace-8) calc(-1 * var(--espace-24)) calc(-1 * var(--espace-20)); padding: var(--espace-12) var(--espace-24); background: var(--fond-surface); border-top: 1px solid var(--line); display: flex; justify-content: center; z-index: 1; }
+.ex-blank-bar { margin: var(--espace-16) 0; display: flex; justify-content: center; }
 
 /* #286 */
 .ai-usage { display: flex; align-items: center; gap: var(--espace-8); margin-top: var(--espace-4); }
