@@ -653,7 +653,32 @@
     </div>
   </div>
 
-  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="meeting-consent" hidden></div><div id="meeting-send" hidden></div><div id="app-model-editor"></div></div></div>
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2>
+    <!-- one panel, moved between this window and Settings > Réglages d'app (app-settings.js) -->
+    <div id="app-panel">
+      <div id="app-extras"></div>
+      <div id="meeting-consent" hidden></div><div id="meeting-send" hidden></div>
+      <div id="app-focus" hidden>
+      <h3>Durées proposées</h3>
+      <p class="muted">Les durées sur lesquelles il suffit de cliquer au lancement du mode focus. Clique sur une durée pour en faire celle par défaut (★), sur × pour la retirer.</p>
+      <div id="set-focus-chips" class="dur-chips"></div>
+      <div class="row field-row">
+        <input id="set-focus-add" type="number" min="5" max="240" step="5" placeholder="30" aria-label="Durée à ajouter, en minutes" class="num-input" />
+        <span class="muted">minutes</span>
+        <button type="button" id="set-focus-add-btn" class="pill-btn">Ajouter</button>
+      </div>
+      <h3>Ce qui te distrait</h3>
+      <p class="muted">Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.</p>
+      <textarea id="set-focus-distract" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
+      <div class="row save-row">
+        <span id="set-focus-msg" class="ok-msg" role="status"></span>
+      </div>
+      </div>
+      <div id="app-model-editor"></div>
+      <div id="app-code"></div>
+      <div id="app-inspired" class="inspired"></div>
+    </div>
+  </div></div>
 
   <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
   <div id="code-settings" class="modal" hidden>
@@ -678,13 +703,13 @@
 
       <section class="wel-step" data-step="lang" hidden>
         <h2 id="wel-title-lang" tabindex="-1">Bienvenue !</h2>
-        <p class="muted" id="wel-lead-lang">Sept petites étapes et Nemos est prêt à te répondre.</p>
+        <p class="muted" id="wel-lead-lang">Huit petites étapes et Nemos est prêt à te répondre.</p>
         <div class="wel-lang-row"><label for="wel-lang">Ta langue</label><select id="wel-lang" data-noi18n></select></div>
         <div class="modal-foot"><button type="button" class="pill-btn primary" data-next>Continuer</button></div>
       </section>
 
       <section class="wel-step" data-step="chat" hidden>
-        <div class="wel-head"><h2 id="wel-title-chat" tabindex="-1">Conversation</h2><span class="wel-caps" data-caps="chat"></span></div>
+        <div class="wel-head"><h2 id="wel-title-chat" tabindex="-1">LLM</h2><span class="wel-caps" data-caps="chat"></span></div>
         <p class="muted">Le modèle qui te répond et résume tes réunions.</p>
         <div class="wel-ai" data-view="chat"></div>
         <div class="modal-foot wel-foot">
@@ -694,10 +719,21 @@
         </div>
       </section>
 
-      <section class="wel-step" data-step="voice" hidden>
-        <div class="wel-head"><h2 id="wel-title-voice" tabindex="-1">Voix</h2><span class="wel-caps" data-caps="voice"></span></div>
-        <p class="muted">Les modèles qui t'écoutent et ceux qui te parlent.</p>
-        <div class="wel-ai" data-view="voice"></div>
+      <section class="wel-step" data-step="transcription" hidden>
+        <div class="wel-head"><h2 id="wel-title-transcription" tabindex="-1">Transcription</h2><span class="wel-caps" data-caps="transcription"></span></div>
+        <p class="muted">Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.</p>
+        <div class="wel-ai" data-view="transcription"></div>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="tts" hidden>
+        <div class="wel-head"><h2 id="wel-title-tts" tabindex="-1">Texte vers parole</h2><span class="wel-caps" data-caps="tts"></span></div>
+        <p class="muted">Les modèles qui te parlent.</p>
+        <div class="wel-ai" data-view="tts"></div>
         <div class="modal-foot wel-foot">
           <button type="button" class="link-btn" data-back>← Retour</button>
           <button type="button" class="link-btn" data-next data-later>Plus tard</button>
@@ -783,9 +819,9 @@
       <nav class="set-nav" id="set-nav" aria-label="Catégories de réglages">
         <button type="button" data-sec="profil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil et mémoire</span></button>
         <button type="button" data-sec="voix"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span>Voix</span></button>
-        <button type="button" data-sec="apps"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Apps</span></button>
-        <button type="button" data-sec="focus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mode focus</span></button>
-        <button type="button" data-sec="fournisseurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Fournisseurs d'IA</span></button>
+        <button type="button" data-sec="apps"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Réglages d'app</span></button>
+        <div class="set-sub" id="set-app-sub"></div>
+        <button type="button" data-sec="fournisseurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Intelligence artificielle</span></button>
         <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Choix des modèles</span></button>
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
         <button type="button" data-sec="skills"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.7 6.2.7-4.6 4.2 1.300 6.100L12 16.600l-5.500 3.100 1.300-6.100L3.200 9.400l6.200-.7z"/></svg><span>Skills</span></button>
@@ -881,8 +917,8 @@
 
       <h3>Appeler Nemos par son nom</h3>
       <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Nemos est ouverte, dire « Nemos, … » suffit pour lui parler</span></label>
-      <p class="muted">Le micro reste alors ouvert, et Chrome envoie le son à Google pour repérer ton appel.</p>
-      <details class="more"><summary>En savoir plus</summary><p class="muted">Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p><p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nemos, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p></details>
+      <p class="muted">Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted">Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p><p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nemos, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p></details>
 
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
@@ -893,24 +929,8 @@
       <p id="shortcuts-msg" class="ok-msg"></p>
 
       </section>
-      <section class="set-sec" data-sec="focus" hidden>
-      <h3>Durées proposées</h3>
-      <p class="muted">Les durées sur lesquelles il suffit de cliquer au lancement du mode focus. Clique sur une durée pour en faire celle par défaut (★), sur × pour la retirer.</p>
-      <div id="set-focus-chips" class="dur-chips"></div>
-      <div class="row field-row">
-        <input id="set-focus-add" type="number" min="5" max="240" step="5" placeholder="30" aria-label="Durée à ajouter, en minutes" class="num-input" />
-        <span class="muted">minutes</span>
-        <button type="button" id="set-focus-add-btn" class="pill-btn">Ajouter</button>
-      </div>
-      <h3>Ce qui te distrait</h3>
-      <p class="muted">Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.</p>
-      <textarea id="set-focus-distract" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
-      <div class="row save-row">
-        <span id="set-focus-msg" class="ok-msg" role="status"></span>
-      </div>
-      </section>
       <section class="set-sec" data-sec="fournisseurs" hidden>
-      <h3>Fournisseurs d'IA</h3>
+      <h3>Intelligence artificielle</h3>
       <div id="set-providers"></div>
       <details class="more more-block" id="set-local-box"><summary>Modèles sur ce PC</summary><div id="set-local-models" class="ai-flow"></div></details>
       </section>
@@ -928,7 +948,7 @@
       <p class="muted">La page Réunions montre les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.</p>
 
       </section>
-      <section class="set-sec" data-sec="skills" hidden>
+      <section class="set-sec" data-sec="skills" id="set-skills" hidden>
         <div id="casq-block" class="casq-block">
           <div id="casq-view">
             <h3>Skills</h3>
@@ -959,9 +979,8 @@
         </div>
       </section>
       <section class="set-sec" data-sec="apps" hidden>
-      <h3>Apps</h3>
-      <p class="muted">Pour chaque app : les modèles d'IA qu'elle utilise et la consigne qu'ils reçoivent.</p>
-      <ul id="apps-list" class="tools-list" aria-label="Apps"></ul>
+      <h3 id="app-sec-title">Réglages d'app</h3>
+      <p id="app-sec-lead" class="muted"></p>
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
       <div id="services"></div>
@@ -1202,6 +1221,7 @@
   <script src="/code-timeline.js"></script>
   <script src="/focus-ui.js"></script>
   <script src="/left-panel.js"></script>
+  <script src="/home-bands.js"></script>
   <script src="/templates-ui.js"></script>
   <script src="/shortcuts-ui.js"></script>
   <script src="/proposal-card.js"></script>
@@ -1211,6 +1231,7 @@
   <script src="/ask-card.js"></script>
   <script src="/connect-card.js"></script>
   <script src="/casquettes-ui.js"></script>
+  <script src="/skills-inspiration.js"></script>
   <script src="/actions.js"></script>
   <script src="/activity-ui.js"></script>
   <script src="/learn-card.js"></script>
@@ -1221,6 +1242,7 @@
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>
   <script src="/harnais-ui.js"></script>
+  <script src="/harness-import.js"></script>
   <script src="/service-logos.js"></script>
   <script src="/services-catalog.js"></script>
   <script src="/connectors.js"></script>

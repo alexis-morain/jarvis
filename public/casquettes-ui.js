@@ -54,6 +54,7 @@
       if (c.agents && c.agents.length) meta.append(el("span", "", "Portée par"), " : ", own("span", "", c.agents.map(nameOf).join(", ")));
       if (c.model) meta.append(meta.childNodes.length ? " · " : "", own("span", "", c.model.model || c.model.provider));
       if (meta.childNodes.length) info.append(meta);
+      if (c.origin) info.append(own("div", "muted small", c.origin));
       const menu = el("details", "menu"), list = el("div", "menu-list"), dots = el("summary", "icon-btn", "⋯");
       dots.title = T("Autres actions"); dots.setAttribute("aria-label", T("Autres actions") + " : " + c.name); dots.dataset.noi18n = "";
       const act = (label, fn) => { const b = btn("", label); b.addEventListener("click", () => { menu.open = false; fn(); }); list.append(b); };
@@ -85,7 +86,7 @@
   }
   document.addEventListener("click", (e) => { for (const o of document.querySelectorAll("#casq-list details.menu[open]")) if (!o.contains(e.target)) o.open = false; });
 
-  // Three views inside the block (#330): the list (shown on the home too), the Claude Code scan, the form.
+  // Three views inside the block (#330): the list, the Claude Code scan, the form.
   // In the Agents modal, the agent-only parts above (#agents-own) hide while the scan or the form shows.
   function setView(view) {
     $("casq-view").hidden = view !== "list";

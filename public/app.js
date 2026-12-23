@@ -1310,9 +1310,12 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     setMode("thinking", withScreen ? "Je regarde ton écran…" : atts.length ? "Je regarde ce que tu as joint…" : "Je réfléchis…");
 
     let reply;
-    turn = window.TurnUI.listen((step) => { if (busy && thinking) setMode("thinking", step); });   // each step as it starts (#520)
+    // a long task goes on as long as its steps arrive (a command alone may take 15 minutes)
+    let timer = 0;
+    const patience = (ms) => { clearTimeout(timer); timer = setTimeout(() => thinking && thinking.abort(), ms); };
+    turn = window.TurnUI.listen((step) => { if (busy && thinking) { setMode("thinking", step); patience(16 * 60000); } });   // each step as it starts (#520)
     thinking = new AbortController();
-    const timer = setTimeout(() => thinking && thinking.abort(), 90000);
+    patience(90000);
     try {
       const res = await fetch(withScreen ? "/api/screen" : "/api/chat", {
         signal: thinking.signal,
@@ -2042,6 +2045,8 @@ $("side-machine-switch-model").addEventListener("click", () => {
   aiProviders.pickLocalModel(machineLighter);
 });
 function showSetupSection(name) {
+  // the former "Mode focus" section is now the Focus app's settings
+  if (name === "focus") { window.AppSettings.pick("focus"); name = "apps"; }
   const secs = [...document.querySelectorAll(".set-sec")];
   if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
@@ -2050,6 +2055,7 @@ function showSetupSection(name) {
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
+  if (name === "apps" && window.AppSettings) window.AppSettings.show();
 }
 $("set-nav").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sec]");

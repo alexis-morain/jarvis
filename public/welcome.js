@@ -1,4 +1,4 @@
-// Guided first launch (#625), seven steps: language, the model lists of Conversation, Voix and Live (chain-ui.js),
+// Guided first launch, eight steps: language, one model list per kind of AI (LLM, transcription, speech, Live: chain-ui.js),
 // the calendar (agenda-ui.js; it can be skipped), the permissions (microphone, computer control) and the four keyboard shortcuts to try.
 // Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
@@ -6,12 +6,12 @@
   const $ = (id) => document.getElementById(id);
   const box = $("welcome");
   if (!box) return;
-  const ALL = ["lang", "chat", "voice", "live", "agenda", "perm", "keys"];
+  const ALL = ["lang", "chat", "transcription", "tts", "live", "agenda", "perm", "keys"];
   // Live has its own list only with an engine that knows it (#625); without one the step is skipped
   let steps = ALL.filter((s) => s !== "live");
   let current = "";
   const mounts = {};
-  const ready = { chat: false, voice: false, live: false };
+  const ready = { chat: false, transcription: false, tts: false, live: false };
   const store = (v) => localStorage.setItem("nemos.welcome", v);
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   const t = (s) => (window.tr ? window.tr(s) : s);
@@ -19,7 +19,7 @@
 
   // ---------- navigation ----------
   // Steps saved by an older guide lead to the step that took their place.
-  const OLD = { key: "chat", ai: "chat", try: "chat", mic: "perm" };
+  const OLD = { key: "chat", ai: "chat", try: "chat", voice: "transcription", mic: "perm" };
   function show(step) {
     step = OLD[step] || step;
     if (!steps.includes(step)) step = "lang";
@@ -37,7 +37,7 @@
     title.focus({ preventScroll: true });   // the button that led here is gone
     if (step !== "perm") stopMic();
     keysActive(step === "keys");
-    if (step === "chat" || step === "voice" || step === "live") {
+    if (step in ready) {
       const sec = box.querySelector(`.wel-step[data-step="${step}"]`);
       if (!mounts[step]) mounts[step] = ChainUi.mount(sec.querySelector(".wel-ai"), { view: step, welcome: true, onChange: onAi });
       else mounts[step].refresh();
@@ -49,7 +49,7 @@
   }
   // "Continuer" once the use has a model that answers; "Plus tard" otherwise
   function onAi(s) {
-    ready.chat = s.chat; ready.voice = s.transcription; ready.live = s.live;
+    ready.chat = s.chat; ready.transcription = s.transcription; ready.tts = s.tts; ready.live = s.live;
     if (s.hasLive && !steps.includes("live")) { steps = ALL.slice(); if (current) show(current); }
     foot();
   }
@@ -184,9 +184,11 @@
     const on = !!(pc && pc.enabled), mode = (pc && pc.approval) || "ask";
     $("wel-pc").setAttribute("aria-checked", String(on));
     $("wel-pc-box").hidden = !on;
+    // full access is only turned on from the settings, behind its warning
+    if (mode === "full" && !modeSel.querySelector('[value="full"]')) modeSel.add(new Option("Accès complet : ne plus rien demander", "full"));
     modeSel.value = mode;
     const d = $("wel-pc-desc");
-    d.textContent = (MODES.find((m) => m[0] === mode) || MODES[0])[2];
+    d.textContent = mode === "full" ? "Actions, commandes, fichiers et services connectés : tout part tout de suite." : (MODES.find((m) => m[0] === mode) || MODES[0])[2];
     d.className = mode === "auto" ? "warn small" : "muted small";
   }
   async function loadPc() {
@@ -351,11 +353,11 @@
     // already set up (an update, or a reinstall that kept the key): no tour
     if (isReady && !state) { store("done"); return; }
     // /api/ai can take seconds (CLI detection): open the guide first, add the Live step when it answers
-    $("wel-lead-lang").textContent = t("Six petites étapes et Nemos est prêt à te répondre.");
+    $("wel-lead-lang").textContent = t("Sept petites étapes et Nemos est prêt à te répondre.");
     fetch("/api/ai").then((r) => r.json()).then((ai) => {
       if (!ai.chains || !Array.isArray(ai.chains.live) || steps.includes("live")) return;
       steps = ALL.slice();
-      $("wel-lead-lang").textContent = t("Sept petites étapes et Nemos est prêt à te répondre.");
+      $("wel-lead-lang").textContent = t("Huit petites étapes et Nemos est prêt à te répondre.");
       if (current) show(current);
     }).catch(() => {});
     if (!state) {

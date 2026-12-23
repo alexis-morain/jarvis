@@ -26,6 +26,7 @@ use nemos_core::dictionary::Dictionary;
 use nemos_core::feedback;
 use nemos_core::focus;
 use nemos_core::github;
+use nemos_core::harness_import;
 use nemos_core::history_search;
 use nemos_core::js::string;
 use nemos_core::keys::{read_keys, save_key};
@@ -52,6 +53,7 @@ use nemos_core::providers;
 use nemos_core::sessions;
 use nemos_core::settings::{read_raw_settings, read_settings, save_settings};
 use nemos_core::shortcuts;
+use nemos_core::skills_catalog;
 use nemos_core::skills_store;
 use nemos_core::stats::Stats;
 use nemos_core::status::status;
@@ -1190,7 +1192,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 quick: true,
                 // "tout automatique" with computer control on: an objective becomes a mission (#529)
                 mission: pc.get("enabled") == Some(&Value::Bool(true))
-                    && pc.get("approval") == Some(&json!("auto")),
+                    && matches!(
+                        pc.get("approval").and_then(Value::as_str),
+                        Some("auto" | "full")
+                    ),
                 source: ctx.as_ref().map_or(String::new(), |c| {
                     let title = string(c.get("title"));
                     let shown = if title.is_empty() {
@@ -3247,6 +3252,44 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
+    // import from other assistants, and the skills found on GitHub
+    if path == "/api/harness-import" || path.starts_with("/api/inspiration") {
+        if headers.get("x-nemos").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let b = if method == Method::POST {
+            read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}))
+        } else {
+            json!({})
+        };
+        let id = b.get("id").and_then(Value::as_str).unwrap_or("");
+        let r = match (&method, path.as_str()) {
+            (&Method::GET, "/api/harness-import") => {
+                harness_import::view(&paths.data_dir, &harness_import::Roots::system())
+            }
+            (&Method::POST, "/api/harness-import") => harness_import::import(
+                &paths.data_dir,
+                &harness_import::Roots::system(),
+                b.get("ids").unwrap_or(&Value::Null),
+            ),
+            (&Method::GET, "/api/inspiration") => skills_catalog::list(&paths.data_dir).await,
+            (&Method::POST, "/api/inspiration/preview") => {
+                skills_catalog::preview(&paths.data_dir, id).await
+            }
+            (&Method::POST, "/api/inspiration/install") => {
+                let sha = b.get("sha").and_then(Value::as_str).unwrap_or("");
+                skills_catalog::install(&paths.data_dir, id, sha).await
+            }
+            _ => return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." })),
+        };
+        return match r.get("error") {
+            Some(_) => json_status(StatusCode::BAD_REQUEST, &r),
+            None => json_response(&r),
+        };
+    }
+
     if path.starts_with("/api/casquettes") {
         if headers.get("x-nemos").and_then(|v| v.to_str().ok()) != Some("1") {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
