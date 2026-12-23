@@ -212,10 +212,12 @@
             for (const o of f.type === "enum" ? f.options : ["true", "false"]) inp.add(new Option(o, o));
           } else inp.type = f.type === "string" ? "text" : "number";
           inp.value = f.value;
-          label.append(name, inp);
+          label.append(name);
+          if (!f.required) { const opt = document.createElement("span"); opt.className = "muted small"; opt.textContent = "(facultatif)"; label.append(opt); }
+          label.append(inp);
           if (f.description) { const help = document.createElement("span"); help.className = "muted small"; help.setAttribute("data-noi18n", ""); help.textContent = f.description; label.append(help); }
           mcpBox.append(label);
-          inputs.push({ name: f.name, inp });
+          inputs.push({ name: f.name, required: f.required, inp });
         }
       };
       pick.addEventListener("change", showDest);
@@ -225,7 +227,7 @@
         const sent = rows.filter((x) => x.cb.checked && !x.cb.disabled && x.inp.value.trim());
         if (!sent.length) { res.textContent = "Aucune tâche cochée."; return; }
         const fields = Object.fromEntries(inputs.map((f) => [f.name, f.inp.value.trim()]));
-        if (Object.values(fields).some((v) => !v)) { res.textContent = "Remplis d'abord les champs demandés par le service."; return; }
+        if (inputs.some((f) => f.required && !fields[f.name])) { res.textContent = "Remplis d'abord les champs demandés par le service."; return; }
         ok.disabled = pick.disabled = true; res.textContent = "Envoi en cours…";
         let c;
         try {

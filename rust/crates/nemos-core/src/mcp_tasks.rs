@@ -10,25 +10,38 @@ use crate::task_apps::{checked, Task};
 use crate::{mcp, mcp_client, meetings};
 
 const VERBS: &[&str] = &["create", "add", "new"];
+/// Verbs that may also modify: the schema must prove that a creation can be asked for.
+const WRITES: &[&str] = &["write", "save"];
 const NOUNS: &[&str] = &["task", "issue", "ticket", "todo"];
 const FORBIDDEN: &[&str] = &[
     "delete", "remove", "destroy", "update", "edit", "modify", "upsert", "comment", "or",
 ];
-/// Inputs that say the tool may also change something that exists.
-const CHANGES: &[&str] = &["id", "taskid", "issueid", "issuenumber", "ticketid"];
+/// Inputs naming something that exists: with one, a call may change it. Never sent, never asked.
+const IDS: &[&str] = &[
+    "id",
+    "taskid",
+    "issueid",
+    "issuenumber",
+    "ticketid",
+    "ticketnumber",
+    "todoid",
+];
+const TEAMS: &[&str] = &["team", "teamid"];
 const MODES: &[&str] = &["method", "action", "operation"];
 const TITLES: &[&str] = &["title", "summary", "name", "content"];
 const NOTES: &[&str] = &["description", "body", "notes", "content", "details"];
 const DUES: &[&str] = &["duedate", "dueon", "due", "deadline"];
 const CALL: std::time::Duration = std::time::Duration::from_secs(60);
 
-/// A field the tool requires and only the user can give.
+/// A field a creation needs and only the user can give.
 struct Field {
     name: String,
     /// "string", "number", "integer", "boolean" or "enum"
     kind: String,
     options: Vec<Value>,
     description: String,
+    /// false: asked because a creation may need it, left out when empty
+    required: bool,
 }
 
 struct Plan {
@@ -37,6 +50,10 @@ struct Plan {
     notes: String,
     due: String,
     fields: Vec<Field>,
+    /// the parameter that says what to do, always sent as "create"
+    mode: String,
+    /// also able to modify: a tool that only creates is preferred
+    writes: bool,
 }
 
 /// `createTask`, `create_task` and `API-create-a-task` as words.
@@ -56,23 +73,31 @@ fn words(name: &str) -> Vec<String> {
     out
 }
 
-/// True when the name says "create a task" and nothing else: the verb right before the thing, which ends the name.
-fn names_a_creation(name: &str) -> bool {
+/// What the name says it does with a task: `Some(false)` only creates, `Some(true)` writes or saves, `None` anything
+/// else. The verb sits right before the thing, which ends the name, or right after it.
+fn verb_of(name: &str) -> Option<bool> {
     let mut w = words(name);
-    if w.ends_with(&["to".to_owned(), "do".to_owned()]) {
-        w.truncate(w.len() - 2);
-        w.push("todo".to_owned());
+    if let Some(i) = w.windows(2).position(|p| p[0] == "to" && p[1] == "do") {
+        w.splice(i..i + 2, ["todo".to_owned()]);
     }
     if w.iter().any(|x| FORBIDDEN.contains(&x.as_str())) {
-        return false;
+        return None;
     }
-    let Some(last) = w.pop() else {
-        return false;
-    };
+    let last = w.pop()?;
     w.retain(|x| !["a", "an", "the"].contains(&x.as_str()));
     let before = w.last().map_or("", String::as_str);
-    (NOUNS.contains(&last.as_str()) && VERBS.contains(&before))
-        || (VERBS.contains(&last.as_str()) && NOUNS.contains(&before))
+    let verb = if NOUNS.contains(&last.as_str()) {
+        before
+    } else if NOUNS.contains(&before) {
+        last.as_str()
+    } else {
+        return None;
+    };
+    if VERBS.contains(&verb) {
+        Some(false)
+    } else {
+        WRITES.contains(&verb).then_some(true)
+    }
 }
 
 fn plain(name: &str) -> String {
@@ -80,6 +105,23 @@ fn plain(name: &str) -> String {
         .filter(|c| c.is_alphanumeric())
         .collect::<String>()
         .to_lowercase()
+}
+
+/// True for the parameters a creation is recognised by, kept when a long schema is cut.
+pub(crate) fn tells_a_creation(name: &str) -> bool {
+    let n = plain(name);
+    [TITLES, NOTES, DUES, IDS, MODES, TEAMS]
+        .iter()
+        .any(|list| list.contains(&n.as_str()))
+}
+
+/// "Required when creating", "required for create"…
+pub(crate) fn needed_on_create(description: &str) -> bool {
+    description
+        .to_lowercase()
+        .split("required")
+        .skip(1)
+        .any(|after| after.chars().take(30).collect::<String>().contains("creat"))
 }
 
 /// The single type a parameter declares ("null" aside), or nothing.
@@ -97,12 +139,13 @@ fn type_of(p: &Value) -> &str {
     }
 }
 
-/// How to create a task with this tool, when there is no doubt that it does only that.
+/// How to create a task with this tool, when there is no doubt that a call can only create one.
 fn plan(tool: &Value) -> Option<Plan> {
     let name = tool["name"].as_str()?;
-    if tool["readOnly"] == json!(true) || !names_a_creation(name) {
+    if tool["readOnly"] == json!(true) {
         return None;
     }
+    let writes = verb_of(name)?;
     let params = tool["params"].as_object()?;
     let required: Vec<&str> = tool["required"]
         .as_array()
@@ -110,9 +153,30 @@ fn plan(tool: &Value) -> Option<Plan> {
         .flatten()
         .filter_map(Value::as_str)
         .collect();
-    if params.keys().any(|k| CHANGES.contains(&plain(k).as_str()))
-        || required.iter().any(|k| MODES.contains(&plain(k).as_str()))
-    {
+    let is = |k: &str, list: &[&str]| list.contains(&plain(k).as_str());
+    // an identifier to give means there is something to modify
+    if required.iter().any(|k| is(k, IDS)) {
+        return None;
+    }
+    let mut mode = String::new();
+    if writes {
+        let modes: Vec<(&String, &Value)> = params.iter().filter(|(k, _)| is(k, MODES)).collect();
+        match modes.as_slice() {
+            // no mode: leaving out an optional identifier is what creates
+            [] if params.keys().any(|k| is(k, IDS)) => {}
+            [(k, p)]
+                if p["enum"]
+                    .as_array()
+                    .is_some_and(|e| e.contains(&json!("create"))) =>
+            {
+                mode = (*k).clone();
+            }
+            _ => return None,
+        }
+    } else if params.keys().any(|k| is(k, IDS)) {
+        return None;
+    }
+    if required.iter().any(|k| is(k, MODES) && *k != mode) {
         return None;
     }
     let text_field = |wanted: &[&str], taken: &str| {
@@ -123,8 +187,9 @@ fn plan(tool: &Value) -> Option<Plan> {
                 .map(|(k, _)| k.clone())
         })
     };
+    // Nemos always sends the title, so a tool that writes may leave it optional
     let title = text_field(TITLES, "")?;
-    if !required.contains(&title.as_str()) {
+    if !writes && !required.contains(&title.as_str()) {
         return None;
     }
     let notes = text_field(NOTES, &title).unwrap_or_default();
@@ -134,11 +199,15 @@ fn plan(tool: &Value) -> Option<Plan> {
         return None;
     }
     let mut fields = Vec::new();
-    for k in required {
-        if k == title || k == notes {
+    for (k, p) in params {
+        let needed = required.contains(&k.as_str());
+        let wanted = needed
+            || p["onCreate"] == json!(true)
+            || needed_on_create(p["description"].as_str().unwrap_or(""))
+            || (writes && mode.is_empty() && is(k, TEAMS));
+        if !wanted || [&title, &notes, &due, &mode].contains(&k) || is(k, IDS) || is(k, MODES) {
             continue;
         }
-        let p = params.get(k)?;
         let options = p["enum"].as_array().cloned().unwrap_or_default();
         let kind = if options.is_empty() {
             type_of(p)
@@ -147,14 +216,22 @@ fn plan(tool: &Value) -> Option<Plan> {
         };
         // a list or an object cannot be asked for in a plain form
         if !["string", "number", "integer", "boolean", "enum"].contains(&kind) {
-            return None;
+            if needed {
+                return None;
+            }
+            continue;
         }
         fields.push(Field {
-            name: k.to_owned(),
+            name: k.clone(),
             kind: kind.to_owned(),
             options,
             description: string(p.get("description")),
+            required: needed,
         });
+    }
+    // a required parameter the schema does not describe
+    if required.iter().any(|k| !params.contains_key(*k)) {
+        return None;
     }
     Some(Plan {
         tool: name.to_owned(),
@@ -162,14 +239,27 @@ fn plan(tool: &Value) -> Option<Plan> {
         notes,
         due,
         fields,
+        mode,
+        writes,
     })
 }
 
-/// The one creation tool of a server; two candidates are a doubt.
+/// The creation tool of a server: the one that only creates, else the one that writes; two alike are a doubt.
 fn plan_of(server: &Map<String, Value>) -> Option<Plan> {
-    let mut found = server.get("tools")?.as_array()?.iter().filter_map(plan);
-    let one = found.next()?;
-    found.next().is_none().then_some(one)
+    let (writes, mut pure): (Vec<Plan>, Vec<Plan>) = server
+        .get("tools")?
+        .as_array()?
+        .iter()
+        .filter_map(plan)
+        .partition(|p| p.writes);
+    if pure.is_empty() {
+        pure = writes;
+    }
+    if pure.len() == 1 {
+        pure.pop()
+    } else {
+        None
+    }
 }
 
 fn server_of(data_dir: &Path, id: &str) -> Option<Map<String, Value>> {
@@ -199,6 +289,7 @@ pub fn destinations(data_dir: &Path, meeting: &Value) -> Vec<Value> {
                         "type": f.kind,
                         "options": f.options.iter().map(|o| string(Some(o))).collect::<Vec<_>>(),
                         "description": f.description,
+                        "required": f.required,
                         "value": string(kept.get(&f.name)),
                     })
                 })
@@ -231,6 +322,9 @@ fn typed(f: &Field, raw: &str) -> Option<Value> {
 
 fn arguments(p: &Plan, t: &Task, extra: &Map<String, Value>) -> Value {
     let mut a = extra.clone();
+    if !p.mode.is_empty() {
+        a.insert(p.mode.clone(), json!("create"));
+    }
     let mut title = t.title.clone();
     let mut notes = t.notes.clone();
     if !t.due.is_empty() {
@@ -292,6 +386,9 @@ pub async fn create(
     let (mut extra, mut kept) = (Map::new(), Map::new());
     for f in &p.fields {
         let raw = string(b["fields"].get(&f.name)).trim().to_owned();
+        if raw.is_empty() && !f.required {
+            continue;
+        }
         if raw.is_empty() {
             return Err("Remplis d'abord les champs demandés par le service.".to_owned());
         }
@@ -368,7 +465,7 @@ mod tests {
             "task_create",
             "create_to_do",
         ] {
-            assert!(names_a_creation(name), "{name}");
+            assert_eq!(verb_of(name), Some(false), "{name}");
         }
         for name in [
             "delete_issue",
@@ -379,10 +476,12 @@ mod tests {
             "add_labels_to_issue",
             "create_page",
             "list_tasks",
-            "save_issue",
-            "issue_write",
+            "add_issue_dependency",
         ] {
-            assert!(!names_a_creation(name), "{name}");
+            assert_eq!(verb_of(name), None, "{name}");
+        }
+        for name in ["save_issue", "issue_write", "write_issue", "task_save"] {
+            assert_eq!(verb_of(name), Some(true), "{name}");
         }
         let title = json!({ "title": { "type": "string" } });
         assert!(plan(&tool("create_issue", title.clone(), json!(["title"]))).is_some());
@@ -399,14 +498,106 @@ mod tests {
         assert!(plan_of(two.as_object().unwrap()).is_none());
     }
 
-    #[test]
-    fn maps_the_task_on_the_names_of_the_schema() {
-        let s = json!({ "type": "string" });
-        let task = Task {
+    /// What the server's schema becomes in mcp.json, then the plan made of it.
+    fn slimmed(name: &str, properties: Value, required: Value) -> Value {
+        mcp::slim_tool(&json!({
+            "name": name,
+            "inputSchema": { "type": "object", "properties": properties, "required": required },
+        }))
+    }
+
+    fn task() -> Task {
+        Task {
             title: "Appeler Léa".to_owned(),
             due: "2026-12-24".to_owned(),
             notes: "Devis".to_owned(),
-        };
+        }
+    }
+
+    // github/github-mcp-server, pkg/github/__toolsnaps__/issue_write.snap, cut down
+    #[test]
+    fn asks_github_only_to_create() {
+        let s = json!({ "type": "string" });
+        let n = json!({ "type": "number" });
+        let tool = slimmed(
+            "issue_write",
+            json!({
+                "body": s, "duplicate_of": { "type": "number", "description": "Required when state_reason is 'duplicate'." },
+                "issue_number": { "type": "number", "description": "Issue number to update" },
+                "labels": { "type": "array" },
+                "method": { "type": "string", "enum": ["create", "update"] },
+                "milestone": n, "owner": s, "repo": s, "title": s,
+                "type": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+            }),
+            json!(["method", "owner", "repo"]),
+        );
+        let p = plan(&tool).unwrap();
+        let asked: Vec<&str> = p.fields.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(asked, ["owner", "repo"]);
+        let extra = json!({ "owner": "nemos-suite", "repo": "nemos-desktop" });
+        assert_eq!(
+            arguments(&p, &task(), extra.as_object().unwrap()),
+            json!({
+                "owner": "nemos-suite", "repo": "nemos-desktop", "method": "create",
+                "title": "Appeler Léa", "body": "Échéance : 2026-12-24\n\nDevis",
+            })
+        );
+    }
+
+    #[test]
+    fn creates_with_a_save_tool_without_ever_sending_the_identifier() {
+        let s = json!({ "type": "string" });
+        let mut properties = json!({ "id": { "type": "string", "description": "Only to update" } });
+        // a long schema: what matters comes after the thirtieth parameter
+        for i in 0..35 {
+            properties[format!("extra{i}")] = s.clone();
+        }
+        let long = format!("{}Required when creating.", "x".repeat(200));
+        properties["title"] = s.clone();
+        properties["team"] = s.clone();
+        properties["description"] = s.clone();
+        properties["dueDate"] = s.clone();
+        properties["column"] = json!({ "type": "string", "description": long });
+        let p = plan(&slimmed("save_issue", properties, json!([]))).unwrap();
+        let asked: Vec<(&str, bool)> = p
+            .fields
+            .iter()
+            .map(|f| (f.name.as_str(), f.required))
+            .collect();
+        assert_eq!(asked, [("team", false), ("column", false)]);
+        let extra = json!({ "team": "Produit" });
+        let sent = arguments(&p, &task(), extra.as_object().unwrap());
+        assert!(sent.get("id").is_none(), "{sent}");
+        assert_eq!(
+            sent,
+            json!({ "team": "Produit", "title": "Appeler Léa", "description": "Devis", "dueDate": "2026-12-24" })
+        );
+    }
+
+    #[test]
+    fn needs_a_proof_before_using_a_tool_that_writes() {
+        let s = json!({ "type": "string" });
+        let title = json!({ "title": s });
+        // nothing says it can create
+        assert!(plan(&tool("save_issue", title, json!([]))).is_none());
+        let required_id = json!({ "title": s, "id": s });
+        assert!(plan(&tool("save_issue", required_id, json!(["id"]))).is_none());
+        let other_mode = json!({ "title": s, "id": s, "method": { "type": "string", "enum": ["add", "remove"] } });
+        assert!(plan(&tool("sub_issue_write", other_mode, json!(["method"]))).is_none());
+        let both = json!({ "tools": [
+            tool("save_issue", json!({ "title": s, "id": s }), json!([])),
+            tool("create_issue", json!({ "title": s }), json!(["title"])),
+        ] });
+        assert_eq!(
+            plan_of(both.as_object().unwrap()).unwrap().tool,
+            "create_issue"
+        );
+    }
+
+    #[test]
+    fn maps_the_task_on_the_names_of_the_schema() {
+        let s = json!({ "type": "string" });
+        let task = task();
         let p = plan(&tool(
             "add_task",
             json!({ "content": s, "description": s, "due_date": s, "project": s }),

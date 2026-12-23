@@ -730,7 +730,7 @@ fn decode(v: &str) -> String {
 }
 
 /// Keeps only what the model needs from a tool's description and input schema.
-fn slim_tool(t: &Value) -> Value {
+pub(crate) fn slim_tool(t: &Value) -> Value {
     let schema = t
         .get("inputSchema")
         .filter(|v| v.is_object())
@@ -738,13 +738,29 @@ fn slim_tool(t: &Value) -> Value {
         .unwrap_or_else(|| json!({}));
     let mut props = Map::new();
     if let Some(o) = schema.get("properties").and_then(Value::as_object) {
-        for (k, p) in o.iter().take(30) {
+        let mut all: Vec<_> = o.iter().collect();
+        if all.len() > 30 {
+            // past the cut, what a call cannot do without must stay
+            let needed = schema.get("required").and_then(Value::as_array);
+            all.sort_by_key(|(k, p)| {
+                !(needed.is_some_and(|r| r.iter().any(|x| x.as_str() == Some(k.as_str())))
+                    || crate::mcp_tasks::tells_a_creation(k)
+                    || crate::mcp_tasks::needed_on_create(
+                        p.get("description").and_then(Value::as_str).unwrap_or(""),
+                    ))
+            });
+        }
+        for (k, p) in all.into_iter().take(30) {
             let mut e = Map::new();
             if let Some(ty) = p.get("type") {
                 e.insert("type".into(), ty.clone());
             }
             if let Some(d) = p.get("description").and_then(Value::as_str) {
                 e.insert("description".into(), json!(truncate(d, 160)));
+                // said past the cut too (#650)
+                if crate::mcp_tasks::needed_on_create(d) {
+                    e.insert("onCreate".into(), json!(true));
+                }
             }
             if let Some(en) = p.get("enum").and_then(Value::as_array) {
                 e.insert(
