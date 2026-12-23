@@ -4318,6 +4318,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
+        if path == "/api/mcp/share" {
+            if method == Method::GET {
+                let exe = std::env::current_exe().unwrap_or_default();
+                return json_response(&nemos_core::mcp_server::share(&exe, &paths.data_dir));
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
         if path == "/api/mcp/import" {
             if method == Method::GET {
                 return json_response(&json!({ "sources": mcp::scan_for_page(&paths.data_dir) }));
@@ -4701,6 +4708,26 @@ mod tests {
 
     fn app(f: &Fixture) -> Router {
         router(NemosPaths::new(47821, &f.data, &f.public))
+    }
+
+    #[tokio::test]
+    async fn gives_the_mcp_server_config_to_the_page_only() {
+        let f = fixture();
+        let (status, _, _) = send(
+            app(&f),
+            request("GET", "/api/mcp/share", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        let mut req = request("GET", "/api/mcp/share", "localhost:47821", None);
+        req.headers_mut()
+            .insert("x-nemos", HeaderValue::from_static("1"));
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::OK);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["args"], json!(["--mcp"]));
+        assert_eq!(v["dataDir"], f.data.to_string_lossy().as_ref());
+        assert!(v["claudeCode"].as_str().unwrap().ends_with(" --mcp"));
     }
 
     #[tokio::test]

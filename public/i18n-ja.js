@@ -3154,3 +3154,18 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "選んだフォルダーが見つかりません（$1）：フォルダーが戻ったら Nemos が Markdown ファイルを書き出します。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Utiliser Nemos dans d'autres IA": "他のAIでNemosを使う",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude、Cursor、VS Code、またはMCP対応の他のAIアプリから、会議（メモ、要約、文字起こし）を読み取り専用で閲覧・検索できます。Nemosを閉じていても使えます。これらのアプリに追加するまで、何も共有されません。",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "Claude Desktopで 設定 > 開発者 > 構成を編集 を開き、このブロックを claude_desktop_config.json に貼り付けてください（すでに「mcpServers」がある場合は「nemos」の項目だけを追加）。その後Claudeを再起動します。",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Claude Codeの場合は、ターミナルでこのコマンドを実行してください：",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "他のアプリ（Cursor、VS Code…）では、このプログラムを引数 --mcp 付きで指定してください：",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "他のアプリによる読み取りは、ホームの「アクティビティ」ウィンドウに内容なしで表示されます。",
+  "Copie impossible.": "コピーできませんでした。",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "設定 > サービス > 他のAIでNemosを使う：Claude、Cursor、VS Codeから会議を閲覧・検索できます。Nemosを閉じていても使えます。",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "macOSでは、他のAIにつなぐ前にFinderからNemosを一度開いてください。そうしないと、そのアプリが初めて起動したときにmacOSがダウンロードを確認し、数秒後に停止させます。",
+});

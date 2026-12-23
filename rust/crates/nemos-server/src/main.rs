@@ -49,9 +49,19 @@ async fn shutdown_signal() {
     }
 }
 
-#[tokio::main]
-async fn main() {
+fn main() {
     let paths = NemosPaths::from_env();
+    // MCP over stdin/stdout for another AI app: no port, nothing else on stdout
+    if std::env::args().any(|a| a == "--mcp") {
+        eprintln!("Nemos MCP : lecture seule de {}", paths.data_dir.display());
+        nemos_core::mcp_server::run_stdio(&paths.data_dir);
+        return;
+    }
+    serve(paths);
+}
+
+#[tokio::main]
+async fn serve(paths: NemosPaths) {
     let app = router(paths.clone());
 
     let addr = SocketAddr::from(([127, 0, 0, 1], paths.port));

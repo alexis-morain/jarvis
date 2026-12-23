@@ -3154,3 +3154,18 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.rules, {
   "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "चुना गया फ़ोल्डर नहीं मिला ($1): उसके वापस आने पर Nemos Markdown फ़ाइलें लिखेगा।",
 });
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Utiliser Nemos dans d'autres IA": "दूसरे AI में Nemos इस्तेमाल करें",
+  "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code या MCP के साथ काम करने वाला कोई दूसरा AI ऐप तुम्हारी मीटिंग (नोट्स, सारांश, ट्रांसक्रिप्ट) पढ़ और खोज सकता है, सिर्फ़ पढ़ने के लिए, Nemos बंद होने पर भी। जब तक तुम इसे इनमें से किसी ऐप में नहीं जोड़ते, कुछ भी साझा नहीं होता।",
+  "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "Claude Desktop में सेटिंग्स > डेवलपर > कॉन्फ़िग संपादित करें खोलो और यह ब्लॉक claude_desktop_config.json में चिपकाओ (अगर उसमें पहले से “mcpServers” है, तो सिर्फ़ “nemos” वाली प्रविष्टि जोड़ो), फिर Claude को दोबारा शुरू करो।",
+  "Pour Claude Code, lance cette commande dans un terminal :": "Claude Code के लिए, टर्मिनल में यह कमांड चलाओ:",
+  "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "किसी दूसरे ऐप (Cursor, VS Code…) के लिए, यह प्रोग्राम --mcp आर्गुमेंट के साथ दो:",
+  "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "दूसरे ऐप की हर पढ़ाई होम पेज की गतिविधि विंडो में दिखती है, उसकी सामग्री के बिना।",
+  "Copie impossible.": "कॉपी नहीं हो सका।",
+  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "सेटिंग्स > सेवाएँ > दूसरे AI में Nemos इस्तेमाल करें: Claude, Cursor या VS Code तुम्हारी मीटिंग पढ़ और खोज सकते हैं, Nemos बंद होने पर भी।",
+});
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "macOS पर, Nemos को किसी दूसरे AI से जोड़ने से पहले उसे एक बार Finder से खोलो: वरना उस ऐप के पहली बार चलाने पर macOS डाउनलोड की जाँच करता है और कुछ सेकंड बाद उसे रोक देता है।",
+});

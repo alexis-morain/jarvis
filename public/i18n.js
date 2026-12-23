@@ -2442,6 +2442,16 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown files are no longer written. Those already written stay in their folder.",
     "Nemos ne peut pas enregistrer ce réglage.": "Nemos can't save this setting.",
     "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "Your notes can also be written as Markdown files, in an Obsidian vault for example: Settings > Data and backup > Notes in Markdown.",
+    // Nemos as an MCP server for other AI apps (#640)
+    "Utiliser Nemos dans d'autres IA": "Use Nemos in other AI apps",
+    "Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.": "Claude, Cursor, VS Code or another MCP-compatible AI app can read and search your meetings (notes, summaries, transcripts), read only, even when Nemos is closed. Nothing is shared until you add it to one of these apps.",
+    "Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.": "In Claude Desktop, open Settings > Developer > Edit Config and paste this block into claude_desktop_config.json (if it already has “mcpServers”, only add the “nemos” entry), then restart Claude.",
+    "Pour Claude Code, lance cette commande dans un terminal :": "For Claude Code, run this command in a terminal:",
+    "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "For another app (Cursor, VS Code…), give it this program with the --mcp argument:",
+    "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Each read by another app shows in the Activity window of the home page, without its content.",
+    "Copie impossible.": "Copy failed.",
+    "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Settings > Services > Use Nemos in other AI apps: Claude, Cursor or VS Code can read and search your meetings, even when Nemos is closed.",
+    "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "On macOS, open Nemos once from the Finder before connecting it to another AI app: otherwise, the first time that app starts it, macOS checks the download and stops it after a few seconds.",
   };
   // sentences with a variable part
   const RULES = [
