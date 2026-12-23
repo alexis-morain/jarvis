@@ -3249,3 +3249,12 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ Задачи отправлены в $1: $2.",
   "^Tâches de la réunion : (.+)$": "Задачи встречи: $1",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Appel détecté": "Обнаружен звонок",
+  "Appel terminé": "Звонок завершён",
+  "Appel": "Звонок",
+  "Appels": "Звонки",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Предлагать делать заметки, когда начинается звонок (Zoom, Teams, Meet…)",
+});

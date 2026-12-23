@@ -3249,3 +3249,12 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ $1 にタスクを送信しました：$2 件。",
   "^Tâches de la réunion : (.+)$": "会議のタスク：$1",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Appel détecté": "通話を検出しました",
+  "Appel terminé": "通話が終了しました",
+  "Appel": "通話",
+  "Appels": "通話",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通話が始まったらメモを取るか尋ねる（Zoom、Teams、Meet…）",
+});

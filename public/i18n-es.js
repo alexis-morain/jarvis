@@ -3249,3 +3249,12 @@ Object.assign(I18N_PACKS.es.rules, {
   "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ Tareas enviadas a $1: $2.",
   "^Tâches de la réunion : (.+)$": "Tareas de la reunión: $1",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.es.strings, {
+  "Appel détecté": "Llamada detectada",
+  "Appel terminé": "Llamada terminada",
+  "Appel": "Llamada",
+  "Appels": "Llamadas",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Proponer tomar notas cuando empieza una llamada (Zoom, Teams, Meet…)",
+});

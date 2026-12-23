@@ -1113,6 +1113,11 @@ pub fn caret_in(_h: Win) -> Option<RECT> {
     })
 }
 
+/// The call app whose microphone is open (#642): not yet on this system.
+pub fn call_app() -> Option<String> {
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

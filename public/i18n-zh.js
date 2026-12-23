@@ -3249,3 +3249,12 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ 已将任务发送到 $1：$2 个。",
   "^Tâches de la réunion : (.+)$": "会议任务：$1",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Appel détecté": "检测到通话",
+  "Appel terminé": "通话已结束",
+  "Appel": "通话",
+  "Appels": "通话",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通话开始时提议做笔记（Zoom、Teams、Meet…）",
+});

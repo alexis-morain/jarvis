@@ -3249,3 +3249,12 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ कार्य $1 को भेजे गए: $2।",
   "^Tâches de la réunion : (.+)$": "मीटिंग के कार्य: $1",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Appel détecté": "कॉल पहचानी गई",
+  "Appel terminé": "कॉल समाप्त",
+  "Appel": "कॉल",
+  "Appels": "कॉल",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "कॉल शुरू होने पर नोट्स लेने का सुझाव दो (Zoom, Teams, Meet…)",
+});

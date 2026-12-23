@@ -3249,3 +3249,12 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ কাজ $1-এ পাঠানো হয়েছে: $2।",
   "^Tâches de la réunion : (.+)$": "মিটিংয়ের কাজ: $1",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Appel détecté": "কল শনাক্ত হয়েছে",
+  "Appel terminé": "কল শেষ হয়েছে",
+  "Appel": "কল",
+  "Appels": "কল",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "কল শুরু হলে নোট নেওয়ার প্রস্তাব দাও (Zoom, Teams, Meet…)",
+});

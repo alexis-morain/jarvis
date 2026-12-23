@@ -408,6 +408,11 @@ pub fn read_settings(data_dir: &Path) -> Value {
         "sphereMood".to_owned(),
         Value::Bool(s.get("sphereMood") == Some(&Value::Bool(true))),
     );
+    // #642: offer to take notes when a call app opens the microphone (on by default).
+    out.insert(
+        "callDetect".to_owned(),
+        Value::Bool(s.get("callDetect") != Some(&Value::Bool(false))),
+    );
     out.insert(
         "notifyEvents".to_owned(),
         notify_events(s.get("notifyEvents")),
@@ -683,6 +688,10 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
     clean.insert(
         "sphereMood".to_owned(),
         Value::Bool(merged.get("sphereMood") == Some(&Value::Bool(true))),
+    );
+    clean.insert(
+        "callDetect".to_owned(),
+        Value::Bool(merged.get("callDetect") != Some(&Value::Bool(false))),
     );
     {
         let mut notify = prev

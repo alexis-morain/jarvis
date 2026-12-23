@@ -2510,6 +2510,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Things s'est ouvert sur ta boîte de réception.": "Things opened on your inbox.",
     "Ce jeton Todoist n'est pas valide : copie-le à nouveau.": "This Todoist token is not valid: copy it again.",
     "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier.": "Meeting > Send to: create the meeting's tasks in Notion, Todoist or Things (on Mac). A webhook receives them too, for n8n, Make or Zapier.",
+    // call offer (#642)
+    "Appel détecté": "Call detected",
+    "Appel terminé": "Call ended",
+    "Appel": "Call",
+    "Appels": "Calls",
+    "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Offer to take notes when a call starts (Zoom, Teams, Meet…)",
   };
   // sentences with a variable part
   const RULES = [

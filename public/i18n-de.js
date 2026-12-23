@@ -3123,3 +3123,12 @@ Object.assign(I18N_PACKS.de.rules, {
   "^✓ Tâches envoyées à (.+) : (\\d+)\\.$": "✓ Aufgaben an $1 gesendet: $2.",
   "^Tâches de la réunion : (.+)$": "Aufgaben der Besprechung: $1",
 });
+
+// call offer (#642)
+Object.assign(I18N_PACKS.de.strings, {
+  "Appel détecté": "Anruf erkannt",
+  "Appel terminé": "Anruf beendet",
+  "Appel": "Anruf",
+  "Appels": "Anrufe",
+  "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Notizen anbieten, wenn ein Anruf beginnt (Zoom, Teams, Meet…)",
+});
