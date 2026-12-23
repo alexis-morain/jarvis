@@ -3100,3 +3100,43 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "ライブ文字起こしサービスがこのモデルを拒否しています。設定でモデルを確認してください。",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "ライブ文字起こしサービスが現在応答していません。インターネット接続を確認してください。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Mes agendas": "マイカレンダー",
+  "Ajouter un agenda": "カレンダーを追加",
+  "Il vient de": "取得元",
+  "Google Agenda": "Google カレンダー",
+  "Autre (lien .ics)": "その他（.ics リンク）",
+  "Nom (facultatif)": "名前（任意）",
+  "Illisible pour l'instant :": "現在読み取れません：",
+  "Retirer cet agenda de Nemos ?": "このカレンダーを Nemos から削除しますか？",
+  "lien ICS": "ICS リンク",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "Web 版 Outlook で、設定 > 予定表 > 共有予定表 を開きます。",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "「予定表を公開する」で予定表と「すべての詳細を表示可能」を選び、「公開」を押します。",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "「予定表を公開する」がない場合は、会社の管理者が無効にしています。Outlook はこのリンクを遅れて更新し、数時間かかることもあります。",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "Nextcloud カレンダーでカレンダーの共有を開き、公開リンクを作成します（「リンクを共有」）。",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "そのリンクのメニューで「購読リンクをコピー」を選びます。",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "icloud.com または iPhone のカレンダーで、カレンダーの共有を開きます。",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "「公開カレンダー」をオンにしてリンクをコピーします。リンクは webcal:// で始まります。",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "iCal（.ics）リンクを出せるカレンダーなら使えます。そのリンクをコピーしてください。",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "下にリンクを貼り付けてください。リンクはこのコンピューターにだけ保存され、二度と表示されません。誰とも共有しないでください。",
+  "L'agenda ne répond pas.": "カレンダーが応答しません。",
+  "Impossible de joindre l'agenda.": "カレンダーに接続できません。",
+  "Cet agenda est déjà relié.": "このカレンダーはすでに連携済みです。",
+  "Dix agendas au plus.": "カレンダーは最大 10 個までです。",
+  "Agenda introuvable.": "カレンダーが見つかりません。",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "設定 > カレンダー で Google、Outlook、Nextcloud、iCloud のカレンダー（iCal リンク）を連携すると、予定が「会議」にまとめて表示されます。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^(\\d+) rendez-vous$": "予定 $1 件",
+});
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Test en cours…": "テスト中…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "「会議」の「今後の予定」には今日と明日の予定だけが表示され、終日の予定（祝日、休暇）は含まれません。Nemos はそれらも把握しています。",
+});
+
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "リンクを確認しました：予定が $1 件見つかりました。",
+});

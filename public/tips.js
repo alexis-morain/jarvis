@@ -64,7 +64,7 @@
     { id: "copy-notion", text: "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion." },
     { id: "send-to", text: "« Envoyer vers » publie tes notes dans Notion, Slack, Teams, Discord, Google Chat, par e-mail ou vers un webhook." },
     { id: "notion-tasks", text: "« Tâches Notion » relit ta réunion et propose les actions à faire : décoche ou corrige avant de créer les tâches." },
-    { id: "agenda-link", text: "Relie ton agenda Google (adresse secrète iCal) dans les Réglages pour retrouver tes rendez-vous dans Nemos." },
+    { id: "agendas-ics", text: "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion." },
     { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Nemos connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },
     { id: "meeting-transcript-fix", text: "À la fin d'une réunion, Nemos corrige la transcription avec l'IA (mots mal entendus, phrases coupées, doublons) ; la transcription brute reste disponible, et la consigne se règle dans les réglages de l'app Réunion." },

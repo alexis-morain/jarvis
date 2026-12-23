@@ -898,20 +898,50 @@
       <div id="set-ai"></div>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
-      <h3>Agenda Google</h3>
+      <h3>Mes agendas</h3>
       <p id="agenda-state" class="muted"></p>
-      <ol>
+      <ul id="agenda-list" class="agenda-list"></ul>
+      <h3>Ajouter un agenda</h3>
+      <div class="row">
+        <label for="agenda-kind">Il vient de</label>
+        <select id="agenda-kind">
+          <option value="google">Google Agenda</option>
+          <option value="outlook">Outlook</option>
+          <option value="nextcloud">Nextcloud</option>
+          <option value="icloud">iCloud</option>
+          <option value="other">Autre (lien .ics)</option>
+        </select>
+      </div>
+      <ol data-agenda-help="google">
         <li>Ouvre <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener">les paramètres de Google Agenda</a>.</li>
         <li>À gauche, sous « Paramètres de mes agendas », clique sur ton agenda.</li>
         <li>Descends jusqu'à « Intégrer l'agenda » et copie l'<strong>Adresse secrète au format iCal</strong>.</li>
-        <li>Colle-la ci-dessous. Elle reste sur ton PC : ne la partage avec personne.</li>
       </ol>
+      <ol data-agenda-help="outlook" hidden>
+        <li>Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.</li>
+        <li>Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».</li>
+        <li>Copie le <strong>lien ICS</strong>.</li>
+        <li>Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.</li>
+      </ol>
+      <ol data-agenda-help="nextcloud" hidden>
+        <li>Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).</li>
+        <li>Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».</li>
+      </ol>
+      <ol data-agenda-help="icloud" hidden>
+        <li>Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.</li>
+        <li>Active « Agenda public » et copie le lien : il commence par webcal://.</li>
+      </ol>
+      <ol data-agenda-help="other" hidden>
+        <li>Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.</li>
+      </ol>
+      <p class="muted">Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.</p>
       <form id="agenda-form" class="row" autocomplete="off">
+        <input id="agenda-name" type="text" maxlength="60" placeholder="Nom (facultatif)" />
         <input id="agenda-input" type="password" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" />
-        <button type="submit" class="pill-btn primary">Enregistrer</button>
+        <button type="submit" class="pill-btn primary">Ajouter</button>
       </form>
       <p id="agenda-msg" class="warn"></p>
-      <button type="button" id="agenda-remove" class="link-btn danger-link" hidden>Retirer l'agenda</button>
+      <p class="muted">La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.</p>
 
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
@@ -1087,6 +1117,7 @@
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
   <script src="/notes.js"></script>
+  <script src="/agenda-ui.js"></script>
   <script src="/home.js"></script>
   <script src="/code.js"></script>
   <script src="/focus-ui.js"></script>

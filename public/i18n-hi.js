@@ -3100,3 +3100,43 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "लाइव ट्रांसक्रिप्शन सेवा इस मॉडल को अस्वीकार कर रही है। सेटिंग्स में मॉडल जांचें।",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "लाइव ट्रांसक्रिप्शन सेवा अभी जवाब नहीं दे रही है। अपना इंटरनेट कनेक्शन जांचें।",
 });
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Mes agendas": "मेरे कैलेंडर",
+  "Ajouter un agenda": "कैलेंडर जोड़ें",
+  "Il vient de": "यह कहाँ से है",
+  "Google Agenda": "Google कैलेंडर",
+  "Autre (lien .ics)": "अन्य (.ics लिंक)",
+  "Nom (facultatif)": "नाम (वैकल्पिक)",
+  "Illisible pour l'instant :": "अभी पढ़ा नहीं जा सकता:",
+  "Retirer cet agenda de Nemos ?": "यह कैलेंडर Nemos से हटाएँ?",
+  "lien ICS": "ICS लिंक",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "वेब पर Outlook में, सेटिंग्स > कैलेंडर > साझा कैलेंडर खोलें।",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "“कैलेंडर प्रकाशित करें” में अपना कैलेंडर और “सभी विवरण देख सकते हैं” चुनें, फिर “प्रकाशित करें”।",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "अगर “कैलेंडर प्रकाशित करें” नहीं दिखता, तो आपकी कंपनी के व्यवस्थापक ने इसे बंद किया है। Outlook यह लिंक देर से अपडेट करता है, कभी-कभी कई घंटे बाद।",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "Nextcloud कैलेंडर में अपने कैलेंडर की साझेदारी खोलें और एक सार्वजनिक लिंक बनाएँ (“लिंक साझा करें”)।",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "उस लिंक के मेनू में “सदस्यता लिंक कॉपी करें” चुनें।",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "icloud.com पर या iPhone के कैलेंडर में अपने कैलेंडर की साझेदारी खोलें।",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "“सार्वजनिक कैलेंडर” चालू करें और लिंक कॉपी करें: यह webcal:// से शुरू होता है।",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "जो भी कैलेंडर iCal (.ics) लिंक देता है, वह चलेगा: वह लिंक कॉपी करें।",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "लिंक नीचे चिपकाएँ। यह आपके कंप्यूटर पर ही रहता है और फिर कभी नहीं दिखाया जाता: इसे किसी से साझा न करें।",
+  "L'agenda ne répond pas.": "कैलेंडर जवाब नहीं दे रहा।",
+  "Impossible de joindre l'agenda.": "कैलेंडर तक नहीं पहुँच पा रहे।",
+  "Cet agenda est déjà relié.": "यह कैलेंडर पहले से जुड़ा है।",
+  "Dix agendas au plus.": "अधिकतम दस कैलेंडर।",
+  "Agenda introuvable.": "कैलेंडर नहीं मिला।",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "सेटिंग्स > कैलेंडर में अपने Google, Outlook, Nextcloud या iCloud कैलेंडर (iCal लिंक) जोड़ें: उनकी मुलाक़ातें मीटिंग में एक साथ दिखती हैं।",
+});
+
+Object.assign(I18N_PACKS.hi.rules, {
+  "^(\\d+) rendez-vous$": "$1 मुलाक़ातें",
+});
+
+Object.assign(I18N_PACKS.hi.strings, {
+  "Test en cours…": "जाँच चल रही है…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "मीटिंग की “आने वाले” सूची में सिर्फ़ आज और कल की मुलाक़ातें दिखती हैं, “पूरे दिन” की घटनाओं (छुट्टियाँ, अवकाश) के बिना। Nemos उन्हें फिर भी जानता है।",
+});
+
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "लिंक जाँचा गया: $1 मुलाक़ातें मिलीं।",
+});

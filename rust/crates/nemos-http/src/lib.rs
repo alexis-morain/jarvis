@@ -1686,47 +1686,85 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or(Value::Null);
         return json_response(&json!({ "event": event }));
     }
-    if path == "/api/agenda/url" {
-        if method == Method::PUT {
-            let Ok(b) = read_body(body, MAX_BODY).await else {
-                return internal_error();
-            };
-            let link = nemos_core::js::string(b.get("url"));
-            let mut clean = link.trim().to_owned();
-            if clean.len() >= 9 && clean[..9].eq_ignore_ascii_case("webcal://") {
-                clean = format!("https://{}", &clean[9..]);
-            }
-            let valid = clean.len() <= 2000
-                && clean.len() >= 8
-                && clean[..8].eq_ignore_ascii_case("https://")
-                && !clean.chars().any(char::is_whitespace);
-            if !valid {
-                return json_status(
-                    StatusCode::BAD_REQUEST,
-                    &json!({ "error": "Colle l'adresse complète, elle commence par https://" }),
-                );
-            }
-            match state.agenda.test_url(&clean).await {
-                Ok(count) => {
-                    let _ = state.agenda.save_url(&clean);
-                    state.agenda.refresh(true).await;
-                    return json_response(&json!({ "ok": true, "count": count }));
-                }
-                Err(message) => {
-                    let message = if message.is_empty() {
-                        "Impossible de lire cet agenda.".to_owned()
-                    } else {
-                        message
-                    };
-                    return json_status(StatusCode::BAD_REQUEST, &json!({ "error": message }));
-                }
-            }
-        }
-        if method == Method::DELETE {
-            state.agenda.clear_url();
+    let agenda_error = |message: String| {
+        let message = if message.is_empty() {
+            "Impossible de lire cet agenda.".to_owned()
+        } else {
+            message
+        };
+        json_status(StatusCode::BAD_REQUEST, &json!({ "error": message }))
+    };
+    // Former single-calendar route: PUT adds a calendar, DELETE removes them all.
+    if path == "/api/agenda/url" || (method == Method::POST && path == "/api/agenda/calendars") {
+        if path == "/api/agenda/url" && method == Method::DELETE {
+            state.agenda.clear();
             return json_response(&json!({ "ok": true }));
         }
-        return empty(StatusCode::METHOD_NOT_ALLOWED);
+        let expected = if path == "/api/agenda/url" {
+            Method::PUT
+        } else {
+            Method::POST
+        };
+        if method != expected {
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        // The server fetches the link and keeps it as a secret: only Nemos's own page may add one.
+        if path != "/api/agenda/url" && !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let clean = match nemos_core::agenda::normalize_url(&nemos_core::js::string(b.get("url"))) {
+            Ok(clean) => clean,
+            Err(message) => return agenda_error(message),
+        };
+        let calendar = match state
+            .agenda
+            .add(&nemos_core::js::string(b.get("name")), &clean)
+        {
+            Ok(calendar) => calendar,
+            Err(message) => return agenda_error(message),
+        };
+        // Saved first, then read once: an unreadable link is removed again.
+        let count = match state.agenda.test_calendar(&calendar.id).await {
+            Ok(count) => count,
+            Err(message) => {
+                state.agenda.remove(&calendar.id);
+                return agenda_error(message);
+            }
+        };
+        return json_response(&json!({ "ok": true, "count": count, "calendar": calendar }));
+    }
+    if let Some(rest) = path.strip_prefix("/api/agenda/calendars/") {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let missing = || {
+            json_status(
+                StatusCode::NOT_FOUND,
+                &json!({ "error": "Agenda introuvable." }),
+            )
+        };
+        if let Some(id) = rest.strip_suffix("/test") {
+            if method != Method::POST {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            if !state.agenda.get_view().calendars.iter().any(|c| c.id == id) {
+                return missing();
+            }
+            return match state.agenda.test_calendar(id).await {
+                Ok(count) => json_response(&json!({ "ok": true, "count": count })),
+                Err(message) => agenda_error(message),
+            };
+        }
+        if method != Method::DELETE {
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if !state.agenda.remove(rest) {
+            return missing();
+        }
+        return json_response(&json!({ "ok": true }));
     }
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
@@ -5004,5 +5042,100 @@ mod tests {
         let ag: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(ag["configured"], false);
         assert_eq!(ag["events"], json!([]));
+        assert_eq!(ag["calendars"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn agenda_calendar_routes_hide_links_and_need_the_page() {
+        let f = fixture();
+        // A link from an older version; port 9 refuses at once, so the refresh fails without waiting.
+        fs::write(
+            f.data.join("agenda.json"),
+            r#"{ "icalUrl": "https://127.0.0.1:9/private-SECRET/basic.ics" }"#,
+        )
+        .unwrap();
+        let page = |method: &str, uri: &str, body: Option<&str>| {
+            let mut req = request(method, uri, "localhost:47821", body);
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("http://localhost:47821"),
+            );
+            req.headers_mut()
+                .insert("x-nemos", HeaderValue::from_static("1"));
+            req
+        };
+
+        let (status, _, body) = send(
+            app(&f),
+            request("GET", "/api/agenda?refresh=1", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let text = String::from_utf8(body).unwrap();
+        assert!(
+            !text.contains("SECRET") && !text.contains("basic.ics"),
+            "{text}"
+        );
+        let ag: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(ag["configured"], true);
+        assert_eq!(ag["calendars"][0]["host"], "127.0.0.1");
+        assert_ne!(ag["calendars"][0]["error"], "");
+        let id = ag["calendars"][0]["id"].as_str().unwrap().to_owned();
+
+        // Without X-Nemos, adding a calendar is refused.
+        let mut req = request(
+            "POST",
+            "/api/agenda/calendars",
+            "localhost:47821",
+            Some(r#"{"url":"https://x.test/a.ics"}"#),
+        );
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        let (status, _, _) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, _, body) = send(
+            app(&f),
+            page(
+                "POST",
+                "/api/agenda/calendars",
+                Some(r#"{"url":"http://x.test/a.ics"}"#),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        let err: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            err["error"],
+            "Colle l'adresse complète, elle commence par https://"
+        );
+
+        let (status, _, body) = send(
+            app(&f),
+            page(
+                "POST",
+                &format!("/api/agenda/calendars/{id}/test"),
+                Some("{}"),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(!String::from_utf8(body).unwrap().contains("SECRET"));
+
+        let (status, _, _) = send(
+            app(&f),
+            page("DELETE", "/api/agenda/calendars/inconnu", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        let (status, _, _) = send(
+            app(&f),
+            page("DELETE", &format!("/api/agenda/calendars/{id}"), None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(!f.data.join("agenda.json").exists());
     }
 }

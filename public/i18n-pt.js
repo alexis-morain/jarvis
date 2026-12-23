@@ -3100,3 +3100,43 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "O serviço de transcrição ao vivo recusa este modelo. Verifique o modelo nas configurações.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "O serviço de transcrição ao vivo não está respondendo no momento. Verifique sua conexão com a Internet.",
 });
+
+Object.assign(I18N_PACKS.pt.strings, {
+  "Mes agendas": "Meus calendários",
+  "Ajouter un agenda": "Adicionar um calendário",
+  "Il vient de": "Ele vem de",
+  "Google Agenda": "Google Agenda",
+  "Autre (lien .ics)": "Outro (link .ics)",
+  "Nom (facultatif)": "Nome (opcional)",
+  "Illisible pour l'instant :": "Ilegível por enquanto:",
+  "Retirer cet agenda de Nemos ?": "Remover este calendário do Nemos?",
+  "lien ICS": "link ICS",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "No Outlook na web, abra Configurações > Calendário > Calendários compartilhados.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "Em “Publicar um calendário”, escolha seu calendário e “Pode exibir todos os detalhes”, depois “Publicar”.",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "Se “Publicar um calendário” não aparecer, o administrador da sua empresa o desativou. O Outlook atualiza este link com atraso, às vezes de várias horas.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "No Nextcloud Calendário, abra o compartilhamento do seu calendário e crie um link público (“Compartilhar link”).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "No menu desse link, escolha “Copiar link de assinatura”.",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "No icloud.com ou no Calendário do iPhone, abra o compartilhamento do seu calendário.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "Ative “Calendário público” e copie o link: ele começa com webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "Qualquer calendário que forneça um link iCal (.ics) funciona: copie esse link.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "Cole o link abaixo. Ele fica no seu computador e nunca é mostrado de novo: não o compartilhe com ninguém.",
+  "L'agenda ne répond pas.": "O calendário não responde.",
+  "Impossible de joindre l'agenda.": "Não foi possível acessar o calendário.",
+  "Cet agenda est déjà relié.": "Este calendário já está vinculado.",
+  "Dix agendas au plus.": "No máximo dez calendários.",
+  "Agenda introuvable.": "Calendário não encontrado.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Vincule seus calendários Google, Outlook, Nextcloud ou iCloud (link iCal) em Configurações > Agenda: os compromissos aparecem juntos em Reunião.",
+});
+
+Object.assign(I18N_PACKS.pt.rules, {
+  "^(\\d+) rendez-vous$": "$1 compromissos",
+});
+
+Object.assign(I18N_PACKS.pt.strings, {
+  "Test en cours…": "Testando…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "A lista “Em breve” de Reunião só mostra os compromissos de hoje e de amanhã, sem os eventos de “dia inteiro” (feriados, férias). O Nemos os conhece mesmo assim.",
+});
+
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Link verificado: $1 compromissos encontrados.",
+});

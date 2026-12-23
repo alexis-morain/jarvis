@@ -3100,3 +3100,43 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le service de transcription en direct refuse ce modèle. Vérifie le modèle dans les réglages.": "Сервис живой расшифровки отклоняет эту модель. Проверь модель в настройках.",
   "Le service de transcription en direct ne répond pas pour le moment. Vérifie ta connexion Internet.": "Сервис живой расшифровки сейчас не отвечает. Проверь подключение к интернету.",
 });
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Mes agendas": "Мои календари",
+  "Ajouter un agenda": "Добавить календарь",
+  "Il vient de": "Откуда он",
+  "Google Agenda": "Google Календарь",
+  "Autre (lien .ics)": "Другой (ссылка .ics)",
+  "Nom (facultatif)": "Название (необязательно)",
+  "Illisible pour l'instant :": "Пока не читается:",
+  "Retirer cet agenda de Nemos ?": "Убрать этот календарь из Nemos?",
+  "lien ICS": "ссылку ICS",
+  "Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés.": "В Outlook в интернете откройте Параметры > Календарь > Общие календари.",
+  "Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier ».": "В разделе «Опубликовать календарь» выберите свой календарь и «Может просматривать все сведения», затем «Опубликовать».",
+  "Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé. Outlook met ce lien à jour avec du retard, parfois plusieurs heures.": "Если пункта «Опубликовать календарь» нет, его отключил администратор вашей компании. Outlook обновляет эту ссылку с задержкой, иногда в несколько часов.",
+  "Dans Nextcloud Agenda, ouvre le partage de ton agenda et crée un lien public (« Partager le lien »).": "В Nextcloud Календаре откройте общий доступ к календарю и создайте публичную ссылку («Поделиться ссылкой»).",
+  "Dans le menu de ce lien, choisis « Copier le lien d'abonnement ».": "В меню этой ссылки выберите «Копировать ссылку для подписки».",
+  "Sur icloud.com ou dans Calendrier sur iPhone, ouvre le partage de ton agenda.": "На icloud.com или в Календаре на iPhone откройте общий доступ к календарю.",
+  "Active « Agenda public » et copie le lien : il commence par webcal://.": "Включите «Общий календарь» и скопируйте ссылку: она начинается с webcal://.",
+  "Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien.": "Подойдёт любой календарь со ссылкой iCal (.ics): скопируйте эту ссылку.",
+  "Colle le lien ci-dessous. Il reste sur ton ordinateur et n'est jamais réaffiché : ne le partage avec personne.": "Вставьте ссылку ниже. Она остаётся на вашем компьютере и больше не показывается: никому её не передавайте.",
+  "L'agenda ne répond pas.": "Календарь не отвечает.",
+  "Impossible de joindre l'agenda.": "Не удаётся связаться с календарём.",
+  "Cet agenda est déjà relié.": "Этот календарь уже подключён.",
+  "Dix agendas au plus.": "Не больше десяти календарей.",
+  "Agenda introuvable.": "Календарь не найден.",
+  "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Подключите календари Google, Outlook, Nextcloud или iCloud (ссылка iCal) в Настройки > Календарь: их встречи показываются вместе во вкладке Встреча.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^(\\d+) rendez-vous$": "Встреч: $1",
+});
+
+Object.assign(I18N_PACKS.ru.strings, {
+  "Test en cours…": "Идёт проверка…",
+  "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "Список «Предстоящие» во вкладке Встреча показывает только встречи на сегодня и завтра, без событий на весь день (праздники, каникулы). Nemos всё равно о них знает.",
+});
+
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Ссылка проверена: найдено встреч: $1.",
+});
