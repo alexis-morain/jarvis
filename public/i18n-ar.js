@@ -3140,3 +3140,17 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
   "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "تم التحقق من الرابط: عُثر على $1 مواعيد.",
 });
+
+Object.assign(I18N_PACKS.ar.strings, {
+  "Notes en Markdown": "الملاحظات بصيغة Markdown",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "يستطيع Nemos أيضًا كتابة كل ملاحظة في ملف ‎.md، مثلًا في خزنة Obsidian أو مجلد متزامن. هذا الملف مجرد نسخة: إذا عدّلته يدويًا (في Obsidian أو غيره)، تُستبدل تعديلاتك عند الحفظ التالي للملاحظة في Nemos. لا يقرأ Nemos هذا المجلد أبدًا، وحذف ملاحظة في Nemos لا يحذف ملف ‎.md الخاص بها.",
+  "Écrire aussi mes notes en Markdown dans…": "اكتب ملاحظاتي أيضًا بصيغة Markdown في…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "أين يكتب Nemos ملاحظاتك بصيغة Markdown؟",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ ستُكتب ملاحظاتك أيضًا في هذا المجلد.",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "لم تعد ملفات Markdown تُكتب. الملفات المكتوبة سابقًا تبقى في مجلدها.",
+  "Nemos ne peut pas enregistrer ce réglage.": "لا يستطيع Nemos حفظ هذا الإعداد.",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "يمكن أيضًا كتابة ملاحظاتك كملفات Markdown، في خزنة Obsidian مثلًا: الإعدادات > البيانات والنسخ الاحتياطي > الملاحظات بصيغة Markdown.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "تعذّر العثور على المجلد المختار ($1): سيكتب Nemos ملفات Markdown عند عودته.",
+});

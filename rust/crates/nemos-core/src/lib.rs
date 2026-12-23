@@ -52,6 +52,7 @@ pub mod memory;
 pub mod mission;
 pub mod mood;
 pub mod native_speech;
+pub mod notes_markdown;
 pub mod notify;
 pub mod notion;
 pub mod ollama;

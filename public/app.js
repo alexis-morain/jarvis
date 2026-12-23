@@ -2055,7 +2055,7 @@ function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
   // every section: the menu leads from one to the other, whatever the one it was opened on
-  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder();
+  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadNotesMarkdown();
   if (window.loadConnectors) window.loadConnectors();
   if (window.loadNotify) window.loadNotify();   // phone notifications (#524): the ntfy state may have changed
   showSetupSection(section || localStorage.getItem("nemos.setupSection") || "profil");
@@ -2261,6 +2261,46 @@ $("notes-dir-pick").addEventListener("click", async () => {
     if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("notes-dir").focus(); return; }
     msg.textContent = "";
     if (r.dir) { $("notes-dir").value = r.dir; saveNotesFolder(r.dir); }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
+});
+// a Markdown copy of each note in a folder of the user's (Obsidian, Logseq, a synced folder)
+function showNotesMarkdown(r, text, warn) {
+  $("md-dir-on").checked = !!r.dir;
+  $("md-dir-row").hidden = !r.dir;
+  $("md-dir").value = r.dir || "";
+  const msg = $("md-dir-msg");
+  msg.className = warn || r.missing ? "warn" : "ok-msg";
+  msg.textContent = text || (r.missing ? "Le dossier choisi est introuvable (" + r.dir + ") : Nemos écrira les fichiers Markdown quand il sera de retour." : "");
+}
+async function loadNotesMarkdown() {
+  try { showNotesMarkdown(await (await fetch("/api/notes-markdown")).json()); } catch (_) {}
+}
+async function saveNotesMarkdown(dir) {
+  const msg = $("md-dir-msg");
+  try {
+    const r = await (await fetch("/api/notes-markdown", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir }) })).json();
+    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
+    showNotesMarkdown(r, dir ? "✓ Tes notes seront aussi écrites dans ce dossier." : "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.");
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
+}
+$("md-dir-on").addEventListener("change", () => {
+  if ($("md-dir-on").checked) { $("md-dir-row").hidden = false; $("md-dir").focus(); return; }
+  $("md-dir-row").hidden = true;
+  saveNotesMarkdown("");
+});
+$("md-dir-save").addEventListener("click", () => {
+  const dir = $("md-dir").value.trim();
+  if (!dir) { $("md-dir-msg").className = "warn"; $("md-dir-msg").textContent = "Choisis d'abord un dossier."; return; }
+  saveNotesMarkdown(dir);
+});
+$("md-dir-pick").addEventListener("click", async () => {
+  const msg = $("md-dir-msg");
+  msg.className = "ok-msg"; msg.textContent = "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…";
+  try {
+    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Nemos doit-il écrire tes notes en Markdown ?"), start: $("md-dir").value.trim() }) })).json();
+    if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("md-dir").focus(); return; }
+    msg.textContent = "";
+    if (r.dir) { $("md-dir").value = r.dir; saveNotesMarkdown(r.dir); }
   } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 });
 // language: kept by the engine (for answers and notes) and in this browser (for the interface)

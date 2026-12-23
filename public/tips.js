@@ -77,6 +77,7 @@
     { id: "languages", text: "Nemos parle douze langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
     { id: "my-computer-panel", text: "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local." },
     { id: "notes-folder", text: "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Données et sauvegarde > Dossier de tes notes." },
+    { id: "notes-markdown", text: "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown." },
     { id: "backup", text: "Réglages > Données et sauvegarde > Sauvegarder et restaurer : un seul fichier .zip pour retrouver tes réunions, souvenirs et agents sur un autre ordinateur." },
     { id: "transcript-blocked", text: "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec »." },
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },

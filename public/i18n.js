@@ -2434,6 +2434,14 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Relie tes agendas Google, Outlook, Nextcloud ou iCloud (lien iCal) dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunion.": "Link your Google, Outlook, Nextcloud or iCloud calendars (iCal link) in Settings > Calendar: their appointments show together in Meeting.",
     "Test en cours…": "Testing…",
     "La liste « À venir » de Réunion ne montre que les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.": "The “Upcoming” list in Meeting only shows today's and tomorrow's appointments, without all-day events (public holidays, school holidays). Nemos still knows them.",
+    "Notes en Markdown": "Notes in Markdown",
+    "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos can also write each note to a .md file, for example in an Obsidian vault or a synced folder. That file is only a copy: if you edit it by hand (in Obsidian or elsewhere), your changes are overwritten the next time the note is saved in Nemos. Nemos never reads that folder back, and deleting a note in Nemos does not delete its .md file.",
+    "Écrire aussi mes notes en Markdown dans…": "Also write my notes in Markdown to…",
+    "Où Nemos doit-il écrire tes notes en Markdown ?": "Where should Nemos write your notes in Markdown?",
+    "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ Your notes will also be written to this folder.",
+    "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown files are no longer written. Those already written stay in their folder.",
+    "Nemos ne peut pas enregistrer ce réglage.": "Nemos can't save this setting.",
+    "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "Your notes can also be written as Markdown files, in an Obsidian vault for example: Settings > Data and backup > Notes in Markdown.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2663,6 +2671,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Je ne trouve aucun modèle chez (.+)\. Choisis-en un dans les réglages \(Intelligence artificielle\)\.$/, "I can't find any model at $1. Pick one in the settings (Artificial intelligence)."],
     // "Connecter le MCP" card (connect-card.js)
     [/^Le serveur MCP « (.+) » n'est pas connecté\. Tu peux l'activer ou le tester dans les réglages\.$/, "MCP server “$1” is not connected. You can turn it on or test it in the settings."],
+    [/^Le dossier choisi est introuvable \((.+)\) : Nemos écrira les fichiers Markdown quand il sera de retour\.$/, "The chosen folder can't be found ($1): Nemos will write the Markdown files when it is back."],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

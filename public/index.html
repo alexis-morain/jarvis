@@ -986,6 +986,16 @@
       </div>
       <p id="notes-dir-msg" class="ok-msg"></p>
 
+      <h3>Notes en Markdown</h3>
+      <p class="muted">Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.</p>
+      <label class="check-row"><input type="checkbox" id="md-dir-on" /> <span>Écrire aussi mes notes en Markdown dans…</span></label>
+      <div class="row" id="md-dir-row" hidden>
+        <input type="text" id="md-dir" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
+        <button type="button" id="md-dir-pick" class="pill-btn">Parcourir…</button>
+        <button type="button" id="md-dir-save" class="pill-btn primary">Utiliser ce dossier</button>
+      </div>
+      <p id="md-dir-msg" class="ok-msg"></p>
+
       <h3>Espace disque</h3>
       <p class="muted">Ce que Nemos enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.</p>
       <div class="row">

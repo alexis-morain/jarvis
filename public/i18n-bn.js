@@ -3140,3 +3140,17 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.rules, {
   "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "লিংক যাচাই হয়েছে: $1টি অ্যাপয়েন্টমেন্ট পাওয়া গেছে।",
 });
+
+Object.assign(I18N_PACKS.bn.strings, {
+  "Notes en Markdown": "Markdown-এ নোট",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos প্রতিটি নোট একটি .md ফাইলেও লিখতে পারে, যেমন Obsidian ভল্ট বা সিঙ্ক করা ফোল্ডারে। এই ফাইলটি শুধু একটি কপি: তুমি হাতে বদলালে (Obsidian-এ বা অন্য কোথাও), Nemos-এ নোটটি পরের বার সংরক্ষণের সময় তোমার বদল মুছে যাবে। Nemos কখনো সেই ফোল্ডার আবার পড়ে না, আর Nemos-এ নোট মুছলে তার .md ফাইল মোছে না।",
+  "Écrire aussi mes notes en Markdown dans…": "আমার নোটগুলো Markdown-এও লিখো এখানে…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Nemos তোমার Markdown নোট কোথায় লিখবে?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ তোমার নোটগুলো এই ফোল্ডারেও লেখা হবে।",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown ফাইল আর লেখা হচ্ছে না। আগে লেখা ফাইলগুলো তাদের ফোল্ডারেই থাকবে।",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos এই সেটিং সংরক্ষণ করতে পারছে না।",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "তোমার নোটগুলো Markdown ফাইল হিসেবেও লেখা যায়, যেমন Obsidian ভল্টে: সেটিংস > ডেটা ও ব্যাকআপ > Markdown-এ নোট।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "বেছে নেওয়া ফোল্ডারটি পাওয়া যাচ্ছে না ($1): ফোল্ডারটি ফিরে এলে Nemos Markdown ফাইল লিখবে।",
+});

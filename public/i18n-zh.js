@@ -3140,3 +3140,17 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
   "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "链接已验证：找到 $1 个日程。",
 });
+
+Object.assign(I18N_PACKS.zh.strings, {
+  "Notes en Markdown": "Markdown 笔记",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos 还可以把每条笔记写成 .md 文件，例如写入 Obsidian 库或同步文件夹。该文件只是副本：如果你手动修改它（在 Obsidian 或其他地方），下次在 Nemos 中保存这条笔记时，你的修改会被覆盖。Nemos 从不读取该文件夹，在 Nemos 中删除笔记也不会删除对应的 .md 文件。",
+  "Écrire aussi mes notes en Markdown dans…": "同时将我的笔记以 Markdown 写入…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Nemos 应把你的 Markdown 笔记写到哪里？",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ 你的笔记也会写入此文件夹。",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "不再写入 Markdown 文件。已写入的文件仍保留在原文件夹中。",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos 无法保存此设置。",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "你的笔记也可以写成 Markdown 文件，例如写入 Obsidian 库：设置 > 数据与备份 > Markdown 笔记。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "找不到所选文件夹（$1）：文件夹恢复后，Nemos 会写入 Markdown 文件。",
+});

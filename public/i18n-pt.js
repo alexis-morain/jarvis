@@ -3140,3 +3140,17 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.rules, {
   "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "Link verificado: $1 compromissos encontrados.",
 });
+
+Object.assign(I18N_PACKS.pt.strings, {
+  "Notes en Markdown": "Notas em Markdown",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "O Nemos também pode escrever cada nota num ficheiro .md, por exemplo num cofre do Obsidian ou numa pasta sincronizada. Esse ficheiro é só uma cópia: se o alterares à mão (no Obsidian ou noutro sítio), as tuas alterações são substituídas da próxima vez que a nota for guardada no Nemos. O Nemos nunca volta a ler essa pasta, e apagar uma nota no Nemos não apaga o seu ficheiro .md.",
+  "Écrire aussi mes notes en Markdown dans…": "Escrever também as minhas notas em Markdown em…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Onde deve o Nemos escrever as tuas notas em Markdown?",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ As tuas notas também serão escritas nesta pasta.",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Os ficheiros Markdown deixaram de ser escritos. Os que já foram escritos ficam na sua pasta.",
+  "Nemos ne peut pas enregistrer ce réglage.": "O Nemos não consegue guardar esta definição.",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "As tuas notas também podem ser escritas como ficheiros Markdown, num cofre do Obsidian por exemplo: Definições > Dados e cópia de segurança > Notas em Markdown.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "A pasta escolhida não foi encontrada ($1): o Nemos escreverá os ficheiros Markdown quando ela voltar.",
+});

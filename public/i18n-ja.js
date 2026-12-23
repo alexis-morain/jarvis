@@ -3140,3 +3140,17 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Lien vérifié : (\\d+) rendez-vous trouvés\\.$": "リンクを確認しました：予定が $1 件見つかりました。",
 });
+
+Object.assign(I18N_PACKS.ja.strings, {
+  "Notes en Markdown": "Markdown のメモ",
+  "Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.": "Nemos は各メモを .md ファイルにも書き出せます。たとえば Obsidian の保管庫や同期フォルダーです。このファイルはコピーにすぎません。手で編集すると（Obsidian などで）、次に Nemos でメモが保存されたときに変更は上書きされます。Nemos はこのフォルダーを読み戻すことはなく、Nemos でメモを削除しても .md ファイルは削除されません。",
+  "Écrire aussi mes notes en Markdown dans…": "メモを Markdown でも書き出す先…",
+  "Où Nemos doit-il écrire tes notes en Markdown ?": "Nemos はメモの Markdown をどこに書き出しますか？",
+  "✓ Tes notes seront aussi écrites dans ce dossier.": "✓ メモはこのフォルダーにも書き出されます。",
+  "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.": "Markdown ファイルは書き出されなくなりました。書き出し済みのファイルはそのフォルダーに残ります。",
+  "Nemos ne peut pas enregistrer ce réglage.": "Nemos はこの設定を保存できません。",
+  "Tes notes peuvent aussi s'écrire en fichiers Markdown, dans un coffre Obsidian par exemple : Réglages > Données et sauvegarde > Notes en Markdown.": "メモは Markdown ファイルとしても書き出せます。たとえば Obsidian の保管庫へ：設定 > データとバックアップ > Markdown のメモ。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Le dossier choisi est introuvable \\((.+)\\) : Nemos écrira les fichiers Markdown quand il sera de retour\\.$": "選んだフォルダーが見つかりません（$1）：フォルダーが戻ったら Nemos が Markdown ファイルを書き出します。",
+});
