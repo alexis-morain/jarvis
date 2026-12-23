@@ -3541,3 +3541,14 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.strings, {
   "Recherche sur cet ordinateur…": "جارٍ البحث في هذا الحاسوب…",
 });
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.ar.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "لديك خطواتك بالفعل؟ اكتب «المهمة: الخطوة 1، الخطوة 2» أو قائمة: يحتفظ بها Nemos كما هي.",
+  "Améliorer ma demande avant de l'envoyer": "تحسين طلبي قبل إرساله",
+  "Revenir à mon texte": "العودة إلى نصي",
+  "Écris d'abord ta demande.": "اكتب طلبك أولاً.",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "تعذر على الذكاء الاصطناعي تحسين طلبك. أعد المحاولة بعد لحظة.",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "في الحقول المرسلة إلى الذكاء الاصطناعي، يبدأ «-» قائمة و«#» عنواناً، وCtrl + B للخط العريض وCtrl + U للتسطير؛ وShift + Enter لسطر جديد.",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "النجمة بجانب الحقل تعيد صياغة طلبك بوضوح أكبر قبل إرساله؛ ونقرة ثانية تعيد نصك.",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "في Focus، اكتب «المهمة: الخطوة 1، الخطوة 2» أو قائمة: يحتفظ Nemos بخطواتك كما هي.",
+});

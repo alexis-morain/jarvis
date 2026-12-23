@@ -2763,6 +2763,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Settings > Skills > Inspiration suggests popular GitHub skills: read them before installing.",
     // search of other apps
     "Recherche sur cet ordinateur…": "Searching this computer…",
+    // formatted boxes, improved request, own steps of a focus
+    "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "Already have your steps? Write “task: step 1, step 2” or a list: Nemos keeps them as they are.",
+    "Améliorer ma demande avant de l'envoyer": "Improve my request before sending it",
+    "Revenir à mon texte": "Back to my text",
+    "Écris d'abord ta demande.": "Write your request first.",
+    "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "The AI could not improve your request. Try again in a moment.",
+    "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "In the boxes sent to the AI, “-” starts a list, “#” a heading, Ctrl + B makes bold and Ctrl + U underlines; Shift + Enter starts a new line.",
+    "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "The star next to the box rewrites your request more clearly before you send it; a second click brings your text back.",
+    "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "In Focus, write “task: step 1, step 2” or a list: Nemos keeps your steps as they are.",
   };
   // sentences with a variable part
   const RULES = [

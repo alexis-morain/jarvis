@@ -526,7 +526,7 @@ button.tag-chip { font: inherit; font-size: var(--taille-12); cursor: pointer; }
 .rec-start { background: var(--degrade-texte); color: var(--texte-sur-accent); }
 .note-ask { flex: 1; display: flex; align-items: center; background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-bouton); box-shadow: var(--shadow); padding: 3px 3px 3px var(--espace-16); }
 .note-ask:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
-.note-ask input { flex: 1; border: none; outline: none; background: none; font: inherit; color: var(--ink); padding: var(--espace-8) 0; }
+.note-ask .rich-box { flex: 1; padding: var(--espace-8) 0; }
 .ask-btn { width: 34px; height: 34px; border-radius: var(--arrondi-bouton); border: none; background: var(--accent); color: var(--texte-sur-accent); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .rec-msg { margin: var(--espace-6) var(--espace-4) 0; color: var(--amber); font-size: var(--taille-14); min-height: 0; }
 .rec-msg:empty { display: none; }
@@ -628,12 +628,11 @@ html.recording .note-avatar { animation: spin 14s linear infinite; }
 .bar-sep { width: 1px; height: 26px; background: var(--line); margin: 0 var(--espace-6); flex-shrink: 0; }
 .bar-pill .note-ask { flex: 1; border: none; box-shadow: none; padding: 0; background: none; }
 .bar-pill .note-ask:focus-within { box-shadow: none; }
-.bar-pill .note-ask input { font-size: var(--taille-16); padding: 10px var(--espace-6); }
-.bar-pill .note-ask input::placeholder { color: var(--texte-discret); }
+.bar-pill .note-ask .rich-box { font-size: var(--taille-16); padding: var(--espace-8) var(--espace-6); }
 .ask-btn { width: 48px; height: 48px; background: linear-gradient(135deg, var(--action-principale), var(--action-principale-survol)); box-shadow: 0 6px 16px var(--couleur-violet-500-ombre); }
 .bar-pill:focus-within { border-color: #d9cffc; }
 /* Narrow windows: the question field shrinks instead of pushing the bar past the edge */
-.bar-pill, .bar-pill .note-ask, .bar-pill .note-ask input { min-width: 0; }
+.bar-pill, .bar-pill .note-ask, .bar-pill .rich-box { min-width: 0; }
 @media (max-width: 560px) { .bar-trans #rec-label { display: none; } .bar-trans { padding: var(--espace-8) var(--espace-6); } .bar-sep { margin: 0; } }
 @media (max-width: 480px) { .note-agent .rich-select-label-text { display: none; } }
 
@@ -685,9 +684,8 @@ html.recording .note-avatar { animation: spin 14s linear infinite; }
 .msg.error { border-radius: var(--arrondi-10); }
 .msg.memo { border-radius: var(--arrondi-bouton); }
 .composer.bar-pill { width: 100%; margin-top: var(--espace-12); flex: 0 0 auto; }
-.composer.bar-pill input { flex: 1; border: none; background: none; box-shadow: none; outline: none; font: inherit; font-size: var(--taille-16); color: var(--ink); padding: 10px var(--espace-6); border-radius: 0; backdrop-filter: none; }
-.composer.bar-pill input:focus { box-shadow: none; border: none; }
-.composer.bar-pill input::placeholder { color: var(--texte-discret); }
+.composer.bar-pill .rich-box { flex: 1; font-size: var(--taille-16); padding: var(--espace-8) var(--espace-6); }
+.composer.bar-pill:has(.rich-box) { align-items: flex-end; }
 body.mode-listening #composer-mic { background: linear-gradient(135deg, var(--action-principale), var(--action-principale-survol)); color: var(--texte-sur-accent); border-color: transparent; }
 kbd { border-color: var(--line); color: var(--texte-accent); }
 .meeting-banner { border-radius: var(--arrondi-10); border-color: #ffe0d1; box-shadow: 0 8px 28px rgba(31, 24, 53, 0.05); padding: var(--espace-12) 18px; }
@@ -1016,7 +1014,6 @@ body.focus-on .focus-dot { display: block; }
 .view-switch .focus-dot { top: 3px; right: 5px; }
 .f-label { display: block; font-size: var(--taille-14); font-weight: 600; color: var(--ink); margin: 14px 0 var(--espace-6); }
 #focus-task, #focus-distractions { width: 100%; }
-#focus-task { resize: vertical; min-height: 3.2em; max-height: 240px; overflow-y: auto; }
 /* a task written on several lines keeps them (#410) */
 #focus-live-task, #focus-done-task, #focus-history .fh-top b { white-space: pre-line; overflow-wrap: anywhere; }
 .f-durations { display: flex; flex-wrap: wrap; gap: var(--espace-8); align-items: center; }
@@ -1888,8 +1885,7 @@ button.code-side-item { cursor: pointer; }
 .code-side-frame { flex: 1; min-height: 300px; width: 100%; background: var(--couleur-gris-0); border: 1px solid var(--line); border-radius: var(--arrondi-8); }
 .code-composer { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-12); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10); }
 .code-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
-.code-composer textarea { width: 100%; resize: vertical; font: inherit; font-size: var(--taille-16); color: var(--ink); background: none; border: 0; padding: 0; }
-.code-composer textarea:focus { outline: none; }
+.code-composer .rich-box { width: 100%; }
 .code-choices { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espace-8); }
 .code-choice { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; font-size: var(--taille-12); color: var(--muted); }
 .code-choice > .rich-select-container { width: auto; max-width: 220px; }
@@ -2286,3 +2282,33 @@ html:not(.left-closed):not([data-view="code"]) .workarea { padding-inline-start:
 .hi-skill { list-style: none; }
 .hi-preview { padding: var(--espace-8) var(--espace-12); }
 .hi-text { max-height: 16em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--taille-12); border: 1px solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8); }
+
+/* ===== The boxes written to an AI (rich-box.js) and its formatted answers ===== */
+.rich-box { min-width: 0; min-height: 1.5em; max-height: 13em; overflow-x: hidden; overflow-y: auto; overflow-wrap: anywhere; outline: none; font: inherit; line-height: 1.5; color: var(--ink); caret-color: var(--accent); cursor: text; }
+.rich-box > * { margin: 0; }
+.rich-box ul, .rich-box ol { padding-inline-start: var(--espace-24); }
+.rich-box h1, .rich-box h2, .rich-box h3 { line-height: 1.3; font-weight: var(--graisse-semi-gras); }
+.rich-box h1 { font-size: 1.3em; }
+.rich-box h2 { font-size: 1.15em; }
+.rich-box h3 { font-size: 1em; }
+.rich-box :is(em, i), .msg.user.md em { font-style: normal; text-decoration: underline; text-underline-offset: 2px; }
+.rich-box blockquote { padding-inline-start: var(--espace-12); border-inline-start: 3px solid var(--accent-2); }
+#focus-task { padding: var(--espace-8) var(--espace-12); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); background: var(--fond-surface); }
+#focus-task:focus { border-color: var(--accent); box-shadow: var(--ombre-anneau-focus); }
+.rich-box.is-empty { position: relative; }
+.rich-box.is-empty::before { content: attr(placeholder); position: absolute; inset-inline: 0; padding: inherit; padding-block: 0; color: var(--texte-discret); pointer-events: none; }
+.composer .rich-box.is-empty::before, .note-ask .rich-box.is-empty::before { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rich-improve[hidden] { display: none; }
+.rich-improve.busy { opacity: .5; animation: spin 2.4s linear infinite; }
+.code-composer .rich-improve { align-self: flex-start; }
+.msg.md { white-space: normal; overflow-wrap: anywhere; }
+.msg.md > * + :is(p, ul, ol, pre, blockquote, .md-table) { margin-top: var(--espace-8); }
+.msg.md > p { margin-bottom: 0; }
+.msg.md :is(h1, h2, h3, h4) { font-size: var(--taille-16); margin: var(--espace-12) 0 var(--espace-4); }
+.msg.md > :is(h1, h2, h3, h4):first-child { margin-top: 0; }
+.msg.md pre { overflow-x: auto; padding: var(--espace-12); border-radius: var(--arrondi-8); background: var(--fond-terminal); color: var(--couleur-gris-0); font-size: var(--taille-14); }
+.msg.md pre code { background: none; color: inherit; padding: 0; }
+.msg.md hr { border: 0; border-top: var(--trait-1) solid var(--line); margin: var(--espace-12) 0; }
+.md-table { overflow-x: auto; }
+.md-table table { border-collapse: collapse; }
+.md-table :is(th, td) { padding: var(--espace-4) var(--espace-8); border: var(--trait-1) solid var(--line); text-align: start; vertical-align: top; }
