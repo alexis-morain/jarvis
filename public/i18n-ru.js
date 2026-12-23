@@ -3267,3 +3267,17 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Appels à l'IA": "Вызовов ИИ",
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Под ответом «Что было отправлено» показывает, что прочитал ИИ, и сколько токенов отправлено, взято из кэша и получено.",
 });
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos запущен из образа диска или из временной копии: перетащите Nemos Desktop в «Программы» и откройте снова.",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos не может заменить приложение в его папке (недостаточно прав).",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "У этой версии нет подписи: установите её со страницы загрузки.",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "Подпись обновления недействительна: ничего не установлено.",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "В загруженном файле нет более новой версии Nemos: ничего не установлено.",
+  "Pas assez de place sur le disque pour la mise à jour.": "Недостаточно места на диске для обновления.",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "Идёт запись встречи: остановите её перед обновлением.",
+  "Une mise à jour est déjà en cours.": "Обновление уже выполняется.",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "Не удалось установить обновление: сохранена текущая версия.",
+  "Mise à jour installée : Nemos redémarre.": "Обновление установлено: Nemos перезапускается.",
+});

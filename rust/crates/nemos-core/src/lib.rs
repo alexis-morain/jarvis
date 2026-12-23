@@ -40,6 +40,7 @@ pub mod local_engine;
 pub mod local_files;
 pub mod local_shell;
 pub mod local_tools;
+pub mod mac_update;
 pub mod machine;
 pub mod mailer;
 pub mod mcp;

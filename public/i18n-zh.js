@@ -3267,3 +3267,17 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Appels à l'IA": "AI 调用次数",
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "在回答下方，“发送了什么”会显示 AI 读取的内容，以及发送、读取自缓存和接收的 token 数。",
 });
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos 正从磁盘映像或临时副本运行：请将 Nemos Desktop 拖到“应用程序”文件夹，然后重新打开。",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos 无法替换所在文件夹中的应用（权限不足）。",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "此版本没有签名：请从下载页面安装。",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "更新的签名无效：未安装任何内容。",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "下载的文件中没有更新版本的 Nemos：未安装任何内容。",
+  "Pas assez de place sur le disque pour la mise à jour.": "磁盘空间不足，无法更新。",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "正在录制会议：请先停止录制再更新。",
+  "Une mise à jour est déjà en cours.": "已有更新正在进行。",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "无法安装更新：保留当前版本。",
+  "Mise à jour installée : Nemos redémarre.": "更新已安装：Nemos 正在重新启动。",
+});

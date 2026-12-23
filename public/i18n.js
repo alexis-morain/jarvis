@@ -2521,6 +2521,17 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Jetons reçus": "Tokens received",
     "Appels à l'IA": "AI calls",
     "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Under an answer, “What was sent” shows what the AI read, and the tokens sent, read from cache and received.",
+    // macOS update (#651)
+    "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos is running from the disk image or a temporary copy: drag Nemos Desktop into Applications, then open it again.",
+    "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos cannot replace the app in its folder (not enough permissions).",
+    "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "This version has no signature: install it from the download page.",
+    "La signature de la mise à jour est invalide : rien n'a été installé.": "The update's signature is invalid: nothing was installed.",
+    "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "The downloaded file does not hold a newer version of Nemos: nothing was installed.",
+    "Pas assez de place sur le disque pour la mise à jour.": "Not enough disk space for the update.",
+    "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "A meeting is being recorded: stop it before updating.",
+    "Une mise à jour est déjà en cours.": "An update is already in progress.",
+    "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "The update could not be installed: the current version is kept.",
+    "Mise à jour installée : Nemos redémarre.": "Update installed: Nemos is restarting.",
   };
   // sentences with a variable part
   const RULES = [

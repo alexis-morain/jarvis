@@ -3267,3 +3267,17 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Appels à l'IA": "AI কল",
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "উত্তরের নিচে “কী পাঠানো হয়েছে” দেখায় AI কী পড়েছে, এবং কত টোকেন পাঠানো, ক্যাশ থেকে পড়া ও পাওয়া হয়েছে।",
 });
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos ডিস্ক ইমেজ বা একটি অস্থায়ী কপি থেকে চলছে: Nemos Desktop-কে Applications ফোল্ডারে টেনে আনুন, তারপর আবার খুলুন।",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos তার ফোল্ডারে থাকা অ্যাপটি প্রতিস্থাপন করতে পারছে না (যথেষ্ট অনুমতি নেই)।",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "এই সংস্করণে কোনো স্বাক্ষর নেই: ডাউনলোড পেজ থেকে ইনস্টল করুন।",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "আপডেটের স্বাক্ষরটি অবৈধ: কিছুই ইনস্টল করা হয়নি।",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "ডাউনলোড করা ফাইলে Nemos-এর কোনো নতুন সংস্করণ নেই: কিছুই ইনস্টল করা হয়নি।",
+  "Pas assez de place sur le disque pour la mise à jour.": "আপডেটের জন্য ডিস্কে যথেষ্ট জায়গা নেই।",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "একটি মিটিং রেকর্ড হচ্ছে: আপডেটের আগে রেকর্ডিং বন্ধ করুন।",
+  "Une mise à jour est déjà en cours.": "একটি আপডেট ইতিমধ্যে চলছে।",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "আপডেটটি ইনস্টল করা যায়নি: বর্তমান সংস্করণটিই রাখা হয়েছে।",
+  "Mise à jour installée : Nemos redémarre.": "আপডেট ইনস্টল হয়েছে: Nemos আবার চালু হচ্ছে।",
+});

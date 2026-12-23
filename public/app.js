@@ -2495,13 +2495,15 @@ function showUpdateCard(u) {
   $("update-notes-settings").textContent = notes;
   $("update-notes-settings-toggle").hidden = !notes;
   $("update-notes-settings-toggle").textContent = "Voir les nouveautés";
-  $("update-howto").hidden = !(u.platform === "darwin" || u.platform === "linux");
+  $("update-howto").hidden = !!(u.oneClick || u.blocker) || !(u.platform === "darwin" || u.platform === "linux");
   const buttonText = u.oneClick ? "Mettre à jour" : "Ouvrir la page de téléchargement";
   $("update-go").textContent = buttonText;
   $("update-install").textContent = buttonText;
   $("update-go").disabled = false;
   $("update-install").disabled = false;
-  $("update-msg").textContent = "";
+  // why a Mac cannot replace itself (#651)
+  $("update-msg").textContent = u.blocker || "";
+  $("update-msg-settings").textContent = u.blocker || "";
 }
 // Penpot (Navigation / Barre du haut): the chip sits before the round buttons. When the round buttons leave no room for it,
 // it moves to the left, beside ☰, and when even that is too tight it shrinks to its dot (the label stays for screen readers).
@@ -2588,7 +2590,7 @@ async function performUpdate() {
     u.oneClick = false;   // next click: the release page
     return;
   }
-  const msg2 = "L'installation s'ouvre : suis ses étapes, Nemos redémarre tout seul.";
+  const msg2 = u.platform === "darwin" ? "Mise à jour installée : Nemos redémarre." : "L'installation s'ouvre : suis ses étapes, Nemos redémarre tout seul.";
   $("update-msg").textContent = msg2;
   $("update-msg-settings").textContent = msg2;
 }
