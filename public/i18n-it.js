@@ -1511,7 +1511,7 @@ I18N_PACKS.it = {
     "Nemos n'arrive pas à utiliser le micro.": "Nemos non riesce a usare il microfono.",
     "Nemos n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré.": "Nemos non riesce a captare l'audio del computer. Viene registrato solo il tuo microfono.",
     "Nemos n'arrive pas à capter le son de l'ordinateur.": "Nemos non riesce a captare l'audio del computer.",
-    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien.": "macOS ti chiederà due autorizzazioni per Nemos: il microfono e la registrazione dello schermo. Accettale entrambe: lo schermo serve solo a sentire gli altri, Nemos non filma nulla.",
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'audio de l'ordinateur. Accepte les deux : elles servent seulement à entendre la réunion, Nemos ne filme rien.": "macOS ti chiederà due autorizzazioni per Nemos: il microfono e la registrazione dell'audio del computer. Accettale entrambe: servono solo a sentire la riunione, Nemos non filma nulla.",
     "Micro": "Microfono",
     "Son de l'ordinateur": "Audio del computer",
     "Nouvelle version de Nemos": "Nuova versione di Nemos",

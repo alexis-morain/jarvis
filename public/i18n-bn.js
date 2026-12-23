@@ -1480,7 +1480,7 @@ I18N_PACKS.bn = {
     "Nemos n'arrive pas à utiliser le micro.": "Nemos মাইক ব্যবহার করতে পারছে না।",
     "Nemos n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré.": "Nemos কম্পিউটারের শব্দ ধরতে পারছে না। শুধু তোমার মাইক রেকর্ড হচ্ছে।",
     "Nemos n'arrive pas à capter le son de l'ordinateur.": "Nemos কম্পিউটারের শব্দ ধরতে পারছে না।",
-    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Nemos ne filme rien.": "macOS তোমার কাছে Nemos-এর জন্য দুটি অনুমতি চাইবে: মাইক আর স্ক্রিন রেকর্ডিং। দুটোই মেনে নাও: স্ক্রিন শুধু অন্যদের শোনার জন্য, Nemos কিছুই ভিডিও করে না।",
+    "macOS va te demander deux autorisations pour Nemos : le micro, et l'enregistrement de l'audio de l'ordinateur. Accepte les deux : elles servent seulement à entendre la réunion, Nemos ne filme rien.": "macOS তোমার কাছে Nemos-এর জন্য দুটি অনুমতি চাইবে: মাইক আর কম্পিউটারের শব্দ রেকর্ড করা। দুটোই মেনে নাও: এগুলো শুধু মিটিং শোনার জন্য, Nemos কিছুই ভিডিও করে না।",
     "Micro": "মাইক",
     "Son de l'ordinateur": "কম্পিউটারের শব্দ",
     // new version available (issue #20)
