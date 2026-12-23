@@ -2332,6 +2332,14 @@ html:not([data-view="dialog"]) :is(.docs-panel, .plan-panel) { display: none; }
   .plan-panel:not(.pp-folded) { width: 180px; }
 }
 
+/* import from other assistants, and skills from GitHub */
+.hi-block { margin-top: var(--espace-20); }
+.hi-info { min-width: 0; overflow-wrap: anywhere; }
+.hi-scroll { max-height: 40vh; overflow: auto; }
+.hi-skill { list-style: none; }
+.hi-preview { padding: var(--espace-8) var(--espace-12); }
+.hi-text { max-height: 16em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--taille-12); border: 1px solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8); }
+
 /* app settings as sub-entries, the home's three bands, "Inspiré de" */
 .set-sub { display: flex; flex-direction: column; gap: var(--espace-2); margin-inline-start: var(--espace-24); }
 .set-nav .set-sub button { padding-block: var(--espace-4); }

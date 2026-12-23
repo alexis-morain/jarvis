@@ -202,7 +202,7 @@
     const turn = window.TurnUI.listen((step) => { wait.textContent = T(step); });   // each step as it starts (#520)
     let r;
     // a mission (#529) may take up to 2 minutes of actions plus the model's answers: wait longer than the Dialogue
-    const stop = AbortSignal.timeout(240000);
+    const stop = AbortSignal.timeout(20 * 60000);
     try { r = await (await fetch("/api/assistant/chat", { method: "POST", headers: H, signal: stop, body: JSON.stringify({ history, session, turn: turn.id, agentId: agentPicker ? agentPicker.value : "" }) })).json(); }
     catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
     turn.close();
@@ -225,7 +225,7 @@
     if (bubble) window.Cites.link(bubble, r.cites, openCite);
     if (bubble && r.sent) { const acts = el("div", "msg-acts"); acts.append(window.TurnUI.sentLink(r.sent)); bubble.append(acts); }
     if (r.draft) draftBox(window.Cites.unspoken(r.draft, r.cites));
-    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : c.kind === "guide" ? "C'est cliqué, montre-moi la suite." : "Réponds-moi avec le résultat de l'outil.")) });
+    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : c.kind === "guide" ? "C'est cliqué, montre-moi la suite." : c.kind === "acces" ? "C'est autorisé, continue." : "Réponds-moi avec le résultat de l'outil.")) });
     // what it keeps (#493): the window is outside content, so a memory is always a card
     for (const m of r.memorized || []) note(T("Retenu : " + m));
     for (const m of r.forgotten || []) note(T("Oublié : " + m));

@@ -654,6 +654,9 @@ pub fn extract(data_dir: &Path, raw: &str) -> Value {
                 proposal.insert("local".into(), json!(true));
                 proposal.insert("args".into(), Value::Object(clean));
             } else if let Some((server, tool)) = m {
+                if crate::mcp::first_yes(&server, &tool) {
+                    proposal.insert("remember".into(), json!(true));
+                }
                 let label = format!(
                     "{} · {}",
                     server.get("name").and_then(Value::as_str).unwrap_or(""),

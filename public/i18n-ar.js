@@ -3548,6 +3548,75 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^Le fichier n'a pas pu être fabriqué : (.+)$": "تعذر إنشاء الملف: $1",
   "^document « (.+) »$": "المستند «$1»",
 });
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.ar.strings, {
+  "Connexions d'IA": "اتصالات الذكاء الاصطناعي",
+  "Connecteurs (MCP)": "الموصلات (MCP)",
+  "Consigne coupée à 2 000 caractères.": "اقتُطعت التعليمات عند 2000 حرف.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "حدّد ما تريد نسخه إلى Nemos. لا تُعدَّل ملفات التطبيقات الأخرى، ولا يُستبدل شيء، ولا تُنقل تسجيلات الدخول بالاشتراك.",
+  "Coche au moins un élément.": "حدّد عنصرًا واحدًا على الأقل.",
+  "Importer depuis un autre assistant": "الاستيراد من مساعد آخر",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent وOpenClaw وOpenCode وGoose وCline: يمكن لـ Nemos استعادة اتصالاتها بالذكاء الاصطناعي ووكلائها ومهاراتها وموصلاتها.",
+  "Rien à importer sur cet ordinateur.": "لا يوجد ما يُستورد على هذا الحاسوب.",
+  "Trouvé sur cet ordinateur :": "عُثر على هذا الحاسوب على:",
+  "Voir ce que je peux importer": "اعرض ما يمكنني استيراده",
+  "Voir les skills du moment": "اعرض المهارات الرائجة",
+  "Inspiration": "إلهام",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "حتى 50 مهارة من أكثر مستودعات GitHub حصولًا على النجوم (النجوم تخص المستودع). لم يتحقق Nemos منها: اقرأ كلًا منها قبل تثبيتها. يُحتفظ بالنص فقط، ولا يُنزَّل أي برنامج نصي ولا يُنفَّذ.",
+  "Installer": "تثبيت",
+  "Installer ce skill": "ثبّت هذه المهارة",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "هذا هو النص الذي سيتبعه الذكاء الاصطناعي عند استخدام المهارة. مصدره طرف ثالث ولم يتحقق Nemos منه.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "جارٍ البحث في GitHub… (حتى دقيقة)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "تعذّر الوصول إلى GitHub. تحقّق من اتصالك ثم أعد المحاولة.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "يقيّد GitHub عمليات البحث. أعد المحاولة بعد ساعة.",
+  "GitHub n'a pas répondu comme prévu.": "لم يستجب GitHub كما هو متوقع.",
+  "Ce fichier est trop gros.": "هذا الملف كبير جدًا.",
+  "Ce fichier n'est pas du texte.": "هذا الملف ليس نصًا.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "لم يُعثر على أي مهارة في GitHub حاليًا.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "لم تعد هذه المهارة في القائمة: أعد تحميلها.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "تغيّر الملف منذ أن قرأته: اقرأه من جديد.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "هل تستخدم Hermes Agent أو OpenClaw؟ من الإعدادات > مجلد أدوات البرمجة، استعد اتصالاتها بالذكاء الاصطناعي ووكلاءها ومهاراتها وموصلاتها.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "الإعدادات > المهارات > إلهام يقترح مهارات رائجة على GitHub: اقرأها قبل تثبيتها.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.ar.strings, {
+  "Recherche sur cet ordinateur…": "جارٍ البحث في هذا الحاسوب…",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.ar.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "مللت من التأكيد؟ في الإعدادات > التحكم بالحاسوب، يتيح «الوصول الكامل» لـ Nemos التصرف دون سؤال: فعّله وأنت تعي ما يعنيه.",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "اطلب من Nemos «ابحث عن موسيقاي وانسخها إلى هذا المجلد»: يقترح تفعيل الطرفية والوصول إلى المجلد ثم يكمل المهمة.",
+  "Accès complet : ne plus rien demander": "وصول كامل: دون أي سؤال",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "الإجراءات والأوامر والملفات والخدمات المتصلة: كل شيء ينفَّذ فورًا.",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "الوصول الكامل مفعَّل: لا تأكيدات بعد الآن، إلا للأوامر المدمِّرة. يبقى زر «إيقاف» وسجل النشاط.",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "تنبيه: سيشغّل Nemos والوكلاء الأوامر ويعدّلون ملفاتك ويرسلون رسائل عبر خدماتك المتصلة دون سؤالك. قد تجعلهم صفحة أو رسالة أو مستند مفخخ يتصرفون بدلًا منك.",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "سيُفعَّل الطرفية وإدارة الملفات وتُضاف المجلدات المطلوبة تلقائيًا. تبقى بحاجة إلى تأكيد فقط الأوامر التي تدمّر قرصًا أو النظام أو مجلدك الشخصي.",
+  "Activer l'accès complet": "تفعيل الوصول الكامل",
+  "Accès complet : Nemos agit sans rien demander.": "وصول كامل: يتصرف Nemos دون سؤال.",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "خارج وضعي «المستقل» و«الوصول الكامل»، يُعاد دائمًا طلب تأكيد أي إجراء يُقترح بعد قراءة صفحة أو رسالة أو ملف.",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "تنبيه: قد تحتوي صفحة أو مستند على تعليمات مفخخة. يعاملها Nemos كنص عادي ولا يتبعها أبدًا. خارج وضعي «المستقل» و«الوصول الكامل» يطلب التأكيد دائمًا. لا تسمح إلا بالتطبيقات والمجلدات التي تحتاجها.",
+  "Nemos demande un accès": "يطلب Nemos إذن وصول",
+  "Autoriser": "السماح",
+  "Commande destructrice : vérifie bien avant de confirmer.": "أمر مدمِّر: تحقق جيدًا قبل التأكيد.",
+  "commande destructrice (disque, système ou dossier personnel)": "أمر مدمِّر (القرص أو النظام أو المجلد الشخصي)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "قراءة فقط: بعد هذه الموافقة لن يسألك Nemos مجددًا عن هذه الأداة (للتراجع: الإعدادات > الخدمات).",
+  "C'est autorisé, continue.": "تم السماح، تابع.",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«قراءة فقط» يعلنها الخادم. بعد قراءة صفحة أو ملف أو محتوى خارجي آخر، يطلب Nemos موافقتك مرة واحدة لكل أداة.",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "تفعيل الطرفية: سيتمكن Nemos من تشغيل أوامر على هذا الحاسوب.",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "تفعيل إدارة الملفات: سيتمكن Nemos من البحث عنها وإعادة تسميتها وترتيبها في المجلدات المسموحة.",
+  "Le contrôle de l'ordinateur sera activé.": "سيُفعَّل التحكم بالحاسوب.",
+  "Accès accordé.": "تم منح الإذن.",
+  "Accès accordé": "منح الإذن",
+  "Tâche en cours": "المهمة قيد التنفيذ",
+  "J'ai arrêté.": "توقفت.",
+  "J'ai besoin de ton accord pour continuer.": "أحتاج إلى موافقتك للمتابعة.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Donner accès à ce dossier : (.*)$": "منح الوصول إلى هذا المجلد: $1",
+  "^J'utilise (.*)…$": "أستخدم $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "أفكر في التالي (الخطوة $1)…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.ar.strings, {
   "Inspiré de": "مستوحى من",

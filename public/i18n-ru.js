@@ -3548,6 +3548,75 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^Le fichier n'a pas pu être fabriqué : (.+)$": "Не удалось создать файл: $1",
   "^document « (.+) »$": "документ «$1»",
 });
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.ru.strings, {
+  "Connexions d'IA": "Подключения ИИ",
+  "Connecteurs (MCP)": "Коннекторы (MCP)",
+  "Consigne coupée à 2 000 caractères.": "Инструкция обрезана до 2000 символов.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Отметь, что скопировать в Nemos. Файлы других приложений не изменяются, ничего не заменяется, а входы по подписке не переносятся.",
+  "Coche au moins un élément.": "Отметь хотя бы один элемент.",
+  "Importer depuis un autre assistant": "Импорт из другого ассистента",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos может перенести их подключения ИИ, агентов, навыки и коннекторы.",
+  "Rien à importer sur cet ordinateur.": "На этом компьютере нечего импортировать.",
+  "Trouvé sur cet ordinateur :": "Найдено на этом компьютере:",
+  "Voir ce que je peux importer": "Показать, что можно импортировать",
+  "Voir les skills du moment": "Показать популярные навыки",
+  "Inspiration": "Вдохновение",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "До 50 навыков из самых популярных репозиториев GitHub (звёзды относятся к репозиторию). Nemos их не проверял: прочитай каждый перед установкой. Сохраняется только текст, скрипты не скачиваются и не запускаются.",
+  "Installer": "Установить",
+  "Installer ce skill": "Установить этот навык",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "Этому тексту будет следовать ИИ, применяя навык. Он от стороннего автора, Nemos его не проверял.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "Поиск на GitHub… (до минуты)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "Не удаётся подключиться к GitHub. Проверь соединение и попробуй снова.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub ограничивает поиск. Попробуй через час.",
+  "GitHub n'a pas répondu comme prévu.": "GitHub ответил не так, как ожидалось.",
+  "Ce fichier est trop gros.": "Этот файл слишком большой.",
+  "Ce fichier n'est pas du texte.": "Этот файл не текстовый.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "Пока на GitHub навыков не найдено.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "Этого навыка больше нет в списке: обнови список.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "Файл изменился после того, как ты его прочитал: прочитай снова.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Пользуешься Hermes Agent или OpenClaw? В Настройки > Папка инструментов кода перенеси их подключения ИИ, агентов, навыки и коннекторы.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Настройки > Навыки > Вдохновение предлагает популярные навыки с GitHub: прочитай их перед установкой.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.ru.strings, {
+  "Recherche sur cet ordinateur…": "Поиск на этом компьютере…",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.ru.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "Надоело подтверждать? В «Настройки > Управление компьютером» режим «Полный доступ» позволяет Nemos действовать без вопросов: включайте осознанно.",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Попросите Nemos «найди мою музыку и скопируй в эту папку»: он предложит включить терминал и доступ к папке, а затем доведёт дело до конца.",
+  "Accès complet : ne plus rien demander": "Полный доступ: ничего не спрашивать",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "Действия, команды, файлы и подключённые сервисы: всё выполняется сразу.",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "Полный доступ включён: подтверждений нет, кроме разрушительных команд. Кнопка «Стоп» и журнал действий остаются.",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "Внимание: Nemos и агенты будут запускать команды, менять ваши файлы и отправлять сообщения через подключённые сервисы без вопросов. Вредоносная страница, письмо или документ смогут заставить их действовать за вас.",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "Терминал и управление файлами будут включены, а нужные папки добавятся сами. Подтверждаются только команды, уничтожающие диск, систему или вашу домашнюю папку.",
+  "Activer l'accès complet": "Включить полный доступ",
+  "Accès complet : Nemos agit sans rien demander.": "Полный доступ: Nemos действует без вопросов.",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "Вне режимов «Автономный» и «Полный доступ» действие, предложенное после чтения страницы, письма или файла, всегда требует подтверждения.",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Внимание: страница или документ могут содержать ловушки-инструкции. Nemos считает их простым текстом и не выполняет. Вне режимов «Автономный» и «Полный доступ» он всегда просит подтверждения. Разрешайте только нужные программы и папки.",
+  "Nemos demande un accès": "Nemos запрашивает доступ",
+  "Autoriser": "Разрешить",
+  "Commande destructrice : vérifie bien avant de confirmer.": "Разрушительная команда: внимательно проверьте перед подтверждением.",
+  "commande destructrice (disque, système ou dossier personnel)": "разрушительная команда (диск, система или домашняя папка)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "Только чтение: после этого «да» Nemos больше не спросит об этом инструменте (отменить: Настройки > Сервисы).",
+  "C'est autorisé, continue.": "Разрешено, продолжай.",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«Только чтение» заявлено сервером. После чтения страницы, файла или другого внешнего содержимого Nemos спрашивает согласие лишь раз для каждого инструмента.",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "Включить терминал: Nemos сможет запускать команды на этом компьютере.",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "Включить управление файлами: Nemos сможет искать, переименовывать и раскладывать файлы в разрешённых папках.",
+  "Le contrôle de l'ordinateur sera activé.": "Управление компьютером будет включено.",
+  "Accès accordé.": "Доступ разрешён.",
+  "Accès accordé": "Доступ разрешён",
+  "Tâche en cours": "Выполняется задача",
+  "J'ai arrêté.": "Я остановился.",
+  "J'ai besoin de ton accord pour continuer.": "Чтобы продолжить, нужно ваше согласие.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Donner accès à ce dossier : (.*)$": "Открыть доступ к папке: $1",
+  "^J'utilise (.*)…$": "Использую $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "Обдумываю дальше (шаг $1)…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.ru.strings, {
   "Inspiré de": "По мотивам",

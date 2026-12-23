@@ -3548,6 +3548,75 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^Le fichier n'a pas pu être fabriqué : (.+)$": "फ़ाइल नहीं बनाई जा सकी: $1",
   "^document « (.+) »$": "दस्तावेज़ “$1”",
 });
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.hi.strings, {
+  "Connexions d'IA": "AI कनेक्शन",
+  "Connecteurs (MCP)": "कनेक्टर (MCP)",
+  "Consigne coupée à 2 000 caractères.": "निर्देश 2,000 अक्षरों पर काटे गए।",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "जो Nemos में कॉपी करना है उसे चुनें। दूसरे ऐप की फ़ाइलें नहीं बदलतीं, कुछ भी बदला नहीं जाता और सदस्यता वाले साइन-इन नहीं लिए जाते।",
+  "Coche au moins un élément.": "कम से कम एक चीज़ चुनें।",
+  "Importer depuis un autre assistant": "किसी दूसरे सहायक से आयात करें",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos उनके AI कनेक्शन, एजेंट, स्किल और कनेक्टर ले सकता है।",
+  "Rien à importer sur cet ordinateur.": "इस कंप्यूटर पर आयात करने को कुछ नहीं है।",
+  "Trouvé sur cet ordinateur :": "इस कंप्यूटर पर मिला:",
+  "Voir ce que je peux importer": "देखें कि क्या आयात कर सकता हूँ",
+  "Voir les skills du moment": "इस समय के स्किल देखें",
+  "Inspiration": "प्रेरणा",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "सबसे ज़्यादा स्टार वाले GitHub रिपॉज़िटरी से 50 तक स्किल (स्टार रिपॉज़िटरी के हैं)। Nemos ने इन्हें जाँचा नहीं है: इंस्टॉल करने से पहले हर एक पढ़ें। सिर्फ़ टेक्स्ट रखा जाता है, कोई स्क्रिप्ट डाउनलोड या चलाई नहीं जाती।",
+  "Installer": "इंस्टॉल करें",
+  "Installer ce skill": "यह स्किल इंस्टॉल करें",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI इस स्किल का उपयोग करते समय इसी टेक्स्ट का पालन करेगा। यह किसी तीसरे पक्ष का है, Nemos ने इसे जाँचा नहीं है।",
+  "Recherche sur GitHub… (jusqu'à une minute)": "GitHub पर खोज… (एक मिनट तक)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub से संपर्क नहीं हो पा रहा। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub खोज सीमित कर रहा है। एक घंटे बाद फिर कोशिश करें।",
+  "GitHub n'a pas répondu comme prévu.": "GitHub ने अपेक्षा के अनुसार जवाब नहीं दिया।",
+  "Ce fichier est trop gros.": "यह फ़ाइल बहुत बड़ी है।",
+  "Ce fichier n'est pas du texte.": "यह फ़ाइल टेक्स्ट नहीं है।",
+  "Aucun skill trouvé sur GitHub pour le moment.": "अभी GitHub पर कोई स्किल नहीं मिला।",
+  "Ce skill n'est plus dans la liste : recharge-la.": "यह स्किल अब सूची में नहीं है: सूची फिर लोड करें।",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "पढ़ने के बाद फ़ाइल बदल गई है: फिर से पढ़ें।",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent या OpenClaw इस्तेमाल करते हैं? सेटिंग्स > कोड टूल फ़ोल्डर में उनके AI कनेक्शन, एजेंट, स्किल और कनेक्टर ले आएँ।",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "सेटिंग्स > स्किल > प्रेरणा में GitHub के लोकप्रिय स्किल हैं: इंस्टॉल करने से पहले पढ़ें।",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.hi.strings, {
+  "Recherche sur cet ordinateur…": "इस कंप्यूटर में खोज…",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.hi.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "बार-बार पुष्टि से थक गए? सेटिंग्स > कंप्यूटर नियंत्रण में «पूर्ण पहुँच» से Nemos बिना पूछे काम करता है: सोच-समझकर चालू करें।",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Nemos से कहें «मेरा संगीत ढूँढो और इस फ़ोल्डर में कॉपी करो»: वह टर्मिनल और फ़ोल्डर की पहुँच चालू करने का प्रस्ताव देता है, फिर काम पूरा करता है।",
+  "Accès complet : ne plus rien demander": "पूर्ण पहुँच: कुछ न पूछें",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "क्रियाएँ, कमांड, फ़ाइलें और जुड़ी सेवाएँ: सब तुरंत चलता है।",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "पूर्ण पहुँच चालू: विनाशकारी कमांड को छोड़कर कोई पुष्टि नहीं। «रोकें» बटन और गतिविधि लॉग मौजूद हैं।",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "सावधान: Nemos और एजेंट बिना पूछे कमांड चलाएँगे, आपकी फ़ाइलें बदलेंगे और जुड़ी सेवाओं से संदेश भेजेंगे। कोई जाल वाला वेब पेज, ईमेल या दस्तावेज़ उनसे आपकी जगह काम करा सकता है।",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "टर्मिनल और फ़ाइल प्रबंधन चालू होंगे, और माँगे गए फ़ोल्डर अपने-आप जुड़ेंगे। केवल डिस्क, सिस्टम या आपके होम फ़ोल्डर को नष्ट करने वाले कमांड की पुष्टि होगी।",
+  "Activer l'accès complet": "पूर्ण पहुँच चालू करें",
+  "Accès complet : Nemos agit sans rien demander.": "पूर्ण पहुँच: Nemos बिना पूछे काम करता है।",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "«स्वायत्त» और «पूर्ण पहुँच» मोड के बाहर, वेब पेज, ईमेल या फ़ाइल पढ़ने के बाद प्रस्तावित क्रिया हमेशा दोबारा पूछी जाती है।",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "सावधान: वेब पेज या दस्तावेज़ में जाल वाले निर्देश हो सकते हैं। Nemos उन्हें साधारण पाठ मानता है और कभी नहीं मानता। «स्वायत्त» और «पूर्ण पहुँच» मोड के बाहर वह हमेशा दोबारा पुष्टि माँगता है। केवल ज़रूरी ऐप और फ़ोल्डर की अनुमति दें।",
+  "Nemos demande un accès": "Nemos पहुँच माँग रहा है",
+  "Autoriser": "अनुमति दें",
+  "Commande destructrice : vérifie bien avant de confirmer.": "विनाशकारी कमांड: पुष्टि से पहले ध्यान से जाँचें।",
+  "commande destructrice (disque, système ou dossier personnel)": "विनाशकारी कमांड (डिस्क, सिस्टम या होम फ़ोल्डर)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "केवल पढ़ना: इस «हाँ» के बाद Nemos इस टूल के लिए दोबारा नहीं पूछेगा (वापस लेने के लिए सेटिंग्स > सेवाएँ)।",
+  "C'est autorisé, continue.": "अनुमति दे दी, आगे बढ़ो।",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«केवल पढ़ना» सर्वर घोषित करता है। वेब पेज, फ़ाइल या अन्य बाहरी सामग्री पढ़ने के बाद Nemos हर टूल के लिए केवल एक बार अनुमति माँगता है।",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "टर्मिनल चालू करें: Nemos इस कंप्यूटर पर कमांड चला सकेगा।",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "फ़ाइल प्रबंधन चालू करें: Nemos अनुमत फ़ोल्डरों में फ़ाइलें खोज, नाम बदल और सहेज सकेगा।",
+  "Le contrôle de l'ordinateur sera activé.": "कंप्यूटर नियंत्रण चालू होगा।",
+  "Accès accordé.": "पहुँच दे दी गई।",
+  "Accès accordé": "पहुँच दी गई",
+  "Tâche en cours": "काम जारी है",
+  "J'ai arrêté.": "मैंने रोक दिया।",
+  "J'ai besoin de ton accord pour continuer.": "आगे बढ़ने के लिए मुझे आपकी अनुमति चाहिए।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Donner accès à ce dossier : (.*)$": "इस फ़ोल्डर की पहुँच दें: $1",
+  "^J'utilise (.*)…$": "$1 का उपयोग जारी…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "आगे सोच रहा हूँ (चरण $1)…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.hi.strings, {
   "Inspiré de": "प्रेरणा स्रोत",

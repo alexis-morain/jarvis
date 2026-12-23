@@ -3422,6 +3422,75 @@ Object.assign(I18N_PACKS.it.rules, {
   "^Le fichier n'a pas pu être fabriqué : (.+)$": "Impossibile creare il file: $1",
   "^document « (.+) »$": "documento «$1»",
 });
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.it.strings, {
+  "Connexions d'IA": "Connessioni IA",
+  "Connecteurs (MCP)": "Connettori (MCP)",
+  "Consigne coupée à 2 000 caractères.": "Istruzioni tagliate a 2.000 caratteri.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Spunta ciò che vuoi copiare in Nemos. I file delle altre app non vengono modificati, nulla viene sostituito e gli accessi in abbonamento non vengono ripresi.",
+  "Coche au moins un élément.": "Spunta almeno un elemento.",
+  "Importer depuis un autre assistant": "Importa da un altro assistente",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos può riprendere le loro connessioni IA, agenti, skill e connettori.",
+  "Rien à importer sur cet ordinateur.": "Niente da importare su questo computer.",
+  "Trouvé sur cet ordinateur :": "Trovato su questo computer:",
+  "Voir ce que je peux importer": "Vedi cosa posso importare",
+  "Voir les skills du moment": "Vedi le skill del momento",
+  "Inspiration": "Ispirazione",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "Fino a 50 skill dai repository GitHub con più stelle (le stelle sono del repository). Nemos non le ha verificate: leggile prima di installarle. Si conserva solo il testo, nessuno script viene scaricato o eseguito.",
+  "Installer": "Installa",
+  "Installer ce skill": "Installa questa skill",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "Questo è il testo che l'IA seguirà quando userà la skill. Viene da terzi, Nemos non l'ha verificato.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "Ricerca su GitHub… (fino a un minuto)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "Impossibile raggiungere GitHub. Controlla la connessione e riprova.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub sta limitando le ricerche. Riprova tra un'ora.",
+  "GitHub n'a pas répondu comme prévu.": "GitHub non ha risposto come previsto.",
+  "Ce fichier est trop gros.": "Questo file è troppo grande.",
+  "Ce fichier n'est pas du texte.": "Questo file non è di testo.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "Per ora nessuna skill trovata su GitHub.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "Questa skill non è più nell'elenco: ricaricalo.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "Il file è cambiato da quando l'hai letto: rileggilo.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Usi Hermes Agent o OpenClaw? In Impostazioni > Cartella degli strumenti di codice, riprendi le loro connessioni IA, agenti, skill e connettori.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Impostazioni > Skill > Ispirazione propone skill popolari di GitHub: leggile prima di installarle.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.it.strings, {
+  "Recherche sur cet ordinateur…": "Ricerca su questo computer…",
+});
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.it.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "Stanco di confermare? In Impostazioni > Controllo del computer, «Accesso completo» lascia agire Nemos senza chiedere: attivalo consapevolmente.",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Chiedi a Nemos «trova la mia musica e copiala in questa cartella»: propone di attivare il terminale e l'accesso alla cartella, poi porta a termine.",
+  "Accès complet : ne plus rien demander": "Accesso completo: non chiedere più nulla",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "Azioni, comandi, file e servizi collegati: tutto parte subito.",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "Accesso completo attivo: nessuna conferma, salvo per un comando distruttivo. Il pulsante «Ferma» e il registro attività restano.",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "Attenzione: Nemos e gli agenti eseguiranno comandi, modificheranno i tuoi file e invieranno messaggi con i servizi collegati senza chiedere. Una pagina, un'email o un documento trappola potrebbe farli agire al posto tuo.",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "Terminale e gestione dei file saranno attivati e le cartelle richieste aggiunte d'ufficio. Restano da confermare solo i comandi che distruggono un disco, il sistema o la tua cartella personale.",
+  "Activer l'accès complet": "Attiva l'accesso completo",
+  "Accès complet : Nemos agit sans rien demander.": "Accesso completo: Nemos agisce senza chiedere.",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "Fuori dalle modalità «Autonomo» e «Accesso completo», un'azione proposta dopo aver letto una pagina, un'email o un file viene sempre richiesta di nuovo.",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Attenzione: una pagina o un documento può contenere istruzioni trappola. Nemos le tratta come semplice testo e non le segue mai. Fuori dalle modalità «Autonomo» e «Accesso completo», chiede sempre di nuovo conferma. Autorizza solo le app e le cartelle necessarie.",
+  "Nemos demande un accès": "Nemos chiede un accesso",
+  "Autoriser": "Autorizza",
+  "Commande destructrice : vérifie bien avant de confirmer.": "Comando distruttivo: controlla bene prima di confermare.",
+  "commande destructrice (disque, système ou dossier personnel)": "comando distruttivo (disco, sistema o cartella personale)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "Sola lettura: dopo questo «sì», Nemos non te lo chiederà più per questo strumento (Impostazioni > Servizi per annullare).",
+  "C'est autorisé, continue.": "Autorizzato, continua.",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«Sola lettura» è dichiarato dal server. Dopo aver letto una pagina, un file o altro contenuto esterno, Nemos chiede il consenso una sola volta per strumento.",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "Attiva il terminale: Nemos potrà eseguire righe di comando su questo computer.",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "Attiva la gestione dei file: Nemos potrà cercarli, rinominarli e riordinarli nelle cartelle autorizzate.",
+  "Le contrôle de l'ordinateur sera activé.": "Il controllo del computer sarà attivato.",
+  "Accès accordé.": "Accesso concesso.",
+  "Accès accordé": "Accesso concesso",
+  "Tâche en cours": "Attività in corso",
+  "J'ai arrêté.": "Mi sono fermato.",
+  "J'ai besoin de ton accord pour continuer.": "Mi serve il tuo consenso per continuare.",
+});
+Object.assign(I18N_PACKS.it.rules, {
+  "^Donner accès à ce dossier : (.*)$": "Dare accesso a questa cartella: $1",
+  "^J'utilise (.*)…$": "Uso $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "Penso al seguito (passo $1)…",
+});
 // app settings, models by kind of AI, home bands
 Object.assign(I18N_PACKS.it.strings, {
   "Inspiré de": "Ispirato a",

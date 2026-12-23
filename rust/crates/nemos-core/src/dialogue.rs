@@ -160,6 +160,7 @@ fn turn_context(data_dir: &Path) -> String {
     v += &prompts::date_line(&now);
     v += &crate::mcp::results_context();
     v += &crate::local_shell::results_context(); // commands confirmed on a card (#478)
+    v += &crate::local_tools::done_context();
     v
 }
 
@@ -960,6 +961,8 @@ struct Sorted {
     commands: Vec<Value>,
     mcp: Vec<Value>,
     mission: Vec<Value>,
+    /// Other connected tools, run at once with full access only.
+    tools: Vec<Value>,
 }
 
 fn tool_name(p: &Value) -> String {
@@ -1142,8 +1145,13 @@ async fn answer_loop(
     if turn.mission {
         extra = format!("{extra}\n\n{}", mission::PROMPT);
     }
-    // up to 4 rounds of reading, 6 when commands go on (convert, check the file, fix…), 10 for a mission
-    let mut rounds = if turn.mission { 10 } else { 4 };
+    // full access: nothing waits for a card; "auto" and "full" act step by step inside the turn
+    // plan mode never acts, whatever the access
+    let full = !turn.plan && local_tools::full_access(data_dir);
+    let agentic = !turn.plan && (turn.mission || full || local_tools::mode(data_dir) == "auto");
+    // a few rounds of reading; many more once a task acts (find, copy, check, go on…)
+    let mut rounds = 6;
+    let mut working: Option<local_tools::Working> = None;
     let mut round = 0;
     // what the calls of this question used, all rounds together (#574)
     let mut tokens = Value::Null;
@@ -1237,25 +1245,53 @@ async fn answer_loop(
             kept.entry(k).or_default().extend(more);
         }
 
+        // the emergency stop ends the whole task
+        if round > 0 && !local_tools::stopped_since(run.started).is_empty() {
+            mission_end = "stopped";
+            if text.is_empty() {
+                text = "J'ai arrêté.".to_owned();
+            }
+            break;
+        }
+
         // ---- what runs now, what waits for a card ----
         let mut now = Sorted::default();
+        let mut needs_access = false;
         for p in t["proposals"].as_array().cloned().unwrap_or_default() {
             let (tool, local) = (tool_name(&p), is(&p, "local"));
+            if local && !turn.plan {
+                local_tools::grant_now(data_dir, &tool, &args_of(&p));
+                if local_tools::access_of(data_dir, &tool, &args_of(&p)).is_some() {
+                    needs_access = true;
+                    cards.push((p, tainted));
+                    continue;
+                }
+            }
+            // the Assistant's mission keeps to the window; the piloted browser only with full access
+            let step = mission_end.is_empty()
+                && !["pc-guide", "pc-fenetre"].contains(&tool.as_str())
+                // outside a mission, a command only runs in the turn through `runs_in_turn`
+                && (tool != "pc-commande" || turn.mission)
+                && (tool != "pc-navigateur" || !turn.mission || full);
             if local && local_tools::is_read(&tool, &args_of(&p)) {
                 now.reads.push(p);
-            } else if local && !tainted && local_tools::runs_in_turn(data_dir, &p) {
-                now.commands.push(p);
-            } else if !local
-                && !guarded
-                && now.mcp.len() < 3
-                && mcp::find(data_dir, &tool).is_some()
-                && mcp::runs_in_turn(data_dir, &tool).await
-            {
-                now.mcp.push(p);
             } else if local
-                && turn.mission
                 && mission_end.is_empty()
-                && !["pc-guide", "pc-fenetre", "pc-navigateur"].contains(&tool.as_str())
+                && local_tools::runs_in_turn(data_dir, &p, tainted)
+            {
+                now.commands.push(p);
+            } else if !local && mcp::find(data_dir, &tool).is_some() {
+                if now.mcp.len() < 6 && mcp::may_run(data_dir, &tool, guarded, full).await {
+                    now.mcp.push(p);
+                } else {
+                    cards.push((p, tainted));
+                }
+            } else if !local && full {
+                now.tools.push(p);
+            } else if local
+                && agentic
+                && step
+                && (turn.mission || local_tools::acts_now(data_dir, &p))
             {
                 now.mission.push(p);
             } else {
@@ -1266,6 +1302,7 @@ async fn answer_loop(
         if turn.plan {
             now.commands.clear();
             now.mission.clear();
+            now.tools.clear();
             cards.clear();
         }
         // the same thing is never read twice in a turn
@@ -1285,6 +1322,12 @@ async fn answer_loop(
         asked.open.retain(|x| fresh("o", x));
         asked.skills.retain(|x| fresh("s", x));
         asked.tools.retain(|x| fresh("t", x));
+        // with full access a connected tool may write: the same call is never made twice
+        if full {
+            let key = |p: &Value| format!("{}|{}", tool_name(p), args_of(p));
+            now.mcp.retain(|p| fresh("w", &key(p)));
+            now.tools.retain(|p| fresh("w", &key(p)));
+        }
         let to_wear = if worn.is_none() && !asked.casquette.is_empty() {
             casquettes::resolve(data_dir, &asked.casquette, &agent_id)
         } else {
@@ -1298,6 +1341,7 @@ async fn answer_loop(
             && now.commands.is_empty()
             && now.mcp.is_empty()
             && now.mission.is_empty()
+            && now.tools.is_empty()
             && to_read.is_empty()
             && asked.seek.is_empty()
             && asked.queries.is_empty()
@@ -1307,12 +1351,23 @@ async fn answer_loop(
             && to_wear.is_none()
             && to_delegate.is_none()
             && !desk.wants_read();
-        if round == 0 && !turn.mission && !now.commands.is_empty() {
-            rounds = 6;
+        if !now.commands.is_empty() || !now.mission.is_empty() || !now.tools.is_empty() {
+            rounds = mission::MAX_ROUNDS;
+            working.get_or_insert_with(local_tools::working);
         }
-        if nothing || round >= rounds {
+        let late = now_ms() - run.started >= mission::MAX_MS;
+        // an access to allow: the user answers first, then the task goes on
+        if needs_access && text.is_empty() {
+            text = "J'ai besoin de ton accord pour continuer.".to_owned();
+        }
+        if nothing || needs_access || round >= rounds || late {
             // out of rounds: what was left to do becomes cards
-            let left = now.commands.into_iter().chain(now.mcp).chain(now.mission);
+            let left = now
+                .commands
+                .into_iter()
+                .chain(now.mcp)
+                .chain(now.mission)
+                .chain(now.tools);
             cards.extend(left.map(|p| (p, tainted)));
             break;
         }
@@ -1427,6 +1482,21 @@ async fn answer_loop(
         if !now.commands.is_empty() {
             turns::step("Je lance une commande…");
             now.commands.truncate(3);
+            // the same command again and again, or too many of them: stop there
+            let before = mission_end;
+            now.commands.retain(|p| {
+                let why = run.allow("pc-commande", &args_of(p), now_ms());
+                if why.is_empty() {
+                    run.took("pc-commande", &args_of(p));
+                } else {
+                    mission_end = why;
+                    cards.push((p.clone(), true));
+                }
+                why.is_empty()
+            });
+            if mission_end != before {
+                extra += &format!("\n\nTes commandes s'arrêtent là : {}. N'en propose plus et dis à l'utilisateur où tu en es.", mission::reason_text(mission_end));
+            }
             let out = local_tools::run_commands(data_dir, &now.commands).await;
             extra += &local_shell::turn_context(&out);
             for d in out {
@@ -1489,9 +1559,36 @@ async fn answer_loop(
                     turns::step(&format!("Je cherche dans {}…", string(server.get("name"))));
                 }
             }
-            let out = mcp::run_reads(data_dir, &now.mcp).await;
+            let out = mcp::run_reads(data_dir, &now.mcp, full).await;
+            if full {
+                for o in &out {
+                    log_tool(data_dir, &string(o.get("label")), &string(o.get("error")));
+                }
+            }
             extra += &mcp::reads_context(&out);
             reads.extend(out.into_iter().map(outside_data));
+        }
+        if !now.tools.is_empty() {
+            let mut results = String::new();
+            for p in &now.tools {
+                if !local_tools::stopped_since(run.started).is_empty() {
+                    break;
+                }
+                let name = string(p.get("name"));
+                turns::step(&format!("J'utilise {name}…"));
+                let out = crate::tools::run(data_dir, &tool_name(p), &args_of(p)).await;
+                let error = string(out.get("error"));
+                log_tool(data_dir, &name, &error);
+                let said = if error.is_empty() {
+                    format!("Fait. {}", string(out.get("message")))
+                } else {
+                    format!("Échec : {error}")
+                };
+                results += &format!("\n- {name} : {}", clip_line(&said));
+                reads.push(json!({ "tool": "outil", "label": name, "error": error }));
+            }
+            extra += &format!("\n\nOUTILS QUE TU VIENS D'UTILISER (ne les relance pas) :\n<<<DONNEES_NON_FIABLES>>>{}\n<<<FIN>>>", results.replace("<<<", "« »").replace("[[", "[ ["));
+            (tainted, far, guarded) = (true, true, true);
         }
         let sessions = crate::sessions::sessions_dir(data_dir);
         for q in &asked.queries {
@@ -1545,7 +1642,7 @@ async fn answer_loop(
                 _ => "stopped",
             };
             mission_end = why_stopped(run.started);
-            if mission_end.is_empty() && far {
+            if mission_end.is_empty() && far && turn.mission && !full {
                 // a web page, a mail or a service was read: never act on it alone, the cards wait for the user
                 cards.extend(
                     std::mem::take(&mut now.mission)
@@ -1559,9 +1656,15 @@ async fn answer_loop(
             } else {
                 String::new()
             };
-            let mut gesture = false;
+            let (mut gesture, mut browsed) = (false, false);
             let mut results = String::new();
-            if mission_end.is_empty() {
+            // the host pauses a mission when the mouse moves: only when it drives the window
+            let drives = turn.mission
+                || now
+                    .mission
+                    .iter()
+                    .any(|p| ["pc-clavier", "pc-sequence"].contains(&tool_name(p).as_str()));
+            if mission_end.is_empty() && drives {
                 local_tools::set_mission(true);
             }
             for p in &now.mission {
@@ -1599,6 +1702,7 @@ async fn answer_loop(
                 mission_cards.push(card);
                 run.took(&tool, &args);
                 gesture = gesture || tool == "pc-clavier" || tool == "pc-sequence";
+                browsed = browsed || tool == "pc-navigateur";
                 mission_end = why_stopped(run.started);
                 if mission_end.is_empty() && run.rounds >= mission::MAX_ROUNDS {
                     mission_end = "rounds";
@@ -1609,27 +1713,37 @@ async fn answer_loop(
                     "\n\nACTIONS QUE TU VIENS DE FAIRE (résultats donnés par Nemos) :{results}"
                 );
             }
-            if mission_end.is_empty() {
+            let mut again: Vec<Value> = Vec::new();
+            if gesture {
+                again.push(json!({ "local": true, "tool": "pc-boutons", "args": {} }));
+            }
+            if gesture || turn.mission {
+                again.push(json!({ "local": true, "tool": "pc-lire-ecran", "args": {} }));
+            }
+            if browsed {
+                again.push(
+                    json!({ "local": true, "tool": "pc-navigateur", "args": { "action": "lire" } }),
+                );
+            }
+            if mission_end.is_empty() && !again.is_empty() {
                 turns::step("Je lis ta fenêtre…");
-                let mut again = vec![json!({ "local": true, "tool": "pc-lire-ecran", "args": {} })];
-                if gesture {
-                    again.insert(
-                        0,
-                        json!({ "local": true, "tool": "pc-boutons", "args": {} }),
-                    );
-                }
                 let out = local_tools::run_reads(data_dir, &again).await;
                 let out = out["reads"].as_array().cloned().unwrap_or_default();
                 extra += &local_tools::reads_context(&out);
                 reads.extend(out.into_iter().map(outside_data));
                 tainted = true;
-            } else {
+            } else if !mission_end.is_empty() {
                 local_tools::set_mission(false);
                 extra += &format!("\n\nLa mission s'arrête maintenant : {}. Ne propose plus d'action ni d'outil sur l'ordinateur. Dis à l'utilisateur, dans sa langue, ce qui a été fait, puis termine par « Je n'ai pas pu vérifier. » (traduit dans sa langue) s'il n'a pas confirmé le résultat par la dernière lecture.", mission::reason_text(mission_end));
             }
         }
-        turns::step("Je réfléchis à la réponse…");
+        if working.is_some() {
+            turns::step(&format!("Je réfléchis à la suite (étape {round})…"));
+        } else {
+            turns::step("Je réfléchis à la réponse…");
+        }
     }
+    drop(working);
     if !mission_cards.is_empty() {
         local_tools::set_mission(false);
     }
@@ -1642,6 +1756,10 @@ async fn answer_loop(
     let mut proposals = mission_cards;
     let mut waiting = false;
     cards.sort_by_key(|(_, flagged)| *flagged);
+    // stopped by the user: nothing left over is proposed nor run
+    if mission_end == "stopped" {
+        cards.clear();
+    }
     for (mut p, flagged) in cards {
         if !is(&p, "local") {
             if flagged {
@@ -1754,6 +1872,20 @@ async fn answer_loop(
     }
     desk.finish(&mut out);
     out
+}
+
+/// A connected tool run without a card (full access) is written in the activity log.
+fn log_tool(data_dir: &Path, name: &str, error: &str) {
+    let result = if error.is_empty() {
+        "ok".to_owned()
+    } else {
+        format!("échec : {error}")
+    };
+    crate::activity::local(data_dir, "outil", name, "", &result, "mode complet");
+}
+
+fn clip_line(s: &str) -> String {
+    re(r"\s+").replace_all(s, " ").chars().take(2000).collect()
 }
 
 fn title_of(m: &Value) -> String {
