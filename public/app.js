@@ -200,7 +200,7 @@ const nodeOf = new WeakMap(), sentOf = new WeakMap();   // message -> its bubble
 function addMsg(role, text, container = logEl, via, agent, m = null) {
   const div = document.createElement("div");
   div.className = "msg " + role;
-  div.textContent = text;
+  if (role === "assistant" || role === "user") { div.classList.add("md"); div.innerHTML = answerHtml(text); } else div.textContent = text;
   const cites = m && m.cites;
   if (role === "assistant") window.Cites.link(div, cites, (id, t) => window.openCite(id, t));
   if (role === "assistant" && window.Identity) {
@@ -535,7 +535,7 @@ async function say(text, record = true, via, agent, extra) {
   const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Nemos parle… (clique sur la sphère pour l'interrompre)");
   speakingMsg = msg;
-  try { await speak(window.Cites.unspoken(text, extra && extra.cites), false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
+  try { await speak(mdSpoken(window.Cites.unspoken(text, extra && extra.cites)), false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
 }
 // What the model sees of the history: a message cut off by the user says so.
 const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
@@ -1652,7 +1652,7 @@ async function openDialog(id) {
 }
 function startDialog(agent) {
   if (busy) return;
-  if (agentPicker && agent) { agentPicker.set(agent); localStorage.setItem("nemos.agent.dialogue", agent); }
+  if (agent) chooseAgent(agent);
   busy = true;
   newSession({ announce: false }).finally(() => {
     busy = false;
@@ -1661,7 +1661,14 @@ function startDialog(agent) {
     if (window.LeftPanel) window.LeftPanel.refresh();
   });
 }
-window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer() };
+// choose() says whether the picker changed
+function chooseAgent(id) {
+  if (!agentPicker || agentPicker.value === id) return false;
+  agentPicker.set(id);
+  localStorage.setItem("nemos.agent.dialogue", id);
+  return true;
+}
+window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;

@@ -3540,3 +3540,14 @@ Object.assign(I18N_PACKS.es.rules, {
   "^J'utilise (.*)…$": "Usando $1…",
   "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "Pensando en lo siguiente (paso $1)…",
 });
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.es.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "¿Ya tienes tus pasos? Escribe «tarea: paso 1, paso 2» o una lista: Nemos los conserva tal cual.",
+  "Améliorer ma demande avant de l'envoyer": "Mejorar mi petición antes de enviarla",
+  "Revenir à mon texte": "Volver a mi texto",
+  "Écris d'abord ta demande.": "Escribe primero tu petición.",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "La IA no ha podido mejorar tu petición. Vuelve a intentarlo en un momento.",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "En los campos que se envían a la IA, «-» empieza una lista, «#» un título, Ctrl + B pone en negrita y Ctrl + U subraya; Mayús + Intro cambia de línea.",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "La estrella junto al campo reescribe tu petición con más claridad antes de enviarla; un segundo clic recupera tu texto.",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "En Focus, escribe «tarea: paso 1, paso 2» o una lista: Nemos conserva tus pasos tal cual.",
+});

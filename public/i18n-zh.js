@@ -3540,3 +3540,14 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^J'utilise (.*)…$": "正在使用 $1…",
   "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "正在思考下一步（第 $1 步）…",
 });
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.zh.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "已经有步骤了？写“任务：步骤 1，步骤 2”或列一个清单：Nemos 会原样保留。",
+  "Améliorer ma demande avant de l'envoyer": "发送前优化我的请求",
+  "Revenir à mon texte": "恢复我的原文",
+  "Écris d'abord ta demande.": "请先写下你的请求。",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "AI 无法优化你的请求。请稍后再试。",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "在发送给 AI 的输入框中，“-”开始列表，“#”开始标题，Ctrl + B 加粗，Ctrl + U 加下划线；Shift + Enter 换行。",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "输入框旁的星形按钮会在发送前把你的请求改写得更清楚；再点一次恢复原文。",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "在 Focus 中写“任务：步骤 1，步骤 2”或列一个清单：Nemos 会原样保留你的步骤。",
+});

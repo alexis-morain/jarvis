@@ -19,6 +19,7 @@
   function say(role, text) {
     const d = el("div", "msg " + role, text);
     if (role === "assistant") d.dataset.noi18n = "";
+    if (role === "assistant" || role === "user") { d.classList.add("md"); d.innerHTML = answerHtml(text); }
     log.append(d);
     scroll(role === "user");
     return d;
@@ -254,10 +255,8 @@
   }
   let waiting = null;
   try { input.value = localStorage.getItem(DRAFT) || localStorage.getItem(FAILED) || ""; localStorage.removeItem(FAILED); } catch (_) {}
-  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); input.style.height = ""; ask(t); });
+  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); ask(t); });
   input.addEventListener("input", saveDraft);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("asst-form").requestSubmit(); } });
-  input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(140, input.scrollHeight) + "px"; });
 
   // ---- live (#625): with Réglages > Choix des modèles > Live > « L'Assistant », the words are written in the box while
   // the user speaks, by the first model of the Live list (the engine moves to the next one if it fails). The question
@@ -317,7 +316,7 @@
       const text = [...said, interim].filter(Boolean).join(" ").trim();
       // a failure keeps the words in the box, to send or correct
       if (error) { input.value = text; saveDraft(); note(T(error)); return; }
-      input.value = ""; saveDraft(); input.style.height = "";
+      input.value = ""; saveDraft();
       if (text) ask(text);
     }
     function onEvent(e) {
