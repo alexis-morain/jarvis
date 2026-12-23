@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Nemos.NemosDesktop
+PackageVersion: {{VERSION}}
+# Tauri's NSIS installer in its default "currentUser" mode: no administrator, /S is silent
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+- interactive
+- silent
+UpgradeBehavior: install
+# the name of the key under HKCU\...\Uninstall
+ProductCode: Nemos Desktop
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/nemos-suite/nemos-desktop/releases/download/v{{VERSION}}/Nemos-Desktop-Setup.exe
+  InstallerSha256: {{SHA256_WINDOWS}}
+ManifestType: installer
+ManifestVersion: 1.28.0

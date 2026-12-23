@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Nemos.NemosDesktop
+PackageVersion: {{VERSION}}
+PackageLocale: fr-FR
+Publisher: Nemos
+PublisherUrl: https://nemos-suite.com
+PublisherSupportUrl: https://github.com/nemos-suite/nemos-desktop/issues
+PackageName: Nemos Desktop
+PackageUrl: https://github.com/nemos-suite/nemos-desktop
+License: MIT
+LicenseUrl: https://github.com/nemos-suite/nemos-desktop/blob/v{{VERSION}}/LICENSE
+ShortDescription: Un assistant IA personnel et gratuit, sur ton ordinateur.
+Description: |-
+  Dictée « appuyer pour parler », notes de réunion, agenda et mode focus, en 12 langues.
+  Nemos Desktop utilise le fournisseur d'IA de ton choix avec ta propre clé, ou un modèle local.
+ReleaseNotesUrl: https://github.com/nemos-suite/nemos-desktop/releases/tag/v{{VERSION}}
+ManifestType: locale
+ManifestVersion: 1.28.0

@@ -400,6 +400,45 @@ When GitHub has no macOS machine (the `watch-macos` job of `ci.yml` cancels the 
 The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). Without a `.dmg` from the CI, the release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Nemos-Desktop-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it, from an Apple silicon machine. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
 A Mac updates itself ([mac_update.rs](rust/crates/nemos-core/src/mac_update.rs)) only from a `.dmg` whose signature, `Nemos-Desktop-macOS.dmg.sig`, matches the project's update key, and whose app is newer than the installed one. `publish-release.sh` signs with the secrets `NEMOS_UPDATE_KEY` and `NEMOS_UPDATE_KEY_PASSWORD` (`tauri signer`), and copies the old signature along with a reused `.dmg`; without them the release has no `.sig` and Macs get the download page. Losing the private key means shipping a new public key in a release installed by hand.
 
+## Package managers
+
+winget (`Nemos.NemosDesktop`), our Homebrew tap (`nemos-suite/homebrew-tap`) and the AUR (`nemos-desktop-bin`). The files are
+the templates of [packaging/](packaging/); `render.js` fills them for a release from its `SHA256SUMS.txt`:
+
+```sh
+gh release download vX.Y.Z -p SHA256SUMS.txt -D out
+node packaging/render.js X.Y.Z out/SHA256SUMS.txt out          # out/winget, out/homebrew, out/aur
+```
+
+After a release, the `packages-*` jobs of `release.yml` send them ([publish-packages.sh](.github/scripts/publish-packages.sh)).
+A channel is off until its variable is `true` and its secret exists, and its failure never fails the release:
+
+| Channel | Variable | Secret |
+|---|---|---|
+| winget | `PACKAGES_WINGET` | `PACKAGES_TOKEN`: classic GitHub token, `public_repo` only |
+| Homebrew | `PACKAGES_HOMEBREW` | `PACKAGES_TOKEN`: its account must be able to push to the tap |
+| AUR | `PACKAGES_AUR` | `AUR_SSH_KEY`: private SSH key of the AUR account, without passphrase |
+
+The cask waits for this version's `.dmg` (see Releases above), and nothing is sent for a release that is no longer the latest.
+If a job failed, **Re-run failed jobs**.
+
+### First publication, by hand
+
+Render the latest release as above, then, one channel at a time:
+
+- **winget**, on Windows (best in Windows Sandbox): `winget settings --enable LocalManifestFiles` (as administrator),
+  `winget validate --manifest out\winget`, `winget install --manifest out\winget`, then `wingetcreate submit out\winget`.
+  Sign Microsoft's CLA when the bot of the pull request asks. Set the variable once the pull request is merged.
+- **Homebrew**: create the public repository `nemos-suite/homebrew-tap`, copy `out/homebrew/` into it (`README.md`,
+  `Casks/nemos-desktop.rb`) and push. On a Mac: `brew install --cask nemos-suite/tap/nemos-desktop`, then
+  `brew audit --cask --online nemos-suite/tap/nemos-desktop`.
+- **AUR**: create the account and give it a new SSH key, used for nothing else. The server's ED25519 fingerprint is
+  `SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4`. Then `git clone ssh://aur@aur.archlinux.org/nemos-desktop-bin.git`
+  (empty the first time), copy `PKGBUILD` and `.SRCINFO` from `out/aur/`, test on Arch with `makepkg -si`, commit with an
+  address you accept to publish, and `git push origin HEAD:master`.
+
+`.SRCINFO` is written by hand next to `PKGBUILD`: change both (`test/packaging.js` compares them).
+
 ## Code style
 
 - Code, names and comments are in English. User-facing text and AI prompts stay in French.
