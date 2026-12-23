@@ -622,7 +622,7 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    const KEY: &str = "AIzaFAKEFAKEFAKEFAKEFAKEFAKE1234";
+    const KEY: &str = "AIzaFAKEFAKEFAKEFAKEFAKEFAKE1234"; // ci-secret-ignore
     const ICAL: &str = "https://calendar.google.com/calendar/ical/secret-abc/basic.ics";
 
     fn folder() -> tempfile::TempDir {
