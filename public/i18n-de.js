@@ -3380,6 +3380,18 @@ Object.assign(I18N_PACKS.de.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Neuer Token erstellt: Kopiere die Konfiguration erneut in deine Apps.",
 });
 
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.de.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "Hast du deine Schritte schon? Schreib „Aufgabe: Schritt 1, Schritt 2“ oder eine Liste: Nemos übernimmt sie unverändert.",
+  "Améliorer ma demande avant de l'envoyer": "Meine Anfrage vor dem Senden verbessern",
+  "Revenir à mon texte": "Zurück zu meinem Text",
+  "Écris d'abord ta demande.": "Schreib zuerst deine Anfrage.",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "Die KI konnte deine Anfrage nicht verbessern. Versuch es gleich noch einmal.",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "In den Feldern für die KI beginnt „-“ eine Liste, „#“ eine Überschrift, Strg + B macht fett und Strg + U unterstreicht; Umschalt + Enter beginnt eine neue Zeile.",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "Der Stern neben dem Feld formuliert deine Anfrage vor dem Senden klarer; ein zweiter Klick bringt deinen Text zurück.",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "Schreib in Focus „Aufgabe: Schritt 1, Schritt 2“ oder eine Liste: Nemos übernimmt deine Schritte unverändert.",
+});
+
 // App Code: conversation view and issues timeline
 Object.assign(I18N_PACKS.de.strings, {
   "Affichage de la session": "Ansicht der Sitzung",

@@ -3506,6 +3506,18 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "नया टोकन बन गया: कॉन्फ़िगरेशन अपने ऐप में फिर से कॉपी करें।",
 });
 
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.hi.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "चरण पहले से तय हैं? «काम: चरण 1, चरण 2» या सूची लिखो: Nemos उन्हें वैसे ही रखेगा।",
+  "Améliorer ma demande avant de l'envoyer": "भेजने से पहले मेरा अनुरोध बेहतर करो",
+  "Revenir à mon texte": "मेरे लिखे पर वापस जाओ",
+  "Écris d'abord ta demande.": "पहले अपना अनुरोध लिखो।",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "AI तुम्हारा अनुरोध बेहतर नहीं कर सका। थोड़ी देर में फिर कोशिश करो।",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "AI को भेजे जाने वाले खानों में «-» सूची शुरू करता है, «#» शीर्षक, Ctrl + B मोटा और Ctrl + U रेखांकित करता है; Shift + Enter नई पंक्ति देता है।",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "खाने के पास का तारा भेजने से पहले तुम्हारा अनुरोध और साफ़ लिखता है; दूसरा क्लिक तुम्हारा लिखा वापस लाता है।",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "Focus में «काम: चरण 1, चरण 2» या सूची लिखो: Nemos तुम्हारे चरण वैसे ही रखता है।",
+});
+
 // App Code: conversation view and issues timeline
 Object.assign(I18N_PACKS.hi.strings, {
   "Affichage de la session": "सत्र का दृश्य",

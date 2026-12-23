@@ -128,7 +128,7 @@
   }
 
   function formatted(text) {
-    const d = own("div", "code-chat-md");
+    const d = own("div", "md code-chat-md");
     if (window.answerHtml) d.innerHTML = window.answerHtml(text);
     else { d.textContent = text; d.classList.add("plain"); }
     return d;
