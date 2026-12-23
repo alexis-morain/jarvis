@@ -3267,3 +3267,8 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Appels à l'IA": "استدعاءات الذكاء الاصطناعي",
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "أسفل الإجابة، يعرض «ما الذي أُرسل» ما قرأه الذكاء الاصطناعي، وعدد الرموز المُرسَلة والمقروءة من ذاكرة التخزين المؤقت والمستلَمة.",
 });
+
+// meeting citations (#645)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "عندما يستشهد Nemos باجتماع مع التوقيت، مثل [الميزانية, 12:34]، انقر عليه: تُفتح الملاحظة عند تلك اللحظة من النص المكتوب.",
+});

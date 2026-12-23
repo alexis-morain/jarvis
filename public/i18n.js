@@ -2521,6 +2521,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Jetons reçus": "Tokens received",
     "Appels à l'IA": "AI calls",
     "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Under an answer, “What was sent” shows what the AI read, and the tokens sent, read from cache and received.",
+    // meeting citations (#645)
+    "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "When Nemos cites a meeting with a time, like [Budget review, 12:34], click it: the note opens at that moment of the transcript.",
   };
   // sentences with a variable part
   const RULES = [

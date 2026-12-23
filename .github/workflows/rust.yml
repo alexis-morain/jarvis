@@ -49,6 +49,13 @@ jobs:
         working-directory: rust
         run: cargo test --workspace --all-targets --locked
 
+      # temporary, removed before the review (#645)
+      - name: Bench the meeting search
+        working-directory: rust
+        run: |
+          nproc; grep -m1 "model name" /proc/cpuinfo || echo "$PROCESSOR_IDENTIFIER"
+          cargo test --release --locked -p nemos-core a_thousand_hours -- --ignored --nocapture
+
       - name: Build
         working-directory: rust
         run: cargo build --workspace --locked

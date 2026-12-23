@@ -569,12 +569,28 @@ fn search_meetings(d: &Path, args: &Value) -> Result<(String, usize), String> {
                 "title": title(&meta),
                 "date": when(&meta),
                 "attendees": people(&meta),
-                "passages": f.get("passages").cloned().unwrap_or_else(|| json!([])),
+                "passages": timed(f.get("passages")),
             })
         })
         .collect();
     let n = items.len();
     Ok((frame(&pretty(&json!(items))), n))
+}
+
+/// Passages with their time in the recording as "mm:ss" (transcript only, #645).
+fn timed(passages: Option<&Value>) -> Vec<Value> {
+    passages
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|p| {
+            let mut out = json!({ "kind": p.get("kind"), "text": p.get("text") });
+            if let Some(t) = p.get("t").and_then(Value::as_f64) {
+                out["time"] = json!(meeting_context::clock(t));
+            }
+            out
+        })
+        .collect()
 }
 
 fn list_tasks(d: &Path, args: &Value) -> Result<(String, usize), String> {

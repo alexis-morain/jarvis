@@ -123,6 +123,26 @@ pub fn make_title(messages: &[Value]) -> String {
     }
 }
 
+/// The meeting links of an answer (#645): label, meeting id and seconds, nothing else.
+fn clean_cites(cites: Option<&Value>) -> Vec<Value> {
+    cites
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|c| {
+            let label = c.get("label")?.as_str()?;
+            let id = c.get("id")?.as_str()?;
+            let t = c.get("t")?.as_f64()?;
+            Some(json!({
+                "label": truncate_chars(label, 100),
+                "id": truncate_chars(id, 80),
+                "t": t,
+            }))
+        })
+        .take(20)
+        .collect()
+}
+
 fn clean_messages(messages: &[Value]) -> Vec<Value> {
     let agent_re = optional_regex(r"^[\w-]{1,40}$").unwrap();
     let mut out = Vec::new();
@@ -154,6 +174,10 @@ fn clean_messages(messages: &[Value]) -> Vec<Value> {
                 if ok {
                     obj.insert("agent".to_owned(), Value::String(agent.to_owned()));
                 }
+            }
+            let cites = clean_cites(m.get("cites"));
+            if !cites.is_empty() {
+                obj.insert("cites".to_owned(), Value::Array(cites));
             }
             if m.get("did") == Some(&Value::Bool(true)) {
                 obj.insert("did".to_owned(), Value::Bool(true));
@@ -258,6 +282,7 @@ pub fn log_assistant_turn(
     answer: &str,
     via: &str,
     agent: &str,
+    cites: &Value,
 ) {
     if !valid_id(id) || question.is_empty() || answer.is_empty() {
         return;
@@ -271,8 +296,9 @@ pub fn log_assistant_turn(
         .cloned()
         .unwrap_or_default();
     messages.push(json!({ "role": "user", "text": question, "at": at }));
-    messages
-        .push(json!({ "role": "assistant", "text": answer, "at": at, "via": via, "agent": agent }));
+    messages.push(json!({
+        "role": "assistant", "text": answer, "at": at, "via": via, "agent": agent, "cites": cites,
+    }));
     write_session(data_dir, id, &Value::Array(messages));
 }
 
