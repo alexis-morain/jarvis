@@ -3663,6 +3663,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
     }
+    // WKWebView ignores window.print(): the desktop host opens the print dialog of its window.
+    if method == Method::POST && path == "/api/print" {
+        if !nemos_core::recorder::recorder_ready() {
+            return json_response(&json!({ "browser": true }));
+        }
+        nemos_core::recorder::send_recorder(&json!({ "cmd": "print" }));
+        return json_response(&json!({ "ok": true }));
+    }
+    // The names given to a meeting's speakers, kept apart from the segments.
+    if let Some(id) = path
+        .strip_prefix("/api/meeting/")
+        .and_then(|rest| rest.strip_suffix("/speakers"))
+    {
+        if method == Method::POST && (5..=60).contains(&id.len()) {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = nemos_core::speakers::rename(&paths.data_dir, id, &b);
+            let status = if r.get("error").is_some() {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            };
+            return json_status(status, &r);
+        }
+    }
     if let Some(rest) = path.strip_prefix("/api/meeting/") {
         if let Some(id) = rest.strip_suffix("/transcript/delete") {
             if method == Method::POST && (5..=60).contains(&id.len()) {
@@ -3746,7 +3772,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .await
             .unwrap_or_else(|_| json!({}));
         let id = b.get("id").and_then(Value::as_str).unwrap_or("");
-        let m = meetings::get(&paths.data_dir, id);
+        let m = nemos_core::speakers::named(&meetings::get(&paths.data_dir, id));
         if m.is_null() {
             return json_status(
                 StatusCode::NOT_FOUND,
@@ -5010,6 +5036,54 @@ mod tests {
         )
         .await;
         assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn names_the_speakers_of_a_meeting() {
+        let f = fixture();
+        nemos_core::meetings::write(
+            &f.data,
+            &json!({ "id": "2026-12-22-1000-spkr", "transcript": [{ "speaker": "Les autres", "text": "Salut" }] }),
+        );
+        let (status, _, body) = send(
+            app(&f),
+            request(
+                "POST",
+                "/api/meeting/2026-12-22-1000-spkr/speakers",
+                "localhost:47821",
+                Some(r#"{"speakerNames":{"Les autres":"Claire"}}"#),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["speakerNames"]["Les autres"], "Claire");
+        let (_, _, body) = send(
+            app(&f),
+            request(
+                "GET",
+                "/api/meeting/2026-12-22-1000-spkr",
+                "localhost:47821",
+                None,
+            ),
+        )
+        .await;
+        let m: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(m["speakerNames"]["Les autres"], "Claire");
+        assert_eq!(m["transcript"][0]["speaker"], "Les autres");
+    }
+
+    #[tokio::test]
+    async fn a_browser_prints_the_page_itself() {
+        let f = fixture();
+        let (status, _, body) = send(
+            app(&f),
+            request("POST", "/api/print", "localhost:47821", Some("{}")),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["browser"], true);
     }
 
     #[tokio::test]

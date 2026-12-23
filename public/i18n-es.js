@@ -3187,3 +3187,32 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.rules, {
   "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Transcripción de la grabación: $1 de $2 fragmentos",
 });
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.es.strings, {
+  "Renommer ce locuteur dans toute la note": "Cambiar el nombre de este interlocutor en toda la nota",
+  "Nom du locuteur": "Nombre del interlocutor",
+  "Revenir à": "Volver a",
+  "Rien à télécharger : la note est vide.": "Nada que descargar: la nota está vacía.",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "Subtítulos SRT (.srt)",
+  "Sous-titres WebVTT (.vtt)": "Subtítulos WebVTT (.vtt)",
+  "PDF (par l'impression)": "PDF (mediante impresión)",
+  "Prévenir les participants": "Avisar a los participantes",
+  "À coller dans le chat de la visio": "Para pegar en el chat de la videollamada",
+  "Copier le message": "Copiar el mensaje",
+  "Masquer pour cette note": "Ocultar para esta nota",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "Para que lo sepáis: tomo notas de esta reunión con Nemos, que transcribe lo que se dice. Decidme si preferís que no lo haga.",
+  "✓ Copié": "✓ Copiado",
+  "Copie impossible.": "No se pudo copiar.",
+  "Message aux participants": "Mensaje a los participantes",
+  "Le proposer quand j'enregistre une réunion": "Proponerlo cuando grabe una reunión",
+  "Revenir au texte de Nemos": "Volver al texto de Nemos",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "El mensaje para pegar en el chat de la videollamada cuando grabas una reunión. Pide su consentimiento a los participantes antes de grabar.",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "Reunión > Descargar: la nota en Markdown, en subtítulos SRT o WebVTT con el nombre de cada interlocutor, o en PDF desde la ventana de impresión.",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "En la transcripción de una reunión, haz clic en un nombre como «Los demás» para poner el nombre real, en toda la nota, el resumen y los envíos.",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "Cuando grabas una reunión, «Copiar el mensaje» te da una frase para pegar en el chat de la videollamada y avisar a los participantes. El texto se cambia en los ajustes de la app Reuniones.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ Descargado: $1",
+});

@@ -2464,6 +2464,29 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Fichier trop gros (500 Mo au plus).": "File too large (500 MB at most).",
     "Locuteur": "Speaker",
     "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite.": "Meetings > “Import a recording”, or drop an audio file on the list: a voice memo or a past meeting becomes a transcribed note.",
+    // a note as a file, its speakers' names, the consent message (#643, #644, #646)
+    "Renommer ce locuteur dans toute la note": "Rename this speaker in the whole note",
+    "Nom du locuteur": "Speaker name",
+    "Revenir à": "Back to",
+    "Rien à télécharger : la note est vide.": "Nothing to download: the note is empty.",
+    "Markdown (.md)": "Markdown (.md)",
+    "Sous-titres SRT (.srt)": "SRT subtitles (.srt)",
+    "Sous-titres WebVTT (.vtt)": "WebVTT subtitles (.vtt)",
+    "PDF (par l'impression)": "PDF (through printing)",
+    "Prévenir les participants": "Let the participants know",
+    "À coller dans le chat de la visio": "To paste in the video call's chat",
+    "Copier le message": "Copy the message",
+    "Masquer pour cette note": "Hide for this note",
+    "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "Just so you know, I'm taking notes of this meeting with Nemos, which transcribes what is said. Let me know if you'd rather I didn't.",
+    "✓ Copié": "✓ Copied",
+    "Copie impossible.": "Couldn't copy.",
+    "Message aux participants": "Message to the participants",
+    "Le proposer quand j'enregistre une réunion": "Offer it when I record a meeting",
+    "Revenir au texte de Nemos": "Back to Nemos's text",
+    "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "The message to paste in the video call's chat when you record a meeting. Ask the participants for their consent before recording.",
+    "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "Meeting > Download: the note as Markdown, as SRT or WebVTT subtitles with each speaker's name, or as a PDF through the print window.",
+    "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "In a meeting's transcript, click a name such as “The others” to put the real name, everywhere in the note, the summary and what you send.",
+    "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "When you record a meeting, “Copy the message” gives you a sentence to paste in the video call's chat to let the participants know. Change the text in the Meetings app settings.",
   };
   // sentences with a variable part
   const RULES = [
@@ -2696,6 +2719,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Le dossier choisi est introuvable \((.+)\) : Nemos écrira les fichiers Markdown quand il sera de retour\.$/, "The chosen folder can't be found ($1): Nemos will write the Markdown files when it is back."],
     // importing a recording (#647)
     [/^Transcription de l'enregistrement : (\d+) sur (\d+) extraits$/, "Transcribing the recording: $1 of $2 chunks"],
+    [/^✓ Téléchargé : (.+)$/, "✓ Downloaded: $1"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

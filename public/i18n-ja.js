@@ -3187,3 +3187,32 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
   "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "録音の文字起こし:$2 区間中 $1",
 });
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.ja.strings, {
+  "Renommer ce locuteur dans toute la note": "このノート全体で話者の名前を変更",
+  "Nom du locuteur": "話者の名前",
+  "Revenir à": "元に戻す：",
+  "Rien à télécharger : la note est vide.": "ダウンロードするものがありません：ノートが空です。",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT 字幕 (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT 字幕 (.vtt)",
+  "PDF (par l'impression)": "PDF（印刷から）",
+  "Prévenir les participants": "参加者に知らせる",
+  "À coller dans le chat de la visio": "ビデオ会議のチャットに貼り付ける",
+  "Copier le message": "メッセージをコピー",
+  "Masquer pour cette note": "このノートでは非表示",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "お知らせ：この会議のメモを Nemos で取っています。発言は文字起こしされます。ご希望でなければお知らせください。",
+  "✓ Copié": "✓ コピーしました",
+  "Copie impossible.": "コピーできません。",
+  "Message aux participants": "参加者へのメッセージ",
+  "Le proposer quand j'enregistre une réunion": "会議を録音するときに表示する",
+  "Revenir au texte de Nemos": "Nemos の文に戻す",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "会議を録音するときにビデオ会議のチャットに貼り付けるメッセージです。録音の前に参加者の同意を得てください。",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "会議 > ダウンロード：ノートを Markdown、話者名付きの SRT または WebVTT 字幕、または印刷画面から PDF で保存できます。",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "会議の文字起こしで「他の人」などの名前をクリックすると、本当の名前に変えられます。ノート、要約、送信内容すべてに反映されます。",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "会議を録音するとき、「メッセージをコピー」でビデオ会議のチャットに貼る一文が得られ、参加者に知らせられます。文面は「会議」アプリの設定で変更できます。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ ダウンロードしました：$1",
+});

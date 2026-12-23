@@ -3187,3 +3187,32 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
   "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "تفريغ التسجيل: $1 من $2 مقاطع",
 });
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.ar.strings, {
+  "Renommer ce locuteur dans toute la note": "إعادة تسمية هذا المتحدث في الملاحظة كلها",
+  "Nom du locuteur": "اسم المتحدث",
+  "Revenir à": "العودة إلى",
+  "Rien à télécharger : la note est vide.": "لا شيء للتنزيل: الملاحظة فارغة.",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "ترجمة SRT (.srt)",
+  "Sous-titres WebVTT (.vtt)": "ترجمة WebVTT (.vtt)",
+  "PDF (par l'impression)": "PDF (عبر الطباعة)",
+  "Prévenir les participants": "إعلام المشاركين",
+  "À coller dans le chat de la visio": "للصقه في دردشة مكالمة الفيديو",
+  "Copier le message": "نسخ الرسالة",
+  "Masquer pour cette note": "إخفاء لهذه الملاحظة",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "للعلم، أدوّن ملاحظات هذا الاجتماع باستخدام Nemos الذي يحوّل الكلام إلى نص. أخبروني إن كنتم تفضّلون ألا أفعل ذلك.",
+  "✓ Copié": "✓ تم النسخ",
+  "Copie impossible.": "تعذّر النسخ.",
+  "Message aux participants": "رسالة إلى المشاركين",
+  "Le proposer quand j'enregistre une réunion": "اقتراحها عندما أسجّل اجتماعًا",
+  "Revenir au texte de Nemos": "العودة إلى نص Nemos",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "الرسالة التي تُلصق في دردشة مكالمة الفيديو عندما تسجّل اجتماعًا. اطلب موافقة المشاركين قبل التسجيل.",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "اجتماع > تنزيل: الملاحظة بصيغة Markdown، أو ترجمة SRT أو WebVTT مع اسم كل متحدث، أو PDF من نافذة الطباعة.",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "في نص الاجتماع، انقر على اسم مثل «الآخرون» لوضع الاسم الحقيقي في الملاحظة كلها والملخص وما ترسله.",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "عندما تسجّل اجتماعًا، يعطيك «نسخ الرسالة» جملة تلصقها في دردشة مكالمة الفيديو لإعلام المشاركين. يُغيَّر النص في إعدادات تطبيق الاجتماعات.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ تم التنزيل: $1",
+});

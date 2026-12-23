@@ -2149,3 +2149,33 @@ button.svc-card:hover { background: var(--fond-lavande); }
 /* Settings > Services: Nemos as an MCP server for other AI apps */
 .mcp-share { margin-top: var(--espace-24); }
 .mcp-share-code { margin: var(--espace-6) 0; padding: var(--espace-8) 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--taille-12); color: var(--ink); background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; user-select: all; }
+/* Note as a file (download menu, PDF through printing) and the speakers' names */
+.note-actions .dl-menu { position: relative; margin: 0; }
+.tseg-who { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; border-radius: var(--arrondi-8); }
+.tseg.them .tseg-who { color: var(--texte-accent); }
+.tseg-who:hover, .tseg-who:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.spk-pop { position: fixed; z-index: 60; width: min(300px, calc(100vw - 16px)); padding: var(--espace-12); background: var(--fond-surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(40,20,90,0.14); display: flex; flex-direction: column; gap: var(--espace-8); }
+.spk-pop[hidden] { display: none; }
+.spk-head { margin: 0; font-size: var(--taille-14); font-weight: 600; }
+.spk-pop input { font: inherit; padding: var(--espace-6) 10px; border: 1px solid var(--line); border-radius: var(--arrondi-8); }
+.spk-guests { display: flex; flex-wrap: wrap; gap: var(--espace-6); }
+.spk-guests[hidden] { display: none; }
+.spk-guest { cursor: pointer; }
+.spk-row { display: flex; gap: var(--espace-8); flex-wrap: wrap; }
+.spk-msg { margin: 0; color: var(--amber); font-size: var(--taille-14); }
+.spk-msg:empty { display: none; }
+.consent-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espace-8); margin: var(--espace-6) var(--espace-4) 0; font-size: var(--taille-14); color: var(--muted); }
+.consent-line[hidden] { display: none; }
+.consent-x { margin-inline-start: auto; }
+#meeting-consent textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.print-sheet { display: none; }
+@media print {
+  @page { margin: 18mm; }
+  html.print-note body > *:not(#print-sheet) { display: none !important; }
+  html.print-note body { background: none; }
+  html.print-note .print-sheet { display: block; color: #000; font-size: 11pt; line-height: 1.45; }
+  .print-sheet h1 { font-size: 18pt; margin: 0 0 4pt; }
+  .print-sheet h2 { font-size: 13pt; margin: 14pt 0 4pt; break-after: avoid; }
+  .print-sheet p, .print-sheet li { margin: 0 0 4pt; }
+  .print-sheet .print-meta { color: var(--muted); margin-bottom: 12pt; }
+}

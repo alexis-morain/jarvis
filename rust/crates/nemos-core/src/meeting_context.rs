@@ -460,6 +460,7 @@ pub(crate) fn fence(t: &str) -> String {
 
 /// One meeting's summary, notes and end of transcript, framed: a transcript holds other people's words.
 pub fn note_block(meta: &Value, full: &Value, share: usize, find: Option<&Value>) -> String {
+    let full = &crate::speakers::named(full);
     let mut body = String::new();
     let summary = string(full.get("summary"));
     if !summary.is_empty() {
@@ -563,6 +564,7 @@ pub fn note_block(meta: &Value, full: &Value, share: usize, find: Option<&Value>
 
 /// One meeting cut into passages: paragraphs of the summary and the notes, lines of the transcript.
 pub fn passages(full: &Value) -> Vec<Value> {
+    let full = &crate::speakers::named(full);
     let mut out: Vec<Value> = Vec::new();
     let mut add = |kind: &str, lines: Vec<String>| {
         let mut cur = String::new();

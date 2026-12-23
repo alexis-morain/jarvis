@@ -3187,3 +3187,32 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
   "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Расшифровка записи: $1 из $2 фрагментов",
 });
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.ru.strings, {
+  "Renommer ce locuteur dans toute la note": "Переименовать этого говорящего во всей заметке",
+  "Nom du locuteur": "Имя говорящего",
+  "Revenir à": "Вернуть",
+  "Rien à télécharger : la note est vide.": "Нечего скачивать: заметка пуста.",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "Субтитры SRT (.srt)",
+  "Sous-titres WebVTT (.vtt)": "Субтитры WebVTT (.vtt)",
+  "PDF (par l'impression)": "PDF (через печать)",
+  "Prévenir les participants": "Предупредить участников",
+  "À coller dans le chat de la visio": "Чтобы вставить в чат видеозвонка",
+  "Copier le message": "Скопировать сообщение",
+  "Masquer pour cette note": "Скрыть для этой заметки",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "К сведению: я веду заметки этой встречи с помощью Nemos, он расшифровывает сказанное. Скажите, если вы против.",
+  "✓ Copié": "✓ Скопировано",
+  "Copie impossible.": "Не удалось скопировать.",
+  "Message aux participants": "Сообщение участникам",
+  "Le proposer quand j'enregistre une réunion": "Предлагать, когда я записываю встречу",
+  "Revenir au texte de Nemos": "Вернуть текст Nemos",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "Сообщение для чата видеозвонка, когда вы записываете встречу. Спросите согласия участников перед записью.",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "Встреча > Скачать: заметка в Markdown, в субтитрах SRT или WebVTT с именем каждого говорящего или в PDF через окно печати.",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "В расшифровке встречи нажмите на имя, например «Остальные», чтобы указать настоящее имя — во всей заметке, в сводке и в отправках.",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "Когда вы записываете встречу, «Скопировать сообщение» даёт фразу для чата видеозвонка, чтобы предупредить участников. Текст меняется в настройках приложения «Встречи».",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ Скачано: $1",
+});

@@ -3187,3 +3187,32 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.rules, {
   "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "रिकॉर्डिंग का ट्रांसक्रिप्शन: $2 में से $1 हिस्से",
 });
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.hi.strings, {
+  "Renommer ce locuteur dans toute la note": "पूरे नोट में इस वक्ता का नाम बदलें",
+  "Nom du locuteur": "वक्ता का नाम",
+  "Revenir à": "वापस",
+  "Rien à télécharger : la note est vide.": "डाउनलोड करने को कुछ नहीं: नोट खाली है।",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT सबटाइटल (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT सबटाइटल (.vtt)",
+  "PDF (par l'impression)": "PDF (प्रिंट से)",
+  "Prévenir les participants": "प्रतिभागियों को बताएँ",
+  "À coller dans le chat de la visio": "वीडियो कॉल की चैट में चिपकाने के लिए",
+  "Copier le message": "संदेश कॉपी करें",
+  "Masquer pour cette note": "इस नोट के लिए छिपाएँ",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "जानकारी के लिए: मैं इस मीटिंग के नोट्स Nemos से ले रहा हूँ, जो कही गई बातें लिखता है। अगर आप नहीं चाहते तो मुझे बताएँ।",
+  "✓ Copié": "✓ कॉपी हो गया",
+  "Copie impossible.": "कॉपी नहीं हो सका।",
+  "Message aux participants": "प्रतिभागियों के लिए संदेश",
+  "Le proposer quand j'enregistre une réunion": "मीटिंग रिकॉर्ड करते समय सुझाएँ",
+  "Revenir au texte de Nemos": "Nemos के टेक्स्ट पर वापस",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "मीटिंग रिकॉर्ड करते समय वीडियो कॉल की चैट में चिपकाने का संदेश। रिकॉर्ड करने से पहले प्रतिभागियों की सहमति लें।",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "मीटिंग > डाउनलोड: नोट को Markdown में, हर वक्ता के नाम के साथ SRT या WebVTT सबटाइटल में, या प्रिंट विंडो से PDF में।",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "मीटिंग के ट्रांसक्रिप्ट में «अन्य लोग» जैसे नाम पर क्लिक करके असली नाम डालें, पूरे नोट, सारांश और भेजी गई चीज़ों में।",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "मीटिंग रिकॉर्ड करते समय «संदेश कॉपी करें» आपको वीडियो कॉल की चैट में चिपकाने के लिए एक वाक्य देता है ताकि प्रतिभागियों को पता रहे। टेक्स्ट मीटिंग ऐप की सेटिंग में बदलें।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ डाउनलोड हुआ: $1",
+});

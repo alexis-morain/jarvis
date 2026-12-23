@@ -132,6 +132,7 @@
     const names = { dialogue: "Dialogue", reunion: "Réunion", focus: "Focus", assistant: "Assistant", dictee: "Dictée" };
     $("app-settings-title").textContent = id === "reunion" ? T("Réglages de l'app Réunions") : T("Réglages IA de l'app") + " · " + T(names[id]);
     window.MeetingSend.show(id === "reunion");
+    window.MeetingConsent.show(id === "reunion");
     await window.ChainUi.mountAppPrompts($("app-model-editor"), id);
   };
   $("app-settings-x").addEventListener("click", () => { $("app-settings").hidden = true; });

@@ -3061,3 +3061,32 @@ Object.assign(I18N_PACKS.de.strings, {
 Object.assign(I18N_PACKS.de.rules, {
   "^Transcription de l'enregistrement : (\\d+) sur (\\d+) extraits$": "Transkription der Aufnahme: $1 von $2 Abschnitten",
 });
+
+// #643, #644, #646
+Object.assign(I18N_PACKS.de.strings, {
+  "Renommer ce locuteur dans toute la note": "Diesen Sprecher in der ganzen Notiz umbenennen",
+  "Nom du locuteur": "Name des Sprechers",
+  "Revenir à": "Zurück zu",
+  "Rien à télécharger : la note est vide.": "Nichts herunterzuladen: Die Notiz ist leer.",
+  "Markdown (.md)": "Markdown (.md)",
+  "Sous-titres SRT (.srt)": "SRT-Untertitel (.srt)",
+  "Sous-titres WebVTT (.vtt)": "WebVTT-Untertitel (.vtt)",
+  "PDF (par l'impression)": "PDF (über Drucken)",
+  "Prévenir les participants": "Teilnehmende informieren",
+  "À coller dans le chat de la visio": "Zum Einfügen in den Chat der Videokonferenz",
+  "Copier le message": "Nachricht kopieren",
+  "Masquer pour cette note": "Für diese Notiz ausblenden",
+  "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "Zur Info: Ich mache mir mit Nemos Notizen zu dieser Besprechung, es transkribiert, was gesagt wird. Sagt mir, wenn ihr das lieber nicht möchtet.",
+  "✓ Copié": "✓ Kopiert",
+  "Copie impossible.": "Kopieren nicht möglich.",
+  "Message aux participants": "Nachricht an die Teilnehmenden",
+  "Le proposer quand j'enregistre une réunion": "Anbieten, wenn ich eine Besprechung aufnehme",
+  "Revenir au texte de Nemos": "Zurück zum Text von Nemos",
+  "Le message à coller dans le chat de la visio quand tu enregistres une réunion. Demande l'accord des participants avant d'enregistrer.": "Die Nachricht für den Chat der Videokonferenz, wenn du eine Besprechung aufnimmst. Bitte die Teilnehmenden vor der Aufnahme um ihr Einverständnis.",
+  "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression.": "Besprechung > Herunterladen: die Notiz als Markdown, als SRT- oder WebVTT-Untertitel mit dem Namen jedes Sprechers oder als PDF über das Druckfenster.",
+  "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois.": "Klicke im Transkript einer Besprechung auf einen Namen wie „Die anderen“, um den echten Namen einzusetzen, überall in der Notiz, der Zusammenfassung und beim Senden.",
+  "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions.": "Wenn du eine Besprechung aufnimmst, gibt dir „Nachricht kopieren“ einen Satz für den Chat der Videokonferenz, um die Teilnehmenden zu informieren. Den Text änderst du in den Einstellungen der App Besprechungen.",
+});
+Object.assign(I18N_PACKS.de.rules, {
+  "^✓ Téléchargé : (.+)$": "✓ Heruntergeladen: $1",
+});
