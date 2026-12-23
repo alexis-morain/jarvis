@@ -3258,3 +3258,12 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Appels": "通话",
   "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通话开始时提议做笔记（Zoom、Teams、Meet…）",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Jetons envoyés": "发送的 token",
+  "dont relus du cache": "其中读取自缓存",
+  "Jetons reçus": "接收的 token",
+  "Appels à l'IA": "AI 调用次数",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "在回答下方，“发送了什么”会显示 AI 读取的内容，以及发送、读取自缓存和接收的 token 数。",
+});

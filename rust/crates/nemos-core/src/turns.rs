@@ -126,13 +126,36 @@ fn random_id() -> String {
     buf.iter().map(|b| ABC[*b as usize % 36] as char).collect()
 }
 
+/// Adds what one call used to the count of its question. A service that counts nothing adds nothing.
+pub fn count_tokens(tokens: &mut Value, usage: Option<&Value>) {
+    let used = |k: &str| {
+        usage
+            .and_then(|u| u.get(k))
+            .and_then(Value::as_i64)
+            .unwrap_or(0)
+    };
+    if used("prompt") + used("out") <= 0 {
+        return;
+    }
+    for (key, n) in [
+        ("calls", 1),
+        ("prompt", used("prompt")),
+        ("cached", used("cached")),
+        ("out", used("out")),
+    ] {
+        tokens[key] = json!(tokens.get(key).and_then(Value::as_i64).unwrap_or(0) + n);
+    }
+}
+
 /// Keeps what the AI was given, masks the keys, and returns the id the page can read back.
+/// `tokens`: the count of the whole question so far (`count_tokens`), null when nothing was counted.
 pub fn record(
     system: &str,
     context: &str,
     history: &[Value],
     model: &str,
     secrets: &[String],
+    tokens: &Value,
 ) -> String {
     let masks: Vec<&str> = secrets
         .iter()
@@ -206,6 +229,7 @@ pub fn record(
         "model": model,
         "files": files,
         "size": size,
+        "tokens": tokens,
         "sections": sections,
     });
     if let Ok(mut sent) = SENT.lock() {
@@ -436,6 +460,22 @@ mod tests {
     }
 
     #[test]
+    fn adds_up_the_tokens_of_every_call() {
+        let mut tokens = Value::Null;
+        count_tokens(&mut tokens, None);
+        count_tokens(&mut tokens, Some(&json!({ "prompt": 0, "out": 0 })));
+        assert!(tokens.is_null());
+        let first = json!({ "prompt": 100, "cached": 0, "out": 10 });
+        let second = json!({ "prompt": 150, "cached": 90, "out": 20 });
+        count_tokens(&mut tokens, Some(&first));
+        count_tokens(&mut tokens, Some(&second));
+        assert_eq!(
+            tokens,
+            json!({ "calls": 2, "prompt": 250, "cached": 90, "out": 30 })
+        );
+    }
+
+    #[test]
     fn records_and_reads_what_was_sent() {
         let history = vec![
             json!({ "role": "user", "text": "Bonjour" }),
@@ -448,9 +488,11 @@ mod tests {
             &history,
             "gemini-flash",
             &["sk-secret-1234".to_owned()],
+            &json!({ "calls": 1, "prompt": 40, "cached": 0, "out": 5 }),
         );
         let s = read(&id).unwrap();
         assert_eq!(s["model"], "gemini-flash");
+        assert_eq!(s["tokens"]["prompt"], 40);
         let sections = s["sections"].as_array().unwrap();
         assert_eq!(sections[0]["name"], "Ta question");
         assert_eq!(sections[0]["text"], "Et la clé ••• ?");
