@@ -3424,6 +3424,25 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Nemos যখন সময়সহ কোনো মিটিং উদ্ধৃত করে, যেমন [বাজেট, 12:34], তাতে ক্লিক করুন: নোটটি ট্রান্সক্রিপ্টের সেই মুহূর্তে খোলে।",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "এই পরিষেবা আর কাজ তৈরি করতে পারে না: সেটিংস > পরিষেবা থেকে আবার সংযুক্ত করুন।",
+  "Destination :": "গন্তব্য:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "প্রতিটি কাজ তার বিবরণ, শেষ তারিখ ও মিটিংয়ের নামসহ যায়। «কাজ তৈরি করুন» ক্লিক না করা পর্যন্ত কিছুই পাঠানো হয় না।",
+  "À préciser pour ce service :": "এই পরিষেবার জন্য জানান:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "পরিষেবা থেকে কোনো উত্তর নেই: আবার পাঠানোর আগে সেখানে দেখে নিন।",
+  "Remplis d'abord les champs demandés par le service.": "আগে পরিষেবার চাওয়া ঘরগুলো পূরণ করুন।",
+  "Une valeur demandée par le service n'est pas acceptée.": "পরিষেবার চাওয়া একটি মান গ্রহণযোগ্য নয়।",
+  "✓ Créée": "✓ তৈরি হয়েছে",
+  "✓ Déjà créée": "✓ আগেই তৈরি হয়েছে",
+  "Non envoyée.": "পাঠানো হয়নি।",
+  "✗ Non créée": "✗ তৈরি হয়নি",
+  "✓ Toutes les tâches cochées sont créées.": "✓ টিক দেওয়া সব কাজ তৈরি হয়েছে।",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "কিছু কাজ তৈরি হয়নি: প্রতিটির নিচে বিস্তারিত আছে।",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "এই পরিষেবায় পাঠাতে «কাজ তৈরি করুন» ক্লিক করুন।",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "মিটিং > পাঠান: কাজ বা issue তৈরি করতে পারে এমন সংযুক্ত MCP পরিষেবাও (Linear, GitHub…) তালিকায় দেখা যায়।",
+});
 // #567
 Object.assign(I18N_PACKS.bn.strings, {
   "Contexte": "প্রসঙ্গ",

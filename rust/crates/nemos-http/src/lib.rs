@@ -3836,7 +3836,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     ) {
         if (5..=60).contains(&id.len())
             && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-            && ["export", "email", "tasks", "tasks/extract", "send"].contains(&action)
+            && [
+                "export",
+                "email",
+                "tasks",
+                "tasks/extract",
+                "tasks/destinations",
+                "send",
+            ]
+            .contains(&action)
         {
             let action = action.to_owned();
             let b = read_body(body, MAX_BODY)

@@ -1736,6 +1736,7 @@ async function copyNote(kind) {
     let all = ((await fetch("/api/connectors").then((r) => r.json()).catch(() => ({}))).connectors || []);
     const toChoose = all.find((c) => c.type === "notion" && c.connected && !c.ready);
     all = all.filter((c) => c.ready);
+    const mcp = window.mcpTaskDestinations ? await window.mcpTaskDestinations(openNote.id) : [];
     items.innerHTML = "";
     const add = (label, sub, onClick) => {
       const b = document.createElement("button");
@@ -1760,6 +1761,10 @@ async function copyNote(kind) {
         if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => toTasks(c.id));
       } else if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => toTasks(c.id, c.name));
       else add(c.name, c.type === "webhook" ? "Envoyer la réunion à ce webhook" : "Publier les notes améliorées dans ce canal", () => openTool(c));
+    }
+    // connected MCP servers that can create a task or an issue (#650)
+    for (const d of mcp) {
+      add(d.name, "Créer les tâches à partir des actions de la réunion", () => toTasks("mcp:" + d.id, d.name));
     }
     const toSettings = () => { close(); if (window.loadConnectors) window.loadConnectors(); if (window.openSetup) window.openSetup("", "connecteurs"); };
     if (!items.children.length) {

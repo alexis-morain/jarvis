@@ -3424,6 +3424,25 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Когда Nemos ссылается на встречу с указанием времени, например [Бюджет, 12:34], нажми на ссылку: заметка откроется на этом месте расшифровки.",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "Этот сервис больше не может создавать задачи: подключите его заново в «Настройки > Сервисы».",
+  "Destination :": "Куда:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "Каждая задача отправляется с описанием, сроком и названием встречи. Ничего не отправляется, пока вы не нажмёте «Создать задачи».",
+  "À préciser pour ce service :": "Укажите для этого сервиса:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "Сервис не ответил: проверьте там, прежде чем отправлять снова.",
+  "Remplis d'abord les champs demandés par le service.": "Сначала заполните поля, которые требует сервис.",
+  "Une valeur demandée par le service n'est pas acceptée.": "Одно из значений, требуемых сервисом, не принимается.",
+  "✓ Créée": "✓ Создана",
+  "✓ Déjà créée": "✓ Уже создана",
+  "Non envoyée.": "Не отправлена.",
+  "✗ Non créée": "✗ Не создана",
+  "✓ Toutes les tâches cochées sont créées.": "✓ Все отмеченные задачи созданы.",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "Некоторые задачи не созданы: подробности под каждой.",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "Нажмите «Создать задачи», чтобы отправить их в этот сервис.",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "Встреча > Отправить в: в списке есть и подключённый MCP-сервис, умеющий создавать задачи или issue (Linear, GitHub…).",
+});
 // #567
 Object.assign(I18N_PACKS.ru.strings, {
   "Contexte": "Контекст",
