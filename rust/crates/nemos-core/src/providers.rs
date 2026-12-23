@@ -263,9 +263,7 @@ pub fn paid_only(id: &str, model: &str) -> bool {
         }
         _ => return false,
     };
-    regex::Regex::new(pattern)
-        .map(|re| re.is_match(model))
-        .unwrap_or(false)
+    crate::regex_once::optional_regex(pattern).is_some_and(|re| re.is_match(model))
 }
 
 pub fn cli_models(id: &str) -> Vec<&'static str> {

@@ -3,10 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
-use regex::Regex;
 use serde_json::{json, Map, Value};
 
 use crate::js::string;
+use crate::regex_once::optional_regex;
 
 const MAX_AGENTS: usize = 20;
 const PERSONA_MAX: usize = 2000;
@@ -24,7 +24,7 @@ pub const NEMOS: &str = "nemos";
 
 #[allow(dead_code)]
 fn clip(s: &str, n: usize) -> String {
-    let re = Regex::new(r"\s+").unwrap();
+    let re = optional_regex(r"\s+").unwrap();
     let replaced = re.replace_all(s, " ");
     let t = replaced.trim();
     t.chars().take(n).collect()
@@ -32,8 +32,9 @@ fn clip(s: &str, n: usize) -> String {
 
 fn clean_avatar(v: &str) -> String {
     let s = v.trim().to_string();
-    let re = Regex::new(r"^(?:g:[a-z]{2,20}|data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$")
-        .unwrap();
+    let re =
+        optional_regex(r"^(?:g:[a-z]{2,20}|data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$")
+            .unwrap();
     if s.len() <= AVATAR_MAX && re.is_match(&s) {
         s
     } else {

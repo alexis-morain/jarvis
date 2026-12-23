@@ -1,16 +1,14 @@
 use std::fs;
 use std::path::Path;
 
-use regex::Regex;
 use serde_json::{json, Map, Value};
 
 use crate::history_summary;
 use crate::js::{string, truncate_chars};
+use crate::regex_once::optional_regex;
 
 pub fn valid_id(id: &str) -> bool {
-    Regex::new(r"^[0-9A-Za-z-]{5,40}$")
-        .map(|re| re.is_match(id))
-        .unwrap_or(false)
+    optional_regex(r"^[0-9A-Za-z-]{5,40}$").is_some_and(|re| re.is_match(id))
 }
 
 pub fn session_file(data_dir: &Path, id: &str) -> std::path::PathBuf {
@@ -23,7 +21,7 @@ pub fn clean_tags(list: Option<&Value>) -> Vec<String> {
     };
     let mut out: Vec<String> = Vec::new();
     let mut seen = std::collections::HashSet::new();
-    let bad = Regex::new(r"[\u{0000}-\u{001f}\u{007f}<>]").unwrap();
+    let bad = optional_regex(r"[\u{0000}-\u{001f}\u{007f}<>]").unwrap();
     for t in items {
         let Some(s) = t.as_str() else {
             continue;
@@ -126,7 +124,7 @@ pub fn make_title(messages: &[Value]) -> String {
 }
 
 fn clean_messages(messages: &[Value]) -> Vec<Value> {
-    let agent_re = Regex::new(r"^[\w-]{1,40}$").unwrap();
+    let agent_re = optional_regex(r"^[\w-]{1,40}$").unwrap();
     let mut out = Vec::new();
     for m in messages {
         let role = string(m.get("role"));
