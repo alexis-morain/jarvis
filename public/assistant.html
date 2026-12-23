@@ -22,6 +22,7 @@
     .asst-ctx-title { display: block; color: var(--ink); font-weight: var(--graisse-semi-gras); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .asst-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-16); }
     .asst-log .msg { max-width: 92%; margin-left: 0; font-size: var(--taille-14); line-height: 1.5; white-space: pre-wrap; }
+    .asst-log .msg.md { white-space: normal; }
     .asst-log .msg.assistant::before { display: none; }
     .asst-draft { display: flex; flex-direction: column; gap: var(--espace-8); align-self: stretch; background: var(--fond-surface); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-12); }
     .asst-draft-label { font-size: var(--taille-12); color: var(--muted); font-weight: var(--graisse-semi-gras); }
@@ -31,10 +32,8 @@
     .asst-card[hidden] { display: none; }
     .asst-card small { color: var(--muted); }
     .asst-bar { display: flex; gap: var(--espace-8); align-items: flex-end; padding: var(--espace-12) var(--espace-16); border-top: var(--trait-1) solid var(--line); background: var(--fond-surface); }
-    .asst-bar textarea { flex: 1; resize: none; font: inherit; font-size: var(--taille-14); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8) var(--espace-12); max-height: 140px; min-height: 40px; box-sizing: border-box; background: var(--couleur-gris-50); color: var(--ink); }
-    /* empty field: the hint stays on one line, cut with "…" in a long language, never a second line and a scrollbar (#444) */
-    .asst-bar textarea:placeholder-shown { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .asst-bar textarea:focus, .asst-draft textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
+    .asst-bar .rich-box { flex: 1; font-size: var(--taille-14); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8) var(--espace-12); min-height: 40px; background: var(--couleur-gris-50); }
+    .asst-bar .rich-box:focus, .asst-draft textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
     .asst-bar .icon-btn { width: 40px; height: 40px; flex: none; }
     .asst-bar .icon-btn.on { border-color: var(--accent); color: var(--accent); }
     /* nothing asked yet (#554): what to do, in the middle, instead of a blank */
@@ -92,7 +91,7 @@
     </div>
   </div>
   <form id="asst-form" class="asst-bar">
-    <textarea id="asst-input" rows="1" placeholder="Ta question sur cette fenêtre…"></textarea>
+    <textarea id="asst-input" rows="1" data-rich="send" data-improve="icon-btn" placeholder="Ta question sur cette fenêtre…"></textarea>
     <button type="button" id="asst-mic" class="icon-btn" title="Parler" aria-label="Parler"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
     <button type="submit" id="asst-send" class="icon-btn" title="Envoyer la question" aria-label="Envoyer la question"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
   </form>
@@ -109,6 +108,8 @@
   <script src="/learn-card.js"></script>
   <script src="/turn-ui.js"></script>
   <script src="/cites.js"></script>
+  <script src="/md-editor.js"></script>
+  <script src="/rich-box.js"></script>
   <script src="/assistant-ui.js"></script>
 </body>
 </html>

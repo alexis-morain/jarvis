@@ -3422,3 +3422,14 @@ Object.assign(I18N_PACKS.it.rules, {
   "^Le fichier n'a pas pu être fabriqué : (.+)$": "Impossibile creare il file: $1",
   "^document « (.+) »$": "documento «$1»",
 });
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.it.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "Hai già i tuoi passaggi? Scrivi «attività: passo 1, passo 2» o un elenco: Nemos li mantiene così come sono.",
+  "Améliorer ma demande avant de l'envoyer": "Migliora la mia richiesta prima di inviarla",
+  "Revenir à mon texte": "Torna al mio testo",
+  "Écris d'abord ta demande.": "Scrivi prima la tua richiesta.",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "L'IA non è riuscita a migliorare la tua richiesta. Riprova tra un momento.",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "Nei campi inviati all'IA, «-» inizia un elenco, «#» un titolo, Ctrl + B mette in grassetto e Ctrl + U sottolinea; Maiusc + Invio va a capo.",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "La stella accanto al campo riscrive la tua richiesta in modo più chiaro prima dell'invio; un secondo clic ripristina il tuo testo.",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "In Focus, scrivi «attività: passo 1, passo 2» o un elenco: Nemos mantiene i tuoi passaggi così come sono.",
+});
