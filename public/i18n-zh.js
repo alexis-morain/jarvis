@@ -3407,8 +3407,8 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Étape (\\d+)\\/(\\d+)$": "第 $1/$2 步",
   "^Tout afficher \\((\\d+)\\)$": "全部显示（$1）",
   "^Agenda relié : (\\d+) rendez-vous trouvés\\.$": "日历已关联：找到 $1 个日程。",
-  "^([\\d.,\\s]+) sur (\\d+) Go$": "$1 / $2 GB",
-  "^([\\d.,\\s]+) Go libres$": "剩余 $1 GB",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) sur (\\d+) Go$": "$1 / $2 GB",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) Go libres$": "剩余 $1 GB",
 });
 
 // tokens of a question (#574)

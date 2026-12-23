@@ -1597,9 +1597,6 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 .workmain { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .side-panel { position: fixed; top: 0; right: 0; bottom: 0; box-sizing: border-box; width: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-groupe); padding: var(--espace-12) var(--espace-16) var(--espace-16); background: var(--glass); border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(90, 47, 214, 0.06); z-index: 5; }
 .side-panel[hidden] { display: none; }
-body:has(#side-panel:not([hidden])) { padding-right: 240px; }
-html[dir="rtl"] .side-panel { right: auto; left: 0; border-left: none; border-right: 1px solid var(--line); }
-html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding-right: 0; padding-left: 240px; }
 .side-head { display: flex; justify-content: flex-end; }
 .side-body { display: flex; flex-direction: column; gap: var(--espace-groupe); }
 .side-panel .side-body > :is(.side-title, .side-gauge) { margin: 0; }

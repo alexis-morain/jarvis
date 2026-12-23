@@ -3407,8 +3407,8 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Étape (\\d+)\\/(\\d+)$": "ステップ $1/$2",
   "^Tout afficher \\((\\d+)\\)$": "すべて表示（$1）",
   "^Agenda relié : (\\d+) rendez-vous trouvés\\.$": "カレンダーを連携しました。予定：$1 件。",
-  "^([\\d.,\\s]+) sur (\\d+) Go$": "$1 / $2 GB",
-  "^([\\d.,\\s]+) Go libres$": "空き $1 GB",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) sur (\\d+) Go$": "$1 / $2 GB",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) Go libres$": "空き $1 GB",
 });
 
 // tokens of a question (#574)

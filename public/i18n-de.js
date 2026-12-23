@@ -3281,8 +3281,8 @@ Object.assign(I18N_PACKS.de.rules, {
   "^Étape (\\d+)\\/(\\d+)$": "Schritt $1/$2",
   "^Tout afficher \\((\\d+)\\)$": "Alle anzeigen ($1)",
   "^Agenda relié : (\\d+) rendez-vous trouvés\\.$": "Kalender verknüpft: $1 Termine gefunden.",
-  "^([\\d.,\\s]+) sur (\\d+) Go$": "$1 von $2 GB",
-  "^([\\d.,\\s]+) Go libres$": "$1 GB frei",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) sur (\\d+) Go$": "$1 von $2 GB",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) Go libres$": "$1 GB frei",
 });
 
 // tokens of a question (#574)

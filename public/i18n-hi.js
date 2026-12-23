@@ -3407,8 +3407,8 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^Étape (\\d+)\\/(\\d+)$": "चरण $1/$2",
   "^Tout afficher \\((\\d+)\\)$": "सभी दिखाएँ ($1)",
   "^Agenda relié : (\\d+) rendez-vous trouvés\\.$": "कैलेंडर जुड़ गया: $1 अपॉइंटमेंट मिले।",
-  "^([\\d.,\\s]+) sur (\\d+) Go$": "$2 में से $1 GB",
-  "^([\\d.,\\s]+) Go libres$": "$1 GB खाली",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) sur (\\d+) Go$": "$2 में से $1 GB",
+  "^([\\d٠-٩०-९০-৯.,٫٬\\s]+) Go libres$": "$1 GB खाली",
 });
 
 // tokens of a question (#574)
