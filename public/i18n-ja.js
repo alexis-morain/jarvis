@@ -3505,3 +3505,15 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Renouveler le jeton": "トークンを更新",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "新しいトークンを作成しました。設定をアプリにもう一度コピーしてください。",
 });
+
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.ja.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "手順が決まっているなら「タスク：手順1、手順2」またはリストで書いてください。Nemos はそのまま使います。",
+  "Améliorer ma demande avant de l'envoyer": "送信前に依頼文を改善する",
+  "Revenir à mon texte": "元の文章に戻す",
+  "Écris d'abord ta demande.": "先に依頼を書いてください。",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "AI が依頼文を改善できませんでした。少し待ってからもう一度お試しください。",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "AI に送る入力欄では「-」でリスト、「#」で見出し、Ctrl + B で太字、Ctrl + U で下線、Shift + Enter で改行です。",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "入力欄の横の星は、送信前に依頼文をわかりやすく書き直します。もう一度クリックすると元に戻ります。",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "Focus では「タスク：手順1、手順2」またはリストで書くと、Nemos は手順をそのまま使います。",
+});
