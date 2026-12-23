@@ -1,15 +1,27 @@
-// Settings > Apps: each app's own AI settings (its models and its prompt), in the window that follows them.
-// The Assistant and the dictation have no tab of their own: this is where they are found, the Assistant with a button to open it.
+// Settings > Réglages d'app: each app's settings in place, one sub-entry per app. The same panel moves into the
+// #app-settings window when the settings are opened from an app, so its ids exist once.
 (() => {
+  const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // `inspired`: only projects the repository's issues, discussions or README name; [name, address, logo of /logos].
   const APPS = [
-    { id: "reunion", name: "Réunion", text: "Enregistre tes réunions et retrouve la transcription et des notes claires." },
-    { id: "dialogue", name: "Dialogue", text: "Parle à Nemos ou écris-lui : il répond et agit pour toi." },
-    { id: "code", name: "Code", text: "Discute avec ton outil de code (Claude Code, Codex, OpenCode…) dans tes dossiers, sans quitter Nemos." },
-    { id: "focus", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
-    { id: "assistant", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon." },
-    { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Nemos écrit et nettoie ce que tu dictes." },
+    { id: "reunion", name: "Réunion", text: "Enregistre tes réunions et retrouve la transcription et des notes claires.", inspired: [
+      ["Granola", "https://www.granola.ai"], ["Meetily", "https://github.com/Zackriya-Solutions/meetily"], ["anarlog", "https://github.com/fastrepl/anarlog"],
+      ["Fathom", "https://www.fathom.ai"], ["Jamie", "https://www.meetjamie.ai"]] },
+    { id: "dialogue", name: "Dialogue", text: "Parle à Nemos ou écris-lui : il répond et agit pour toi.", inspired: [
+      ["Hermes Agent", "https://github.com/NousResearch/hermes-agent"], ["Open WebUI", "https://github.com/open-webui/open-webui"],
+      ["Williams", "https://github.com/nyawuwe/williams"], ["OpenBot", "https://github.com/CopilotKit/OpenBot"]] },
+    { id: "code", name: "Code", text: "Discute avec ton outil de code (Claude Code, Codex, OpenCode…) dans tes dossiers, sans quitter Nemos.", inspired: [
+      ["Claude Code", "https://claude.com/claude-code", "claude"], ["OpenCode", "https://github.com/anomalyco/opencode"]] },
+    { id: "focus", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris.", inspired: [] },
+    { id: "assistant", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon.", inspired: [
+      ["Skydive", "https://community.openai.com/t/meet-skydive-use-your-computer-at-the-speed-of-thought/1431315"],
+      ["Freefall", "https://github.com/walidboulanouar/freefall"], ["Opensky", "https://github.com/saadkamal/opensky"]] },
+    { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Nemos écrit et nettoie ce que tu dictes.", inspired: [
+      ["Wispr Flow", "https://wisprflow.ai"], ["Handy", "https://github.com/cjpais/Handy"], ["OpenWhispr", "https://github.com/OpenWhispr/openwhispr"]] },
   ];
+  const appOf = (id) => APPS.find((a) => a.id === id) || APPS[0];
   // The Assistant (#251): the desktop host captures the window used before Nemos and opens the Assistant's window;
   // in a plain browser a popup, where the user captures the screen. question: words said after its name (#247).
   window.openAssistant = async (question) => {
@@ -17,29 +29,114 @@
     if (r.error) alert(r.error);
     else if (r.popup) window.open("/assistant.html", "nemos-assistant", "popup,width=440,height=640");
   };
-  window.openAppSettings = async (id) => {
-    $("setup").hidden = true;   // one window at a time
-    $("app-settings").hidden = false;
-    $("app-settings-title").textContent = id === "reunion" ? T("Réglages de l'app Réunions") : T("Réglages IA de l'app") + " · " + T(APPS.find((a) => a.id === id).name);
+
+  const panel = $("app-panel"), modal = $("app-settings"), modalBox = modal.querySelector(".modal-box");
+  const section = document.querySelector('.set-sec[data-sec="apps"]'), title = $("app-sec-title"), lead = $("app-sec-lead"), sub = $("set-app-sub");
+  let current = appOf(localStorage.getItem("nemos.setupApp")).id;
+
+  // The Code app's settings are code.js's window: its content is borrowed while they show here.
+  const codeModal = $("code-settings"), codeBox = codeModal.querySelector(".modal-box");
+  const codeParts = [...codeBox.children].filter((c) => !c.matches(".modal-x, h2"));
+  const codeSaved = el("p", "ok-msg");
+  codeSaved.setAttribute("role", "status");
+  function returnCode() {
+    if (codeParts[0].parentElement !== codeBox) codeBox.append(...codeParts);
+  }
+  let saving = false;
+  $("code-settings-save").addEventListener("click", () => { saving = true; codeSaved.textContent = ""; });
+  // code.js closes its window once saved: in place, that is the only sign of success
+  new MutationObserver(() => {
+    if (saving && codeModal.hidden && $("app-code").contains($("code-settings-save"))) codeSaved.textContent = T("✓ Enregistré.");
+    if (codeModal.hidden) saving = false;
+  }).observe(codeModal, { attributes: true, attributeFilter: ["hidden"] });
+
+  function inspired(app) {
+    const box = $("app-inspired");
+    box.replaceChildren();
+    if (!app.inspired.length) return;
+    const ul = el("ul", "inspired-list");
+    for (const [name, url, logo] of app.inspired) {
+      const a = el("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener"; a.dataset.noi18n = "";
+      let mark;
+      if (logo) { mark = el("img", "inspired-mark"); mark.src = "/logos/" + logo + ".svg"; mark.alt = ""; }
+      else { mark = el("span", "inspired-mark", name[0].toUpperCase()); mark.setAttribute("aria-hidden", "true"); }
+      a.append(mark, el("span", "", name));
+      const li = el("li");
+      li.append(a);
+      ul.append(li);
+    }
+    box.append(el("h4", "", "Inspiré de"), ul);
+  }
+
+  function fill(id) {
+    const app = appOf(id), ChainUi = window.ChainUi;
+    returnCode();
+    codeSaved.textContent = "";
     window.MeetingSend.show(id === "reunion");
     window.MeetingConsent.show(id === "reunion");
-    await window.ChainUi.mountAppPrompts($("app-model-editor"), id);
-  };
-  $("app-settings-x").addEventListener("click", () => { $("app-settings").hidden = true; });
-  $("app-settings").addEventListener("click", (e) => { if (e.target === $("app-settings")) $("app-settings").hidden = true; });
+    $("app-focus").hidden = id !== "focus";
+    // a fresh holder each time: a slower, earlier fill then writes into a detached one
+    const extras = el("div"), editor = el("div");
+    $("app-extras").replaceChildren(extras);
+    $("app-model-editor").replaceChildren(editor);
+    $("app-code").replaceChildren();
+    if (id === "assistant") {
+      const open = el("button", "pill-btn", "Ouvrir l'Assistant");
+      open.type = "button";
+      open.addEventListener("click", () => window.openAssistant());
+      extras.append(open);
+    }
+    if (id === "reunion" || id === "assistant") {
+      const x = el("div");
+      extras.append(x);
+      ChainUi.mountAppExtras(x, id);
+    }
+    if (id === "code") {
+      $("app-code").append(...codeParts, codeSaved);
+      window.openCodeSettings();
+      codeModal.hidden = true;
+    } else ChainUi.mountAppPrompts(editor, id);
+    inspired(app);
+  }
+
+  const mark = () => { for (const b of sub.children) b.classList.toggle("on", b.dataset.app === current); };
+  function pick(id) {
+    current = appOf(id).id;
+    localStorage.setItem("nemos.setupApp", current);
+  }
+  // called by showSetupSection (app.js) when the section shows
+  function show() {
+    const app = appOf(current);
+    title.textContent = T(app.name);
+    lead.textContent = T(app.text);
+    section.append(panel);
+    mark();
+    fill(current);
+  }
+  window.AppSettings = { pick, show };
 
   for (const c of APPS) {
-    const li = document.createElement("li"), info = document.createElement("div"), name = document.createElement("strong"), text = document.createElement("div"), acts = document.createElement("div");
-    li.className = "tool-item";
-    name.textContent = T(c.name);
-    text.className = "muted small";
-    text.textContent = T(c.text);
-    info.append(name, text);
-    acts.className = "row";
-    const act = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "link-btn"; b.textContent = label; b.setAttribute("aria-label", T(label) + " : " + T(c.name)); b.addEventListener("click", fn); acts.append(b); };
-    if (c.id === "assistant") act("Ouvrir", () => window.openAssistant());
-    act("Régler", () => { if (c.id !== "code") return window.openAppSettings(c.id); $("setup").hidden = true; window.openCodeSettings(); });
-    li.append(info, acts);
-    $("apps-list").append(li);
+    const b = el("button", "", c.name);
+    b.type = "button";
+    b.dataset.app = c.id;
+    b.addEventListener("click", () => { pick(c.id); window.openSetup("", "apps"); });
+    sub.append(b);
   }
+  // leaving the section or the settings gives the Code window its content back
+  new MutationObserver(() => { if (section.hidden) { returnCode(); for (const b of sub.children) b.classList.remove("on"); } }).observe(section, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if ($("setup").hidden) returnCode(); }).observe($("setup"), { attributes: true, attributeFilter: ["hidden"] });
+
+  // opened from an app: the same settings, in their own window
+  window.openAppSettings = (id) => {
+    $("setup").hidden = true;   // one window at a time
+    if (id === "code") return window.openCodeSettings();
+    returnCode();
+    modalBox.append(panel);
+    modal.hidden = false;
+    $("app-settings-title").textContent = id === "reunion" ? T("Réglages de l'app Réunions") : T("Réglages de l'app") + " · " + T(appOf(id).name);
+    fill(id);
+  };
+  $("app-settings-x").addEventListener("click", () => { modal.hidden = true; });
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
 })();

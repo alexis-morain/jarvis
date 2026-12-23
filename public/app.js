@@ -2042,6 +2042,8 @@ $("side-machine-switch-model").addEventListener("click", () => {
   aiProviders.pickLocalModel(machineLighter);
 });
 function showSetupSection(name) {
+  // the former "Mode focus" section is now the Focus app's settings
+  if (name === "focus") { window.AppSettings.pick("focus"); name = "apps"; }
   const secs = [...document.querySelectorAll(".set-sec")];
   if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
@@ -2050,6 +2052,7 @@ function showSetupSection(name) {
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
+  if (name === "apps" && window.AppSettings) window.AppSettings.show();
 }
 $("set-nav").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sec]");

@@ -43,7 +43,7 @@ assert.ok(RULES.some(([re]) => re.source === "^Interlocuteur (\\d+)$"), "speaker
 const skip = src.slice(src.indexOf("const SKIP ="), src.indexOf(";", src.indexOf("const SKIP =")));
 assert.ok(skip.includes("#summary-body") && !skip.includes("#note-summary"), "summary header translatable, body skipped");
 const home = fs.readFileSync(path.join(pub, "app-settings.js"), "utf8");
-assert.ok(home.includes("name.textContent = T(c.name)") && home.includes("text.textContent = T(c.text)"), "apps of the settings translated at render");
+assert.ok(home.includes("title.textContent = T(app.name)") && home.includes("lead.textContent = T(app.text)"), "apps of the settings translated at render");
 const notes = fs.readFileSync(path.join(pub, "notes.js"), "utf8");
 assert.ok(notes.includes("speakerLabel(label)") && notes.includes("name !== label ? name : tr(label)"), "speaker translated at render");
 console.log("i18n-complete: ok (" + langs.join(", ") + ")");
