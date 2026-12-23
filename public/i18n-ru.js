@@ -3537,3 +3537,15 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Les expertises que Nemos et tes agents prennent au besoin.": "Экспертиза, которую Nemos и твои агенты используют по необходимости.",
   "Voir les skills": "Открыть навыки",
 });
+
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.ru.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "Шаги уже есть? Напиши «задача: шаг 1, шаг 2» или список: Nemos оставит их как есть.",
+  "Améliorer ma demande avant de l'envoyer": "Улучшить запрос перед отправкой",
+  "Revenir à mon texte": "Вернуть мой текст",
+  "Écris d'abord ta demande.": "Сначала напиши запрос.",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "ИИ не смог улучшить запрос. Попробуй ещё раз чуть позже.",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "В полях для ИИ «-» начинает список, «#» — заголовок, Ctrl + B делает жирным, Ctrl + U подчёркивает; Shift + Enter — новая строка.",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "Звёздочка рядом с полем переписывает запрос понятнее перед отправкой; второй щелчок вернёт твой текст.",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "В Focus напиши «задача: шаг 1, шаг 2» или список: Nemos оставит твои шаги как есть.",
+});

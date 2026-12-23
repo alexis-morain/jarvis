@@ -3537,3 +3537,15 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Les expertises que Nemos et tes agents prennent au besoin.": "যে দক্ষতাগুলো Nemos ও তোমার এজেন্টরা প্রয়োজনে নেয়।",
   "Voir les skills": "স্কিল দেখুন",
 });
+
+// formatted boxes, improved request, own steps of a focus
+Object.assign(I18N_PACKS.bn.strings, {
+  "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "ধাপগুলো আগেই ঠিক আছে? «কাজ: ধাপ ১, ধাপ ২» বা একটি তালিকা লেখো: Nemos সেগুলো হুবহু রাখবে।",
+  "Améliorer ma demande avant de l'envoyer": "পাঠানোর আগে আমার অনুরোধ উন্নত করো",
+  "Revenir à mon texte": "আমার লেখায় ফিরে যাও",
+  "Écris d'abord ta demande.": "আগে তোমার অনুরোধ লেখো।",
+  "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant.": "AI তোমার অনুরোধ উন্নত করতে পারেনি। একটু পরে আবার চেষ্টা করো।",
+  "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "AI-কে পাঠানো ঘরে «-» তালিকা শুরু করে, «#» শিরোনাম, Ctrl + B মোটা করে, Ctrl + U নিচে দাগ দেয়; Shift + Enter নতুন লাইনে যায়।",
+  "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "ঘরের পাশের তারাটি পাঠানোর আগে তোমার অনুরোধ আরও স্পষ্ট করে লেখে; দ্বিতীয় ক্লিকে তোমার লেখা ফিরে আসে।",
+  "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "Focus-এ «কাজ: ধাপ ১, ধাপ ২» বা একটি তালিকা লেখো: Nemos তোমার ধাপগুলো হুবহু রাখে।",
+});

@@ -113,7 +113,7 @@
     <p id="edit-hint" class="edit-hint muted small" hidden><span>Tu modifies ta dernière question : l'ancienne sera retirée de la conversation.</span> <button type="button" id="edit-cancel" class="link-btn">Ne pas modifier</button></p>
     <form id="text-form" class="composer bar-pill" autocomplete="off">
       <button type="button" id="composer-mic" class="bar-circle" title="Mode mains libres (parler à Nemos)" aria-label="Mode mains libres"><svg class="ic-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
-      <input id="text-input" type="text" placeholder="Écris à Nemos…" />
+      <textarea id="text-input" rows="1" data-rich="send" data-improve="bar-icon" aria-label="Écris à Nemos…" placeholder="Écris à Nemos…"></textarea>
       <button type="button" id="composer-screen" class="bar-icon" title="Montrer mon écran à Nemos (la fenêtre que tu utilisais juste avant)" aria-label="Montrer mon écran à Nemos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><circle cx="12" cy="10" r="2.2"/></svg></button>
       <button type="button" id="composer-tune" class="bar-icon" title="Réglages de la discussion" aria-label="Réglages de la discussion" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></button>
       <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
@@ -298,7 +298,7 @@
           <span class="bar-sep"></span>
           <span id="note-agent" class="note-agent" title="Agent de cette réunion : il répond aux questions et rédige la synthèse"></span>
           <form id="note-ask" class="note-ask" autocomplete="off">
-            <input id="note-ask-input" type="text" placeholder="Pose une question sur cette réunion…" />
+            <textarea id="note-ask-input" rows="1" data-rich="send" aria-label="Pose une question sur cette réunion…" placeholder="Pose une question sur cette réunion…"></textarea>
             <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
           </form>
         </div>
@@ -310,7 +310,7 @@
     <div id="code-start" class="code-start">
       <h3>Sur quoi on travaille ?</h3>
       <div class="code-composer">
-        <textarea id="code-start-input" rows="3" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou laisse vide pour arriver directement dans le terminal"></textarea>
+        <textarea id="code-start-input" rows="3" data-rich data-improve="link-btn" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou laisse vide pour arriver directement dans le terminal"></textarea>
         <div class="code-choices">
           <div class="code-choice"><span>Dossier</span><select id="code-folder" aria-label="Dossier"></select></div>
           <div class="code-choice"><span>Outil de code</span><select id="code-harness" aria-label="Outil de code"></select></div>
@@ -356,9 +356,10 @@
       <form id="focus-setup" autocomplete="off">
         <h2>Sur quoi veux-tu te concentrer ?</h2>
         <p class="muted">Nemos découpe ta tâche en petites étapes. Le chrono et l'étape en cours restent au-dessus de tes fenêtres.</p>
-        <label class="f-label" for="focus-task">Ta tâche</label>
-        <textarea id="focus-task" rows="2" maxlength="500" placeholder="Par exemple : préparer la proposition pour l'atelier de jeudi" aria-describedby="focus-task-hint"></textarea>
+        <span class="f-label">Ta tâche</span>
+        <textarea id="focus-task" rows="2" data-rich aria-label="Ta tâche" placeholder="Par exemple : préparer la proposition pour l'atelier de jeudi" aria-describedby="focus-task-hint"></textarea>
         <span id="focus-task-hint" class="muted small">Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus</span>
+        <span class="muted small">Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.</span>
         <span class="f-label">Durée</span>
         <div class="f-durations" id="focus-durations">
           <button type="button" data-min="25">25 min</button>
@@ -1204,6 +1205,8 @@
   <script src="/agent-picker.js"></script>
   <script src="/turn-ui.js"></script>
   <script src="/cites.js"></script>
+  <script src="/md-editor.js"></script>
+  <script src="/rich-box.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
   <script src="/note-export.js"></script>
