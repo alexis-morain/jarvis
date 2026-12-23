@@ -111,6 +111,8 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Nemos`), mais elles s
 - **Connecteurs** : les serveurs MCP inscrits dans les fichiers de configuration, avec leur nom et leur type seulement. Nemos ne sait pas s'ils sont connectés.
 - **Fichiers créés** : les fichiers apparus dans le dossier depuis le début de la session (dans un dépôt git, ceux qu'il ne suit pas encore ni n'ignore). Les images ont une vignette ; une page HTML a un aperçu sans script, et s'ouvre dans ton navigateur ; les programmes et scripts ne sont jamais lancés, seul leur dossier s'ouvre.
 
+Les instructions et les entrées de mémoire se modifient dans le panneau ; une entrée de mémoire peut aussi être supprimée, avec sa ligne dans `MEMORY.md`. Nemos garde la version d'avant dans `instructions-anciennes` (dossier de données, les 100 dernières) et n'écrit rien si le fichier a changé depuis que tu l'as ouvert. Un texte non enregistré est retrouvé en rouvrant l'élément, tant que Nemos n'est pas rechargé.
+
 La liste est relue à l'ouverture du panneau, à la fin d'un tour et par le bouton « Actualiser ».
 
 **Agenda** (ses rendez-vous apparaissent dans l'app Réunions) :

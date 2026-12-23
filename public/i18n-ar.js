@@ -3470,6 +3470,14 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "مجلد الذاكرة المحدد في Claude Code ليس مسارًا كاملًا.",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "في تطبيق Code، يعرض زر السياق ما تتبعه أداة البرمجة: التعليمات والذاكرة والموصلات والملفات المنشأة خلال الجلسة.",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "حذف هذا المدخل من الذاكرة؟ تبقى نسخة في بيانات Nemos.",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "تغيّر الملف منذ قراءته: لم يُكتب شيء. أعد قراءته قبل تعديله.",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "لا يمكن تعديل هذا الملف من Nemos.",
+  "Texte trop long pour être enregistré.": "النص أطول من أن يُحفظ.",
+  "Impossible d'écrire ce fichier.": "تعذّرت كتابة هذا الملف.",
+});
 
 // macOS update (#651)
 Object.assign(I18N_PACKS.ar.strings, {

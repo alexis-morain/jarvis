@@ -2706,6 +2706,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "This project keeps its memory in a folder of its own: Nemos does not read it.",
     "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "The memory folder set in Claude Code is not a full path.",
     "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "In the Code app, the Context button shows what the coding tool follows: instructions, memory, connectors and the files created during the session.",
+    // #567 (édition)
+    "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "Delete this memory entry? A copy stays in Nemos's data.",
+    "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "The file changed since it was read: nothing is written. Read it again before editing it.",
+    "Ce fichier ne peut pas être modifié depuis Nemos.": "This file cannot be edited from Nemos.",
+    "Texte trop long pour être enregistré.": "Text too long to be saved.",
+    "Impossible d'écrire ce fichier.": "Cannot write this file.",
     // macOS update (#651)
     "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos is running from the disk image or a temporary copy: drag Nemos Desktop into Applications, then open it again.",
     "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos cannot replace the app in its folder (not enough permissions).",

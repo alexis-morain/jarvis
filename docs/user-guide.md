@@ -111,6 +111,8 @@ This information is saved on your PC (`%APPDATA%\Nemos`), but it is sent to the 
 - **Connectors**: the MCP servers written in the configuration files, name and type only. Nemos does not know whether they are connected.
 - **Created files**: the files that appeared in the folder since the session started (in a git repository, those it neither tracks nor ignores yet). Images have a thumbnail; an HTML page has a preview without scripts and opens in your browser; programs and scripts are never run, only their folder opens.
 
+Instructions and memory entries can be edited in the panel; a memory entry can also be deleted, with its line in `MEMORY.md`. Nemos keeps the previous version in `instructions-anciennes` (data folder, last 100) and writes nothing if the file changed since you opened it. Unsaved text comes back when you reopen the item, until Nemos is reloaded.
+
 The lists are read when the panel opens, when a turn ends and with the refresh button.
 
 **Calendar** (its appointments show in the Meetings app):

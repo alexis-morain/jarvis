@@ -3470,6 +3470,14 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code-এ সেট করা মেমরি ফোল্ডারটি পূর্ণ পাথ নয়।",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code অ্যাপে প্রসঙ্গ বোতামটি দেখায় কোডিং টুল কী অনুসরণ করে: নির্দেশনা, মেমরি, সংযোগকারী ও সেশনে তৈরি ফাইল।",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "মেমরির এই এন্ট্রি মুছবেন? Nemos-এর ডেটায় একটি কপি থাকবে।",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "পড়ার পর ফাইলটি বদলে গেছে: কিছু লেখা হয়নি। সম্পাদনার আগে আবার পড়ুন।",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "এই ফাইলটি Nemos থেকে সম্পাদনা করা যায় না।",
+  "Texte trop long pour être enregistré.": "লেখাটি সংরক্ষণের জন্য খুব দীর্ঘ।",
+  "Impossible d'écrire ce fichier.": "ফাইলটি লেখা যাচ্ছে না।",
+});
 
 // macOS update (#651)
 Object.assign(I18N_PACKS.bn.strings, {
