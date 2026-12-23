@@ -3548,6 +3548,38 @@ Object.assign(I18N_PACKS.zh.rules, {
   "^Le fichier n'a pas pu être fabriqué : (.+)$": "无法生成文件：$1",
   "^document « (.+) »$": "文档“$1”",
 });
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.zh.strings, {
+  "Inspiré de": "灵感来源",
+  "Ouvrir l'Assistant": "打开助手",
+  "Réglages de l'app": "应用设置",
+  "Texte vers parole": "文字转语音",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "Nemos 使用的模型，按 AI 类型依次排列。",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "听你说话的模型：听写、对话、助手和会议。",
+  "Les modèles qui te parlent.": "对你说话的模型。",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linux 没有内置听写工具。听写、对话和助手使用此列表中的模型。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "听写、对话和助手使用 macOS 的语音识别：免费、无需联网，边说边出文字。如果没有响应，Nemos 会改用此列表中的模型。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "听写、对话和助手使用 Windows 的语音识别：免费、无需联网，边说边出文字。如果没有响应，Nemos 会改用此列表中的模型。",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "听写、对话和助手与会议一样，使用此列表中的模型。",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "文字由转写模型分段给出。",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "你说完后，由转写模型写出你的问题。",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "八个小步骤，Nemos 就能回答你了。",
+  "LLM": "LLM",
+  "Réglages d'app": "应用设置",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "麦克风会保持开启，声音会发送到在线语音识别服务以识别你的呼叫。",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "示例：“Nemos，明天天气怎么样？”。麦克风会一直开启，窗口的语音识别（在线服务）会接收声音以识别“Nemos”一词。录制会议时监听会暂停。",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "在日程下方，有三个入口通往记忆、连接器和技能。",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "设置 > 应用设置：从会议到听写，每个应用的指令、设置和灵感来源。",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "设置 > 应用设置 > 会议：开启“会议实时转写”，说话时即可看到文字。",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "设置 > 应用设置：Nemos 的指令在“对话”中，听写清理指令在“听写”中；“恢复默认文本”可还原原文。",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemos 记住了关于你的什么，以及该忘掉什么。",
+  "Voir la mémoire": "查看记忆",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "一次连接你的服务：Notion、邮件、Slack…",
+  "Voir les connecteurs": "查看连接器",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "Nemos 和你的智能体按需使用的专长。",
+  "Voir les skills": "查看技能",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.zh.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "已经有步骤了？写“任务：步骤 1，步骤 2”或列一个清单：Nemos 会原样保留。",

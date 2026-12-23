@@ -125,12 +125,10 @@
     add.addEventListener("click", () => { closeIfOver(); window.openAgentExamples(); });
     body.append(add);
     const foot = el("div", "lp-foot");
-    for (const [sec, label, paths] of [["skills", "Skills", '<path d="M12 3l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.6l-5.500 3.1 1.300-6.100L3.200 9.400l6.200-.7z"/>'], ["connecteurs", "Connecteurs", '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>']]) {
-      const b = el("button", "side-settings"); b.type = "button";
-      b.append(icon(paths, 17), el("span", "", label));
-      b.addEventListener("click", () => window.openSetup("", sec));
-      foot.append(b);
-    }
+    const b = el("button", "side-settings"); b.type = "button";
+    b.append(icon('<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>', 17), el("span", "", "Connecteurs"));
+    b.addEventListener("click", () => window.openSetup("", "connecteurs"));
+    foot.append(b);
     body.append(foot);
   }
 

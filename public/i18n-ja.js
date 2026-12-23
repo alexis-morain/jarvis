@@ -3548,6 +3548,38 @@ Object.assign(I18N_PACKS.ja.rules, {
   "^Le fichier n'a pas pu être fabriqué : (.+)$": "ファイルを作成できませんでした：$1",
   "^document « (.+) »$": "ドキュメント「$1」",
 });
+// app settings, models by kind of AI, home bands
+Object.assign(I18N_PACKS.ja.strings, {
+  "Inspiré de": "着想元",
+  "Ouvrir l'Assistant": "アシスタントを開く",
+  "Réglages de l'app": "アプリの設定",
+  "Texte vers parole": "音声合成",
+  "Les modèles que Nemos utilise, par type d'IA, dans l'ordre.": "Nemosが使うモデルをAIの種類ごとに順番で表示します。",
+  "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.": "あなたの声を聞くモデル：音声入力、対話、アシスタント、会議。",
+  "Les modèles qui te parlent.": "あなたに話しかけるモデル。",
+  "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste.": "Linuxには標準の音声入力がありません。音声入力、対話、アシスタントはこのリストのモデルを使います。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "音声入力、対話、アシスタントはmacOSの音声認識を使います。無料でインターネット不要、話しながら文字が表示されます。応答がない場合、Nemosはこのリストのモデルに切り替えます。",
+  "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.": "音声入力、対話、アシスタントはWindowsの音声認識を使います。無料でインターネット不要、話しながら文字が表示されます。応答がない場合、Nemosはこのリストのモデルに切り替えます。",
+  "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.": "音声入力、対話、アシスタントは会議と同じくこのリストのモデルを使います。",
+  "Le texte arrive par morceaux, avec les modèles de transcription.": "テキストは文字起こしモデルから区切りごとに届きます。",
+  "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.": "話し終えると、文字起こしモデルが質問を書き起こします。",
+  "Huit petites étapes et Nemos est prêt à te répondre.": "8つの短いステップで、Nemosが答えられるようになります。",
+  "LLM": "LLM",
+  "Réglages d'app": "アプリの設定",
+  "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "マイクはオンのままになり、呼びかけを検出するため音声がオンラインの音声認識サービスに送られます。",
+  "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "例：「Nemos、明日の天気は？」。マイクは常にオンになり、ウィンドウの音声認識（オンラインサービス）が音声を受け取って「Nemos」という言葉を検出します。会議の録音中は聞き取りを一時停止します。",
+  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "予定の下の3つのショートカットから、記憶、コネクター、スキルに移動できます。",
+  "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "設定 > アプリの設定：会議から音声入力まで、各アプリの指示文と設定、そして着想元。",
+  "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "設定 > アプリの設定 > 会議：「会議でライブを使う」をオンにすると、発言中に文字が表示されます。",
+  "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "設定 > アプリの設定：Nemosの指示文は「対話」、音声入力の整形の指示文は「音声入力」にあります。「デフォルトの文章に戻す」で元に戻せます。",
+  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemosがあなたについて覚えたことと、忘れるべきこと。",
+  "Voir la mémoire": "記憶を見る",
+  "Branche tes services une fois : Notion, e-mail, Slack…": "サービスは一度接続すれば完了：Notion、メール、Slack…",
+  "Voir les connecteurs": "コネクターを見る",
+  "Les expertises que Nemos et tes agents prennent au besoin.": "Nemosやエージェントが必要に応じて使う専門知識。",
+  "Voir les skills": "スキルを見る",
+});
+
 // formatted boxes, improved request, own steps of a focus
 Object.assign(I18N_PACKS.ja.strings, {
   "Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.": "手順が決まっているなら「タスク：手順1、手順2」またはリストで書いてください。Nemos はそのまま使います。",
