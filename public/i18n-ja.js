@@ -3258,3 +3258,12 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Appels": "通話",
   "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "通話が始まったらメモを取るか尋ねる（Zoom、Teams、Meet…）",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Jetons envoyés": "送信トークン",
+  "dont relus du cache": "うちキャッシュから",
+  "Jetons reçus": "受信トークン",
+  "Appels à l'IA": "AI の呼び出し回数",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "回答の下の「送信した内容」で、AI が読んだ内容と、送信・キャッシュ読み取り・受信のトークン数を確認できます。",
+});

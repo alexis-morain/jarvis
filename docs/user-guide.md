@@ -55,7 +55,7 @@ Nemos starts with Windows and waits quietly (icon next to the clock).
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
 | Fix your last question | Under the question: **Edit** puts it back in the text bar (the old one is removed when you send), **Cancel this exchange** removes it with its answer. An action already done is not undone, and Nemos reminds you. |
 | Get another answer | Under the last answer: **Redo**, or **Redo with…** to choose another model. |
-| Understand a bad answer | Under the answer, **What was sent**: the model, your profile, the memories, meetings and results the AI had in front of it, with their size. Kept in memory only, for the last 30 answers, keys masked. |
+| Understand a bad answer | Under the answer, **What was sent**: the model, your profile, the memories, meetings and results the AI had in front of it, with their size, and the tokens sent, read from cache and received (when the service counts them). Kept in memory only, for the last 30 answers, keys masked. |
 | Type while Nemos talks or thinks | If it talks, your message cuts its voice and goes. If it thinks, your text stays in the bar. After an error, **Try again** asks the question again. A draft survives a page reload. |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
 | Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |

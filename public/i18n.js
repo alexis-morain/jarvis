@@ -2515,6 +2515,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Appel": "Call",
     "Appels": "Calls",
     "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Offer to take notes when a call starts (Zoom, Teams, Meet…)",
+    // tokens of a question (#574)
+    "Jetons envoyés": "Tokens sent",
+    "dont relus du cache": "read from cache",
+    "Jetons reçus": "Tokens received",
+    "Appels à l'IA": "AI calls",
+    "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Under an answer, “What was sent” shows what the AI read, and the tokens sent, read from cache and received.",
   };
   // sentences with a variable part
   const RULES = [

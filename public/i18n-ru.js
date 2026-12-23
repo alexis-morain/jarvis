@@ -3258,3 +3258,12 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Appels": "Звонки",
   "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "Предлагать делать заметки, когда начинается звонок (Zoom, Teams, Meet…)",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Jetons envoyés": "Отправлено токенов",
+  "dont relus du cache": "из них из кэша",
+  "Jetons reçus": "Получено токенов",
+  "Appels à l'IA": "Вызовов ИИ",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Под ответом «Что было отправлено» показывает, что прочитал ИИ, и сколько токенов отправлено, взято из кэша и получено.",
+});

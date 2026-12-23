@@ -72,6 +72,11 @@
       if (s.error) panel.append(el("p", "muted small", T(s.error)));
       else {
         panel.append(el("p", "muted small", `${T("Modèle")} : ${s.model} · ${num(s.size)}` + (s.files ? ` · ${s.files} ${T("fichier(s) ou image(s)")}` : "")));
+        const k = s.tokens;   // every call of the question together (#574); null when the service counts nothing
+        if (k) {
+          const n = (v) => v.toLocaleString(window.LOCALE);
+          panel.append(el("p", "muted small", `${T("Jetons envoyés")} : ${n(k.prompt)} (${T("dont relus du cache")} : ${n(k.cached)}) · ${T("Jetons reçus")} : ${n(k.out)}` + (k.calls > 1 ? ` · ${T("Appels à l'IA")} : ${n(k.calls)}` : "")));
+        }
         for (const x of s.sections) {
           const d = el("details");
           d.append(el("summary", "", `${T(x.name)} · ${num(x.size)}`), el("pre", "", x.text));

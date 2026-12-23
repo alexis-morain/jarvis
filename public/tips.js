@@ -26,6 +26,7 @@
     { id: "mcp-connect", text: "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },
     { id: "agents", text: "Sur l'accueil, « Ajouter un agent » te permet de créer un agent avec son identité, ses autorisations et ses déclencheurs." },
     { id: "timer-pomodoro", text: "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite." },
+    { id: "sent-tokens", text: "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus." },
     { id: "calc", text: "Nemos sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },
     { id: "quick-note", text: "Dis « Nemos, note que je suis en congé jusqu'au 3 janvier » : il le retient, et l'archive tout seul une fois la date passée." },
     { id: "memory", text: "Nemos retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages." },

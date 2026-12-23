@@ -3258,3 +3258,12 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Appels": "المكالمات",
   "Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)": "اقترح تدوين الملاحظات عند بدء مكالمة (Zoom وTeams وMeet…)",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Jetons envoyés": "الرموز المُرسَلة",
+  "dont relus du cache": "منها مقروءة من ذاكرة التخزين المؤقت",
+  "Jetons reçus": "الرموز المستلَمة",
+  "Appels à l'IA": "استدعاءات الذكاء الاصطناعي",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "أسفل الإجابة، يعرض «ما الذي أُرسل» ما قرأه الذكاء الاصطناعي، وعدد الرموز المُرسَلة والمقروءة من ذاكرة التخزين المؤقت والمستلَمة.",
+});
