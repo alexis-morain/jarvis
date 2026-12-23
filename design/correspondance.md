@@ -194,8 +194,8 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | Saisie / Barre de question | | barre « Pose une question sur cette réunion » (`#note-ask`), avec le choix de l'agent | `public/notes.js` |
 | Saisie / Barre de dialogue | | `.composer` (micro, trombone, photo, écran, réglages, envoyer) | `public/index.html`, `public/app.js` |
 | Contenu / Choix d'agent | | `.agent-picker` (`#agent-picker-bar`) | `public/agent-picker.js` |
-| Accueil / Carte d'app | | `.home-card` | `card()` dans `public/home.js` |
-| Accueil / Skill | | liste des skills de l'Accueil | `public/casquettes-ui.js` (`refreshCasquettes`) |
+| Réglages / App | | `#apps-list .tool-item` | `public/app-settings.js` |
+| Réglages / Skill | | liste des skills des réglages | `public/casquettes-ui.js` (`refreshCasquettes`) |
 | Orbe / Commandes | | `.orb-tool` (aide, `#mute-btn`) | `public/index.html` |
 | Saisie / Recherche | | recherche dans la transcription | `public/notes.js` |
 | Champ / Zone de texte | Défaut, Focus | `.modal-box textarea` | `public/index.html` |
@@ -240,7 +240,7 @@ Les noms, réunions et clients affichés sont fictifs.
 
 | Écran Penpot | Vue dans l'application | Où dans le code |
 |---|---|---|
-| Accueil | cartes Apps, Agents et Skills | `public/home.js`, `public/casquettes-ui.js` |
+| Accueil (retiré) | agents dans la barre de gauche, Apps et Skills dans les réglages | `public/left-panel.js`, `public/app-settings.js`, `public/casquettes-ui.js` |
 | Dialogue / Vide | vue Dialogue au démarrage | `<main class="stage">`, `public/app.js` |
 | Dialogue / Conversation | vue Dialogue avec messages | `<main class="stage">`, `public/app.js` |
 | Assistant / Réduit | la fenêtre Nemos réduite en bas à droite ; elle remplace la grande fenêtre (Agrandir / Réduire) | `public/assistant.html`, `public/assistant-ui.js`, `installer/Assistant.cs` |
@@ -264,7 +264,7 @@ Les noms, réunions et clients affichés sont fictifs.
 | Modale / Focus | Mode focus | `#focus`, `public/focus-ui.js` |
 | Modale / Dictionnaire | mots à reconnaître et raccourcis texte | `#dictionary` |
 | Modale / Bienvenue | premier lancement, étape 1 | `#welcome`, `public/welcome.js` |
-| Modale / Réglages IA · Réunion, Dialogue, Focus, Assistant, Dictée | crayon d'une carte de l'Accueil | `#app-settings`, `openAppSettings` dans `public/home.js` |
+| Modale / Réglages IA · Réunion, Dialogue, Focus, Assistant, Dictée | Réglages > Apps, « Régler » | `#app-settings`, `openAppSettings` dans `public/app-settings.js` |
 | Modale / Réglages IA · Code | crayon de la carte Code | `#code-settings`, `openCodeSettings` |
 | Modale / Réglages · Profil et mémoire, Général | modale Réglages | `#setup`, `section[data-sec="profil"]`, `section[data-sec="general"]` |
 | Modale / Réglages · IA · Parcours, Ajouter une IA, Dictée, Transcription de réunion | modale Réglages, section IA | `#set-ai`, `public/chain-ui.js` |

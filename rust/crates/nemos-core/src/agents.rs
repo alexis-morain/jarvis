@@ -81,6 +81,9 @@ pub struct AgentData {
     pub limits: Limits,
     #[serde(default = "default_true")]
     pub enabled: bool,
+    /// The folder of the project it runs; the Code app starts there.
+    #[serde(default)]
+    pub folder: String,
     #[serde(rename = "createdAt", default)]
     pub created_at: String,
     #[serde(default)]
@@ -474,123 +477,247 @@ pub fn all(data_dir: &Path) -> Vec<Map<String, Value>> {
 // check_input
 // --------------------------------------------------------------------------
 
-pub fn check_input(data: &Value, _old: Option<&AgentData>) -> Result<AgentData, String> {
-    let name = data
-        .get("name")
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .trim()
-        .chars()
-        .take(NAME_MAX)
-        .collect::<String>();
-    if name.is_empty() {
-        return Err("Donne un nom à l'agent.".to_string());
-    }
+/// Checks what the page sends (agents.js `checkInput`). On an edit, a field left out keeps its value: "Pause"
+/// only sends `enabled`.
+pub fn check_input(
+    data: &Value,
+    old: Option<&AgentData>,
+    data_dir: &PathBuf,
+) -> Result<AgentData, String> {
+    let text = |key: &str| data.get(key).and_then(Value::as_str).unwrap_or("");
+    let store = read_agents(data_dir);
+    let others: Vec<AgentData> = store
+        .get("agents")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|a| serde_json::from_value::<AgentData>(a.clone()).ok())
+        .filter(|a| old.is_none_or(|o| o.id != a.id))
+        .collect();
 
-    let icon = data
-        .get("icon")
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .trim()
-        .chars()
-        .take(2)
-        .collect::<String>();
+    let mut out = old.cloned().unwrap_or_else(|| AgentData {
+        id: String::new(),
+        name: String::new(),
+        icon: String::new(),
+        avatar: String::new(),
+        voice: String::new(),
+        persona: String::new(),
+        triggers: Vec::new(),
+        capabilities: Capabilities::default(),
+        model: None,
+        limits: Limits::default(),
+        enabled: true,
+        folder: String::new(),
+        created_at: chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        state: Map::new(),
+    });
 
-    let avatar = data
-        .get("avatar")
-        .and_then(|v| v.as_str())
-        .map(clean_avatar)
-        .unwrap_or_default();
-
-    let voice = data
-        .get("voice")
-        .and_then(|v| v.as_str())
-        .map(clean_voice)
-        .unwrap_or_default();
-
-    let persona = data
-        .get("persona")
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .trim()
-        .chars()
-        .take(PERSONA_MAX)
-        .collect::<String>();
-    if persona.is_empty() {
-        return Err("Écris la consigne de l'agent : qui il est et ce qu'il fait.".to_string());
-    }
-    if persona.chars().count() > PERSONA_MAX {
-        return Err(format!(
-            "Consigne trop longue ({} caractères au plus).",
-            PERSONA_MAX
-        ));
-    }
-    let bad = scan_prompt(&persona);
-    if !bad.is_empty() {
-        return Err(bad);
-    }
-
-    let mut triggers = Vec::new();
-    if let Some(t) = data.get("triggers").and_then(|v| v.as_array()) {
-        for v in t {
-            if let Some(tobj) = v.as_object() {
-                let r#type = tobj.get("type").and_then(|v| v.as_str()).unwrap_or("");
-                if TRIGGERS.contains(&r#type) {
-                    let keyword = tobj
-                        .get("keyword")
-                        .and_then(|v| v.as_str())
-                        .map(|s| s.to_string());
-                    let keys = tobj
-                        .get("keys")
-                        .and_then(|v| v.as_str())
-                        .map(|s| s.to_string());
-                    triggers.push(Trigger {
-                        r#type: r#type.to_string(),
-                        keyword,
-                        keys,
-                    });
-                }
-            }
+    if old.is_none() || data.get("name").is_some() {
+        out.name = clip(text("name"), NAME_MAX);
+        if out.name.is_empty() {
+            return Err("Donne un nom à l'agent.".to_string());
+        }
+        let key = plain(&out.name);
+        let nemos = identity_of_settings(&crate::settings::read_settings(data_dir));
+        let taken = others.iter().any(|a| plain(&a.name) == key)
+            || plain(&string(nemos.get("name"))) == key
+            || crate::chain::APPS
+                .iter()
+                .any(|(id, name, _, _)| plain(id) == key || plain(name) == key);
+        if taken {
+            return Err("Un agent porte déjà ce nom.".to_string());
         }
     }
-
-    let calls_per_day = data
-        .get("limits")
-        .and_then(|v| v.as_object())
-        .and_then(|v| v.get("callsPerDay"))
-        .and_then(|v| v.as_u64())
-        .unwrap_or(DEFAULT_CALLS as u64) as usize;
-    if !(1..=200).contains(&calls_per_day) {
-        return Err("Limite par jour : entre 1 et 200 appels.".to_string());
+    if data.get("icon").is_some() {
+        out.icon = text("icon").trim().chars().take(2).collect();
     }
+    if data.get("avatar").is_some() {
+        out.avatar = clean_avatar(text("avatar"));
+        if out.avatar.is_empty() && !text("avatar").is_empty() {
+            return Err("Image invalide ou trop lourde.".to_string());
+        }
+    }
+    if data.get("voice").is_some() {
+        out.voice = clean_voice(text("voice"));
+    }
+    if data.get("folder").is_some() {
+        out.folder = check_folder(text("folder"))?;
+    }
+    if old.is_none() || data.get("persona").is_some() {
+        let persona = text("persona").trim().to_owned();
+        if persona.is_empty() {
+            return Err("Écris la consigne de l'agent : qui il est et ce qu'il fait.".to_string());
+        }
+        if persona.chars().count() > PERSONA_MAX {
+            return Err(format!(
+                "Consigne trop longue ({} caractères au plus).",
+                PERSONA_MAX
+            ));
+        }
+        let bad = scan_prompt(&persona);
+        if !bad.is_empty() {
+            return Err(bad);
+        }
+        out.persona = persona;
+    }
+    if old.is_none() || data.get("triggers").is_some() {
+        out.triggers = check_triggers(data.get("triggers"), &others)?;
+    }
+    if old.is_none() || data.get("capabilities").is_some() {
+        out.capabilities = Capabilities {
+            tools: check_tools(data.get("capabilities"), data_dir)?,
+        };
+    }
+    if let Some(m) = data.get("model") {
+        out.model = check_model(m, data_dir)?;
+    }
+    if old.is_none() || data.get("limits").is_some() {
+        let calls = data
+            .get("limits")
+            .and_then(|l| l.get("callsPerDay"))
+            .and_then(Value::as_f64)
+            .unwrap_or(DEFAULT_CALLS as f64)
+            .round();
+        if !(1.0..=200.0).contains(&calls) {
+            return Err("Limite par jour : entre 1 et 200 appels.".to_string());
+        }
+        out.limits = Limits {
+            calls_per_day: calls as usize,
+        };
+    }
+    if let Some(on) = data.get("enabled").and_then(Value::as_bool) {
+        out.enabled = on;
+    }
+    Ok(out)
+}
 
-    let enabled = data
-        .get("enabled")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(true);
+/// The folder of the project the agent runs: an existing folder, or none.
+fn check_folder(folder: &str) -> Result<String, String> {
+    let folder = folder.trim();
+    if folder.is_empty() {
+        return Ok(String::new());
+    }
+    if folder.chars().count() > 1000
+        || !Path::new(folder).is_absolute()
+        || !Path::new(folder).is_dir()
+    {
+        return Err("Ce dossier n'existe pas.".to_string());
+    }
+    Ok(folder.to_owned())
+}
 
-    let id = data
-        .get("id")
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .to_string();
-    let created_at = chrono::Utc::now().to_string().to_string();
+/// One trigger of each type, and never a keyword or a shortcut another agent has (agents.js `checkTriggers`).
+fn check_triggers(list: Option<&Value>, others: &[AgentData]) -> Result<Vec<Trigger>, String> {
+    let mut out: Vec<Trigger> = Vec::new();
+    for raw in list
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .take(10)
+    {
+        let kind = string(raw.get("type"));
+        if !TRIGGERS.contains(&kind.as_str()) || out.iter().any(|t| t.r#type == kind) {
+            continue;
+        }
+        let used = |same: &dyn Fn(&Trigger) -> bool| {
+            others
+                .iter()
+                .any(|a| a.triggers.iter().any(|t| t.r#type == kind && same(t)))
+        };
+        let mut t = Trigger {
+            r#type: kind.clone(),
+            keyword: None,
+            keys: None,
+        };
+        if kind == "voice" {
+            let keyword = clip(&string(raw.get("keyword")), 40);
+            let key = plain(&keyword);
+            if key.chars().count() < 3 {
+                return Err(
+                    "Le mot-clé vocal doit faire au moins 3 lettres (par exemple « mode compta »)."
+                        .to_string(),
+                );
+            }
+            if optional_regex(r"^(nemos|nouvelle session|stop)\b")
+                .unwrap()
+                .is_match(&key)
+            {
+                return Err("Ce mot-clé est déjà utilisé par Nemos.".to_string());
+            }
+            if used(&|x| plain(x.keyword.as_deref().unwrap_or("")) == key) {
+                return Err("Un autre agent utilise déjà ce mot-clé.".to_string());
+            }
+            t.keyword = Some(keyword);
+        }
+        if kind == "shortcut" {
+            let keys = string(raw.get("keys")).trim().to_owned();
+            let ok = optional_regex(
+                r"^(?:(?:Ctrl|Alt|Shift|Meta)\+){1,3}(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$",
+            )
+            .unwrap()
+            .is_match(&keys)
+                && ["Ctrl", "Alt", "Meta"].iter().any(|m| keys.contains(m));
+            if !ok {
+                return Err(
+                    "Raccourci invalide : par exemple Ctrl+Alt+K (avec Ctrl, Alt ou ⌘)."
+                        .to_string(),
+                );
+            }
+            if used(&|x| x.keys.as_deref() == Some(keys.as_str())) {
+                return Err("Un autre agent utilise déjà ce raccourci.".to_string());
+            }
+            t.keys = Some(keys);
+        }
+        out.push(t);
+    }
+    Ok(out)
+}
 
-    Ok(AgentData {
-        id,
-        name,
-        icon,
-        avatar,
-        voice,
-        persona,
-        triggers,
-        capabilities: Capabilities { tools: Vec::new() },
-        model: None,
-        limits: Limits { calls_per_day },
-        enabled,
-        created_at,
-        state: Map::new(),
-    })
+/// The tool families asked for, never beyond the general settings (#309).
+fn check_tools(capabilities: Option<&Value>, data_dir: &Path) -> Result<Vec<String>, String> {
+    let asked: Vec<String> = capabilities
+        .and_then(|c| c.get("tools"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|t| string(Some(t)))
+        .collect();
+    let families = families(data_dir);
+    let mut tools = Vec::new();
+    let mut off = Vec::new();
+    for f in families.as_array().into_iter().flatten() {
+        let id = string(f.get("id"));
+        if !asked.contains(&id) {
+            continue;
+        }
+        if f.get("allowed").and_then(Value::as_bool) == Some(false) {
+            off.push(string(f.get("label")));
+        }
+        tools.push(id);
+    }
+    if off.is_empty() {
+        tools.truncate(30);
+        return Ok(tools);
+    }
+    Err(format!("Désactivé dans les Paramètres, donc interdit à l'agent : {}. Active-le d'abord dans les Paramètres, ou décoche-le.", off.join(", ")))
+}
+
+/// A pinned model must be one of the conversation models (agents.js `checkModel`).
+fn check_model(m: &Value, data_dir: &Path) -> Result<Option<ModelData>, String> {
+    let (provider, model) = (string(m.get("provider")), string(m.get("model")));
+    if provider.is_empty() {
+        return Ok(None);
+    }
+    let known = models(data_dir).as_array().is_some_and(|l| {
+        l.iter()
+            .any(|i| string(i.get("provider")) == provider && string(i.get("model")) == model)
+    });
+    if !known {
+        return Err(
+            "Ce modèle n'est dans aucune liste de tes apps (réglages de l'app).".to_string(),
+        );
+    }
+    Ok(Some(ModelData { provider, model }))
 }
 
 // --------------------------------------------------------------------------
@@ -635,9 +762,18 @@ pub fn find_agent(data_dir: &Path, id: &str) -> Option<AgentData> {
         .and_then(|a| serde_json::from_value::<AgentData>(a).ok())
 }
 
+/// A fresh id, in the form the routes accept.
+fn new_agent_id() -> String {
+    let mut buf = [0u8; 8];
+    let _ = getrandom::getrandom(&mut buf);
+    let hex: String = buf.iter().map(|b| format!("{b:02x}")).collect();
+    format!("a{hex}")
+}
+
 pub fn create_agent(data: &Value, data_dir: &PathBuf) -> Result<Map<String, Value>, String> {
-    let agent_data = check_input(data, None)?;
+    let mut agent_data = check_input(data, None, data_dir)?;
     let mut data = read_agents(data_dir);
+    agent_data.id = new_agent_id();
     if let Some(arr) = data.get_mut("agents").and_then(|v| v.as_array_mut()) {
         if arr.len() >= MAX_AGENTS {
             return Err(format!("Pas plus de {} agents.", MAX_AGENTS));
@@ -657,7 +793,7 @@ pub fn edit_agent(
     old_agent: &AgentData,
     data_dir: &PathBuf,
 ) -> Result<Map<String, Value>, String> {
-    let agent_data = check_input(data, Some(old_agent))?;
+    let agent_data = check_input(data, Some(old_agent), data_dir)?;
     let mut data = read_agents(data_dir);
     let agents = data
         .get("agents")
@@ -745,6 +881,7 @@ pub fn pub_agent(a: &AgentData) -> Map<String, Value> {
         "model": a.model,
         "limits": { "callsPerDay": a.limits.calls_per_day },
         "enabled": a.enabled,
+        "folder": a.folder,
         "lastAt": state.get("lastAt"),
         "runsToday": 0
     })
@@ -1502,6 +1639,48 @@ mod tests {
         assert_eq!(agent_id_of(""), "nemos");
         assert_eq!(agent_id_of("dialogue"), "nemos");
         assert_eq!(agent_id_of("redaction"), "redaction");
+    }
+
+    #[test]
+    fn creates_an_agent_and_keeps_what_an_edit_leaves_out() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_path_buf();
+        let folder = dir.to_string_lossy().into_owned();
+        let made = create_agent(
+            &json!({
+                "name": "Site web", "persona": "Tu diriges le site.", "folder": folder,
+                "triggers": [{ "type": "voice", "keyword": "mode site" }],
+                "capabilities": { "tools": ["outils", "inconnu"] },
+                "limits": { "callsPerDay": 12 },
+            }),
+            &dir,
+        )
+        .unwrap();
+        let id = string(made["agent"].get("id"));
+        assert!(id.len() >= 5, "{id}");
+        let old = find_agent(&dir, &id).unwrap();
+        assert_eq!(old.folder, folder);
+        assert_eq!(old.capabilities.tools, ["outils"]);
+
+        // "Pause" sends one field: nothing else moves
+        edit_agent(&json!({ "enabled": false }), &old, &dir).unwrap();
+        let now = find_agent(&dir, &id).unwrap();
+        assert!(!now.enabled);
+        assert_eq!(
+            (now.name.as_str(), now.limits.calls_per_day, &now.created_at),
+            ("Site web", 12, &old.created_at)
+        );
+        assert_eq!(now.triggers[0].keyword.as_deref(), Some("mode site"));
+
+        for bad in [
+            json!({ "name": "site WEB", "persona": "x" }),
+            json!({ "name": "Nemos", "persona": "x" }),
+            json!({ "name": "B", "persona": "x", "folder": "/nulle/part" }),
+            json!({ "name": "C", "persona": "x", "triggers": [{ "type": "voice", "keyword": "Mode Site" }] }),
+            json!({ "name": "D", "persona": "x", "model": { "provider": "gemini", "model": "inconnu" } }),
+        ] {
+            assert!(create_agent(&bad, &dir).is_err(), "{bad}");
+        }
     }
 
     #[test]

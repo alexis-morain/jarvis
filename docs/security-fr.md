@@ -21,7 +21,7 @@ Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améli
 
 - Le serveur n'écoute que sur ton ordinateur (`127.0.0.1`) et refuse les demandes venant d'un autre site.
 - Les contenus extérieurs (page web, fenêtre, fichier, réunion, résultat MCP) sont donnés à l'IA comme des données, jamais comme des ordres. Après les avoir lus, Nemos redemande ton accord pour agir sur l'ordinateur.
-- Le contrôle de l'ordinateur est désactivé au départ, puis limité aux dossiers et applications que tu autorises. Ce qu'il fait est noté dans `actions.log` et dans la fenêtre **Activité** de l'accueil, sans le contenu des messages ni tes clés, pendant 90 jours.
+- Le contrôle de l'ordinateur est désactivé au départ, puis limité aux dossiers et applications que tu autorises. Ce qu'il fait est noté dans `actions.log` et dans la fenêtre **Activité** (Réglages > Données et sauvegarde), sans le contenu des messages ni tes clés, pendant 90 jours.
 - Aucune dépendance npm. Le dépôt est surveillé par GitHub : clés publiées par erreur, dépendances, analyse du code.
 
 ## Les risques qui restent

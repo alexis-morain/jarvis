@@ -1,6 +1,6 @@
 // "Un problème, une envie ?" form (feedback.js, #180): the server posts the message to a public
 // n8n webhook that sends an e-mail. The page never calls the webhook itself. Only what the user
-// typed is sent, plus the Nemos version and the system name.
+// typed is sent, plus the Nemos version. Never the system.
 
 use serde_json::{json, Value};
 
@@ -30,17 +30,13 @@ fn kind_label(t: &str) -> Option<&'static str> {
     match t {
         "probleme" => Some("Problème"),
         "envie" => Some("Envie"),
+        // the five faces of the right panel, from the worst to the best
+        "avis1" => Some("Avis 1/5"),
+        "avis2" => Some("Avis 2/5"),
+        "avis3" => Some("Avis 3/5"),
+        "avis4" => Some("Avis 4/5"),
+        "avis5" => Some("Avis 5/5"),
         _ => None,
-    }
-}
-
-/// The system name shown in the subject line.
-pub fn system_name() -> String {
-    match std::env::consts::OS {
-        "windows" => "Windows".to_owned(),
-        "macos" => "macOS".to_owned(),
-        "linux" => "Linux".to_owned(),
-        other => other.to_owned(),
     }
 }
 
@@ -79,7 +75,7 @@ impl Feedback {
         let label = kind_label(kind).ok_or_else(|| {
             (
                 400u16,
-                json!({ "error": "Choisis « Problème » ou « Envie »." }),
+                json!({ "error": "Choisis une tête avant d'envoyer." }),
             )
         })?;
         let message = clean(get("message"), MAX_MESSAGE + 1);
@@ -111,7 +107,7 @@ impl Feedback {
             ));
         }
         Ok(json!({
-            "objet": format!("Nemos · {label} · v{version} · {}", system_name()),
+            "objet": format!("Nemos · {label} · v{version}"),
             "nom": nom,
             "email": email,
             "message": message,
@@ -198,10 +194,10 @@ mod tests {
             .unwrap();
         assert_eq!(payload["message"], "ça casse");
         assert_eq!(payload["nom"], "Vian");
-        assert!(payload["objet"]
-            .as_str()
-            .unwrap()
-            .starts_with("Nemos · Problème · v1.2.3 · "));
+        assert_eq!(payload["objet"], "Nemos · Problème · v1.2.3");
+        let opinion = json!({ "type": "avis4", "message": "bien" });
+        let sent = f.prepare(&opinion, "1.2.3", now).unwrap();
+        assert_eq!(sent["objet"], "Nemos · Avis 4/5 · v1.2.3");
         // Five sends in the hour, the sixth is refused; an old timestamp falls out of the window.
         for _ in 0..MAX_PER_HOUR {
             f.sent.push(now);

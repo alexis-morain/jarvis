@@ -241,8 +241,7 @@
 
   // ---- a skill born from the conversation: "→ Skill" under an answer (app.js) opens the form prefilled ----
   window.openSkillFromConversation = ({ question = "", answer = "" } = {}) => {
-    if (window.showView) window.showView("home");
-    if (window.refreshCasquettes) window.refreshCasquettes();
+    window.openSetup("", "skills");
     setTimeout(() => showForm({
       name: (question || "Nouveau skill").slice(0, 40),
       consigne: (question ? `Quand il demande « ${question} », réponds dans cet esprit :\n\n` : "") + answer,
@@ -265,15 +264,6 @@
     render();
   });
 
-  // agents-ui.js shows the list view when the window opens: the casquettes are reloaded then, and the form closed
-  new MutationObserver(() => {
-    if ($("agents-list-view").hidden || $("agents").hidden) return;
-    setView("list");
-    $("casq-msg").textContent = "";
-    load();
-  }).observe($("agents-list-view"), { attributes: true, attributeFilter: ["hidden"] });
-  new MutationObserver(() => { if (!$("agents").hidden && !$("agents-list-view").hidden) load(); else if ($("agents").hidden) setView("list"); })
-    .observe($("agents"), { attributes: true, attributeFilter: ["hidden"] });
-  // the block lives on the home since #330: reloaded each time the home shows
-  new MutationObserver(() => { if (!$("home").hidden) load(); }).observe($("home"), { attributes: true, attributeFilter: ["hidden"] });
+  // the section of the settings opens on the list, never on a form left open
+  new MutationObserver(() => { if ($("setup").hidden) setView("list"); }).observe($("setup"), { attributes: true, attributeFilter: ["hidden"] });
 })();

@@ -23,15 +23,15 @@
     .asst-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-16); }
     .asst-log .msg { max-width: 92%; margin-left: 0; font-size: var(--taille-14); line-height: 1.5; white-space: pre-wrap; }
     .asst-log .msg.assistant::before { display: none; }
-    .asst-draft { display: flex; flex-direction: column; gap: var(--espace-8); align-self: stretch; background: var(--fond-surface); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-16); padding: var(--espace-12); }
+    .asst-draft { display: flex; flex-direction: column; gap: var(--espace-8); align-self: stretch; background: var(--fond-surface); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-12); }
     .asst-draft-label { font-size: var(--taille-12); color: var(--muted); font-weight: var(--graisse-semi-gras); }
     .asst-draft textarea { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; font: inherit; font-size: var(--taille-14); line-height: 1.5; border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); padding: var(--espace-8); background: var(--couleur-gris-50); color: var(--ink); }
     .asst-draft .row, .asst-card .row { display: flex; gap: var(--espace-8); flex-wrap: wrap; align-items: center; }
-    .asst-card { margin: 0 var(--espace-16) var(--espace-8); background: var(--fond-surface); border: var(--trait-1) solid var(--accent); border-radius: var(--arrondi-16); padding: var(--espace-12); display: flex; flex-direction: column; gap: var(--espace-8); font-size: var(--taille-14); }
+    .asst-card { margin: 0 var(--espace-16) var(--espace-8); background: var(--fond-surface); border: var(--trait-1) solid var(--accent); border-radius: var(--arrondi-10); padding: var(--espace-12); display: flex; flex-direction: column; gap: var(--espace-8); font-size: var(--taille-14); }
     .asst-card[hidden] { display: none; }
     .asst-card small { color: var(--muted); }
     .asst-bar { display: flex; gap: var(--espace-8); align-items: flex-end; padding: var(--espace-12) var(--espace-16); border-top: var(--trait-1) solid var(--line); background: var(--fond-surface); }
-    .asst-bar textarea { flex: 1; resize: none; font: inherit; font-size: var(--taille-14); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-16); padding: var(--espace-8) var(--espace-12); max-height: 140px; min-height: 40px; box-sizing: border-box; background: var(--couleur-gris-50); color: var(--ink); }
+    .asst-bar textarea { flex: 1; resize: none; font: inherit; font-size: var(--taille-14); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8) var(--espace-12); max-height: 140px; min-height: 40px; box-sizing: border-box; background: var(--couleur-gris-50); color: var(--ink); }
     /* empty field: the hint stays on one line, cut with "…" in a long language, never a second line and a scrollbar (#444) */
     .asst-bar textarea:placeholder-shown { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .asst-bar textarea:focus, .asst-draft textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }

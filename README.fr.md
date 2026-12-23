@@ -126,7 +126,7 @@ Pour tout garder chez toi, prends **Ce PC** pour la transcription et **Ollama** 
 | **Discutes, améliores tes notes, interroges une réunion** | Ta question avec ton profil, tes souvenirs, tes rendez-vous et des extraits de tes notes ; pour un compte rendu, tes notes et la transcription | L'IA choisie | **Ollama**, ou un autre modèle qui tourne sur ton ordinateur |
 | **Montres une fenêtre à l'Assistant** | Une capture de cette fenêtre, avec ta question | L'IA choisie | Un modèle local capable de lire les images |
 | **Utilises un plugin MCP** | Les paramètres de l'outil ; son résultat part ensuite à l'IA choisie | Le serveur MCP que tu as ajouté | Un serveur MCP local |
-| **Relies ton agenda** | Rien : Nemos le lit | Google Agenda, par ton lien secret iCal | Ne pas le relier |
+| **Relies ton agenda** | Rien : Nemos le lit | Ton service d'agenda, par ton lien secret ou ton mot de passe d'application | Ne pas le relier |
 | **Partages une note** | Ce que tu as choisi d'envoyer | Le service que tu as branché | Ne pas cliquer sur **Envoyer** |
 
 L'application demande aussi à GitHub, sans rien dire de toi, s'il existe une mise à jour. Tu peux couper ça dans **Réglages > Général**.

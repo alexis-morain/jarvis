@@ -10,6 +10,7 @@ pub mod audio_import;
 pub mod backup;
 pub mod base64;
 pub mod browser_pilot;
+pub mod caldav;
 pub mod casquettes;
 pub mod chain;
 pub mod chat;

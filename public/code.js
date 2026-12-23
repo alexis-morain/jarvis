@@ -1,6 +1,6 @@
 // App Code (#344, #457, #549): the view of the Code card. A session is its harness, in its own terminal: xterm.js shows
 // what code-terminal.js relays, and what is typed goes back to it. The arrival screen starts a session (folder, harness,
-// agent, model, and an optional first message); the sessions are in the panel behind the three-bar button.
+// agent, model, and an optional first message); the sessions are in the left panel (left-panel.js).
 // The permissions are the harness's own: it asks, and the user answers, in the terminal.
 // The settings modal (the pencil of the home card) keeps the harnesses: name, launch command and options.
 (() => {
@@ -29,7 +29,6 @@
   const sessionOf = (id) => state.sessions.find((s) => s.id === id) || null;
   const baseName = (p) => String(p || "").replace(/[\\/]+$/, "").split(/[\\/]/).pop() || p;
   function flash(id, text) { const p = $(id); p.hidden = !text; p.textContent = text || ""; }
-  const byDate = () => [...state.sessions].sort((a, b) => b.updatedAt - a.updatedAt);
   function when(t) {
     const d = new Date(t), now = new Date(), lang = document.documentElement.lang || undefined;
     const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
@@ -42,12 +41,7 @@
     const d = await api("GET", "/api/code");
     if (d.failed) {
       // say it instead of an empty list that looks like "no session yet" (#427)
-      const box = $("code-sessions");
-      box.innerHTML = "";
-      const p = el("p", "code-load-error small");
-      p.append(el("span", "", "Impossible de lire les discussions et les outils de code de l'app Code."), " ", el("span", "", d.failed));
-      box.append(p);
-      drawn = "";
+      flash("code-start-state", T("Impossible de lire les discussions et les outils de code de l'app Code.") + " " + d.failed);
       return;
     }
     state = d;
@@ -102,14 +96,11 @@
     p.inert = !on;
     $("code-github-btn").setAttribute("aria-expanded", String(on));
     if (on) {
-      if ($("code-panel").classList.contains("open")) setPanel(false);
       $("code-scrim").hidden = false;
       $("code-gh-repo").textContent = gh.repo.fullName;
       $("code-gh-close").focus();
       loadGithub(false);
-    } else if (!$("code-panel").classList.contains("open")) {
-      $("code-scrim").hidden = true;
-    }
+    } else $("code-scrim").hidden = true;
   }
   async function loadGithub(refresh) {
     const s = chosen ? sessionOf(chosen) : null;
@@ -148,75 +139,17 @@
     }
   }
 
-  // ---- the panel: the sessions, grouped by folder, the latest first ----
+  // ---- the left panel shows the sessions; the Code tab counts those waiting for the user ----
   let drawn = "";
   function renderSessions() {
     const waiting = state.sessions.filter((s) => s.state === "waiting").length, badge = $("code-badge");
     badge.hidden = !waiting;
     badge.textContent = waiting;
-    $("code-menu").setAttribute("aria-label", waiting ? `${T("Sessions")} (${T("Attend ta réponse")} : ${waiting})` : T("Sessions"));
-    const q = $("code-search").value.trim().toLowerCase();
-    const sig = JSON.stringify([q, chosen, state.harnesses.map((h) => [h.id, h.name]), state.sessions.map((s) => [s.id, s.title, s.state, s.updatedAt])]);
+    badge.title = waiting ? T("Attend ta réponse") : "";
+    const sig = JSON.stringify([chosen, state.harnesses.map((h) => h.name), state.sessions.map((s) => [s.id, s.title, s.state, s.updatedAt])]);
     if (sig === drawn) return;
     drawn = sig;
-    const box = $("code-sessions"), focused = document.activeElement && document.activeElement.dataset.session;
-    box.innerHTML = "";
-    const groups = new Map();
-    for (const s of byDate()) {
-      const hs = harnessOf(s.harnessId);
-      if (q && ![s.title, s.path, hs && hs.name].some((x) => String(x || "").toLowerCase().includes(q))) continue;
-      const k = s.path.toLowerCase();
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(s);
-    }
-    for (const list of groups.values()) {
-      const g = el("section", "code-group");
-      const h = own("h3", "", baseName(list[0].path));
-      h.title = list[0].path;
-      g.append(h);
-      for (const s of list) {
-        const b = el("button", "code-session" + (s.id === chosen ? " on" : ""));
-        b.type = "button";
-        b.dataset.session = s.id;
-        if (s.id === chosen) b.setAttribute("aria-current", "true");
-        const top = el("span", "code-session-top"), sub = el("small", "code-session-sub");
-        const hs = harnessOf(s.harnessId);
-        top.append(s.title ? own("strong", "", s.title) : el("strong", "", "Nouvelle session"), own("time", "", when(s.updatedAt)));
-        sub.append(el("span", "code-dot " + s.state), own("span", "", hs ? hs.name : "—"), " · ", el("span", "", STATE[s.state] || STATE.idle));
-        b.append(top, sub);
-        b.addEventListener("click", () => { setPanel(false); openSession(s.id); });
-        g.append(b);
-        if (s.id === focused) setTimeout(() => b.focus());
-      }
-      box.append(g);
-    }
-    if (!groups.size) box.append(el("p", "muted small", state.sessions.length ? "Aucune session ne correspond." : "Aucune session pour l'instant."));
-    renderRecent();
-  }
-  function setPanel(open) {
-    const p = $("code-panel");
-    if (open === p.classList.contains("open")) return;
-    if (open && gh.open) setGithubPanel(false);
-    p.classList.toggle("open", open);
-    p.setAttribute("aria-hidden", String(!open));
-    p.inert = !open;
-    $("code-scrim").hidden = !open;
-    $("code-menu").setAttribute("aria-expanded", String(open));
-    if (open) { $("code-search").value = ""; renderSessions(); $("code-search").focus(); } else $("code-menu").focus();
-  }
-  // under the arrival screen: the latest ones, those waiting for the user first
-  function renderRecent() {
-    const list = byDate().sort((a, b) => (b.state === "waiting") - (a.state === "waiting")).slice(0, 5), box = $("code-recent-list");
-    $("code-recent").hidden = !list.length;
-    box.innerHTML = "";
-    for (const s of list) {
-      const b = el("button"), info = el("small");
-      b.type = "button";
-      info.append(own("span", "", baseName(s.path)), " · ", s.live ? el("span", "", STATE[s.state]) : own("span", "", when(s.updatedAt)));
-      b.append(el("span", "code-dot " + s.state), s.title ? own("strong", "", s.title) : el("strong", "", "Nouvelle session"), info);
-      b.addEventListener("click", () => openSession(s.id));
-      box.append(b);
-    }
+    if (window.LeftPanel) window.LeftPanel.refresh();
   }
 
   // ---- the arrival screen: the four menus ----
@@ -609,18 +542,13 @@
   // ---- wiring ----
   const agent = window.AgentPicker ? window.AgentPicker({ app: "code" }) : null;
   if (agent) $("code-agent").append(agent.el);
-  $("code-menu").addEventListener("click", () => setPanel(!$("code-panel").classList.contains("open")));
-  $("code-panel-close").addEventListener("click", () => setPanel(false));
-  $("code-scrim").addEventListener("click", () => { setGithubPanel(false); setPanel(false); });
-  $("code-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") setPanel(false); });
+  $("code-scrim").addEventListener("click", () => setGithubPanel(false));
   $("code-github-btn").addEventListener("click", () => setGithubPanel(!gh.open));
   $("code-gh-close").addEventListener("click", () => { setGithubPanel(false); $("code-github-btn").focus(); });
   $("code-gh-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setGithubPanel(false); $("code-github-btn").focus(); } });
   $("code-gh-refresh").addEventListener("click", () => loadGithub(true));
   $("code-gh-issues").addEventListener("click", () => { gh.kind = "issues"; loadGithub(false); });
   $("code-gh-pulls").addEventListener("click", () => { gh.kind = "pulls"; loadGithub(false); });
-  $("code-panel-new").addEventListener("click", () => { setPanel(false); openStart(); });
-  $("code-search").addEventListener("input", renderSessions);
   $("code-new").addEventListener("click", openStart);
   $("code-folder").addEventListener("change", chooseFolder);
   $("code-harness").addEventListener("change", chooseHarness);
@@ -638,7 +566,7 @@
   document.addEventListener("click", (e) => { if (!$("code-more").contains(e.target)) $("code-more").open = false; });
   $("code-more").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("code-more").open = false; $("code-more").firstElementChild.focus(); } });
   // another view: the harnesses go on, the display is read again on the way back
-  new MutationObserver(() => { if ($("code").hidden) { detach(); setPanel(false); setGithubPanel(false); gh.session = ""; gh.checked = false; } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if ($("code").hidden) { detach(); setGithubPanel(false); gh.session = ""; gh.checked = false; } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
   $("code-settings-x").addEventListener("click", () => { $("code-settings").hidden = true; });
   $("code-settings").addEventListener("click", (e) => { if (e.target === $("code-settings")) $("code-settings").hidden = true; });
   $("code-harness-add").addEventListener("click", () => { edit.push({ name: "", command: "", args: [] }); renderSettings(); });
@@ -648,7 +576,12 @@
 
   window.openCodeSettings = openSettings;
   // coming back to the view shows the same session again; a stopped one is not started by that
-  window.CodeView = { type, refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); term.focus(); } } };
+  window.CodeView = {
+    type, current: () => chosen, open: openSession,
+    // from an agent: it is chosen, and so is the folder of its project
+    start: (id, dir) => { if (dir) folder = dir; if (agent && id) agent.set(id); openStart(); },
+    refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); term.focus(); } },
+  };
 
   // the harnesses' "installé" state can change while Nemos runs: a fresh read each time the view shows
   refresh();

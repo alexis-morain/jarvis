@@ -1,14 +1,29 @@
-// Settings > Agenda: the linked calendars (name, host and state; never their link) and the add form.
-// Relies on globals from app.js: $, loadAgenda.
+// Calendars: the list of Settings > Agenda (name, host and state; never a link nor a password), and the form that
+// links one, shared by the settings and the first launch (welcome.js).
+// Relies on globals from app.js: $, loadAgenda, agendaData.
 (() => {
   const H = { "Content-Type": "application/json", "X-Nemos": "1" };
-  const PLACEHOLDERS = {
-    google: "https://calendar.google.com/calendar/ical/…/basic.ics",
-    outlook: "https://outlook.office365.com/owa/calendar/…/calendar.ics",
-    nextcloud: "webcal://…/remote.php/dav/public-calendars/…",
-    icloud: "webcal://p…-caldav.icloud.com/published/2/…",
-    other: "https://…/agenda.ics",
-  };
+  // Two ways in: a secret link to copy (no login), or an account read with an app password (login). Reading only, both.
+  const PROVIDERS = [
+    { id: "google", name: "Google", hint: "https://calendar.google.com/calendar/ical/…/basic.ics", help: [
+      ["Ouvre", "https://calendar.google.com/calendar/r/settings", "les paramètres de Google Agenda"],
+      ["À gauche, sous « Paramètres de mes agendas », clique sur ton agenda."],
+      ["Descends jusqu'à « Intégrer l'agenda » et copie l'adresse secrète au format iCal."]] },
+    { id: "outlook", name: "Outlook", hint: "https://outlook.office365.com/owa/calendar/…/calendar.ics", help: [
+      ["Dans Outlook sur le web, ouvre Paramètres > Calendrier > Calendriers partagés."],
+      ["Sous « Publier un calendrier », choisis ton calendrier et « Peut afficher tous les détails », puis « Publier »."],
+      ["Copie le lien ICS. Si « Publier un calendrier » n'apparaît pas, l'administrateur de ton entreprise l'a désactivé."]] },
+    { id: "yahoo", name: "Yahoo", login: "Ton adresse Yahoo", help: [
+      ["Ouvre", "https://login.yahoo.com/account/security", "la sécurité de ton compte Yahoo"],
+      ["Choisis « Générer un mot de passe d'application », nomme-le Nemos et copie-le."]] },
+    { id: "icloud", name: "iCloud", login: "Ton adresse Apple", help: [
+      ["Ouvre", "https://account.apple.com", "ton compte Apple"],
+      ["Dans « Mots de passe pour applications », crée un mot de passe pour Nemos et copie-le."]] },
+    { id: "nextcloud", name: "Nextcloud", login: "Ton identifiant", server: true, help: [
+      ["Dans Nextcloud, ouvre Paramètres > Sécurité, crée un mot de passe d'application et copie-le."],
+      ["Un autre serveur CalDAV marche aussi : mets son adresse."]] },
+    { id: "other", name: "Autre", hint: "https://…/agenda.ics", help: [["Tout agenda qui donne un lien iCal (.ics) fonctionne : copie ce lien."]] },
+  ];
   const msg = (t, ok) => { $("agenda-msg").textContent = t; $("agenda-msg").className = ok ? "muted" : "warn"; };
   const found = (n) => `Lien vérifié : ${n} rendez-vous trouvés.`;
 
@@ -64,31 +79,77 @@
     $("agenda-list").replaceChildren(...list.map(row));
   };
 
-  function showKind() {
-    const kind = $("agenda-kind").value;
-    document.querySelectorAll("[data-agenda-help]").forEach((n) => { n.hidden = n.dataset.agendaHelp !== kind; });
-    $("agenda-input").placeholder = PLACEHOLDERS[kind] || PLACEHOLDERS.other;
-  }
-  $("agenda-kind").addEventListener("change", showKind);
-  showKind();
-
-  $("agenda-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const url = $("agenda-input").value.trim();
-    if (!url) return;
-    msg("Lecture de l'agenda…", true);
-    try {
-      const r = await call("/api/agenda/calendars", "POST", { name: $("agenda-name").value.trim(), url });
-      if (r.ok) {
-        $("agenda-input").value = "";
-        $("agenda-name").value = "";
-        msg(found(r.count), true);
-        await loadAgenda();
-      } else msg(r.error || "Impossible de lire cet agenda.");
-    } catch (_) {
-      msg("Impossible de joindre le moteur de Nemos.");
+  // The form: pick a provider, follow its steps, paste. `onAdded` runs once the calendar could be read.
+  window.AgendaForm = (box, onAdded) => {
+    const uid = box.id || "agenda";
+    const kinds = node("div", "agenda-kinds"), steps = node("ol", "agenda-steps"), form = node("form", "agenda-form"), note = node("p", "muted small"), state = node("p", "muted");
+    kinds.setAttribute("role", "group");
+    kinds.setAttribute("aria-label", "Ton agenda");
+    state.setAttribute("role", "status");
+    form.autocomplete = "off";
+    let chosen = PROVIDERS[0], fields = {};
+    const say = (text, ok) => { state.textContent = text; state.className = ok ? "muted" : "warn"; };
+    function field(key, label, type, hint) {
+      const wrap = node("div", "agenda-field"), l = node("label", "", label), i = node("input");
+      i.id = uid + "-" + key; l.htmlFor = i.id;
+      i.type = type; i.autocomplete = type === "password" ? "new-password" : "off"; i.spellcheck = false;
+      if (hint) i.placeholder = hint;
+      fields[key] = i;
+      wrap.append(l, i);
+      return wrap;
     }
-  });
+    function choose(p) {
+      chosen = p; fields = {};
+      for (const b of kinds.children) b.setAttribute("aria-pressed", String(b.dataset.kind === p.id));
+      steps.replaceChildren(...p.help.map(([text, url, link]) => {
+        const li = node("li");
+        li.append(node("span", "", text));
+        if (url) { const a = node("a", "", link); a.href = url; a.target = "_blank"; a.rel = "noopener"; li.append(" ", a); }
+        return li;
+      }));
+      const go = node("button", "btn-primary", "Relier"), list = [];
+      go.type = "submit";
+      if (p.server) list.push(field("url", "Adresse du serveur", "text", "https://cloud.exemple.fr"));
+      if (p.login) list.push(field("user", p.login, "text", ""), field("password", "Mot de passe d'application", "password", ""));
+      else list.push(field("url", "Colle l'adresse ici", "password", p.hint));
+      form.replaceChildren(...list, go);
+      note.textContent = p.login ? "Ce n'est pas le mot de passe de ton compte. Il reste sur ton ordinateur. Nemos lit ton agenda, il ne le modifie pas."
+        : "Elle reste sur ton ordinateur. Nemos lit ton agenda, il ne le modifie pas.";
+      say("", true);
+    }
+    for (const p of PROVIDERS) {
+      const b = node("button", "btn-ghost small");
+      b.type = "button"; b.dataset.kind = p.id;
+      b.textContent = p.name;
+      if (p.id !== "other") b.dataset.noi18n = "";
+      b.addEventListener("click", () => choose(p));
+      kinds.append(b);
+    }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const v = (k) => (fields[k] ? fields[k].value.trim() : "");
+      const empty = Object.values(fields).find((i) => !i.value.trim());
+      if (empty) { empty.focus(); return; }
+      const go = form.querySelector("button");
+      go.disabled = true;
+      say("Lecture de l'agenda…", true);
+      try {
+        const r = await call("/api/agenda/calendars", "POST", chosen.login ? { name: "", kind: chosen.id, url: v("url"), user: v("user"), password: v("password") } : { name: "", url: v("url") });
+        if (r.ok) {
+          for (const i of Object.values(fields)) i.value = "";
+          say(`Agenda relié : ${r.count} rendez-vous trouvés.`, true);
+          await loadAgenda();
+          if (onAdded) onAdded();
+        } else say(r.error || "Impossible de lire cet agenda.");
+      } catch (_) {
+        say("Impossible de joindre le moteur de Nemos.");
+      }
+      go.disabled = false;
+    });
+    box.replaceChildren(kinds, steps, form, note, state);
+    choose(chosen);
+  };
+  window.AgendaForm($("agenda-add"));
 
   if (typeof agendaData !== "undefined") window.renderAgendaSettings(agendaData);
 })();
