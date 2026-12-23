@@ -3424,6 +3424,33 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Когда Nemos ссылается на встречу с указанием времени, например [Бюджет, 12:34], нажми на ссылку: заметка откроется на этом месте расшифровки.",
 });
+// #567
+Object.assign(I18N_PACKS.ru.strings, {
+  "Contexte": "Контекст",
+  "Contexte de la session": "Контекст сеанса",
+  "Instructions": "Инструкции",
+  "Fichiers créés": "Созданные файлы",
+  "utilisateur": "пользователь",
+  "projet": "проект",
+  "local": "локально",
+  "configuré": "настроен",
+  "Ouvrir dans le navigateur": "Открыть в браузере",
+  "Montrer dans le dossier": "Показать в папке",
+  "Non disponible pour cet outil de code": "Недоступно для этого инструмента кода",
+  "Aucun fichier d'instructions.": "Файлов инструкций нет.",
+  "Aucune mémoire pour ce projet.": "Для этого проекта памяти нет.",
+  "Aucun connecteur configuré.": "Коннекторы не настроены.",
+  "Aucun fichier créé depuis le début de la session.": "С начала сеанса файлы не создавались.",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "Прочитаны из файлов настроек: Nemos не знает, подключены ли они. Коннекторы расширений и вашей учётной записи не показаны.",
+  "Liste incomplète : trop de fichiers.": "Список неполный: слишком много файлов.",
+  "Aperçu sans script ni contenu extérieur.": "Просмотр без скриптов и внешнего содержимого.",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "Не удалось показать предпросмотр (файл слишком большой?).",
+  "Élément introuvable : actualise la liste.": "Элемент не найден: обновите список.",
+  "Impossible d'ouvrir ce fichier.": "Не удалось открыть файл.",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "Этот проект хранит память в своей папке: Nemos её не читает.",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Папка памяти, заданная в Claude Code, не является полным путём.",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "В приложении Code кнопка «Контекст» показывает, чему следует инструмент кода: инструкции, память, коннекторы и файлы, созданные за сеанс.",
+});
 
 // macOS update (#651)
 Object.assign(I18N_PACKS.ru.strings, {

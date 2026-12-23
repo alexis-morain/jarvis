@@ -1860,6 +1860,25 @@ html[data-view="code"] #code-github-btn:not([hidden]) { display: inline-flex; }
 .code-gh-item.current strong { font-weight: 700; }
 .code-gh-top time { flex-shrink: 0; color: var(--muted); font-size: var(--taille-12); }
 .code-gh-sub { color: var(--muted); font-size: var(--taille-12); overflow-wrap: anywhere; }
+/* the right bar of a session (#567): beside the terminal when there is room (it then resizes), over it otherwise */
+.code-side { inset-inline: auto 0; width: min(340px, 92vw); border: 0; border-inline-start: 1px solid var(--line); visibility: hidden; transition: transform .28s ease, visibility .28s; }
+[dir="rtl"] .code-side:not(.open) { transform: translateX(-105%); }
+.code-side.open { visibility: visible; }
+@media (min-width: 1100px) { .code-side-scrim { display: none; } body:has(#code-side.open) { padding-inline-end: 340px; } }
+@media (prefers-reduced-motion: reduce) { .code-side { transition: none; } }
+.code-side-gap { flex: 1; }
+.code-side-sec { margin-bottom: var(--espace-12); }
+.code-side-sec summary { cursor: pointer; font-weight: 600; font-size: var(--taille-14); color: var(--deep); padding: var(--espace-4) 0; }
+.code-side-item { width: 100%; font: inherit; text-align: start; background: none; flex-shrink: 0; }
+div.code-side-item:hover { border-color: transparent; background: none; }
+button.code-side-item { cursor: pointer; }
+.code-side-thumb { align-self: flex-start; max-width: 100%; max-height: 90px; border-radius: var(--arrondi-8); }
+.code-side-actions { display: flex; gap: var(--espace-8); }
+.code-side h3 { font-size: var(--taille-14); overflow-wrap: anywhere; }
+.code-side-body { display: flex; flex-direction: column; min-height: 0; }
+.code-side-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--taille-12); }
+.code-side-image { max-width: 100%; align-self: flex-start; }
+.code-side-frame { flex: 1; min-height: 300px; width: 100%; background: var(--couleur-gris-0); border: 1px solid var(--line); border-radius: var(--arrondi-8); }
 .code-composer { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-12); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10); }
 .code-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
 .code-composer textarea { width: 100%; resize: vertical; font: inherit; font-size: var(--taille-16); color: var(--ink); background: none; border: 0; padding: 0; }

@@ -18,6 +18,7 @@ pub mod clarify;
 pub mod claude_agent;
 pub mod claude_agents;
 pub mod code_sessions;
+pub mod code_side;
 pub mod code_terminal;
 pub mod connector;
 pub mod connectors;

@@ -3424,6 +3424,33 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "जब Nemos समय के साथ किसी मीटिंग का हवाला दे, जैसे [बजट, 12:34], तो उस पर क्लिक करें: नोट ट्रांसक्रिप्ट के उसी पल पर खुलता है।",
 });
+// #567
+Object.assign(I18N_PACKS.hi.strings, {
+  "Contexte": "संदर्भ",
+  "Contexte de la session": "सत्र का संदर्भ",
+  "Instructions": "निर्देश",
+  "Fichiers créés": "बनाई गई फ़ाइलें",
+  "utilisateur": "उपयोगकर्ता",
+  "projet": "प्रोजेक्ट",
+  "local": "स्थानीय",
+  "configuré": "कॉन्फ़िगर किया गया",
+  "Ouvrir dans le navigateur": "ब्राउज़र में खोलें",
+  "Montrer dans le dossier": "फ़ोल्डर में दिखाएँ",
+  "Non disponible pour cet outil de code": "इस कोडिंग टूल के लिए उपलब्ध नहीं",
+  "Aucun fichier d'instructions.": "कोई निर्देश फ़ाइल नहीं।",
+  "Aucune mémoire pour ce projet.": "इस प्रोजेक्ट के लिए कोई मेमोरी नहीं।",
+  "Aucun connecteur configuré.": "कोई कनेक्टर कॉन्फ़िगर नहीं है।",
+  "Aucun fichier créé depuis le début de la session.": "सत्र शुरू होने के बाद कोई फ़ाइल नहीं बनी।",
+  "Lus dans les fichiers de configuration : Nemos ne sait pas s'ils sont connectés. Ceux des extensions et de ton compte ne sont pas listés.": "कॉन्फ़िगरेशन फ़ाइलों से पढ़े गए: Nemos नहीं जानता कि वे जुड़े हैं या नहीं। एक्सटेंशन और आपके खाते वाले सूची में नहीं हैं।",
+  "Liste incomplète : trop de fichiers.": "सूची अधूरी है: बहुत अधिक फ़ाइलें।",
+  "Aperçu sans script ni contenu extérieur.": "बिना स्क्रिप्ट और बाहरी सामग्री वाला पूर्वावलोकन।",
+  "Impossible d'afficher cet aperçu (fichier trop gros ?).": "पूर्वावलोकन नहीं दिखाया जा सकता (फ़ाइल बहुत बड़ी?)।",
+  "Élément introuvable : actualise la liste.": "आइटम नहीं मिला: सूची रीफ़्रेश करें।",
+  "Impossible d'ouvrir ce fichier.": "यह फ़ाइल नहीं खोली जा सकती।",
+  "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "यह प्रोजेक्ट अपनी मेमोरी अपने फ़ोल्डर में रखता है: Nemos उसे नहीं पढ़ता।",
+  "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code में सेट मेमोरी फ़ोल्डर पूरा पथ नहीं है।",
+  "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code ऐप में संदर्भ बटन दिखाता है कि कोडिंग टूल किसका पालन करता है: निर्देश, मेमोरी, कनेक्टर और सत्र में बनी फ़ाइलें।",
+});
 
 // macOS update (#651)
 Object.assign(I18N_PACKS.hi.strings, {

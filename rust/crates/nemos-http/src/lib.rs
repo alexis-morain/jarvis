@@ -16,6 +16,7 @@ use nemos_core::backup::{Backup, Places};
 use nemos_core::casquettes;
 use nemos_core::chain;
 use nemos_core::code_sessions;
+use nemos_core::code_side;
 use nemos_core::code_terminal;
 use nemos_core::connectors;
 use nemos_core::dialogue;
@@ -2206,6 +2207,85 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(
                 &github::state(std::path::Path::new(&folder), kind, &title, refresh).await,
             );
+        }
+        // the right bar of a session (#567): everything goes by the session and an item id, never a path
+        if path == "/api/code/side" || path.starts_with("/api/code/side/") {
+            let b = if method == Method::POST {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            } else {
+                json!({})
+            };
+            let id = if method == Method::POST {
+                string(b.get("id"))
+            } else {
+                query_param(&query, "session")
+            };
+            let Some(s) = session_of(&id) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let ctx = code_side::Ctx {
+                driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                folder: PathBuf::from(string(s.get("path"))),
+                env: code_env.clone(),
+            };
+            let since = s.get("createdAt").and_then(Value::as_i64).unwrap_or(0);
+            let untracked = code_side::untracked(&ctx.folder).await;
+            let unknown = || {
+                json_status(
+                    StatusCode::NOT_FOUND,
+                    &json!({ "error": "Élément introuvable : actualise la liste." }),
+                )
+            };
+            if method == Method::GET && path == "/api/code/side" {
+                let out = tokio::task::spawn_blocking(move || ctx.overview(since, untracked))
+                    .await
+                    .unwrap_or_else(|_| json!({}));
+                return json_response(&out);
+            }
+            if method == Method::GET && path == "/api/code/side/text" {
+                let text = ctx.text(&query_param(&query, "kind"), &query_param(&query, "id"));
+                return match text {
+                    Some(v) => json_response(&v),
+                    None => unknown(),
+                };
+            }
+            if method == Method::GET && path == "/api/code/side/file" {
+                let found = ctx.new_file(since, untracked, &query_param(&query, "id"));
+                let Some((kind, bytes)) = found.as_ref().and_then(code_side::preview) else {
+                    return unknown();
+                };
+                let mut res = Response::new(Body::from(bytes));
+                let headers = res.headers_mut();
+                headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));
+                headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                headers.insert(
+                    header::X_CONTENT_TYPE_OPTIONS,
+                    HeaderValue::from_static("nosniff"),
+                );
+                headers.insert(
+                    header::CONTENT_SECURITY_POLICY,
+                    HeaderValue::from_static("sandbox; default-src 'none'"),
+                );
+                return res;
+            }
+            if method == Method::POST && path == "/api/code/side/open" {
+                let Some(f) = ctx.new_file(since, untracked, &string(b.get("item"))) else {
+                    return unknown();
+                };
+                if !code_side::open(&f) {
+                    return json_status(
+                        StatusCode::BAD_REQUEST,
+                        &json!({ "error": "Impossible d'ouvrir ce fichier." }),
+                    );
+                }
+                return json_response(&json!({ "ok": true }));
+            }
+            return empty(StatusCode::NOT_FOUND);
         }
         if method == Method::POST && path == "/api/code/pick-folder" {
             let b = read_body(body, MAX_BODY)
