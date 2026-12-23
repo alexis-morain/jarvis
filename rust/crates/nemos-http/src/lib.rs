@@ -1130,12 +1130,14 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &shown,
                 &string(r.get("via")),
                 &string(agent.get("id")),
+                &r["cites"],
             );
             return json_response(&json!({
                 "text": out.get("text"),
                 "draft": out.get("draft"),
                 "agent": agent,
                 "via": r.get("via"),
+                "cites": r.get("cites"),
                 "sent": r.get("sent"),
                 "ask": r.get("ask"),
                 "casquette": r.get("casquette"),

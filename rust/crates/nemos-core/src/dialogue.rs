@@ -1052,6 +1052,9 @@ async fn answer_loop(
     let mut learn_from = turn.learn_from.clone();
     let mut last_words = turn.user_text.clone();
     let mut done: HashSet<String> = HashSet::new();
+    // the transcript passages sent this turn, so the answer can cite them (#645)
+    let mut refs = meeting_context::Refs::default();
+    let mut delegated_cites: Vec<Value> = Vec::new();
     if app == "dialogue" && !turn.delegated {
         let d = meeting_context::detect(&turn.user_text, &meetings);
         if is(&d, "about") {
@@ -1062,7 +1065,13 @@ async fn answer_loop(
                 let full = read_meeting(&id).unwrap_or_else(|| json!({}));
                 let find = json!({ "ts": history_search::terms(&turn.user_text) });
                 extra += &meeting_context::notes_context(
-                    &[meeting_context::note_block(pick, &full, 1, Some(&find))],
+                    &[meeting_context::note_block(
+                        pick,
+                        &full,
+                        1,
+                        Some(&find),
+                        &mut refs,
+                    )],
                     false,
                 );
                 done.insert(format!("m:{}", id.to_lowercase()));
@@ -1288,6 +1297,7 @@ async fn answer_loop(
             badge["error"] = json!(error);
             delegations.push(badge);
             delegated_cards.extend(sub["proposals"].as_array().cloned().unwrap_or_default());
+            delegated_cites.extend(sub["cites"].as_array().cloned().unwrap_or_default());
             let far_read = is(&sub, "tainted");
             for x in sub["reads"].as_array().into_iter().flatten() {
                 let command = x.get("kind") == Some(&json!("commande"));
@@ -1385,6 +1395,7 @@ async fn answer_loop(
                     &full,
                     to_read.len(),
                     Some(&find),
+                    &mut refs,
                 ));
             }
             extra += &meeting_context::notes_context(&blocks, true);
@@ -1392,9 +1403,15 @@ async fn answer_loop(
         for q in &asked.seek {
             // what was said or written in the meetings ([[CHERCHER_REUNIONS: mots | dates]], #501)
             turns::step("Je cherche dans tes réunions…");
-            let found =
-                meeting_context::search(&meetings, &read_meeting, q, &crate::memory::today());
-            extra += &meeting_context::search_context(&found, q, &meetings);
+            // every meeting file is read: off the server's threads
+            let (dir, list_all, query) = (data_dir.to_path_buf(), meetings.clone(), q.clone());
+            let found = tokio::task::spawn_blocking(move || {
+                let read = |id: &str| crate::meetings::read(&dir, id);
+                meeting_context::search(&list_all, read, &query, &crate::memory::today())
+            })
+            .await
+            .unwrap_or_default();
+            extra += &meeting_context::search_context(&found, q, &meetings, &mut refs);
             reads.push(outside_read("reunion", format!("réunions {}", q.label)));
             if !q.words.is_empty() {
                 last_words = q.words.clone();
@@ -1619,7 +1636,9 @@ async fn answer_loop(
     let q = clarify::parse(&text);
     let mut take = |k: &str| json!(kept.remove(k).unwrap_or_default());
     let actions = take("actions");
-    let answer_text = match string(q.get("text")) {
+    let (said, mut cites) = refs.cite(&string(q.get("text")));
+    cites.extend(delegated_cites);
+    let answer_text = match said {
         t if !t.is_empty() => t,
         _ if !proposals.is_empty() || actions != json!([]) => "C'est noté.".to_owned(),
         _ => "Je n'ai pas de réponse à ça, désolé.".to_owned(),
@@ -1656,6 +1675,7 @@ async fn answer_loop(
         ("delegations", json!(delegations), !delegations.is_empty()),
         ("openApp", open_app.clone(), !open_app.is_null()),
         ("mood", json!(mood_out), !mood_out.is_empty()),
+        ("cites", json!(cites), !cites.is_empty()),
     ] {
         if there {
             out[key] = value;

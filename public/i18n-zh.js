@@ -3267,3 +3267,8 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Appels à l'IA": "AI 调用次数",
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "在回答下方，“发送了什么”会显示 AI 读取的内容，以及发送、读取自缓存和接收的 token 数。",
 });
+
+// meeting citations (#645)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "当 Nemos 引用带时间的会议时，例如 [预算会议, 12:34]，点击它：笔记会在转写的这一刻打开。",
+});

@@ -3267,3 +3267,8 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Appels à l'IA": "Chamadas à IA",
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Abaixo de uma resposta, “O que foi enviado” mostra o que a IA leu e os tokens enviados, lidos do cache e recebidos.",
 });
+
+// meeting citations (#645)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Quando o Nemos cita uma reunião com uma hora, como [Orçamento, 12:34], clica nela: a nota abre nesse momento da transcrição.",
+});

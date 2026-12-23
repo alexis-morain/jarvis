@@ -1152,6 +1152,9 @@ body.focus-on .focus-dot { display: block; }
   display: inline-flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s; }
 .tseg-part { position: relative; }
 .tseg-part + .tseg-part { margin-top: var(--espace-6); }
+/* a citation (#645): the link in an answer, then the segment it opens */
+.link-btn.cite { font: inherit; color: var(--deep); text-decoration: underline; text-align: start; }
+.tseg-part.cited .tseg-text { background: var(--etat-surlignage); border-radius: var(--arrondi-8); }
 .tseg-part .tseg-del { top: -4px; right: -10px; }
 .tseg-part:hover .tseg-del, .tseg-del:focus-visible { opacity: 1; }
 .tseg-del:hover { color: var(--etat-danger); background: var(--etat-danger-fond); }

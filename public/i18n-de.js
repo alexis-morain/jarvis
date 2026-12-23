@@ -3141,3 +3141,8 @@ Object.assign(I18N_PACKS.de.strings, {
   "Appels à l'IA": "KI-Aufrufe",
   "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Unter einer Antwort zeigt „Was gesendet wurde“, was die KI gelesen hat, sowie die gesendeten, aus dem Cache gelesenen und empfangenen Tokens.",
 });
+
+// meeting citations (#645)
+Object.assign(I18N_PACKS.de.strings, {
+  "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Wenn Nemos eine Besprechung mit Uhrzeit zitiert, etwa [Budget, 12:34], klick darauf: Die Notiz öffnet sich an dieser Stelle der Mitschrift.",
+});
