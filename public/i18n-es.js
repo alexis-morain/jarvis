@@ -3505,3 +3505,38 @@ Object.assign(I18N_PACKS.es.strings, {
   "Renouveler le jeton": "Renovar el token",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Nuevo token creado: vuelve a copiar la configuración en tus apps.",
 });
+
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.es.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "¿Harto de confirmar? En Ajustes > Control del ordenador, «Acceso completo» deja que Nemos actúe sin preguntar: actívalo sabiendo lo que implica.",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Pide a Nemos «busca mi música y cópiala en esta carpeta»: te propone activar el terminal y el acceso a la carpeta, y termina la tarea.",
+  "Accès complet : ne plus rien demander": "Acceso completo: no preguntar nada",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "Acciones, comandos, archivos y servicios conectados: todo se ejecuta al momento.",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "Acceso completo activado: sin confirmaciones, salvo para un comando destructivo. El botón «Detener» y el registro de actividad siguen ahí.",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "Atención: Nemos y los agentes ejecutarán comandos, modificarán tus archivos y enviarán mensajes con tus servicios conectados sin preguntarte. Una página, un correo o un documento trampa podría hacerles actuar en tu lugar.",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "Se activarán el terminal y la gestión de archivos, y las carpetas pedidas se añadirán solas. Solo se confirman los comandos que destruyen un disco, el sistema o tu carpeta personal.",
+  "Activer l'accès complet": "Activar el acceso completo",
+  "Accès complet : Nemos agit sans rien demander.": "Acceso completo: Nemos actúa sin preguntar.",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "Fuera de los modos «Autónomo» y «Acceso completo», una acción propuesta tras leer una página, un correo o un archivo siempre se vuelve a preguntar.",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "Atención: una página o un documento puede contener instrucciones trampa. Nemos las trata como simple texto y nunca las sigue. Fuera de los modos «Autónomo» y «Acceso completo», siempre vuelve a pedirte confirmación. Autoriza solo las apps y carpetas que necesites.",
+  "Nemos demande un accès": "Nemos pide acceso",
+  "Autoriser": "Autorizar",
+  "Commande destructrice : vérifie bien avant de confirmer.": "Comando destructivo: compruébalo bien antes de confirmar.",
+  "commande destructrice (disque, système ou dossier personnel)": "comando destructivo (disco, sistema o carpeta personal)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "Solo lectura: tras este «sí», Nemos no volverá a preguntar por esta herramienta (Ajustes > Servicios para deshacer).",
+  "C'est autorisé, continue.": "Autorizado, continúa.",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«Solo lectura» lo declara el servidor. Tras leer una página, un archivo u otro contenido externo, Nemos pide tu acuerdo una sola vez por herramienta.",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "Activar el terminal: Nemos podrá ejecutar líneas de comandos en este ordenador.",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "Activar la gestión de archivos: Nemos podrá buscarlos, renombrarlos y ordenarlos en las carpetas que autorices.",
+  "Le contrôle de l'ordinateur sera activé.": "Se activará el control del ordenador.",
+  "Accès accordé.": "Acceso concedido.",
+  "Accès accordé": "Acceso concedido",
+  "Tâche en cours": "Tarea en curso",
+  "J'ai arrêté.": "He parado.",
+  "J'ai besoin de ton accord pour continuer.": "Necesito tu permiso para continuar.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Donner accès à ce dossier : (.*)$": "Dar acceso a esta carpeta: $1",
+  "^J'utilise (.*)…$": "Usando $1…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "Pensando en lo siguiente (paso $1)…",
+});

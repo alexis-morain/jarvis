@@ -184,9 +184,11 @@
     const on = !!(pc && pc.enabled), mode = (pc && pc.approval) || "ask";
     $("wel-pc").setAttribute("aria-checked", String(on));
     $("wel-pc-box").hidden = !on;
+    // full access is only turned on from the settings, behind its warning
+    if (mode === "full" && !modeSel.querySelector('[value="full"]')) modeSel.add(new Option("Accès complet : ne plus rien demander", "full"));
     modeSel.value = mode;
     const d = $("wel-pc-desc");
-    d.textContent = (MODES.find((m) => m[0] === mode) || MODES[0])[2];
+    d.textContent = mode === "full" ? "Actions, commandes, fichiers et services connectés : tout part tout de suite." : (MODES.find((m) => m[0] === mode) || MODES[0])[2];
     d.className = mode === "auto" ? "warn small" : "muted small";
   }
   async function loadPc() {

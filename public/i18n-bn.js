@@ -3505,3 +3505,38 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Renouveler le jeton": "টোকেন নবায়ন করুন",
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "নতুন টোকেন তৈরি হয়েছে: কনফিগারেশনটি আপনার অ্যাপগুলোতে আবার কপি করুন।",
 });
+
+// full access, access cards and long tasks
+Object.assign(I18N_PACKS.bn.strings, {
+  "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "বারবার নিশ্চিত করতে ক্লান্ত? সেটিংস > কম্পিউটার নিয়ন্ত্রণ-এ «পূর্ণ অ্যাক্সেস» Nemos-কে না জিজ্ঞেস করেই কাজ করতে দেয়: বুঝেশুনে চালু করো।",
+  "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout.": "Nemos-কে বলো «আমার গান খুঁজে এই ফোল্ডারে কপি করো»: সে টার্মিনাল ও ফোল্ডার অ্যাক্সেস চালুর প্রস্তাব দেয়, তারপর কাজ শেষ করে।",
+  "Accès complet : ne plus rien demander": "পূর্ণ অ্যাক্সেস: আর কিছু জিজ্ঞেস নয়",
+  "Actions, commandes, fichiers et services connectés : tout part tout de suite.": "কাজ, কমান্ড, ফাইল ও সংযুক্ত পরিষেবা: সবই সঙ্গে সঙ্গে চলে।",
+  "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là.": "পূর্ণ অ্যাক্সেস চালু: ধ্বংসাত্মক কমান্ড ছাড়া আর কোনো নিশ্চিতকরণ নেই। «থামাও» বোতাম ও কার্যকলাপ লগ থাকছে।",
+  "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place.": "সতর্কতা: Nemos ও এজেন্টরা না জিজ্ঞেস করেই কমান্ড চালাবে, ফাইল বদলাবে এবং সংযুক্ত পরিষেবা দিয়ে বার্তা পাঠাবে। ফাঁদ পাতা ওয়েবপেজ, মেইল বা নথি তখন তোমার হয়ে ওদের দিয়ে কাজ করাতে পারে।",
+  "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées.": "টার্মিনাল ও ফাইল ব্যবস্থাপনা চালু হবে, আর চাওয়া ফোল্ডার নিজে থেকেই যোগ হবে। শুধু ডিস্ক, সিস্টেম বা তোমার হোম ফোল্ডার ধ্বংস করে এমন কমান্ডই নিশ্চিত করতে হবে।",
+  "Activer l'accès complet": "পূর্ণ অ্যাক্সেস চালু করো",
+  "Accès complet : Nemos agit sans rien demander.": "পূর্ণ অ্যাক্সেস: Nemos না জিজ্ঞেস করেই কাজ করে।",
+  "Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée.": "«স্বয়ংক্রিয়» ও «পূর্ণ অ্যাক্সেস» মোড ছাড়া, ওয়েবপেজ, মেইল বা ফাইল পড়ার পর প্রস্তাবিত কাজ সবসময় আবার জিজ্ঞেস করা হয়।",
+  "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin.": "সতর্কতা: ওয়েবপেজ বা নথিতে ফাঁদ নির্দেশ থাকতে পারে। Nemos সেগুলোকে সাধারণ লেখা ধরে, কখনো মানে না। «স্বয়ংক্রিয়» ও «পূর্ণ অ্যাক্সেস» মোড ছাড়া সে সবসময় আবার নিশ্চিত করতে বলে। শুধু দরকারি অ্যাপ ও ফোল্ডার অনুমতি দাও।",
+  "Nemos demande un accès": "Nemos অ্যাক্সেস চাইছে",
+  "Autoriser": "অনুমতি দাও",
+  "Commande destructrice : vérifie bien avant de confirmer.": "ধ্বংসাত্মক কমান্ড: নিশ্চিত করার আগে ভালো করে দেখো।",
+  "commande destructrice (disque, système ou dossier personnel)": "ধ্বংসাত্মক কমান্ড (ডিস্ক, সিস্টেম বা হোম ফোল্ডার)",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "শুধু পড়া: এই «হ্যাঁ»-র পর Nemos এই টুলের জন্য আর জিজ্ঞেস করবে না (ফেরাতে সেটিংস > পরিষেবা)।",
+  "C'est autorisé, continue.": "অনুমতি দিলাম, চালিয়ে যাও।",
+  "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«শুধু পড়া» সার্ভার ঘোষণা করে। ওয়েবপেজ, ফাইল বা অন্য বাইরের বিষয় পড়ার পর Nemos প্রতি টুলের জন্য একবারই অনুমতি চায়।",
+  "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "টার্মিনাল চালু করো: Nemos এই কম্পিউটারে কমান্ড চালাতে পারবে।",
+  "Activer la gestion des fichiers : Nemos pourra les chercher, les renommer et les ranger dans les dossiers que tu autorises.": "ফাইল ব্যবস্থাপনা চালু করো: Nemos অনুমোদিত ফোল্ডারে ফাইল খুঁজতে, নাম বদলাতে ও গোছাতে পারবে।",
+  "Le contrôle de l'ordinateur sera activé.": "কম্পিউটার নিয়ন্ত্রণ চালু হবে।",
+  "Accès accordé.": "অ্যাক্সেস দেওয়া হলো।",
+  "Accès accordé": "অ্যাক্সেস দেওয়া",
+  "Tâche en cours": "কাজ চলছে",
+  "J'ai arrêté.": "আমি থেমে গেছি।",
+  "J'ai besoin de ton accord pour continuer.": "চালিয়ে যেতে তোমার অনুমতি দরকার।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Donner accès à ce dossier : (.*)$": "এই ফোল্ডারে অ্যাক্সেস দাও: $1",
+  "^J'utilise (.*)…$": "$1 ব্যবহার করছি…",
+  "^Je réfléchis à la suite \\(étape (\\d+)\\)…$": "পরেরটা ভাবছি (ধাপ $1)…",
+});
