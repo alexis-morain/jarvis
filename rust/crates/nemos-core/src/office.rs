@@ -1098,7 +1098,7 @@ mod tests {
                 let mut f = zip.by_index(i).unwrap();
                 let mut body = String::new();
                 f.read_to_string(&mut body).unwrap();
-                (f.name().to_owned(), body)
+                (f.name().unwrap().into_owned(), body)
             })
             .collect()
     }
