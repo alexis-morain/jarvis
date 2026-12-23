@@ -362,8 +362,8 @@
 
   // what follows an answer: the next turn in hands-free, else home
   function next() {
-    if (!active) return;
-    if (handsFree) { if (!ear && !asking) listen(false); return; }
+    if (!active || ear) return;   // the user is already talking again
+    if (handsFree) { if (!asking) listen(false); return; }
     show("idle", "");
     settle();
   }
@@ -515,7 +515,8 @@
   }
   // The "Pour te parler" list through the server, else the system voice, as in the main window.
   async function speak(text) {
-    if (!text || !voiceOn()) return;
+    // never over the user's own words: the microphone would hear it
+    if (!text || !voiceOn() || holding) return;
     hush();
     const mine = speech;
     show("speaking", "");
