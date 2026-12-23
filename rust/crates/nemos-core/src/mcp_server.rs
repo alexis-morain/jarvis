@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use crate::history_search::{self, Query};
 use crate::js::{string, truncate_chars};
 use crate::meeting_context::{self, fence};
-use crate::{activity, meetings, summary_templates};
+use crate::{activity, meetings, speakers, summary_templates};
 
 /// Versions this server speaks, oldest first: the client's is echoed when known, else the newest.
 const VERSIONS: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
@@ -365,7 +365,8 @@ fn meeting(d: &Path, args: &Value) -> Result<Value, String> {
     if id.is_empty() {
         return Err("« id » est obligatoire : prends-le dans list_meetings.".to_owned());
     }
-    meetings::read(d, id).ok_or_else(|| {
+    let found = meetings::read(d, id).map(|m| speakers::named(&m));
+    found.ok_or_else(|| {
         format!(
             "Aucune réunion « {} ». Prends l'identifiant dans list_meetings.",
             fence(&truncate_chars(id, 60))
@@ -792,6 +793,22 @@ mod tests {
         assert!(missing);
         let (_, bad) = call(&mut s, "get_meeting", json!({ "id": "../../MES_CLES" }));
         assert!(bad);
+    }
+
+    #[test]
+    fn gives_the_names_chosen_for_the_speakers() {
+        let dir = folder();
+        let r = speakers::rename(
+            dir.path(),
+            "note-aaaaa",
+            &json!({ "speakerNames": { "Moi": "Claire" } }),
+        );
+        assert_eq!(r["ok"], true);
+        let args = json!({ "id": "note-aaaaa", "parts": ["transcript"] });
+        let (text, _) = get_transcript(dir.path(), &args).unwrap();
+        assert!(text.contains("Claire : Bonjour Marc."), "{text}");
+        let (text, _) = get_meeting(dir.path(), &args).unwrap();
+        assert!(text.contains("**Claire** ("), "{text}");
     }
 
     #[test]

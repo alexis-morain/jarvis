@@ -48,7 +48,6 @@ pub fn set_dir(data_dir: &Path, dir: &str) -> Result<(), String> {
         .map_err(|_| "Nemos ne peut pas enregistrer ce réglage.".to_owned())
 }
 
-/// A YAML double-quoted scalar: always quoted, so `: `, `#`, `[` or a leading `-` stay text.
 /// Moves a block's headings down so the highest one sits at `top` (### under a ## section), at most
 /// ######, like `NoteExport.nestHeadings` of the page.
 pub fn nest_headings(md: &str, top: usize) -> String {
@@ -89,6 +88,7 @@ pub fn picker_start(markdown_dir: &str, notes_dir: &str) -> String {
     }
 }
 
+/// A YAML double-quoted scalar: always quoted, so `: `, `#`, `[` or a leading `-` stay text.
 pub fn yaml_quote(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
@@ -249,6 +249,7 @@ fn has_content(m: &Value) -> bool {
 
 /// The note as Markdown: YAML properties, then the sections of "Copy all" in the notes page.
 pub fn render(m: &Value) -> String {
+    let m = &crate::speakers::named(m);
     let title = title(m);
     let mut out = String::from("---\n");
     out.push_str(&format!("title: {}\n", yaml_quote(&title)));
@@ -482,6 +483,15 @@ mod tests {
             local("2026-12-22T13:32:00.000Z", "%H:%M")
         );
         assert!(md.ends_with(&body), "{md}");
+    }
+
+    #[test]
+    fn writes_the_names_chosen_for_the_speakers() {
+        let mut m = note();
+        m["speakerNames"] = json!({ "Les autres": "Claire" });
+        let md = render(&m);
+        assert!(md.contains("**Claire** ("), "{md}");
+        assert!(!md.contains("Les autres"), "{md}");
     }
 
     #[test]

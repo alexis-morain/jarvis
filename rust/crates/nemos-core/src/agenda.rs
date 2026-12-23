@@ -939,12 +939,15 @@ fn window_now() -> (i64, i64) {
 /// Turns a pasted link into the https address to fetch, or says why it cannot be used.
 pub fn normalize_url(link: &str) -> Result<String, String> {
     let mut clean = link.trim().to_owned();
-    if clean.len() >= 9 && clean[..9].eq_ignore_ascii_case("webcal://") {
+    let starts = |s: &str, with: &str| {
+        s.get(..with.len())
+            .is_some_and(|p| p.eq_ignore_ascii_case(with))
+    };
+    if starts(&clean, "webcal://") {
         clean = format!("https://{}", &clean[9..]);
     }
     let valid = clean.len() <= 2000
-        && clean.len() >= 8
-        && clean[..8].eq_ignore_ascii_case("https://")
+        && starts(&clean, "https://")
         && !clean.chars().any(char::is_whitespace);
     if valid {
         Ok(clean)
@@ -1611,6 +1614,7 @@ mod tests {
         );
         assert!(normalize_url("http://example.com/a.ics").is_err());
         assert!(normalize_url("https://exa mple.com/a.ics").is_err());
+        assert!(normalize_url("éééééééé").is_err());
         assert_eq!(
             default_name("https://p01-caldav.icloud.com/published/2/abc"),
             "iCloud"

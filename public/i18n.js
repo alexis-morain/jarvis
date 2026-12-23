@@ -2479,7 +2479,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Masquer pour cette note": "Hide for this note",
     "Pour information, je prends des notes de cette réunion avec Nemos, qui transcrit ce qui se dit. Dites-moi si vous préférez que je ne le fasse pas.": "Just so you know, I'm taking notes of this meeting with Nemos, which transcribes what is said. Let me know if you'd rather I didn't.",
     "✓ Copié": "✓ Copied",
-    "Copie impossible.": "Couldn't copy.",
     "Message aux participants": "Message to the participants",
     "Le proposer quand j'enregistre une réunion": "Offer it when I record a meeting",
     "Revenir au texte de Nemos": "Back to Nemos's text",
