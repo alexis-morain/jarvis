@@ -3,6 +3,7 @@
 Thanks for helping. This page explains how Nemos works inside, how to run it from source, and the conventions the code follows.
 
 What to work on next: [ROADMAP.md](ROADMAP.md). Roles, decisions and the path to becoming a maintainer: [GOVERNANCE.md](GOVERNANCE.md).
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## How Nemos works
 
@@ -370,6 +371,14 @@ The **release build** (`release.yml`) publishes Windows and Linux without waitin
   - Bad: `// Check if the key is valid` (restates the code)
 - One line, plain English, present tense; three lines at most.
 - No section banners, no history ("now", "used to"), no issue numbers, no emojis.
+
+## Add or fix a language
+
+A good first contribution, no Rust needed to fix a translation.
+
+- **Fix a translation**: edit `public/i18n-<code>.js` (English is `public/i18n.js`). Keys are the exact French wording of the interface; only change the value.
+- **Add a language**: copy `public/i18n-es.js` to `public/i18n-<code>.js` (ISO 639-1 code), replace `I18N_PACKS.es` with `I18N_PACKS.<code>` and translate every value. Then add the code to `LANGS` in `public/i18n.js`, an `<option>` to the language list of Settings > General in `public/index.html`, and a line to `LANGUAGES` in `rust/crates/nemos-core/src/languages.rs` (the language the AI answers in; raise the array length).
+- **Check**: `node test/i18n-complete.js` fails on any missing string or pattern, then run the Rust checks above.
 
 ## Commits
 
