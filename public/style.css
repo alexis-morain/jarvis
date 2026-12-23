@@ -2275,6 +2275,14 @@ html:not(.left-closed):not([data-view="code"]) .workarea { padding-inline-start:
 .lp-session .code-dot { flex: none; margin-inline: auto 0; }
 .ag-folder .btn-ghost, .ag-start .btn-ghost, .side-card .small, .agenda-kinds .small { margin-top: 0; }
 
+/* import from other assistants, and skills from GitHub */
+.hi-block { margin-top: var(--espace-20); }
+.hi-info { min-width: 0; overflow-wrap: anywhere; }
+.hi-scroll { max-height: 40vh; overflow: auto; }
+.hi-skill { list-style: none; }
+.hi-preview { padding: var(--espace-8) var(--espace-12); }
+.hi-text { max-height: 16em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--taille-12); border: 1px solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8); }
+
 /* app settings as sub-entries, the home's three bands, "Inspiré de" */
 .set-sub { display: flex; flex-direction: column; gap: var(--espace-2); margin-inline-start: var(--espace-24); }
 .set-nav .set-sub button { padding-block: var(--espace-4); }

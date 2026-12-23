@@ -3506,6 +3506,41 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "已生成新令牌：请把配置重新复制到你的应用中。",
 });
 
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.zh.strings, {
+  "Connexions d'IA": "AI 连接",
+  "Connecteurs (MCP)": "连接器 (MCP)",
+  "Consigne coupée à 2 000 caractères.": "指令已截断至 2000 个字符。",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "勾选要复制到 Nemos 的内容。其他应用的文件不会被修改，不会替换任何内容，订阅登录也不会沿用。",
+  "Coche au moins un élément.": "请至少勾选一项。",
+  "Importer depuis un autre assistant": "从其他助手导入",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent、OpenClaw、OpenCode、Goose、Cline：Nemos 可以接收它们的 AI 连接、代理、技能和连接器。",
+  "Rien à importer sur cet ordinateur.": "本机上没有可导入的内容。",
+  "Trouvé sur cet ordinateur :": "在本机上找到：",
+  "Voir ce que je peux importer": "查看可导入的内容",
+  "Voir les skills du moment": "查看当下热门技能",
+  "Inspiration": "灵感",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "最多 50 个来自 GitHub 星标最多仓库的技能（星标属于仓库）。Nemos 未对其进行检查：安装前请逐一阅读。只保留文本，不下载也不运行任何脚本。",
+  "Installer": "安装",
+  "Installer ce skill": "安装此技能",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI 使用此技能时将遵循这段文字。它来自第三方，Nemos 未对其进行检查。",
+  "Recherche sur GitHub… (jusqu'à une minute)": "正在 GitHub 上搜索…（最多一分钟）",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "无法连接 GitHub。请检查网络后重试。",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub 正在限制搜索。请一小时后重试。",
+  "GitHub n'a pas répondu comme prévu.": "GitHub 的响应异常。",
+  "Ce fichier est trop gros.": "此文件过大。",
+  "Ce fichier n'est pas du texte.": "此文件不是文本。",
+  "Aucun skill trouvé sur GitHub pour le moment.": "暂时没有在 GitHub 上找到技能。",
+  "Ce skill n'est plus dans la liste : recharge-la.": "此技能已不在列表中：请重新加载。",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "文件在你阅读后已更改：请重新阅读。",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "在用 Hermes Agent 或 OpenClaw？在“设置 > 代码工具文件夹”中导入它们的 AI 连接、代理、技能和连接器。",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "“设置 > 技能 > 灵感”推荐 GitHub 上的热门技能：安装前请先阅读。",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.zh.strings, {
+  "Recherche sur cet ordinateur…": "正在本机上查找…",
+});
 // full access, access cards and long tasks
 Object.assign(I18N_PACKS.zh.strings, {
   "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "厌倦了反复确认？在“设置 > 电脑控制”中，“完全访问”让 Nemos 无需询问即可操作：请在了解后果后开启。",

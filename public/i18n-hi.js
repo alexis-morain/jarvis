@@ -3506,6 +3506,41 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "नया टोकन बन गया: कॉन्फ़िगरेशन अपने ऐप में फिर से कॉपी करें।",
 });
 
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.hi.strings, {
+  "Connexions d'IA": "AI कनेक्शन",
+  "Connecteurs (MCP)": "कनेक्टर (MCP)",
+  "Consigne coupée à 2 000 caractères.": "निर्देश 2,000 अक्षरों पर काटे गए।",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "जो Nemos में कॉपी करना है उसे चुनें। दूसरे ऐप की फ़ाइलें नहीं बदलतीं, कुछ भी बदला नहीं जाता और सदस्यता वाले साइन-इन नहीं लिए जाते।",
+  "Coche au moins un élément.": "कम से कम एक चीज़ चुनें।",
+  "Importer depuis un autre assistant": "किसी दूसरे सहायक से आयात करें",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos उनके AI कनेक्शन, एजेंट, स्किल और कनेक्टर ले सकता है।",
+  "Rien à importer sur cet ordinateur.": "इस कंप्यूटर पर आयात करने को कुछ नहीं है।",
+  "Trouvé sur cet ordinateur :": "इस कंप्यूटर पर मिला:",
+  "Voir ce que je peux importer": "देखें कि क्या आयात कर सकता हूँ",
+  "Voir les skills du moment": "इस समय के स्किल देखें",
+  "Inspiration": "प्रेरणा",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "सबसे ज़्यादा स्टार वाले GitHub रिपॉज़िटरी से 50 तक स्किल (स्टार रिपॉज़िटरी के हैं)। Nemos ने इन्हें जाँचा नहीं है: इंस्टॉल करने से पहले हर एक पढ़ें। सिर्फ़ टेक्स्ट रखा जाता है, कोई स्क्रिप्ट डाउनलोड या चलाई नहीं जाती।",
+  "Installer": "इंस्टॉल करें",
+  "Installer ce skill": "यह स्किल इंस्टॉल करें",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "AI इस स्किल का उपयोग करते समय इसी टेक्स्ट का पालन करेगा। यह किसी तीसरे पक्ष का है, Nemos ने इसे जाँचा नहीं है।",
+  "Recherche sur GitHub… (jusqu'à une minute)": "GitHub पर खोज… (एक मिनट तक)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub से संपर्क नहीं हो पा रहा। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub खोज सीमित कर रहा है। एक घंटे बाद फिर कोशिश करें।",
+  "GitHub n'a pas répondu comme prévu.": "GitHub ने अपेक्षा के अनुसार जवाब नहीं दिया।",
+  "Ce fichier est trop gros.": "यह फ़ाइल बहुत बड़ी है।",
+  "Ce fichier n'est pas du texte.": "यह फ़ाइल टेक्स्ट नहीं है।",
+  "Aucun skill trouvé sur GitHub pour le moment.": "अभी GitHub पर कोई स्किल नहीं मिला।",
+  "Ce skill n'est plus dans la liste : recharge-la.": "यह स्किल अब सूची में नहीं है: सूची फिर लोड करें।",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "पढ़ने के बाद फ़ाइल बदल गई है: फिर से पढ़ें।",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent या OpenClaw इस्तेमाल करते हैं? सेटिंग्स > कोड टूल फ़ोल्डर में उनके AI कनेक्शन, एजेंट, स्किल और कनेक्टर ले आएँ।",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "सेटिंग्स > स्किल > प्रेरणा में GitHub के लोकप्रिय स्किल हैं: इंस्टॉल करने से पहले पढ़ें।",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.hi.strings, {
+  "Recherche sur cet ordinateur…": "इस कंप्यूटर में खोज…",
+});
 // full access, access cards and long tasks
 Object.assign(I18N_PACKS.hi.strings, {
   "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "बार-बार पुष्टि से थक गए? सेटिंग्स > कंप्यूटर नियंत्रण में «पूर्ण पहुँच» से Nemos बिना पूछे काम करता है: सोच-समझकर चालू करें।",

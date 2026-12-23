@@ -3380,6 +3380,41 @@ Object.assign(I18N_PACKS.de.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Neuer Token erstellt: Kopiere die Konfiguration erneut in deine Apps.",
 });
 
+// import from other assistants, and skills from GitHub
+Object.assign(I18N_PACKS.de.strings, {
+  "Connexions d'IA": "KI-Verbindungen",
+  "Connecteurs (MCP)": "Konnektoren (MCP)",
+  "Consigne coupée à 2 000 caractères.": "Anweisung auf 2.000 Zeichen gekürzt.",
+  "Coche ce que tu veux copier dans Nemos. Les fichiers des autres applis ne sont pas modifiés, rien n'est remplacé, et les connexions par abonnement ne sont pas reprises.": "Wähle aus, was du in Nemos kopieren willst. Die Dateien der anderen Apps werden nicht geändert, nichts wird ersetzt und Abo-Anmeldungen werden nicht übernommen.",
+  "Coche au moins un élément.": "Wähle mindestens ein Element aus.",
+  "Importer depuis un autre assistant": "Aus einem anderen Assistenten importieren",
+  "Hermes Agent, OpenClaw, OpenCode, Goose, Cline : Nemos peut reprendre leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent, OpenClaw, OpenCode, Goose, Cline: Nemos kann ihre KI-Verbindungen, Agenten, Skills und Konnektoren übernehmen.",
+  "Rien à importer sur cet ordinateur.": "Auf diesem Computer gibt es nichts zu importieren.",
+  "Trouvé sur cet ordinateur :": "Auf diesem Computer gefunden:",
+  "Voir ce que je peux importer": "Zeigen, was ich importieren kann",
+  "Voir les skills du moment": "Aktuelle Skills anzeigen",
+  "Inspiration": "Inspiration",
+  "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté.": "Bis zu 50 Skills aus den GitHub-Repositorys mit den meisten Sternen (die Sterne gelten dem Repository). Nemos hat sie nicht geprüft: Lies jeden vor der Installation. Nur der Text wird gespeichert, kein Skript wird heruntergeladen oder ausgeführt.",
+  "Installer": "Installieren",
+  "Installer ce skill": "Diesen Skill installieren",
+  "Voici le texte que l'IA suivra quand elle prendra ce skill. Il vient d'un tiers, Nemos ne l'a pas vérifié.": "Diesem Text folgt die KI, wenn sie den Skill nutzt. Er stammt von Dritten, Nemos hat ihn nicht geprüft.",
+  "Recherche sur GitHub… (jusqu'à une minute)": "Suche auf GitHub … (bis zu einer Minute)",
+  "Impossible de joindre GitHub. Vérifie ta connexion, puis réessaie.": "GitHub ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "GitHub limite les recherches. Réessaie dans une heure.": "GitHub begrenzt die Suchanfragen. Versuche es in einer Stunde erneut.",
+  "GitHub n'a pas répondu comme prévu.": "GitHub hat nicht wie erwartet geantwortet.",
+  "Ce fichier est trop gros.": "Diese Datei ist zu groß.",
+  "Ce fichier n'est pas du texte.": "Diese Datei ist kein Text.",
+  "Aucun skill trouvé sur GitHub pour le moment.": "Derzeit wurde auf GitHub kein Skill gefunden.",
+  "Ce skill n'est plus dans la liste : recharge-la.": "Dieser Skill ist nicht mehr in der Liste: lade sie neu.",
+  "Le fichier a changé depuis que tu l'as lu : relis-le.": "Die Datei wurde seit dem Lesen geändert: lies sie erneut.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Nutzt du Hermes Agent oder OpenClaw? Unter Einstellungen > Ordner der Code-Werkzeuge übernimmst du ihre KI-Verbindungen, Agenten, Skills und Konnektoren.",
+  "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Einstellungen > Skills > Inspiration schlägt beliebte GitHub-Skills vor: Lies sie vor der Installation.",
+});
+
+// search of other apps
+Object.assign(I18N_PACKS.de.strings, {
+  "Recherche sur cet ordinateur…": "Suche auf diesem Computer …",
+});
 // full access, access cards and long tasks
 Object.assign(I18N_PACKS.de.strings, {
   "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause.": "Keine Lust mehr zu bestätigen? Unter Einstellungen > Computersteuerung lässt „Vollzugriff“ Nemos ohne Rückfrage handeln: Aktiviere ihn bewusst.",
