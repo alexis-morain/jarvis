@@ -1649,7 +1649,7 @@ async function openDialog(id) {
 }
 function startDialog(agent) {
   if (busy) return;
-  if (agentPicker && agent) { agentPicker.set(agent); localStorage.setItem("nemos.agent.dialogue", agent); }
+  if (agent) chooseAgent(agent);
   busy = true;
   newSession({ announce: false }).finally(() => {
     busy = false;
@@ -1658,7 +1658,14 @@ function startDialog(agent) {
     if (window.LeftPanel) window.LeftPanel.refresh();
   });
 }
-window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer() };
+// choose() says whether the picker changed
+function chooseAgent(id) {
+  if (!agentPicker || agentPicker.value === id) return false;
+  agentPicker.set(id);
+  localStorage.setItem("nemos.agent.dialogue", id);
+  return true;
+}
+window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;
