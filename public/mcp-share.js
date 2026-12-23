@@ -8,6 +8,58 @@
   // a downloaded app still under quarantine is stopped by Gatekeeper when another app starts it first
   $("mcp-share-mac").hidden = window.NEMOS_OS !== "mac";
 
+  let placeholder = "";
+  // same headers as the other writes of this server: only Nemos's own page may ask
+  async function post(path, body) {
+    const r = await fetch(path, { method: "POST", headers: { "X-Nemos": "1", "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const v = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(v.error || "refused");
+    return v;
+  }
+
+  // The HTTP transport: off at first; the token stays out of the page until a Copy button asks for it.
+  function showHttp(http) {
+    placeholder = http.placeholder;
+    $("mcp-http-on").checked = http.enabled;
+    $("mcp-http-box").hidden = !http.enabled;
+    $("mcp-http-cli").textContent = http.claudeCode;
+    $("mcp-http-cursor").textContent = http.cursor;
+    $("mcp-http-vscode").textContent = http.vscode;
+  }
+
+  async function copyWithToken(text) {
+    const full = post("/api/mcp/http/token").then((v) => text.replace(placeholder, v.token));
+    // WKWebView only accepts a copy started by the click itself: hand it the promise
+    if (window.ClipboardItem) {
+      try {
+        const blob = full.then((t) => new Blob([t], { type: "text/plain" }));
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+        return;
+      } catch (_) { /* an older webview: plain copy below */ }
+    }
+    await navigator.clipboard.writeText(await full);
+  }
+
+  $("mcp-http-on").addEventListener("change", async (e) => {
+    msg("");
+    try {
+      await post("/api/mcp/http", { enabled: e.target.checked });
+      $("mcp-http-box").hidden = !e.target.checked;
+    } catch (_) {
+      e.target.checked = !e.target.checked;
+      msg("Nemos ne peut pas enregistrer ce réglage.");
+    }
+  });
+
+  $("mcp-http-renew").addEventListener("click", async () => {
+    try {
+      await post("/api/mcp/http/renew");
+      msg("Nouveau jeton créé : recopie la configuration dans tes apps.");
+    } catch (_) {
+      msg("Nemos ne peut pas enregistrer ce réglage.");
+    }
+  });
+
   async function load() {
     try {
       const v = await (await fetch("/api/mcp/share", { headers: { "X-Nemos": "1" } })).json();
@@ -15,18 +67,20 @@
       $("mcp-share-desktop").textContent = v.desktop;
       $("mcp-share-cli").textContent = v.claudeCode;
       $("mcp-share-path").textContent = v.command;
+      showHttp(v.http);
     } catch (_) {
       msg("Impossible de joindre le moteur de Nemos.");
     }
   }
 
   box.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-copy-from]");
+    const b = e.target.closest("[data-copy-from], [data-copy-token]");
     if (!b) return;
-    const text = $(b.dataset.copyFrom).textContent;
+    const text = $(b.dataset.copyFrom || b.dataset.copyToken).textContent;
     if (!text) return;
     try {
-      await navigator.clipboard.writeText(text);
+      if (b.dataset.copyToken) await copyWithToken(text);
+      else await navigator.clipboard.writeText(text);
       msg("Copié ✓");
     } catch (_) {
       msg("Copie impossible.");

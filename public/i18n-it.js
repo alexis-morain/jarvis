@@ -3366,3 +3366,16 @@ Object.assign(I18N_PACKS.it.strings, {
   "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "Non è stato possibile installare l'aggiornamento: resta la versione attuale.",
   "Mise à jour installée : Nemos redémarre.": "Aggiornamento installato: Nemos si riavvia.",
 });
+
+// HTTP transport of the MCP server (#640)
+Object.assign(I18N_PACKS.it.strings, {
+  "Par HTTP (option)": "Tramite HTTP (opzionale)",
+  "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "Preferisci le impostazioni qui sopra quando bastano: non aprono alcun accesso a Nemos. HTTP serve alle app che non possono avviare un programma, e Nemos deve allora essere aperto.",
+  "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "Consenti alle altre IA di questo computer di leggere le tue riunioni tramite HTTP",
+  "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "Qualsiasi applicazione che ha il token può leggere le tue riunioni. Il token è una password: non viene mostrato («JETON» lo sostituisce), il pulsante Copia lo aggiunge.",
+  "À ajouter dans ~/.cursor/mcp.json :": "Da aggiungere in ~/.cursor/mcp.json:",
+  "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "Da aggiungere in ~/.copilot/mcp-config.json (nel vecchio file mcp.json di VS Code, sostituisci «mcpServers» con «servers»):",
+  "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "Se il token può essere trapelato, rinnovalo: quello vecchio smette subito di funzionare e ogni app va riconfigurata.",
+  "Renouveler le jeton": "Rinnova il token",
+  "Nouveau jeton créé : recopie la configuration dans tes apps.": "Nuovo token creato: ricopia la configurazione nelle tue app.",
+});

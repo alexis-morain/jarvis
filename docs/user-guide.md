@@ -223,6 +223,14 @@ Everything is in **Settings > Connectors and tools > MCP servers (plugins)**:
 **Safeguards**: what a tool returns is treated as untrusted data, never as an order; any action proposed right after it is marked "untrusted content" and must be confirmed again, and whatever Nemos would like to remember from it always goes through a card to approve, which names the source. A server started by a command runs on your computer with your rights: only add servers you trust. It stops after 10 minutes without a call, and always with Nemos.
 **Secrets**: environment variable and header values go into `MES_CLES.txt` (lines `CONNECTOR_<ID>_ENV_…` and `CONNECTOR_<ID>_HEADER_…`), never into `mcp.json` or the log; the settings page only shows their names.
 
+## Nemos in other AI apps
+Claude, Cursor, VS Code or another MCP-compatible app can read and search your meetings, **read only**: **Settings > Services > Use Nemos in other AI apps**.
+- **The simplest** (prefer it): the other app starts Nemos itself (`--mcp`). Copy the block or the command shown. No network access is opened, and it works even with Nemos closed.
+- **Over HTTP** (off at first), for an app that cannot start a program: tick **Let the other AI apps on this computer read your meetings over HTTP**, then copy the command (Claude Code) or the configuration (Cursor, VS Code). Nemos must be open. The address only answers on this computer.
+- What you copy holds a **token**: treat it as a password, any application that has it can read your meetings. **Renew the token** cuts off the old one; unticking the box closes the access.
+
+Each read shows in the **Activity** window, without its content.
+
 ## My computer
 The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
 When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.

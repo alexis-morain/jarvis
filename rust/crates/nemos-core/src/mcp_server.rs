@@ -1,7 +1,8 @@
 // Nemos as an MCP server, read only (#640): other AI apps (Claude, Cursor, VS Code…) read and search
 // the meetings of this data folder. Started as `nemos-server --mcp` or `Nemos --mcp`, it speaks
 // JSON-RPC on stdin/stdout, opens no port and works with Nemos closed. Nothing but the protocol may
-// go to stdout.
+// go to stdout. Optionally, the running Nemos answers the same messages on `POST /mcp` (off at
+// first, nemos-http).
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -10,8 +11,16 @@ use serde_json::{json, Value};
 
 use crate::history_search::{self, Query};
 use crate::js::{string, truncate_chars};
+use crate::keys::{read_keys, save_key};
 use crate::meeting_context::{self, fence};
 use crate::{activity, meetings, speakers, summary_templates};
+
+/// In MES_CLES.txt, both of them: the token is a secret like the others (left out of a backup without
+/// keys, masked in the journals), and the switch cannot be flipped by PUT /api/settings.
+const HTTP_ON: &str = "NEMOS_MCP_HTTP";
+const HTTP_TOKEN: &str = "NEMOS_MCP_TOKEN";
+/// Stands for the token in what the page shows.
+const TOKEN_PLACEHOLDER: &str = "JETON";
 
 /// Versions this server speaks, oldest first: the client's is echoed when known, else the newest.
 const VERSIONS: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
@@ -47,6 +56,27 @@ impl Server {
         Server {
             data_dir: data_dir.to_path_buf(),
             client: String::new(),
+        }
+    }
+
+    /// Over HTTP nothing is kept from one request to the next: the caller names the client.
+    pub fn for_client(data_dir: &Path, client: &str) -> Self {
+        Server {
+            client: truncate_chars(client.trim(), 60),
+            ..Server::new(data_dir)
+        }
+    }
+
+    /// What one stdio line or one HTTP body holds (a message or a batch), and what to send back:
+    /// nothing when it was only notifications.
+    pub fn answer(&mut self, raw: &[u8]) -> Option<Value> {
+        match serde_json::from_slice::<Value>(raw) {
+            Ok(Value::Array(batch)) => {
+                let all: Vec<Value> = batch.iter().filter_map(|m| self.handle(m)).collect();
+                (!all.is_empty()).then_some(Value::Array(all))
+            }
+            Ok(msg) => self.handle(&msg),
+            Err(_) => Some(error(Value::Null, -32700, "Parse error")),
         }
     }
 
@@ -143,15 +173,7 @@ pub fn run_stdio(data_dir: &Path) {
         if line.trim().is_empty() {
             continue;
         }
-        let answer = match serde_json::from_str::<Value>(&line) {
-            Ok(Value::Array(batch)) => {
-                let all: Vec<Value> = batch.iter().filter_map(|m| server.handle(m)).collect();
-                (!all.is_empty()).then_some(Value::Array(all))
-            }
-            Ok(msg) => server.handle(&msg),
-            Err(_) => Some(error(Value::Null, -32700, "Parse error")),
-        };
-        if let Some(a) = answer {
+        if let Some(a) = server.answer(line.as_bytes()) {
             if writeln!(out, "{a}").and_then(|_| out.flush()).is_err() {
                 break;
             }
@@ -159,16 +181,86 @@ pub fn run_stdio(data_dir: &Path) {
     }
 }
 
+/// The `MCP-Protocol-Version` header of an HTTP request.
+pub fn speaks(version: &str) -> bool {
+    VERSIONS.contains(&version)
+}
+
+pub fn http_enabled(data_dir: &Path) -> bool {
+    read_keys(data_dir).get(HTTP_ON).is_some_and(|v| v == "1")
+}
+
+/// Switches `POST /mcp` on or off. The token is made the first time and kept afterwards.
+pub fn set_http(data_dir: &Path, on: bool) -> Result<(), String> {
+    if on && http_token(data_dir).is_none() {
+        renew_token(data_dir)?;
+    }
+    let value = if on { "1" } else { "0" };
+    save_key(data_dir, HTTP_ON, value);
+    (http_enabled(data_dir) == on)
+        .then_some(())
+        .ok_or_else(|| "Nemos ne peut pas enregistrer ce réglage.".to_owned())
+}
+
+pub fn http_token(data_dir: &Path) -> Option<String> {
+    read_keys(data_dir).remove(HTTP_TOKEN)
+}
+
+/// A new 256-bit token from the system's generator: the old one stops working at once.
+pub fn renew_token(data_dir: &Path) -> Result<(), String> {
+    let failed = || "Nemos ne peut pas enregistrer ce réglage.".to_owned();
+    let mut bytes = [0u8; 32];
+    getrandom::getrandom(&mut bytes).map_err(|_| failed())?;
+    let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    save_key(data_dir, HTTP_TOKEN, &token);
+    (http_token(data_dir).as_deref() == Some(token.as_str()))
+        .then_some(())
+        .ok_or_else(failed)
+}
+
+/// Whether an `Authorization` header carries the token, compared in constant time.
+pub fn authorized(data_dir: &Path, header: &str) -> bool {
+    let (Some(token), Some((scheme, given))) = (http_token(data_dir), header.split_once(' '))
+    else {
+        return false;
+    };
+    let (token, given) = (token.as_bytes(), given.trim().as_bytes());
+    let diff = token
+        .iter()
+        .zip(given)
+        .fold(0u8, |acc, (a, b)| acc | (a ^ b));
+    scheme.eq_ignore_ascii_case("bearer")
+        && token.len() == given.len()
+        && std::hint::black_box(diff) == 0
+}
+
 /// What Settings > Services shows to plug Nemos into another app: this program with `--mcp`, and the
 /// data folder, so a copy of Nemos started with its own NEMOS_DATA is read, not the default one.
-pub fn share(exe: &Path, data_dir: &Path) -> Value {
+pub fn share(exe: &Path, data_dir: &Path, port: u16) -> Value {
     let command = exe.to_string_lossy().to_string();
     let data = data_dir.to_string_lossy().to_string();
     let desktop = json!({
         "mcpServers": { "nemos": { "command": command, "args": ["--mcp"], "env": { "NEMOS_DATA": data } } }
     });
     let quote = |s: &str| format!("\"{}\"", s.replace('"', "\\\""));
+    // the token is never in here: the page asks for it when the user clicks Copy
+    let url = format!("http://127.0.0.1:{port}/mcp");
+    let bearer = format!("Bearer {TOKEN_PLACEHOLDER}");
+    let headers = json!({ "Authorization": bearer });
+    let cursor = json!({ "mcpServers": { "nemos": { "url": url, "headers": headers } } });
+    let vscode = json!({
+        "mcpServers": { "nemos": { "type": "http", "url": url, "headers": headers, "tools": ["*"] } }
+    });
     json!({
+        "http": {
+            "enabled": http_enabled(data_dir),
+            "placeholder": TOKEN_PLACEHOLDER,
+            "claudeCode": format!(
+                "claude mcp add --transport http --scope user nemos-http {url} --header \"Authorization: {bearer}\""
+            ),
+            "cursor": serde_json::to_string_pretty(&cursor).unwrap_or_default(),
+            "vscode": serde_json::to_string_pretty(&vscode).unwrap_or_default(),
+        },
         "command": command,
         "args": ["--mcp"],
         "dataDir": data,
@@ -950,7 +1042,7 @@ mod tests {
     fn gives_the_config_to_copy() {
         let dir = tempfile::tempdir().unwrap();
         let exe = dir.path().join("My Apps").join("Nemos");
-        let v = share(&exe, Path::new("/data/nemos"));
+        let v = share(&exe, Path::new("/data/nemos"), 47821);
         assert_eq!(v["command"], exe.to_string_lossy().as_ref());
         assert_eq!(v["args"], json!(["--mcp"]));
         let desktop: Value = serde_json::from_str(v["desktop"].as_str().unwrap()).unwrap();

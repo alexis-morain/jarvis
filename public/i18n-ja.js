@@ -3492,3 +3492,16 @@ Object.assign(I18N_PACKS.ja.strings, {
   "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "アップデートをインストールできませんでした。現在のバージョンを維持します。",
   "Mise à jour installée : Nemos redémarre.": "アップデートをインストールしました。Nemos を再起動します。",
 });
+
+// HTTP transport of the MCP server (#640)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Par HTTP (option)": "HTTP 経由（任意）",
+  "Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.": "上の設定で足りる場合はそちらを使ってください。Nemos への接続口を開きません。HTTP はプログラムを起動できないアプリ向けで、その場合は Nemos を開いておく必要があります。",
+  "Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP": "このコンピューターの他の AI が HTTP で会議を読めるようにする",
+  "Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.": "トークンを持つアプリはすべて会議を読めます。トークンはパスワードです。画面には表示されず（代わりに「JETON」）、「コピー」ボタンで追加されます。",
+  "À ajouter dans ~/.cursor/mcp.json :": "~/.cursor/mcp.json に追加します：",
+  "À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :": "~/.copilot/mcp-config.json に追加します（VS Code の古い mcp.json ファイルでは「mcpServers」を「servers」に置き換えてください）：",
+  "Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.": "トークンが漏れた可能性がある場合は更新してください。古いトークンはすぐに使えなくなり、各アプリの再設定が必要です。",
+  "Renouveler le jeton": "トークンを更新",
+  "Nouveau jeton créé : recopie la configuration dans tes apps.": "新しいトークンを作成しました。設定をアプリにもう一度コピーしてください。",
+});
