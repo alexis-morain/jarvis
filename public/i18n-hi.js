@@ -2877,6 +2877,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.": "तुम्हारी ChatGPT सदस्यता (Plus, Pro या Business) में शामिल: न API कुंजी, न हर अनुरोध का शुल्क। सदस्यता की उपयोग सीमाएँ लागू होती हैं।",
   "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.": "उपयोग का कोई खर्च नहीं: सदस्यता CLI और Nemos दोनों के लिए काम आती है।",
   "Claude (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "Claude (सदस्यता): सदस्यता की उपयोग सीमा पूरी हो गई। बाद में फिर कोशिश करो।",
+  "Claude (abonnement) : l'abonnement est terminé ou un paiement est en attente. Vérifie-le chez ton fournisseur, puis réessaie.": "Claude (सदस्यता): सदस्यता समाप्त हो गई है या कोई भुगतान बाकी है। अपने प्रदाता के पास जाँच लो, फिर कोशिश करो।",
   "ChatGPT (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "ChatGPT (सदस्यता): सदस्यता की उपयोग सीमा पूरी हो गई। बाद में फिर कोशिश करो।",
   "Claude (abonnement) n'est pas connecté. Ouvre « claude » dans un terminal, connecte-toi une fois, puis réessaie.": "Claude (सदस्यता) लॉग इन नहीं है। टर्मिनल में “claude” खोलो, एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (सदस्यता) लॉग इन नहीं है। टर्मिनल में “codex” खोलो, एक बार लॉग इन करो, फिर दोबारा कोशिश करो।",

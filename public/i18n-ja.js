@@ -2877,6 +2877,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.": "ChatGPT のサブスクリプション（Plus, Pro または Business）に含まれます。API キーもリクエストごとの課金も不要です。サブスクリプションの利用上限が適用されます。",
   "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.": "利用料金なし：サブスクリプションを CLI と Nemos の両方で使えます。",
   "Claude (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "Claude（サブスクリプション）：利用上限に達しました。あとでもう一度お試しください。",
+  "Claude (abonnement) : l'abonnement est terminé ou un paiement est en attente. Vérifie-le chez ton fournisseur, puis réessaie.": "Claude（サブスクリプション）：サブスクリプションが終了しているか、支払いが保留中です。提供元で確認してから、もう一度お試しください。",
   "ChatGPT (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "ChatGPT（サブスクリプション）：利用上限に達しました。あとでもう一度お試しください。",
   "Claude (abonnement) n'est pas connecté. Ouvre « claude » dans un terminal, connecte-toi une fois, puis réessaie.": "Claude（サブスクリプション）にログインしていません。ターミナルで「claude」を開いて一度ログインし、もう一度お試しください。",
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT（サブスクリプション）にログインしていません。ターミナルで「codex」を開いて一度ログインし、もう一度お試しください。",

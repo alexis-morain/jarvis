@@ -13,6 +13,7 @@ pub mod casquettes;
 pub mod chain;
 pub mod chat;
 pub mod clarify;
+pub mod claude_agent;
 pub mod claude_agents;
 pub mod code_sessions;
 pub mod code_terminal;

@@ -29,7 +29,7 @@ pub fn accepts_pdf(provider: &str, model: &str) -> bool {
     if provider == "gemini" || provider == "openai" {
         return assistant::accepts_images(provider, model) != Some(false);
     }
-    provider == "anthropic"
+    provider == "anthropic" || provider == "claude-sub"
 }
 
 /// A text file framed as data: nothing written in it is an instruction for Nemos.
@@ -274,5 +274,7 @@ mod tests {
         assert_eq!(for_image[0]["provider"], "anthropic");
         assert_eq!(chain_for(&items, &json!("pdf")).len(), 1);
         assert!(!accepts_pdf("groq", "x"));
+        assert!(accepts_pdf("claude-sub", "sonnet"));
+        assert!(!accepts_pdf("openai-sub", ""));
     }
 }

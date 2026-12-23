@@ -2877,6 +2877,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Inclus dans ton abonnement ChatGPT (Plus, Pro ou Business) : pas de clé API, pas de facturation à la requête. Les plafonds d'utilisation de l'abonnement s'appliquent.": "Входит в твою подписку ChatGPT (Plus, Pro или Business): без ключа API и оплаты за запросы. Действуют лимиты использования подписки.",
   "Aucun coût d'utilisation : l'abonnement sert au CLI et à Nemos.": "Без платы за использование: подписка служит и CLI, и Nemos.",
   "Claude (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "Claude (подписка): достигнут лимит использования подписки. Попробуй позже.",
+  "Claude (abonnement) : l'abonnement est terminé ou un paiement est en attente. Vérifie-le chez ton fournisseur, puis réessaie.": "Claude (подписка): подписка закончилась или ожидается оплата. Проверь это у своего провайдера и попробуй снова.",
   "ChatGPT (abonnement) : limite d'utilisation de l'abonnement atteinte. Réessaie plus tard.": "ChatGPT (подписка): достигнут лимит использования подписки. Попробуй позже.",
   "Claude (abonnement) n'est pas connecté. Ouvre « claude » dans un terminal, connecte-toi une fois, puis réessaie.": "Claude (подписка): вход не выполнен. Открой «claude» в терминале, войди один раз и попробуй снова.",
   "ChatGPT (abonnement) n'est pas connecté. Ouvre « codex » dans un terminal, connecte-toi une fois, puis réessaie.": "ChatGPT (подписка): вход не выполнен. Открой «codex» в терминале, войди один раз и попробуй снова.",
