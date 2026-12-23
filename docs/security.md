@@ -21,7 +21,7 @@ With a free Gemini key, Google may use what it receives to improve its products.
 
 - The server only listens on your computer (`127.0.0.1`) and refuses requests coming from another site.
 - Outside content (web page, window, file, meeting, MCP result) is given to the AI as data, never as orders. After reading it, Nemos asks again before acting on the computer.
-- Computer control is off at first, then limited to the folders and apps you allow. What it does is written in `actions.log` and shown in the **Activity** window of the home page, without the content of messages nor your keys, for 90 days.
+- Computer control is off at first, then limited to the folders and apps you allow. What it does is written in `actions.log` and shown in the **Activity** window (Settings > Data and backup), without the content of messages nor your keys, for 90 days.
 - No npm dependency. GitHub watches the repository: leaked keys, dependencies, code scanning.
 
 ## The risks that remain

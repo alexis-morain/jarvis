@@ -126,7 +126,7 @@ To keep everything at home, use **This PC** for transcription and **Ollama** for
 | **Chat, improve your notes, question a meeting** | Your question with your profile, memories, appointments and excerpts of your notes; for a recap, your notes and the transcript | The AI you picked | **Ollama**, or another model running on your computer |
 | **Show a window to the Assistant** | A capture of that window, with your question | The AI you picked | A local model that can read images |
 | **Use an MCP plugin** | The tool's parameters; its result then goes to the AI you picked | The MCP server you added | A local MCP server |
-| **Connect your calendar** | Nothing: Nemos reads it | Google Calendar, through your secret iCal link | Don't connect it |
+| **Connect your calendar** | Nothing: Nemos reads it | Your calendar service, through your secret link or your app password | Don't connect it |
 | **Share a note** | What you chose to send | The service you connected | Don't click **Send** |
 
 The app also asks GitHub, without saying anything about you, whether there's an update. You can turn that off in **Settings > General**.

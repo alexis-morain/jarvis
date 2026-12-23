@@ -358,7 +358,7 @@ function persist() {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: session.messages }),
-    }).catch(() => {});
+    }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
   }, 300);
 }
 
@@ -1618,31 +1618,43 @@ $("text-input").addEventListener("input", saveDraft);
 try { setDraft(localStorage.getItem(DRAFT) || ""); } catch (_) {}
 $("edit-cancel").addEventListener("click", () => { clearDraft(); stopEdit(); });
 
-$("session-label").before($("new-session-btn"));
+// The Dialogue shrinks by itself (#340): when it is left (another page, another window, Nemos closed), its conversation
+// goes to the Assistant, which shows it the next time it opens (Ctrl + click on the sphere).
+const shrunk = () => session.id + ":" + session.messages.length;
+let handedOver = "";
+function leaveDialog() {
+  if (document.documentElement.dataset.view !== "dialog" || !session.messages.length || busy || handedOver === shrunk()) return;
+  handedOver = shrunk();
+  clearTimeout(saveTimer);
+  // the conversation is written now rather than after persist()'s delay (#442)
+  fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }), keepalive: JSON.stringify(session.messages).length < 60000 }).catch(() => {});
+  try { localStorage.setItem("nemos.assistantHandoff", session.id); } catch (_) {}
+}
+window.addEventListener("blur", leaveDialog);
+window.addEventListener("pagehide", leaveDialog);
+document.addEventListener("visibilitychange", () => { if (document.hidden) leaveDialog(); });
 
-$("new-session-btn").addEventListener("click", () => {
+// What the left panel does with the Dialogue
+async function openDialog(id) {
+  if (busy || id === session.id) return;
+  persist();
+  localStorage.setItem("nemos.currentId", id);
+  await loadCurrentSession();
+  handedOver = shrunk();
+  if (window.LeftPanel) window.LeftPanel.refresh();
+}
+function startDialog(agent) {
   if (busy) return;
+  if (agentPicker && agent) { agentPicker.set(agent); localStorage.setItem("nemos.agent.dialogue", agent); }
   busy = true;
-  newSession().finally(() => {
+  newSession({ announce: false }).finally(() => {
     busy = false;
     if (listenMode === "handsfree") listenHandsFree(); else idle();
+    $("text-input").focus();
+    if (window.LeftPanel) window.LeftPanel.refresh();
   });
-});
-
-// "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue, same conversation.
-$("shrink-assistant").addEventListener("click", async () => {
-  // the small window takes the conversation shown here, written now rather than after persist()'s delay (#442)
-  try { localStorage.setItem("nemos.assistantHandoff", session.id); } catch (_) {}
-  clearTimeout(saveTimer);
-  if (session.messages.length) {
-    await fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }) }).catch(() => {});
-  }
-  try {
-    const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: "{}" })).json();
-    // no Nemos.exe (macOS, Linux): the page opens the small window itself
-    if (r && r.popup) window.open("/assistant.html", "_blank", "width=440,height=640");
-  } catch (_) {}
-});
+}
+window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer() };
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;
@@ -1909,7 +1921,6 @@ async function showDetail(id) {
   $("detail-resume").hidden = s.id === session.id;
 }
 
-$("history-btn").addEventListener("click", openDrawer);
 $("tags-toggle").addEventListener("click", () => {
   tagsShown = !tagsShown;
   $("tags-toggle").setAttribute("aria-pressed", String(tagsShown));
@@ -1930,6 +1941,7 @@ $("detail-resume").addEventListener("click", () => {
 $("detail-delete").addEventListener("click", async () => {
   if (!viewing || !confirm("Supprimer définitivement cette session ?")) return;
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
+  if (window.LeftPanel) window.LeftPanel.refresh();
   if (viewing.id === session.id) {
     session = { id: newId(), messages: [] };
     localStorage.setItem("nemos.currentId", session.id);
@@ -1981,40 +1993,24 @@ async function refreshMachineInfo() {
 
     const ramTotal = m.ramGb || 0, ramFree = m.ramAvailableGb ?? 0;
     const ramUsed = Math.max(0, ramTotal - ramFree), ramPct = ramTotal > 0 ? (ramUsed / ramTotal) * 100 : 0;
-    mText("ram-used", goFmt(ramUsed));
-    mText("ram-total", goFmt(ramTotal));
-    mText("ram-free", goFmt(ramFree));
+    mText("ram-used", ramUsed.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + " sur " + Math.round(ramTotal) + " Go");
     setGauge("ram-bar", ramPct);
 
     mText("cpu", m.cpuPercent == null ? "—" : m.cpuPercent + " %");
     setGauge("cpu-bar", m.cpuPercent);
 
-    mText("disk-used", m.diskUsedPercent == null ? "—" : m.diskUsedPercent + " %");
-    mText("disk", m.freeDiskGb == null ? "—" : goFmt(m.freeDiskGb));
+    mText("disk", m.freeDiskGb == null ? "—" : Math.round(m.freeDiskGb).toLocaleString(LOCALE) + " Go libres");
     setGauge("disk-bar", m.diskUsedPercent);
 
     const hasBattery = m.batteryPercent != null;
     mHide("battery-gauge", !hasBattery);
     if (hasBattery) { mText("battery", m.batteryPercent + " %"); setGauge("battery-bar", m.batteryPercent, true); }
 
-    mHide("ollama", !(m.ollama && m.ollama.running));
     const loc = m.local || {};
-    const model = loc.installed ? (loc.models || []).find((x) => x.id === loc.model) : null;
-    mText("local-status", loc.installed ? "Moteur local : Whisper-server installé."
-      : loc.progress != null ? "Moteur local : Installation en cours…" : "Moteur local : Non installé.");
-    mHide("local-info", !model);
-    if (!model) return;
-    mText("model-name", model.name);
-    mText("model-size", moFmt(model.sizeMb));
-    mText("model-ram", model.minRamGb ? goFmt(model.minRamGb) : "—");
-    const e = m.engine;
-    mHide("engine-idle", !!(loc.running && e));
-    mHide("engine-use", !(loc.running && e));
-    if (loc.running && e) {
-      mText("engine-ram", moFmt(e.rssMb));
-      mHide("engine-cpu-wrap", e.cpuPercent == null);
-      if (e.cpuPercent != null) mText("engine-cpu", e.cpuPercent + " %");
-    }
+    const model = loc.installed ? (loc.models || []).find((x) => x.id === loc.model) : null, e = m.engine;
+    mText("local-status", loc.progress != null ? "Moteur local : Installation en cours…" : !loc.installed ? "Moteur local : Non installé."
+      : loc.running && e ? tr("Moteur local en marche") + " : " + moFmt(e.rssMb) : "Moteur local arrêté");
+    if (!model) return mHide("low-ram-warn", true);
     // rough memory the model needs while transcribing, on top of what the system keeps
     const needFree = Math.max(1, (model.sizeMb * 3) / 1000);
     const tooBig = model.minRamGb > ramTotal, lowFree = ramFree < needFree;
@@ -2042,6 +2038,7 @@ function showSetupSection(name) {
   localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
+  if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
 }
 $("set-nav").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sec]");
@@ -2331,15 +2328,16 @@ $("startup-check").addEventListener("change", async (e) => {
 $("setup-close").addEventListener("click", () => { $("setup").hidden = true; });
 $("setup-x").addEventListener("click", () => { $("setup").hidden = true; });
 
-let agendaData = { configured: false, events: [], error: "" };
+let agendaData = { configured: false, events: [], error: "", loaded: false };
 const dismissedMeetings = new Set(JSON.parse(localStorage.getItem("nemos.rdvIgnores") || "[]"));
 const tFmt = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 
 async function loadAgenda(force = false) {
   try {
-    agendaData = await (await fetch("/api/agenda" + (force ? "?refresh=1" : ""), { signal: AbortSignal.timeout(20000) })).json();
+    agendaData = { events: [], ...(await (await fetch("/api/agenda" + (force ? "?refresh=1" : ""), { signal: AbortSignal.timeout(20000) })).json()), loaded: true };
   } catch (_) {}
   refreshAgendaState();
+  if (window.refreshUpcoming) window.refreshUpcoming();
   if (window.renderNotePeople) window.renderNotePeople();
   checkMeetingStart();
 }
@@ -2503,33 +2501,19 @@ function showUpdateCard(u) {
   $("update-install").disabled = false;
   $("update-msg").textContent = "";
 }
-// Penpot (Navigation / Barre du haut): the chip sits before the round buttons. When the round buttons leave no room for it,
-// it moves to the left, beside ☰, and when even that is too tight it shrinks to its dot (the label stays for screen readers).
+// The chip sits before the gear; when the window leaves no room for its label it shrinks to its dot (the label stays for screen readers).
 function placeUpdateChip() {
-  const bar = document.querySelector(".topbar"), chip = $("update-chip"), actions = bar.querySelector(".top-actions");
-  // measured from its place among the bar's actions; it may have been moved to the rail last time
-  if (chip.parentNode !== actions) actions.insertBefore(chip, $("settings-btn"));
-  bar.classList.remove("chip-left", "chip-dot");
-  chip.style.left = chip.style.top = "";
+  const bar = document.querySelector(".topbar"), chip = $("update-chip");
+  bar.classList.remove("chip-dot");
   if (chip.hidden) return;
   const cs = getComputedStyle(bar);
   const col = (bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * parseFloat(cs.columnGap) - bar.querySelector(".brand").offsetWidth) / 2;
-  if (actions.offsetWidth <= col) return;
-  // the first column is free since the home and list buttons moved to the left rail (#252): the chip goes there,
-  // just after the rail's home button, as a dot if its label does not fit; with no room at all, under the rail's buttons
-  const home = $("home-btn").getBoundingClientRect(), b = bar.getBoundingClientRect();
-  const gap = 12, rtl = getComputedStyle(bar).direction === "rtl", room = col - home.width - gap;
-  bar.classList.add("chip-left");
-  if (chip.offsetWidth > room) bar.classList.add("chip-dot");
-  if (chip.offsetWidth > room) { bar.classList.remove("chip-left", "chip-dot"); document.querySelector(".side-rail").appendChild(chip); return; }
-  chip.style.left = (rtl ? home.left - b.left - gap - chip.offsetWidth : home.right - b.left + gap) + "px";
-  chip.style.top = (home.top - b.top + (home.height - chip.offsetHeight) / 2) + "px";
+  if (bar.querySelector(".top-actions").offsetWidth > col) bar.classList.add("chip-dot");
 }
 new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar"));
 new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar .brand"));
 new MutationObserver(placeUpdateChip).observe($("update-chip"), { attributes: true, attributeFilter: ["hidden"] });
 new MutationObserver(placeUpdateChip).observe($("settings-btn"), { attributes: true, attributeFilter: ["hidden"] });
-new MutationObserver(placeUpdateChip).observe(document.documentElement, { attributes: true, attributeFilter: ["data-view", "dir"] });
 function setUpdatePopover(open) {
   if (open) {
     // the card opens under the chip, on its side of the window

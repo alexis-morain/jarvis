@@ -1,12 +1,12 @@
-// Guided first launch (#625), six steps: language, the model lists of Conversation, Voix and Live (chain-ui.js),
-// the permissions (microphone, computer control) and the four keyboard shortcuts to try.
+// Guided first launch (#625), seven steps: language, the model lists of Conversation, Voix and Live (chain-ui.js),
+// the calendar (agenda-ui.js; it can be skipped), the permissions (microphone, computer control) and the four keyboard shortcuts to try.
 // Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
   const $ = (id) => document.getElementById(id);
   const box = $("welcome");
   if (!box) return;
-  const ALL = ["lang", "chat", "voice", "live", "perm", "keys"];
+  const ALL = ["lang", "chat", "voice", "live", "agenda", "perm", "keys"];
   // Live has its own list only with an engine that knows it (#625); without one the step is skipped
   let steps = ALL.filter((s) => s !== "live");
   let current = "";
@@ -33,7 +33,7 @@
     dots.replaceChildren(...steps.map((_, k) => { const li = document.createElement("li"); if (k <= i) li.className = "on"; return li; }));
     const title = $("wel-title-" + step);
     box.querySelector(".wel-box").setAttribute("aria-labelledby", title.id);
-    $("wel-count").textContent = `Étape ${i + 1} sur ${steps.length}`;
+    $("wel-count").textContent = `Étape ${i + 1}/${steps.length}`;
     title.focus({ preventScroll: true });   // the button that led here is gone
     if (step !== "perm") stopMic();
     keysActive(step === "keys");
@@ -43,6 +43,7 @@
       else mounts[step].refresh();
       foot();
     }
+    if (step === "agenda") { if (!mounts.agenda) { window.AgendaForm($("wel-agenda"), foot); mounts.agenda = { stop() {} }; } foot(); }
     if (step === "perm") loadPc();
     if (step === "keys") drawKeys();
   }
@@ -54,8 +55,8 @@
   }
   function foot() {
     const sec = box.querySelector(`.wel-step[data-step="${current}"]`);
-    if (!sec || !(current in ready)) return;
-    const ok = ready[current];
+    if (!sec || !(current in ready || current === "agenda")) return;
+    const ok = current === "agenda" ? agendaData.configured : ready[current];
     sec.querySelector("[data-continue]").hidden = !ok;
     sec.querySelector("[data-later]").hidden = ok;
   }
@@ -104,7 +105,7 @@
     return null;
   }
 
-  // ---------- 5. permissions: microphone ----------
+  // ---------- 6. permissions: microphone ----------
   function micHelp(err) {
     const name = err && err.name;
     if (name === "NotFoundError" || name === "OverconstrainedError") return "Aucun micro détecté. Branches-en un, puis réessaie.";
@@ -162,7 +163,7 @@
     }, 80);
   });
 
-  // ---------- 5. permissions: computer control, the four modes of Settings > Contrôle de l'ordinateur ----------
+  // ---------- 6. permissions: computer control, the four modes of Settings > Contrôle de l'ordinateur ----------
   // Same modes and wording as actions.js (MODES)
   const MODES = [
     ["ask", "Demander à chaque fois", "Chaque action t'est proposée avant de partir (les lectures et recherches exceptées)."],
@@ -204,7 +205,7 @@
   $("wel-pc").addEventListener("click", () => savePc(pc && pc.enabled ? { enabled: false } : { enabled: true, approval: (pc && pc.approval) || "ask" }));
   modeSel.addEventListener("change", () => savePc({ approval: modeSel.value }));
 
-  // ---------- 6. keyboard shortcuts ----------
+  // ---------- 7. keyboard shortcuts ----------
   // While this step is shown, the desktop host lets the keys through (as when recording one in the settings),
   // so the page sees them and can tell whether they were pressed.
   const EXAMPLES = {
@@ -350,11 +351,11 @@
     // already set up (an update, or a reinstall that kept the key): no tour
     if (isReady && !state) { store("done"); return; }
     // /api/ai can take seconds (CLI detection): open the guide first, add the Live step when it answers
-    $("wel-lead-lang").textContent = t("Cinq petites étapes et Nemos est prêt à te répondre.");
+    $("wel-lead-lang").textContent = t("Six petites étapes et Nemos est prêt à te répondre.");
     fetch("/api/ai").then((r) => r.json()).then((ai) => {
       if (!ai.chains || !Array.isArray(ai.chains.live) || steps.includes("live")) return;
       steps = ALL.slice();
-      $("wel-lead-lang").textContent = t("Six petites étapes et Nemos est prêt à te répondre.");
+      $("wel-lead-lang").textContent = t("Sept petites étapes et Nemos est prêt à te répondre.");
       if (current) show(current);
     }).catch(() => {});
     if (!state) {

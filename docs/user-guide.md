@@ -25,19 +25,20 @@ For voice it uses the dictation engine you chose (your system, or the AI service
 **Check the download**: every release publishes a [`SHA256SUMS.txt`](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/SHA256SUMS.txt) file with the SHA-256 of each installer. Compare it with the one of your file: Windows, `certutil -hashfile Nemos-Desktop-Setup.exe SHA256`; Mac and Linux, `shasum -a 256 Nemos-Desktop-Setup.exe`. If they differ, the download is incomplete or corrupted: download again.
 
 ## First launch
-Open **Nemos**: a Nemos window opens with a short guide in six steps (five while your version has no live model).
+Open **Nemos**: a Nemos window opens with a short guide in seven steps (six while your version has no live model).
 1. **Welcome**: Nemos picks your computer's language; change it here if needed. Its screens, voice, answers and notes follow.
 2. **Conversation**: the model that answers you and summarizes your meetings. Without one, Nemos shows "No model available" and the list of providers: pick one and paste its key (Google AI Studio is free: https://aistudio.google.com/apikey), or connect a Claude or ChatGPT subscription already signed in on your computer.
 3. **Voice**: the **To listen to you** list (the models that transcribe your voice and your meetings) and **To talk to you** (Nemos's voice). On Windows and macOS, the **Dictate with the Windows/macOS tool** switch sends dictation, Dialogue and the Assistant through the system's speech recognition: free and offline. It is greyed out when the language isn't installed (a link opens the settings) and missing on Linux.
 4. **Live**: the model that writes while people talk, without waiting for the end, for your meetings and the Assistant.
-5. **Permissions**: turn on the **Microphone**; speak, the bar moves and Nemos says it hears you. If access is denied, the guide says where to turn it back on. **Computer access** is optional and off at first: turn it on so Nemos can open your apps and files, search the web or fill in a field, then choose what it may do without asking you ("Ask every time" at first).
-6. **Shortcuts**: the four keyboard shortcuts, each with what it does, an example and a key test. **Change the keys** picks other ones.
+5. **Calendar**: link your calendar (Google, Outlook, Yahoo, iCloud, Nextcloud or another) to see your appointments when Nemos opens. **Continue without a calendar** skips the step: you can link it later from Meetings.
+6. **Permissions**: turn on the **Microphone**; speak, the bar moves and Nemos says it hears you. If access is denied, the guide says where to turn it back on. **Computer access** is optional and off at first: turn it on so Nemos can open your apps and files, search the web or fill in a field, then choose what it may do without asking you ("Ask every time" at first).
+7. **Shortcuts**: the four keyboard shortcuts, each with what it does, an example and a key test. **Change the keys** picks other ones.
 
 In each list, Nemos tries the models in order: if the first one is down or has hit its limit, it moves on to the next by itself. **+ Add another model** adds one, **Install another provider** opens the list of providers. **Later** skips a step with no model: you'll find it in **Settings > Choix des modèles** (Model choice).
 
 Then click **Let's go!**. You can replay the guide from **Settings > General > Replay the getting-started guide**.
 
-Just after, a **mini-tutorial** of 3 short cards shows once: meeting notes (live transcription, summary and tasks), the calendar and focus mode, and connecting your tools (Slack, Teams, e-mail, Notion…). Use **Next** or the right and left arrow keys to move, **Skip** or Esc to close it. Replay it from **Settings > General > Replay the mini-tutorial**.
+Just after, a **mini-tutorial** in 6 steps lights up the real parts of the window (appointments, New note, left-hand bar, Dialogue, Focus, gear), with a card placed next to each. Click the part shown, or **Next**. Use **Next** or the right and left arrow keys to move, **Skip** or Esc to close it. Replay it from **Settings > General > Replay the mini-tutorial**.
 If your system asks for access to the microphone, accept.
 
 ## Everyday use
@@ -52,7 +53,7 @@ Nemos starts with Windows and waits quietly (icon next to the clock).
 | Turn off hands-free dictation | **Ctrl + Windows** (a single press). |
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
 | Interrupt Nemos | Click the sphere while it speaks (or hold Ctrl + Space to answer it). |
-| See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
+| See a past conversation | In Dialogue, the **left-hand bar** keeps your sessions, grouped by agent: click one. “Search the text, sort by tag”, at the bottom, opens the full history. |
 | Fix your last question | Under the question: **Edit** puts it back in the text bar (the old one is removed when you send), **Cancel this exchange** removes it with its answer. An action already done is not undone, and Nemos reminds you. |
 | Get another answer | Under the last answer: **Redo**, or **Redo with…** to choose another model. |
 | Understand a bad answer | Under the answer, **What was sent**: the model, your profile, the memories, meetings and results the AI had in front of it, with their size. Kept in memory only, for the last 30 answers, keys masked. |
@@ -100,8 +101,14 @@ This information is saved on your PC (`%APPDATA%\Nemos`), but it is sent to the 
 
 **The sphere near the cursor**: while you dictate into another app (holding Ctrl + Windows, or continuous dictation), a small sphere follows the text cursor. It reacts to your voice, turns while the text is being transcribed, and disappears as soon as the text is written. It never takes the focus: you keep typing in your app. If the app does not say where its cursor is, the sphere stays near the mouse. If dictation fails, it shows a short message: click it to open the AI settings. To turn it off: right-click the Nemos icon next to the clock > **Sphère près du curseur pendant la dictée** (Sphere near the cursor while dictating).
 
-**Calendar** (no button any more: its appointments show in the Meeting app):
-- Connect your Google Calendar once: Réglages > **Agenda**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
+**The left-hand bar** (open at first; the cross closes it, the button at the top left opens it again) has two tabs:
+- **Agents**: each agent runs a project, with its instructions, its folder and its sessions. The **+** opens a dialogue, a meeting or a code session with it; the pencil opens its page. At the bottom, **Skills** and **Connectors** lead to the settings.
+- The **sessions of the open app** (meetings, dialogues, code or focus), grouped by agent, latest first.
+
+**Calendar** (its appointments show in the Meetings app):
+- Link one or more calendars from **My calendars**, in Meetings, or **Settings > Calendar**. Nemos reads them and never changes them.
+  - **Google** and **Outlook**: paste your calendar's private link (Google Calendar > Settings > your calendar > "Integrate calendar" > secret address in iCal format; Outlook > shared calendars > "Publish a calendar" > ICS link). Do not share this link.
+  - **Yahoo**, **iCloud**, **Nextcloud** and other CalDAV servers: your login and an **app password**, created in your account's security page. It is not your account password, and it stays on your computer.
 - When an appointment starts, a notification appears next to the clock and a banner shows up in Nemos.
 - You can ask Nemos "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to the chosen AI with your questions).
 
@@ -190,7 +197,7 @@ Nemos can **act on your computer**, but only once you turn it on: **Settings > C
 **Safeguards**: only your allowed apps and folders are reachable; never a free command (command prompt, PowerShell), installation, password or payment; Nemos refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
 **Emergency stop**: **Ctrl + Alt + Esc**, the **Stop** button of the orange banner shown during an action, or saying "stop Nemos".
 **Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Nemos\actions.log`; **Show the log** in the settings.
-**Activity**: the button at the bottom of the home page shows what Nemos and the agents did in the last 90 days (computer, files, commands, web, MCP tools, sends), who did it, on what, and whether you had approved it. The content of messages and the keys are never there.
+**Activity**: **Settings > Data and backup > See the activity** shows what Nemos and the agents did in the last 90 days (computer, files, commands, web, MCP tools, sends), who did it, on what, and whether you had approved it. The content of messages and the keys are never there.
 On Mac and Linux, some of these actions have limits: see [macOS and Linux](#macos-and-linux).
 
 ## MCP plugins
@@ -211,9 +218,9 @@ When the local engine is running, it also shows what it uses (memory and share o
 If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Fournisseurs d'IA**.
 Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings, and **Dictionary**, just above it, opens the dictionary.
 
-**Statistics**, under the gauges: four figures, kept on your computer only: words dictated, words per minute (dictation speed), total meeting time, and exchanges in Dialogue.
+**Shortcuts**, at the top of the panel, recalls the keys to dictate and to talk to Nemos; the pencil leads to the setting.
 
-Under the statistics, **Got a problem or an idea?** unfolds a small form: pick **Problem** or **Idea**, write your message, and optionally add your name and e-mail (only if you want an answer). Nemos's server sends it by e-mail to the author. Only what you type is sent, with the Nemos version and your system (Windows, macOS or Linux): never your keys, settings, notes or conversations. Messages are limited to 4000 characters and a few per hour.
+**Do you like Nemos?**: click one of the five faces, write your message, and optionally add your e-mail (only if you want an answer). Nemos's server sends it by e-mail to the author. Only your opinion and the version of Nemos are sent: never your keys, settings, notes or conversations. Messages are limited to 4000 characters and a few per hour.
 
 ## Updates
 When a new version of Nemos is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Notes, Dialog, Réunion); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
@@ -322,7 +329,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 | Assistant | A capture of the window you are in, with your question | The chosen AI | Don't use it on a sensitive window |
 | Meeting transcription | The audio, one minute at a time, deleted from your computer as soon as it is transcribed | Your choice: **Gemini (Google)** by default, **your computer** (nothing leaves it), or the chosen service (Scaleway, Mistral, OpenAI…). Each note's badge says where its audio was transcribed | The transcription engine |
 | Installing the local engine | Nothing about you: Nemos downloads the transcription engine and its model once | GitHub (whisper.cpp) and Hugging Face (the model) | Don't pick **Private, on your computer** |
-| Calendar | Nothing: Nemos reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |
+| Calendar | Nothing: Nemos reads your calendar from your computer | Your calendar service, through your secret link or your app password | Don't connect a calendar |
 | Sharing a note, tools | What you chose to send, after you click **Send** or **Confirm** | The connected service: Notion, Slack, Teams, Discord, Google Chat, your e-mail server, Brevo, your webhooks | Nothing is sent without your click |
 | MCP plugins | The parameters of the tool, after you click **Confirm**, or at once for a read-only tool; its result then goes to the chosen AI | The MCP server: a program on your computer, or the web address you gave | Untick "Read-only: without asking me" so that nothing is sent without your click; turn off or disconnect the server |
 | Updates | An anonymous request (no key, no notes, no identifier) | GitHub | Turn it off in Settings > General > Updates |
