@@ -3451,3 +3451,17 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code で設定されたメモリフォルダーは完全なパスではありません。",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code アプリの「コンテキスト」ボタンで、コーディングツールが従うもの（指示、メモリ、コネクター、セッション中に作成されたファイル）を確認できます。",
 });
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos はディスクイメージまたは一時的なコピーから起動しています。Nemos Desktop を「アプリケーション」にドラッグしてから、もう一度開いてください。",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos はこのフォルダ内のアプリを置き換えられません（権限が不足しています）。",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "このバージョンには署名がありません。ダウンロードページからインストールしてください。",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "アップデートの署名が無効です。何もインストールされていません。",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "ダウンロードしたファイルには、より新しいバージョンの Nemos が含まれていません。何もインストールされていません。",
+  "Pas assez de place sur le disque pour la mise à jour.": "アップデートに必要なディスクの空き容量がありません。",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "会議を録音中です。録音を停止してからアップデートしてください。",
+  "Une mise à jour est déjà en cours.": "アップデートはすでに実行中です。",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "アップデートをインストールできませんでした。現在のバージョンを維持します。",
+  "Mise à jour installée : Nemos redémarre.": "アップデートをインストールしました。Nemos を再起動します。",
+});

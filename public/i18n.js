@@ -2690,6 +2690,17 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ce projet range sa mémoire dans un dossier à lui : Nemos ne le lit pas.": "This project keeps its memory in a folder of its own: Nemos does not read it.",
     "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "The memory folder set in Claude Code is not a full path.",
     "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "In the Code app, the Context button shows what the coding tool follows: instructions, memory, connectors and the files created during the session.",
+    // macOS update (#651)
+    "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos is running from the disk image or a temporary copy: drag Nemos Desktop into Applications, then open it again.",
+    "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos cannot replace the app in its folder (not enough permissions).",
+    "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "This version has no signature: install it from the download page.",
+    "La signature de la mise à jour est invalide : rien n'a été installé.": "The update's signature is invalid: nothing was installed.",
+    "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "The downloaded file does not hold a newer version of Nemos: nothing was installed.",
+    "Pas assez de place sur le disque pour la mise à jour.": "Not enough disk space for the update.",
+    "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "A meeting is being recorded: stop it before updating.",
+    "Une mise à jour est déjà en cours.": "An update is already in progress.",
+    "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "The update could not be installed: the current version is kept.",
+    "Mise à jour installée : Nemos redémarre.": "Update installed: Nemos is restarting.",
   };
   // sentences with a variable part
   const RULES = [
