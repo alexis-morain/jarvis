@@ -6,7 +6,9 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 use crate::notion::{attendees, end_of, enhanced, spoken, start_of, text, title_of, whole_day};
-use crate::{activity, connectors, dialogue, languages, meetings, notion, settings, speakers};
+use crate::{
+    activity, connectors, dialogue, languages, mcp_tasks, meetings, notion, settings, speakers,
+};
 
 type Sent = Result<Value, (u16, String)>;
 
@@ -37,7 +39,7 @@ fn read_named(data_dir: &Path, id: &str) -> Option<Value> {
     meetings::read(data_dir, id).map(|m| speakers::named(&m))
 }
 
-/// Runs one of the four; `action`: "export", "email", "tasks", "tasks/extract", "send".
+/// Runs one of them; `action`: "export", "email", "tasks", "tasks/extract", "tasks/destinations", "send".
 pub async fn run(data_dir: &Path, id: &str, action: &str, b: &Value) -> Sent {
     let m = read_named(data_dir, id).ok_or((404, "Note introuvable.".to_owned()))?;
     let connector = |wanted: &[&str]| {
@@ -70,6 +72,7 @@ pub async fn run(data_dir: &Path, id: &str, action: &str, b: &Value) -> Sent {
             crate::connector::ok(r).map_err(bad)
         }
         "tasks/extract" => extract(data_dir, &m).await,
+        "tasks/destinations" => Ok(json!({ "mcp": mcp_tasks::destinations(data_dir, &m) })),
         "tasks" => tasks(data_dir, &m, b).await,
         _ => Err((404, "Introuvable.".to_owned())),
     }
@@ -105,6 +108,24 @@ async fn export(data_dir: &Path, id: &str, c: &Value, m: &Value, b: &Value) -> S
 }
 
 async fn tasks(data_dir: &Path, m: &Value, b: &Value) -> Sent {
+    let server = text(b, "mcp");
+    if !server.is_empty() {
+        let r = mcp_tasks::create(data_dir, &text(m, "id"), &title_of(m), b).await;
+        let all = r.as_ref().is_ok_and(|r| {
+            notion::items(r, "results")
+                .all(|x| x["state"] == json!("created") || x["state"] == json!("already"))
+        });
+        sent_out(
+            data_dir,
+            &json!({ "name": mcp_tasks::name_of(data_dir, &server) }),
+            !all,
+            "",
+        );
+        if r.as_ref().is_ok_and(|r| r["ok"] == json!(true)) {
+            keep_tasks(data_dir, &text(m, "id"), &b["tasks"]);
+        }
+        return r.map_err(bad);
+    }
     let app = connectors::full(data_dir, &text(b, "connector"))
         .filter(|c| ["todoist", "things"].contains(&text(c, "type").as_str()));
     if let Some(c) = app {

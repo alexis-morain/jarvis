@@ -11,14 +11,14 @@ const UNREACHABLE: &str = "Impossible de joindre Todoist (vérifie ta connexion)
 const REFUSED: &str =
     "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.";
 
-struct Task {
-    title: String,
-    due: String,
-    notes: String,
+pub(crate) struct Task {
+    pub(crate) title: String,
+    pub(crate) due: String,
+    pub(crate) notes: String,
 }
 
 /// A meeting's checked tasks, whatever the app: a title, a due day it cannot misread, a note saying where it comes from.
-fn checked(tasks: &Value, meeting: &str) -> Vec<Task> {
+pub(crate) fn checked(tasks: &Value, meeting: &str) -> Vec<Task> {
     let from = if meeting.is_empty() {
         String::new()
     } else {

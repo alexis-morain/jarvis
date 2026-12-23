@@ -3424,6 +3424,25 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "当 Nemos 引用带时间的会议时，例如 [预算会议, 12:34]，点击它：笔记会在转写的这一刻打开。",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "此服务已无法创建任务：请在“设置 > 服务”中重新连接。",
+  "Destination :": "目标位置：",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "每个任务会附带说明、截止日期和会议名称。点击“创建任务”之前不会发送任何内容。",
+  "À préciser pour ce service :": "此服务需要填写：",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "服务没有回应：重新发送前请先在该服务中查看。",
+  "Remplis d'abord les champs demandés par le service.": "请先填写服务要求的字段。",
+  "Une valeur demandée par le service n'est pas acceptée.": "服务要求的某个值无法接受。",
+  "✓ Créée": "✓ 已创建",
+  "✓ Déjà créée": "✓ 此前已创建",
+  "Non envoyée.": "未发送。",
+  "✗ Non créée": "✗ 未创建",
+  "✓ Toutes les tâches cochées sont créées.": "✓ 所有勾选的任务均已创建。",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "部分任务未创建：详情见每个任务下方。",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "请点击“创建任务”将其发送到此服务。",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "会议 > 发送到：能创建任务或 issue 的已连接 MCP 服务（Linear、GitHub 等）也会出现在列表中。",
+});
 // #567
 Object.assign(I18N_PACKS.zh.strings, {
   "Contexte": "上下文",

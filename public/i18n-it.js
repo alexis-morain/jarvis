@@ -3298,6 +3298,25 @@ Object.assign(I18N_PACKS.it.strings, {
 Object.assign(I18N_PACKS.it.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Quando Nemos cita una riunione con un orario, come [Budget, 12:34], cliccaci: la nota si apre in quel momento della trascrizione.",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.it.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "Questo servizio non può più creare attività: ricollegalo in Impostazioni > Servizi.",
+  "Destination :": "Destinazione:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "Ogni attività parte con descrizione, scadenza e nome della riunione. Nulla viene inviato finché non fai clic su «Crea le attività».",
+  "À préciser pour ce service :": "Da indicare per questo servizio:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "Nessuna risposta dal servizio: controlla lì prima di rinviarla.",
+  "Remplis d'abord les champs demandés par le service.": "Compila prima i campi richiesti dal servizio.",
+  "Une valeur demandée par le service n'est pas acceptée.": "Un valore richiesto dal servizio non è accettato.",
+  "✓ Créée": "✓ Creata",
+  "✓ Déjà créée": "✓ Già creata",
+  "Non envoyée.": "Non inviata.",
+  "✗ Non créée": "✗ Non creata",
+  "✓ Toutes les tâches cochées sont créées.": "✓ Tutte le attività selezionate sono state create.",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "Alcune attività non sono state create: il dettaglio è sotto ciascuna.",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "Fai clic su «Crea le attività» per inviarle a questo servizio.",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "Riunione > Invia a: nella lista compare anche un servizio MCP collegato che sa creare un'attività o una issue (Linear, GitHub…).",
+});
 // #567
 Object.assign(I18N_PACKS.it.strings, {
   "Contexte": "Contesto",

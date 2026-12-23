@@ -730,7 +730,7 @@ fn decode(v: &str) -> String {
 }
 
 /// Keeps only what the model needs from a tool's description and input schema.
-fn slim_tool(t: &Value) -> Value {
+pub(crate) fn slim_tool(t: &Value) -> Value {
     let schema = t
         .get("inputSchema")
         .filter(|v| v.is_object())
@@ -738,13 +738,29 @@ fn slim_tool(t: &Value) -> Value {
         .unwrap_or_else(|| json!({}));
     let mut props = Map::new();
     if let Some(o) = schema.get("properties").and_then(Value::as_object) {
-        for (k, p) in o.iter().take(30) {
+        let mut all: Vec<_> = o.iter().collect();
+        if all.len() > 30 {
+            // past the cut, what a call cannot do without must stay
+            let needed = schema.get("required").and_then(Value::as_array);
+            all.sort_by_key(|(k, p)| {
+                !(needed.is_some_and(|r| r.iter().any(|x| x.as_str() == Some(k.as_str())))
+                    || crate::mcp_tasks::tells_a_creation(k)
+                    || crate::mcp_tasks::needed_on_create(
+                        p.get("description").and_then(Value::as_str).unwrap_or(""),
+                    ))
+            });
+        }
+        for (k, p) in all.into_iter().take(30) {
             let mut e = Map::new();
             if let Some(ty) = p.get("type") {
                 e.insert("type".into(), ty.clone());
             }
             if let Some(d) = p.get("description").and_then(Value::as_str) {
                 e.insert("description".into(), json!(truncate(d, 160)));
+                // said past the cut too (#650)
+                if crate::mcp_tasks::needed_on_create(d) {
+                    e.insert("onCreate".into(), json!(true));
+                }
             }
             if let Some(en) = p.get("enum").and_then(Value::as_array) {
                 e.insert(
@@ -789,21 +805,37 @@ fn slim_tool(t: &Value) -> Value {
 /// One model-facing tool: its id, the server it belongs to, the tool itself.
 pub type RegistryEntry = (String, Map<String, Value>, Map<String, Value>);
 
+/// The servers whose tools may be used: neither switched off nor with an expired sign-in.
+pub(crate) fn connected(data_dir: &Path) -> Vec<Map<String, Value>> {
+    let mut servers = read(data_dir);
+    servers.retain(|s| {
+        s.get("enabled") != Some(&Value::Bool(false))
+            && !s
+                .get("oauth")
+                .and_then(|o| o.get("expired"))
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+    });
+    servers
+}
+
+/// Keeps a value with a server's settings; it goes away with the server.
+pub(crate) fn set_field(data_dir: &Path, id: &str, key: &str, value: Value) {
+    let mut servers = read(data_dir);
+    if let Some(s) = servers
+        .iter_mut()
+        .find(|s| s.get("id").and_then(Value::as_str) == Some(id))
+    {
+        s.insert(key.to_owned(), value);
+        write(data_dir, &servers);
+    }
+}
+
 /// The id seen by the model: `mcp-<server>-<tool>`, made only of [a-z0-9-].
 pub fn registry(data_dir: &Path) -> Vec<RegistryEntry> {
     let mut out = Vec::new();
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
-    for s in read(data_dir) {
-        if s.get("enabled") == Some(&Value::Bool(false)) {
-            continue;
-        }
-        if s.get("oauth")
-            .and_then(|o| o.get("expired"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
-        {
-            continue;
-        }
+    for s in connected(data_dir) {
         let name = s.get("name").and_then(Value::as_str).unwrap_or("");
         let base = {
             let sl = slug(name, 16);
@@ -874,7 +906,10 @@ fn secret_values(data_dir: &Path, s: &Map<String, Value>, kind: &str) -> Vec<(St
 }
 
 /// Starts the server (stdio or HTTP) and does the handshake.
-async fn connect_server(data_dir: &Path, s: &Map<String, Value>) -> Result<Client, McpError> {
+pub(crate) async fn connect_server(
+    data_dir: &Path,
+    s: &Map<String, Value>,
+) -> Result<Client, McpError> {
     if s.get("transport").and_then(Value::as_str) == Some("http") {
         let url = s.get("url").and_then(Value::as_str).unwrap_or("");
         let mut headers = secret_values(data_dir, s, "HEADER");
