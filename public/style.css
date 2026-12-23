@@ -1878,6 +1878,10 @@ button.code-side-item { cursor: pointer; }
 .code-side-body { display: flex; flex-direction: column; min-height: 0; }
 .code-side-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--taille-12); }
 .code-side-image { max-width: 100%; align-self: flex-start; }
+.code-side-actions { flex-wrap: wrap; }
+.code-side-actions [hidden] { display: none; }
+.code-side-edit { flex: 1; min-height: 300px; width: 100%; resize: none; font-family: ui-monospace, Consolas, monospace; font-size: var(--taille-12); color: var(--ink); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-8); padding: var(--espace-8); }
+.code-side-edit:focus { outline: none; border-color: var(--accent); box-shadow: var(--ombre-anneau-focus); }
 .code-side-frame { flex: 1; min-height: 300px; width: 100%; background: var(--couleur-gris-0); border: 1px solid var(--line); border-radius: var(--arrondi-8); }
 .code-composer { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-12); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10); }
 .code-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }

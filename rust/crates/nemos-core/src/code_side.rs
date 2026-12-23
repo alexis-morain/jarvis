@@ -1,10 +1,12 @@
 // The right bar of an App Code session (#567): the instructions the harness follows, its memory, the
 // MCP servers configured for it and the files made since the session started. One rule for all of
 // it: the page gives an item id, never a path; the list is computed again here and only what is in it
-// is read. A format that could not be checked in the harness's documentation is "not available".
+// is read or written. A format that could not be checked in the harness's documentation is "not
+// available". A write keeps the version before it, and is refused if the file changed since its read.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use serde_json::{json, Value};
@@ -20,6 +22,8 @@ const MAX_ITEMS: usize = 200;
 const MAX_FILES: usize = 100;
 const MAX_SEEN: usize = 20_000;
 const MAX_SCAN: Duration = Duration::from_secs(2);
+const MAX_BACKUPS: usize = 100;
+static WRITING: Mutex<()> = Mutex::new(());
 pub const MAX_IMAGE: u64 = 8_000_000;
 pub const MAX_HTML: u64 = 2_000_000;
 
@@ -161,6 +165,130 @@ fn main_repo(root: &Path) -> PathBuf {
         }
         _ => root.to_path_buf(),
     }
+}
+
+/// Where an organisation puts the Claude Code instructions of every user: read, never written.
+fn managed_dir() -> &'static Path {
+    Path::new(if cfg!(windows) {
+        "C:\\Program Files\\ClaudeCode"
+    } else if cfg!(target_os = "macos") {
+        "/Library/Application Support/ClaudeCode"
+    } else {
+        "/etc/claude-code"
+    })
+}
+
+/// Why a change was not made.
+#[derive(Debug, PartialEq)]
+pub enum Refusal {
+    Unknown,
+    Changed,
+    ReadOnly,
+    TooLong,
+    Failed,
+}
+
+impl Refusal {
+    pub fn status(&self) -> u16 {
+        match self {
+            Refusal::Unknown => 404,
+            Refusal::Changed => 409,
+            Refusal::ReadOnly | Refusal::TooLong => 400,
+            Refusal::Failed => 500,
+        }
+    }
+
+    pub fn message(&self) -> &'static str {
+        match self {
+            Refusal::Unknown => "Élément introuvable : actualise la liste.",
+            Refusal::Changed => {
+                "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier."
+            }
+            Refusal::ReadOnly => "Ce fichier ne peut pas être modifié depuis Nemos.",
+            Refusal::TooLong => "Texte trop long pour être enregistré.",
+            Refusal::Failed => "Impossible d'écrire ce fichier.",
+        }
+    }
+}
+
+fn version_of(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+/// Text Nemos can give back unchanged, in a file the system lets write.
+fn editable(f: &Path, bytes: &[u8]) -> bool {
+    !f.starts_with(managed_dir())
+        && std::str::from_utf8(bytes).is_ok()
+        && std::fs::metadata(f).is_ok_and(|m| !m.permissions().readonly())
+}
+
+/// The text as typed, with the line ends and the byte order mark the file had.
+fn like_before(old: &str, new: &str) -> String {
+    let mut out = new.replace("\r\n", "\n");
+    if old.contains("\r\n") {
+        out = out.replace('\n', "\r\n");
+    }
+    if old.starts_with('\u{feff}') && !out.starts_with('\u{feff}') {
+        out.insert(0, '\u{feff}');
+    }
+    out
+}
+
+/// A copy of what is about to be replaced; the oldest copies go away.
+fn keep_copy(backups: &Path, f: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    std::fs::create_dir_all(backups)?;
+    let name = f
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S%.3f");
+    let copy = backups.join(format!("{stamp}-{}-{name}", id_of(f)));
+    std::fs::write(&copy, bytes)?;
+    // as closed to others as the original
+    std::fs::set_permissions(&copy, std::fs::metadata(f)?.permissions())?;
+    let mut all: Vec<PathBuf> = std::fs::read_dir(backups)?
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    all.sort();
+    for old in all.iter().take(all.len().saturating_sub(MAX_BACKUPS)) {
+        let _ = std::fs::remove_file(old);
+    }
+    Ok(())
+}
+
+/// Written beside, then renamed over: the harness never reads half a file. A linked file stays a link.
+fn replace(f: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let real = std::fs::canonicalize(f)?;
+    let temp = real.with_file_name(format!(".nemos-{}.tmp", crate::app_code::new_id()));
+    let done = (|| -> std::io::Result<()> {
+        let mut out = std::fs::File::options()
+            .write(true)
+            .create_new(true)
+            .open(&temp)?;
+        out.write_all(bytes)?;
+        out.set_permissions(std::fs::metadata(&real)?.permissions())?;
+        out.sync_all()?;
+        drop(out);
+        std::fs::rename(&temp, &real)
+    })();
+    if done.is_err() {
+        let _ = std::fs::remove_file(&temp);
+    }
+    done
+}
+
+/// The bytes of `f`, only if it is still what the page read.
+fn unchanged(f: &Path, version: &str) -> Result<Vec<u8>, Refusal> {
+    let bytes = std::fs::read(f).map_err(|_| Refusal::Changed)?;
+    if version_of(&bytes) != version {
+        return Err(Refusal::Changed);
+    }
+    Ok(bytes)
 }
 
 /// `~/.claude/projects/<name>`: every character that is not a letter or a digit becomes "-".
@@ -305,14 +433,7 @@ impl Ctx {
         match self.driver? {
             "claude" => {
                 let config = self.claude_dir();
-                let managed = if cfg!(windows) {
-                    "C:\\Program Files\\ClaudeCode"
-                } else if cfg!(target_os = "macos") {
-                    "/Library/Application Support/ClaudeCode"
-                } else {
-                    "/etc/claude-code"
-                };
-                add(Path::new(managed).join("CLAUDE.md"), Path::new(managed));
+                add(managed_dir().join("CLAUDE.md"), managed_dir());
                 let user = config.join("CLAUDE.md");
                 add(user.clone(), &config);
                 for f in markdown_in(&config.join("rules"), true) {
@@ -590,8 +711,80 @@ impl Ctx {
 
     pub fn text(&self, kind: &str, id: &str) -> Option<Value> {
         let f = self.file_of(kind, id)?;
-        let text = read_text(&f, MAX_TEXT)?;
-        Some(json!({ "title": self.shown(&f), "text": text }))
+        if std::fs::metadata(&f).ok()?.len() > MAX_TEXT {
+            return None;
+        }
+        let bytes = std::fs::read(&f).ok()?;
+        let can = editable(&f, &bytes);
+        // the index goes with its entries: it is edited, not deleted
+        let index = f.file_name().is_some_and(|n| n == "MEMORY.md");
+        Some(json!({
+            "title": self.shown(&f),
+            "text": String::from_utf8_lossy(&bytes),
+            "version": version_of(&bytes),
+            "editable": can,
+            "deletable": can && kind == "memory" && !index,
+        }))
+    }
+
+    /// Replaces the text of one item. The new version of the file.
+    pub fn save(
+        &self,
+        kind: &str,
+        id: &str,
+        text: &str,
+        version: &str,
+        backups: &Path,
+    ) -> Result<String, Refusal> {
+        let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        let f = self.file_of(kind, id).ok_or(Refusal::Unknown)?;
+        let old = unchanged(&f, version)?;
+        if !editable(&f, &old) {
+            return Err(Refusal::ReadOnly);
+        }
+        let new = like_before(&String::from_utf8_lossy(&old), text);
+        if new.len() as u64 > MAX_TEXT {
+            return Err(Refusal::TooLong);
+        }
+        keep_copy(backups, &f, &old).map_err(|_| Refusal::Failed)?;
+        replace(&f, new.as_bytes()).map_err(|_| Refusal::Failed)?;
+        Ok(version_of(new.as_bytes()))
+    }
+
+    /// Removes a memory entry and its line in the index.
+    pub fn delete(&self, id: &str, version: &str, backups: &Path) -> Result<(), Refusal> {
+        let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        let f = self.file_of("memory", id).ok_or(Refusal::Unknown)?;
+        let old = unchanged(&f, version)?;
+        let name = f
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if name == "MEMORY.md" || !editable(&f, &old) {
+            return Err(Refusal::ReadOnly);
+        }
+        keep_copy(backups, &f, &old).map_err(|_| Refusal::Failed)?;
+        std::fs::remove_file(&f).map_err(|_| Refusal::Failed)?;
+        let index = self
+            .memory_files()
+            .into_iter()
+            .find(|m| m.file_name().is_some_and(|n| n == "MEMORY.md"));
+        let Some(index) = index else {
+            return Ok(());
+        };
+        let Ok(text) = std::fs::read_to_string(&index) else {
+            return Ok(());
+        };
+        let links = [format!("]({name})"), format!("](./{name})")];
+        let kept: String = text
+            .split_inclusive('\n')
+            .filter(|line| !links.iter().any(|l| line.contains(l.as_str())))
+            .collect();
+        if kept != text && editable(&index, text.as_bytes()) {
+            keep_copy(backups, &index, text.as_bytes()).map_err(|_| Refusal::Failed)?;
+            replace(&index, kept.as_bytes()).map_err(|_| Refusal::Failed)?;
+        }
+        Ok(())
     }
 
     // ---- connectors: names and kinds only, never a command, an address or a value ----
@@ -1216,6 +1409,81 @@ mod tests {
         let c = ctx.connectors();
         assert_eq!(c["unreadable"].as_array().unwrap().len(), 1);
         assert!(!c.to_string().contains("SECRET"));
+    }
+
+    #[test]
+    fn writes_only_over_what_was_read() {
+        let (tmp, ctx) = setup("claude");
+        let f = ctx.folder.join("CLAUDE.md");
+        write(&f, "one\r\ntwo\r\n");
+        let backups = tmp.path().join("backups");
+        let id = id_of(&f);
+        let read = ctx.text("instructions", &id).unwrap();
+        let version = string(read.get("version"));
+        assert_eq!(read["editable"], true);
+        assert_eq!(read["deletable"], false);
+
+        std::fs::write(&f, "changed by the harness").unwrap();
+        let no = ctx.save("instructions", &id, "mine", &version, &backups);
+        assert_eq!(no, Err(Refusal::Changed));
+        assert_eq!(
+            std::fs::read_to_string(&f).unwrap(),
+            "changed by the harness"
+        );
+
+        std::fs::write(&f, "one\r\ntwo\r\n").unwrap();
+        let next = ctx
+            .save("instructions", &id, "one\nthree\n", &version, &backups)
+            .unwrap();
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "one\r\nthree\r\n");
+        assert_eq!(
+            ctx.text("instructions", &id).unwrap()["version"],
+            next.as_str()
+        );
+        let copies: Vec<_> = std::fs::read_dir(&backups).unwrap().flatten().collect();
+        assert_eq!(copies.len(), 1);
+        assert_eq!(
+            std::fs::read_to_string(copies[0].path()).unwrap(),
+            "one\r\ntwo\r\n"
+        );
+        // no temporary file is left beside it
+        assert_eq!(std::fs::read_dir(&ctx.folder).unwrap().count(), 1);
+
+        let other = tmp.path().join("secret.md");
+        write(&other, "secret");
+        let no = ctx.save(
+            "instructions",
+            &id_of(&other),
+            "x",
+            &version_of(b"secret"),
+            &backups,
+        );
+        assert_eq!(no, Err(Refusal::Unknown));
+        assert_eq!(std::fs::read_to_string(&other).unwrap(), "secret");
+    }
+
+    #[test]
+    fn deletes_a_memory_and_its_line() {
+        let (tmp, ctx) = setup("claude");
+        let dir = ctx.memory_dir().unwrap();
+        write(&dir.join("MEMORY.md"), "- [A](a.md) — x\n- [B](b.md) — y\n");
+        write(&dir.join("a.md"), "a");
+        let backups = tmp.path().join("backups");
+        let index = id_of(&dir.join("MEMORY.md"));
+        let version = string(ctx.text("memory", &index).unwrap().get("version"));
+        assert_eq!(
+            ctx.delete(&index, &version, &backups),
+            Err(Refusal::ReadOnly)
+        );
+        let id = id_of(&dir.join("a.md"));
+        assert_eq!(ctx.delete(&id, "old", &backups), Err(Refusal::Changed));
+        ctx.delete(&id, &version_of(b"a"), &backups).unwrap();
+        assert!(!dir.join("a.md").exists());
+        assert_eq!(
+            std::fs::read_to_string(dir.join("MEMORY.md")).unwrap(),
+            "- [B](b.md) — y\n"
+        );
+        assert_eq!(std::fs::read_dir(&backups).unwrap().count(), 2);
     }
 
     #[test]

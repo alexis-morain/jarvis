@@ -3451,3 +3451,11 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "A pasta de memória definida no Claude Code não é um caminho completo.",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Na app Code, o botão Contexto mostra o que a ferramenta de código segue: instruções, memória, conectores e ficheiros criados durante a sessão.",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "Eliminar esta entrada da memória? Fica uma cópia nos dados do Nemos.",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "O ficheiro mudou desde a leitura: nada foi escrito. Volta a lê-lo antes de o modificar.",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "Este ficheiro não pode ser modificado a partir do Nemos.",
+  "Texte trop long pour être enregistré.": "Texto demasiado longo para ser guardado.",
+  "Impossible d'écrire ce fichier.": "Não é possível escrever este ficheiro.",
+});

@@ -3451,3 +3451,11 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code 中设置的记忆文件夹不是完整路径。",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "在 Code 应用中，“上下文”按钮显示编程工具所依据的内容：指令、记忆、连接器和会话期间新建的文件。",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "删除这条记忆？Nemos 的数据中会保留一份副本。",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "文件在读取后已更改：未写入任何内容。请重新读取后再编辑。",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "无法在 Nemos 中修改此文件。",
+  "Texte trop long pour être enregistré.": "文本过长，无法保存。",
+  "Impossible d'écrire ce fichier.": "无法写入此文件。",
+});

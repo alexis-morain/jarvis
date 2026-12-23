@@ -3325,3 +3325,11 @@ Object.assign(I18N_PACKS.de.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Der in Claude Code eingestellte Gedächtnisordner ist kein vollständiger Pfad.",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "In der Code-App zeigt die Schaltfläche Kontext, woran sich das Code-Tool hält: Anweisungen, Gedächtnis, Konnektoren und die während der Sitzung erstellten Dateien.",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.de.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "Diesen Gedächtniseintrag löschen? Eine Kopie bleibt in den Daten von Nemos.",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "Die Datei wurde seit dem Lesen geändert: nichts wird geschrieben. Lies sie erneut, bevor du sie bearbeitest.",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "Diese Datei kann nicht aus Nemos heraus bearbeitet werden.",
+  "Texte trop long pour être enregistré.": "Text zu lang zum Speichern.",
+  "Impossible d'écrire ce fichier.": "Datei kann nicht geschrieben werden.",
+});

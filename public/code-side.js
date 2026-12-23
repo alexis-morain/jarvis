@@ -1,6 +1,6 @@
 // App Code, the right bar of a session (#567): the instructions the harness follows, its memory, its connectors and
 // the files made since the session started. code.js says which session is shown; the server computes every list, and
-// only ids go back to it. Read again when the bar opens, when a turn ends and on the button: nothing is watched.
+// only ids go back to it. Instructions and memory can be edited: the server refuses a file changed since its read. Read again when the bar opens, when a turn ends and on the button: nothing is watched.
 (() => {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
@@ -8,6 +8,9 @@
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // names and file contents stay as they are
 
   const side = { session: "", state: "", open: false, seq: 0, urls: [], back: null };
+  // what is typed and not saved outlives the bar, another session or a turn that ends: reopening the item brings it back
+  const drafts = new Map();
+  const ACTIONS = ["open", "edit", "save", "cancel", "delete"];
   const SCOPE = { user: "utilisateur", project: "projet", local: "local" };
   // a preview runs no script and loads nothing: the sandbox stops the scripts, this stops the requests
   const LOCKED = "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:\">";
@@ -108,7 +111,8 @@
     $("code-side-detail").hidden = false;
     $("code-side-name").textContent = title;
     $("code-side-body").innerHTML = "";
-    $("code-side-open").hidden = true;
+    actions();
+    say("");
     $("code-side-back").focus();
   }
   function list(focus) {
@@ -118,18 +122,68 @@
     if (focus) (side.back && side.back.isConnected ? side.back : $("code-side-close")).focus();
     side.back = null;
   }
+  // the buttons of the item shown, each with what it does
+  function actions(shown) {
+    for (const name of ACTIONS) {
+      const b = $("code-side-" + name), act = shown && shown[name];
+      b.hidden = !act;
+      b.disabled = false;
+      b.onclick = act || null;
+    }
+  }
   async function showText(kind, it, from) {
     detail(it.title, from);
+    const session = side.session, key = session + "/" + kind + "/" + it.id;
     const d = await read(at("/api/code/side/text", "&kind=" + kind + "&id=" + it.id));
-    if ($("code-side-name").textContent !== it.title) return;
-    $("code-side-body").append(d.failed ? el("p", "small code-load-error", d.failed) : own("pre", "code-side-text", d.text));
+    if (side.session !== session || $("code-side-detail").hidden || $("code-side-name").textContent !== it.title) return;
+    const body = $("code-side-body");
+    body.innerHTML = "";
+    if (d.failed) { body.append(el("p", "small code-load-error", d.failed)); return; }
+    const view = () => {
+      body.innerHTML = "";
+      body.append(own("pre", "code-side-text", d.text));
+      actions({ edit: d.editable && (() => write({ text: d.text, version: d.version })), delete: d.deletable && remove });
+    };
+    // the version stays the one the draft was started from: a file changed since is refused
+    function write(draft) {
+      drafts.set(key, draft);
+      body.innerHTML = "";
+      const area = el("textarea", "code-side-edit");
+      area.value = draft.text;
+      area.setAttribute("aria-label", it.title);
+      area.spellcheck = false;
+      area.addEventListener("input", () => { draft.text = area.value; });
+      body.append(area);
+      actions({ save: () => save(draft), cancel: () => { drafts.delete(key); say(""); view(); $("code-side-back").focus(); } });
+      area.focus();
+    }
+    async function save(draft) {
+      $("code-side-save").disabled = true;
+      const r = await read("/api/code/side/save", { id: session, kind, item: it.id, text: draft.text, version: draft.version });
+      if (r.failed) { $("code-side-save").disabled = false; say(r.failed, true); return; }
+      drafts.delete(key);
+      if (side.session !== session) return;
+      await load();
+      // the list was drawn again: the focus goes back to the close button, not to a row that is gone
+      showText(kind, it, null);
+    }
+    async function remove() {
+      if (!window.confirm(T("Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos."))) return;
+      const r = await read("/api/code/side/delete", { id: session, item: it.id, version: d.version });
+      if (r.failed) { say(r.failed, true); return; }
+      drafts.delete(key);
+      if (side.session !== session) return;
+      list(false);
+      $("code-side-close").focus();   // its row is about to go
+      load();
+    }
+    if (drafts.has(key)) write(drafts.get(key));
+    else view();
   }
   async function showPreview(it, from) {
     detail(it.title, from);
-    const open = $("code-side-open");
-    open.hidden = false;
-    open.textContent = T(it.kind === "html" ? "Ouvrir dans le navigateur" : "Ouvrir");
-    open.onclick = () => openFile(it);
+    actions({ open: () => openFile(it) });
+    $("code-side-open").textContent = T(it.kind === "html" ? "Ouvrir dans le navigateur" : "Ouvrir");
     const body = $("code-side-body");
     try {
       if (it.kind === "image") {

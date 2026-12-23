@@ -123,6 +123,7 @@ The installed app keeps everything in `%APPDATA%\Nemos` (Windows), `~/Library/Ap
 | `agents.log` (+ `agents.old.log`) | One line per step: `date \| id \| name \| trigger \| event \| detail` (`created`, `edited`, `removed`, `identity`, `start` with the app, `limit`). Never the persona nor the result. Rotated past 512 KB |
 | `navigateur-pilote/` | The driven browser's own Chrome profile, separate from Nemos's window and from the user's Chrome |
 | `sauvegardes/` | State kept before each restoration (`avant-restauration-<date>.zip`, the last 3, keys included) (`backup.js`) |
+| `instructions-anciennes/` | The version before each save or deletion of an instruction file or memory entry from the Code app, the last 100 (`code_side.rs`); not part of the backup |
 
 These names are in French because existing installs rely on them.
 The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.

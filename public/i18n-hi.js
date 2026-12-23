@@ -3451,3 +3451,11 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code में सेट मेमोरी फ़ोल्डर पूरा पथ नहीं है।",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code ऐप में संदर्भ बटन दिखाता है कि कोडिंग टूल किसका पालन करता है: निर्देश, मेमोरी, कनेक्टर और सत्र में बनी फ़ाइलें।",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "मेमोरी की यह प्रविष्टि हटाएँ? एक प्रति Nemos के डेटा में रहेगी।",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "पढ़ने के बाद फ़ाइल बदल गई है: कुछ नहीं लिखा गया। संपादित करने से पहले इसे दोबारा पढ़ें।",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "यह फ़ाइल Nemos से संपादित नहीं की जा सकती।",
+  "Texte trop long pour être enregistré.": "पाठ सहेजने के लिए बहुत लंबा है।",
+  "Impossible d'écrire ce fichier.": "यह फ़ाइल नहीं लिखी जा सकती।",
+});

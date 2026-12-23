@@ -3451,3 +3451,11 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Claude Code で設定されたメモリフォルダーは完全なパスではありません。",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "Code アプリの「コンテキスト」ボタンで、コーディングツールが従うもの（指示、メモリ、コネクター、セッション中に作成されたファイル）を確認できます。",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "このメモリ項目を削除しますか？コピーは Nemos のデータに残ります。",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "読み込み後にファイルが変更されたため、何も書き込んでいません。読み直してから編集してください。",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "このファイルは Nemos から編集できません。",
+  "Texte trop long pour être enregistré.": "テキストが長すぎて保存できません。",
+  "Impossible d'écrire ce fichier.": "このファイルに書き込めません。",
+});

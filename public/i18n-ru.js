@@ -3451,3 +3451,11 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le dossier de mémoire réglé dans Claude Code n'est pas un chemin complet.": "Папка памяти, заданная в Claude Code, не является полным путём.",
   "Dans l'app Code, le bouton Contexte montre ce que suit l'outil de code : instructions, mémoire, connecteurs et fichiers créés pendant la session.": "В приложении Code кнопка «Контекст» показывает, чему следует инструмент кода: инструкции, память, коннекторы и файлы, созданные за сеанс.",
 });
+// #567 (édition)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Supprimer cette entrée de la mémoire ? Une copie reste dans les données de Nemos.": "Удалить эту запись памяти? Копия останется в данных Nemos.",
+  "Le fichier a changé depuis sa lecture : rien n'est écrit. Relis-le avant de le modifier.": "Файл изменился после чтения: ничего не записано. Перечитайте его перед изменением.",
+  "Ce fichier ne peut pas être modifié depuis Nemos.": "Этот файл нельзя изменить из Nemos.",
+  "Texte trop long pour être enregistré.": "Текст слишком длинный для сохранения.",
+  "Impossible d'écrire ce fichier.": "Не удалось записать файл.",
+});

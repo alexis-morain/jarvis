@@ -2211,7 +2211,6 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 env: code_env.clone(),
             };
             let since = s.get("createdAt").and_then(Value::as_i64).unwrap_or(0);
-            let untracked = code_side::untracked(&ctx.folder).await;
             let unknown = || {
                 json_status(
                     StatusCode::NOT_FOUND,
@@ -2219,6 +2218,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 )
             };
             if method == Method::GET && path == "/api/code/side" {
+                let untracked = code_side::untracked(&ctx.folder).await;
                 let out = tokio::task::spawn_blocking(move || ctx.overview(since, untracked))
                     .await
                     .unwrap_or_else(|_| json!({}));
@@ -2232,6 +2232,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 };
             }
             if method == Method::GET && path == "/api/code/side/file" {
+                let untracked = code_side::untracked(&ctx.folder).await;
                 let found = ctx.new_file(since, untracked, &query_param(&query, "id"));
                 let Some((kind, bytes)) = found.as_ref().and_then(code_side::preview) else {
                     return unknown();
@@ -2251,6 +2252,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 return res;
             }
             if method == Method::POST && path == "/api/code/side/open" {
+                let untracked = code_side::untracked(&ctx.folder).await;
                 let Some(f) = ctx.new_file(since, untracked, &string(b.get("item"))) else {
                     return unknown();
                 };
@@ -2261,6 +2263,29 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     );
                 }
                 return json_response(&json!({ "ok": true }));
+            }
+            if method == Method::POST
+                && (path == "/api/code/side/save" || path == "/api/code/side/delete")
+            {
+                // the version before each write; kept apart from the project and the harness
+                let backups = paths.data_dir.join("instructions-anciennes");
+                let (item, version) = (string(b.get("item")), string(b.get("version")));
+                let done = if path.ends_with("/delete") {
+                    ctx.delete(&item, &version, &backups)
+                        .map(|()| String::new())
+                } else {
+                    let Some(text) = b.get("text").and_then(Value::as_str) else {
+                        return empty(StatusCode::BAD_REQUEST);
+                    };
+                    ctx.save(&string(b.get("kind")), &item, text, &version, &backups)
+                };
+                return match done {
+                    Ok(version) => json_response(&json!({ "ok": true, "version": version })),
+                    Err(e) => json_status(
+                        StatusCode::from_u16(e.status()).unwrap_or(StatusCode::BAD_REQUEST),
+                        &json!({ "error": e.message() }),
+                    ),
+                };
             }
             return empty(StatusCode::NOT_FOUND);
         }
