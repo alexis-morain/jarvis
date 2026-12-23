@@ -3424,3 +3424,22 @@ Object.assign(I18N_PACKS.pt.strings, {
 Object.assign(I18N_PACKS.pt.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Quando o Nemos cita uma reunião com uma hora, como [Orçamento, 12:34], clica nela: a nota abre nesse momento da transcrição.",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "Este serviço já não consegue criar tarefas: volte a ligá-lo em Definições > Serviços.",
+  "Destination :": "Destino:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "Cada tarefa segue com a descrição, o prazo e o nome da reunião. Nada é enviado até clicar em «Criar as tarefas».",
+  "À préciser pour ce service :": "A indicar para este serviço:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "Sem resposta do serviço: verifique lá antes de a reenviar.",
+  "Remplis d'abord les champs demandés par le service.": "Preencha primeiro os campos pedidos pelo serviço.",
+  "Une valeur demandée par le service n'est pas acceptée.": "Um valor pedido pelo serviço não é aceite.",
+  "✓ Créée": "✓ Criada",
+  "✓ Déjà créée": "✓ Já criada",
+  "Non envoyée.": "Não enviada.",
+  "✗ Non créée": "✗ Não criada",
+  "✓ Toutes les tâches cochées sont créées.": "✓ Todas as tarefas assinaladas foram criadas.",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "Algumas tarefas não foram criadas: o detalhe está por baixo de cada uma.",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "Clique em «Criar as tarefas» para as enviar para este serviço.",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "Reunião > Enviar para: um serviço MCP ligado que saiba criar uma tarefa ou uma issue (Linear, GitHub…) também aparece na lista.",
+});

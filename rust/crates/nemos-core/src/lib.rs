@@ -48,6 +48,7 @@ pub mod mcp_client;
 pub mod mcp_import;
 pub mod mcp_oauth;
 pub mod mcp_server;
+pub mod mcp_tasks;
 pub mod meeting_context;
 pub mod meeting_send;
 pub mod meetings;

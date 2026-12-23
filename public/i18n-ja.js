@@ -3424,3 +3424,22 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Nemos が [予算会議, 12:34] のように時刻付きで会議を引用したら、クリックしてください。文字起こしのその時点でノートが開きます。",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "このサービスはタスクを作成できなくなりました。設定 > サービスで接続し直してください。",
+  "Destination :": "送信先：",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "各タスクは説明、期限、会議名と一緒に送られます。「タスクを作成」をクリックするまで何も送信されません。",
+  "À préciser pour ce service :": "このサービスに必要な項目：",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "サービスから応答がありません。再送する前にサービス側で確認してください。",
+  "Remplis d'abord les champs demandés par le service.": "先にサービスが求める項目を入力してください。",
+  "Une valeur demandée par le service n'est pas acceptée.": "サービスが求める値の一つが受け付けられません。",
+  "✓ Créée": "✓ 作成しました",
+  "✓ Déjà créée": "✓ 作成済み",
+  "Non envoyée.": "送信していません。",
+  "✗ Non créée": "✗ 作成できませんでした",
+  "✓ Toutes les tâches cochées sont créées.": "✓ チェックしたタスクをすべて作成しました。",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "作成できなかったタスクがあります。詳細は各タスクの下にあります。",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "このサービスに送るには「タスクを作成」をクリックしてください。",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "会議 > 送信先：タスクや Issue を作成できる接続済みの MCP サービス（Linear、GitHub など）も一覧に表示されます。",
+});

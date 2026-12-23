@@ -3424,3 +3424,22 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "عندما يستشهد Nemos باجتماع مع التوقيت، مثل [الميزانية, 12:34]، انقر عليه: تُفتح الملاحظة عند تلك اللحظة من النص المكتوب.",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "لم تعد هذه الخدمة قادرة على إنشاء المهام: أعد ربطها من الإعدادات > الخدمات.",
+  "Destination :": "الوجهة:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "تُرسل كل مهمة مع وصفها وتاريخ استحقاقها واسم الاجتماع. لا يُرسل شيء قبل أن تنقر على «إنشاء المهام».",
+  "À préciser pour ce service :": "مطلوب لهذه الخدمة:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "لم ترد الخدمة: تحقق فيها قبل إعادة الإرسال.",
+  "Remplis d'abord les champs demandés par le service.": "املأ أولًا الحقول التي تطلبها الخدمة.",
+  "Une valeur demandée par le service n'est pas acceptée.": "إحدى القيم التي تطلبها الخدمة غير مقبولة.",
+  "✓ Créée": "✓ أُنشئت",
+  "✓ Déjà créée": "✓ أُنشئت من قبل",
+  "Non envoyée.": "لم تُرسل.",
+  "✗ Non créée": "✗ لم تُنشأ",
+  "✓ Toutes les tâches cochées sont créées.": "✓ أُنشئت كل المهام المحددة.",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "لم تُنشأ بعض المهام: التفاصيل تحت كل منها.",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "انقر على «إنشاء المهام» لإرسالها إلى هذه الخدمة.",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "الاجتماع > إرسال إلى: تظهر في القائمة أيضًا خدمة MCP المربوطة القادرة على إنشاء مهمة أو issue (مثل Linear وGitHub).",
+});

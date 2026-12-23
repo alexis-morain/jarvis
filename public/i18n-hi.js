@@ -3424,3 +3424,22 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "जब Nemos समय के साथ किसी मीटिंग का हवाला दे, जैसे [बजट, 12:34], तो उस पर क्लिक करें: नोट ट्रांसक्रिप्ट के उसी पल पर खुलता है।",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "यह सेवा अब कार्य नहीं बना सकती: इसे सेटिंग्स > सेवाएँ में फिर से जोड़ें।",
+  "Destination :": "गंतव्य:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "हर कार्य अपने विवरण, नियत तारीख और बैठक के नाम के साथ जाता है। «कार्य बनाएँ» पर क्लिक करने से पहले कुछ नहीं भेजा जाता।",
+  "À préciser pour ce service :": "इस सेवा के लिए बताएँ:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "सेवा से कोई जवाब नहीं: दोबारा भेजने से पहले वहाँ जाँचें।",
+  "Remplis d'abord les champs demandés par le service.": "पहले सेवा द्वारा माँगे गए फ़ील्ड भरें।",
+  "Une valeur demandée par le service n'est pas acceptée.": "सेवा द्वारा माँगा गया एक मान स्वीकार्य नहीं है।",
+  "✓ Créée": "✓ बन गया",
+  "✓ Déjà créée": "✓ पहले ही बन चुका",
+  "Non envoyée.": "नहीं भेजा गया।",
+  "✗ Non créée": "✗ नहीं बना",
+  "✓ Toutes les tâches cochées sont créées.": "✓ सभी चुने गए कार्य बन गए।",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "कुछ कार्य नहीं बने: विवरण हर एक के नीचे है।",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "इन्हें इस सेवा को भेजने के लिए «कार्य बनाएँ» पर क्लिक करें।",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "बैठक > भेजें: कार्य या issue बना सकने वाली जुड़ी हुई MCP सेवा (Linear, GitHub…) भी सूची में दिखती है।",
+});

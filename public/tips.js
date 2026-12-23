@@ -66,6 +66,7 @@
     { id: "send-to", text: "« Envoyer vers » publie tes notes dans Notion, Slack, Teams, Discord, Google Chat, par e-mail ou vers un webhook." },
     { id: "agenda-providers", text: "Relie tes agendas Google, Outlook, Yahoo, iCloud ou Nextcloud dans Réglages > Agenda : leurs rendez-vous s'affichent ensemble dans Réunions." },
     { id: "meeting-tasks-apps", text: "Réunion > Envoyer vers : crée les tâches de la réunion dans Notion, Todoist ou Things (sur Mac). Un webhook les reçoit aussi, pour n8n, Make ou Zapier." },
+    { id: "meeting-tasks-mcp", text: "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste." },
     { id: "agenda-ask", text: "Demande « qu'est-ce que j'ai demain ? » : Nemos connaît tes rendez-vous des 7 prochains jours." },
     { id: "meeting-banner", text: "Quand un rendez-vous commence, un bandeau te propose de prendre des notes ou de rejoindre la visio." },
     { id: "meeting-transcript-fix", text: "À la fin d'une réunion, Nemos corrige la transcription avec l'IA (mots mal entendus, phrases coupées, doublons) ; la transcription brute reste disponible, et la consigne se règle dans les réglages de l'app Réunion." },

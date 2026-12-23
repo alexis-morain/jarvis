@@ -3298,3 +3298,22 @@ Object.assign(I18N_PACKS.de.strings, {
 Object.assign(I18N_PACKS.de.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Wenn Nemos eine Besprechung mit Uhrzeit zitiert, etwa [Budget, 12:34], klick darauf: Die Notiz öffnet sich an dieser Stelle der Mitschrift.",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.de.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "Dieser Dienst kann keine Aufgaben mehr anlegen: Verbinde ihn neu unter Einstellungen > Dienste.",
+  "Destination :": "Ziel:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "Jede Aufgabe wird mit Beschreibung, Fälligkeitsdatum und Namen der Besprechung gesendet. Nichts wird gesendet, bevor du auf „Aufgaben erstellen“ klickst.",
+  "À préciser pour ce service :": "Für diesen Dienst anzugeben:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "Keine Antwort vom Dienst: Prüfe dort, bevor du sie erneut sendest.",
+  "Remplis d'abord les champs demandés par le service.": "Fülle zuerst die vom Dienst verlangten Felder aus.",
+  "Une valeur demandée par le service n'est pas acceptée.": "Ein vom Dienst verlangter Wert wird nicht akzeptiert.",
+  "✓ Créée": "✓ Erstellt",
+  "✓ Déjà créée": "✓ Bereits erstellt",
+  "Non envoyée.": "Nicht gesendet.",
+  "✗ Non créée": "✗ Nicht erstellt",
+  "✓ Toutes les tâches cochées sont créées.": "✓ Alle angehakten Aufgaben sind erstellt.",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "Einige Aufgaben wurden nicht erstellt: Details unter jeder.",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "Klicke auf „Aufgaben erstellen“, um sie an diesen Dienst zu senden.",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "Besprechung > Senden an: Ein verbundener MCP-Dienst, der Aufgaben oder Issues anlegen kann (Linear, GitHub…), erscheint ebenfalls in der Liste.",
+});

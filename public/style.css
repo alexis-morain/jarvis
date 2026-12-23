@@ -1281,6 +1281,9 @@ body.focus-on .focus-dot { display: block; }
 .task-picker .task-title { flex: 1; min-width: 0; font: inherit; font-size: var(--taille-14); padding: var(--espace-6) var(--espace-8); border: 1px solid var(--line); border-radius: var(--arrondi-8); }
 .task-picker .task-due { font: inherit; font-size: var(--taille-14); padding: 5px var(--espace-6); border: 1px solid var(--line); border-radius: var(--arrondi-8); width: 128px; }
 .task-picker .tool-actions { margin-top: var(--espace-8); }
+.task-picker .task-note, .task-picker .task-state { margin: 0 0 var(--espace-6); overflow-wrap: anywhere; }
+.task-picker .task-state:empty { display: none; }
+.task-picker .task-target { font-weight: 600; margin-top: 0; overflow-wrap: anywhere; }
 .notion-pop .task-picker .task-due { width: 112px; }
 
 textarea.note-title { display: block; resize: none; overflow: hidden; line-height: 1.2; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -3424,3 +3424,22 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.strings, {
   "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription.": "Cuando Nemos cite una reunión con una hora, como [Presupuesto, 12:34], haz clic: la nota se abre en ese momento de la transcripción.",
 });
+
+// tasks to an MCP server (#650)
+Object.assign(I18N_PACKS.es.strings, {
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "Este servicio ya no puede crear tareas: vuelve a conectarlo en Ajustes > Servicios.",
+  "Destination :": "Destino:",
+  "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "Cada tarea se envía con su descripción, su fecha límite y el nombre de la reunión. No se envía nada hasta que pulses «Crear las tareas».",
+  "À préciser pour ce service :": "Este servicio necesita:",
+  "Sans réponse du service : vérifie-y avant de la renvoyer.": "El servicio no respondió: compruébalo allí antes de reenviarla.",
+  "Remplis d'abord les champs demandés par le service.": "Rellena primero los campos que pide el servicio.",
+  "Une valeur demandée par le service n'est pas acceptée.": "Uno de los valores que pide el servicio no es válido.",
+  "✓ Créée": "✓ Creada",
+  "✓ Déjà créée": "✓ Ya creada",
+  "Non envoyée.": "No enviada.",
+  "✗ Non créée": "✗ No creada",
+  "✓ Toutes les tâches cochées sont créées.": "✓ Se crearon todas las tareas marcadas.",
+  "Certaines tâches ne sont pas créées : le détail est sous chacune.": "Algunas tareas no se crearon: el detalle está debajo de cada una.",
+  "Clique sur « Créer les tâches » pour les envoyer à ce service.": "Pulsa «Crear las tareas» para enviarlas a este servicio.",
+  "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "Reunión > Enviar a: un servicio MCP conectado que sepa crear una tarea o una incidencia (Linear, GitHub…) también aparece en la lista.",
+});
