@@ -3410,3 +3410,12 @@ Object.assign(I18N_PACKS.bn.rules, {
   "^([\\d.,\\s]+) sur (\\d+) Go$": "$2-এর মধ্যে $1 GB",
   "^([\\d.,\\s]+) Go libres$": "$1 GB খালি",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Jetons envoyés": "পাঠানো টোকেন",
+  "dont relus du cache": "এর মধ্যে ক্যাশ থেকে পড়া",
+  "Jetons reçus": "প্রাপ্ত টোকেন",
+  "Appels à l'IA": "AI কল",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "উত্তরের নিচে “কী পাঠানো হয়েছে” দেখায় AI কী পড়েছে, এবং কত টোকেন পাঠানো, ক্যাশ থেকে পড়া ও পাওয়া হয়েছে।",
+});

@@ -1094,6 +1094,8 @@ async fn answer_loop(
     // up to 4 rounds of reading, 6 when commands go on (convert, check the file, fix…), 10 for a mission
     let mut rounds = if turn.mission { 10 } else { 4 };
     let mut round = 0;
+    // what the calls of this question used, all rounds together (#574)
+    let mut tokens = Value::Null;
     loop {
         let context = turn_context(data_dir) + &extra;
         let r = run_chain(
@@ -1122,7 +1124,15 @@ async fn answer_loop(
             &string(r.get("model")),
         );
         cut = is(&r, "cut");
-        sent = turns::record(&joined_system(&system), &context, &history, &via, &secrets);
+        turns::count_tokens(&mut tokens, r.get("usage"));
+        sent = turns::record(
+            &joined_system(&system),
+            &context,
+            &history,
+            &via,
+            &secrets,
+            &tokens,
+        );
         // the sphere's mood goes first: it is never spoken, saved nor copied (#523)
         let m = mood::parse(&string(r.get("raw")));
         if !string(m.get("mood")).is_empty() {

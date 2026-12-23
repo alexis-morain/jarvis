@@ -3284,3 +3284,12 @@ Object.assign(I18N_PACKS.de.rules, {
   "^([\\d.,\\s]+) sur (\\d+) Go$": "$1 von $2 GB",
   "^([\\d.,\\s]+) Go libres$": "$1 GB frei",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.de.strings, {
+  "Jetons envoyés": "Gesendete Tokens",
+  "dont relus du cache": "davon aus dem Cache",
+  "Jetons reçus": "Empfangene Tokens",
+  "Appels à l'IA": "KI-Aufrufe",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Unter einer Antwort zeigt „Was gesendet wurde“, was die KI gelesen hat, sowie die gesendeten, aus dem Cache gelesenen und empfangenen Tokens.",
+});

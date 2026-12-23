@@ -3410,3 +3410,12 @@ Object.assign(I18N_PACKS.ar.rules, {
   "^([\\d.,\\s]+) sur (\\d+) Go$": "$1 من $2 غ.ب",
   "^([\\d.,\\s]+) Go libres$": "$1 غ.ب متاحة",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Jetons envoyés": "الرموز المُرسَلة",
+  "dont relus du cache": "منها مقروءة من ذاكرة التخزين المؤقت",
+  "Jetons reçus": "الرموز المستلَمة",
+  "Appels à l'IA": "استدعاءات الذكاء الاصطناعي",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "أسفل الإجابة، يعرض «ما الذي أُرسل» ما قرأه الذكاء الاصطناعي، وعدد الرموز المُرسَلة والمقروءة من ذاكرة التخزين المؤقت والمستلَمة.",
+});

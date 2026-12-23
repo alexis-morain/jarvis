@@ -3410,3 +3410,12 @@ Object.assign(I18N_PACKS.ru.rules, {
   "^([\\d.,\\s]+) sur (\\d+) Go$": "$1 из $2 ГБ",
   "^([\\d.,\\s]+) Go libres$": "свободно $1 ГБ",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Jetons envoyés": "Отправлено токенов",
+  "dont relus du cache": "из них из кэша",
+  "Jetons reçus": "Получено токенов",
+  "Appels à l'IA": "Вызовов ИИ",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "Под ответом «Что было отправлено» показывает, что прочитал ИИ, и сколько токенов отправлено, взято из кэша и получено.",
+});

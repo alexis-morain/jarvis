@@ -3410,3 +3410,12 @@ Object.assign(I18N_PACKS.hi.rules, {
   "^([\\d.,\\s]+) sur (\\d+) Go$": "$2 में से $1 GB",
   "^([\\d.,\\s]+) Go libres$": "$1 GB खाली",
 });
+
+// tokens of a question (#574)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Jetons envoyés": "भेजे गए टोकन",
+  "dont relus du cache": "इनमें कैश से पढ़े गए",
+  "Jetons reçus": "प्राप्त टोकन",
+  "Appels à l'IA": "AI कॉल",
+  "Sous une réponse, « Ce qui a été envoyé » montre ce que l'IA a lu, et les jetons envoyés, relus du cache et reçus.": "उत्तर के नीचे “क्या भेजा गया” दिखाता है कि AI ने क्या पढ़ा, और कितने टोकन भेजे गए, कैश से पढ़े गए और प्राप्त हुए।",
+});
