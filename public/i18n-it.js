@@ -3333,3 +3333,17 @@ Object.assign(I18N_PACKS.it.strings, {
   "Texte trop long pour être enregistré.": "Testo troppo lungo per essere salvato.",
   "Impossible d'écrire ce fichier.": "Impossibile scrivere questo file.",
 });
+
+// macOS update (#651)
+Object.assign(I18N_PACKS.it.strings, {
+  "Nemos est lancé depuis l'image disque ou une copie temporaire : glisse Nemos Desktop dans Applications, puis rouvre-le.": "Nemos è avviato dall'immagine disco o da una copia temporanea: trascina Nemos Desktop in Applicazioni, poi riaprilo.",
+  "Nemos ne peut pas remplacer l'application dans son dossier (droits insuffisants).": "Nemos non può sostituire l'app nella sua cartella (permessi insufficienti).",
+  "Cette version n'a pas de signature : installe-la depuis la page de téléchargement.": "Questa versione non ha una firma: installala dalla pagina di download.",
+  "La signature de la mise à jour est invalide : rien n'a été installé.": "La firma dell'aggiornamento non è valida: non è stato installato nulla.",
+  "Le fichier téléchargé ne contient pas une version plus récente de Nemos : rien n'a été installé.": "Il file scaricato non contiene una versione più recente di Nemos: non è stato installato nulla.",
+  "Pas assez de place sur le disque pour la mise à jour.": "Spazio su disco insufficiente per l'aggiornamento.",
+  "Une réunion est en cours d'enregistrement : arrête-la avant de mettre à jour.": "È in corso la registrazione di una riunione: fermala prima di aggiornare.",
+  "Une mise à jour est déjà en cours.": "Un aggiornamento è già in corso.",
+  "La mise à jour n'a pas pu être installée : la version actuelle est conservée.": "Non è stato possibile installare l'aggiornamento: resta la versione attuale.",
+  "Mise à jour installée : Nemos redémarre.": "Aggiornamento installato: Nemos si riavvia.",
+});

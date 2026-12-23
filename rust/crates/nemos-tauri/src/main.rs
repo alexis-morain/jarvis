@@ -353,6 +353,9 @@ fn main() {
                 tray = tray.icon(icon.clone());
             }
             tray.build(app)?;
+            // the macOS update quits like the tray does, then reopens the new app (#651)
+            let host = app.handle().clone();
+            nemos_core::mac_update::set_quit(move || quit(&host));
             // the menus of the tray and of the sphere share these entries
             app.on_menu_event(|app, event| match event.id.as_ref() {
                 "open" => ui::show_main(app),
