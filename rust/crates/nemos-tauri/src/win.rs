@@ -19,8 +19,9 @@ use windows::Win32::Graphics::Gdi::{
     BITMAPINFOHEADER, DIB_RGB_COLORS, HDC, MONITORINFO, MONITOR_DEFAULTTONEAREST, SRCCOPY,
 };
 use windows::Win32::Graphics::Printing::{ClosePrinter, OpenPrinterW, PRINTER_HANDLE};
+use windows::Win32::Media::Audio::Endpoints::IAudioMeterInformation;
 use windows::Win32::Media::Audio::{
-    eCapture, AudioSessionStateActive, IAudioSessionControl2, IAudioSessionManager2,
+    eCapture, eRender, AudioSessionStateActive, IAudioSessionControl2, IAudioSessionManager2,
     IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
 };
 use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
@@ -1120,12 +1121,15 @@ pub fn print(file: &str, printer: &str) -> Result<(), PrintError> {
     Ok(())
 }
 
-/// The processes recording right now, on any microphone: a call app may not use the default one.
-fn capturing_pids() -> windows::core::Result<Vec<u32>> {
+/// The processes using the sound right now, on any device: a call app may not use the default one.
+/// Recording (`playing` false), or being heard: an open but silent output does not count, a page
+/// that records a voice note often has one.
+fn sound_pids(playing: bool) -> windows::core::Result<Vec<u32>> {
+    let flow = if playing { eRender } else { eCapture };
     let mut pids = Vec::new();
     unsafe {
         let all: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
-        let devices = all.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE)?;
+        let devices = all.EnumAudioEndpoints(flow, DEVICE_STATE_ACTIVE)?;
         for i in 0..devices.GetCount()? {
             // a device unplugged in between must not hide the others
             let Ok(sessions) = devices
@@ -1140,6 +1144,15 @@ fn capturing_pids() -> windows::core::Result<Vec<u32>> {
                     continue;
                 };
                 if session.GetState().ok() != Some(AudioSessionStateActive) {
+                    continue;
+                }
+                let silent = || {
+                    session
+                        .cast::<IAudioMeterInformation>()
+                        .and_then(|m| m.GetPeakValue())
+                        .is_ok_and(|peak| peak < 0.001)
+                };
+                if playing && silent() {
                     continue;
                 }
                 if let Ok(pid) = session
@@ -1181,21 +1194,22 @@ fn processes() -> HashMap<u32, (u32, String)> {
 /// The call app among the processes recording. A WebView2 process (new Teams, WhatsApp, Nemos
 /// itself) stands for the program that opened it; `me` never counts.
 fn call_among(pids: &[u32], all: &HashMap<u32, (u32, String)>, me: u32) -> Option<String> {
-    pids.iter().find_map(|&pid| {
-        let mut pid = pid;
-        // bounded: a reused process number could close the chain into a loop
-        for _ in 0..8 {
-            let (parent, name) = all.get(&pid)?;
-            if pid == me {
-                return None;
-            }
-            if name != "msedgewebview2.exe" {
-                return call_name(name);
-            }
-            pid = *parent;
+    pids.iter().find_map(|&pid| app_of(pid, all, me))
+}
+
+fn app_of(mut pid: u32, all: &HashMap<u32, (u32, String)>, me: u32) -> Option<String> {
+    // bounded: a reused process number could close the chain into a loop
+    for _ in 0..8 {
+        let (parent, name) = all.get(&pid)?;
+        if pid == me {
+            return None;
         }
-        None
-    })
+        if name != "msedgewebview2.exe" {
+            return call_name(name);
+        }
+        pid = *parent;
+    }
+    None
 }
 
 /// Name of the call app a program belongs to, or None for anything else.
@@ -1224,16 +1238,29 @@ fn call_name(exe: &str) -> Option<String> {
 
 /// The call app whose microphone is open (#642). Nemos itself (its page, its recorder) never counts.
 pub fn call_app() -> Option<String> {
-    // the thread may already be in an apartment: only our own initialization is undone
-    let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-    let pids = capturing_pids().unwrap_or_default();
-    if com.is_ok() {
-        unsafe { CoUninitialize() };
-    }
+    let pids = sound_users(false);
     if pids.is_empty() {
         return None;
     }
     call_among(&pids, &processes(), std::process::id())
+}
+
+/// Is this app heard right now (#756)?
+pub fn plays(app: &str) -> bool {
+    let pids = sound_users(true);
+    let (all, me) = (processes(), std::process::id());
+    pids.iter()
+        .any(|&pid| app_of(pid, &all, me).as_deref() == Some(app))
+}
+
+fn sound_users(playing: bool) -> Vec<u32> {
+    // the thread may already be in an apartment: only our own initialization is undone
+    let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+    let pids = sound_pids(playing).unwrap_or_default();
+    if com.is_ok() {
+        unsafe { CoUninitialize() };
+    }
+    pids
 }
 
 #[cfg(test)]
@@ -1334,5 +1361,6 @@ mod tests {
     fn the_sessions_recording_can_be_read() {
         // a build machine may have no microphone at all: what matters is that nothing crashes
         let _ = call_app();
+        assert!(!plays("Zoom"));
     }
 }

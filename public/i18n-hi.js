@@ -3288,6 +3288,9 @@ Object.assign(I18N_PACKS.hi.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.hi.strings, {
   "Appel détecté": "कॉल पहचानी गई",
+  "Ta réunion commence": "तुम्हारी मीटिंग शुरू हो रही है",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "कैलेंडर की मीटिंग शुरू होने पर नोट्स लेने का सुझाव दें",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "अगर तुम्हारा कैलेंडर (जैसे Notion Calendar) पहले से सूचना देता है, तो दो सूचनाओं से बचने के लिए यह बॉक्स अनचेक करें।",
   "Appel terminé": "कॉल समाप्त",
   "Appel": "कॉल",
   "Appels": "कॉल",

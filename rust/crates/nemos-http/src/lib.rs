@@ -1851,12 +1851,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     if method == Method::GET && path == "/api/agenda/now" {
         state.agenda.refresh(false).await;
-        let event = state
-            .agenda
-            .starting_now()
-            .and_then(|e| serde_json::to_value(e).ok())
-            .unwrap_or(Value::Null);
-        return json_response(&json!({ "event": event }));
+        return json_response(&json!({
+            "event": state.agenda.starting_now(),
+            "meeting": state.agenda.meeting_now(),
+        }));
     }
     let agenda_error = |message: String| {
         let message = if message.is_empty() {

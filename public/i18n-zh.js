@@ -3288,6 +3288,9 @@ Object.assign(I18N_PACKS.zh.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.zh.strings, {
   "Appel détecté": "检测到通话",
+  "Ta réunion commence": "你的会议开始了",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "日历中的会议开始时，提议记录笔记",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "如果你的日历（例如 Notion Calendar）已会提醒你，请取消勾选此项，以免收到两条通知。",
   "Appel terminé": "通话已结束",
   "Appel": "通话",
   "Appels": "通话",

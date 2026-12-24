@@ -3162,6 +3162,9 @@ Object.assign(I18N_PACKS.de.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.de.strings, {
   "Appel détecté": "Anruf erkannt",
+  "Ta réunion commence": "Deine Besprechung beginnt",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "Notizen anbieten, wenn eine Besprechung aus deinem Kalender beginnt",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "Wenn dein Kalender (zum Beispiel Notion Calendar) dich schon benachrichtigt, entferne dieses Häkchen, um nicht zwei Benachrichtigungen zu erhalten.",
   "Appel terminé": "Anruf beendet",
   "Appel": "Anruf",
   "Appels": "Anrufe",

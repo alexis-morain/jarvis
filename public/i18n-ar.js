@@ -3288,6 +3288,9 @@ Object.assign(I18N_PACKS.ar.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.ar.strings, {
   "Appel détecté": "تم رصد مكالمة",
+  "Ta réunion commence": "اجتماعك يبدأ الآن",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "اقتراح تدوين الملاحظات عند بدء اجتماع في تقويمك",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "إذا كان تقويمك (Notion Calendar مثلًا) ينبهك بالفعل، فألغِ تحديد هذا المربع حتى لا يصلك إشعاران.",
   "Appel terminé": "انتهت المكالمة",
   "Appel": "مكالمة",
   "Appels": "المكالمات",

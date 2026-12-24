@@ -958,14 +958,24 @@ fn path_of(pid: i32) -> String {
 /// page, nemos-audio) never counts. Safari is left out: its microphone goes through WebKit's
 /// shared process, which Nemos's own window uses too.
 pub fn call_app() -> Option<String> {
+    sound_users(b"piri").next()
+}
+
+/// Has this app its sound output open (#756)? Core Audio does not say whether it is silent.
+pub fn plays(app: &str) -> bool {
+    sound_users(b"piro").any(|name| name == app)
+}
+
+/// The call apps recording (`piri`) or playing (`piro`), Nemos left out.
+fn sound_users(running: &'static [u8; 4]) -> impl Iterator<Item = String> {
     let own = std::env::current_exe().ok().and_then(|e| {
         e.ancestors()
             .find(|p| p.extension().is_some_and(|x| x == "app"))
             .map(|p| p.to_string_lossy().into_owned())
     });
     let me = std::process::id() as i32;
-    audio_processes().into_iter().find_map(|object| {
-        if audio_property(object, b"piri", 0u32)? == 0 {
+    audio_processes().into_iter().filter_map(move |object| {
+        if audio_property(object, running, 0u32)? == 0 {
             return None;
         }
         let pid = audio_property(object, b"ppid", 0i32)?;
@@ -1038,6 +1048,7 @@ mod tests {
     fn the_processes_using_audio_can_be_read() {
         // on a build machine nothing may use the microphone: what matters is that nothing crashes
         let _ = call_app();
+        assert!(!plays("Zoom"));
     }
 
     #[test]

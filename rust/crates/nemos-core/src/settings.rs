@@ -417,6 +417,10 @@ pub fn read_settings(data_dir: &Path) -> Value {
         Value::Bool(s.get("callDetect") != Some(&Value::Bool(false))),
     );
     out.insert(
+        "meetingOffer".to_owned(),
+        Value::Bool(s.get("meetingOffer") != Some(&Value::Bool(false))),
+    );
+    out.insert(
         "notifyEvents".to_owned(),
         notify_events(s.get("notifyEvents")),
     );
@@ -698,6 +702,10 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
     clean.insert(
         "callDetect".to_owned(),
         Value::Bool(merged.get("callDetect") != Some(&Value::Bool(false))),
+    );
+    clean.insert(
+        "meetingOffer".to_owned(),
+        Value::Bool(merged.get("meetingOffer") != Some(&Value::Bool(false))),
     );
     {
         let mut notify = prev
