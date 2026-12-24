@@ -1459,7 +1459,7 @@ ol.steps a { color: var(--texte-accent); }
 .wel-said { margin: var(--espace-4) 0 var(--espace-8); font-style: italic; color: var(--ink); min-height: 1.2em; }
 .wel-foot { gap: var(--espace-16); align-items: center; }
 .wel-foot .link-btn:first-child { margin-right: auto; }
-.wel-foot .pill-btn:disabled { opacity: .5; cursor: default; }
+.wel-foot .pill-btn:disabled, .hi-block .pill-btn:disabled, #app-harnais .pill-btn:disabled, .wel-folder .pill-btn:disabled { opacity: .5; cursor: default; }
 
 /* Mini-tutorial (tutorial.js) */
 /* the update card (and the tips banner) wait until the tutorial is closed */
@@ -2361,6 +2361,21 @@ body.bubble.voice #sphere { width: 61px; height: 61px; margin: 0 auto; }
 /* import from other assistants, and skills from GitHub */
 .hi-block { margin-top: var(--espace-20); }
 .hi-info { min-width: 0; overflow-wrap: anywhere; }
+.hi-name { display: flex; align-items: center; gap: var(--espace-8); flex-wrap: wrap; }
+.hi-in { cursor: default; }
+.hi-check { width: 18px; flex: none; text-align: center; font-weight: var(--graisse-gras); color: var(--etat-succes); }
+.hi-done { background: var(--etat-succes-fond); border-color: transparent; color: var(--etat-succes); }
+.wel-tools { max-height: 24vh; overflow: auto; }
+.wel-tools .tool-item { align-items: center; margin: 0; padding: var(--espace-6) var(--espace-12); border-radius: 0; border-width: 0 0 var(--trait-1); }
+.wel-tools { display: block; border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-10); padding: 0; margin: var(--espace-8) 0 var(--espace-12); gap: 0; }
+.wel-tools .tool-item:last-child { border-bottom: none; }
+.wel-tools .hi-info { display: flex; align-items: baseline; gap: var(--espace-8); flex: 1; }
+.wel-tools .hi-info strong { flex: none; }
+.wel-tools .hi-info .muted { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wel-tools .tag-chip { flex: none; }
+.wel-step .pc-modes strong + .muted { margin: 0; }
+.wel-folder { margin: var(--espace-8) 0; padding-inline-start: 28px; }
+.wel-folder input { flex: 1; min-width: 0; }
 .hi-scroll { max-height: 40vh; overflow: auto; }
 .hi-skill { list-style: none; }
 .hi-inside { margin: var(--espace-8) 0 0; padding-inline-start: var(--espace-20); }

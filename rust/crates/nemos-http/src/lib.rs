@@ -3133,7 +3133,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .cloned()
             .unwrap_or_else(|| json!({}));
         if method == Method::GET && path == "/api/harnais" {
-            return json_response(&nemos_core::harnais::state(&paths.data_dir, &harnais, &env));
+            let mut out = nemos_core::harnais::state(&paths.data_dir, &harnais, &env);
+            let roots = nemos_core::harness_import::Roots::system();
+            out["tools"] = json!(nemos_core::harness_import::tools_view(&harnais, &roots));
+            return json_response(&out);
         }
         if method == Method::POST {
             let b = read_body(body, MAX_BODY)
@@ -3148,6 +3151,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 }
                 "/api/harnais/restore" => {
                     nemos_core::harnais::restore(&paths.data_dir, &env, &string(b.get("id")))
+                }
+                "/api/harnais/read" => nemos_core::harnais::set_read_skills(
+                    &paths.data_dir,
+                    b.get("on") == Some(&Value::Bool(true)),
+                ),
+                "/api/harnais/adopt" => {
+                    nemos_core::harnais::adopt(&paths.data_dir, &env, &string(b.get("dir")))
                 }
                 "/api/harnais/migrate" => {
                     nemos_core::harnais::migrate_all(&paths.data_dir, &env, &string(b.get("dir")))

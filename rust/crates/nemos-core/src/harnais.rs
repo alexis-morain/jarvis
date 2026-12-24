@@ -90,9 +90,14 @@ pub fn clean_settings(raw: Option<&Value>) -> Value {
                     .unwrap_or_default(),
             ),
         );
+        // the user's own folder, pointed at as it was: going back never moves it
+        if e.get("adopted") == Some(&Value::Bool(true)) {
+            out.insert("adopted".to_owned(), Value::Bool(true));
+        }
         harnesses.insert(id.to_owned(), Value::Object(out));
     }
-    json!({ "dir": dir, "harnesses": harnesses })
+    let read_skills = r.get("readSkills") == Some(&Value::Bool(true));
+    json!({ "dir": dir, "harnesses": harnesses, "readSkills": read_skills })
 }
 
 pub fn clean_settings_from(v: &Value) -> Value {
@@ -208,7 +213,10 @@ pub fn state(data_dir: &Path, harnais: &Value, env: &HashMap<String, String>) ->
             })
         })
         .collect();
-    json!({ "dir": dir, "effectiveDir": effective, "harnesses": harnesses })
+    json!({
+        "dir": dir, "effectiveDir": effective, "harnesses": harnesses,
+        "readSkills": clean.get("readSkills").cloned().unwrap_or(json!(false))
+    })
 }
 
 /// The environment one harness is started with (harnais-store.js `envFor`).
@@ -261,8 +269,7 @@ pub fn env_all(settings: &Value, extra: HashMap<String, String>) -> HashMap<Stri
 
 /// The process environment, with the harness variables applied.
 pub fn process_env(data_dir: &Path) -> HashMap<String, String> {
-    let settings = crate::settings::read_settings(data_dir);
-    env_all(&settings, std::env::vars().collect())
+    env_all(&harnais_of(data_dir), std::env::vars().collect())
 }
 
 // --------------------------------------------------------------------------
@@ -447,7 +454,7 @@ fn backup_file(data_dir: &Path, f: &Path) -> String {
 }
 
 /// The harness part of the raw settings (server.js `readRawSettings().harnais`).
-fn harnais_of(data_dir: &Path) -> Value {
+pub(crate) fn harnais_of(data_dir: &Path) -> Value {
     crate::settings::read_raw_settings(data_dir)
         .get("harnais")
         .cloned()
@@ -458,10 +465,27 @@ fn save_harnais(data_dir: &Path, harnais: &Value) {
     // a dated copy of the settings before Nemos touches the harness folders (#372)
     let _ = backup_file(data_dir, &data_dir.join("reglages.json"));
     let mut patch = crate::settings::read_raw_settings(data_dir);
+    let mut next = harnais.clone();
+    // the moves only know the folders: the choice to read the skills is kept
+    if next.get("readSkills").is_none() {
+        next["readSkills"] = json!(reads_skills(&harnais_of(data_dir)));
+    }
     if let Some(o) = patch.as_object_mut() {
-        o.insert("harnais".to_owned(), harnais.clone());
+        o.insert("harnais".to_owned(), next);
     }
     crate::settings::write_raw_settings(data_dir, &patch);
+}
+
+/// Whether Nemos also uses the skills kept by the other tools, where they are (#731).
+pub fn reads_skills(harnais: &Value) -> bool {
+    harnais.get("readSkills") == Some(&Value::Bool(true))
+}
+
+pub fn set_read_skills(data_dir: &Path, on: bool) -> Value {
+    let mut next = clean_settings(Some(&harnais_of(data_dir)));
+    next["readSkills"] = json!(on);
+    save_harnais(data_dir, &next);
+    json!({ "ok": true, "readSkills": on })
 }
 
 fn harness_of(id: &str) -> Option<(&'static str, &'static str, Option<&'static str>)> {
@@ -469,7 +493,7 @@ fn harness_of(id: &str) -> Option<(&'static str, &'static str, Option<&'static s
 }
 
 /// Where a harness's files live now: the Nemos folder once redirected, its own folder before.
-fn source_of(settings: &Value, id: &str, env: &HashMap<String, String>) -> String {
+pub(crate) fn source_of(settings: &Value, id: &str, env: &HashMap<String, String>) -> String {
     match record(settings, id) {
         Some(r) if r.get("redirected").and_then(Value::as_bool) == Some(true) => {
             let v = string(r.get("envValue"));
@@ -514,6 +538,10 @@ pub fn validate_dir(
     for (id, label, _) in HARNESS {
         let src = crate::app_code::absolutize(&source_of(harnais, id, env));
         let w = crate::app_code::absolutize(d);
+        // already moved into this very folder
+        if record(harnais, id).is_some() && src.parent() == Some(w.as_path()) {
+            continue;
+        }
         if src == w {
             return format!("Ce dossier est celui de {label} : choisis-en un autre.");
         }
@@ -676,7 +704,7 @@ pub fn restore(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Valu
     let Some((hid, _label, _)) = harness_of(id) else {
         return json!({ "error": "Outil de code inconnu." });
     };
-    let settings = crate::settings::read_settings(data_dir);
+    let settings = harnais_of(data_dir);
     let Some(r) = record(&settings, hid) else {
         return json!({ "error": "Cet outil de code est déjà à son emplacement d'origine." });
     };
@@ -695,6 +723,9 @@ pub fn restore(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Valu
     }
     let env_value = string(r.get("envValue"));
     let archive = string(r.get("archive"));
+    if r.get("adopted") == Some(&Value::Bool(true)) {
+        return leave(data_dir, &settings, hid, &source, link, &archive);
+    }
     let from = if Path::new(&env_value).is_dir() {
         env_value.clone()
     } else if Path::new(&archive).is_dir() {
@@ -741,6 +772,153 @@ pub fn restore(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Valu
     json!({ "ok": true, "files": files, "source": source, "archive": moved.map(|a| a.to_string_lossy().to_string()).unwrap_or_default() })
 }
 
+/// Removes the link itself, never what is behind it. Windows takes a junction for a folder.
+fn remove_link(link: &Path) -> std::io::Result<()> {
+    if cfg!(windows) {
+        std::fs::remove_dir(link).or_else(|_| std::fs::remove_file(link))
+    } else {
+        std::fs::remove_file(link)
+    }
+}
+
+/// The names under which a folder gathered by hand may keep a harness.
+fn kept_in(dir: &Path, hid: &str) -> Option<PathBuf> {
+    let short = hid.trim_end_matches("-code");
+    [
+        hid.to_owned(),
+        format!(".{hid}"),
+        short.to_owned(),
+        format!(".{short}"),
+    ]
+    .iter()
+    .map(|n| dir.join(n))
+    .find(|p| std::fs::read_dir(p).is_ok_and(|mut d| d.next().is_some()))
+}
+
+/// Points one harness at a folder that already holds its files: nothing is copied, and what the
+/// harness had is set aside next to it, dated.
+fn adopt_one(
+    data_dir: &Path,
+    env: &HashMap<String, String>,
+    dir: &str,
+    hid: &str,
+    env_var: Option<&str>,
+    target: &Path,
+) -> Value {
+    let harnais = harnais_of(data_dir);
+    let old = record(&harnais, hid);
+    let link_path = old
+        .as_ref()
+        .map(|r| string(r.get("source")))
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| default_dir_of(hid, env));
+    if same_file(&link_path, &target.to_string_lossy()) {
+        return json!({ "ok": true, "already": true });
+    }
+    let link = Path::new(&link_path);
+    let before = std::fs::read_link(link)
+        .ok()
+        .filter(|_| is_link(&link_path));
+    let mut archive = old
+        .as_ref()
+        .map(|r| string(r.get("archive")))
+        .unwrap_or_default();
+    let mut moved = None;
+    let ready = if before.is_some() {
+        remove_link(link)
+    } else if link.is_dir() {
+        let a = aside(link);
+        std::fs::rename(link, &a).map(|()| {
+            archive = a.to_string_lossy().to_string();
+            moved = Some(a);
+        })
+    } else {
+        link.parent().map_or(Ok(()), std::fs::create_dir_all)
+    };
+    if let Err(e) = ready {
+        return json!({ "error": format!("Archivage impossible, rien n'a changé : {e}") });
+    }
+    if let Err(e) = create_link(target, link, true) {
+        if let Some(a) = &moved {
+            let _ = std::fs::rename(a, link);
+        } else if let Some(b) = &before {
+            let _ = create_link(b, link, true);
+        }
+        return json!({ "error": format!("Lien impossible, retour en arrière fait : {e}") });
+    }
+    let at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let mut next = clean_settings(Some(&harnais));
+    next["dir"] = json!(dir);
+    next["harnesses"][hid] = json!({
+        "redirected": true, "adopted": true, "source": link_path, "envVar": env_var.unwrap_or(""),
+        "envValue": target.to_string_lossy(), "archive": archive, "at": at
+    });
+    save_harnais(data_dir, &next);
+    json!({ "ok": true, "target": target.to_string_lossy(), "archive": archive })
+}
+
+/// The way back from `adopt_one`: the link goes, the harness's own folder returns.
+fn leave(
+    data_dir: &Path,
+    harnais: &Value,
+    hid: &str,
+    source: &str,
+    link: bool,
+    archive: &str,
+) -> Value {
+    let back = || -> std::io::Result<()> {
+        if link {
+            remove_link(Path::new(source))?;
+        } else if Path::new(source).is_dir() {
+            std::fs::remove_dir(source)?;
+        }
+        if Path::new(archive).is_dir() {
+            std::fs::rename(archive, source)?;
+        }
+        Ok(())
+    };
+    if let Err(e) = back() {
+        return json!({ "error": format!("Retour impossible, rien n'a changé. Ferme {hid}, puis réessaie ({e}).") });
+    }
+    let mut next = clean_settings(Some(harnais));
+    if let Some(h) = next["harnesses"].as_object_mut() {
+        h.remove(hid);
+    }
+    save_harnais(data_dir, &next);
+    json!({ "ok": true, "files": 0, "source": source, "archive": "" })
+}
+
+/// "J'ai déjà un dossier commun": the harnesses found in it are pointed there, the others are left
+/// alone. A folder that only holds skills is kept too: Nemos reads them.
+pub fn adopt(data_dir: &Path, env: &HashMap<String, String>, dir: &str) -> Value {
+    let d = Path::new(dir.trim());
+    if !dir.trim().is_empty() && !d.is_dir() {
+        return json!({ "error": "Ce dossier n'existe pas." });
+    }
+    let err = validate_dir(data_dir, &harnais_of(data_dir), env, dir);
+    if !err.is_empty() {
+        return json!({ "error": err });
+    }
+    let found: Vec<_> = HARNESS
+        .iter()
+        .filter_map(|(hid, _, ev)| kept_in(d, hid).map(|t| (*hid, *ev, t)))
+        .collect();
+    let skills = crate::harness_import::folder_skills(d).len();
+    if found.is_empty() && skills == 0 {
+        return json!({ "error": "Ce dossier ne contient ni skill, ni dossier d'un outil (claude-code, opencode, vibe, antigravity)." });
+    }
+    let first = set_dir(data_dir, env, dir);
+    if first.get("error").is_some() {
+        return first;
+    }
+    let mut results = Map::new();
+    for (hid, ev, target) in found {
+        let r = adopt_one(data_dir, env, dir.trim(), hid, ev, &target);
+        results.insert(hid.to_owned(), r);
+    }
+    json!({ "ok": true, "dir": dir.trim(), "results": results, "skills": skills })
+}
+
 /// Renames the old folder to its archive (the old junction only, never the folder behind it).
 fn switch_folder(
     from: &str,
@@ -749,7 +927,7 @@ fn switch_folder(
     had_link: bool,
 ) -> std::io::Result<()> {
     if had_link {
-        let _ = std::fs::remove_file(link_path);
+        remove_link(Path::new(link_path))?;
     }
     std::fs::rename(from, archive)
 }
@@ -763,7 +941,7 @@ fn switch_back(
     back: &Path,
 ) -> std::io::Result<()> {
     if link {
-        let _ = std::fs::remove_file(source);
+        remove_link(Path::new(source))?;
     } else if Path::new(source).is_dir() {
         let _ = std::fs::remove_dir(source);
     }
@@ -809,7 +987,7 @@ pub fn migrate_all(data_dir: &Path, env: &HashMap<String, String>, dir: &str) ->
 /// The choice made at installation (NEMOS_HARNAIS_DIR), kept on the first launch only.
 pub fn first_run(data_dir: &Path, env: &HashMap<String, String>, dir: &str) -> bool {
     let d = dir.trim();
-    let settings = crate::settings::read_settings(data_dir);
+    let settings = harnais_of(data_dir);
     if d.is_empty() || !string(clean_settings(Some(&settings)).get("dir")).is_empty() {
         return false;
     }
@@ -874,6 +1052,73 @@ mod tests {
         assert!(verify_tree(&src, &dst).is_none());
         std::fs::write(dst.join("extra.txt"), "x").unwrap();
         assert!(verify_tree(&src, &dst).is_some());
+    }
+
+    fn write(f: PathBuf, text: &str) {
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, text).unwrap();
+    }
+
+    fn home_env(d: &Path) -> HashMap<String, String> {
+        HashMap::from([(
+            "HOME".to_owned(),
+            d.join("home").to_string_lossy().to_string(),
+        )])
+    }
+
+    #[test]
+    fn shares_a_harness_and_brings_it_back() {
+        let d = tempfile::tempdir().unwrap();
+        let (data, env) = (d.path().join("data"), home_env(d.path()));
+        let own = d.path().join("home/.claude");
+        write(own.join("skills/a/SKILL.md"), "a");
+        let dir = d.path().join("commun").to_string_lossy().to_string();
+        set_read_skills(&data, true);
+        let r = migrate_all(&data, &env, &dir);
+        assert_eq!(r["results"]["claude-code"]["ok"], true, "{r}");
+        assert!(is_link(&own.to_string_lossy()));
+        assert!(reads_skills(&harnais_of(&data)));
+        // the same folder again: nothing to do, and no refusal
+        let r = migrate_all(&data, &env, &dir);
+        assert_eq!(r["results"]["claude-code"]["already"], true, "{r}");
+        write(own.join("skills/b/SKILL.md"), "b");
+        let r = restore(&data, &env, "claude-code");
+        assert_eq!(r["ok"], true, "{r}");
+        assert!(!is_link(&own.to_string_lossy()));
+        assert!(own.join("skills/a/SKILL.md").is_file() && own.join("skills/b/SKILL.md").is_file());
+        assert!(record(&harnais_of(&data), "claude-code").is_none());
+    }
+
+    #[test]
+    fn points_at_a_folder_already_gathered_and_never_moves_it() {
+        let d = tempfile::tempdir().unwrap();
+        let (data, env) = (d.path().join("data"), home_env(d.path()));
+        let own = d.path().join("home/.claude");
+        write(own.join("mine.md"), "mine");
+        let dir = d.path().join("commun");
+        write(dir.join("claude/skills/a/SKILL.md"), "a");
+        let r = adopt(&data, &env, &dir.to_string_lossy());
+        assert_eq!(r["results"]["claude-code"]["ok"], true, "{r}");
+        assert!(r["results"].get("opencode").is_none());
+        assert!(own.join("skills/a/SKILL.md").is_file() && !own.join("mine.md").exists());
+        let r = restore(&data, &env, "claude-code");
+        assert_eq!(r["ok"], true, "{r}");
+        assert!(own.join("mine.md").is_file() && !own.join("skills").exists());
+        assert!(dir.join("claude/skills/a/SKILL.md").is_file());
+    }
+
+    #[test]
+    fn refuses_a_folder_with_nothing_to_use() {
+        let d = tempfile::tempdir().unwrap();
+        let (data, env) = (d.path().join("data"), home_env(d.path()));
+        let dir = d.path().join("vide");
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(adopt(&data, &env, &dir.to_string_lossy())["error"].is_string());
+        write(
+            dir.join("relire/SKILL.md"),
+            "---\nname: relire\n---\nRelis.",
+        );
+        assert_eq!(adopt(&data, &env, &dir.to_string_lossy())["skills"], 1);
     }
 
     #[test]

@@ -316,7 +316,7 @@ fn item_id(harness: &str, kind: &str, parts: &[&str]) -> String {
 struct Found {
     ais: Ais,
     agents: Vec<(String, String)>,
-    skills: Vec<(String, String, String)>,
+    skills: Vec<Skill>,
     servers: Vec<Value>,
 }
 
@@ -473,8 +473,8 @@ impl Found {
     }
 }
 
-fn hermes(roots: &Roots) -> Found {
-    let dir = roots.var("HERMES_HOME").unwrap_or_else(|| {
+fn hermes_dir(roots: &Roots) -> PathBuf {
+    roots.var("HERMES_HOME").unwrap_or_else(|| {
         if roots.windows {
             roots
                 .var("LOCALAPPDATA")
@@ -483,7 +483,11 @@ fn hermes(roots: &Roots) -> Found {
         } else {
             roots.home.join(".hermes")
         }
-    });
+    })
+}
+
+fn hermes(roots: &Roots) -> Found {
+    let dir = hermes_dir(roots);
     let mut f = Found::new();
     let env = read_env(&dir.join(".env"));
     let cfg = read_yaml(&dir.join("config.yaml"));
@@ -563,13 +567,17 @@ fn hermes(roots: &Roots) -> Found {
     f
 }
 
-fn openclaw(roots: &Roots) -> Found {
+fn openclaw_dir(roots: &Roots) -> PathBuf {
     let home = roots
         .var("OPENCLAW_HOME")
         .unwrap_or_else(|| roots.home.clone());
-    let state = roots
+    roots
         .var("OPENCLAW_STATE_DIR")
-        .unwrap_or_else(|| home.join(".openclaw"));
+        .unwrap_or_else(|| home.join(".openclaw"))
+}
+
+fn openclaw(roots: &Roots) -> Found {
+    let state = openclaw_dir(roots);
     let cfg = read_json(
         &roots
             .var("OPENCLAW_CONFIG_PATH")
@@ -761,8 +769,8 @@ fn opencode(roots: &Roots) -> Found {
     f
 }
 
-fn goose(roots: &Roots) -> Found {
-    let dir = if roots.windows {
+fn goose_dir(roots: &Roots) -> PathBuf {
+    if roots.windows {
         roots
             .var("APPDATA")
             .unwrap_or_else(|| roots.home.join("AppData").join("Roaming"))
@@ -774,7 +782,11 @@ fn goose(roots: &Roots) -> Found {
             .var("XDG_CONFIG_HOME")
             .unwrap_or_else(|| roots.home.join(".config"))
             .join("goose")
-    };
+    }
+}
+
+fn goose(roots: &Roots) -> Found {
+    let dir = goose_dir(roots);
     let mut f = Found::new();
     let env: HashMap<String, String> = entries(&read_yaml(&dir.join("secrets.yaml")))
         .filter_map(|(k, v)| v.as_str().map(|v| (k.clone(), v.to_owned())))
@@ -827,10 +839,14 @@ fn goose(roots: &Roots) -> Found {
     f
 }
 
-fn cline(roots: &Roots) -> Found {
-    let dir = roots
+fn cline_dir(roots: &Roots) -> PathBuf {
+    roots
         .var("CLINE_DIR")
-        .unwrap_or_else(|| roots.home.join(".cline"));
+        .unwrap_or_else(|| roots.home.join(".cline"))
+}
+
+fn cline(roots: &Roots) -> Found {
+    let dir = cline_dir(roots);
     let settings = roots
         .var("CLINE_DATA_DIR")
         .unwrap_or_else(|| dir.join("data"))
@@ -872,6 +888,101 @@ pub fn scan(roots: &Roots) -> Vec<Harness> {
     .into_iter()
     .filter(|h| !h.items.is_empty())
     .collect()
+}
+
+// ---- the skills left where they are (#731) ----
+
+/// `(name, about, body)`
+pub type Skill = (String, String, String);
+
+/// One assistant or code tool of this computer, with the skills the user keeps in it.
+pub struct Tool {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub dir: PathBuf,
+    pub skills: Vec<Skill>,
+}
+
+fn skills_in(dirs: &[PathBuf]) -> Vec<Skill> {
+    let mut f = Found::new();
+    for d in dirs {
+        f.skills_dir(d, 0, &[]);
+    }
+    f.skills
+}
+
+/// The skills of a folder the user gathered: `<folder>/<name>/SKILL.md` or `<folder>/skills/…`. The
+/// rest of the folder is not searched, it may hold a whole tool.
+pub fn folder_skills(dir: &Path) -> Vec<Skill> {
+    let mut f = Found::new();
+    f.skills_dir(dir, 3, &[]);
+    f.skills_dir(&dir.join("skills"), 0, &[]);
+    f.skills
+}
+
+/// Every tool present on this computer, those Nemos can point at a common folder first.
+pub fn tools(harnais: &Value, roots: &Roots) -> Vec<Tool> {
+    let mut env = roots.env.clone();
+    env.insert("HOME".to_owned(), roots.home.to_string_lossy().into_owned());
+    let mut out: Vec<Tool> = crate::harnais::HARNESS
+        .iter()
+        .map(|(id, label, _)| {
+            let dir = PathBuf::from(crate::harnais::source_of(harnais, id, &env));
+            // Antigravity keeps its skills apart from its settings
+            let skills = if *id == "antigravity" {
+                roots
+                    .home
+                    .join(".gemini")
+                    .join("antigravity")
+                    .join("skills")
+            } else {
+                dir.join("skills")
+            };
+            Tool {
+                id,
+                label,
+                skills: skills_in(&[skills]),
+                dir,
+            }
+        })
+        .collect();
+    let codex = roots
+        .var("CODEX_HOME")
+        .unwrap_or_else(|| roots.home.join(".codex"));
+    let shared = roots.home.join(".agents").join("skills");
+    out.push(Tool {
+        id: "codex",
+        label: "Codex",
+        skills: skills_in(&[codex.join("skills"), shared]),
+        dir: codex,
+    });
+    type Read = fn(&Roots) -> Found;
+    for (id, label, dir, read) in [
+        ("hermes", "Hermes Agent", hermes_dir(roots), hermes as Read),
+        ("openclaw", "OpenClaw", openclaw_dir(roots), openclaw),
+        ("goose", "Goose", goose_dir(roots), goose),
+        ("cline", "Cline", cline_dir(roots), cline),
+    ] {
+        if dir.is_dir() {
+            let skills = read(roots).skills;
+            out.push(Tool {
+                id,
+                label,
+                dir,
+                skills,
+            });
+        }
+    }
+    out.retain(|t| t.dir.is_dir());
+    out
+}
+
+/// What the page lists: `[{ id, label, dir, skills }]`, `skills` being a number.
+pub fn tools_view(harnais: &Value, roots: &Roots) -> Vec<Value> {
+    tools(harnais, roots)
+        .iter()
+        .map(|t| json!({ "id": t.id, "label": t.label, "dir": t.dir.to_string_lossy(), "skills": t.skills.len() }))
+        .collect()
 }
 
 // ---- what the page sees ----
@@ -1204,6 +1315,42 @@ mod tests {
         write(h, ".hermes/SOUL.md", "<!-- template -->\n# Soul\n");
         write(h, ".hermes/profiles/coder/SOUL.md", "You write code.\n");
         home
+    }
+
+    #[test]
+    fn lists_the_tools_and_nemos_reads_their_skills_only_when_asked() {
+        let home = hermes_home();
+        let h = home.path();
+        write(
+            h,
+            ".claude/skills/relire/SKILL.md",
+            "---\nname: relire\ndescription: Relit\n---\nRelis le texte.\n",
+        );
+        let data = h.join("data");
+        let r = roots(h);
+        let ids = |v: Vec<Value>| -> Vec<(String, u64)> {
+            v.iter()
+                .map(|t| (text(t, "id").to_owned(), t["skills"].as_u64().unwrap()))
+                .collect()
+        };
+        assert_eq!(
+            ids(tools_view(&json!({}), &r)),
+            [("claude-code".to_owned(), 1), ("hermes".to_owned(), 1)]
+        );
+        assert!(casquettes::outside(&data, &r).is_empty());
+        crate::harnais::set_read_skills(&data, true);
+        let names: Vec<String> = casquettes::outside(&data, &r)
+            .iter()
+            .map(|c| text(c, "name").to_owned())
+            .collect();
+        assert_eq!(names, ["relire", "mine"]);
+        // Nemos's own skill of the same name wins, and nothing is written in its list
+        casquettes::create(
+            &data,
+            &json!({ "name": "relire", "consigne": "La mienne." }),
+        );
+        assert_eq!(casquettes::outside(&data, &r).len(), 1);
+        assert_eq!(casquettes::all(&data).len(), 1);
     }
 
     #[test]

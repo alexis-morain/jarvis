@@ -1,18 +1,23 @@
-// Guided first launch, eight steps: language, one model list per kind of AI (LLM, transcription, speech, Live: chain-ui.js),
+// Guided first launch, up to nine steps: language, the other AI tools of this computer (harnais-ui.js; only when there are some), one model list per kind of AI (LLM, transcription, speech, Live: chain-ui.js),
 // the calendar (agenda-ui.js; it can be skipped), the permissions (microphone, computer control) and the four keyboard shortcuts to try.
-// Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
+// Shown once, on a fresh install (no key yet), and only its last button closes it: the settings it goes through are needed (#731).
+// It can be replayed from Settings > General, where it has its × back.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
   const $ = (id) => document.getElementById(id);
   const box = $("welcome");
   if (!box) return;
-  const ALL = ["lang", "chat", "transcription", "tts", "live", "agenda", "perm", "keys"];
+  const ALL = ["lang", "harnais", "chat", "transcription", "tts", "live", "agenda", "perm", "keys"];
   // Live has its own list only with an engine that knows it (#625); without one the step is skipped
-  let steps = ALL.filter((s) => s !== "live");
+  const optional = { harnais: false, live: false };
+  let steps = [];
+  const sortSteps = () => { steps = ALL.filter((s) => optional[s] !== false); };
+  sortSteps();
   let current = "";
   const mounts = {};
-  const ready = { chat: false, transcription: false, tts: false, live: false };
+  const ready = { harnais: false, chat: false, transcription: false, tts: false, live: false };
   const store = (v) => localStorage.setItem("nemos.welcome", v);
+  const REPLAY = "nemos.welcomeReplay";   // kept: changing the language reloads the page
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   const t = (s) => (window.tr ? window.tr(s) : s);
   let micStream = null, micTimer = null, audioCtx = null;
@@ -25,6 +30,7 @@
     if (!steps.includes(step)) step = "lang";
     current = step;
     store(step);
+    $("wel-x").hidden = localStorage.getItem(REPLAY) !== "1";
     box.hidden = false;
     document.documentElement.classList.add("welcoming");   // the update chip waits until the guide is closed
     for (const s of box.querySelectorAll(".wel-step")) s.hidden = s.dataset.step !== step;
@@ -37,7 +43,10 @@
     title.focus({ preventScroll: true });   // the button that led here is gone
     if (step !== "perm") stopMic();
     keysActive(step === "keys");
-    if (step in ready) {
+    if (step === "harnais") {
+      if (!mounts.harnais) mounts.harnais = { ...window.HarnaisStep($("wel-harnais"), (ok) => { ready.harnais = ok; foot(); }), stop() {} };
+      foot();
+    } else if (step in ready) {
       const sec = box.querySelector(`.wel-step[data-step="${step}"]`);
       if (!mounts[step]) mounts[step] = ChainUi.mount(sec.querySelector(".wel-ai"), { view: step, welcome: true, onChange: onAi });
       else mounts[step].refresh();
@@ -47,10 +56,18 @@
     if (step === "perm") loadPc();
     if (step === "keys") drawKeys();
   }
+  function addStep(step) {
+    if (steps.includes(step)) return;
+    optional[step] = true;
+    sortSteps();
+    const n = { 8: "Huit petites étapes et Nemos est prêt à te répondre.", 9: "Neuf petites étapes et Nemos est prêt à te répondre." }[steps.length];
+    if (n) $("wel-lead-lang").textContent = t(n);
+    if (current) show(current);
+  }
   // "Continuer" once the use has a model that answers; "Plus tard" otherwise
   function onAi(s) {
     ready.chat = s.chat; ready.transcription = s.transcription; ready.tts = s.tts; ready.live = s.live;
-    if (s.hasLive && !steps.includes("live")) { steps = ALL.slice(); if (current) show(current); }
+    if (s.hasLive) addStep("live");
     foot();
   }
   function foot() {
@@ -67,6 +84,7 @@
     // #585: the guide is enough; the AI settings no longer pop up on their own at the next launch
     localStorage.setItem("nemos.tried", "1");
     store("done");
+    localStorage.removeItem(REPLAY);
     box.hidden = true;
     document.documentElement.classList.remove("welcoming");
     document.dispatchEvent(new Event("nemos:welcome-closed"));   // tutorial.js shows its cards next
@@ -77,7 +95,7 @@
   });
   $("wel-x").addEventListener("click", close);
   $("wel-finish").addEventListener("click", close);
-  if ($("welcome-again")) $("welcome-again").addEventListener("click", () => { $("setup").hidden = true; show("lang"); });
+  if ($("welcome-again")) $("welcome-again").addEventListener("click", () => { $("setup").hidden = true; localStorage.setItem(REPLAY, "1"); findTools(); show("lang"); });
   for (const c of box.querySelectorAll("[data-caps]")) c.append(ChainUi.capsHead(ChainUi.USE_CAPS[c.dataset.caps]));
 
   // ---------- 1. language ----------
@@ -345,6 +363,12 @@
   }
 
   // ---------- start ----------
+  async function findTools() {
+    try {
+      const r = await (await fetch("/api/harnais", { headers: { "X-Nemos": "1" } })).json();
+      if (r.tools && r.tools.length) addStep("harnais");
+    } catch (_) {}
+  }
   async function start() {
     const state = localStorage.getItem("nemos.welcome");
     if (state === "done") return;
@@ -355,16 +379,15 @@
     // /api/ai can take seconds (CLI detection): open the guide first, add the Live step when it answers
     $("wel-lead-lang").textContent = t("Sept petites étapes et Nemos est prêt à te répondre.");
     fetch("/api/ai").then((r) => r.json()).then((ai) => {
-      if (!ai.chains || !Array.isArray(ai.chains.live) || steps.includes("live")) return;
-      steps = ALL.slice();
-      $("wel-lead-lang").textContent = t("Huit petites étapes et Nemos est prêt à te répondre.");
-      if (current) show(current);
+      if (ai.chains && Array.isArray(ai.chains.live)) addStep("live");
     }).catch(() => {});
+    const tools = findTools();
     if (!state) {
       store("lang");
       const l = browserLanguage();
       if (l && l !== LANG) return setLanguage(l);   // reloads, then the tour starts in that language
     }
+    if (state === "harnais") await tools;   // left on that step: it exists once the tools are known
     show(state || "lang");
   }
   start();

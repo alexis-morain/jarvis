@@ -16,6 +16,8 @@
 
   const KINDS = [["ai", "Connexions d'IA"], ["agent", "Agents"], ["skill", "Skills"], ["mcp", "Connecteurs (MCP)"]];
 
+  const DONE = { ai: "Connexion importée", agent: "Agent importé", skill: "Skill importé", mcp: "Connecteur importé" };
+
   function row(item) {
     const li = el("li", "tool-item");
     const label = el("label", "check-row");
@@ -24,7 +26,10 @@
     cb.value = item.id;
     cb.disabled = item.already || !!item.unsupported;
     const info = el("div", "hi-info");
-    info.append(own("strong", "", item.name));
+    const head = el("div", "hi-name");
+    head.append(own("strong", "", item.name));
+    if (item.already) head.append(el("span", "tag-chip small hi-done", DONE[item.kind]));
+    info.append(head);
     const detail = [item.key, item.url, item.model, item.about].filter(Boolean).join(" · ");
     if (detail) info.append(own("div", "muted small", detail));
     if (item.secrets && item.secrets.length) {
@@ -32,11 +37,16 @@
       d.append(el("span", "", "Secrets copiés dans MES_CLES.txt :"), " ", own("span", "", item.secrets.join(", ")));
       info.append(d);
     }
-    const note = item.already ? "Déjà dans Nemos." : item.unsupported === "oauth" ? "Connecte-le plutôt depuis la page Services." : item.unsupported ? "Type de serveur pas pris en charge (seuls stdio et HTTP le sont)." : "";
+    const note = item.unsupported === "oauth" ? "Connecte-le plutôt depuis Réglages > Connecteurs." : item.unsupported ? "Type de serveur pas pris en charge (seuls stdio et HTTP le sont)." : "";
     if (note) info.append(el("div", "muted small", note));
     if (item.disabled) info.append(el("div", "muted small", "Désactivé dans l'autre appli."));
     if (item.cut) info.append(el("div", "muted small", "Consigne coupée à 2 000 caractères."));
-    label.append(cb, info);
+    if (item.already) {
+      const ok = el("span", "hi-check", "✓");
+      ok.setAttribute("aria-hidden", "true");
+      label.append(ok, info);
+      label.classList.add("hi-in");
+    } else label.append(cb, info);
     li.append(label);
     return li;
   }
@@ -59,6 +69,7 @@
     const msg = el("span", "ok-msg");
     msg.setAttribute("role", "status");
     const go = btn("pill-btn primary", "Importer la sélection");
+    go.disabled = !box.querySelector("input:enabled");   // everything is already in Nemos
     foot.append(msg, go);
     box.append(foot);
     go.addEventListener("click", async () => {
@@ -101,9 +112,9 @@
     });
   }
 
-  // ---- first launch: a card on the first step, only when there is something ----
+  // ---- first launch: a card on the step of the other tools, only when there is something ----
   const welcome = $("welcome");
-  const step = welcome && welcome.querySelector('[data-step="lang"]');
+  const step = $("wel-import");
   let offered = false;
   async function offer() {
     if (offered || !step || welcome.hidden) return;
@@ -112,12 +123,12 @@
     if (r.error || !r.harnesses.some((h) => h.items.some((i) => !i.already && !i.unsupported))) return;
     const card = el("div", "hi-block");
     const found = el("p", "small");
-    found.append(el("span", "", "Trouvé sur cet ordinateur :"), " ", own("strong", "", r.harnesses.map((h) => h.label).join(", ")));
+    found.append(el("span", "", "À importer dans Nemos (connexions d'IA, agents, connecteurs) :"), " ", own("strong", "", r.harnesses.map((h) => h.label).join(", ")));
     const see = btn("pill-btn", "Voir ce que je peux importer");
     const out = el("div", "hi-scroll");
     see.addEventListener("click", () => { see.hidden = true; list(out, r.harnesses, refresh); });
     card.append(found, see, out);
-    step.insertBefore(card, step.querySelector(".modal-foot"));
+    step.append(card);
   }
   if (welcome) new MutationObserver(offer).observe(welcome, { attributes: true, attributeFilter: ["hidden"] });
   offer();

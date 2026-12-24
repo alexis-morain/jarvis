@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::frontmatter;
+use crate::harness_import;
 use crate::memory;
 
 pub const MAX: usize = 30;
@@ -19,6 +20,9 @@ pub const ABOUT_MAX: usize = 120;
 pub const CONSIGNE_MAX: usize = 12000;
 const ICON_MAX: usize = 4;
 const INDEX_MAX: usize = 2000;
+// the skills of the other tools have their own room, so that they never push out those written here
+const OUTSIDE_MAX: usize = 2000;
+const OUTSIDE_ABOUT: usize = 60;
 
 fn file(data_dir: &Path) -> PathBuf {
     data_dir.join("casquettes.json")
@@ -260,12 +264,57 @@ fn allowed_for(c: &Value, agent_id: &str) -> bool {
     }
 }
 
-/// The casquettes this agent may wear.
+/// The casquettes this agent may wear: Nemos's own, then those read in the other tools.
 pub fn for_agent(data_dir: &Path, agent_id: &str) -> Vec<Value> {
-    all(data_dir)
+    let mut items: Vec<Value> = all(data_dir)
         .into_iter()
         .filter(|c| allowed_for(c, agent_id))
-        .collect()
+        .collect();
+    items.extend(outside(data_dir, &harness_import::Roots::system()));
+    items
+}
+
+/// The skills of the other tools (#731), read where they are at each use: nothing is copied. Same
+/// filter as a skill written here; one refused, or of a name Nemos already has, is left out.
+pub fn outside(data_dir: &Path, roots: &harness_import::Roots) -> Vec<Value> {
+    let harnais = crate::harnais::harnais_of(data_dir);
+    if !crate::harnais::reads_skills(&harnais) {
+        return Vec::new();
+    }
+    let mut seen: std::collections::HashSet<String> = all(data_dir)
+        .iter()
+        .filter_map(|c| c.get("id").and_then(Value::as_str).map(str::to_owned))
+        .collect();
+    let mut sources: Vec<(String, Vec<harness_import::Skill>)> =
+        harness_import::tools(&harnais, roots)
+            .into_iter()
+            .map(|t| (t.label.to_owned(), t.skills))
+            .collect();
+    let dir = harnais.get("dir").and_then(Value::as_str).unwrap_or("");
+    if !dir.is_empty() {
+        sources.push((
+            dir.to_owned(),
+            harness_import::folder_skills(Path::new(dir)),
+        ));
+    }
+    let mut out = Vec::new();
+    for (origin, skills) in sources {
+        for (name, about, body) in skills {
+            let c = check(&json!({ "name": name, "about": about, "consigne": body }));
+            let Some(mut c) = c.get("out").cloned() else {
+                continue;
+            };
+            let id = slug(&name);
+            if id.is_empty() || !seen.insert(id.clone()) {
+                continue;
+            }
+            c["id"] = json!(id);
+            c["origin"] = json!(origin);
+            c["outside"] = json!(true);
+            out.push(c);
+        }
+    }
+    out
 }
 
 const REFUSED_LINK: &str = "Refusé : le skill contient une adresse web suspecte.";
@@ -564,17 +613,32 @@ pub fn prompt_section(data_dir: &Path, agent_id: &str) -> String {
         return String::new();
     }
     let mut idx = String::new();
+    let mut room = INDEX_MAX;
     for c in &items {
+        let outside = c.get("outside").is_some();
+        if outside && room == INDEX_MAX {
+            room = idx.chars().count() + OUTSIDE_MAX;
+        }
         let line = format!(
             "\n- {}{}",
             fence(c.get("name").and_then(Value::as_str).unwrap_or("")),
             match c.get("about").and_then(Value::as_str) {
-                Some(a) if !a.is_empty() => format!(" : {}", fence(a)),
+                Some(a) if !a.is_empty() => format!(
+                    " : {}",
+                    fence(&frontmatter::one_line(
+                        a,
+                        if outside { OUTSIDE_ABOUT } else { ABOUT_MAX }
+                    ))
+                ),
                 _ => String::new(),
             }
         );
-        if idx.chars().count() + line.chars().count() > INDEX_MAX {
-            break;
+        if idx.chars().count() + line.chars().count() > room {
+            // the list is in order: past its room, only the other tools' skills are left to try
+            if outside {
+                break;
+            }
+            continue;
         }
         idx += &line;
     }

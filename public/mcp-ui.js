@@ -164,7 +164,7 @@
         l.append(what);
         li.append(l);
         const notes = [];
-        if (s.unsupported) notes.push(s.unsupported === "oauth" ? "Connecte-le plutôt depuis la page Services." : "Type de serveur pas pris en charge (seuls stdio et HTTP le sont).");
+        if (s.unsupported) notes.push(s.unsupported === "oauth" ? "Connecte-le plutôt depuis Réglages > Connecteurs." : "Type de serveur pas pris en charge (seuls stdio et HTTP le sont).");
         if (s.already) notes.push("Déjà dans Nemos.");
         if (s.disabled) notes.push("Désactivé dans l'autre appli.");
         if (s.env.length || s.headers.length) { const n = el("div", "muted small"); n.append(el("span", "", "Secrets copiés dans MES_CLES.txt :"), el("span", "", " "), data(el("span", "", [...s.env, ...s.headers].join(", ")))); li.append(n); }
