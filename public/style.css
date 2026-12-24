@@ -1459,7 +1459,7 @@ ol.steps a { color: var(--texte-accent); }
 .wel-said { margin: var(--espace-4) 0 var(--espace-8); font-style: italic; color: var(--ink); min-height: 1.2em; }
 .wel-foot { gap: var(--espace-16); align-items: center; }
 .wel-foot .link-btn:first-child { margin-right: auto; }
-.wel-foot .pill-btn:disabled { opacity: .5; cursor: default; }
+.wel-foot .pill-btn:disabled, .hi-block .pill-btn:disabled, #app-harnais .pill-btn:disabled, .wel-folder .pill-btn:disabled { opacity: .5; cursor: default; }
 
 /* Mini-tutorial (tutorial.js) */
 /* the update card (and the tips banner) wait until the tutorial is closed */

@@ -69,6 +69,7 @@
     const msg = el("span", "ok-msg");
     msg.setAttribute("role", "status");
     const go = btn("pill-btn primary", "Importer la sélection");
+    go.disabled = !box.querySelector("input:enabled");   // everything is already in Nemos
     foot.append(msg, go);
     box.append(foot);
     go.addEventListener("click", async () => {
