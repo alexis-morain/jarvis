@@ -5,8 +5,8 @@ use std::path::Path;
 
 use axum::body::Body;
 use axum::http::{HeaderMap, Method, Response, StatusCode};
-use nemos_core::artefacts;
 use nemos_core::js::string;
+use nemos_core::{artefacts, design};
 use serde_json::{json, Value};
 
 use super::documents_api::attachment;
@@ -50,7 +50,7 @@ pub(super) async fn route(
             return refuse(StatusCode::FORBIDDEN, "Refusé.");
         }
         return match (path, id, action) {
-            ("/api/charte", _, _) => json_response(&artefacts::charter(data_dir)),
+            ("/api/charte", _, _) => json_response(&design::read(data_dir)),
             (_, "", "") => json_response(&artefacts::list(data_dir)),
             (_, id, "") => match artefacts::read(data_dir, id) {
                 Some(a) => json_response(&a),
@@ -68,7 +68,7 @@ pub(super) async fn route(
     let ok = |()| json!({ "ok": true });
     let made = |id: String| json!({ "id": id });
     answer(match (path, id, action) {
-        ("/api/charte", _, _) => artefacts::save_charter(data_dir, &b),
+        ("/api/charte", _, _) => design::save(data_dir, &b),
         (_, "pin", "") => {
             artefacts::pin(data_dir, &string(b.get("session")), &string(b.get("name"))).map(made)
         }

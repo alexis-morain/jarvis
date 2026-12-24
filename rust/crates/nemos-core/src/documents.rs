@@ -10,6 +10,7 @@ use base64::Engine;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
+use crate::design::with_logo;
 use crate::js::string;
 use crate::office;
 use crate::regex_once::optional_regex;
@@ -181,9 +182,17 @@ fn keep_user_edit(dir: &Path, name: &str, known: &str) {
 }
 
 /// Builds the file and records it. `keep`: the source it replaces becomes a version.
-fn save(dir: &Path, name: &str, source: &str, untrusted: bool, keep: bool) -> Result<(), String> {
+fn save(
+    data_dir: &Path,
+    dir: &Path,
+    name: &str,
+    source: &str,
+    untrusted: bool,
+    keep: bool,
+) -> Result<(), String> {
     let (_, kind) = split_ext(name);
-    let bytes = office::build(&kind, source)?;
+    // the source keeps the short mark of the logo, the file gets the picture
+    let bytes = office::build(&kind, &with_logo(data_dir, &kind, source))?;
     let failed = |_: std::io::Error| "Le fichier n'a pas pu être enregistré.".to_owned();
     fs::create_dir_all(dir.join("sources")).map_err(failed)?;
     fs::create_dir_all(dir.join("versions")).map_err(failed)?;
@@ -239,7 +248,7 @@ pub fn write(
         return Err(format!("« {name} » est trop long."));
     }
     let name = entry(&dir, &name).map_or(name, |e| string(e.get("name")));
-    save(&dir, &name, source, untrusted, true)?;
+    save(data_dir, &dir, &name, source, untrusted, true)?;
     Ok(name)
 }
 
@@ -255,7 +264,7 @@ pub fn undo(data_dir: &Path, session: &str, name: &str) -> Result<(), String> {
     let file = version_file(&dir, &name, n);
     let source = fs::read_to_string(&file).map_err(|_| "Version illisible.")?;
     let untrusted = e.get("untrusted") == Some(&json!(true));
-    save(&dir, &name, &source, untrusted, false)?;
+    save(data_dir, &dir, &name, &source, untrusted, false)?;
     let _ = fs::remove_file(file);
     Ok(())
 }
@@ -271,7 +280,7 @@ pub fn read(data_dir: &Path, session: &str, name: &str) -> Option<Value> {
         "name": name,
         "kind": kind,
         "source": source,
-        "preview": office::preview(&kind, &source),
+        "preview": office::preview(&kind, &with_logo(data_dir, &kind, &source)),
         "versions": versions(&dir, &name).len(),
     }))
 }

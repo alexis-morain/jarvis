@@ -25,6 +25,7 @@ pub mod code_terminal;
 pub mod code_timeline;
 pub mod connector;
 pub mod connectors;
+pub mod design;
 pub mod dialogue;
 pub mod dialogue_plan;
 pub mod dictionary;

@@ -124,13 +124,14 @@
     add.append(icon(PLUS), el("span", "", "Ajouter un agent-projet"));
     add.addEventListener("click", () => { closeIfOver(); window.openAgentExamples(); });
     body.append(add);
+    if (window.Artefacts) body.append(window.Artefacts.section(closeIfOver));
     const foot = el("div", "lp-foot");
     // what serves every agent and every app
     for (const [label, paths, go] of [
       ["Mémoire", '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', () => { window.openSetup("", "profil"); $("memory-budget").scrollIntoView({ block: "center" }); }],
       ["Connecteurs", '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>', () => window.openSetup("", "connecteurs")],
       ["Skills", '<path d="m12 3 2.6 6.1 6.4.6-4.9 4.3 1.5 6.4L12 17l-5.6 3.4 1.5-6.4L3 9.7l6.4-.6z"/>', () => window.openSetup("", "skills")],
-      ["Artefacts", '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', () => window.openArtefacts()],
+      ["Design", '<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2a10 10 0 1 0 0 20c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.7-1.7h2A5.6 5.6 0 0 0 22 10.9C22 6 17.5 2 12 2Z"/>', () => window.openDesign()],
     ]) {
       const b = el("button", "side-settings"); b.type = "button";
       b.append(icon(paths, 17), el("span", "", label));

@@ -232,7 +232,7 @@ impl<'a> Desk<'a> {
         }
         if self.on && !self.planning {
             out += &format!("\n\n{}", documents::PROMPT);
-            out += &crate::artefacts::charter_orders(self.data_dir);
+            out += &crate::design::orders(self.data_dir);
         }
         out
     }
