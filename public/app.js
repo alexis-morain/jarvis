@@ -136,11 +136,11 @@ const helpEl = $("hotkey-help");
 // The how-to lives in the "?" bubble next to the sphere (#408): the live hint, then the current shortcuts;
 // #status keeps only the live states. No permanent note under the composer any more (#154, #343, #408).
 function setHelp(text) { helpEl.querySelector(".orb-help-now").textContent = text; }
-const HELP_ROWS = [["dialog", "Parler à Nemos"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"]];
+const HELP_ROWS = [["dialog", "Parler à Nemos"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"], ["selection", "Texte sélectionné"]];
 const HELP_KEY_NAMES = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
 async function renderHelpKeys() {
   let keys = { dialog: "Ctrl+Space", dialogfree: "Ctrl+Space+Space", talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win" };
-  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = r.shortcuts; } catch (_) {}
+  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = { ...r.shortcuts, ...(r.available === false && { selection: "" }) }; } catch (_) {}
   const list = helpEl.querySelector(".orb-help-keys");
   list.replaceChildren();
   for (const [field, name] of HELP_ROWS) {
@@ -247,6 +247,7 @@ const opening = (m) => (lastAsk && lastAsk.m === m ? lastAsk : { opts: {}, atts:
 const spokenText = (m) => opening(m).text || m.text;   // without the mention of the attached files
 
 function markLast() {
+  closeCompare();
   logEl.querySelectorAll(".turn-act, .turn-acts").forEach((n) => n.remove());
   const q = lastQuestion(), node = q && nodeOf.get(q);
   if (busy || !node || !node.isConnected) return;
@@ -258,7 +259,63 @@ function markLast() {
   const a = session.messages[session.messages.length - 1];
   const bar = a.role === "assistant" && nodeOf.get(a) && nodeOf.get(a).querySelector(".msg-acts");
   if (!bar) return;
-  bar.append(btn("Refaire", () => redo(q)), btn("Refaire avec…", (b) => chooseModel(b, q)));
+  bar.append(btn("Refaire", () => redo(q)), btn("Refaire avec…", (b) => chooseModel(b, "Refaire avec…", (m) => redo(q, m))));
+  // the server keeps what was sent for the last answer only, in memory (#740)
+  if (sentOf.get(a)) bar.append(btn("Comparer avec…", (b) => chooseModel(b, "Comparer avec…", (m) => compare(a, m), modelOf(a.via))));
+}
+const modelOf = (via) => String(via || "").split(" · ").pop();
+// ---- the same question to a second model, side by side (#740): text only, it does nothing and nothing is kept ----
+let comparing = null;          // { box, node, abort }: the bubble it stands for is hidden meanwhile
+function closeCompare() {
+  if (!comparing) return;
+  comparing.abort.abort();
+  comparing.box.remove();
+  comparing.node.hidden = false;
+  comparing = null;
+}
+async function compare(a, model) {
+  const node = nodeOf.get(a);
+  if (busy || !node || !node.isConnected) return;
+  const box = document.createElement("div"), abort = new AbortController();
+  box.className = "compare";
+  const side = (name, keep) => {
+    const card = document.createElement("section"), head = document.createElement("small"), body = document.createElement("div"), b = document.createElement("button");
+    card.className = "compare-side"; card.setAttribute("aria-label", name);
+    head.className = "muted"; head.dataset.noi18n = ""; head.textContent = name;
+    body.className = "md"; body.setAttribute("aria-live", "polite");
+    b.type = "button"; b.className = "pill-btn"; b.textContent = "Garder celle-ci";
+    b.addEventListener("click", () => { keep(); markLast(); const last = logEl.querySelector(".turn-act"); if (last) last.focus(); });
+    card.append(head, body, b);
+    box.append(card);
+    return { head, body, b };
+  };
+  const left = side(a.via, () => {});
+  left.body.innerHTML = answerHtml(a.text);
+  window.Cites.link(left.body, a.cites, (id, t) => window.openCite(id, t));
+  let reply = null;
+  const right = side(window.AiSetup.optionText(model), () => {
+    a.text = reply.text;
+    a.via = reply.via;
+    delete a.cites;
+    persist();
+    renderSession();
+  });
+  right.body.textContent = "Je réfléchis…";
+  right.b.hidden = true;
+  node.after(box);
+  node.hidden = true;
+  comparing = { box, node, abort };
+  window.TurnUI.follow(logEl);
+  left.b.focus();
+  try {
+    reply = await (await fetch("/api/chat/compare", { signal: abort.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sent: sentOf.get(a), provider: model.provider, model: model.model }) })).json();
+  } catch (_) { reply = { error: "Nemos n'a pas reçu de réponse de l'IA. Réessaie dans un instant." }; }
+  if (!box.isConnected) return;
+  if (reply.error) { right.body.textContent = reply.error; right.body.classList.add("compare-error"); return; }
+  right.head.textContent = reply.via;
+  right.body.innerHTML = answerHtml(reply.text);
+  right.b.hidden = false;
+  window.TurnUI.follow(logEl);
 }
 const DROPPED_DID = "— Échange annulé. Ce que Nemos a déjà fait (action, souvenir…) n'est pas annulé —";
 // Takes the question, its answer and all that followed out of the conversation. -> true when something had been done.
@@ -285,15 +342,16 @@ function redo(q, model) {
   if (did) addMsg("system", DROPPED_DID);
   handleUserText(text, { ...opts, atts, model });
 }
-async function chooseModel(b, q) {
+// except: the name of a model left out of the list
+async function chooseModel(b, label, on, except = "") {
   let models = [];
   try { models = (await (await fetch("/api/chat/models")).json()).models || []; } catch (_) {}
   if (!b.isConnected) return;
   const sel = document.createElement("select");
-  sel.className = "turn-act turn-model"; sel.dataset.noi18n = ""; sel.setAttribute("aria-label", tr("Refaire avec…"));
+  sel.className = "turn-act turn-model"; sel.dataset.noi18n = ""; sel.setAttribute("aria-label", tr(label));
   sel.add(new Option(tr("Choisis un modèle"), ""));
-  models.forEach((m, i) => sel.add(new Option(window.AiSetup.optionText(m), String(i))));
-  sel.addEventListener("change", () => { if (sel.value) redo(q, models[Number(sel.value)]); });
+  models.forEach((m, i) => (except && m.model === except) || sel.add(new Option(window.AiSetup.optionText(m), String(i))));
+  sel.addEventListener("change", () => { if (sel.value) on(models[Number(sel.value)]); });
   b.replaceWith(sel);
   sel.focus();
 }

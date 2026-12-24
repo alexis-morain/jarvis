@@ -16,7 +16,7 @@ pub const MODS: [&str; 4] = ["Ctrl", "Alt", "Shift", "Win"];
 const NEEDS_KEY: bool = !cfg!(windows);
 
 // The Assistant's Alt + Windows is gone (#625): an older raccourcis.json that still has it is read without it.
-pub const FIELDS: [(&str, &str, &str); 4] = [
+pub const FIELDS: [(&str, &str, &str); 5] = [
     // field, default, name
     (
         "talk",
@@ -42,7 +42,19 @@ pub const FIELDS: [(&str, &str, &str); 4] = [
         "Ctrl+Space+Space",
         "Parler à Nemos en mode mains libres",
     ),
+    // the text selected in another app, asked about in the Assistant (#739)
+    (
+        SELECTION,
+        if NEEDS_KEY {
+            "Ctrl+Win+E"
+        } else {
+            // Ctrl + Windows held on the way would start the dictation
+            "Shift+Win+E"
+        },
+        "Demander sur le texte sélectionné",
+    ),
 ];
+const SELECTION: &str = "selection";
 
 static AVAILABLE: AtomicBool = AtomicBool::new(false);
 
@@ -325,7 +337,12 @@ pub fn read(data_dir: &Path) -> Value {
             }),
         );
     }
-    Value::Object(out)
+    let mut out = Value::Object(out);
+    // newer than the others: its default must not take keys the user already gave to one of them
+    if saved.get(SELECTION).is_none() && conflict(&out, &[])["field"] == SELECTION {
+        out[SELECTION] = json!("");
+    }
+    out
 }
 
 /// Saves some of the shortcuts; "" turns one off (except talk).
@@ -417,6 +434,20 @@ mod tests {
         assert_eq!(r["field"], "dialog");
         assert!(r["error"].as_str().unwrap().contains("Dictée"));
         assert!(save(&d, &json!({ "talk": "A" }))["error"].is_string());
+    }
+
+    #[test]
+    fn the_selection_shortcut_leaves_the_keys_already_taken() {
+        let d = dir("selection");
+        let own = json!({ "dialog": defaults()[SELECTION] });
+        std::fs::write(d.join(FILE), own.to_string()).unwrap();
+        assert_eq!(read(&d)[SELECTION], "");
+        // and the other shortcuts can still be saved
+        assert!(save(&d, &json!({ "talk": "Ctrl+Alt+K" }))["error"].is_null());
+        assert_eq!(
+            read(&dir("selection-new"))[SELECTION],
+            defaults()[SELECTION]
+        );
     }
 
     #[test]

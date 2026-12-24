@@ -307,7 +307,7 @@
     const focus = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.key || "" : "";
     $("wel-keys-lead").textContent = t(st.available === false ? "Essaie-les ici : maintiens les touches, parle, relâche. Sous Wayland, ils ne marchent que dans la fenêtre de Nemos." : "Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.");
     ul.replaceChildren();
-    SU().ROWS.forEach((r, i) => {
+    SU().ROWS.filter((r) => DESC[r.field]).forEach((r, i) => {
       const li = document.createElement("li");
       const open = r.field === openKey;
       const head = document.createElement("button");

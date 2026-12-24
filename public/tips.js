@@ -29,6 +29,7 @@
     { id: "design-window", text: "Barre de gauche, onglet Agents, Design : règle tes couleurs, tes textes, ton logo, tes boutons et tes cartes. Nemos les suit dans ses documents et ses maquettes." },
     { id: "agents-foot", text: "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et ton design." },
     { id: "skills-settings", text: "Un skill est une expertise que Nemos prend au besoin : crée les tiens dans Réglages > Skills." },
+    { id: "assistant-selection", text: "Sélectionne un texte dans une autre appli, puis fais le raccourci « Demander sur le texte sélectionné » (Réglages > Voix et raccourcis) : l'Assistant le corrige, le traduit, le résume ou l'explique." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
     { id: "clarify-question", text: "Quand ta demande est ambiguë, Nemos te pose une question avec des réponses à cliquer, plutôt que de deviner." },
     { id: "mcp-connect", text: "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },
@@ -131,6 +132,7 @@
     { id: "speaker-names", text: "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois." },
     { id: "meeting-consent", text: "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions." },
     { id: "dialogue-documents", text: "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier." },
+    { id: "compare-models", text: "Dialogue : sous la dernière réponse, « Comparer avec… » pose la même question à un autre modèle et montre les deux réponses côte à côte. Garde celle que tu préfères." },
     { id: "plan-mode", text: "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure." },
     { id: "meeting-cites", text: "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription." },
   ];

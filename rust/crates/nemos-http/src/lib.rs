@@ -961,6 +961,23 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&r);
     }
 
+    // "Comparer avec…" (#740): the last question asked to another model, which only answers.
+    if method == Method::POST && path == "/api/chat/compare" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let field = |k: &str| string(b.get(k));
+        return json_response(
+            &dialogue::compare(
+                &paths.data_dir,
+                &field("sent"),
+                &field("provider"),
+                &field("model"),
+            )
+            .await,
+        );
+    }
+
     // Learning (#221): the cards the user confirms, the undo of a change, the review and the clean-up.
     if method == Method::POST && path.starts_with("/api/learning/") {
         let b = read_body(body, MAX_BODY)
