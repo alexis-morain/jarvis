@@ -750,37 +750,34 @@ body.mode-speaking .hud { animation: none; }
 .stage.has-conv .interim { margin: 0 0 var(--espace-4); min-height: 1.1em; font-size: var(--taille-14); }
 .stage.has-conv .log { flex: 1 1 auto; mask-image: linear-gradient(transparent 0, #000 16px); }
 
-@media (min-width: 1000px) {
-  .stage.has-conv {
-    max-width: 1280px;
-    display: grid;
-    grid-template-columns: minmax(300px, 1fr) minmax(0, 1.6fr);
-    grid-template-rows: auto 1fr auto auto auto 1fr auto;
-    grid-template-areas:
-      "banner banner"
-      ". log"
-      "orb log"
-      "status log"
-      "interim log"
-      ". log"
-      ". composer";
-    column-gap: var(--espace-40);
-    align-items: start;
-  }
-  .stage.has-conv .meeting-banner { grid-area: banner; }
-  .stage.has-conv .orb-wrap { grid-area: orb; justify-self: center; --orb: min(30vw, 46vh, 340px); margin: 0 0 14px; }
-  .stage.has-conv .status { grid-area: status; justify-self: center; font-size: var(--taille-16); max-width: 34ch; }
-  .stage.has-conv .interim { grid-area: interim; justify-self: center; max-width: 34ch; }
-  .stage.has-conv .log { grid-area: log; height: 100%; min-height: 0; align-self: stretch; }
-  .stage.has-conv .composer { grid-area: composer; }
+/* two columns when the conversation itself has the room, not the window (#754, docs-panel.js) */
+:where(.workmain.wide) .stage.has-conv {
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.6fr);
+  grid-template-rows: auto 1fr auto auto auto 1fr auto;
+  grid-template-areas:
+    "banner banner"
+    ". log"
+    "orb log"
+    "status log"
+    "interim log"
+    ". log"
+    ". composer";
+  column-gap: var(--espace-40);
+  align-items: start;
 }
+:where(.workmain.wide) .stage.has-conv .meeting-banner { grid-area: banner; }
+:where(.workmain.wide) .stage.has-conv .orb-wrap { grid-area: orb; justify-self: center; --orb: min(30vw, 46vh, 340px); max-width: 100%; margin: 0 0 14px; }
+:where(.workmain.wide) .stage.has-conv .status { grid-area: status; justify-self: center; font-size: var(--taille-16); max-width: 34ch; }
+:where(.workmain.wide) .stage.has-conv .interim { grid-area: interim; justify-self: center; max-width: 34ch; }
+:where(.workmain.wide) .stage.has-conv .log { grid-area: log; height: 100%; min-height: 0; align-self: stretch; }
+:where(.workmain.wide) .stage.has-conv .composer { grid-area: composer; }
 
 
 .log > :first-child { margin-top: auto; }
 .composer-wrap { width: 100%; flex: 0 0 auto; }
-@media (min-width: 1000px) {
-  .stage.has-conv .composer-wrap { grid-area: composer; }
-}
+:where(.workmain.wide) .stage.has-conv .composer-wrap { grid-area: composer; }
 #composer-mic .ic-pause { display: none; }
 body.mode-speaking #composer-mic .ic-mic, body.mode-thinking #composer-mic .ic-mic { display: none; }
 body.mode-speaking #composer-mic .ic-pause, body.mode-thinking #composer-mic .ic-pause { display: block; }
@@ -2301,8 +2298,14 @@ html:not([data-view="dialog"]) :is(.docs-panel, .plan-panel) { display: none; }
 .plan-panel.pp-folded { width: 56px; align-items: center; }
 .pp-folded .pp-head { flex-direction: column; }
 .dp-bar { width: 200px; overflow-y: auto; }
+.dp-over { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 4; background: var(--fond-surface); }
+/* no room beside the conversation: the file alone, under the button of the left panel */
+.dp-solo { position: absolute; inset: 0; z-index: 2; border: none; padding-inline-start: 56px; }
+html[data-view="dialog"] .workmain:has(~ .dp-solo:not([hidden])) { visibility: hidden; }
+.dp-back { align-self: flex-start; flex: none; }
+.docs-panel:not(.dp-solo) .dp-back, .dp-solo :is(.dp-grip, .dp-head .dp-toggle) { display: none; }
 .dp-bar.dp-collapsed { width: 40px; padding-inline: var(--espace-4); }
-.dp-open { min-width: 320px; max-width: 70vw; background: var(--fond-surface); }
+.dp-open { background: var(--fond-surface); }
 .dp-toggle { flex: none; align-self: flex-end; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: var(--arrondi-bouton); background: var(--fond-surface); color: var(--muted); cursor: pointer; }
 .dp-toggle:hover, .dp-toggle:focus-visible { border-color: var(--accent); color: var(--deep); }
 .dp-h { margin: var(--espace-4) 0; font-size: var(--taille-12); color: var(--muted); text-transform: uppercase; }
@@ -2355,8 +2358,6 @@ html:not([data-view="dialog"]) :is(.docs-panel, .plan-panel) { display: none; }
 .plan-chip { flex: none; border: 1px solid var(--line); border-radius: var(--arrondi-chip); background: none; color: var(--muted); font: inherit; font-size: var(--taille-12); padding: var(--espace-4) var(--espace-8); cursor: pointer; }
 .plan-chip.on { background: var(--accent); border-color: var(--accent); color: var(--texte-sur-accent); }
 @media (max-width: 1000px) {
-  .docs-panel.dp-open, .docs-panel.dp-bar:not(.dp-collapsed) { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 4; background: var(--fond-surface); }
-  .docs-panel.dp-open { max-width: 100%; }
   .plan-panel:not(.pp-folded) { width: 180px; }
 }
 
