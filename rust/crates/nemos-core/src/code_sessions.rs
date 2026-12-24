@@ -968,12 +968,22 @@ pub fn models(harness: &Value, env: &HashMap<String, String>) -> Vec<String> {
             return String::new();
         };
         let mut c = std::process::Command::new(&spec.cmd);
-        c.args(&spec.args);
         c.stdin(std::process::Stdio::null());
+        #[cfg(not(windows))]
+        c.args(&spec.args);
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
             c.creation_flags(0x0800_0000);
+            match spec.args.split_last() {
+                // a line for cmd.exe goes as it is, quotes included
+                Some((line, head)) if spec.verbatim => {
+                    c.args(head).raw_arg(line);
+                }
+                _ => {
+                    c.args(&spec.args);
+                }
+            }
         }
         match c.output() {
             Ok(o) => String::from_utf8_lossy(&o.stdout).to_string(),

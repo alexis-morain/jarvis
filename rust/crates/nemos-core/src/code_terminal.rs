@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use serde_json::{json, Value};
 
-use crate::code_sessions;
+use crate::{chat::SpawnSpec, code_sessions};
 
 /// The end of the display, kept to come back to a session.
 pub const MAX_BUFFER: usize = 2 * 1024 * 1024;
@@ -143,12 +143,27 @@ fn get(id: &str) -> Option<Term> {
     with_terms(|m| m.get(id).cloned())
 }
 
+/// The program and its arguments, for a pseudo-terminal. It quotes each argument again, which breaks a
+/// line written for cmd.exe: that line goes through a variable, that cmd.exe expands before it reads it.
+fn command_of(spec: &SpawnSpec) -> CommandBuilder {
+    let mut cmd = CommandBuilder::new(&spec.cmd);
+    match spec.args.split_last() {
+        Some((line, head)) if spec.verbatim => {
+            cmd.args(head);
+            cmd.arg("%NEMOS_LINE%");
+            let bare = line.strip_prefix('"').and_then(|l| l.strip_suffix('"'));
+            cmd.env("NEMOS_LINE", bare.unwrap_or(line));
+        }
+        _ => cmd.args(&spec.args),
+    }
+    cmd
+}
+
 /// Opens the terminal of a session and starts the harness inside it.
 #[allow(clippy::too_many_arguments)]
 pub fn open(
     id: &str,
-    command: &str,
-    args: &[String],
+    spec: &SpawnSpec,
     cwd: &str,
     env: &HashMap<String, String>,
     size: &Value,
@@ -169,10 +184,7 @@ pub fn open(
     }) else {
         return json!({ "error": "Impossible d'ouvrir le terminal." });
     };
-    let mut cmd = CommandBuilder::new(command);
-    for a in args {
-        cmd.arg(a);
-    }
+    let mut cmd = command_of(spec);
     if !cwd.is_empty() {
         cmd.cwd(cwd);
     }
@@ -577,6 +589,36 @@ mod tests {
         assert_eq!(size_of(&json!({ "cols": 10, "rows": 1000 })), (20, 200));
         assert_eq!(size_of(&json!({})), (100, 30));
         assert_eq!(size_of(&json!({ "cols": 120, "rows": 40 })), (120, 40));
+    }
+
+    /// What npm installs on Windows is a .cmd: it starts, and hands each argument on whole.
+    #[cfg(windows)]
+    #[test]
+    fn starts_a_cmd_shim_in_the_terminal() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("un dossier");
+        std::fs::create_dir_all(&folder).unwrap();
+        let shim = folder.join("outil.cmd");
+        std::fs::write(&shim, "@echo off\r\n>\"%~dp0vu.txt\" echo %*\r\n").unwrap();
+        let args = ["deux mots".to_owned(), "(fin)".to_owned()];
+        let env = std::env::vars().collect();
+        let spec =
+            crate::app_code::spawn_spec(&shim.to_string_lossy(), &args, "win32", &env).unwrap();
+        let pair = native_pty_system().openpty(PtySize::default()).unwrap();
+        // ConPTY waits for its output to be read before it lets the program go on
+        let mut out = pair.master.try_clone_reader().unwrap();
+        std::thread::spawn(move || std::io::copy(&mut out, &mut std::io::sink()));
+        let mut child = pair.slave.spawn_command(command_of(&spec)).unwrap();
+        let seen = folder.join("vu.txt");
+        let read = || std::fs::read_to_string(&seen).unwrap_or_default();
+        for _ in 0..100 {
+            if read().ends_with('\n') {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let _ = child.kill();
+        assert_eq!(read().trim(), "\"deux mots\" \"(fin)\"");
     }
 
     #[test]
