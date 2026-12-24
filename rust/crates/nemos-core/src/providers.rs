@@ -423,6 +423,9 @@ pub async fn list_models(
             }
             None => String::new(),
         };
+        if id == "gemini" {
+            return Err(crate::chat::friendly_error(status, &data));
+        }
         return Err(crate::chat::friendly(
             status,
             &msg,

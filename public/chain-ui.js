@@ -65,7 +65,9 @@
       // before #625 the conversation list lived in each app: the Dialogue's is the one in use
       let list = chains[u] || [];
       if (u === "chat" && !ai.current && r.apps && Array.isArray(r.apps.dialogue)) list = r.apps.dialogue;
-      const keep = (e) => u === "dictation" || !HIDDEN.has(String(e.provider));
+      // a model whose provider is not installed is not the user's choice: Gemini heads a list never saved (#723)
+      const absent = (e) => e.ready === false && ai.providers.some((p) => p.id === e.provider && !p.added);
+      const keep = (e) => u === "dictation" || (!HIDDEN.has(String(e.provider)) && !absent(e));
       ai.chains[u] = list.filter(keep).map(entry);
       ai.compatible[u] = ((r.compatible || {})[u] || []).filter(keep).map(entry);
       for (const e of list) {
