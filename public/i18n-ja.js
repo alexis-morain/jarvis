@@ -2478,6 +2478,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Séquence d'actions validée en une fois": "まとめて承認した一連の操作",
   "Lister un dossier": "フォルダーの一覧",
   "Chercher des fichiers": "ファイルを検索",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "Nemos に「家賃のことを書いたのはどのファイル？」と聞くと、許可したフォルダー内の文書の本文を検索します（PDF は対象外）。",
   "Lire un petit fichier texte": "小さなテキストファイルを読む",
   "Renommer, déplacer, créer des dossiers": "名前の変更、移動、フォルダーの作成",
   "Annuler le dernier rangement de fichiers": "前回のファイル整理を元に戻す",

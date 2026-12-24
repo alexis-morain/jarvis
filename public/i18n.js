@@ -1912,6 +1912,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Séquence d'actions validée en une fois": "Sequence of actions approved at once",
     "Lister un dossier": "List a folder",
     "Chercher des fichiers": "Search for files",
+    "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "Ask Nemos “which file mentions the rent?”: it searches the text of your documents, in the folders you allow (not in PDFs).",
     "Lire un petit fichier texte": "Read a small text file",
     "Renommer, déplacer, créer des dossiers": "Rename, move, create folders",
     "Annuler le dernier rangement de fichiers": "Undo the last file tidying",

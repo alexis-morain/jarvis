@@ -2478,6 +2478,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Séquence d'actions validée en une fois": "سلسلة إجراءات تمت الموافقة عليها دفعة واحدة",
   "Lister un dossier": "عرض محتوى مجلد",
   "Chercher des fichiers": "البحث عن ملفات",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "اسأل Nemos «في أي ملف أتحدث عن الإيجار؟»: يبحث في نص مستنداتك، داخل المجلدات التي تسمح بها (وليس في ملفات PDF).",
   "Lire un petit fichier texte": "قراءة ملف نصي صغير",
   "Renommer, déplacer, créer des dossiers": "إعادة تسمية ونقل وإنشاء مجلدات",
   "Annuler le dernier rangement de fichiers": "التراجع عن آخر ترتيب للملفات",

@@ -2478,6 +2478,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Séquence d'actions validée en une fois": "Последовательность действий, подтверждённая сразу",
   "Lister un dossier": "Показать содержимое папки",
   "Chercher des fichiers": "Найти файлы",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "Спросите Nemos «в каком файле я пишу об аренде?»: он ищет в тексте ваших документов в разрешённых папках (но не в PDF).",
   "Lire un petit fichier texte": "Прочитать небольшой текстовый файл",
   "Renommer, déplacer, créer des dossiers": "Переименовать, переместить, создать папки",
   "Annuler le dernier rangement de fichiers": "Отменить последнюю уборку файлов",

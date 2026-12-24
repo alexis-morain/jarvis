@@ -2352,6 +2352,7 @@ Object.assign(I18N_PACKS.de.strings, {
   "Séquence d'actions validée en une fois": "Auf einmal bestätigte Aktionsfolge",
   "Lister un dossier": "Einen Ordner auflisten",
   "Chercher des fichiers": "Dateien suchen",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "Frag Nemos „In welcher Datei geht es um die Miete?“: Es durchsucht den Text deiner Dokumente in den Ordnern, die du erlaubst (nicht in PDFs).",
   "Lire un petit fichier texte": "Eine kleine Textdatei lesen",
   "Renommer, déplacer, créer des dossiers": "Umbenennen, verschieben, Ordner anlegen",
   "Annuler le dernier rangement de fichiers": "Das letzte Aufräumen rückgängig machen",
