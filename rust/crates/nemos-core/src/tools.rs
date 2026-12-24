@@ -591,6 +591,7 @@ pub fn text_to_html(text: &str) -> String {
 pub fn prompt_section(data_dir: &Path, results: bool) -> String {
     user_tools_section(data_dir)
         + &crate::local_tools::prompt_section(data_dir)
+        + &crate::studios::prompt_section(data_dir)
         + &crate::mcp::prompt_section(data_dir, results)
 }
 

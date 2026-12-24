@@ -15,6 +15,7 @@ use crate::js::string;
 use crate::office;
 use crate::regex_once::optional_regex;
 use crate::sessions;
+use crate::studios;
 
 const MAX_SOURCE: usize = 400_000;
 const MAX_DOCS: usize = 100;
@@ -22,16 +23,21 @@ const KEPT_VERSIONS: usize = 10;
 /// What the model is given back of one document.
 const MAX_READ: usize = 40_000;
 
-pub const PROMPT: &str = "DOCUMENTS : tu peux fabriquer des fichiers, qui s'ouvrent à droite de la conversation. Écris le fichier entier entre deux balises, chacune sur sa ligne :
+const PROMPT: &str = "DOCUMENTS : tu peux fabriquer des fichiers, qui s'ouvrent à droite de la conversation. Écris le fichier entier entre deux balises, chacune sur sa ligne :
 [[DOCUMENT: nom-du-fichier.ext]]
 contenu
 [[FIN_DOCUMENT]]
-L'extension choisit le type :
-- .docx et .md : Markdown (titres #, **gras**, *italique*, listes, tableaux | a | b |).
-- .pptx : « # Titre » pour la page de titre (la ligne dessous est le sous-titre), puis « ## Titre » pour chaque diapo avec ses puces « - ». Peu de texte par diapo.
-- .xlsx : « ## Nom de la feuille » puis une ligne par rangée, cellules séparées par « ; », la première rangée en en-tête. Nombres sans unité (12,5), ou avec % ou € ; dates en AAAA-MM-JJ ; formules en anglais avec la virgule entre les arguments (=SUM(B2:B9), =IF(C2>0,\"oui\",\"non\")).
-- .html : une maquette de site en UN seul fichier autonome (CSS dans <style>, aucune ressource extérieure, images en SVG dans la page, pas de script : l'aperçu ne les lance pas).
-Fais un fichier seulement quand l'utilisateur veut un document, un tableur, une présentation ou une maquette. Hors des balises, dis en une ou deux phrases ce que tu as fait, sans répéter le contenu.
+L'extension choisit le type :";
+
+/// What to write for each kind, given only when its studio is on (studios.rs).
+const KIND_PROMPTS: [(&str, &str); 4] = [
+    ("documents", "- .docx et .md : Markdown (titres #, **gras**, *italique*, listes, tableaux | a | b |)."),
+    ("presentations", "- .pptx : « # Titre » pour la page de titre (la ligne dessous est le sous-titre), puis « ## Titre » pour chaque diapo avec ses puces « - ». Peu de texte par diapo."),
+    ("tableurs", "- .xlsx : « ## Nom de la feuille » puis une ligne par rangée, cellules séparées par « ; », la première rangée en en-tête. Nombres sans unité (12,5), ou avec % ou € ; dates en AAAA-MM-JJ ; formules en anglais avec la virgule entre les arguments (=SUM(B2:B9), =IF(C2>0,\"oui\",\"non\"))."),
+    ("maquettes", "- .html : une maquette (page, écran d'application, schéma, petit outil) en UN seul fichier autonome, affichée sous ta réponse : CSS dans <style>, images en SVG dans la page, aucune ressource extérieure, lisible dès 360 px de large. Elle peut être interactive avec un court <script> dans la page : boutons, onglets, interrupteurs, calculs. Le réseau et le stockage n'y marchent pas."),
+];
+
+const PROMPT_END: &str = "Fais un fichier seulement quand l'utilisateur en veut un. Hors des balises, dis en une ou deux phrases ce que tu as fait, sans répéter le contenu.
 Pour modifier un fichier existant : [[LIRE_DOCUMENT: nom.ext]] seul, à la fin de ta réponse, et Nemos te donne son contenu ; réécris-le ensuite EN ENTIER sous le même nom.";
 
 pub fn folder(data_dir: &Path, session: &str) -> Option<PathBuf> {
@@ -244,6 +250,9 @@ pub fn write(
             clean_name(raw_name)
         )
     })?;
+    if let Some(studio) = off_studio(data_dir, &name) {
+        return Err(studios::off_message(studio));
+    }
     if source.chars().count() > MAX_SOURCE {
         return Err(format!("« {name} » est trop long."));
     }
@@ -276,11 +285,16 @@ pub fn read(data_dir: &Path, session: &str, name: &str) -> Option<Value> {
     let name = string(e.get("name"));
     let (_, kind) = split_ext(&name);
     let source = fs::read_to_string(source_file(&dir, &name)).ok()?;
+    let shown = with_logo(data_dir, &kind, &source);
+    // a mock-up, in the enclosed page that lets its scripts run without reaching Nemos nor the network
+    let run = (kind == "html").then(|| crate::artefacts::run_page(&shown));
     Some(json!({
+        "run": run,
+        "untrusted": e.get("untrusted") == Some(&json!(true)),
         "name": name,
         "kind": kind,
         "source": source,
-        "preview": office::preview(&kind, &with_logo(data_dir, &kind, &source)),
+        "preview": office::preview(&kind, &shown),
         "versions": versions(&dir, &name).len(),
     }))
 }
@@ -398,6 +412,25 @@ pub fn open(path: &Path, reveal: bool) -> bool {
 }
 
 // ---------- what the model writes and reads ----------
+
+/// Added to the orders of the Dialogue; empty when every documents studio is off.
+pub fn prompt(data_dir: &Path) -> String {
+    let kinds: Vec<&str> = KIND_PROMPTS
+        .iter()
+        .filter(|(studio, _)| studios::is_on(data_dir, studio))
+        .map(|(_, text)| *text)
+        .collect();
+    if kinds.is_empty() {
+        return String::new();
+    }
+    format!("\n\n{PROMPT}\n{}\n{PROMPT_END}", kinds.join("\n"))
+}
+
+/// The studio this file needs, when it is off.
+pub fn off_studio(data_dir: &Path, name: &str) -> Option<&'static str> {
+    let studio = studios::of_kind(&split_ext(&safe_name(name)?).1);
+    (!studios::is_on(data_dir, studio)).then_some(studio)
+}
 
 /// One `[[DOCUMENT: …]]` block of an answer; `cut` when the answer stopped before its end.
 pub struct Written {

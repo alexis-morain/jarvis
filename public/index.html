@@ -832,11 +832,12 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
           <div class="ai-perm-body">
             <strong>Accès à l'ordinateur</strong> <span class="muted small">· facultatif</span>
-            <p class="muted small">Pour ouvrir tes applis et tes fichiers, chercher sur le web ou remplir un champ à ta place.</p>
+            <p class="muted small">Pour ouvrir tes applis et tes fichiers, ou remplir un champ à ta place.</p>
             <div id="wel-pc-box" class="wel-sound" hidden>
               <label for="wel-pc-mode" class="wel-mode-label">Ce que Nemos peut faire sans te demander</label>
               <select id="wel-pc-mode" aria-describedby="wel-pc-desc"></select>
               <p id="wel-pc-desc" class="muted small"></p>
+              <p class="muted small">Il lit sans te demander la fenêtre active, le presse-papiers et les dossiers autorisés quand ta demande en a besoin. Ce qu'il lit part à l'IA que tu utilises.</p>
             </div>
             <p id="wel-pc-msg" class="warn small" hidden></p>
           </div>
@@ -871,6 +872,7 @@
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
         <button type="button" data-sec="profil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil et mémoire</span></button>
         <button type="button" data-sec="voix"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span>Voix et raccourcis</span></button>
+        <button type="button" data-sec="studios"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg><span>Studios</span></button>
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
         <button type="button" data-sec="fournisseurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Intelligence artificielle</span></button>
         <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Usage des modèles</span></button>
@@ -986,6 +988,12 @@
       <section class="set-sec" data-sec="ia" hidden>
       <h3>Usage des modèles</h3>
       <div id="set-ai"></div>
+      </section>
+      <section class="set-sec" data-sec="studios" hidden>
+      <h3>Studios</h3>
+      <p class="muted">Ce que Nemos peut faire pour toi. Éteins ce qui ne te sert pas : il ne le proposera plus.</p>
+      <div id="studios"></div>
+      <p id="studios-msg" class="muted small" role="status"></p>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
       <h3>Mes agendas</h3>
@@ -1258,6 +1266,7 @@
   <script src="/left-panel.js"></script>
   <script src="/artefacts-ui.js"></script>
   <script src="/design-ui.js"></script>
+  <script src="/studios-ui.js"></script>
   <script src="/templates-ui.js"></script>
   <script src="/shortcuts-ui.js"></script>
   <script src="/proposal-card.js"></script>

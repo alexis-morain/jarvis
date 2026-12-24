@@ -93,6 +93,7 @@ pub mod stats;
 pub mod status;
 pub mod stt;
 pub mod stt_live;
+pub mod studios;
 pub mod summary_templates;
 pub mod task_apps;
 pub mod tools;

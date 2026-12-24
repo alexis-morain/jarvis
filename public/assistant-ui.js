@@ -109,7 +109,7 @@
       catch (_) { ta.select(); document.execCommand("copy"); }
     });
     row.append(copy);
-    if (state.windows && state.canType) {
+    if (state.windows && state.canType && (!window.Studios || window.Studios.on("pc"))) {
       const type = el("button", "btn-primary small", T("Écrire dans la fenêtre"));
       type.type = "button";
       type.addEventListener("click", () => proposeType(ta.value));
@@ -120,7 +120,7 @@
     scroll();
   }
 
-  // A refusal that points at Réglages > Contrôle de l'ordinateur gets a button that opens that section (#263).
+  // A refusal that points at Réglages > Studios > Contrôle de l'ordinateur gets a button that opens that section (#263).
   function sayError(msg) {
     const d = say("error", T(msg));
     if (!/Contrôle de l'ordinateur/.test(msg) || !window.openSetup) return d;
@@ -128,8 +128,6 @@
     b.type = "button";
     b.addEventListener("click", () => {
       window.openSetup("", "pc");
-      const nav = document.querySelector('#set-nav [data-sec="pc"]');
-      if (nav) nav.click();   // actions.js fills the section when its tab is clicked
     });
     d.append(" ", b);
     return d;

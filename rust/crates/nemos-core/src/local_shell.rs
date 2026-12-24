@@ -703,6 +703,10 @@ pub fn inside_roots(p: &str, roots: &[String]) -> bool {
     })
 }
 
+/// Turning the computer studio off stops every running command: the tests that do it, or run one, take turns.
+#[cfg(test)]
+pub(crate) static TEST_TURN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -787,6 +791,7 @@ mod tests {
 
     #[tokio::test]
     async fn runs_a_short_command() {
+        let _turn = TEST_TURN.lock().await;
         let r = run("echo bonjour", None, 20000).await;
         assert_eq!(r["code"], 0);
         assert!(r["output"].as_str().unwrap().contains("bonjour"));

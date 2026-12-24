@@ -6,8 +6,8 @@
   const ALL_TIPS = [
     { id: "import-assistants", text: "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs." },
     { id: "skills-inspiration", text: "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer." },
-    { id: "full-access", text: "Fatigué de confirmer ? Dans Réglages > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause." },
-    { id: "terminal-task", text: "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il propose d'activer le terminal et l'accès au dossier, puis va jusqu'au bout." },
+    { id: "full-access", studio: "pc", text: "Fatigué de confirmer ? Dans Réglages > Studios > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause." },
+    { id: "terminal-task", studio: "pc", text: "Demande à Nemos « trouve mes musiques et copie-les dans ce dossier » : il demande l'accès au dossier, puis va jusqu'au bout." },
     { id: "talk-ctrl-space", text: "Maintiens Ctrl + Espace, parle, puis relâche : Nemos te répond. Appuie deux fois sur Espace en tenant Ctrl pour le mode mains libres." },
     { id: "dictate-any-field", text: "Dans n'importe quel champ (Notion, mail, ou Focus et l'Assistant de Nemos), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "shared-system-speech", text: "Sur Windows et macOS, Dictée, mains libres et Assistant partagent la reconnaissance vocale du système." },
@@ -59,7 +59,7 @@
     { id: "code-github", text: "Dans l'app Code, le bouton GitHub ouvre les issues et les PR du dépôt de la session ; celle de la session est en gras." },
     { id: "code-left-sessions", text: "Dans l'app Code, choisis un dossier et un outil de code (Claude Code, Codex…) : il s'ouvre dans un vrai terminal, sans quitter Nemos, et tes sessions t'attendent dans la barre de gauche." },
     { id: "skill-keep-answer", text: "Sous une réponse de Nemos, « → Skill » la garde comme un skill réutilisable ; Réglages > Skills reprend aussi tes fichiers .md de Claude." },
-    { id: "files-tidy", text: "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Nemos montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler." },
+    { id: "files-tidy", studio: "pc", text: "Dans Réglages > Studios > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Nemos montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
     { id: "meetings-split", text: "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre." },
     { id: "meeting-recall", text: "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Nemos retrouve la bonne note de réunion et te répond." },
@@ -108,13 +108,14 @@
     { id: "ai-paid-whisper", text: "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },
     { id: "ai-provider-info", text: "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix." },
     { id: "connectors-many", text: "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte »." },
-    { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Nemos peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
-    { id: "search-inside-files", text: "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF)." },
+    { id: "computer-studio", studio: "pc", text: "Demande à Nemos d'ouvrir une appli, de télécharger ou d'imprimer un document : il te demande avant d'agir. Réglages > Studios > Contrôle de l'ordinateur." },
+    { id: "studios", text: "Réglages > Studios : recherche web, maquettes, documents, tableurs, présentations, contrôle de l'ordinateur. Éteins ce qui ne te sert pas." },
+    { id: "search-inside-files", studio: "pc", text: "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF)." },
     { id: "show-me", text: "Nemos peut te montrer où cliquer : demande « montre-moi comment créer un dossier », il entoure le bon bouton et tu cliques toi-même." },
     { id: "phone-notify", text: "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte)." },
     { id: "sphere-mood", text: "La sphère prend la couleur de l'humeur de Nemos : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »)." },
     { id: "mission", text: "En mode « Autonome », donne un objectif dans l'Assistant : Nemos agit sur la fenêtre, la relit et vérifie ; touche la souris pour mettre en pause, double Échap pour arrêter." },
-    { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Nemos ne touchera jamais, même si tu as coché « Toujours autoriser »." },
+    { id: "never-list", studio: "pc", text: "Réglages > Studios > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Nemos ne touchera jamais, même si tu as coché « Toujours autoriser »." },
     { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Nemos." },
     { id: "mcp-plugins", text: "Réglages > Connecteurs > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe." },
     { id: "ai-prompts", text: "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original." },
@@ -132,7 +133,8 @@
     { id: "note-download", text: "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression." },
     { id: "speaker-names", text: "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois." },
     { id: "meeting-consent", text: "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions." },
-    { id: "dialogue-documents", text: "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier." },
+    { id: "dialogue-files", text: "Dialogue : demande un document Word, un tableur ou une présentation, il s'ouvre à droite et tu peux le faire modifier." },
+    { id: "live-mockup", studio: "maquettes", text: "Dialogue : demande la maquette d'un écran ou d'un petit outil, elle s'affiche sous la réponse et tu peux cliquer dedans." },
     { id: "compare-models", text: "Dialogue : sous la dernière réponse, « Comparer avec… » pose la même question à un autre modèle et montre les deux réponses côte à côte. Garde celle que tu préfères." },
     { id: "plan-mode", text: "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure." },
     { id: "meeting-cites", text: "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription." },
@@ -171,7 +173,8 @@
   // random tip: never a disliked one, never one of the last ones shown (the memory covers two thirds of the list), liked ones weigh more
   function pick() {
     const v = votes();
-    const pool = TIPS.filter((t) => v[t.id] !== -1);
+    const off = (t) => t.studio && window.Studios && !window.Studios.on(t.studio);
+    const pool = TIPS.filter((t) => v[t.id] !== -1 && !off(t));
     if (!pool.length) return null;
     const recent = seen();
     let fresh = pool.filter((t) => !recent.includes(t.id));
