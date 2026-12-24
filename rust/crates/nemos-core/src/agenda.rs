@@ -1897,6 +1897,7 @@ mod tests {
             end_ms: now + 600_000,
         };
         let call = Event {
+            id: "v|s".to_owned(),
             title: "Point".to_owned(),
             link: "https://meet.example/a".to_owned(),
             ..event.clone()
