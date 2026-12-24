@@ -1369,7 +1369,10 @@ async fn answer_loop(
             {
                 now.commands.push(p);
             } else if !local && mcp::find(data_dir, &tool).is_some() {
-                if now.mcp.len() < 6 && mcp::may_run(data_dir, &tool, guarded, full).await {
+                // a plan is only written: nothing in a service changes, even with a tool always allowed
+                let held = turn.plan && mcp::writes(data_dir, &tool);
+                if now.mcp.len() < 6 && !held && mcp::may_run(data_dir, &tool, guarded, full).await
+                {
                     now.mcp.push(p);
                 } else {
                     cards.push((p, tainted));
@@ -1410,10 +1413,11 @@ async fn answer_loop(
         asked.open.retain(|x| fresh("o", x));
         asked.skills.retain(|x| fresh("s", x));
         asked.tools.retain(|x| fresh("t", x));
-        // with full access a connected tool may write: the same call is never made twice
+        // a connected tool may write without a card: the same call is never made twice
+        let key = |p: &Value| format!("{}|{}", tool_name(p), args_of(p));
+        now.mcp
+            .retain(|p| !(full || mcp::writes(data_dir, &tool_name(p))) || fresh("w", &key(p)));
         if full {
-            let key = |p: &Value| format!("{}|{}", tool_name(p), args_of(p));
-            now.mcp.retain(|p| fresh("w", &key(p)));
             now.tools.retain(|p| fresh("w", &key(p)));
         }
         let to_wear = if worn.is_none() && !asked.casquette.is_empty() {
@@ -1648,8 +1652,8 @@ async fn answer_loop(
                 }
             }
             let out = mcp::run_reads(data_dir, &now.mcp, full).await;
-            if full {
-                for o in &out {
+            for (o, p) in out.iter().zip(&now.mcp) {
+                if full || mcp::writes(data_dir, &tool_name(p)) {
                     log_tool(data_dir, &string(o.get("label")), &string(o.get("error")));
                 }
             }
@@ -1965,7 +1969,7 @@ async fn answer_loop(
     out
 }
 
-/// A connected tool run without a card (full access) is written in the activity log.
+/// A connected tool run without a card (full access, or always allowed) is written in the activity log.
 fn log_tool(data_dir: &Path, name: &str, error: &str) {
     let result = if error.is_empty() {
         "ok".to_owned()

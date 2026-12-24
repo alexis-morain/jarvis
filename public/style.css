@@ -2014,6 +2014,14 @@ button.svc-card:hover { background: var(--fond-lavande); }
 .svc-perm { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-16); padding: var(--espace-12) 0; border-bottom: 1px solid var(--line); }
 .svc-perm input { width: 18px; height: 18px; accent-color: var(--accent); }
 .svc-alert { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-12); padding: var(--espace-12) var(--espace-16); margin-bottom: var(--espace-12); border-radius: var(--arrondi-10); background: var(--fond-lavande); }
+.mcp-perm-words { display: flex; flex-direction: column; min-width: 0; }
+.mcp-levels { flex: none; display: flex; gap: var(--espace-2); padding: var(--espace-2); border-radius: var(--arrondi-bouton); background: var(--soft); }
+.mcp-level { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; padding: 0; border: none; border-radius: var(--arrondi-petit); background: none; color: var(--muted); cursor: pointer; }
+.mcp-level:hover { color: var(--deep); }
+.mcp-level[aria-pressed="true"] { background: var(--fond-surface); color: var(--texte-accent); box-shadow: var(--ombre-xs); }
+.mcp-tools { margin: 0; padding: 0; list-style: none; }
+.mcp-tools li { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-12); padding: var(--espace-8) 0; border-bottom: 1px solid var(--line); font-size: var(--taille-14); }
+.mcp-tool-words { min-width: 0; overflow-wrap: anywhere; }
 .svc-more { margin: var(--espace-12) 0; }
 .svc-more > summary { cursor: pointer; color: var(--deep); margin-bottom: var(--espace-8); }
 .svc-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espace-12); margin-top: var(--espace-20); }
