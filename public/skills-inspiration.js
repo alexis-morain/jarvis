@@ -20,11 +20,11 @@
   msg.setAttribute("role", "status");
   const ul = el("ul", "tools-list");
   block.append(el("h3", "", "Inspiration"),
-    el("p", "muted small", "Jusqu'à 50 skills tirés des dépôts GitHub les plus étoilés (les étoiles sont celles du dépôt). Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté."),
+    el("p", "muted small", "Jusqu'à 50 dépôts GitHub parmi les plus étoilés, une ligne par dépôt. Nemos ne les a pas vérifiés : lis chacun avant de l'installer. Seul son texte est gardé, aucun script n'est téléchargé ni exécuté."),
     show, msg, ul);
   host.append(block);
 
-  function row(item) {
+  function row(item, nested) {
     const li = el("li", "hi-skill");
     const head = el("div", "tool-item");
     const info = el("div", "hi-info");
@@ -36,7 +36,23 @@
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     meta.append(link, own("span", "", " · ★ " + item.stars));
-    info.append(meta);
+    // under its repository, the skill does not repeat it
+    if (item.skills || !nested) info.append(meta);
+    // a repository with several skills: its name only, the skills on a click
+    if (item.skills) {
+      const see = btn("pill-btn", "Voir les skills");
+      const inside = el("ul", "tools-list hi-inside");
+      inside.hidden = true;
+      see.setAttribute("aria-expanded", "false");
+      see.addEventListener("click", () => {
+        if (!inside.children.length) inside.append(...item.skills.map((s) => row(s, true)));
+        inside.hidden = !inside.hidden;
+        see.setAttribute("aria-expanded", String(!inside.hidden));
+      });
+      head.append(info, see);
+      li.append(head, inside);
+      return li;
+    }
     const install = btn("pill-btn", item.installed ? "Installé" : "Installer");
     install.disabled = item.installed;
     head.append(info, install);
@@ -79,7 +95,7 @@
     show.disabled = false;
     if (r.error) { msg.textContent = T(r.error); return; }
     msg.textContent = r.message ? T(r.message) : "";
-    ul.replaceChildren(...r.items.map(row));
+    ul.replaceChildren(...r.items.map((i) => row(i, false)));
     show.hidden = r.items.length > 0;
   });
 

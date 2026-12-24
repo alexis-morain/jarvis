@@ -1691,6 +1691,12 @@ html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:n
 .agents-page input.ag-icon { width: 3.2em; flex: none; text-align: center; }
 .agents-page .field-row input:not(.ag-icon) { flex: 1; min-width: 0; }
 .agents-page input.ag-icon[hidden] { display: none; }
+input.ag-icon { cursor: pointer; }
+.field-row:has(> .ag-icon) { position: relative; }
+.emoji-panel { position: absolute; inset-inline-start: 0; top: calc(100% + var(--espace-4)); z-index: 5; width: min(340px, 100%); padding: var(--espace-8); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10); box-shadow: var(--shadow); }
+.emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); max-height: 200px; overflow: auto; margin-bottom: var(--espace-4); }
+.emoji-grid button { height: 36px; font-size: var(--taille-20); line-height: 1; background: none; border: 0; border-radius: var(--arrondi-8); cursor: pointer; }
+.emoji-grid button:hover, .emoji-grid button[aria-pressed="true"] { background: var(--lav-2); }
 /* the voice list takes the width, "Écouter" stays beside it (#450) */
 .voice-row { align-items: center; }
 .voice-row .rich-select-container { flex: 1; min-width: 0; margin-top: 0; }
@@ -2352,6 +2358,7 @@ body.bubble.voice #sphere { width: 61px; height: 61px; margin: 0 auto; }
 .hi-info { min-width: 0; overflow-wrap: anywhere; }
 .hi-scroll { max-height: 40vh; overflow: auto; }
 .hi-skill { list-style: none; }
+.hi-inside { margin: var(--espace-8) 0 0; padding-inline-start: var(--espace-20); }
 .hi-preview { padding: var(--espace-8) var(--espace-12); }
 .hi-text { max-height: 16em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--taille-12); border: 1px solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8); }
 

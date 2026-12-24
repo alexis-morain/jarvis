@@ -15,9 +15,13 @@ use crate::{casquettes, frontmatter};
 
 const TOPICS: [&str; 2] = ["claude-skills", "agent-skills"];
 const WANTED: usize = 50;
-// a skill has no stars of its own: without a cap, one big collection would be the whole list
-const PER_REPO: usize = 5;
-const TREES_MAX: usize = 30;
+// one entry per repository: a few more trees than wanted, some hold no skill. GitHub allows 60 calls an hour.
+const TREES_MAX: usize = 55;
+const TREES_AT_ONCE: usize = 8;
+/// Skills listed under one repository.
+const PER_REPO: usize = 100;
+/// The shape of the kept list: another one is asked again.
+const CACHE_VERSION: u64 = 2;
 const FILE_MAX: usize = 100_000;
 const TREE_MAX: usize = 8_000_000;
 const DAY_MS: i64 = 24 * 3600 * 1000;
@@ -113,40 +117,81 @@ fn skill_paths(tree: &Value) -> Vec<String> {
         })
         .collect();
     paths.sort_by_key(|p| (p.matches('/').count(), p.clone()));
-    paths.truncate(PER_REPO);
     paths
 }
 
-/// One list entry from a skill's text, None when it has no instructions.
-fn entry(repo: &Value, path: &str, raw: &str) -> Option<Value> {
-    let (meta, body) = frontmatter::parse(raw);
-    if body.is_empty() {
-        return None;
-    }
+fn short(name: &str) -> String {
+    name.trim().chars().take(casquettes::NAME_MAX).collect()
+}
+
+/// A skill known by its path only: it bears the name of its folder.
+fn unread(repo: &Value, path: &str) -> Value {
     let full = text(repo, "full_name");
     let folder = path
         .rsplit('/')
         .nth(1)
         .unwrap_or_else(|| full.rsplit('/').next().unwrap_or(full));
-    let name = match text(&meta, "name").trim() {
-        "" => folder,
-        n => n,
-    };
-    let about = match text(&meta, "description") {
-        "" => text(repo, "description"),
-        d => d,
-    };
     let branch = encode_path(text(repo, "default_branch"));
     let path = encode_path(path);
-    Some(json!({
+    json!({
         "id": format!("{full}/{path}"),
-        "name": name.chars().take(casquettes::NAME_MAX).collect::<String>(),
-        "about": frontmatter::one_line(about, 200),
+        "name": short(folder),
+        "about": "",
         "repo": full,
         "stars": repo["stargazers_count"],
         "url": format!("https://github.com/{full}/blob/{branch}/{path}"),
         "raw": format!("https://raw.githubusercontent.com/{full}/{branch}/{path}"),
-    }))
+    })
+}
+
+/// The same with what its text says, None when it has no instructions.
+fn described(mut item: Value, raw: &str) -> Option<Value> {
+    let (meta, body) = frontmatter::parse(raw);
+    if body.is_empty() {
+        return None;
+    }
+    if !text(&meta, "name").trim().is_empty() {
+        item["name"] = json!(short(text(&meta, "name")));
+    }
+    if !text(&meta, "description").is_empty() {
+        item["about"] = json!(frontmatter::one_line(text(&meta, "description"), 200));
+    }
+    Some(item)
+}
+
+/// The one line of a repository that holds several skills: its own name, its skills under it.
+fn collection(repo: &Value, paths: &[String]) -> Value {
+    let full = text(repo, "full_name");
+    json!({
+        "id": full,
+        "name": full.rsplit('/').next().unwrap_or(full),
+        "about": frontmatter::one_line(text(repo, "description"), 200),
+        "repo": full,
+        "stars": repo["stargazers_count"],
+        "url": format!("https://github.com/{full}"),
+        "skills": paths.iter().take(PER_REPO).map(|p| unread(repo, p)).collect::<Vec<_>>(),
+    })
+}
+
+/// The line of a repository, None when it has no skill or cannot be read.
+async fn repo_entry(client: reqwest::Client, repo: Value) -> Result<Option<Value>, &'static str> {
+    let full = text(&repo, "full_name");
+    let branch = encode_path(text(&repo, "default_branch"));
+    let url = format!("https://api.github.com/repos/{full}/git/trees/{branch}?recursive=1");
+    let tree: Value = match fetch(&client, &url, TREE_MAX).await {
+        Ok(body) => serde_json::from_str(&body).unwrap_or(Value::Null),
+        Err(e) if e == LIMITED || e == OFFLINE => return Err(e),
+        // an empty or huge repository only loses its own skills
+        Err(_) => return Ok(None),
+    };
+    let paths = skill_paths(&tree);
+    let [path] = paths.as_slice() else {
+        return Ok((!paths.is_empty()).then(|| collection(&repo, &paths)));
+    };
+    let mut item = unread(&repo, path);
+    item["about"] = json!(frontmatter::one_line(text(&repo, "description"), 200));
+    let raw = fetch(&client, text(&item, "raw"), FILE_MAX).await;
+    Ok(raw.ok().and_then(|raw| described(item, &raw)))
 }
 
 /// `(entries, complete)`: a limit reached midway keeps what was found.
@@ -158,40 +203,33 @@ async fn collect() -> Result<(Vec<Value>, bool), &'static str> {
         let body = fetch(&client, &url, TREE_MAX).await?;
         searches.push(serde_json::from_str(&body).unwrap_or(Value::Null));
     }
+    let repos: Vec<Value> = repositories(&searches)
+        .into_iter()
+        .take(TREES_MAX)
+        .collect();
     let mut items = Vec::new();
-    for repo in repositories(&searches).iter().take(TREES_MAX) {
+    for some in repos.chunks(TREES_AT_ONCE) {
         if items.len() >= WANTED {
             break;
         }
-        let full = text(repo, "full_name");
-        let branch = encode_path(text(repo, "default_branch"));
-        let url = format!("https://api.github.com/repos/{full}/git/trees/{branch}?recursive=1");
-        let tree: Value = match fetch(&client, &url, TREE_MAX).await {
-            Ok(body) => serde_json::from_str(&body).unwrap_or(Value::Null),
-            Err(e) if e == LIMITED || e == OFFLINE => {
-                if items.is_empty() {
-                    return Err(e);
-                }
-                return Ok((items, false));
-            }
-            // an empty or huge repository only loses its own skills
-            Err(_) => continue,
-        };
-        let tasks: Vec<_> = skill_paths(&tree)
-            .into_iter()
-            .map(|path| {
-                let client = client.clone();
-                let url = format!(
-                    "https://raw.githubusercontent.com/{full}/{branch}/{}",
-                    encode_path(&path)
-                );
-                tokio::spawn(async move { (path, fetch(&client, &url, FILE_MAX).await) })
-            })
+        let tasks: Vec<_> = some
+            .iter()
+            .map(|repo| tokio::spawn(repo_entry(client.clone(), repo.clone())))
             .collect();
+        let mut stopped = None;
         for task in tasks {
-            if let Ok((path, Ok(raw))) = task.await {
-                items.extend(entry(repo, &path, &raw));
+            match task.await {
+                Ok(Ok(item)) => items.extend(item),
+                Ok(Err(e)) => stopped = Some(e),
+                Err(_) => {}
             }
+        }
+        if let Some(e) = stopped {
+            return if items.is_empty() {
+                Err(e)
+            } else {
+                Ok((items, false))
+            };
         }
     }
     items.truncate(WANTED);
@@ -211,6 +249,9 @@ fn view(data_dir: &Path, cache: &Value, message: &str) -> Value {
         .map(|i| {
             let mut i = i.clone();
             i["installed"] = json!(installed.contains(text(&i, "url")));
+            for s in i["skills"].as_array_mut().into_iter().flatten() {
+                s["installed"] = json!(installed.contains(text(s, "url")));
+            }
             i
         })
         .collect();
@@ -218,7 +259,10 @@ fn view(data_dir: &Path, cache: &Value, message: &str) -> Value {
 }
 
 pub async fn list(data_dir: &Path) -> Value {
-    let cache = cached(data_dir);
+    let mut cache = cached(data_dir);
+    if cache["version"] != CACHE_VERSION {
+        cache = Value::Null;
+    }
     let now = chrono::Utc::now().timestamp_millis();
     if now < cache["until"].as_i64().unwrap_or(0) {
         return view(data_dir, &cache, "");
@@ -229,7 +273,8 @@ pub async fn list(data_dir: &Path) -> Value {
     match found {
         Ok((items, complete)) if !items.is_empty() => {
             let until = now + if complete { DAY_MS } else { DAY_MS / 24 };
-            let cache = json!({ "at": now, "until": until, "items": items });
+            let cache =
+                json!({ "version": CACHE_VERSION, "at": now, "until": until, "items": items });
             let _ = std::fs::create_dir_all(data_dir);
             let _ = std::fs::write(cache_file(data_dir), cache.to_string());
             view(data_dir, &cache, "")
@@ -255,7 +300,16 @@ fn sha(s: &str) -> String {
 async fn read_skill(data_dir: &Path, id: &str) -> Result<(Value, String), &'static str> {
     let item = cached(data_dir)["items"]
         .as_array()
-        .and_then(|a| a.iter().find(|i| text(i, "id") == id).cloned())
+        .and_then(|a| {
+            a.iter()
+                .flat_map(|i| {
+                    i["skills"]
+                        .as_array()
+                        .map_or(std::slice::from_ref(i), |s| s)
+                })
+                .find(|i| text(i, "id") == id)
+                .cloned()
+        })
         .ok_or("Ce skill n'est plus dans la liste : recharge-la.")?;
     let raw = fetch(&reqwest::Client::new(), text(&item, "raw"), FILE_MAX).await?;
     Ok((item, raw))
@@ -287,7 +341,10 @@ pub async fn install(data_dir: &Path, id: &str, seen: &str) -> Value {
         Ok((_, raw)) if sha(&raw) != seen => {
             json!({ "error": "Le fichier a changé depuis que tu l'as lu : relis-le." })
         }
-        Ok((item, raw)) => store(data_dir, &item, &raw),
+        Ok((item, raw)) => match described(item, &raw) {
+            Some(item) => store(data_dir, &item, &raw),
+            None => json!({ "error": "Ce skill est vide." }),
+        },
         Err(e) => json!({ "error": e }),
     }
 }
@@ -319,10 +376,30 @@ mod tests {
     }
 
     #[test]
+    fn a_repository_with_several_skills_is_one_line_with_its_name() {
+        let data = tempfile::tempdir().unwrap();
+        let paths = [
+            "skills/a/SKILL.md".to_owned(),
+            "skills/b/SKILL.md".to_owned(),
+        ];
+        let item = collection(&repo("a/one", 5), &paths);
+        assert_eq!(item["name"], "one");
+        assert_eq!(item["about"], "Repo");
+        assert_eq!(item["skills"][1]["name"], "b");
+        casquettes::create(data.path(), &json!({ "name": "b", "consigne": "x" }));
+        casquettes::set_origin(data.path(), "b", text(&item["skills"][1], "url"));
+        let cache = json!({ "items": [item] });
+        let shown = &view(data.path(), &cache, "")["items"][0];
+        assert_eq!(shown["installed"], false);
+        assert_eq!(shown["skills"][0]["installed"], false);
+        assert_eq!(shown["skills"][1]["installed"], true);
+    }
+
+    #[test]
     fn stores_the_text_as_a_skill_with_its_origin() {
         let data = tempfile::tempdir().unwrap();
         let raw = "---\nname: pdf\ndescription: Reads PDFs\n---\nRead the file.\n";
-        let item = entry(&repo("a/one", 5), "skills/my pdf/SKILL.md", raw).unwrap();
+        let item = described(unread(&repo("a/one", 5), "skills/my pdf/SKILL.md"), raw).unwrap();
         assert_eq!(
             item["url"],
             "https://github.com/a/one/blob/main/skills/my%20pdf/SKILL.md"

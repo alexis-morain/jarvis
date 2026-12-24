@@ -686,6 +686,13 @@ fn collect(dir: &Path, only_skill_md: bool, depth: usize, files: &mut Vec<PathBu
     }
 }
 
+/// A git worktree is another copy of a project, with the same skills (`.git` is a file there, a folder in
+/// the project itself). One already deleted from the disk has nothing to read anyway.
+fn is_worktree(project: &Path) -> bool {
+    std::fs::read_to_string(project.join(".git"))
+        .is_ok_and(|t| t.replace('\\', "/").contains("/worktrees/"))
+}
+
 /// The skills Claude Code already wrote on this computer, for the import checklist.
 pub fn scan_claude() -> Value {
     let root = std::env::var_os("CLAUDE_CONFIG_DIR")
@@ -698,7 +705,12 @@ pub fn scan_claude() -> Value {
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| v.get("projects").and_then(Value::as_object).cloned())
-        .map(|o| o.keys().cloned().collect())
+        .map(|o| {
+            o.keys()
+                .filter(|p| !is_worktree(Path::new(p)))
+                .cloned()
+                .collect()
+        })
         .unwrap_or_default();
     let mut files: Vec<PathBuf> = Vec::new();
     collect(&root.join("skills"), true, 0, &mut files);
@@ -720,6 +732,8 @@ pub fn scan_claude() -> Value {
         );
     }
     let mut items: Vec<Value> = Vec::new();
+    // the same text under the same name twice (a copied project) is offered once
+    let mut seen = std::collections::HashSet::new();
     let md_re = Regex::new(r"(?i)\.(md|markdown)$").unwrap();
     let skill_dir_re = Regex::new(r"[\\/]skills[\\/]").unwrap();
     for f in &files {
@@ -753,7 +767,7 @@ pub fn scan_claude() -> Value {
             .chars()
             .take(40)
             .collect();
-        if name.is_empty() {
+        if name.is_empty() || !seen.insert((name.clone(), body.clone())) {
             continue;
         }
         let path_str = f.to_string_lossy().into_owned();
@@ -778,6 +792,16 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn a_worktree_is_told_from_a_project_and_a_submodule() {
+        let d = dir("worktree");
+        assert!(!is_worktree(&d));
+        std::fs::write(d.join(".git"), "gitdir: C:\\p\\.git\\worktrees\\a\n").unwrap();
+        assert!(is_worktree(&d));
+        std::fs::write(d.join(".git"), "gitdir: ../.git/modules/a\n").unwrap();
+        assert!(!is_worktree(&d));
     }
 
     #[test]
