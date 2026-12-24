@@ -882,6 +882,84 @@ fn parse_open_app(data_dir: &Path, raw: &str) -> (String, Value) {
 static LAST_SKILL: Mutex<Option<HashMap<String, (Value, i32)>>> = Mutex::new(None);
 const SKILL_TURNS: i32 = 6;
 
+/// What the model of the last answer was given, to give the same to another one (#740). In memory only.
+struct Replay {
+    /// The id of `turns::record`, which the page holds.
+    sent: String,
+    system: Value,
+    prompt: Vec<Value>,
+    images: Value,
+}
+static LAST_CALL: Mutex<Option<Replay>> = Mutex::new(None);
+
+const COMPARE: &str = "\n\nCOMPARAISON : ta réponse sera lue à côté de celle d'un autre modèle. Réponds directement avec ce qui t'est donné, sans aucune balise entre doubles crochets : ici, tu ne peux rien lire de plus, ni agir, ni rien retenir.";
+
+/// The answer of a comparison is only text: every tag goes, none is obeyed.
+fn without_tags(raw: &str) -> String {
+    re(r"[ \t]*\[\[\s*\p{Lu}[\p{Lu}\d ,_-]*(?::[\s\S]*?)?\]\]")
+        .replace_all(raw, "")
+        .trim()
+        .to_owned()
+}
+
+/// "Comparer avec…" (#740): the last question, with all that was read for it, asked once to another model.
+/// It never goes through the turn's loop: nothing is read, done nor remembered.
+pub async fn compare(data_dir: &Path, sent: &str, provider: &str, model: &str) -> Value {
+    let settings = read_settings(data_dir);
+    let item = settings["chains"]["chat"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|i| string(i.get("provider")) == provider && string(i.get("model")) == model)
+        .cloned();
+    let Some(item) = item else {
+        return json!({ "error": "Ce modèle n'est plus dans la liste du Dialogue." });
+    };
+    let kept = {
+        let last = LAST_CALL.lock().unwrap_or_else(|e| e.into_inner());
+        last.as_ref()
+            .filter(|r| !sent.is_empty() && r.sent == sent)
+            .map(|r| (r.system.clone(), r.prompt.clone(), r.images.clone()))
+    };
+    let Some((mut system, prompt, images)) = kept else {
+        return json!({ "error": "Cette question n'est plus en mémoire : utilise « Refaire avec… »." });
+    };
+    let mut list = vec![item];
+    if images.is_string() || images == json!(true) {
+        list = attachments::chain_for(&list, &images);
+        if list.is_empty() {
+            return json!({ "error": "Ce modèle ne lit pas ce que tu as joint." });
+        }
+    }
+    if let Some(parts) = system.as_array_mut() {
+        parts.push(json!(COMPARE));
+    }
+    let r = run_chain(
+        data_dir,
+        &settings,
+        &read_keys(data_dir),
+        &list,
+        &system,
+        &prompt,
+        &chat::ChatOpts::default(),
+        CHAIN_BUDGET_MS,
+    )
+    .await;
+    if !is(&r, "ok") {
+        return json!({ "error": r.get("error"), "errorCode": r.get("errorCode") });
+    }
+    let text = without_tags(&string(r.get("raw")));
+    if text.is_empty() {
+        return json!({ "error": "Ce modèle a voulu lire ou agir au lieu de répondre : la comparaison ne le permet pas." });
+    }
+    let via = chat::label(
+        &string(r["item"].get("provider")),
+        &string(r["item"].get("baseUrl")),
+        &string(r.get("model")),
+    );
+    json!({ "text": text, "via": via })
+}
+
 /// The agent chosen, or named by its voice keyword, or Nemos, then its answer under its own name.
 pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     let app = if crate::chain::is_app(&turn.app) {
@@ -1153,17 +1231,19 @@ async fn answer_loop(
     let mut rounds = 6;
     let mut working: Option<local_tools::Working> = None;
     let mut round = 0;
+    let mut replay: Option<Replay> = None;
     // what the calls of this question used, all rounds together (#574)
     let mut tokens = Value::Null;
     loop {
         let context = turn_context(data_dir) + &extra;
+        let prompt = with_context(&history, &context);
         let r = run_chain(
             data_dir,
             &settings,
             &keys,
             &list,
             &system,
-            &with_context(&history, &context),
+            &prompt,
             &chat::ChatOpts::default(),
             CHAIN_BUDGET_MS,
         )
@@ -1192,6 +1272,14 @@ async fn answer_loop(
             &secrets,
             &tokens,
         );
+        if app == "dialogue" && !turn.delegated {
+            replay = Some(Replay {
+                sent: sent.clone(),
+                system: system.clone(),
+                prompt,
+                images: turn.images.clone(),
+            });
+        }
         // the documents come out before any tag is read: what they contain is never an order
         let raw = desk.take(&string(r.get("raw")), tainted || !learn_from.is_empty());
         // the sphere's mood goes first: it is never spoken, saved nor copied (#523)
@@ -1744,6 +1832,9 @@ async fn answer_loop(
         }
     }
     drop(working);
+    if let Some(r) = replay {
+        *LAST_CALL.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
+    }
     if !mission_cards.is_empty() {
         local_tools::set_mission(false);
     }
@@ -1968,6 +2059,29 @@ mod tests {
         assert_eq!(r["text"], "D'accord.");
         assert!(kept(&r, "forgotten") || kept(&r, "refused"), "{r}");
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_compared_answer_is_only_text() {
+        assert_eq!(
+            without_tags(
+                "Oui. [[MEMOIRE: Il aime le thé.]] [[OUTIL: pc-commande | {\"a\": 1}]]\n[[R1, R2]]"
+            ),
+            "Oui."
+        );
+        let code = "if [[ -f a.txt ]]; then echo [1]; fi";
+        assert_eq!(without_tags(code), code);
+    }
+
+    #[tokio::test]
+    async fn compares_only_the_last_question() {
+        let d = tempfile::tempdir().unwrap();
+        let first = read_settings(d.path())["chains"]["chat"][0].clone();
+        let (provider, model) = (string(first.get("provider")), string(first.get("model")));
+        let r = compare(d.path(), "inconnu", &provider, &model).await;
+        assert!(string(r.get("error")).contains("en mémoire"), "{r}");
+        let r = compare(d.path(), "inconnu", "groq", "autre").await;
+        assert!(string(r.get("error")).contains("la liste"), "{r}");
     }
 
     #[test]
