@@ -122,6 +122,8 @@
     { id: "other-tools-skills", text: "Réglages > Réglages d'app > Code : Nemos peut lire les skills de Claude Code, Codex ou Hermes là où ils sont, sans rien copier." },
     { id: "notion-relations", text: "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux." },
     { id: "mcp-server-share", text: "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé." },
+    { id: "code-turn-undo", text: "Code : « Contexte » montre ce que la dernière demande a changé dans le dépôt, fichier par fichier, et permet de l'annuler." },
+    { id: "code-worktree", text: "Code : coche « Travailler dans une copie séparée » pour lancer deux sessions sur le même projet sans qu'elles se marchent dessus." },
     { id: "import-recording", text: "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite." },
     { id: "note-download", text: "Réunion > Télécharger : la note en Markdown, en sous-titres SRT ou WebVTT avec le nom de chaque locuteur, ou en PDF par la fenêtre d'impression." },
     { id: "speaker-names", text: "Dans la transcription d'une réunion, clique sur un nom comme « Les autres » pour mettre le vrai nom, partout dans la note, la synthèse et les envois." },

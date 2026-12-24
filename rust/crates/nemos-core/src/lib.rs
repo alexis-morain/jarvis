@@ -19,6 +19,7 @@ pub mod clarify;
 pub mod claude_agent;
 pub mod claude_agents;
 pub mod code_chat;
+pub mod code_git;
 pub mod code_sessions;
 pub mod code_side;
 pub mod code_terminal;

@@ -1824,6 +1824,7 @@ html[data-view="code"]:has(.code-detail:not([hidden])) .tip-banner { display: no
 .code-more { position: relative; }
 .code-more summary { list-style: none; cursor: pointer; }
 .code-more summary::-webkit-details-marker { display: none; }
+.code-opinions { display: contents; }
 .code-more-list { position: absolute; inset-inline-end: 0; top: calc(100% + var(--espace-4)); z-index: 4; min-width: 240px; display: flex; flex-direction: column; padding: var(--espace-4); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10); box-shadow: 0 6px 16px var(--couleur-violet-500-ombre); }
 .code-more-list button { font: inherit; font-size: var(--taille-14); text-align: start; color: var(--ink); background: none; border: 0; border-radius: var(--arrondi-8); padding: var(--espace-8); cursor: pointer; }
 .code-more-list button:hover, .code-more-list button:focus-visible { background: var(--lav-2); }

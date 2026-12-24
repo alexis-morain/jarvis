@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use serde_json::{json, Value};
 
-use crate::{chat::SpawnSpec, code_sessions};
+use crate::{chat::SpawnSpec, code_git, code_sessions};
 
 /// The end of the display, kept to come back to a session.
 pub const MAX_BUFFER: usize = 2 * 1024 * 1024;
@@ -286,7 +286,9 @@ pub fn open(
                 code_sessions::poll(&ctx, &mut m)
             };
             if let Some(s) = signal {
-                apply(&poll_term, &id, &s);
+                if apply(&poll_term, &id, &s) {
+                    begin_turn(&id);
+                }
             }
         });
     }
@@ -375,16 +377,22 @@ fn live_sids(exclude: &str) -> Vec<String> {
     })
 }
 
-/// Applies what a harness says of itself: `{ state, sid, title }`. Nothing here ever answers for the user.
-fn apply(term: &Term, id: &str, s: &Value) {
-    let (sid, title, state, patch) = {
+/// Applies what a harness says of itself: `{ state, sid, title, turn }`. Nothing here ever answers for the user.
+/// True when a new request of the user begins.
+fn apply(term: &Term, id: &str, s: &Value) -> bool {
+    let (sid, title, state, patch, began) = {
         let Ok(mut g) = term.lock() else {
-            return;
+            return false;
         };
         if g.ended {
-            return;
+            return false;
         }
         let new_state = s.get("state").and_then(Value::as_str).unwrap_or("");
+        // Claude Code tells it; for the others, work that starts without a question having been answered
+        let began = match s.get("turn").and_then(Value::as_bool) {
+            Some(turn) => turn,
+            None => new_state == "running" && !matches!(g.state.as_str(), "running" | "waiting"),
+        };
         let state = if !new_state.is_empty() && new_state != g.state {
             g.state = new_state.to_owned();
             new_state.to_owned()
@@ -407,10 +415,10 @@ fn apply(term: &Term, id: &str, s: &Value) {
         if !title.is_empty() {
             g.title = title.clone();
         }
-        (sid, title, state, g.watch.patch.clone())
+        (sid, title, state, g.watch.patch.clone(), began)
     };
     let Some(patch) = patch else {
-        return;
+        return false;
     };
     if !state.is_empty() {
         patch(
@@ -424,12 +432,31 @@ fn apply(term: &Term, id: &str, s: &Value) {
     if !title.is_empty() {
         patch(id, json!({ "title": title }));
     }
+    began
+}
+
+/// Keeps the state of the folder at the start of a request, to show its changes and undo them (#738).
+/// Reads the whole folder: never on a thread that serves the page.
+pub fn begin_turn(id: &str) {
+    let Some((cwd, patch)) = get(id).and_then(|t| {
+        let g = t.lock().ok()?;
+        Some((g.watch.cwd.clone(), g.watch.patch.clone()?))
+    }) else {
+        return;
+    };
+    let tree = code_git::root_of(std::path::Path::new(&cwd))
+        .and_then(|root| code_git::snapshot(&root).ok())
+        .unwrap_or_default();
+    patch(id, json!({ "turn": tree, "redo": "" }));
 }
 
 /// A signal that did not come from the terminal's own reader (an OpenCode event, a hook).
 pub fn signal(id: &str, s: &Value) {
     if let Some(term) = get(id) {
-        apply(&term, id, s);
+        if apply(&term, id, s) {
+            let id = id.to_owned();
+            std::thread::spawn(move || begin_turn(&id));
+        }
     }
 }
 
@@ -439,7 +466,8 @@ pub fn state_of_live(id: &str) -> String {
 }
 
 /// Called by the hooks of a harness: the token says which terminal it runs in. Returns whether it
-/// was accepted (the answer itself is always empty, which decides nothing for the harness).
+/// was accepted (the answer itself is always empty, which decides nothing for the harness). It may block for
+/// a moment: Claude Code waits for the answer, so its first change comes after the state that is kept.
 pub fn hook(token: &str, name: &str, body: &Value) -> bool {
     let id = {
         let t = by_token().lock().unwrap_or_else(|e| e.into_inner());
@@ -456,7 +484,9 @@ pub fn hook(token: &str, name: &str, body: &Value) -> bool {
         .map(|g| (g.driver.clone(), g.state.clone()))
         .unwrap_or_default();
     if let Some(s) = code_sessions::hook(&driver, name, body, &state) {
-        apply(&term, &id, &s);
+        if apply(&term, &id, &s) {
+            begin_turn(&id);
+        }
     }
     true
 }
