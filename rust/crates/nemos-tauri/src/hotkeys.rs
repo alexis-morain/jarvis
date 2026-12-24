@@ -107,6 +107,8 @@ enum Kind {
     Dialog,
     HandsFree,
     DialogFree,
+    /// The text selected in the app in front goes to the Assistant (#739).
+    Selection,
 }
 use Kind::*;
 
@@ -141,6 +143,7 @@ impl Machine {
             (Dialog, "dialog"),
             (HandsFree, "handsfree"),
             (DialogFree, "dialogfree"),
+            (Selection, "selection"),
         ]
         .into_iter()
         .filter_map(|(k, f)| Some((k, Shortcut::parse(cfg.get(f)?.as_str()?)?)))
@@ -226,8 +229,12 @@ impl Machine {
             .map(|s| s.keys.clone());
         if let Some(keys) = keys {
             let same = |k: Kind| Some((k, self.get(k).filter(|s| s.keys == keys)?.clone()));
-            let free = same(HandsFree).or_else(|| same(DialogFree));
-            if free.is_some() || matches!(pressed, Some(Talk | Dialog)) {
+            let free = same(HandsFree)
+                .or_else(|| same(DialogFree))
+                .or_else(|| same(Selection));
+            // a request about a text says nothing to hands-free listening
+            let listens = free.as_ref().is_some_and(|(k, _)| *k != Selection);
+            if listens || matches!(pressed, Some(Talk | Dialog)) {
                 fx.push(Fx::Tap);
             }
             match free {
@@ -413,6 +420,7 @@ fn run(app: &AppHandle, fx: Fx) {
             turns::broadcast("handsfree-on");
             ui::show_main(app);
         }
+        Fx::Free(Selection) => screen::grab_selection(app),
         Fx::Free(_) => match place(app) {
             Place::App(h) => {
                 aim(Some(h));
@@ -653,6 +661,19 @@ mod tests {
         }
         m.press(0x20, t + 2000 * MS, false, false);
         assert_eq!(m.tick(t + 2300 * MS), [Fx::Hold(Talk)]);
+    }
+
+    #[test]
+    fn the_selection_shortcut_acts_once_and_stops_nothing() {
+        let cfg = json!({ "talk": "Ctrl+Win", "selection": "Shift+Win+E" });
+        let (mut m, t) = (Machine::new(&cfg), Instant::now());
+        m.press(SHIFT, t, false, false);
+        m.press(WIN, t, false, false);
+        assert_eq!(m.press(0x45, t, false, false), [Fx::Mask]);
+        assert!(m.tick(t + 900 * MS).is_empty());
+        assert_eq!(m.release(0x45, t + 900 * MS, false), [Fx::Free(Selection)]);
+        assert!(m.release(WIN, t + 910 * MS, false).is_empty());
+        assert!(m.release(SHIFT, t + 920 * MS, false).is_empty());
     }
 
     #[test]

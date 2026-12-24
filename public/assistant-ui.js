@@ -48,8 +48,15 @@
   // an example fills the field, the user sends it
   for (const b of document.querySelectorAll("#asst-empty button")) b.addEventListener("click", () => { $("asst-input").value = b.textContent; $("asst-input").dispatchEvent(new Event("input")); $("asst-input").focus(); });
 
+  // the text selected in another app (#739): a ready request leaves at once, the text is already on screen
+  for (const b of document.querySelectorAll("#asst-sel button")) b.addEventListener("click", () => { if (!busy) ask(T(b.dataset.ask)); });
+
   function showState(s) {
     state = s || { ready: false };
+    const selected = !!state.ready && !state.error && state.selection;
+    $("asst-sel").hidden = !selected;
+    $("asst-sel-text").textContent = selected || "";
+    for (const e of document.querySelectorAll("#asst-empty button, #asst-empty small")) e.hidden = !!selected;
     $("asst-shot").hidden = !!state.windows;
     if (state.error) {
       $("asst-ctx").hidden = false;
@@ -59,7 +66,7 @@
       return;
     }
     $("asst-ctx").hidden = !state.ready && !!state.windows;   // on Mac and Linux it holds the capture button
-    $("asst-hint").textContent = T(state.ready ? "Pose ta question sur cette fenêtre." : state.windows ? "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer." : "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.");
+    $("asst-hint").textContent = T(selected ? "Choisis une demande, ou écris ta question. Rien n'est encore parti vers l'IA." : state.ready ? "Pose ta question sur cette fenêtre." : state.windows ? "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer." : "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.");
     if (!state.ready) {
       $("asst-title").textContent = $("asst-meta").textContent = "";
       $("asst-thumb").hidden = true;
@@ -67,7 +74,7 @@
     }
     $("asst-title").textContent = state.title || state.app || T("Fenêtre");
     const bits = [];
-    if (state.textChars) bits.push(T("texte complet") + " : " + state.textChars.toLocaleString(window.LOCALE) + " " + T("caractères") + (state.truncated ? " (" + T("coupé") + ")" : ""));
+    if (state.textChars) bits.push(T(selected ? "texte sélectionné" : "texte complet") + " : " + state.textChars.toLocaleString(window.LOCALE) + " " + T("caractères") + (state.truncated ? " (" + T("coupé") + ")" : ""));
     if (state.frames) bits.push(state.frames + " " + T("écrans en défilant"));
     if (!bits.length) bits.push(T("capture de la partie visible"));
     $("asst-meta").textContent = bits.join(" · ");
@@ -80,7 +87,7 @@
     try { s = await (await fetch("/api/assistant/state", { headers: { "X-Nemos": "1" } })).json(); } catch (_) { return; }
     // a new capture starts a new conversation
     if (s.ready && s.at !== at) {
-      if (at) { log.innerHTML = ""; history = []; session = newSession(); hideCard(); note(T("Nouvelle fenêtre capturée.")); }
+      if (at) { log.innerHTML = ""; history = []; session = newSession(); hideCard(); note(T(s.selection ? "Nouveau texte sélectionné." : "Nouvelle fenêtre capturée.")); }
       at = s.at;
     }
     showState(s);
@@ -198,7 +205,7 @@
     busy = true;
     const mine = say("user", text);
     history.push({ role: "user", text });
-    const wait = note(T("Je regarde ta fenêtre…"));
+    const wait = note(T(state.selection ? "Je lis ton texte…" : "Je regarde ta fenêtre…"));
     const turn = window.TurnUI.listen((step) => { wait.textContent = T(step); });   // each step as it starts (#520)
     let r;
     // a mission (#529) may take up to 2 minutes of actions plus the model's answers: wait longer than the Dialogue

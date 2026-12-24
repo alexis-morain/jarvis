@@ -10,7 +10,7 @@ use image::RgbImage;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::core::{w, Interface, BOOL, HSTRING, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{CloseHandle, HGLOBAL, HWND, LPARAM, POINT};
+use windows::Win32::Foundation::{CloseHandle, HGLOBAL, HWND, LPARAM, POINT, WPARAM};
 pub use windows::Win32::Foundation::{HWND as Win, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::Graphics::Gdi::{
@@ -817,10 +817,66 @@ impl Ui {
         Ok(read_text(app, &self.0, &root).0)
     }
 
+    /// The text selected where the user is: in their field, else in the page around it.
+    pub fn selection(&self) -> Option<String> {
+        unsafe {
+            let walker = self.0.ControlViewWalker().ok()?;
+            let mut el = self.0.GetFocusedElement().ok()?;
+            for _ in 0..25 {
+                if is_password(&el) {
+                    return None;
+                }
+                if let Some(t) = selected(&el).filter(|t| !t.trim().is_empty()) {
+                    return Some(t);
+                }
+                el = walker.GetParentElement(&el).ok()?;
+            }
+            None
+        }
+    }
+
     /// The text cursor of the focused field of that program.
     pub fn caret(&self, h: HWND) -> Option<RECT> {
         unsafe { query(&self.0, pid(h)) }
     }
+}
+
+unsafe fn selected(el: &IUIAutomationElement) -> Option<String> {
+    let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId) else {
+        return old_field(el.CurrentNativeWindowHandle().ok()?);
+    };
+    let ranges = p.GetSelection().ok()?;
+    let parts = (0..ranges.Length().ok()?.min(100))
+        .filter_map(|i| ranges.GetElement(i).ok()?.GetText(TEXT_MAX as i32 + 1).ok())
+        .map(|t| t.to_string())
+        .collect::<Vec<_>>();
+    Some(parts.join("\n"))
+}
+
+/// The oldest text fields of Windows only give their selection by their own messages.
+unsafe fn old_field(h: HWND) -> Option<String> {
+    const GET_SELECTION: u32 = 0x00B0;
+    if h.is_invalid() || !class(h).to_lowercase().contains("edit") {
+        return None;
+    }
+    let ask = |msg, w, l| {
+        let mut out = 0usize;
+        let answer = Some(&mut out as *mut usize);
+        let sent = SendMessageTimeoutW(h, msg, w, l, SMTO_ABORTIFHUNG, 500, answer);
+        (sent.0 != 0).then_some(out)
+    };
+    let (mut from, mut to) = (0u32, 0u32);
+    let at = |n: &mut u32| n as *mut u32 as usize;
+    let (w, l) = (WPARAM(at(&mut from)), LPARAM(at(&mut to) as isize));
+    ask(GET_SELECTION, w, l)?;
+    if from >= to {
+        return None;
+    }
+    let size = ask(WM_GETTEXTLENGTH, WPARAM(0), LPARAM(0))?.min(4_000_000) + 1;
+    let mut all = vec![0u16; size];
+    let read = ask(WM_GETTEXT, WPARAM(size), LPARAM(all.as_mut_ptr() as isize))?;
+    let text = all.get(from as usize..(to as usize).min(read))?;
+    Some(String::from_utf16_lossy(text))
 }
 
 /// The value of a field, and whether it is read-only.
@@ -1221,6 +1277,51 @@ mod tests {
         assert_eq!(call_among(&[12, 21], &all, 10).as_deref(), Some("Teams"));
         assert_eq!(call_among(&[30], &all, 10).as_deref(), Some("Zoom"));
         assert_eq!(call_among(&[99], &all, 10), None);
+    }
+
+    /// A text field of Windows, never shown, which answers on its own thread.
+    fn field(text: PCWSTR, style: i32, from: usize, to: isize) -> HWND {
+        const SET_SELECTION: u32 = 0x00B1;
+        let (tx, rx) = std::sync::mpsc::channel();
+        let text = text.0 as usize;
+        std::thread::spawn(move || unsafe {
+            let h = CreateWindowExW(
+                WINDOW_EX_STYLE(0),
+                w!("EDIT"),
+                PCWSTR(text as *const u16),
+                WINDOW_STYLE(WS_POPUP.0 | style as u32),
+                0,
+                0,
+                300,
+                60,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
+            SendMessageW(h, SET_SELECTION, Some(WPARAM(from)), Some(LPARAM(to)));
+            tx.send(id(h)).unwrap();
+            let mut msg = MSG::default();
+            while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+                let _ = TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+        });
+        from_id(rx.recv().unwrap())
+    }
+
+    #[test]
+    fn only_the_selected_text_is_read_and_a_password_is_known() {
+        let ui = Ui::new().unwrap();
+        let read = |h| unsafe {
+            let el = ui.0.ElementFromHandle(h).unwrap();
+            (is_password(&el), selected(&el).unwrap_or_default())
+        };
+        let text = w!("Bonjour Léa, à jeudi");
+        assert_eq!(read(field(text, 0, 8, 11)), (false, "Léa".to_owned()));
+        assert_eq!(read(field(text, 0, 3, 3)).1, "");
+        assert!(read(field(w!("secret"), ES_PASSWORD, 0, 6)).0);
     }
 
     #[test]

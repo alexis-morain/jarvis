@@ -36,6 +36,11 @@
     .asst-bar .rich-box:focus, .asst-draft textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
     .asst-bar .icon-btn { width: 40px; height: 40px; flex: none; }
     .asst-bar .icon-btn.on { border-color: var(--accent); color: var(--accent); }
+    /* the text selected in another app (#739), whole, before anything is sent */
+    .asst-sel { display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-12) var(--espace-16); border-bottom: var(--trait-1) solid var(--line); background: var(--fond-surface); }
+    .asst-sel[hidden] { display: none; }
+    .asst-sel blockquote { margin: 0; max-height: 140px; overflow-y: auto; padding-left: var(--espace-12); border-left: var(--trait-1) solid var(--accent); font-size: var(--taille-14); line-height: 1.5; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .asst-sel .row { display: flex; gap: var(--espace-8); flex-wrap: wrap; }
     /* nothing asked yet (#554): what to do, in the middle, instead of a blank */
     .asst-log:empty { flex: none; padding: 0; }
     .asst-log:not(:empty) + .asst-empty { display: none; }
@@ -73,6 +78,15 @@
       <span id="asst-meta"></span>
     </div>
     <button type="button" id="asst-shot" class="btn-ghost" hidden>Capturer l'écran</button>
+  </section>
+  <section class="asst-sel" id="asst-sel" hidden>
+    <blockquote id="asst-sel-text" tabindex="0" aria-label="Texte sélectionné" data-noi18n></blockquote>
+    <div class="row">
+      <button type="button" class="pill-btn" data-ask="Corrige l'orthographe et la grammaire de ce texte.">Corriger</button>
+      <button type="button" class="pill-btn" data-ask="Traduis ce texte dans ma langue, ou en anglais s'il y est déjà.">Traduire</button>
+      <button type="button" class="pill-btn" data-ask="Résume ce texte en quelques points.">Résumer</button>
+      <button type="button" class="pill-btn" data-ask="Explique-moi ce texte simplement.">Expliquer</button>
+    </div>
   </section>
   <div id="asst-log" class="asst-log" aria-live="polite"></div>
   <div id="asst-empty" class="asst-empty">

@@ -746,6 +746,8 @@ const FOCUSED: u32 = 12;
 const SENSITIVE: u32 = 24;
 const SHOWING: u32 = 25;
 const READ_ONLY: u32 = 43;
+// AtspiRole
+const PASSWORD: u32 = 40;
 
 /// A control, by its address on the accessibility bus.
 #[derive(Clone, PartialEq)]
@@ -976,7 +978,7 @@ pub fn look(el: &El) -> Option<Look> {
     Some(Look {
         kind: kind_of(role, editable),
         enabled: on(s, ENABLED) || on(s, SENSITIVE),
-        password: role == 40,
+        password: role == PASSWORD,
         read_only: !editable,
     })
 }
@@ -1094,6 +1096,41 @@ pub fn click(el: &El) -> Option<Result<(), String>> {
     } else {
         Err("AT-SPI".into())
     })
+}
+
+/// The text selected in an element and in those inside it: a page holds one selection per paragraph.
+/// Not the mouse selection of X11, which may still be the one of another app.
+pub fn selection(el: &El) -> Option<String> {
+    let until = Instant::now() + Duration::from_secs(2);
+    let (mut out, mut left) = (String::new(), 2000);
+    let mut todo = vec![el.clone()];
+    while let Some(el) = todo.pop() {
+        left -= 1;
+        if left == 0 || Instant::now() > until || out.len() > crate::screen::TEXT_MAX * 4 {
+            break;
+        }
+        if role(&el) == PASSWORD {
+            continue;
+        }
+        let count = call(&el, TEXT, "GetNSelections", None);
+        let count: i32 = count.and_then(|v| v.child_value(0).get()).unwrap_or(0);
+        for i in 0..count.clamp(0, 100) {
+            let range = call(&el, TEXT, "GetSelection", Some((i,).to_variant()));
+            let Some((from, to)) = range.and_then(|v| v.get::<(i32, i32)>()) else {
+                continue;
+            };
+            let text = call(&el, TEXT, "GetText", Some((from, to).to_variant()));
+            let text = text.and_then(|v| v.child_value(0).str().map(str::to_owned));
+            // the embedded objects of a text are elements of their own
+            let text = text.unwrap_or_default().replace('\u{fffc}', "");
+            if !text.trim().is_empty() {
+                out += &text;
+                out.push('\n');
+            }
+        }
+        todo.extend(children(&el).into_iter().rev());
+    }
+    Some(out.trim_end().to_owned())
 }
 
 /// X11 knows no text cursor: it comes from the app's controls.

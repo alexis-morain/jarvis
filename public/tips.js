@@ -29,6 +29,7 @@
     { id: "design-window", text: "Barre de gauche, onglet Agents, Design : règle tes couleurs, tes textes, ton logo, tes boutons et tes cartes. Nemos les suit dans ses documents et ses maquettes." },
     { id: "agents-foot", text: "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et ton design." },
     { id: "skills-settings", text: "Un skill est une expertise que Nemos prend au besoin : crée les tiens dans Réglages > Skills." },
+    { id: "assistant-selection", text: "Sélectionne un texte dans une autre appli, puis fais le raccourci « Demander sur le texte sélectionné » (Réglages > Voix et raccourcis) : l'Assistant le corrige, le traduit, le résume ou l'explique." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },
     { id: "clarify-question", text: "Quand ta demande est ambiguë, Nemos te pose une question avec des réponses à cliquer, plutôt que de deviner." },
     { id: "mcp-connect", text: "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher." },

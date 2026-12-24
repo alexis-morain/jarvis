@@ -6,12 +6,13 @@
   const box = $("shortcuts-box");
   if (!box) return;
 
-  // The four shortcuts (#625), named as in the first-launch guide. The Assistant's Alt + Windows is gone: Ctrl + click on the sphere opens it.
+  // The shortcuts (#625), named as in the first-launch guide. The Assistant's Alt + Windows is gone: Ctrl + click on the sphere opens it.
   const ROWS = [
     { field: "dialog", name: "Parler à Nemos", desc: "Maintiens les touches, parle, relâche : le Dialogue s'ouvre et Nemos te répond.", canBeOff: true },
     { field: "dialogfree", name: "Parler à Nemos en mode mains libres", desc: "Le Dialogue s'ouvre et Nemos t'écoute sans que tu tiennes les touches. Un simple appui l'arrête.", canBeOff: true },
     { field: "talk", name: "Dictée", desc: "Maintiens les touches et parle : le texte s'écrit dans le champ où tu es, dans une autre appli comme dans Nemos (Focus, Assistant, Dialogue, note)." },
     { field: "handsfree", name: "Dictée en mode mains libres", desc: "Dicte en continu dans le champ où tu es, sans tenir les touches. Un simple appui l'arrête.", canBeOff: true },
+    { field: "selection", name: "Demander sur le texte sélectionné", desc: "Sélectionne un texte dans une autre appli, puis appuie : l'Assistant te le montre, et tu choisis de le corriger, le traduire, le résumer ou l'expliquer. Rien ne part vers l'IA avant ton choix.", canBeOff: true, outside: true },
   ];
   // Wayland keeps the keys of the other apps to itself: they work in Nemos's window only (#177).
   const IN_NEMOS = {
@@ -29,6 +30,7 @@
     box.innerHTML = "";
     const inside = state.available === false;
     for (const r of ROWS) {
+      if (inside && r.outside) continue;   // it reads another app: nothing to do in Nemos's window
       const row = document.createElement("div");
       row.style.cssText = "margin: 10px 0";
       const head = document.createElement("div");

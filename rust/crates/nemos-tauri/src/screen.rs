@@ -205,6 +205,94 @@ fn grab(app: &AppHandle, then: fn(&AppHandle)) {
     });
 }
 
+/// The text selected in the app in front (#739), read when its shortcut is pressed and at no other time.
+/// The Assistant shows it, and nothing leaves the computer until the user asks something.
+pub fn grab_selection(app: &AppHandle) {
+    if GRABBING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    // never the last window used: only what the user has in front of them
+    let target = win::app_window(win::foreground()).map(win::id);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let grabbing = Grabbing;
+        let (tx, rx) = std::sync::mpsc::channel();
+        let reader = app.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(read_selection(&reader, target.map(win::from_id)));
+        });
+        let read = rx.recv_timeout(TEXT_WAIT).unwrap_or_else(|_| {
+            json!({ "error": ui::l(&app,
+                "Cette application met trop de temps à donner le texte sélectionné.",
+                "This app takes too long to give the selected text.") })
+        });
+        let failed = read.get("error").is_some();
+        crate::hotkeys::post(&app, "/api/assistant/context", &read);
+        ui::log(
+            &app,
+            if failed {
+                "Assistant : texte sélectionné non lu"
+            } else {
+                "Assistant : texte sélectionné lu"
+            },
+        );
+        drop(grabbing);
+        ui::open_assistant(&app);
+    });
+}
+
+fn read_selection(app: &AppHandle, target: Option<Win>) -> Value {
+    let fail = |fr: &str, en: &str| json!({ "error": ui::l(app, fr, en) });
+    let Some(h) = target.filter(|h| win::exists(*h)) else {
+        return fail(
+            "Sélectionne d'abord du texte dans une autre application, puis refais le raccourci.",
+            "Select some text in another app first, then press the shortcut again.",
+        );
+    };
+    if let Some(e) = blocked(app, h) {
+        return json!({ "error": e });
+    }
+    if let Err((fr, en)) = win::prepare(false) {
+        return fail(fr, en);
+    }
+    let ui = match win::Ui::new() {
+        Ok(ui) => ui,
+        Err(e) => return json!({ "error": e }),
+    };
+    let mut password = false;
+    // a browser only describes its page once asked: the first answers may be empty
+    for wait in [0, 250, 500] {
+        std::thread::sleep(Duration::from_millis(wait));
+        if win::foreground() != h {
+            break;
+        }
+        password = ui.password_focused();
+        if password {
+            continue;
+        }
+        let Some(text) = ui.selection() else { continue };
+        // the user went elsewhere meanwhile: this may be the text of another window
+        if win::foreground() != h {
+            break;
+        }
+        return json!({
+            "selection": true, "hwnd": win::id(h).to_string(), "title": win::title(h), "app": win::process(h),
+            "text": text.chars().take(TEXT_MAX).collect::<String>(),
+            "truncated": text.chars().count() > TEXT_MAX,
+        });
+    }
+    if password {
+        return fail(
+            "Refusé : c'est un champ de mot de passe, ou cette application ne dit pas dans quel champ tu es.",
+            "Refused: this is a password field, or this app doesn't say which field you are in.",
+        );
+    }
+    fail(
+        "Aucun texte sélectionné, ou cette application ne le laisse pas lire. Tu peux le coller ici, ou faire Ctrl + clic sur la petite sphère pour montrer toute la fenêtre.",
+        "No text is selected, or this app doesn't let it be read. You can paste it here, or Ctrl + click the small sphere to show the whole window.",
+    )
+}
+
 fn read_window(app: &AppHandle, target: Option<Win>) -> Value {
     let fail = |fr: &str, en: &str| json!({ "error": ui::l(app, fr, en) });
     let Some(h) = target.filter(|h| win::exists(*h)) else {

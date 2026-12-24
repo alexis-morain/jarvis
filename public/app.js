@@ -136,11 +136,11 @@ const helpEl = $("hotkey-help");
 // The how-to lives in the "?" bubble next to the sphere (#408): the live hint, then the current shortcuts;
 // #status keeps only the live states. No permanent note under the composer any more (#154, #343, #408).
 function setHelp(text) { helpEl.querySelector(".orb-help-now").textContent = text; }
-const HELP_ROWS = [["dialog", "Parler à Nemos"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"]];
+const HELP_ROWS = [["dialog", "Parler à Nemos"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"], ["selection", "Texte sélectionné"]];
 const HELP_KEY_NAMES = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
 async function renderHelpKeys() {
   let keys = { dialog: "Ctrl+Space", dialogfree: "Ctrl+Space+Space", talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win" };
-  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = r.shortcuts; } catch (_) {}
+  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = { ...r.shortcuts, ...(r.available === false && { selection: "" }) }; } catch (_) {}
   const list = helpEl.querySelector(".orb-help-keys");
   list.replaceChildren();
   for (const [field, name] of HELP_ROWS) {
