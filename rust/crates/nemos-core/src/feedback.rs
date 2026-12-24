@@ -293,7 +293,7 @@ mod tests {
     #[test]
     fn a_report_carries_the_conversation_without_keys() {
         let keys = HashMap::from([("GEMINI".to_owned(), "ma-cle-secrete".to_owned())]);
-        let talk = "Moi : ma-cle-secrete\nToken: abcdef123\nsk-abcdefghijklmnopqrstu\nle token est long, claude-sonnet-4-5-20250929";
+        let talk = "Moi : ma-cle-secrete\nToken: abcdef123\nsk-abcdefghijklmnopq\nle token est long, claude-sonnet-4-5-20250929";
         let input = json!({ "type": "signalement", "app": "Dialogue", "message": "raté", "conversation": talk });
         let out = Feedback::new().prepare(&input, "1.2.3", 1, &keys).unwrap();
         assert_eq!(out["objet"], "Nemos · Signalement · Dialogue · v1.2.3");
