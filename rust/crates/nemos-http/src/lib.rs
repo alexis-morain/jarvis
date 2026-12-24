@@ -4778,6 +4778,20 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
+        // whether that server also lends the skills
+        if path == "/api/mcp/skills" {
+            if method != Method::POST {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let on = b.get("enabled") == Some(&Value::Bool(true));
+            return match mcp_server::set_skills(&paths.data_dir, on) {
+                Ok(()) => json_response(&json!({ "enabled": on })),
+                Err(e) => json_status(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e })),
+            };
+        }
         // the HTTP transport of that server: its switch and its token
         if path == "/api/mcp/http" || path.starts_with("/api/mcp/http/") {
             if method != Method::POST {

@@ -13,12 +13,14 @@ use crate::history_search::{self, Query};
 use crate::js::{string, truncate_chars};
 use crate::keys::{read_keys, save_key};
 use crate::meeting_context::{self, fence};
-use crate::{activity, meetings, speakers, summary_templates};
+use crate::{activity, casquettes, meetings, skills_store, speakers, summary_templates};
 
 /// In MES_CLES.txt, both of them: the token is a secret like the others (left out of a backup without
 /// keys, masked in the journals), and the switch cannot be flipped by PUT /api/settings.
 const HTTP_ON: &str = "NEMOS_MCP_HTTP";
 const HTTP_TOKEN: &str = "NEMOS_MCP_TOKEN";
+/// The skills are only lent once ticked: the apps already plugged in were allowed to read the meetings.
+const SKILLS_ON: &str = "NEMOS_MCP_SKILLS";
 /// Stands for the token in what the page shows.
 const TOKEN_PLACEHOLDER: &str = "JETON";
 
@@ -95,7 +97,10 @@ impl Server {
         Some(match method {
             "initialize" => ok(id, self.initialize(&params)),
             "ping" => ok(id, json!({})),
-            "tools/list" => ok(id, json!({ "tools": tools() })),
+            "tools/list" => ok(
+                id,
+                json!({ "tools": tools(skills_enabled(&self.data_dir)) }),
+            ),
             "tools/call" => self.call(id, &params),
             _ => error(id, -32601, "Method not found"),
         })
@@ -109,11 +114,16 @@ impl Server {
         } else {
             VERSIONS[VERSIONS.len() - 1].to_owned()
         };
+        let skills = if skills_enabled(&self.data_dir) {
+            " Ses skills (consignes réutilisables) aussi : list_skills, puis get_skill quand l'un d'eux correspond à la demande."
+        } else {
+            ""
+        };
         json!({
             "protocolVersion": version,
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "nemos", "title": "Nemos", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": format!("Les réunions enregistrées avec Nemos (notes, synthèses, transcriptions), en lecture seule. Cherche avec search_meetings ou list_meetings, puis lis une réunion avec get_meeting. {NOTICE}"),
+            "instructions": format!("Les réunions enregistrées avec Nemos (notes, synthèses, transcriptions), en lecture seule. Cherche avec search_meetings ou list_meetings, puis lis une réunion avec get_meeting.{skills} {NOTICE}"),
         })
     }
 
@@ -128,6 +138,8 @@ impl Server {
             "search_meetings" => search_meetings(d, &args),
             "list_tasks" => list_tasks(d, &args),
             "list_templates" => list_templates(d),
+            "list_skills" if skills_enabled(d) => list_skills(d),
+            "get_skill" if skills_enabled(d) => get_skill(d, &args),
             _ => return error(id, -32602, "Unknown tool"),
         };
         let target = match &out {
@@ -202,6 +214,18 @@ pub fn set_http(data_dir: &Path, on: bool) -> Result<(), String> {
         .ok_or_else(|| "Nemos ne peut pas enregistrer ce réglage.".to_owned())
 }
 
+pub fn skills_enabled(data_dir: &Path) -> bool {
+    read_keys(data_dir).get(SKILLS_ON).is_some_and(|v| v == "1")
+}
+
+/// Lends the skills to the other apps, or stops. They see the change at their next start.
+pub fn set_skills(data_dir: &Path, on: bool) -> Result<(), String> {
+    save_key(data_dir, SKILLS_ON, if on { "1" } else { "0" });
+    (skills_enabled(data_dir) == on)
+        .then_some(())
+        .ok_or_else(|| "Nemos ne peut pas enregistrer ce réglage.".to_owned())
+}
+
 pub fn http_token(data_dir: &Path) -> Option<String> {
     read_keys(data_dir).remove(HTTP_TOKEN)
 }
@@ -261,6 +285,7 @@ pub fn share(exe: &Path, data_dir: &Path, port: u16) -> Value {
             "cursor": serde_json::to_string_pretty(&cursor).unwrap_or_default(),
             "vscode": serde_json::to_string_pretty(&vscode).unwrap_or_default(),
         },
+        "skills": skills_enabled(data_dir),
         "command": command,
         "args": ["--mcp"],
         "dataDir": data,
@@ -301,12 +326,12 @@ fn tool(name: &str, title: &str, description: &str, properties: Value, required:
     })
 }
 
-fn tools() -> Value {
+fn tools(skills: bool) -> Value {
     let from = json!({ "type": "string", "description": "Premier jour inclus, AAAA-MM-JJ" });
     let to = json!({ "type": "string", "description": "Dernier jour inclus, AAAA-MM-JJ" });
     let id = json!({ "type": "string", "description": "Identifiant de la réunion (donné par list_meetings ou search_meetings)" });
     let limit = |n: usize, max: usize| json!({ "type": "integer", "minimum": 1, "maximum": max, "description": format!("Nombre maximum de résultats ({n} par défaut)") });
-    json!([
+    let mut list = vec![
         tool(
             "list_meetings",
             "Lister les réunions",
@@ -349,7 +374,24 @@ fn tools() -> Value {
             json!({}),
             &[],
         ),
-    ])
+    ];
+    if skills {
+        list.push(tool(
+            "list_skills",
+            "Lister les skills",
+            "Les skills écrits dans Nemos par l'utilisateur (consignes réutilisables pour un type de tâche) : identifiant, nom, à quoi il sert.",
+            json!({}),
+            &[],
+        ));
+        list.push(tool(
+            "get_skill",
+            "Lire un skill",
+            "La consigne complète d'un skill, à suivre pour la tâche demandée.",
+            json!({ "id": { "type": "string", "description": "Identifiant du skill (donné par list_skills)" } }),
+            &["id"],
+        ));
+    }
+    Value::Array(list)
 }
 
 /// Meeting text for the client, framed as untrusted: it holds other people's words.
@@ -726,6 +768,52 @@ fn list_templates(d: &Path) -> Result<(String, usize), String> {
     Ok((frame(&pretty(&json!(items))), n))
 }
 
+/// The skills written in Nemos, then the procedures it learned; not those read in the other tools' own
+/// folders, which have them already.
+fn skills(d: &Path) -> Vec<(String, String, String, String)> {
+    let part = |v: &Value, k: &str| string(v.get(k));
+    let mut out: Vec<_> = casquettes::all(d)
+        .iter()
+        .map(|c| {
+            (
+                part(c, "id"),
+                part(c, "name"),
+                part(c, "about"),
+                part(c, "consigne"),
+            )
+        })
+        .collect();
+    // "blocked": the filter found an order in it that no skill should hold
+    let safe = |s: &&Value| part(s, "blocked").is_empty();
+    out.extend(skills_store::all(d).iter().filter(safe).map(|s| {
+        (
+            part(s, "id"),
+            part(s, "name"),
+            part(s, "description"),
+            part(s, "body"),
+        )
+    }));
+    out
+}
+
+fn list_skills(d: &Path) -> Result<(String, usize), String> {
+    let items: Vec<Value> = skills(d)
+        .into_iter()
+        .map(|(id, name, about, _)| json!({ "id": id, "name": name, "description": about }))
+        .collect();
+    let n = items.len();
+    Ok((pretty(&json!(items)), n))
+}
+
+fn get_skill(d: &Path, args: &Value) -> Result<(String, usize), String> {
+    let wanted = string(args.get("id"));
+    skills(d)
+        .into_iter()
+        .find(|(id, ..)| !wanted.is_empty() && *id == wanted)
+        .map(|(_, name, about, body)| (format!("# {name}\n\n{about}\n\n{body}"), 1))
+        .ok_or_else(|| "Skill introuvable : prends l'identifiant donné par list_skills.".to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -831,6 +919,36 @@ mod tests {
             rpc(&mut s, 4, "resources/list", json!({}))["error"]["code"],
             -32601
         );
+    }
+
+    #[test]
+    fn lends_the_skills_only_once_ticked() {
+        let dir = folder();
+        let made = casquettes::create(
+            dir.path(),
+            &json!({ "name": "Relecteur", "about": "Relit un texte", "consigne": "Corrige sans réécrire." }),
+        );
+        assert!(made.get("error").is_none(), "{made}");
+        let id = casquettes::all(dir.path())[0]["id"].clone();
+        let mut s = started(dir.path());
+        let names =
+            |s: &mut Server| rpc(s, 2, "tools/list", json!({}))["result"]["tools"].to_string();
+        assert!(!names(&mut s).contains("get_skill"));
+        let off = rpc(
+            &mut s,
+            3,
+            "tools/call",
+            json!({ "name": "list_skills", "arguments": {} }),
+        );
+        assert_eq!(off["error"]["code"], -32602);
+
+        set_skills(dir.path(), true).unwrap();
+        assert!(names(&mut s).contains("get_skill"));
+        let (list, _) = call(&mut s, "list_skills", json!({}));
+        assert!(list.contains("Relit un texte") && !list.contains("Corrige sans"));
+        let (one, failed) = call(&mut s, "get_skill", json!({ "id": id }));
+        assert!(!failed && one.contains("Corrige sans réécrire."));
+        assert!(call(&mut s, "get_skill", json!({ "id": "" })).1);
     }
 
     #[test]

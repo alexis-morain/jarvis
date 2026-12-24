@@ -3166,6 +3166,10 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "他のアプリによる読み取りは、ホームの「アクティビティ」ウィンドウに内容なしで表示されます。",
   "Copie impossible.": "コピーできませんでした。",
   "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "設定 > コネクター > 他のAIでNemosを使う：Claude、Cursor、VS Codeから会議を閲覧・検索できます。Nemosを閉じていても使えます。",
+  "Prêter aussi mes skills à ces apps": "これらのアプリに自分のスキルも貸す",
+  "Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.": "Claude Code、Codex、Cursor が Nemos で書いたスキルを読んで使えるようになります。記憶、プロフィール、キーは読めません。",
+  "C'est noté : rouvre les autres IA pour qu'elles voient le changement.": "保存しました。ほかの AI アプリを開き直すと変更が反映されます。",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : coche « Prêter aussi mes skills » pour que Claude Code ou Cursor se servent des skills écrits dans Nemos.": "設定 > コネクタ > ほかの AI で Nemos を使う：「自分のスキルも貸す」にチェックすると、Claude Code や Cursor が Nemos で書いたスキルを使えます。",
 });
 
 Object.assign(I18N_PACKS.ja.strings, {
