@@ -18,6 +18,7 @@ use nemos_core::backup::{Backup, Places};
 use nemos_core::casquettes;
 use nemos_core::chain;
 use nemos_core::code_chat;
+use nemos_core::code_git;
 use nemos_core::code_sessions;
 use nemos_core::code_side;
 use nemos_core::code_terminal;
@@ -2041,7 +2042,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let b = read_body(body, MAX_BODY)
             .await
             .unwrap_or_else(|_| json!({}));
-        let ok = code_terminal::hook(&token, &name, &b);
+        // at the start of a request it reads the whole folder
+        let ok = tokio::task::spawn_blocking(move || code_terminal::hook(&token, &name, &b))
+            .await
+            .unwrap_or(false);
         return empty(if ok {
             StatusCode::OK
         } else {
@@ -2163,9 +2167,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                             &code_env
                         )),
                     );
+                    let driver = code_sessions::driver_of(&h);
+                    o.insert("follows".to_owned(), json!(driver.is_some()));
                     o.insert(
-                        "follows".to_owned(),
-                        json!(code_sessions::driver_of(&h).is_some()),
+                        "readsOnly".to_owned(),
+                        json!(driver.is_some_and(code_sessions::reads_only)),
                     );
                     Value::Object(o)
                 })
@@ -2213,6 +2219,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &string(s.get("sid")),
                 &string(s.get("model")),
                 agent.as_ref(),
+                s.get("readOnly") == Some(&Value::Bool(true)),
                 &format!("http://127.0.0.1:{port}/api/code/hook"),
                 &home_dir,
                 &code_env,
@@ -2314,6 +2321,94 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(
                 &github::state(std::path::Path::new(&folder), kind, &title, refresh).await,
             );
+        }
+        // what changed in the folder since the last request, and the way back (#738)
+        if path == "/api/code/turn" || path.starts_with("/api/code/turn/") {
+            let b = if method == Method::POST {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            } else {
+                json!({})
+            };
+            let refused = |e: &str| json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            let id = if method == Method::POST {
+                string(b.get("id"))
+            } else {
+                query_param(&query, "session")
+            };
+            let Some(s) = session_of(&id) else {
+                return refused("Session introuvable.");
+            };
+            let folder = PathBuf::from(string(s.get("path")));
+            let (turn, redo) = (string(s.get("turn")), string(s.get("redo")));
+            let lost = "Git n'a plus l'état d'avant cette demande.";
+            let done: Result<Value, String> = match (method.as_str(), path.as_str()) {
+                ("GET", "/api/code/turn") => {
+                    tokio::task::spawn_blocking(move || {
+                        if code_git::root_of(&folder).is_none() {
+                            return Ok(json!({ "why": code_git::NOT_GIT }));
+                        }
+                        if turn.is_empty() {
+                            return Ok(json!({ "why": "Aucune demande envoyée depuis cette session pour l'instant." }));
+                        }
+                        let mut out = code_git::changes(&folder, &turn)?;
+                        out["redo"] = json!(!redo.is_empty());
+                        Ok(out)
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err(lost.to_owned()))
+                }
+                ("GET", "/api/code/turn/diff") => {
+                    let (now, file) = (query_param(&query, "now"), query_param(&query, "path"));
+                    tokio::task::spawn_blocking(move || {
+                        code_git::diff(&folder, &turn, &now, &file).map(|t| json!({ "text": t }))
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err(lost.to_owned()))
+                }
+                ("POST", "/api/code/turn/undo") => {
+                    // any session that works in this repository: its files would change under it
+                    let st = app_code::state(&read_settings(&paths.data_dir));
+                    let busy: Vec<PathBuf> = st
+                        .get("sessions")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter(|x| {
+                            let now = code_terminal::state_of(&string(x.get("id")));
+                            matches!(now.as_deref(), Some("running" | "waiting"))
+                        })
+                        .map(|x| PathBuf::from(string(x.get("path"))))
+                        .collect();
+                    let target = if b.get("redo") == Some(&Value::Bool(true)) {
+                        redo
+                    } else {
+                        turn
+                    };
+                    let now = string(b.get("now"));
+                    let r = tokio::task::spawn_blocking(move || {
+                        let root = code_git::root_of(&folder);
+                        if busy.iter().any(|p| code_git::root_of(p) == root) {
+                            return Err("Un outil de code travaille dans ce dossier : attends qu'il ait fini, ou interromps-le.".to_owned());
+                        }
+                        code_git::go_back(&folder, &target, &now)
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err(lost.to_owned()));
+                    r.map(|left| {
+                        let again = b.get("redo") == Some(&Value::Bool(true));
+                        let left = if again { String::new() } else { left };
+                        patch_session(&id, json!({ "redo": left }));
+                        json!({ "ok": true })
+                    })
+                }
+                _ => return empty(StatusCode::NOT_FOUND),
+            };
+            return match done {
+                Ok(v) => json_response(&v),
+                Err(e) => refused(&e),
+            };
         }
         // the conversation view of a session, and the timeline of its repository's issues
         if path.starts_with("/api/code/chat") || path == "/api/code/timeline" {
@@ -2501,10 +2596,35 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or_else(|_| json!({ "unsupported": true }));
             return json_response(&r);
         }
-        if method == Method::POST && path == "/api/code/sessions" {
-            let b = read_body(body, MAX_BODY)
+        if method == Method::POST
+            && (path == "/api/code/sessions" || path == "/api/code/sessions/opinion")
+        {
+            let mut b = read_body(body, MAX_BODY)
                 .await
                 .unwrap_or_else(|_| json!({}));
+            let opinion = path.ends_with("/opinion");
+            if opinion {
+                // another harness reads the work of this session, in the same folder (#737)
+                let Some(s) = session_of(&string(b.get("id"))) else {
+                    return json_status(
+                        StatusCode::BAD_REQUEST,
+                        &json!({ "error": "Session introuvable." }),
+                    );
+                };
+                let ctx = code_chat::Ctx {
+                    id: string(s.get("id")),
+                    sid: string(s.get("sid")),
+                    driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                    folder: PathBuf::from(string(s.get("path"))),
+                    env: code_env.clone(),
+                };
+                let asked = code_chat::last_request(&ctx).unwrap_or_else(|| string(s.get("title")));
+                b["path"] = json!(string(s.get("path")));
+                b["agentId"] = json!("nemos");
+                b["model"] = json!("");
+                b["worktree"] = json!(false);
+                b["text"] = json!(code_sessions::second_opinion(&asked));
+            }
             let st = app_code::state(&read_settings(&paths.data_dir));
             let harnesses = st
                 .get("harnesses")
@@ -2521,6 +2641,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     &json!({ "error": "Outil de code inconnu." }),
                 );
             };
+            if opinion && !code_sessions::driver_of(&h).is_some_and(code_sessions::reads_only) {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Cet outil de code n'a pas de mode lecture seule." }),
+                );
+            }
             let text = string(b.get("text"));
             let q = if text.trim().is_empty() {
                 json!({ "text": "" })
@@ -2539,9 +2665,35 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let folder_path = string(folder.get("path"));
             let q_text = string(q.get("text"));
             let now = code_sessions::now_ms();
+            let title = if opinion {
+                Some(app_code::title_of(&string(b.get("title"))))
+                    .filter(|t| !t.is_empty())
+                    .unwrap_or_else(|| "Second avis".to_owned())
+            } else {
+                app_code::title_of(&q_text)
+            };
+            // its own copy of the repository, when asked: two sessions never write the same files (#713)
+            let copy = if b.get("worktree") == Some(&Value::Bool(true)) {
+                let (dir, title) = (PathBuf::from(&folder_path), title.clone());
+                let made =
+                    tokio::task::spawn_blocking(move || code_git::add_worktree(&dir, &title))
+                        .await
+                        .unwrap_or_else(|_| Err(code_git::NOT_GIT.to_owned()));
+                match made {
+                    Ok(w) => Some(w),
+                    Err(e) => {
+                        return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+                    }
+                }
+            } else {
+                None
+            };
             let new = app_code::normalize_sessions(Some(&json!([{
-                "path": folder_path,
-                "title": app_code::title_of(&q_text),
+                "path": copy.as_ref().map_or(folder_path.clone(), |w| w.folder.to_string_lossy().into_owned()),
+                "worktree": copy.as_ref().map(|w| w.root.to_string_lossy().into_owned()),
+                "branch": copy.as_ref().map(|w| w.branch.clone()),
+                "readOnly": opinion,
+                "title": title,
                 "harnessId": string(h.get("id")),
                 "agentId": string(b.get("agentId")),
                 "model": string(b.get("model")),
@@ -2615,6 +2767,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     &paths.data_dir,
                     &json!({ "codeLastHarness": st.get("lastHarness"), "codeSessions": keep }),
                 );
+                if let Some(w) = copy {
+                    let _ = tokio::task::spawn_blocking(move || code_git::remove_worktree(&w.root))
+                        .await;
+                }
                 return json_status(
                     StatusCode::BAD_REQUEST,
                     &json!({ "error": r.get("error").cloned().unwrap_or_else(|| json!("")) }),
@@ -2746,6 +2902,35 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             if path.ends_with("/remove") {
                 code_terminal::close(&id);
+                let copy = string(s.get("worktree"));
+                if b.get("removeCopy") == Some(&Value::Bool(true)) && !copy.is_empty() {
+                    let shared = app_code::state(&read_settings(&paths.data_dir))
+                        .get("sessions")
+                        .and_then(Value::as_array)
+                        .is_some_and(|a| {
+                            a.iter().any(|x| {
+                                string(x.get("id")) != id
+                                    && std::path::Path::new(&string(x.get("path")))
+                                        .starts_with(&copy)
+                            })
+                        });
+                    if shared {
+                        return json_status(
+                            StatusCode::BAD_REQUEST,
+                            &json!({ "error": "Une autre session travaille dans cette copie séparée : retire-la d'abord." }),
+                        );
+                    }
+                    let removed = tokio::task::spawn_blocking(move || {
+                        // Windows keeps the folder for a moment after the harness has gone
+                        std::thread::sleep(std::time::Duration::from_millis(500));
+                        code_git::remove_worktree(std::path::Path::new(&copy))
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err("Session introuvable.".to_owned()));
+                    if let Err(e) = removed {
+                        return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+                    }
+                }
                 code_terminal::forget(&id);
                 let keep: Vec<Value> = app_code::state(&read_settings(&paths.data_dir))
                     .get("sessions")
@@ -2778,10 +2963,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let sid = session_of(&id)
                 .map(|x| string(x.get("sid")))
                 .unwrap_or_else(|| string(s.get("sid")));
-            let extra = match driver {
+            let mut extra = match driver {
                 Some(d) if !sid.is_empty() => code_sessions::resume_args(d, &sid),
                 _ => Vec::new(),
             };
+            if s.get("readOnly") == Some(&Value::Bool(true)) {
+                extra.extend(code_sessions::read_only_args(driver.unwrap_or(""), &[]));
+            }
             let r = app_code::launch_terminal(
                 &string(h.get("command")),
                 &folder_path,

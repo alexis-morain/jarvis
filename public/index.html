@@ -320,6 +320,8 @@
           <button type="button" id="code-start-send" class="pill-btn primary">Lancer</button>
         </div>
       </div>
+      <label class="check-row"><input type="checkbox" id="code-worktree" /> <span>Travailler dans une copie séparée (worktree git)</span></label>
+      <p id="code-worktree-hint" class="muted small" hidden>La session part du dernier commit, sur une nouvelle branche, dans un dossier à côté du dépôt. Tes changements non commités n'y sont pas.</p>
       <p id="code-start-state" class="code-load-error small" role="status" hidden></p>
       <p class="left-hint">Tes sessions de code sont dans la barre de gauche : clique sur l'une d'elles pour la reprendre. <button type="button" class="link-btn" data-open-left>Les voir</button></p>
     </div>
@@ -335,6 +337,7 @@
           <details id="code-more" class="code-more">
             <summary class="icon-btn" title="Autres actions" aria-label="Autres actions"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
             <div class="code-more-list">
+              <div id="code-opinions" class="code-opinions"></div>
               <button type="button" id="code-open">Ouvrir dans une fenêtre à part</button>
               <button type="button" id="code-stop">Arrêter l'outil de code</button>
               <button type="button" id="code-forget">Retirer cette session de Nemos</button>
@@ -611,6 +614,10 @@
     </div>
     <p id="code-side-state" class="muted small" role="status" hidden></p>
     <div id="code-side-list" class="drawer-list">
+      <details class="code-side-sec" open>
+        <summary>Changements de la dernière demande</summary>
+        <div id="code-side-changes" class="code-gh-list"></div>
+      </details>
       <details class="code-side-sec" open>
         <summary>Instructions</summary>
         <div id="code-side-instructions" class="code-gh-list"></div>
