@@ -52,6 +52,7 @@
   function screen() {
     view++;
     root.innerHTML = "";
+    $("mcp-share").hidden = true;   // under the first page only (home)
     const body = root.closest(".set-body");
     if (body) body.scrollTop = 0;
     return view;
@@ -72,6 +73,7 @@
   // ---- the page ----
   function home() {
     screen();
+    $("mcp-share").hidden = false;
     const top = el("div", "svc-head"), left = el("div"), q = el("input", "svc-search"), a = el("div"), b = el("div");
     left.append(el("h3", "", "Services"), el("p", "muted", "Connecte un service une fois : toutes les apps de Nemos peuvent s'en servir."));
     q.type = "search"; q.placeholder = t("Rechercher…"); q.value = query; q.setAttribute("aria-label", t("Rechercher un service"));
@@ -250,12 +252,9 @@
       if (s.type === "notion") box.append(btn("pill-btn primary", "Passer à la connexion en un clic", () => connect("notion")));
     }
     if (srv.tools.length) {
-      const reads = srv.tools.filter((x) => x.readOnly);
-      if (reads.length) box.append(perm("Chercher et lire sans me demander", check(reads.every((x) => !x.ask), (i) => changeServer(s.key, srv.id, { toolAsk: Object.fromEntries(reads.map((x) => [x.name, !i.checked])) }, i))));
-      if (srv.tools.length > reads.length) box.append(perm("Ajouter, modifier ou supprimer", el("span", "muted small", "Toujours avec ton accord")));
-      const d = el("details", "svc-more"); d.append(el("summary", "", "Voir le détail des outils"));
-      window.McpUi.tools(d, srv);
-      box.append(d);
+      const perms = el("div");
+      window.McpUi.tools(perms, srv, say);
+      box.append(perms);
     }
     if (!srv.oauth) {
       const d = el("details", "svc-more"); d.append(el("summary", "", "Réglages du serveur"));
