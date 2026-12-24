@@ -84,26 +84,59 @@
   }
 
   // ---- import ----
+  const TYPES = [".html", ".htm", ".svg", ".md", ".markdown", ".txt", ".jsx", ".tsx"];
+  // the system's file window, opened on Documents where the page can ask for it (Chromium), else a plain file input
+  async function chooseFile() {
+    if (window.showOpenFilePicker) {
+      try {
+        const [h] = await window.showOpenFilePicker({ startIn: "documents", types: [{ description: T("Artefact"), accept: { "text/plain": TYPES } }] });
+        return await h.getFile();
+      } catch (e) { if (e.name === "AbortError") return null; }
+    }
+    return new Promise((done) => {
+      const input = el("input");
+      input.type = "file"; input.accept = TYPES.join(",");
+      input.addEventListener("change", () => done(input.files[0] || null));
+      input.addEventListener("cancel", () => done(null));
+      input.click();
+    });
+  }
   function importForm() {
-    const file = el("input"), code = el("textarea"), msg = el("p", "dp-msg");
-    file.type = "file"; file.accept = ".html,.htm,.svg,.md,.markdown,.txt,.jsx,.tsx";
-    file.setAttribute("aria-label", T("Fichier de l'artefact"));
+    let file = null;
+    const drop = el("div", "art-drop"), what = el("p", "muted"), code = el("textarea"), msg = el("p", "dp-msg"), foot = el("div", "art-foot");
+    const pick = btn("btn-ghost", T("Choisir un fichier"), async () => take(await chooseFile()));
     code.rows = 8; code.placeholder = T("Ou colle ici le code de l'artefact"); code.setAttribute("aria-label", code.placeholder);
     msg.setAttribute("role", "status");
     const go = btn("btn-primary", T("Importer"), async () => {
-      const f = file.files[0];
+      const f = file;
       if (f && f.size > 1000000) { msg.textContent = T("Ce fichier est trop long."); return; }
-      go.disabled = true;
+      for (const x of [go, pick, code]) x.disabled = true;
+      msg.textContent = T("Import en cours…");
       const r = await call("/api/artefacts/import", { name: f ? f.name : "", content: f ? await f.text() : code.value });
-      go.disabled = false;
+      for (const x of [go, pick, code]) x.disabled = false;
       if (r.error) { msg.textContent = T(r.error); return; }
       importer.close(); await load(); view(r.id, false);
     });
+    function take(f) {
+      if (f) file = f;
+      what.textContent = file ? file.name : T("Dépose un fichier ici");
+      what.classList.toggle("muted", !file);
+      code.hidden = !!file;
+      msg.textContent = "";
+    }
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); if (!go.disabled) take(e.dataTransfer.files[0]); });
+    what.dataset.noi18n = "";
+    drop.append(what, pick);
+    foot.append(msg, go);
+    take(null);
     importer.title.textContent = T("Importer un artefact");
     importer.body.replaceChildren(
       el("p", "muted small", T("Un fichier .html, .svg ou .md de Claude, ou son code. Ce qui vient d'internet (polices, bibliothèques) ne se charge pas.")),
-      file, code, msg, go);
+      drop, code, foot);
     importer.modal.hidden = false;
+    pick.focus();
   }
 
   // ---- the two sections of artefacts ----

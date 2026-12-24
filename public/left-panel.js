@@ -44,11 +44,11 @@
       tab: "view-code", label: "Code", add: "Nouvelle session de code", none: "Aucune session de code pour cet agent.",
       read: async () => {
         const d = (await list("/api/code")) || {}, names = new Map((d.harnesses || []).map((h) => [h.id, h.name]));
-        return (d.sessions || []).map((s) => ({ id: s.id, title: s.title || T("Nouvelle session"), agent: s.agentId, at: s.updatedAt, state: s.state, meta: names.get(s.harnessId) || "" }));
+        return (d.sessions || []).map((s) => ({ id: s.id, title: s.title || T("Nouvelle session"), agent: s.agentId, folder: s.path || "", at: s.updatedAt, state: s.state, meta: names.get(s.harnessId) || "" }));
       },
       current: () => window.CodeView && window.CodeView.current(),
       open: (id) => { window.showView("code"); window.CodeView.open(id); },
-      start: (agent) => { window.showView("code"); window.CodeView.start(agent, (agentOf(agent) || {}).folder); },
+      start: (agent, dir) => { window.showView("code"); window.CodeView.start(agent, dir || (agentOf(agent) || {}).folder); },
     },
     focus: {
       tab: "focus-btn", label: "Focus", add: "Nouveau focus", none: "Aucun focus pour cet agent.",
@@ -65,7 +65,7 @@
   const appId = () => { const v = document.documentElement.dataset.view; return APPS[v] ? v : ""; };
   // the icon of an app is the one of its tab
   function appIcon(id, size) { const s = el("span", "lp-ic"), svg = $(APPS[id].tab).querySelector("svg").cloneNode(true); svg.setAttribute("width", size); svg.setAttribute("height", size); s.append(svg); return s; }
-  window.startSession = (app, agent) => { closeIfOver(); APPS[app].start(agent); };
+  window.startSession = (app, agent, dir) => { closeIfOver(); APPS[app].start(agent, dir); };
   // The latest sessions of an agent, every app together (the agent's page)
   window.agentSessions = async (id, count) => {
     const all = await Promise.all(["notes", "dialog", "code"].map(async (app) => (await APPS[app].read()).map((s) => ({ ...s, app }))));
@@ -98,7 +98,7 @@
   }
   function about(a) {
     if (a.folder) return own("span", "lp-sub", a.folder.replace(/[\\/]+$/, "").split(/[\\/]/).pop());
-    const short = { nemos: "Assistant personnel", "recherche-web": "Cherche et cite ses sources", redaction: "Écrit dans ton ton", bidouille: "Transforme tes fichiers" }[a.id];
+    const short = a.id === "nemos" && "Assistant personnel";
     return short ? el("span", "lp-sub", short) : own("span", "lp-sub", String(a.persona || "").split(/(?<=[.!?])\s/)[0]);
   }
   function renderAgents() {
@@ -121,7 +121,7 @@
       body.append(row);
     }
     const add = el("button", "btn-ghost lp-add"); add.type = "button";
-    add.append(icon(PLUS), el("span", "", "Ajouter un agent"));
+    add.append(icon(PLUS), el("span", "", "Ajouter un agent-projet"));
     add.addEventListener("click", () => { closeIfOver(); window.openAgentExamples(); });
     body.append(add);
     const foot = el("div", "lp-foot");
@@ -156,6 +156,14 @@
     b.addEventListener("click", () => { closeIfOver(); APPS[app].open(s.id); });
     return b;
   }
+  function folderHead(key, a, dir, name, open) {
+    const head = el("div", "lp-folder"), t = el("button", "lp-main"); t.type = "button";
+    t.title = dir; t.setAttribute("aria-expanded", String(open));
+    t.append(icon('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>', 14), own("span", "lp-name", name));
+    t.addEventListener("click", () => { shut[key] = open; render(); });
+    head.append(t, actions({ name }, [["lp-plus", PLUS, T(APPS.code.add), () => window.startSession("code", a.id, dir)]]));
+    return head;
+  }
   function renderSessions() {
     const app = appId(), mine = all[app] || [], q = query.trim().toLowerCase();
     const groups = new Map();
@@ -181,9 +189,20 @@
       head.append(t, own("span", "lp-count", String(found.length)), actions(a, [["lp-plus", PLUS, T(APPS[app].add), () => window.startSession(app, id)]]));
       g.append(head);
       if (open) {
-        const many = !q && !shut["+" + id] && found.length > FEW;
-        for (const s of many ? found.slice(0, FEW) : found) g.append(sessionRow(app, s));
-        if (many) { const m = el("button", "link-btn lp-more", `Tout afficher (${found.length})`); m.type = "button"; m.addEventListener("click", () => { shut["+" + id] = true; render(); }); g.append(m); }
+        const rows = (key, list) => {
+          const many = !q && !shut["+" + key] && list.length > FEW;
+          for (const s of many ? list.slice(0, FEW) : list) g.append(sessionRow(app, s));
+          if (many) { const m = el("button", "link-btn lp-more", `Tout afficher (${list.length})`); m.type = "button"; m.addEventListener("click", () => { shut["+" + key] = true; render(); }); g.append(m); }
+        };
+        if (app === "code") {   // a project often has several folders: one block each, the latest first
+          const folders = new Map();
+          for (const s of found) { if (!folders.has(s.folder)) folders.set(s.folder, []); folders.get(s.folder).push(s); }
+          for (const [dir, list] of folders) {
+            const key = id + "|" + dir, name = dir.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
+            if (dir) g.append(folderHead(key, a, dir, name, q ? true : !shut[key]));
+            if (q || !dir || !shut[key]) rows(key, list);
+          }
+        } else rows(id, found);
         if (!found.length) g.append(el("p", "lp-empty", APPS[app].none));
       }
       body.append(g);

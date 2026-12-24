@@ -99,17 +99,9 @@ fn notes_dir(data_dir: &Path) -> PathBuf {
     }
 }
 
-fn default_agents() -> Vec<Agent> {
-    ["recherche-web", "redaction", "bidouille"]
-        .into_iter()
-        .map(|id| Agent {
-            id: id.to_owned(),
-            name: id.to_owned(),
-        })
-        .collect()
-}
-
 fn agent_roster(data_dir: &Path) -> Vec<Agent> {
+    // reading them first drops the agents Nemos no longer comes with
+    nemos_core::agents::all(data_dir);
     let raw = read_raw_settings(data_dir);
     let name = raw
         .get("agentIdentities")
@@ -143,20 +135,7 @@ fn agent_roster(data_dir: &Path) -> Vec<Agent> {
                 })
                 .collect()
         })
-        .unwrap_or_else(|| {
-            default_agents()
-                .into_iter()
-                .map(|mut a| {
-                    a.name = match a.id.as_str() {
-                        "recherche-web" => "Recherche web".to_owned(),
-                        "redaction" => "Rédaction".to_owned(),
-                        "bidouille" => "Bidouille".to_owned(),
-                        other => other.to_owned(),
-                    };
-                    a
-                })
-                .collect()
-        });
+        .unwrap_or_default();
     for agent in stored {
         if !out.iter().any(|a| a.id == agent.id) {
             out.push(agent);
@@ -3307,6 +3286,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let r = match (&method, path.as_str()) {
             (&Method::GET, "/api/harness-import") => {
                 harness_import::view(&paths.data_dir, &harness_import::Roots::system())
+            }
+            (&Method::POST, "/api/harness-import") if b.get("remove").is_some() => {
+                harness_import::remove(
+                    &paths.data_dir,
+                    &harness_import::Roots::system(),
+                    &b["remove"],
+                )
             }
             (&Method::POST, "/api/harness-import") => harness_import::import(
                 &paths.data_dir,

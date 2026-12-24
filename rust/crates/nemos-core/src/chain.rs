@@ -120,7 +120,7 @@ pub fn compatible(usage: &str, provider_id: &str) -> bool {
     match usage {
         "chat" => providers::get(provider_id).is_some(),
         "tts" => matches!(provider_id, "system" | "gemini" | "mistral" | "custom"),
-        "live" => matches!(provider_id, "gemini" | "openai" | "mistral"),
+        "live" => matches!(provider_id, "gemini" | "openai" | "mistral" | "local"),
         _ => {
             if matches!(provider_id, "windows" | "apple") {
                 return usage == "dictation" && system_dictation() == Some(provider_id);
