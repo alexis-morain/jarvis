@@ -24,6 +24,6 @@ It also dictates anywhere on your computer (hold a shortcut and speak), answers 
 ## Links
 
 - [GitHub repository](https://github.com/nemos-suite/nemos-desktop): source code, MIT license, issues.
-- [User guide](https://github.com/nemos-suite/nemos-desktop/blob/main/README.fr.md): install, first steps, all features (English version also in the repository docs).
+- [Documentation](https://docs.nemos-suite.com/): install, first steps, all features (French version under /fr/).
 - [License](https://nemos-suite.com/licence.html): MIT.
 - [Legal notice](https://nemos-suite.com/mentions-legales.html) and [contact](https://nemos-suite.com/contact.html).

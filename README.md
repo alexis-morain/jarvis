@@ -102,7 +102,7 @@ Fair warning: the app isn't signed yet, so Windows and macOS will grumble the fi
 
 Windows is the best tested system. On Mac, shortcuts, dictation into other apps and computer control are recent, and I don't own a Mac to try them: [tell me what breaks](https://github.com/nemos-suite/nemos-desktop/issues/new/choose). On Linux with Wayland, shortcuts only work inside the app's window.
 
-The full walkthrough is in the [user guide](docs/user-guide.md).
+The full walkthrough is in the [documentation](https://docs.nemos-suite.com/).
 
 </details>
 
