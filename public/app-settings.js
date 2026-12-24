@@ -30,8 +30,6 @@
     else if (r.popup) window.open("/assistant.html", "nemos-assistant", "popup,width=440,height=640");
   };
 
-  $("assistant-btn").addEventListener("click", () => window.openAssistant());
-
   const panel = $("app-panel"), modal = $("app-settings"), modalBox = modal.querySelector(".modal-box");
   const section = document.querySelector('.set-sec[data-sec="apps"]'), title = $("app-sec-title"), lead = $("app-sec-lead"), sub = $("set-app-sub");
   let current = appOf(localStorage.getItem("nemos.setupApp")).id;
@@ -78,6 +76,9 @@
     window.MeetingSend.show(id === "reunion");
     window.MeetingConsent.show(id === "reunion");
     $("app-focus").hidden = id !== "focus";
+    $("app-syntheses").hidden = id !== "reunion";
+    $("app-harnais").hidden = id !== "code";
+    if (id === "reunion") window.loadTemplates();
     // a fresh holder each time: a slower, earlier fill then writes into a detached one
     const extras = el("div"), editor = el("div");
     $("app-extras").replaceChildren(extras);
@@ -98,6 +99,7 @@
       $("app-code").append(...codeParts, codeSaved);
       window.openCodeSettings();
       codeModal.hidden = true;
+      window.loadHarnais();
     } else ChainUi.mountAppPrompts(editor, id);
     inspired(app);
   }
@@ -109,6 +111,7 @@
   }
   // called by showSetupSection (app.js) when the section shows
   function show() {
+    unfold(true);
     const app = appOf(current);
     title.textContent = T(app.name);
     lead.textContent = T(app.text);
@@ -116,6 +119,10 @@
     mark();
     fill(current);
   }
+  // the list of the apps opens with the section; a second click on it folds the list
+  const fold = document.querySelector('#set-nav [data-sec="apps"]');
+  function unfold(open) { sub.hidden = !open; fold.setAttribute("aria-expanded", String(open)); }
+  fold.addEventListener("click", (e) => { if (!section.hidden) { e.stopPropagation(); unfold(sub.hidden); } });
   window.AppSettings = { pick, show };
 
   for (const c of APPS) {
@@ -132,7 +139,6 @@
   // opened from an app: the same settings, in their own window
   window.openAppSettings = (id) => {
     $("setup").hidden = true;   // one window at a time
-    if (id === "code") return window.openCodeSettings();
     returnCode();
     modalBox.append(panel);
     modal.hidden = false;

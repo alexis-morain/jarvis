@@ -13,7 +13,7 @@ use crate::notion::{
 };
 
 pub(crate) const NOT_CONNECTED: &str =
-    "Notion n'est pas encore branché : connecte-le dans Réglages > Services.";
+    "Notion n'est pas encore branché : connecte-le dans Réglages > Connecteurs.";
 const VERSION: &str = "2022-06-28";
 
 fn api_base() -> String {

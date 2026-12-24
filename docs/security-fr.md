@@ -20,7 +20,7 @@ Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améli
 ## Les protections
 
 - Le serveur n'écoute que sur ton ordinateur (`127.0.0.1`) et refuse les demandes venant d'un autre site.
-- D'autres IA peuvent lire tes réunions (lecture seule) si tu les branches. Par défaut, elles lancent Nemos elles-mêmes, sans accès réseau. L'option HTTP (`http://127.0.0.1:47821/mcp`) est désactivée au départ ; activée, elle exige un jeton de 256 bits rangé dans `MES_CLES.txt`, refuse les pages web, et ce jeton ne donne accès à rien d'autre. Toute application qui l'a peut lire tes réunions : renouvelle-le dans Réglages > Services en cas de doute.
+- D'autres IA peuvent lire tes réunions (lecture seule) si tu les branches. Par défaut, elles lancent Nemos elles-mêmes, sans accès réseau. L'option HTTP (`http://127.0.0.1:47821/mcp`) est désactivée au départ ; activée, elle exige un jeton de 256 bits rangé dans `MES_CLES.txt`, refuse les pages web, et ce jeton ne donne accès à rien d'autre. Toute application qui l'a peut lire tes réunions : renouvelle-le dans Réglages > Connecteurs en cas de doute.
 - Les contenus extérieurs (page web, fenêtre, fichier, réunion, résultat MCP) sont donnés à l'IA comme des données, jamais comme des ordres. Après les avoir lus, Nemos redemande ton accord pour agir sur l'ordinateur.
 - Le contrôle de l'ordinateur est désactivé au départ, puis limité aux dossiers et applications que tu autorises. Ce qu'il fait est noté dans `actions.log` et dans la fenêtre **Activité** (Réglages > Données et sauvegarde), sans le contenu des messages ni tes clés, pendant 90 jours.
 - Aucune dépendance npm. Le dépôt est surveillé par GitHub : clés publiées par erreur, dépendances, analyse du code.

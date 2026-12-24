@@ -70,11 +70,11 @@
     b.type = "button"; b.dataset.sec = "pc";
     b.innerHTML = ICON + "<span></span>";
     b.querySelector("span").textContent = "Contrôle de l'ordinateur";
-    const before = nav.querySelector('[data-sec="syntheses"]');
+    const before = nav.querySelector('[data-sec="agenda"]');
     nav.insertBefore(b, before || null);
     sec = document.createElement("section");
     sec.className = "set-sec"; sec.dataset.sec = "pc"; sec.hidden = true;
-    const general = body.querySelector('.set-sec[data-sec="syntheses"]');
+    const general = body.querySelector('.set-sec[data-sec="agenda"]');
     body.insertBefore(sec, general || null);
     b.addEventListener("click", load);
   }

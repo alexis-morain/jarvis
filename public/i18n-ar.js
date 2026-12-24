@@ -695,7 +695,6 @@ I18N_PACKS.ar = {
     "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée.": "بعد انتهاء الاجتماع، «تحسين ملاحظاتي» يكمل ملاحظاتك بالتفريغ النصي.",
     "« Mes notes / Améliorées » bascule entre tes notes et la version améliorée : ce qui vient de la transcription est en gris.": "«ملاحظاتي / المحسَّنة» يبدّل بين ملاحظاتك والنسخة المحسَّنة: ما جاء من التفريغ يظهر بالرمادي.",
     "Survole le bouton « Améliorer mes notes » vers la droite pour changer de modèle de synthèse ou le modifier.": "مرّر المؤشر نحو يمين زر «تحسين ملاحظاتي» لتغيير قالب الملخص أو تعديله.",
-    "Réglages > Modèles de synthèse te permet de modifier les modèles de Nemos ou de créer les tiens.": "من الإعدادات > قوالب التلخيص يمكنك تعديل قوالب Nemos أو إنشاء قوالبك.",
     "Dans une note, « Pose une question sur cette réunion… » interroge l'IA à partir de tes notes et de la transcription.": "في الملاحظة، «اطرح سؤالًا عن هذا الاجتماع…» يسأل الذكاء الاصطناعي اعتمادًا على ملاحظاتك والتفريغ.",
     "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes.": "في وضع الحوار اسأل «ماذا قررنا في آخر اجتماع لي مع…؟»: يعرف Nemos ملاحظاتك.",
     "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion.": "أيقونة «نسخ» في الملاحظة تحافظ على التنسيق: الصقها مباشرةً في Notion.",
@@ -2231,7 +2230,6 @@ Object.assign(I18N_PACKS.ar.strings, {
   "réponse inattendue": "استجابة غير متوقعة",
 });
 Object.assign(I18N_PACKS.ar.strings, {
-  "Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "لكي تتشارك أدوات البرمجة لديك الـ skills والوكلاء والذاكرة، اختر مجلدها المشترك:",
   "Réglages > Dossier des outils de code": "الإعدادات > مجلد أدوات البرمجة",
 });
 Object.assign(I18N_PACKS.ar.strings, {
@@ -2731,23 +2729,23 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Adresse web ou commande": "عنوان ويب أو أمر",
   "Récupérer d'une autre appli": "الاستيراد من تطبيق آخر",
   "Claude, ChatGPT ou Vibe": "Claude أو ChatGPT أو Vibe",
-  "Notion n'est pas encore branché : connecte-le dans Réglages > Services.": "Notion غير متصل بعد: صِله من الإعدادات > الخدمات.",
+  "Notion n'est pas encore branché : connecte-le dans Réglages > Connecteurs.": "Notion غير متصل بعد: صِله من الإعدادات > الموصلات.",
   "Choisis ta base de réunions dans les réglages de l'app Réunions.": "اختر قاعدة الاجتماعات في إعدادات تطبيق الاجتماعات.",
   "Choisis ta base de tâches dans les réglages de l'app Réunions.": "اختر قاعدة المهام في إعدادات تطبيق الاجتماعات.",
   "Le service met trop de temps à répondre.": "تستغرق الخدمة وقتًا طويلًا للرد.",
   "Impossible de joindre ce service (vérifie ta connexion).": "تعذّر الوصول إلى هذه الخدمة (تحقق من اتصالك).",
-  "Configure d'abord le serveur d'envoi dans Réglages > Services.": "اضبط أولًا خادم الإرسال في الإعدادات > الخدمات.",
+  "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs.": "اضبط أولًا خادم الإرسال في الإعدادات > الموصلات.",
   "Notion répond : la connexion fonctionne.": "Notion يستجيب: الاتصال يعمل.",
   "Service inconnu.": "خدمة غير معروفة.",
-  "La connexion a expiré : reconnecte ce service dans Réglages > Services.": "انتهت صلاحية الاتصال: أعد وصل هذه الخدمة من الإعدادات > الخدمات.",
+  "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.": "انتهت صلاحية الاتصال: أعد وصل هذه الخدمة من الإعدادات > الموصلات.",
   "Connecter le service": "وصل الخدمة",
   "Réglages de l'app Réunions": "إعدادات تطبيق الاجتماعات",
   "Connecte-le plutôt depuis la page Services.": "صِله من صفحة الخدمات بدلًا من ذلك.",
   "Choisir ta base de réunions": "اختيار قاعدة الاجتماعات",
   "En connecter un dans les réglages": "وصل خدمة من الإعدادات",
   "+ Ajouter un service": "+ إضافة خدمة",
-  "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "الإعدادات > الخدمات: صِل Notion وLinear وSlack وGmail… مرة واحدة، وتستخدمها كل تطبيقات Nemos.",
-  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte ».": "لديك عدة حسابات؟ افتح خدمة في الإعدادات > الخدمات، ثم «إضافة حساب آخر».",
+  "Réglages > Connecteurs : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "الإعدادات > الموصلات: صِل Notion وLinear وSlack وGmail… مرة واحدة، وتستخدمها كل تطبيقات Nemos.",
+  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte ».": "لديك عدة حسابات؟ افتح خدمة في الإعدادات > الموصلات، ثم «إضافة حساب آخر».",
   "Envoi de messages et d'e-mails": "إرسال الرسائل والبريد",
   "Ce service ne propose pas la connexion en un clic.": "لا تتيح هذه الخدمة الاتصال بنقرة واحدة.",
   "Le service a refusé la connexion.": "رفضت الخدمة الاتصال.",
@@ -2759,7 +2757,7 @@ Object.assign(I18N_PACKS.ar.strings, {
 });
 Object.assign(I18N_PACKS.ar.rules, {
   "^Nemos n'a pas encore accès à « (.+) »\\. Connecte-le, puis reprends ta demande\\.$": "لا يملك Nemos وصولًا إلى «$1» بعد. صِله ثم تابع طلبك.",
-  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Services\\.$": "«$1» غير متصل. يمكنك إعادة وصله أو تفعيله من الإعدادات > الخدمات.",
+  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Connecteurs\\.$": "«$1» غير متصل. يمكنك إعادة وصله أو تفعيله من الإعدادات > الموصلات.",
 });
 Object.assign(I18N_PACKS.ar.rules, {
   "^(.+) ne reconnaît pas cette adresse : elle a peut-être été supprimée\\. Recrée-la et colle-la dans le connecteur\\.$": "لا يتعرّف $1 على هذا العنوان: ربما حُذف. أنشئه من جديد والصقه في الموصل.",
@@ -2837,7 +2835,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "{h} est partagé avec Nemos. Ancien contenu archivé, rien n'a été supprimé.": "تمت مشاركة {h} مع Nemos. أُرشف المحتوى القديم ولم يُحذف شيء.",
   "Outil de code": "أداة البرمجة",
   "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "عندما يحتاج Nemos إلى خدمة غير متصلة، يعرض لك بطاقة «خدمة ناقصة»: يفتح الزر الإعدادات لربطها.",
-  "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "الإعدادات > الخدمات > مخصص: «الاستيراد من تطبيق آخر» يجلب الأدوات المتصلة مسبقًا في Claude أو ChatGPT أو Vibe.",
+  "Réglages > Connecteurs > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "الإعدادات > الموصلات > مخصص: «الاستيراد من تطبيق آخر» يجلب الأدوات المتصلة مسبقًا في Claude أو ChatGPT أو Vibe.",
   "Par exemple :": "مثلًا:",
   "Résume cette page en 3 points": "لخّص هذه الصفحة في 3 نقاط",
   "Prépare une réponse à ce mail": "حضّر ردًا على هذه الرسالة",
@@ -2999,7 +2997,15 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Ce que Nemos peut faire sans te demander": "ما يمكن لـ Nemos فعله دون سؤالك",
   "Ce que Nemos peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.": "ما يمكن لـ Nemos استخدامه على حاسوبك. يمكنك تغيير رأيك في الإعدادات.",
   "Changer les touches": "تغيير المفاتيح",
-  "Choix des modèles": "اختيار النماذج",
+  "Voix et raccourcis": "الصوت والاختصارات",
+  "Épinglés et importés": "المثبّتة والمستوردة",
+  "Épinglé : retrouve-le dans la barre de gauche, onglet Agents, sous Artefacts.": "تم التثبيت: تجده في اللوحة اليسرى، تبويب الوكلاء، ضمن الأعمال.",
+  "Épingle une maquette du Dialogue, ou importe un artefact de Claude : l'onglet Agents de la barre de gauche les garde, et peut les installer comme app.": "ثبّت نموذجًا من الحوار أو استورد عنصرًا من Claude: يحتفظ بها تبويب الوكلاء في اللوحة الجانبية ويمكنه تثبيتها كتطبيق.",
+  "La charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents : barre de gauche, onglet Agents, Artefacts.": "يتبع Nemos دليل التصميم (الألوان والخطوط والنبرة) في نماذجه ومستنداته: اللوحة الجانبية، تبويب الوكلاء، الأعمال.",
+  "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et tes artefacts.": "أسفل تبويب الوكلاء، أربعة أزرار تقود إلى ذاكرتك وموصلاتك ومهاراتك وأعمالك.",
+  "Réglages > Réglages d'app > Réunion te permet de modifier les modèles de synthèse de Nemos ou de créer les tiens.": "من الإعدادات > إعدادات التطبيقات > الاجتماع يمكنك تعديل قوالب الملخصات في Nemos أو إنشاء قوالبك.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "هل تستخدم Hermes Agent أو OpenClaw؟ من الإعدادات > إعدادات التطبيقات > الكود، استورد اتصالات الذكاء الاصطناعي والوكلاء والمهارات والموصلات.",
+  "Usage des modèles": "استخدام النماذج",
   "Clique sur « Autoriser » si on te le demande.": "انقر على «سماح» إذا طُلب منك ذلك.",
   "Consigne de Nemos": "تعليمات Nemos",
   "Dans aucune liste pour l'instant": "ليس في أي قائمة حاليًا",
@@ -3059,7 +3065,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant.": "إذا تعطّل النموذج الأول أو بلغ حدّه، ينتقل Nemos تلقائيًا إلى التالي.",
   "Six petites étapes et Nemos est prêt à te répondre.": "ست خطوات سريعة ويصبح Nemos جاهزًا للرد عليك.",
   "Ta question est écrite quand tu as fini de parler, avec les modèles de Voix.": "تُكتب سؤالك بعد أن تنتهي من الكلام، بنماذج الصوت.",
-  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles.": "حسابات الذكاء الاصطناعي لديك واستهلاكها اليوم. تُختار النماذج في «اختيار النماذج».",
+  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles.": "حسابات الذكاء الاصطناعي لديك واستهلاكها اليوم. تُختار النماذج في «استخدام النماذج».",
   "Tes fournisseurs actuels n'en proposent pas. Installe un fournisseur pour en choisir un.": "مزوّدوك الحاليون لا يقدّمون ذلك. ثبّت مزوّدًا لاختيار نموذج.",
   "Tes paroles s'écrivent pendant que tu parles à l'Assistant.": "تُكتب كلماتك أثناء حديثك إلى المساعد.",
   "Texte": "نص",
@@ -3088,10 +3094,10 @@ Object.assign(I18N_PACKS.ar.strings, {
 });
 
 Object.assign(I18N_PACKS.ar.strings, {
-  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "الإعدادات > اختيار النماذج > مباشر: فعّل «اجتماعاتي» لترى النص أثناء كلام الحاضرين.",
+  "Réglages > Usage des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "الإعدادات > استخدام النماذج > مباشر: فعّل «اجتماعاتي» لترى النص أثناء كلام الحاضرين.",
   "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "الإعدادات > مزوّدو الذكاء الاصطناعي: النماذج المعلَّمة «مدفوع» ليست ضمن العرض المجاني لمفتاحك. و«تثبيت مزوّد آخر > Whisper (تثبيت محلي)» يفرّغ صوتك على هذا الحاسوب دون إنترنت.",
-  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "الإعدادات > اختيار النماذج: مرّر المؤشر فوق ذكاء اصطناعي لترى ما يستطيع فعله (نص، صور، تفكير، استماع، نطق)، وعرضه المجاني وأسعاره.",
-  "Réglages > Choix des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > اختيار النماذج: تعليمات Nemos تحت قائمة المحادثة، وتعليمات تنظيف الإملاء في تبويب الصوت؛ «العودة إلى النص الافتراضي» يعيد الأصل.",
+  "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "الإعدادات > استخدام النماذج: مرّر المؤشر فوق ذكاء اصطناعي لترى ما يستطيع فعله (نص، صور، تفكير، استماع، نطق)، وعرضه المجاني وأسعاره.",
+  "Réglages > Usage des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > استخدام النماذج: تعليمات Nemos تحت قائمة المحادثة، وتعليمات تنظيف الإملاء في تبويب الصوت؛ «العودة إلى النص الافتراضي» يعيد الأصل.",
 });
 
 Object.assign(I18N_PACKS.ar.strings, {
@@ -3163,7 +3169,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "لتطبيق آخر (Cursor، VS Code…)، حدّد هذا البرنامج مع الوسيط --mcp:",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "تظهر كل قراءة يقوم بها تطبيق آخر في نافذة النشاط بالصفحة الرئيسية، دون محتواها.",
   "Copie impossible.": "تعذّر النسخ.",
-  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "الإعدادات > الخدمات > استخدام Nemos في تطبيقات ذكاء اصطناعي أخرى: يمكن لـ Claude أو Cursor أو VS Code قراءة اجتماعاتك والبحث فيها، حتى عندما يكون Nemos مغلقًا.",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "الإعدادات > الموصلات > استخدام Nemos في تطبيقات ذكاء اصطناعي أخرى: يمكن لـ Claude أو Cursor أو VS Code قراءة اجتماعاتك والبحث فيها، حتى عندما يكون Nemos مغلقًا.",
 });
 
 Object.assign(I18N_PACKS.ar.strings, {
@@ -3230,9 +3236,9 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "يضيف Nemos مهام اجتماعاتك إلى صندوق الوارد في Things على جهاز Mac هذا. لا حساب لربطه: في المرة الأولى يطلب منك Things السماح بروابطه.",
   "Où créer les tâches ?": "أين تُنشأ المهام؟",
   "Impossible de joindre Todoist (vérifie ta connexion).": "تعذّر الوصول إلى Todoist (تحقّق من اتصالك).",
-  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "يرفض Todoist هذا الرمز: الصقه من جديد في الإعدادات > الخدمات > Todoist.",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Connecteurs > Todoist.": "يرفض Todoist هذا الرمز: الصقه من جديد في الإعدادات > الموصلات > Todoist.",
   "Todoist reçoit trop de demandes : réessaie dans une minute.": "يتلقى Todoist طلبات كثيرة جدًا: أعد المحاولة بعد دقيقة.",
-  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "الصق رمز Todoist أولًا في الإعدادات > الخدمات.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Connecteurs.": "الصق رمز Todoist أولًا في الإعدادات > الموصلات.",
   "Colle l'identifiant du projet Todoist, ou son lien.": "الصق معرّف مشروع Todoist أو رابطه.",
   "Todoist accepte ton jeton.": "قبل Todoist رمزك.",
   "Things n'existe que sur Mac.": "Things متوفر على Mac فقط.",
@@ -3427,7 +3433,7 @@ Object.assign(I18N_PACKS.ar.strings, {
 
 // tasks to an MCP server (#650)
 Object.assign(I18N_PACKS.ar.strings, {
-  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "لم تعد هذه الخدمة قادرة على إنشاء المهام: أعد ربطها من الإعدادات > الخدمات.",
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs.": "لم تعد هذه الخدمة قادرة على إنشاء المهام: أعد ربطها من الإعدادات > الموصلات.",
   "Destination :": "الوجهة:",
   "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "تُرسل كل مهمة مع وصفها وتاريخ استحقاقها واسم الاجتماع. لا يُرسل شيء قبل أن تنقر على «إنشاء المهام».",
   "À préciser pour ce service :": "مطلوب لهذه الخدمة:",
@@ -3578,7 +3584,6 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Aucun skill trouvé sur GitHub pour le moment.": "لم يُعثر على أي مهارة في GitHub حاليًا.",
   "Ce skill n'est plus dans la liste : recharge-la.": "لم تعد هذه المهارة في القائمة: أعد تحميلها.",
   "Le fichier a changé depuis que tu l'as lu : relis-le.": "تغيّر الملف منذ أن قرأته: اقرأه من جديد.",
-  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "هل تستخدم Hermes Agent أو OpenClaw؟ من الإعدادات > مجلد أدوات البرمجة، استعد اتصالاتها بالذكاء الاصطناعي ووكلاءها ومهاراتها وموصلاتها.",
   "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "الإعدادات > المهارات > إلهام يقترح مهارات رائجة على GitHub: اقرأها قبل تثبيتها.",
 });
 
@@ -3603,7 +3608,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Autoriser": "السماح",
   "Commande destructrice : vérifie bien avant de confirmer.": "أمر مدمِّر: تحقق جيدًا قبل التأكيد.",
   "commande destructrice (disque, système ou dossier personnel)": "أمر مدمِّر (القرص أو النظام أو المجلد الشخصي)",
-  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "قراءة فقط: بعد هذه الموافقة لن يسألك Nemos مجددًا عن هذه الأداة (للتراجع: الإعدادات > الخدمات).",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Connecteurs pour revenir en arrière).": "قراءة فقط: بعد هذه الموافقة لن يسألك Nemos مجددًا عن هذه الأداة (للتراجع: الإعدادات > الموصلات).",
   "C'est autorisé, continue.": "تم السماح، تابع.",
   "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«قراءة فقط» يعلنها الخادم. بعد قراءة صفحة أو ملف أو محتوى خارجي آخر، يطلب Nemos موافقتك مرة واحدة لكل أداة.",
   "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "تفعيل الطرفية: سيتمكن Nemos من تشغيل أوامر على هذا الحاسوب.",
@@ -3640,15 +3645,9 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Réglages d'app": "إعدادات التطبيقات",
   "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "يبقى الميكروفون مفتوحًا، ويُرسل الصوت إلى خدمة تعرف على الكلام عبر الإنترنت لالتقاط ندائك.",
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "مثال: «Nemos، كيف سيكون الطقس غدًا؟». يبقى الميكروفون مفتوحًا دائمًا، ويستقبل التعرف على الكلام في النافذة، وهو خدمة عبر الإنترنت، الصوت لالتقاط كلمة «Nemos». يتوقف الاستماع مؤقتًا أثناء تسجيل اجتماع.",
-  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "أسفل مواعيدك، ثلاثة اختصارات تقود إلى ذاكرتك وموصلاتك ومهاراتك.",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "الإعدادات > إعدادات التطبيقات: تعليمات كل تطبيق وإعداداته، من الاجتماع إلى الإملاء، وما ألهمه.",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "الإعدادات > إعدادات التطبيقات > الاجتماع: فعّل «البث المباشر لاجتماعاتي» لترى النص أثناء حديث الناس.",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > إعدادات التطبيقات: تعليمات Nemos في الحوار، وتعليمات تنقيح الإملاء في الإملاء؛ «العودة إلى النص الافتراضي» تعيد الأصل.",
-  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "ما يتذكره Nemos عنك وما يجب أن ينساه.",
-  "Voir la mémoire": "عرض الذاكرة",
-  "Branche tes services une fois : Notion, e-mail, Slack…": "اربط خدماتك مرة واحدة: Notion والبريد وSlack…",
-  "Voir les connecteurs": "عرض الموصلات",
-  "Les expertises que Nemos et tes agents prennent au besoin.": "الخبرات التي يستعين بها Nemos ووكلاؤك عند الحاجة.",
   "Voir les skills": "عرض المهارات",
 });
 
@@ -3755,9 +3754,6 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Police du texte": "خط النص",
   "Ton des textes": "نبرة النصوص",
   "Logo et remarques": "الشعار والملاحظات",
-  "Épingler à l'accueil": "تثبيت في الرئيسية",
-  "Épinglé : retrouve-le à l'accueil, sous Artefacts.": "تم التثبيت: ستجده في الرئيسية ضمن الأعمال.",
-  "Assistant : rédiger à partir de la fenêtre où tu étais": "المساعد: صياغة انطلاقًا من النافذة التي كنت فيها",
   "Artefact introuvable.": "العمل غير موجود.",
   "Choisis un fichier ou colle du code.": "اختر ملفًا أو الصق رمزًا.",
   "Tu as déjà trop d'artefacts : supprimes-en un.": "لديك أعمال كثيرة: احذف أحدها.",
@@ -3765,6 +3761,4 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.": "لا يستطيع Nemos قراءة هذا الرابط (يلزم حسابك): افتح العمل في Claude ونزّله أو انسخ رمزه، ثم استورد الملف أو الصق الرمز هنا.",
   "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.": "لا يستطيع Nemos عرض عمل React ‏(‎.jsx): اطلب من Claude «الشيء نفسه في صفحة HTML واحدة» ثم استورد ذلك الملف.",
   "Nemos importe des fichiers .html, .svg ou .md.": "يستورد Nemos ملفات ‎.html أو ‎.svg أو ‎.md.",
-  "Épingle une maquette du Dialogue à l'accueil, ou importe un artefact de Claude : remixe-le ou installe-le comme app.": "ثبّت نموذجًا من الحوار في الرئيسية أو استورد عملًا من Claude: أعد مزجه أو ثبّته كتطبيق.",
-  "En bas de l'accueil, la charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents.": "في أسفل الرئيسية، يتبع Nemos دليل التصميم (الألوان والخطوط والنبرة) في نماذجه ومستنداته.",
 });

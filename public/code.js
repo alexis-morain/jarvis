@@ -224,7 +224,7 @@
   }
   function chooseHarness() {
     const v = $("code-harness").value;
-    if (v === MANAGE) { renderStart(); openSettings(); return; }
+    if (v === MANAGE) { renderStart(); window.openAppSettings("code"); return; }
     harness = v;
     model = "";
     loadModels();
@@ -579,8 +579,6 @@
   $("code-settings").addEventListener("click", (e) => { if (e.target === $("code-settings")) $("code-settings").hidden = true; });
   $("code-harness-add").addEventListener("click", () => { edit.push({ name: "", command: "", args: [] }); renderSettings(); });
   $("code-settings-save").addEventListener("click", saveSettings);
-  // the harnesses' common folder lives in the Settings (#372): one click there instead of a reference to an issue (#435)
-  $("code-settings-harnais").addEventListener("click", () => { $("code-settings").hidden = true; if (window.openSetup) window.openSetup("", "harnais"); });
 
   window.openCodeSettings = openSettings;
   // coming back to the view shows the same session again; a stopped one is not started by that

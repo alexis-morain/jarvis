@@ -153,7 +153,7 @@
         }
       }
       // never fall back to Notion when the server chosen is gone
-      if (mcpOnly && !apps.length) { status.className = "np-msg warn"; status.textContent = "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services."; return; }
+      if (mcpOnly && !apps.length) { status.className = "np-msg warn"; status.textContent = "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs."; return; }
       const pick = document.createElement("select");
       pick.className = "task-dest"; pick.setAttribute("data-noi18n", ""); pick.hidden = apps.length < 2;
       pick.setAttribute("aria-label", window.tr ? window.tr("Où créer les tâches ?") : "Où créer les tâches ?");

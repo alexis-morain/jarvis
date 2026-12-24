@@ -695,7 +695,6 @@ I18N_PACKS.ru = {
     "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée.": "«Улучшить мои заметки» дополняет твои заметки транскрипцией после окончания встречи.",
     "« Mes notes / Améliorées » bascule entre tes notes et la version améliorée : ce qui vient de la transcription est en gris.": "«Мои заметки / Улучшенные» переключает между твоими заметками и улучшенной версией: то, что взято из транскрипции, показано серым.",
     "Survole le bouton « Améliorer mes notes » vers la droite pour changer de modèle de synthèse ou le modifier.": "Наведи курсор на кнопку «Улучшить мои заметки» и сдвинь вправо, чтобы выбрать или изменить шаблон резюме.",
-    "Réglages > Modèles de synthèse te permet de modifier les modèles de Nemos ou de créer les tiens.": "В Настройках > Шаблоны резюме можно изменить шаблоны Nemos или создать свои.",
     "Dans une note, « Pose une question sur cette réunion… » interroge l'IA à partir de tes notes et de la transcription.": "В заметке поле «Задай вопрос об этой встрече…» опрашивает ИИ по твоим заметкам и транскрипции.",
     "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes.": "В режиме «Диалог» спроси «что мы решили на моей последней встрече с…?»: Nemos знает твои заметки.",
     "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion.": "Значок «копировать» у заметки сохраняет форматирование: вставляй прямо в Notion.",
@@ -2231,7 +2230,6 @@ Object.assign(I18N_PACKS.ru.strings, {
   "réponse inattendue": "неожиданный ответ",
 });
 Object.assign(I18N_PACKS.ru.strings, {
-  "Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Чтобы твои инструменты для кода делились skills, агентами и памятью, выбери их общую папку:",
   "Réglages > Dossier des outils de code": "Настройки > Папка инструментов для кода",
 });
 Object.assign(I18N_PACKS.ru.strings, {
@@ -2731,23 +2729,23 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Adresse web ou commande": "Веб-адрес или команда",
   "Récupérer d'une autre appli": "Импортировать из другого приложения",
   "Claude, ChatGPT ou Vibe": "Claude, ChatGPT или Vibe",
-  "Notion n'est pas encore branché : connecte-le dans Réglages > Services.": "Notion ещё не подключён: подключи его в Настройки > Сервисы.",
+  "Notion n'est pas encore branché : connecte-le dans Réglages > Connecteurs.": "Notion ещё не подключён: подключи его в Настройки > Коннекторы.",
   "Choisis ta base de réunions dans les réglages de l'app Réunions.": "Выбери базу встреч в настройках приложения «Встречи».",
   "Choisis ta base de tâches dans les réglages de l'app Réunions.": "Выбери базу задач в настройках приложения «Встречи».",
   "Le service met trop de temps à répondre.": "Сервис слишком долго не отвечает.",
   "Impossible de joindre ce service (vérifie ta connexion).": "Не удаётся связаться с сервисом (проверь подключение).",
-  "Configure d'abord le serveur d'envoi dans Réglages > Services.": "Сначала настрой сервер отправки в Настройки > Сервисы.",
+  "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs.": "Сначала настрой сервер отправки в Настройки > Коннекторы.",
   "Notion répond : la connexion fonctionne.": "Notion отвечает: подключение работает.",
   "Service inconnu.": "Неизвестный сервис.",
-  "La connexion a expiré : reconnecte ce service dans Réglages > Services.": "Срок подключения истёк: переподключи этот сервис в Настройки > Сервисы.",
+  "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.": "Срок подключения истёк: переподключи этот сервис в Настройки > Коннекторы.",
   "Connecter le service": "Подключить сервис",
   "Réglages de l'app Réunions": "Настройки приложения «Встречи»",
   "Connecte-le plutôt depuis la page Services.": "Лучше подключи его на странице «Сервисы».",
   "Choisir ta base de réunions": "Выбрать базу встреч",
   "En connecter un dans les réglages": "Подключить в настройках",
   "+ Ajouter un service": "+ Добавить сервис",
-  "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "Настройки > Сервисы: подключи Notion, Linear, Slack, Gmail… один раз, и ими пользуются все приложения Nemos.",
-  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte ».": "Несколько аккаунтов? Открой сервис в Настройки > Сервисы, затем «Добавить другой аккаунт».",
+  "Réglages > Connecteurs : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "Настройки > Коннекторы: подключи Notion, Linear, Slack, Gmail… один раз, и ими пользуются все приложения Nemos.",
+  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte ».": "Несколько аккаунтов? Открой сервис в Настройки > Коннекторы, затем «Добавить другой аккаунт».",
   "Envoi de messages et d'e-mails": "Отправка сообщений и писем",
   "Ce service ne propose pas la connexion en un clic.": "Этот сервис не поддерживает подключение в один клик.",
   "Le service a refusé la connexion.": "Сервис отклонил подключение.",
@@ -2759,7 +2757,7 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 Object.assign(I18N_PACKS.ru.rules, {
   "^Nemos n'a pas encore accès à « (.+) »\\. Connecte-le, puis reprends ta demande\\.$": "У Nemos пока нет доступа к «$1». Подключи его и повтори запрос.",
-  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Services\\.$": "«$1» не подключён. Его можно переподключить или включить в Настройки > Сервисы.",
+  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Connecteurs\\.$": "«$1» не подключён. Его можно переподключить или включить в Настройки > Коннекторы.",
 });
 Object.assign(I18N_PACKS.ru.rules, {
   "^(.+) ne reconnaît pas cette adresse : elle a peut-être été supprimée\\. Recrée-la et colle-la dans le connecteur\\.$": "$1 не узнаёт этот адрес: возможно, он удалён. Создайте его заново и вставьте в коннектор.",
@@ -2837,7 +2835,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "{h} est partagé avec Nemos. Ancien contenu archivé, rien n'a été supprimé.": "{h} теперь общий с Nemos. Старое содержимое в архиве, ничего не удалено.",
   "Outil de code": "Инструмент для кода",
   "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Когда Nemos нужен неподключённый сервис, он показывает карточку «Не хватает сервиса»: кнопка открывает настройки, чтобы его подключить.",
-  "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "Настройки > Сервисы > Свои: «Импортировать из другого приложения» переносит инструменты, уже подключённые в Claude, ChatGPT или Vibe.",
+  "Réglages > Connecteurs > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "Настройки > Коннекторы > Свои: «Импортировать из другого приложения» переносит инструменты, уже подключённые в Claude, ChatGPT или Vibe.",
   "Par exemple :": "Например:",
   "Résume cette page en 3 points": "Изложи эту страницу в 3 пунктах",
   "Prépare une réponse à ce mail": "Подготовь ответ на это письмо",
@@ -2999,7 +2997,15 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Ce que Nemos peut faire sans te demander": "Что Nemos может делать, не спрашивая вас",
   "Ce que Nemos peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.": "Что Nemos может использовать на вашем компьютере. Это можно изменить в Настройках.",
   "Changer les touches": "Изменить клавиши",
-  "Choix des modèles": "Выбор моделей",
+  "Voix et raccourcis": "Голос и сочетания клавиш",
+  "Épinglés et importés": "Закреплённые и импортированные",
+  "Épinglé : retrouve-le dans la barre de gauche, onglet Agents, sous Artefacts.": "Закреплено: ищи на левой панели, вкладка «Агенты», раздел «Артефакты».",
+  "Épingle une maquette du Dialogue, ou importe un artefact de Claude : l'onglet Agents de la barre de gauche les garde, et peut les installer comme app.": "Закрепи макет из Диалога или импортируй артефакт Claude: вкладка «Агенты» на левой панели хранит их и может установить как приложение.",
+  "La charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents : barre de gauche, onglet Agents, Artefacts.": "Nemos следует руководству по дизайну (цвета, шрифты, тон) в макетах и документах: левая панель, вкладка «Агенты», «Артефакты».",
+  "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et tes artefacts.": "Внизу вкладки «Агенты» четыре кнопки ведут к памяти, коннекторам, навыкам и артефактам.",
+  "Réglages > Réglages d'app > Réunion te permet de modifier les modèles de synthèse de Nemos ou de créer les tiens.": "Настройки > Настройки приложений > Встреча: здесь можно изменить шаблоны сводок Nemos или создать свои.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Пользуешься Hermes Agent или OpenClaw? В Настройки > Настройки приложений > Код можно перенести их подключения ИИ, агентов, навыки и коннекторы.",
+  "Usage des modèles": "Использование моделей",
   "Clique sur « Autoriser » si on te le demande.": "Нажмите «Разрешить», если появится запрос.",
   "Consigne de Nemos": "Инструкция Nemos",
   "Dans aucune liste pour l'instant": "Пока ни в одном списке",
@@ -3059,7 +3065,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant.": "Если первая модель не работает или упёрлась в лимит, Nemos сам переходит к следующей.",
   "Six petites étapes et Nemos est prêt à te répondre.": "Шесть коротких шагов — и Nemos готов вам отвечать.",
   "Ta question est écrite quand tu as fini de parler, avec les modèles de Voix.": "Ваш вопрос записывается, когда вы закончите говорить, через модели вкладки Голос.",
-  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles.": "Ваши аккаунты ИИ и их расход за сегодня. Модели выбираются в разделе «Выбор моделей».",
+  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles.": "Ваши аккаунты ИИ и их расход за сегодня. Модели выбираются в разделе «Использование моделей».",
   "Tes fournisseurs actuels n'en proposent pas. Installe un fournisseur pour en choisir un.": "Ваши текущие провайдеры такого не предлагают. Установите провайдера, чтобы выбрать модель.",
   "Tes paroles s'écrivent pendant que tu parles à l'Assistant.": "Ваши слова записываются, пока вы говорите с Ассистентом.",
   "Texte": "Текст",
@@ -3088,10 +3094,10 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 
 Object.assign(I18N_PACKS.ru.strings, {
-  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Настройки > Выбор моделей > Live: включите «Мои встречи», чтобы текст появлялся по ходу речи.",
+  "Réglages > Usage des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Настройки > Использование моделей > Live: включите «Мои встречи», чтобы текст появлялся по ходу речи.",
   "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "Настройки > Провайдеры ИИ: модели с пометкой «Платно» не входят в бесплатный тариф вашего ключа. А «Установить ещё провайдера > Whisper (установить локально)» расшифровывает ваш голос на этом ПК без интернета.",
-  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Настройки > Выбор моделей: наведите на ИИ, чтобы увидеть, что он умеет (текст, изображения, рассуждение, слух, речь), его бесплатный тариф и цены.",
-  "Réglages > Choix des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Настройки > Выбор моделей: инструкция Nemos — под списком Разговор, инструкция очистки диктовки — на вкладке Голос; «Вернуть текст по умолчанию» восстанавливает исходный.",
+  "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Настройки > Использование моделей: наведите на ИИ, чтобы увидеть, что он умеет (текст, изображения, рассуждение, слух, речь), его бесплатный тариф и цены.",
+  "Réglages > Usage des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Настройки > Использование моделей: инструкция Nemos — под списком Разговор, инструкция очистки диктовки — на вкладке Голос; «Вернуть текст по умолчанию» восстанавливает исходный.",
 });
 
 Object.assign(I18N_PACKS.ru.strings, {
@@ -3163,7 +3169,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "Для другого приложения (Cursor, VS Code…) укажи эту программу с аргументом --mcp:",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Каждое чтение другим приложением отображается в окне «Активность» на главной, без содержимого.",
   "Copie impossible.": "Не удалось скопировать.",
-  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Настройки > Сервисы > Использовать Nemos в других ИИ: Claude, Cursor или VS Code могут читать твои встречи и искать в них, даже когда Nemos закрыт.",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Настройки > Коннекторы > Использовать Nemos в других ИИ: Claude, Cursor или VS Code могут читать твои встречи и искать в них, даже когда Nemos закрыт.",
 });
 
 Object.assign(I18N_PACKS.ru.strings, {
@@ -3230,9 +3236,9 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos добавляет задачи ваших встреч во «Входящие» Things на этом Mac. Учётная запись не нужна: в первый раз Things попросит разрешить свои ссылки.",
   "Où créer les tâches ?": "Куда добавить задачи?",
   "Impossible de joindre Todoist (vérifie ta connexion).": "Не удаётся связаться с Todoist (проверьте подключение).",
-  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist отклоняет этот токен: вставьте его заново в Настройки > Сервисы > Todoist.",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Connecteurs > Todoist.": "Todoist отклоняет этот токен: вставьте его заново в Настройки > Коннекторы > Todoist.",
   "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist получает слишком много запросов: попробуйте через минуту.",
-  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Сначала вставьте токен Todoist в Настройки > Сервисы.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Connecteurs.": "Сначала вставьте токен Todoist в Настройки > Коннекторы.",
   "Colle l'identifiant du projet Todoist, ou son lien.": "Вставьте идентификатор проекта Todoist или его ссылку.",
   "Todoist accepte ton jeton.": "Todoist принимает ваш токен.",
   "Things n'existe que sur Mac.": "Things есть только на Mac.",
@@ -3427,7 +3433,7 @@ Object.assign(I18N_PACKS.ru.strings, {
 
 // tasks to an MCP server (#650)
 Object.assign(I18N_PACKS.ru.strings, {
-  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "Этот сервис больше не может создавать задачи: подключите его заново в «Настройки > Сервисы».",
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs.": "Этот сервис больше не может создавать задачи: подключите его заново в «Настройки > Коннекторы».",
   "Destination :": "Куда:",
   "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "Каждая задача отправляется с описанием, сроком и названием встречи. Ничего не отправляется, пока вы не нажмёте «Создать задачи».",
   "À préciser pour ce service :": "Укажите для этого сервиса:",
@@ -3578,7 +3584,6 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Aucun skill trouvé sur GitHub pour le moment.": "Пока на GitHub навыков не найдено.",
   "Ce skill n'est plus dans la liste : recharge-la.": "Этого навыка больше нет в списке: обнови список.",
   "Le fichier a changé depuis que tu l'as lu : relis-le.": "Файл изменился после того, как ты его прочитал: прочитай снова.",
-  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Пользуешься Hermes Agent или OpenClaw? В Настройки > Папка инструментов кода перенеси их подключения ИИ, агентов, навыки и коннекторы.",
   "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Настройки > Навыки > Вдохновение предлагает популярные навыки с GitHub: прочитай их перед установкой.",
 });
 
@@ -3603,7 +3608,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Autoriser": "Разрешить",
   "Commande destructrice : vérifie bien avant de confirmer.": "Разрушительная команда: внимательно проверьте перед подтверждением.",
   "commande destructrice (disque, système ou dossier personnel)": "разрушительная команда (диск, система или домашняя папка)",
-  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "Только чтение: после этого «да» Nemos больше не спросит об этом инструменте (отменить: Настройки > Сервисы).",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Connecteurs pour revenir en arrière).": "Только чтение: после этого «да» Nemos больше не спросит об этом инструменте (отменить: Настройки > Коннекторы).",
   "C'est autorisé, continue.": "Разрешено, продолжай.",
   "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«Только чтение» заявлено сервером. После чтения страницы, файла или другого внешнего содержимого Nemos спрашивает согласие лишь раз для каждого инструмента.",
   "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "Включить терминал: Nemos сможет запускать команды на этом компьютере.",
@@ -3640,15 +3645,9 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Réglages d'app": "Настройки приложений",
   "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "Микрофон остаётся включённым, а звук отправляется в онлайн-сервис распознавания речи, чтобы уловить твой зов.",
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "Пример: «Nemos, какая завтра погода?». Микрофон остаётся постоянно включённым, а распознавание речи окна, онлайн-сервис, получает звук, чтобы уловить слово «Nemos». Во время записи встречи прослушивание приостанавливается.",
-  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "Под твоими встречами три ссылки ведут к памяти, коннекторам и навыкам.",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "Настройки > Настройки приложений: инструкция и параметры каждого приложения, от «Встречи» до «Диктовки», и что его вдохновило.",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Настройки > Настройки приложений > Встреча: включи «Прямая трансляция для моих встреч», чтобы видеть текст, пока люди говорят.",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "Настройки > Настройки приложений: инструкция Nemos — в «Диалоге», очистки диктовки — в «Диктовке»; «Вернуть текст по умолчанию» восстанавливает оригинал.",
-  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Что Nemos запомнил о тебе и что ему забыть.",
-  "Voir la mémoire": "Открыть память",
-  "Branche tes services une fois : Notion, e-mail, Slack…": "Подключи сервисы один раз: Notion, почта, Slack…",
-  "Voir les connecteurs": "Открыть коннекторы",
-  "Les expertises que Nemos et tes agents prennent au besoin.": "Экспертиза, которую Nemos и твои агенты используют по необходимости.",
   "Voir les skills": "Открыть навыки",
 });
 
@@ -3755,9 +3754,6 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Police du texte": "Шрифт текста",
   "Ton des textes": "Тон текстов",
   "Logo et remarques": "Логотип и заметки",
-  "Épingler à l'accueil": "Закрепить на главной",
-  "Épinglé : retrouve-le à l'accueil, sous Artefacts.": "Закреплено: он на главной, в разделе «Артефакты».",
-  "Assistant : rédiger à partir de la fenêtre où tu étais": "Ассистент: черновик по окну, в котором ты был",
   "Artefact introuvable.": "Артефакт не найден.",
   "Choisis un fichier ou colle du code.": "Выбери файл или вставь код.",
   "Tu as déjà trop d'artefacts : supprimes-en un.": "Артефактов уже слишком много: удали один.",
@@ -3765,6 +3761,4 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.": "Nemos не может открыть эту ссылку (нужен твой аккаунт): открой артефакт в Claude, скачай его или скопируй код, затем импортируй файл или вставь код сюда.",
   "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.": "Nemos не умеет показывать React-артефакты (.jsx): попроси у Claude «то же самое одной HTML-страницей» и импортируй этот файл.",
   "Nemos importe des fichiers .html, .svg ou .md.": "Nemos импортирует файлы .html, .svg или .md.",
-  "Épingle une maquette du Dialogue à l'accueil, ou importe un artefact de Claude : remixe-le ou installe-le comme app.": "Закрепи макет из Диалога на главной или импортируй артефакт Claude: переделай его или установи как приложение.",
-  "En bas de l'accueil, la charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents.": "Внизу главной — гайд «Дизайн» (цвета, шрифты, тон): Nemos следует ему в макетах и документах.",
 });

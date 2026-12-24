@@ -1,4 +1,4 @@
-// Settings > Services (#545): the services connected to Nemos, then the ones to connect (services-catalog.js).
+// Settings > Connectors (#545): the services connected to Nemos, then the ones to connect (services-catalog.js).
 // A service is connected once, for every app. Behind a card there is an MCP server (one click, or added by hand: mcp-ui.js)
 // or a connector (a mailbox, a channel's address: connectors-store.js). Secrets are never sent back by the server.
 (() => {

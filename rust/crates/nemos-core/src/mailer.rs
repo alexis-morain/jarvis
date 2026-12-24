@@ -479,7 +479,7 @@ pub async fn send(
     let host = conf.get("host").and_then(Value::as_str).unwrap_or("");
     let from_email = conf.get("fromEmail").and_then(Value::as_str).unwrap_or("");
     if host.is_empty() || from_email.is_empty() {
-        return json!({ "error": "Configure d'abord le serveur d'envoi dans Réglages > Services." });
+        return json!({ "error": "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs." });
     }
     let rto = parse_list(to);
     let rcc = parse_list(cc);

@@ -125,10 +125,18 @@
     add.addEventListener("click", () => { closeIfOver(); window.openAgentExamples(); });
     body.append(add);
     const foot = el("div", "lp-foot");
-    const b = el("button", "side-settings"); b.type = "button";
-    b.append(icon('<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>', 17), el("span", "", "Connecteurs"));
-    b.addEventListener("click", () => window.openSetup("", "connecteurs"));
-    foot.append(b);
+    // what serves every agent and every app
+    for (const [label, paths, go] of [
+      ["Mémoire", '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', () => { window.openSetup("", "profil"); $("memory-budget").scrollIntoView({ block: "center" }); }],
+      ["Connecteurs", '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>', () => window.openSetup("", "connecteurs")],
+      ["Skills", '<path d="m12 3 2.6 6.1 6.4.6-4.9 4.3 1.5 6.4L12 17l-5.6 3.4 1.5-6.4L3 9.7l6.4-.6z"/>', () => window.openSetup("", "skills")],
+      ["Artefacts", '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', () => window.openArtefacts()],
+    ]) {
+      const b = el("button", "side-settings"); b.type = "button";
+      b.append(icon(paths, 17), el("span", "", label));
+      b.addEventListener("click", () => { closeIfOver(); go(); });
+      foot.append(b);
+    }
     body.append(foot);
   }
 

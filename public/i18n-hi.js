@@ -695,7 +695,6 @@ I18N_PACKS.hi = {
     "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée.": "मीटिंग खत्म होने पर “मेरे नोट्स बेहतर करें” आपके नोट्स को ट्रांसक्रिप्शन से पूरा करता है।",
     "« Mes notes / Améliorées » bascule entre tes notes et la version améliorée : ce qui vient de la transcription est en gris.": "“मेरे नोट्स / बेहतर” आपके नोट्स और बेहतर संस्करण के बीच बदलता है: ट्रांसक्रिप्शन से आई बातें धूसर रंग में होती हैं।",
     "Survole le bouton « Améliorer mes notes » vers la droite pour changer de modèle de synthèse ou le modifier.": "“मेरे नोट्स बेहतर करें” बटन के दाईं ओर माउस ले जाकर सारांश टेम्पलेट बदलें या संपादित करें।",
-    "Réglages > Modèles de synthèse te permet de modifier les modèles de Nemos ou de créer les tiens.": "सेटिंग्स > सारांश टेम्पलेट में आप Nemos के टेम्पलेट बदल सकते हैं या अपने बना सकते हैं।",
     "Dans une note, « Pose une question sur cette réunion… » interroge l'IA à partir de tes notes et de la transcription.": "नोट में “इस मीटिंग के बारे में सवाल पूछें…” आपके नोट्स और ट्रांसक्रिप्शन के आधार पर AI से पूछता है।",
     "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes.": "संवाद मोड में पूछें “… के साथ मेरी पिछली मीटिंग में हमने क्या तय किया?”: Nemos आपके नोट्स जानता है।",
     "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion.": "नोट का “कॉपी” आइकन फ़ॉर्मैटिंग बनाए रखता है: सीधे Notion में पेस्ट करें।",
@@ -2231,7 +2230,6 @@ Object.assign(I18N_PACKS.hi.strings, {
   "réponse inattendue": "अप्रत्याशित जवाब",
 });
 Object.assign(I18N_PACKS.hi.strings, {
-  "Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "तुम्हारे कोडिंग टूल अपने skills, एजेंट और मेमोरी साझा करें, इसके लिए उनका साझा फ़ोल्डर चुनो:",
   "Réglages > Dossier des outils de code": "सेटिंग्स > कोडिंग टूल फ़ोल्डर",
 });
 Object.assign(I18N_PACKS.hi.strings, {
@@ -2731,23 +2729,23 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Adresse web ou commande": "वेब पता या कमांड",
   "Récupérer d'une autre appli": "दूसरे ऐप से लाओ",
   "Claude, ChatGPT ou Vibe": "Claude, ChatGPT या Vibe",
-  "Notion n'est pas encore branché : connecte-le dans Réglages > Services.": "Notion अभी जुड़ा नहीं है: उसे सेटिंग > सेवाएँ में जोड़ो।",
+  "Notion n'est pas encore branché : connecte-le dans Réglages > Connecteurs.": "Notion अभी जुड़ा नहीं है: उसे सेटिंग > कनेक्टर में जोड़ो।",
   "Choisis ta base de réunions dans les réglages de l'app Réunions.": "मीटिंग ऐप की सेटिंग में अपना मीटिंग डेटाबेस चुनो।",
   "Choisis ta base de tâches dans les réglages de l'app Réunions.": "मीटिंग ऐप की सेटिंग में अपना कार्य डेटाबेस चुनो।",
   "Le service met trop de temps à répondre.": "सेवा जवाब देने में बहुत समय ले रही है।",
   "Impossible de joindre ce service (vérifie ta connexion).": "इस सेवा तक नहीं पहुँचा जा सका (अपना कनेक्शन जाँचो)।",
-  "Configure d'abord le serveur d'envoi dans Réglages > Services.": "पहले सेटिंग > सेवाएँ में भेजने वाला सर्वर सेट करो।",
+  "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs.": "पहले सेटिंग > कनेक्टर में भेजने वाला सर्वर सेट करो।",
   "Notion répond : la connexion fonctionne.": "Notion जवाब दे रहा है: कनेक्शन काम कर रहा है।",
   "Service inconnu.": "अज्ञात सेवा।",
-  "La connexion a expiré : reconnecte ce service dans Réglages > Services.": "कनेक्शन की अवधि समाप्त हो गई: इस सेवा को सेटिंग > सेवाएँ में फिर से जोड़ो।",
+  "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.": "कनेक्शन की अवधि समाप्त हो गई: इस सेवा को सेटिंग > कनेक्टर में फिर से जोड़ो।",
   "Connecter le service": "सेवा जोड़ो",
   "Réglages de l'app Réunions": "मीटिंग ऐप की सेटिंग",
   "Connecte-le plutôt depuis la page Services.": "इसे सेवाएँ पेज से जोड़ो।",
   "Choisir ta base de réunions": "अपना मीटिंग डेटाबेस चुनो",
   "En connecter un dans les réglages": "सेटिंग में एक जोड़ो",
   "+ Ajouter un service": "+ सेवा जोड़ो",
-  "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "सेटिंग > सेवाएँ: Notion, Linear, Slack, Gmail… को सिर्फ़ एक बार जोड़ो, और Nemos के सभी ऐप उनका उपयोग करते हैं।",
-  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte ».": "कई खाते हैं? सेटिंग > सेवाएँ में कोई सेवा खोलो, फिर “एक और खाता जोड़ो”।",
+  "Réglages > Connecteurs : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "सेटिंग > कनेक्टर: Notion, Linear, Slack, Gmail… को सिर्फ़ एक बार जोड़ो, और Nemos के सभी ऐप उनका उपयोग करते हैं।",
+  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte ».": "कई खाते हैं? सेटिंग > कनेक्टर में कोई सेवा खोलो, फिर “एक और खाता जोड़ो”।",
   "Envoi de messages et d'e-mails": "संदेश और ई-मेल भेजना",
   "Ce service ne propose pas la connexion en un clic.": "यह सेवा एक क्लिक वाला कनेक्शन नहीं देती।",
   "Le service a refusé la connexion.": "सेवा ने कनेक्शन अस्वीकार कर दिया।",
@@ -2759,7 +2757,7 @@ Object.assign(I18N_PACKS.hi.strings, {
 });
 Object.assign(I18N_PACKS.hi.rules, {
   "^Nemos n'a pas encore accès à « (.+) »\\. Connecte-le, puis reprends ta demande\\.$": "Nemos को अभी “$1” तक पहुँच नहीं है। उसे जोड़ो, फिर अपना अनुरोध जारी रखो।",
-  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Services\\.$": "“$1” जुड़ा नहीं है। उसे सेटिंग > सेवाएँ में फिर से जोड़ या चालू कर सकते हो।",
+  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Connecteurs\\.$": "“$1” जुड़ा नहीं है। उसे सेटिंग > कनेक्टर में फिर से जोड़ या चालू कर सकते हो।",
 });
 Object.assign(I18N_PACKS.hi.rules, {
   "^(.+) ne reconnaît pas cette adresse : elle a peut-être été supprimée\\. Recrée-la et colle-la dans le connecteur\\.$": "$1 इस पते को नहीं पहचानता: शायद यह हटा दिया गया है। इसे फिर से बनाकर कनेक्टर में चिपकाएँ।",
@@ -2837,7 +2835,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "{h} est partagé avec Nemos. Ancien contenu archivé, rien n'a été supprimé.": "{h} Nemos के साथ साझा है। पुरानी सामग्री संग्रहित है, कुछ भी हटाया नहीं गया।",
   "Outil de code": "कोडिंग टूल",
   "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "जब Nemos को ऐसी सेवा चाहिए जो जुड़ी नहीं है, तो वह «एक सेवा नहीं है» कार्ड दिखाता है: बटन उसे जोड़ने के लिए सेटिंग्स खोलता है।",
-  "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "सेटिंग्स > सेवाएँ > कस्टम: «दूसरे ऐप से लाओ» Claude, ChatGPT या Vibe में पहले से जुड़े टूल ले आता है।",
+  "Réglages > Connecteurs > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "सेटिंग्स > कनेक्टर > कस्टम: «दूसरे ऐप से लाओ» Claude, ChatGPT या Vibe में पहले से जुड़े टूल ले आता है।",
   "Par exemple :": "उदाहरण:",
   "Résume cette page en 3 points": "इस पेज का सार 3 बिंदुओं में दो",
   "Prépare une réponse à ce mail": "इस मेल का जवाब तैयार करो",
@@ -2999,7 +2997,15 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Ce que Nemos peut faire sans te demander": "Nemos बिना पूछे क्या कर सकता है",
   "Ce que Nemos peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.": "Nemos आपके कंप्यूटर पर क्या इस्तेमाल कर सकता है। आप इसे सेटिंग्स में बदल सकते हैं।",
   "Changer les touches": "कुंजियाँ बदलें",
-  "Choix des modèles": "मॉडल का चुनाव",
+  "Voix et raccourcis": "आवाज़ और शॉर्टकट",
+  "Épinglés et importés": "पिन किए और इंपोर्ट किए",
+  "Épinglé : retrouve-le dans la barre de gauche, onglet Agents, sous Artefacts.": "पिन किया गया: बाएँ पैनल के एजेंट टैब में, आर्टिफ़ैक्ट के नीचे देखें।",
+  "Épingle une maquette du Dialogue, ou importe un artefact de Claude : l'onglet Agents de la barre de gauche les garde, et peut les installer comme app.": "संवाद का कोई मॉकअप पिन करें, या Claude का आर्टिफ़ैक्ट इंपोर्ट करें: बाएँ पैनल का एजेंट टैब उन्हें रखता है और ऐप के रूप में इंस्टॉल कर सकता है।",
+  "La charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents : barre de gauche, onglet Agents, Artefacts.": "Nemos अपने मॉकअप और दस्तावेज़ों में डिज़ाइन गाइड (रंग, फ़ॉन्ट, लहजा) का पालन करता है: बायाँ पैनल, एजेंट टैब, आर्टिफ़ैक्ट।",
+  "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et tes artefacts.": "एजेंट टैब के नीचे चार बटन आपकी मेमोरी, कनेक्टर, स्किल और आर्टिफ़ैक्ट तक ले जाते हैं।",
+  "Réglages > Réglages d'app > Réunion te permet de modifier les modèles de synthèse de Nemos ou de créer les tiens.": "सेटिंग > ऐप सेटिंग > मीटिंग में आप Nemos के सारांश टेम्पलेट बदल सकते हैं या अपने बना सकते हैं।",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent या OpenClaw इस्तेमाल करते हैं? सेटिंग > ऐप सेटिंग > कोड में उनके AI कनेक्शन, एजेंट, स्किल और कनेक्टर ले आएँ।",
+  "Usage des modèles": "मॉडल का उपयोग",
   "Clique sur « Autoriser » si on te le demande.": "पूछे जाने पर “अनुमति दें” पर क्लिक करें।",
   "Consigne de Nemos": "Nemos के निर्देश",
   "Dans aucune liste pour l'instant": "अभी किसी सूची में नहीं",
@@ -3059,7 +3065,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant.": "अगर पहला मॉडल बंद है या उसकी सीमा पूरी हो गई है, तो Nemos अपने आप अगले पर चला जाता है।",
   "Six petites étapes et Nemos est prêt à te répondre.": "छह छोटे कदम, और Nemos आपको जवाब देने के लिए तैयार है।",
   "Ta question est écrite quand tu as fini de parler, avec les modèles de Voix.": "आपके बोलना पूरा करने के बाद, आवाज़ के मॉडलों से आपका सवाल लिखा जाता है।",
-  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles.": "आपके AI खाते और आज की उनकी खपत। मॉडल “मॉडल का चुनाव” में चुने जाते हैं।",
+  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles.": "आपके AI खाते और आज की उनकी खपत। मॉडल “मॉडल का उपयोग” में चुने जाते हैं।",
   "Tes fournisseurs actuels n'en proposent pas. Installe un fournisseur pour en choisir un.": "आपके मौजूदा प्रदाता यह नहीं देते। एक चुनने के लिए कोई प्रदाता इंस्टॉल करें।",
   "Tes paroles s'écrivent pendant que tu parles à l'Assistant.": "असिस्टेंट से बात करते समय आपके शब्द लिखे जाते हैं।",
   "Texte": "टेक्स्ट",
@@ -3088,10 +3094,10 @@ Object.assign(I18N_PACKS.hi.strings, {
 });
 
 Object.assign(I18N_PACKS.hi.strings, {
-  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "सेटिंग्स > मॉडल का चुनाव > लाइव: “मेरी मीटिंग” चालू करें, ताकि लोगों के बोलते समय टेक्स्ट दिखे।",
+  "Réglages > Usage des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "सेटिंग्स > मॉडल का उपयोग > लाइव: “मेरी मीटिंग” चालू करें, ताकि लोगों के बोलते समय टेक्स्ट दिखे।",
   "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "सेटिंग्स > AI प्रदाता: “सशुल्क” चिह्नित मॉडल आपकी कुंजी की मुफ़्त सुविधा में शामिल नहीं हैं। और “एक और प्रदाता इंस्टॉल करें > Whisper (लोकल इंस्टॉल)” इस PC पर बिना इंटरनेट आपकी आवाज़ लिखता है।",
-  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "सेटिंग्स > मॉडल का चुनाव: किसी AI पर माउस ले जाएँ और देखें कि वह क्या कर सकता है (टेक्स्ट, चित्र, तर्क, सुनना, बोलना), उसकी मुफ़्त सुविधा और कीमतें।",
-  "Réglages > Choix des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "सेटिंग्स > मॉडल का चुनाव: Nemos के निर्देश बातचीत सूची के नीचे हैं, डिक्टेशन साफ़ करने के निर्देश आवाज़ टैब में; “डिफ़ॉल्ट टेक्स्ट पर लौटें” मूल वापस लाता है।",
+  "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "सेटिंग्स > मॉडल का उपयोग: किसी AI पर माउस ले जाएँ और देखें कि वह क्या कर सकता है (टेक्स्ट, चित्र, तर्क, सुनना, बोलना), उसकी मुफ़्त सुविधा और कीमतें।",
+  "Réglages > Usage des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "सेटिंग्स > मॉडल का उपयोग: Nemos के निर्देश बातचीत सूची के नीचे हैं, डिक्टेशन साफ़ करने के निर्देश आवाज़ टैब में; “डिफ़ॉल्ट टेक्स्ट पर लौटें” मूल वापस लाता है।",
 });
 
 Object.assign(I18N_PACKS.hi.strings, {
@@ -3163,7 +3169,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "किसी दूसरे ऐप (Cursor, VS Code…) के लिए, यह प्रोग्राम --mcp आर्गुमेंट के साथ दो:",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "दूसरे ऐप की हर पढ़ाई होम पेज की गतिविधि विंडो में दिखती है, उसकी सामग्री के बिना।",
   "Copie impossible.": "कॉपी नहीं हो सका।",
-  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "सेटिंग्स > सेवाएँ > दूसरे AI में Nemos इस्तेमाल करें: Claude, Cursor या VS Code तुम्हारी मीटिंग पढ़ और खोज सकते हैं, Nemos बंद होने पर भी।",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "सेटिंग्स > कनेक्टर > दूसरे AI में Nemos इस्तेमाल करें: Claude, Cursor या VS Code तुम्हारी मीटिंग पढ़ और खोज सकते हैं, Nemos बंद होने पर भी।",
 });
 
 Object.assign(I18N_PACKS.hi.strings, {
@@ -3230,9 +3236,9 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos आपकी मीटिंग के कार्य इस Mac पर Things के इनबॉक्स में जोड़ता है। कोई खाता जोड़ना नहीं: पहली बार Things अपने लिंक की अनुमति माँगता है।",
   "Où créer les tâches ?": "कार्य कहाँ बनाएँ?",
   "Impossible de joindre Todoist (vérifie ta connexion).": "Todoist से संपर्क नहीं हो पा रहा (अपना कनेक्शन जाँचें)।",
-  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist यह टोकन अस्वीकार करता है: इसे सेटिंग्स > सेवाएँ > Todoist में फिर से चिपकाएँ।",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Connecteurs > Todoist.": "Todoist यह टोकन अस्वीकार करता है: इसे सेटिंग्स > कनेक्टर > Todoist में फिर से चिपकाएँ।",
   "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist को बहुत अधिक अनुरोध मिल रहे हैं: एक मिनट बाद फिर कोशिश करें।",
-  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "पहले सेटिंग्स > सेवाएँ में अपना Todoist टोकन चिपकाएँ।",
+  "Colle d'abord ton jeton Todoist dans Réglages > Connecteurs.": "पहले सेटिंग्स > कनेक्टर में अपना Todoist टोकन चिपकाएँ।",
   "Colle l'identifiant du projet Todoist, ou son lien.": "Todoist प्रोजेक्ट की आईडी या उसका लिंक चिपकाएँ।",
   "Todoist accepte ton jeton.": "Todoist ने आपका टोकन स्वीकार कर लिया।",
   "Things n'existe que sur Mac.": "Things केवल Mac पर है।",
@@ -3427,7 +3433,7 @@ Object.assign(I18N_PACKS.hi.strings, {
 
 // tasks to an MCP server (#650)
 Object.assign(I18N_PACKS.hi.strings, {
-  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "यह सेवा अब कार्य नहीं बना सकती: इसे सेटिंग्स > सेवाएँ में फिर से जोड़ें।",
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs.": "यह सेवा अब कार्य नहीं बना सकती: इसे सेटिंग्स > कनेक्टर में फिर से जोड़ें।",
   "Destination :": "गंतव्य:",
   "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "हर कार्य अपने विवरण, नियत तारीख और बैठक के नाम के साथ जाता है। «कार्य बनाएँ» पर क्लिक करने से पहले कुछ नहीं भेजा जाता।",
   "À préciser pour ce service :": "इस सेवा के लिए बताएँ:",
@@ -3578,7 +3584,6 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Aucun skill trouvé sur GitHub pour le moment.": "अभी GitHub पर कोई स्किल नहीं मिला।",
   "Ce skill n'est plus dans la liste : recharge-la.": "यह स्किल अब सूची में नहीं है: सूची फिर लोड करें।",
   "Le fichier a changé depuis que tu l'as lu : relis-le.": "पढ़ने के बाद फ़ाइल बदल गई है: फिर से पढ़ें।",
-  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent या OpenClaw इस्तेमाल करते हैं? सेटिंग्स > कोड टूल फ़ोल्डर में उनके AI कनेक्शन, एजेंट, स्किल और कनेक्टर ले आएँ।",
   "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "सेटिंग्स > स्किल > प्रेरणा में GitHub के लोकप्रिय स्किल हैं: इंस्टॉल करने से पहले पढ़ें।",
 });
 
@@ -3603,7 +3608,7 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Autoriser": "अनुमति दें",
   "Commande destructrice : vérifie bien avant de confirmer.": "विनाशकारी कमांड: पुष्टि से पहले ध्यान से जाँचें।",
   "commande destructrice (disque, système ou dossier personnel)": "विनाशकारी कमांड (डिस्क, सिस्टम या होम फ़ोल्डर)",
-  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "केवल पढ़ना: इस «हाँ» के बाद Nemos इस टूल के लिए दोबारा नहीं पूछेगा (वापस लेने के लिए सेटिंग्स > सेवाएँ)।",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Connecteurs pour revenir en arrière).": "केवल पढ़ना: इस «हाँ» के बाद Nemos इस टूल के लिए दोबारा नहीं पूछेगा (वापस लेने के लिए सेटिंग्स > कनेक्टर)।",
   "C'est autorisé, continue.": "अनुमति दे दी, आगे बढ़ो।",
   "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«केवल पढ़ना» सर्वर घोषित करता है। वेब पेज, फ़ाइल या अन्य बाहरी सामग्री पढ़ने के बाद Nemos हर टूल के लिए केवल एक बार अनुमति माँगता है।",
   "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "टर्मिनल चालू करें: Nemos इस कंप्यूटर पर कमांड चला सकेगा।",
@@ -3640,15 +3645,9 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Réglages d'app": "ऐप सेटिंग",
   "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "तब माइक खुला रहता है और तुम्हारी पुकार पहचानने के लिए आवाज़ ऑनलाइन आवाज़ पहचान सेवा को जाती है।",
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "उदाहरण: « Nemos, कल मौसम कैसा रहेगा? »। तब माइक हमेशा खुला रहता है और विंडो की आवाज़ पहचान, जो एक ऑनलाइन सेवा है, « Nemos » शब्द पहचानने के लिए आवाज़ पाती है। मीटिंग रिकॉर्ड होते समय सुनना रुक जाता है।",
-  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "तुम्हारी अपॉइंटमेंट के नीचे तीन शॉर्टकट मेमोरी, कनेक्टर और स्किल तक ले जाते हैं।",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "सेटिंग > ऐप सेटिंग: मीटिंग से डिक्टेशन तक हर ऐप के निर्देश, सेटिंग और प्रेरणा।",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "सेटिंग > ऐप सेटिंग > मीटिंग: लोगों के बोलते समय टेक्स्ट देखने के लिए « मेरी मीटिंग के लिए लाइव » चालू करो।",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "सेटिंग > ऐप सेटिंग: Nemos के निर्देश संवाद में हैं, डिक्टेशन साफ़ करने के निर्देश डिक्टेशन में; « डिफ़ॉल्ट टेक्स्ट पर लौटें » से मूल वापस आता है।",
-  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemos ने तुम्हारे बारे में क्या याद रखा है, और क्या भूलना है।",
-  "Voir la mémoire": "मेमोरी देखें",
-  "Branche tes services une fois : Notion, e-mail, Slack…": "अपनी सेवाएँ एक बार जोड़ो: Notion, ई-मेल, Slack…",
-  "Voir les connecteurs": "कनेक्टर देखें",
-  "Les expertises que Nemos et tes agents prennent au besoin.": "वे विशेषज्ञताएँ जो Nemos और तुम्हारे एजेंट ज़रूरत पर अपनाते हैं।",
   "Voir les skills": "स्किल देखें",
 });
 
@@ -3755,9 +3754,6 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Police du texte": "पाठ का फ़ॉन्ट",
   "Ton des textes": "लेखन का लहजा",
   "Logo et remarques": "लोगो और टिप्पणियाँ",
-  "Épingler à l'accueil": "होम पर पिन करें",
-  "Épinglé : retrouve-le à l'accueil, sous Artefacts.": "पिन हो गया: होम पर आर्टिफ़ैक्ट में मिलेगा।",
-  "Assistant : rédiger à partir de la fenêtre où tu étais": "सहायक: जिस विंडो में थे उससे मसौदा लिखें",
   "Artefact introuvable.": "आर्टिफ़ैक्ट नहीं मिला।",
   "Choisis un fichier ou colle du code.": "कोई फ़ाइल चुनो या कोड चिपकाओ।",
   "Tu as déjà trop d'artefacts : supprimes-en un.": "आर्टिफ़ैक्ट बहुत हो गए: एक हटाओ।",
@@ -3765,6 +3761,4 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.": "Nemos यह लिंक नहीं पढ़ सकता (तुम्हारा खाता चाहिए): Claude में आर्टिफ़ैक्ट खोलो, उसे डाउनलोड करो या कोड कॉपी करो, फिर फ़ाइल आयात करो या कोड यहाँ चिपकाओ।",
   "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.": "Nemos React आर्टिफ़ैक्ट (.jsx) नहीं दिखा सकता: Claude से “यही चीज़ एक HTML पेज में” माँगो, फिर वह फ़ाइल आयात करो।",
   "Nemos importe des fichiers .html, .svg ou .md.": "Nemos .html, .svg या .md फ़ाइलें आयात करता है।",
-  "Épingle une maquette du Dialogue à l'accueil, ou importe un artefact de Claude : remixe-le ou installe-le comme app.": "डायलॉग का मॉकअप होम पर पिन करो या Claude आर्टिफ़ैक्ट आयात करो: उसे रीमिक्स करो या ऐप की तरह इंस्टॉल करो।",
-  "En bas de l'accueil, la charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents.": "होम के नीचे डिज़ाइन गाइड (रंग, फ़ॉन्ट, लहजा) का Nemos मॉकअप और दस्तावेज़ों में पालन करता है।",
 });

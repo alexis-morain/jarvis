@@ -1,4 +1,4 @@
-// Settings > Services: how to add Nemos, read only, to another AI app (mcp_server.rs). The engine gives its own
+// Settings > Connectors: how to add Nemos, read only, to another AI app (mcp_server.rs). The engine gives its own
 // program path and data folder, so what is copied always points at this install.
 (() => {
   const $ = (id) => document.getElementById(id);

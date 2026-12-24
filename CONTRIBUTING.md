@@ -228,7 +228,7 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
 
 ### Connectors
 
-A service is connected once, in Settings > Services, for every app (#545). `tools.js` derives from the connectors ready the actions the AI may propose in a chat (`service-<name>`); the older ones of `outils.json` are turned into connectors at start. The Notion bases and the templates (`template: { subject, body }`, with `{titre}`, `{date}`, `{participants}`, `{compte rendu}`) are set in the Réunions app.
+A service is connected once, in Settings > Connectors, for every app (#545). `tools.js` derives from the connectors ready the actions the AI may propose in a chat (`service-<name>`); the older ones of `outils.json` are turned into connectors at start. The Notion bases and the templates (`template: { subject, body }`, with `{titre}`, `{date}`, `{participants}`, `{compte rendu}`) are set in the Réunions app.
 A one-click Notion is an MCP server; `linkNotion()` ties it to a Notion connector (`mcp: <server id>`), which then goes through `notion-mcp.js` and forgets its older key.
 `connectors.json` holds `{ connectors: [{ id, type, name, ...settings }] }`, `type` being `email`, `notion`, `slack`, `discord`, `teams`, `gchat`, `webhook`, `todoist` or `things`; `id` is 10 hex characters.
 Settings without secret: `host`, `port`, `security`, `user`, `fromEmail`, `fromName` (E-mail); `meetingsDb`, `tasksDb`, `hidden` (Notion); `method` (Webhook); `project` (Todoist, empty = the inbox). Things has no setting and no secret: it is ready on macOS only.
@@ -324,7 +324,7 @@ The data folder is `NEMOS_DATA`, else the installed app's (`dirs::data_dir()`, a
 
 On macOS, a downloaded app keeps the quarantine attribute until it is opened once from the Finder: until then, the first start by another process (Claude Desktop, `claude mcp`) is killed by Gatekeeper after about 7 s, then later starts work. The section tells Mac users to open Nemos once first.
 
-Settings > Services > « Utiliser Nemos dans d'autres IA » (`public/mcp-share.js`) shows the real path and data folder, from `GET /api/mcp/share` (same guard as `/api/mcp`): the `claude_desktop_config.json` block and the `claude mcp add` command, both with `NEMOS_DATA`.
+Settings > Connectors > « Utiliser Nemos dans d'autres IA » (`public/mcp-share.js`) shows the real path and data folder, from `GET /api/mcp/share` (same guard as `/api/mcp`): the `claude_desktop_config.json` block and the `claude mcp add` command, both with `NEMOS_DATA`.
 
 **Over HTTP** (optional, off at first): the running Nemos answers the same messages on `POST http://127.0.0.1:47821/mcp` (Streamable HTTP, protocol versions up to 2025-11-25). Both transports go through `Server::answer`; the HTTP rules are `mcp_endpoint` in `nemos-http`.
 

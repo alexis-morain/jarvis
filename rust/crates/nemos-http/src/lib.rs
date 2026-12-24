@@ -567,7 +567,7 @@ fn assistant_options(data_dir: &Path) -> Value {
             Some(h) => json!({ "provider": string(h.get("provider")), "model": string(h.get("model")) }),
             None => Value::Null,
         },
-        // Réglages > Choix des modèles > Live > « L'Assistant » (#625): the words written while the user speaks
+        // Réglages > Usage des modèles > Live > « L'Assistant » (#625): the words written while the user speaks
         "live": nemos_core::live_talk::ready(data_dir),
         "casquettes": casquettes::for_agent(data_dir, "nemos")
             .iter()
@@ -3563,7 +3563,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     // ---- recording a meeting (#159, #477): the state, the commands, the chunks ----
     {
-        // Réglages > Choix des modèles > Live > « Mes réunions » (#625), the older transcriptionMode follows it
+        // Réglages > Usage des modèles > Live > « Mes réunions » (#625), the older transcriptionMode follows it
         let live = read_settings(&paths.data_dir)["liveFor"]["meetings"] == json!(true);
         let stream = live && nemos_core::stt_live::ready(&paths.data_dir);
         nemos_core::recorder::configure(live, stream);
@@ -3835,7 +3835,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         else {
             return json_status(
                 StatusCode::CONFLICT,
-                &json!({ "code": "noLive", "error": "Aucun modèle de la liste Live n'est disponible. Choisis-en un dans Réglages > Choix des modèles > Live." }),
+                &json!({ "code": "noLive", "error": "Aucun modèle de la liste Live n'est disponible. Choisis-en un dans Réglages > Usage des modèles > Live." }),
             );
         };
         let first = format!("data: {}\n\n", json!({ "type": "start", "id": id }));

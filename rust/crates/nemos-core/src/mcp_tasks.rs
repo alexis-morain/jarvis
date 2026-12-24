@@ -377,7 +377,7 @@ pub async fn create(
         // the tool the user saw on screen, not one that appeared since
         .filter(|(_, p)| p.tool == string(b.get("tool")))
         .ok_or(
-            "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.",
+            "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs.",
         )?;
     let list = checked(&b["tasks"], title);
     if list.is_empty() {

@@ -54,7 +54,7 @@
     if (p.untrusted) card.append(warnLine(p.source));
     if (p.cls === "danger") card.append(Object.assign(document.createElement("p"), { className: "warn small", textContent: T("Commande destructrice : vérifie bien avant de confirmer.") }));
     // a read-only tool: this "yes" is kept, and the card says so
-    if (p.remember && !p.error) card.append(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).") }));
+    if (p.remember && !p.error) card.append(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Connecteurs pour revenir en arrière).") }));
     card.append(actions);
     log.append(card);
     window.TurnUI.follow(log);

@@ -1562,7 +1562,7 @@ async function copyNote(kind) {
       go.addEventListener("click", toSettings);
       msg.append(go);
     } else {
-      // always offer more destinations (#337): Réglages > Services
+      // always offer more destinations (#337): Réglages > Connecteurs
       add("+ Ajouter un service", "Notion, e-mail, Slack, webhook… dans les réglages", toSettings);
       items.lastChild.classList.add("sv-add");
       items.lastChild.querySelector("strong").textContent = tr("+ Ajouter un service");
