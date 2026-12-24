@@ -695,7 +695,6 @@ I18N_PACKS.ja = {
     "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée.": "会議が終わったら「ノートを改善」で、文字起こしを使ってノートを補完できます。",
     "« Mes notes / Améliorées » bascule entre tes notes et la version améliorée : ce qui vient de la transcription est en gris.": "「自分のノート / 改善版」で自分のノートと改善版を切り替えられます。文字起こし由来の部分はグレーで表示されます。",
     "Survole le bouton « Améliorer mes notes » vers la droite pour changer de modèle de synthèse ou le modifier.": "「ノートを改善」ボタンの右側にマウスを重ねると、要約テンプレートの変更や編集ができます。",
-    "Réglages > Modèles de synthèse te permet de modifier les modèles de Nemos ou de créer les tiens.": "「設定 > 要約テンプレート」では、Nemos のテンプレートを編集したり、自分用を作ったりできます。",
     "Dans une note, « Pose une question sur cette réunion… » interroge l'IA à partir de tes notes et de la transcription.": "ノートの「この会議について質問…」では、あなたのノートと文字起こしをもとに AI が答えます。",
     "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes.": "会話モードで「…との前回の会議で何を決めた？」と聞いてみましょう。Nemos はあなたのノートを知っています。",
     "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion.": "ノートの「コピー」アイコンは書式を保ちます。そのまま Notion に貼り付けられます。",
@@ -2231,7 +2230,6 @@ Object.assign(I18N_PACKS.ja.strings, {
   "réponse inattendue": "予期しない応答",
 });
 Object.assign(I18N_PACKS.ja.strings, {
-  "Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "コーディングツール同士で skill、エージェント、メモリーを共有するには、共通フォルダーを選んでください：",
   "Réglages > Dossier des outils de code": "設定 > コーディングツールのフォルダー",
 });
 Object.assign(I18N_PACKS.ja.strings, {
@@ -2731,23 +2729,23 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Adresse web ou commande": "ウェブアドレスまたはコマンド",
   "Récupérer d'une autre appli": "他のアプリから取り込む",
   "Claude, ChatGPT ou Vibe": "Claude、ChatGPT、Vibe",
-  "Notion n'est pas encore branché : connecte-le dans Réglages > Services.": "Notion はまだ接続されていません。設定 > サービスで接続してください。",
+  "Notion n'est pas encore branché : connecte-le dans Réglages > Connecteurs.": "Notion はまだ接続されていません。設定 > コネクターで接続してください。",
   "Choisis ta base de réunions dans les réglages de l'app Réunions.": "「会議」アプリの設定で会議のデータベースを選んでください。",
   "Choisis ta base de tâches dans les réglages de l'app Réunions.": "「会議」アプリの設定でタスクのデータベースを選んでください。",
   "Le service met trop de temps à répondre.": "サービスの応答に時間がかかりすぎています。",
   "Impossible de joindre ce service (vérifie ta connexion).": "このサービスに接続できません（通信を確認してください）。",
-  "Configure d'abord le serveur d'envoi dans Réglages > Services.": "先に設定 > サービスで送信サーバーを設定してください。",
+  "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs.": "先に設定 > コネクターで送信サーバーを設定してください。",
   "Notion répond : la connexion fonctionne.": "Notion が応答しました。接続は正常です。",
   "Service inconnu.": "不明なサービスです。",
-  "La connexion a expiré : reconnecte ce service dans Réglages > Services.": "接続の期限が切れました。設定 > サービスで再接続してください。",
+  "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.": "接続の期限が切れました。設定 > コネクターで再接続してください。",
   "Connecter le service": "サービスを接続",
   "Réglages de l'app Réunions": "「会議」アプリの設定",
   "Connecte-le plutôt depuis la page Services.": "「サービス」ページから接続してください。",
   "Choisir ta base de réunions": "会議のデータベースを選ぶ",
   "En connecter un dans les réglages": "設定で接続する",
   "+ Ajouter un service": "+ サービスを追加",
-  "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "設定 > サービス：Notion、Linear、Slack、Gmail などを一度接続すれば、Nemos のすべてのアプリで使えます。",
-  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte ».": "アカウントが複数ありますか？設定 > サービスでサービスを開き、「別のアカウントを追加」を選びます。",
+  "Réglages > Connecteurs : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "設定 > コネクター：Notion、Linear、Slack、Gmail などを一度接続すれば、Nemos のすべてのアプリで使えます。",
+  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte ».": "アカウントが複数ありますか？設定 > コネクターでサービスを開き、「別のアカウントを追加」を選びます。",
   "Envoi de messages et d'e-mails": "メッセージとメールの送信",
   "Ce service ne propose pas la connexion en un clic.": "このサービスはワンクリック接続に対応していません。",
   "Le service a refusé la connexion.": "サービスが接続を拒否しました。",
@@ -2759,7 +2757,7 @@ Object.assign(I18N_PACKS.ja.strings, {
 });
 Object.assign(I18N_PACKS.ja.rules, {
   "^Nemos n'a pas encore accès à « (.+) »\\. Connecte-le, puis reprends ta demande\\.$": "Nemos はまだ「$1」にアクセスできません。接続してから、もう一度依頼してください。",
-  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Services\\.$": "「$1」は接続されていません。設定 > サービスで再接続または有効にできます。",
+  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Connecteurs\\.$": "「$1」は接続されていません。設定 > コネクターで再接続または有効にできます。",
 });
 Object.assign(I18N_PACKS.ja.rules, {
   "^(.+) ne reconnaît pas cette adresse : elle a peut-être été supprimée\\. Recrée-la et colle-la dans le connecteur\\.$": "$1 はこのアドレスを認識しません。削除された可能性があります。作り直してコネクターに貼り付けてください。",
@@ -2837,7 +2835,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "{h} est partagé avec Nemos. Ancien contenu archivé, rien n'a été supprimé.": "{h} を Nemos と共有しました。以前の内容は保管済みで、何も削除されていません。",
   "Outil de code": "コーディングツール",
   "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Nemos が接続されていないサービスを必要とすると、「サービスが足りません」カードを表示します。ボタンを押すと設定が開き、接続できます。",
-  "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "設定 > サービス > カスタム：「他のアプリから取り込む」で、Claude、ChatGPT、Vibe で接続済みのツールを取り込めます。",
+  "Réglages > Connecteurs > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "設定 > コネクター > カスタム：「他のアプリから取り込む」で、Claude、ChatGPT、Vibe で接続済みのツールを取り込めます。",
   "Par exemple :": "例：",
   "Résume cette page en 3 points": "このページを 3 点にまとめて",
   "Prépare une réponse à ce mail": "このメールへの返信を用意して",
@@ -2999,7 +2997,15 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Ce que Nemos peut faire sans te demander": "Nemos が確認なしでできること",
   "Ce que Nemos peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.": "Nemos がコンピューターで使えるもの。設定でいつでも変更できます。",
   "Changer les touches": "キーを変更",
-  "Choix des modèles": "モデルの選択",
+  "Voix et raccourcis": "音声とショートカット",
+  "Épinglés et importés": "固定とインポート",
+  "Épinglé : retrouve-le dans la barre de gauche, onglet Agents, sous Artefacts.": "固定しました。左パネルの「エージェント」タブの「アーティファクト」にあります。",
+  "Épingle une maquette du Dialogue, ou importe un artefact de Claude : l'onglet Agents de la barre de gauche les garde, et peut les installer comme app.": "対話のモックアップを固定するか、Claude のアーティファクトをインポートしましょう。左パネルの「エージェント」タブに保存され、アプリとしてインストールもできます。",
+  "La charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents : barre de gauche, onglet Agents, Artefacts.": "Nemos はモックアップや文書でデザインガイド（色、フォント、文体）に従います。左パネルの「エージェント」タブ、「アーティファクト」から。",
+  "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et tes artefacts.": "「エージェント」タブの下にある4つのボタンから、記憶、コネクタ、スキル、アーティファクトを開けます。",
+  "Réglages > Réglages d'app > Réunion te permet de modifier les modèles de synthèse de Nemos ou de créer les tiens.": "設定 > アプリの設定 > 会議 で、Nemos の要約テンプレートを変更したり、自分用に作成したりできます。",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent や OpenClaw を使っていますか？設定 > アプリの設定 > コード で、AI 接続、エージェント、スキル、コネクタを引き継げます。",
+  "Usage des modèles": "モデルの用途",
   "Clique sur « Autoriser » si on te le demande.": "確認されたら「許可」をクリックしてください。",
   "Consigne de Nemos": "Nemos への指示",
   "Dans aucune liste pour l'instant": "まだどのリストにもありません",
@@ -3059,7 +3065,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant.": "最初のモデルが止まったり上限に達したりすると、Nemos が自動で次のモデルに切り替えます。",
   "Six petites étapes et Nemos est prêt à te répondre.": "6つの簡単なステップで、Nemos があなたに答えられるようになります。",
   "Ta question est écrite quand tu as fini de parler, avec les modèles de Voix.": "話し終えたあとで、音声のモデルが質問を書き起こします。",
-  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles.": "AI アカウントと今日の使用量。モデルは「モデルの選択」で選びます。",
+  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles.": "AI アカウントと今日の使用量。モデルは「モデルの用途」で選びます。",
   "Tes fournisseurs actuels n'en proposent pas. Installe un fournisseur pour en choisir un.": "今の提供元にはありません。提供元をインストールすると選べます。",
   "Tes paroles s'écrivent pendant que tu parles à l'Assistant.": "アシスタントに話している間に、言葉が書き起こされます。",
   "Texte": "テキスト",
@@ -3088,10 +3094,10 @@ Object.assign(I18N_PACKS.ja.strings, {
 });
 
 Object.assign(I18N_PACKS.ja.strings, {
-  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "設定 > モデルの選択 > ライブ：「自分の会議」をオンにすると、話している間に文字が表示されます。",
+  "Réglages > Usage des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "設定 > モデルの用途 > ライブ：「自分の会議」をオンにすると、話している間に文字が表示されます。",
   "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "設定 > AI 提供元：「有料」と表示されたモデルは、キーの無料枠に含まれません。「別の提供元をインストール > Whisper（ローカルにインストール）」なら、この PC 上でオフラインで文字起こしできます。",
-  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "設定 > モデルの選択：AI にカーソルを合わせると、できること（テキスト、画像、推論、聞き取り、読み上げ）、無料枠、料金が表示されます。",
-  "Réglages > Choix des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "設定 > モデルの選択：Nemos への指示は会話リストの下、音声入力の整形指示は音声タブにあります。「既定のテキストに戻す」で元に戻ります。",
+  "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "設定 > モデルの用途：AI にカーソルを合わせると、できること（テキスト、画像、推論、聞き取り、読み上げ）、無料枠、料金が表示されます。",
+  "Réglages > Usage des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "設定 > モデルの用途：Nemos への指示は会話リストの下、音声入力の整形指示は音声タブにあります。「既定のテキストに戻す」で元に戻ります。",
 });
 
 Object.assign(I18N_PACKS.ja.strings, {
@@ -3163,7 +3169,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "他のアプリ（Cursor、VS Code…）では、このプログラムを引数 --mcp 付きで指定してください：",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "他のアプリによる読み取りは、ホームの「アクティビティ」ウィンドウに内容なしで表示されます。",
   "Copie impossible.": "コピーできませんでした。",
-  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "設定 > サービス > 他のAIでNemosを使う：Claude、Cursor、VS Codeから会議を閲覧・検索できます。Nemosを閉じていても使えます。",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "設定 > コネクター > 他のAIでNemosを使う：Claude、Cursor、VS Codeから会議を閲覧・検索できます。Nemosを閉じていても使えます。",
 });
 
 Object.assign(I18N_PACKS.ja.strings, {
@@ -3230,9 +3236,9 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos は会議のタスクを、この Mac の Things の受信箱に追加します。アカウントの連携は不要です。初回は Things がリンクの許可を求めます。",
   "Où créer les tâches ?": "タスクをどこに作成しますか？",
   "Impossible de joindre Todoist (vérifie ta connexion).": "Todoist に接続できません（接続を確認してください）。",
-  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist がこのトークンを拒否しました。設定 > サービス > Todoist でもう一度貼り付けてください。",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Connecteurs > Todoist.": "Todoist がこのトークンを拒否しました。設定 > コネクター > Todoist でもう一度貼り付けてください。",
   "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist へのリクエストが多すぎます。1 分後にもう一度お試しください。",
-  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "先に 設定 > サービス で Todoist のトークンを貼り付けてください。",
+  "Colle d'abord ton jeton Todoist dans Réglages > Connecteurs.": "先に 設定 > コネクター で Todoist のトークンを貼り付けてください。",
   "Colle l'identifiant du projet Todoist, ou son lien.": "Todoist プロジェクトの ID またはリンクを貼り付けてください。",
   "Todoist accepte ton jeton.": "Todoist はトークンを受け付けました。",
   "Things n'existe que sur Mac.": "Things は Mac 専用です。",
@@ -3427,7 +3433,7 @@ Object.assign(I18N_PACKS.ja.strings, {
 
 // tasks to an MCP server (#650)
 Object.assign(I18N_PACKS.ja.strings, {
-  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "このサービスはタスクを作成できなくなりました。設定 > サービスで接続し直してください。",
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs.": "このコネクターはタスクを作成できなくなりました。設定 > サービスで接続し直してください。",
   "Destination :": "送信先：",
   "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "各タスクは説明、期限、会議名と一緒に送られます。「タスクを作成」をクリックするまで何も送信されません。",
   "À préciser pour ce service :": "このサービスに必要な項目：",
@@ -3578,7 +3584,6 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Aucun skill trouvé sur GitHub pour le moment.": "現在 GitHub にスキルは見つかりません。",
   "Ce skill n'est plus dans la liste : recharge-la.": "このスキルは一覧にありません。再読み込みしてください。",
   "Le fichier a changé depuis que tu l'as lu : relis-le.": "読んだ後にファイルが変更されました。もう一度読んでください。",
-  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Hermes Agent や OpenClaw をお使いですか？「設定 > コードツールのフォルダー」で AI 接続、エージェント、スキル、コネクタを引き継げます。",
   "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "「設定 > スキル > インスピレーション」で GitHub の人気スキルを紹介しています。インストール前に読んでください。",
 });
 
@@ -3603,7 +3608,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Autoriser": "許可",
   "Commande destructrice : vérifie bien avant de confirmer.": "破壊的なコマンドです。確認する前によく見てください。",
   "commande destructrice (disque, système ou dossier personnel)": "破壊的なコマンド（ディスク、システム、ホームフォルダー）",
-  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "読み取り専用：この「はい」以降、このツールについては確認しません（取り消しは設定 > サービス）。",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Connecteurs pour revenir en arrière).": "読み取り専用：この「はい」以降、このツールについては確認しません（取り消しは設定 > コネクター）。",
   "C'est autorisé, continue.": "許可しました、続けてください。",
   "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "「読み取り専用」はサーバーの申告です。ページやファイルなど外部の内容を読んだ後は、ツールごとに一度だけ確認します。",
   "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "ターミナルを有効化：Nemos がこのコンピューターでコマンドを実行できるようになります。",
@@ -3640,15 +3645,9 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Réglages d'app": "アプリの設定",
   "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "マイクはオンのままになり、呼びかけを検出するため音声がオンラインの音声認識サービスに送られます。",
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "例：「Nemos、明日の天気は？」。マイクは常にオンになり、ウィンドウの音声認識（オンラインサービス）が音声を受け取って「Nemos」という言葉を検出します。会議の録音中は聞き取りを一時停止します。",
-  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "予定の下の3つのショートカットから、記憶、コネクター、スキルに移動できます。",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "設定 > アプリの設定：会議から音声入力まで、各アプリの指示文と設定、そして着想元。",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "設定 > アプリの設定 > 会議：「会議でライブを使う」をオンにすると、発言中に文字が表示されます。",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "設定 > アプリの設定：Nemosの指示文は「対話」、音声入力の整形の指示文は「音声入力」にあります。「デフォルトの文章に戻す」で元に戻せます。",
-  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemosがあなたについて覚えたことと、忘れるべきこと。",
-  "Voir la mémoire": "記憶を見る",
-  "Branche tes services une fois : Notion, e-mail, Slack…": "サービスは一度接続すれば完了：Notion、メール、Slack…",
-  "Voir les connecteurs": "コネクターを見る",
-  "Les expertises que Nemos et tes agents prennent au besoin.": "Nemosやエージェントが必要に応じて使う専門知識。",
   "Voir les skills": "スキルを見る",
 });
 
@@ -3755,9 +3754,6 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Police du texte": "本文のフォント",
   "Ton des textes": "文章の口調",
   "Logo et remarques": "ロゴとメモ",
-  "Épingler à l'accueil": "ホームにピン留め",
-  "Épinglé : retrouve-le à l'accueil, sous Artefacts.": "ピン留めしました。ホームの「アーティファクト」にあります。",
-  "Assistant : rédiger à partir de la fenêtre où tu étais": "アシスタント：直前のウィンドウをもとに下書き",
   "Artefact introuvable.": "アーティファクトが見つかりません。",
   "Choisis un fichier ou colle du code.": "ファイルを選ぶかコードを貼り付けてください。",
   "Tu as déjà trop d'artefacts : supprimes-en un.": "アーティファクトが多すぎます。1つ削除してください。",
@@ -3765,6 +3761,4 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.": "Nemos はこのリンクを読めません（あなたのアカウントが必要です）。Claude でアーティファクトを開き、ダウンロードするかコードをコピーして、ここで読み込むか貼り付けてください。",
   "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.": "Nemos は React のアーティファクト（.jsx）を表示できません。Claude に「同じものを1つの HTML ページで」と頼み、そのファイルを読み込んでください。",
   "Nemos importe des fichiers .html, .svg ou .md.": "Nemos が読み込めるのは .html、.svg、.md ファイルです。",
-  "Épingle une maquette du Dialogue à l'accueil, ou importe un artefact de Claude : remixe-le ou installe-le comme app.": "対話のモックアップをホームにピン留めするか、Claude のアーティファクトを読み込んで、リミックスやアプリ追加ができます。",
-  "En bas de l'accueil, la charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents.": "ホーム下部のデザインガイド（色・フォント・口調）を、Nemos はモックアップや文書で守ります。",
 });

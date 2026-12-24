@@ -503,7 +503,7 @@ where
             "error": "Les modèles de voix sont en pause : ils ont atteint leur limite. Nemos reprend la voix du système." }));
     }
     Spoken::Failed(json!({ "code": "noModel", "status": 0,
-        "error": "Aucun modèle de voix n'est choisi. Choisis-en un dans Réglages > Choix des modèles." }))
+        "error": "Aucun modèle de voix n'est choisi. Choisis-en un dans Réglages > Usage des modèles." }))
 }
 
 /// The `tts` list of the settings, read with the real services.

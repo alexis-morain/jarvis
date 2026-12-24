@@ -9,7 +9,7 @@ pub const TODOIST_API: &str = "https://api.todoist.com";
 
 const UNREACHABLE: &str = "Impossible de joindre Todoist (vérifie ta connexion).";
 const REFUSED: &str =
-    "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.";
+    "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Connecteurs > Todoist.";
 
 pub(crate) struct Task {
     pub(crate) title: String,
@@ -103,7 +103,7 @@ pub async fn todoist_create(
         return Err("Aucune tâche à créer.".to_owned());
     }
     if token.is_empty() {
-        return Err("Colle d'abord ton jeton Todoist dans Réglages > Services.".to_owned());
+        return Err("Colle d'abord ton jeton Todoist dans Réglages > Connecteurs.".to_owned());
     }
     let http = client()?;
     let url = format!("{}/api/v1/tasks", base.trim_end_matches('/'));

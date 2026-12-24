@@ -1079,7 +1079,7 @@ pub async fn direct(data_dir: &Path, server_id: &str, name: &str, args: &Value) 
         s.get("id").and_then(Value::as_str) == Some(server_id)
             && s.get("enabled") != Some(&Value::Bool(false))
     }) else {
-        return json!({ "error": "La connexion a expiré : reconnecte ce service dans Réglages > Services." });
+        return json!({ "error": "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs." });
     };
     let mut c = match connect_server(data_dir, s).await {
         Ok(c) => c,
@@ -2199,7 +2199,7 @@ pub async fn access_token(data_dir: &Path, id: &str, renew: bool) -> Result<Stri
         .find(|s| s.get("id").and_then(Value::as_str) == Some(id))
     else {
         return Err(McpError::new(
-            "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+            "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.",
             "auth",
         ));
     };
@@ -2212,7 +2212,7 @@ pub async fn access_token(data_dir: &Path, id: &str, renew: bool) -> Result<Stri
             .unwrap_or(false)
     {
         return Err(McpError::new(
-            "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+            "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.",
             "auth",
         ));
     }
@@ -2233,7 +2233,7 @@ pub async fn access_token(data_dir: &Path, id: &str, renew: bool) -> Result<Stri
     if refresh_token.is_empty() {
         set_oauth_field(data_dir, id, "expired", json!(true));
         return Err(McpError::new(
-            "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+            "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.",
             "auth",
         ));
     }
@@ -2259,7 +2259,7 @@ pub async fn access_token(data_dir: &Path, id: &str, renew: bool) -> Result<Stri
             } else {
                 set_oauth_field(data_dir, id, "expired", json!(true));
                 Err(McpError::new(
-                    "La connexion a expiré : reconnecte ce service dans Réglages > Services.",
+                    "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.",
                     "auth",
                 ))
             }

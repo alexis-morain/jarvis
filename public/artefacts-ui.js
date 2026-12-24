@@ -1,8 +1,6 @@
-// The end of the home: the installed apps, the pinned artefacts and the design charter. An artefact is untrusted:
+// The "Artefacts" window (left panel, Agents): the installed apps, the pinned artefacts and the design charter. An artefact is untrusted:
 // a mock-up is only ever shown in the enclosed page the server builds (artefacts.rs), with scripts once installed.
 (() => {
-  const home = document.getElementById("notes-home");
-  if (!home) return;
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // names and content
@@ -34,6 +32,8 @@
     box.append(head, body); modal.append(box); document.body.appendChild(modal);
     return { modal, title, body, close: () => x.click() };
   }
+  // under the two others, which open from it
+  const shelf = windowOf("art-shelf", "Artefacts");
   const viewer = windowOf("art-box", "Artefact"), importer = windowOf("art-import", "Importer un artefact");
 
   // ---- one artefact ----
@@ -76,7 +76,7 @@
     const session = window.DialogView.current();
     const r = session === before ? { error: "Nemos est occupé : réessaie dans un instant." } : await call(url(a.id, "remix"), { session });
     if (r.error) { msg.textContent = T(r.error); window.showView("notes"); return; }
-    viewer.close();
+    viewer.close(); shelf.close();
     if (session !== window.DialogView.current()) return;
     window.addMsg("memo", T("L'artefact est dans cette conversation : dis ce que tu veux changer."));
     await window.DocsPanel.refresh();
@@ -108,7 +108,8 @@
 
   // ---- the two sections of artefacts ----
   const appsBox = el("div"), listBox = el("div"), designBox = el("div");
-  home.append(appsBox, listBox, designBox);
+  shelf.title.textContent = T("Artefacts");
+  window.openArtefacts = () => { shelf.body.replaceChildren(appsBox, listBox, designBox); load(); shelf.modal.hidden = false; };
   function row(a) {
     const b = btn("art-row", null, () => view(a.id, false));
     b.append(own("span", "art-name", a.name), el("span", "muted small", T(KINDS[a.kind] || "Document")));
@@ -130,7 +131,7 @@
       appsBox.append(el("div", "home-section", "Tes apps"), grid);
     }
     const head = el("div", "art-section");
-    head.append(el("div", "home-section", "Artefacts"), btn("btn-ghost", "Importer un artefact", importForm));
+    head.append(el("div", "home-section", "Épinglés et importés"), btn("btn-ghost", "Importer un artefact", importForm));
     listBox.replaceChildren(head);
     if (!items.length) { listBox.appendChild(el("p", "muted small art-none", "Épingle un document du Dialogue, ou importe un artefact de Claude : il reste ici.")); return; }
     const card = el("div", "list-card");
@@ -187,6 +188,5 @@
   }
 
   document.addEventListener("nemos:artefacts", load);   // one was pinned (docs-panel.js)
-  load();
   call("/api/charte").then((c) => { if (!c.error) charter = c; design(); });
 })();

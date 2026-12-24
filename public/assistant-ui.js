@@ -128,7 +128,7 @@
     return d;
   }
 
-  // Every model of the list out of its limits (#304): a link to Réglages > Choix des modèles, in Nemos's main window.
+  // Every model of the list out of its limits (#304): a link to Réglages > Usage des modèles, in Nemos's main window.
   function sayOutOfLimits(msg) {
     const d = say("error", T(msg));
     const a = el("a", "", T("Ouvrir les réglages de l'IA"));
@@ -258,7 +258,7 @@
   $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); ask(t); });
   input.addEventListener("input", saveDraft);
 
-  // ---- live (#625): with Réglages > Choix des modèles > Live > « L'Assistant », the words are written in the box while
+  // ---- live (#625): with Réglages > Usage des modèles > Live > « L'Assistant », the words are written in the box while
   // the user speaks, by the first model of the Live list (the engine moves to the next one if it fails). The question
   // leaves after a pause, or on a second click on the microphone. ----
   let liveOn = false, talk = null, starting = false;

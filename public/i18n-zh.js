@@ -695,7 +695,6 @@ I18N_PACKS.zh = {
     "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée.": "会议结束后，“优化我的笔记”会用转录内容补全你的笔记。",
     "« Mes notes / Améliorées » bascule entre tes notes et la version améliorée : ce qui vient de la transcription est en gris.": "“我的笔记 / 优化版”可在你的笔记和优化版之间切换：来自转录的内容显示为灰色。",
     "Survole le bouton « Améliorer mes notes » vers la droite pour changer de modèle de synthèse ou le modifier.": "把鼠标移到“优化我的笔记”按钮右侧，可更换或修改摘要模板。",
-    "Réglages > Modèles de synthèse te permet de modifier les modèles de Nemos ou de créer les tiens.": "在“设置 > 摘要模板”里，你可以修改 Nemos 的模板，也可以创建自己的。",
     "Dans une note, « Pose une question sur cette réunion… » interroge l'IA à partir de tes notes et de la transcription.": "在笔记里，“就这次会议提问……”会让 AI 根据你的笔记和转录来回答。",
     "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes.": "在对话模式下问一句“我上次和……开会时我们决定了什么？”：Nemos 了解你的笔记。",
     "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion.": "笔记的“复制”图标会保留格式：直接粘贴到 Notion 即可。",
@@ -2231,7 +2230,6 @@ Object.assign(I18N_PACKS.zh.strings, {
   "réponse inattendue": "意外的响应",
 });
 Object.assign(I18N_PACKS.zh.strings, {
-  "Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "要让你的编程工具共享 skill、智能体和记忆，请选择它们的公共文件夹：",
   "Réglages > Dossier des outils de code": "设置 >编程工具文件夹",
 });
 Object.assign(I18N_PACKS.zh.strings, {
@@ -2731,23 +2729,23 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Adresse web ou commande": "网址或命令",
   "Récupérer d'une autre appli": "从其他应用导入",
   "Claude, ChatGPT ou Vibe": "Claude、ChatGPT 或 Vibe",
-  "Notion n'est pas encore branché : connecte-le dans Réglages > Services.": "Notion 尚未连接：请在“设置 > 服务”中连接。",
+  "Notion n'est pas encore branché : connecte-le dans Réglages > Connecteurs.": "Notion 尚未连接：请在“设置 > 连接器”中连接。",
   "Choisis ta base de réunions dans les réglages de l'app Réunions.": "请在“会议”应用的设置中选择会议数据库。",
   "Choisis ta base de tâches dans les réglages de l'app Réunions.": "请在“会议”应用的设置中选择任务数据库。",
   "Le service met trop de temps à répondre.": "服务响应时间过长。",
   "Impossible de joindre ce service (vérifie ta connexion).": "无法连接到此服务（请检查网络）。",
-  "Configure d'abord le serveur d'envoi dans Réglages > Services.": "请先在“设置 > 服务”中配置发件服务器。",
+  "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs.": "请先在“设置 > 连接器”中配置发件服务器。",
   "Notion répond : la connexion fonctionne.": "Notion 有响应：连接正常。",
   "Service inconnu.": "未知服务。",
-  "La connexion a expiré : reconnecte ce service dans Réglages > Services.": "连接已过期：请在“设置 > 服务”中重新连接此服务。",
+  "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.": "连接已过期：请在“设置 > 连接器”中重新连接此服务。",
   "Connecter le service": "连接服务",
   "Réglages de l'app Réunions": "“会议”应用的设置",
   "Connecte-le plutôt depuis la page Services.": "请改为从“服务”页面连接。",
   "Choisir ta base de réunions": "选择你的会议数据库",
   "En connecter un dans les réglages": "在设置中连接一个",
   "+ Ajouter un service": "+ 添加服务",
-  "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "设置 > 服务：Notion、Linear、Slack、Gmail… 只需连接一次，Nemos 的所有应用都能使用。",
-  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte ».": "有多个账户？在“设置 > 服务”中打开一个服务，然后点“添加另一个账户”。",
+  "Réglages > Connecteurs : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "设置 > 连接器：Notion、Linear、Slack、Gmail… 只需连接一次，Nemos 的所有应用都能使用。",
+  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte ».": "有多个账户？在“设置 > 连接器”中打开一个服务，然后点“添加另一个账户”。",
   "Envoi de messages et d'e-mails": "发送消息和电子邮件",
   "Ce service ne propose pas la connexion en un clic.": "此服务不支持一键连接。",
   "Le service a refusé la connexion.": "服务拒绝了连接。",
@@ -2759,7 +2757,7 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 Object.assign(I18N_PACKS.zh.rules, {
   "^Nemos n'a pas encore accès à « (.+) »\\. Connecte-le, puis reprends ta demande\\.$": "Nemos 还无法访问“$1”。请先连接，然后继续你的请求。",
-  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Services\\.$": "“$1”未连接。你可以在“设置 > 服务”中重新连接或启用它。",
+  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Connecteurs\\.$": "“$1”未连接。你可以在“设置 > 连接器”中重新连接或启用它。",
 });
 Object.assign(I18N_PACKS.zh.rules, {
   "^(.+) ne reconnaît pas cette adresse : elle a peut-être été supprimée\\. Recrée-la et colle-la dans le connecteur\\.$": "$1 无法识别此地址：它可能已被删除。请重新创建并粘贴到连接器中。",
@@ -2837,7 +2835,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "{h} est partagé avec Nemos. Ancien contenu archivé, rien n'a été supprimé.": "{h} 已与 Nemos 共享。旧内容已归档，没有删除任何东西。",
   "Outil de code": "编程工具",
   "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "当 Nemos 需要一个尚未连接的服务时，会显示“缺少服务”卡片：点击按钮即可打开设置进行连接。",
-  "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "设置 > 服务 > 自定义：“从其他应用导入”可带入已在 Claude、ChatGPT 或 Vibe 中连接的工具。",
+  "Réglages > Connecteurs > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "设置 > 连接器 > 自定义：“从其他应用导入”可带入已在 Claude、ChatGPT 或 Vibe 中连接的工具。",
   "Par exemple :": "例如：",
   "Résume cette page en 3 points": "用 3 点总结这个页面",
   "Prépare une réponse à ce mail": "为这封邮件草拟回复",
@@ -2999,7 +2997,15 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Ce que Nemos peut faire sans te demander": "Nemos 无需询问你即可执行的操作",
   "Ce que Nemos peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.": "Nemos 可以在你的电脑上使用什么。你可以随时在设置中更改。",
   "Changer les touches": "更改按键",
-  "Choix des modèles": "模型选择",
+  "Voix et raccourcis": "语音和快捷键",
+  "Épinglés et importés": "已固定和已导入",
+  "Épinglé : retrouve-le dans la barre de gauche, onglet Agents, sous Artefacts.": "已固定：在左侧面板的“智能体”标签页的“作品”中查看。",
+  "Épingle une maquette du Dialogue, ou importe un artefact de Claude : l'onglet Agents de la barre de gauche les garde, et peut les installer comme app.": "固定对话中的原型，或导入 Claude 的作品：左侧面板的“智能体”标签页会保存它们，并可将其安装为应用。",
+  "La charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents : barre de gauche, onglet Agents, Artefacts.": "Nemos 在制作原型和文档时遵循设计规范（颜色、字体、语气）：左侧面板，“智能体”标签页，“作品”。",
+  "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et tes artefacts.": "“智能体”标签页底部的四个按钮分别通往你的记忆、连接器、技能和作品。",
+  "Réglages > Réglages d'app > Réunion te permet de modifier les modèles de synthèse de Nemos ou de créer les tiens.": "在 设置 > 应用设置 > 会议 中，可以修改 Nemos 的摘要模板或创建自己的模板。",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "你在用 Hermes Agent 或 OpenClaw 吗？在 设置 > 应用设置 > 代码 中，可以导入它们的 AI 连接、智能体、技能和连接器。",
+  "Usage des modèles": "模型用途",
   "Clique sur « Autoriser » si on te le demande.": "如果出现询问，请点击“允许”。",
   "Consigne de Nemos": "Nemos 的指令",
   "Dans aucune liste pour l'instant": "暂未加入任何列表",
@@ -3059,7 +3065,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant.": "如果第一个模型出故障或达到上限，Nemos 会自动换用下一个。",
   "Six petites étapes et Nemos est prêt à te répondre.": "只需六个简单步骤，Nemos 就能回答你了。",
   "Ta question est écrite quand tu as fini de parler, avec les modèles de Voix.": "你说完后，问题才会用“语音”中的模型写出来。",
-  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles.": "你的 AI 账号及今天的用量。模型在“模型选择”中设置。",
+  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles.": "你的 AI 账号及今天的用量。模型在“模型用途”中设置。",
   "Tes fournisseurs actuels n'en proposent pas. Installe un fournisseur pour en choisir un.": "你当前的服务商不提供此类模型。安装一个服务商来选择。",
   "Tes paroles s'écrivent pendant que tu parles à l'Assistant.": "你和助手说话时，文字会同步出现。",
   "Texte": "文本",
@@ -3088,10 +3094,10 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 
 Object.assign(I18N_PACKS.zh.strings, {
-  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "设置 > 模型选择 > 实时：打开“我的会议”，即可在大家说话时看到文字。",
+  "Réglages > Usage des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "设置 > 模型用途 > 实时：打开“我的会议”，即可在大家说话时看到文字。",
   "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "设置 > AI 服务商：标有“付费”的模型不包含在你密钥的免费额度内。“安装其他服务商 > Whisper（本地安装）”可在这台电脑上离线转写你的语音。",
-  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "设置 > 模型选择：将鼠标悬停在某个 AI 上，可查看它能做什么（文本、图片、推理、听、语音）、免费额度和价格。",
-  "Réglages > Choix des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "设置 > 模型选择：Nemos 的指令在“对话”列表下方，听写清理指令在“语音”标签页中；“恢复默认文本”可还原原文。",
+  "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "设置 > 模型用途：将鼠标悬停在某个 AI 上，可查看它能做什么（文本、图片、推理、听、语音）、免费额度和价格。",
+  "Réglages > Usage des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "设置 > 模型用途：Nemos 的指令在“对话”列表下方，听写清理指令在“语音”标签页中；“恢复默认文本”可还原原文。",
 });
 
 Object.assign(I18N_PACKS.zh.strings, {
@@ -3163,7 +3169,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "对于其他应用（Cursor、VS Code…），请填写此程序并加上参数 --mcp：",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "其他应用的每次读取都会显示在主页的“活动”窗口中，不含内容。",
   "Copie impossible.": "无法复制。",
-  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "设置 > 服务 > 在其他 AI 中使用 Nemos：Claude、Cursor 或 VS Code 可以查看和搜索你的会议，即使 Nemos 已关闭。",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "设置 > 连接器 > 在其他 AI 中使用 Nemos：Claude、Cursor 或 VS Code 可以查看和搜索你的会议，即使 Nemos 已关闭。",
 });
 
 Object.assign(I18N_PACKS.zh.strings, {
@@ -3230,9 +3236,9 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "Nemos 会把会议任务添加到这台 Mac 上 Things 的收件箱。无需关联账户：第一次使用时，Things 会请你允许它的链接。",
   "Où créer les tâches ?": "在哪里创建任务？",
   "Impossible de joindre Todoist (vérifie ta connexion).": "无法连接 Todoist（请检查网络连接）。",
-  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "Todoist 拒绝了这个令牌：请在 设置 > 服务 > Todoist 中重新粘贴。",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Connecteurs > Todoist.": "Todoist 拒绝了这个令牌：请在 设置 > 连接器 > Todoist 中重新粘贴。",
   "Todoist reçoit trop de demandes : réessaie dans une minute.": "Todoist 收到的请求过多：请一分钟后再试。",
-  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "请先在 设置 > 服务 中粘贴你的 Todoist 令牌。",
+  "Colle d'abord ton jeton Todoist dans Réglages > Connecteurs.": "请先在 设置 > 连接器 中粘贴你的 Todoist 令牌。",
   "Colle l'identifiant du projet Todoist, ou son lien.": "请粘贴 Todoist 项目的 ID 或链接。",
   "Todoist accepte ton jeton.": "Todoist 已接受你的令牌。",
   "Things n'existe que sur Mac.": "Things 只有 Mac 版。",
@@ -3427,7 +3433,7 @@ Object.assign(I18N_PACKS.zh.strings, {
 
 // tasks to an MCP server (#650)
 Object.assign(I18N_PACKS.zh.strings, {
-  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "此服务已无法创建任务：请在“设置 > 服务”中重新连接。",
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs.": "此连接器已无法创建任务：请在“设置 > 服务”中重新连接。",
   "Destination :": "目标位置：",
   "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "每个任务会附带说明、截止日期和会议名称。点击“创建任务”之前不会发送任何内容。",
   "À préciser pour ce service :": "此服务需要填写：",
@@ -3578,7 +3584,6 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Aucun skill trouvé sur GitHub pour le moment.": "暂时没有在 GitHub 上找到技能。",
   "Ce skill n'est plus dans la liste : recharge-la.": "此技能已不在列表中：请重新加载。",
   "Le fichier a changé depuis que tu l'as lu : relis-le.": "文件在你阅读后已更改：请重新阅读。",
-  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "在用 Hermes Agent 或 OpenClaw？在“设置 > 代码工具文件夹”中导入它们的 AI 连接、代理、技能和连接器。",
   "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "“设置 > 技能 > 灵感”推荐 GitHub 上的热门技能：安装前请先阅读。",
 });
 
@@ -3603,7 +3608,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Autoriser": "授权",
   "Commande destructrice : vérifie bien avant de confirmer.": "破坏性命令：确认前请仔细检查。",
   "commande destructrice (disque, système ou dossier personnel)": "破坏性命令（磁盘、系统或个人文件夹）",
-  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "只读：同意这一次后，Nemos 不会再为此工具询问（可在“设置 > 服务”中撤销）。",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Connecteurs pour revenir en arrière).": "只读：同意这一次后，Nemos 不会再为此工具询问（可在“设置 > 连接器”中撤销）。",
   "C'est autorisé, continue.": "已授权，继续吧。",
   "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "“只读”由服务器声明。读取网页、文件或其他外部内容后，Nemos 对每个工具只征求一次同意。",
   "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "开启终端：Nemos 将能在此电脑上运行命令行。",
@@ -3640,15 +3645,9 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Réglages d'app": "应用设置",
   "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "麦克风会保持开启，声音会发送到在线语音识别服务以识别你的呼叫。",
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "示例：“Nemos，明天天气怎么样？”。麦克风会一直开启，窗口的语音识别（在线服务）会接收声音以识别“Nemos”一词。录制会议时监听会暂停。",
-  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "在日程下方，有三个入口通往记忆、连接器和技能。",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "设置 > 应用设置：从会议到听写，每个应用的指令、设置和灵感来源。",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "设置 > 应用设置 > 会议：开启“会议实时转写”，说话时即可看到文字。",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "设置 > 应用设置：Nemos 的指令在“对话”中，听写清理指令在“听写”中；“恢复默认文本”可还原原文。",
-  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "Nemos 记住了关于你的什么，以及该忘掉什么。",
-  "Voir la mémoire": "查看记忆",
-  "Branche tes services une fois : Notion, e-mail, Slack…": "一次连接你的服务：Notion、邮件、Slack…",
-  "Voir les connecteurs": "查看连接器",
-  "Les expertises que Nemos et tes agents prennent au besoin.": "Nemos 和你的智能体按需使用的专长。",
   "Voir les skills": "查看技能",
 });
 
@@ -3755,9 +3754,6 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Police du texte": "正文字体",
   "Ton des textes": "文字语气",
   "Logo et remarques": "标志与备注",
-  "Épingler à l'accueil": "固定到首页",
-  "Épinglé : retrouve-le à l'accueil, sous Artefacts.": "已固定：在首页的“作品”下。",
-  "Assistant : rédiger à partir de la fenêtre où tu étais": "助手：根据你刚才所在的窗口起草",
   "Artefact introuvable.": "找不到作品。",
   "Choisis un fichier ou colle du code.": "请选择文件或粘贴代码。",
   "Tu as déjà trop d'artefacts : supprimes-en un.": "作品太多了：请删除一个。",
@@ -3765,6 +3761,4 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.": "Nemos 无法读取此链接（需要你的账户）：请在 Claude 中打开作品，下载或复制代码，然后导入文件或在此粘贴代码。",
   "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.": "Nemos 无法显示 React 作品（.jsx）：请让 Claude 给出“同样内容的单个 HTML 页面”，再导入该文件。",
   "Nemos importe des fichiers .html, .svg ou .md.": "Nemos 可导入 .html、.svg 或 .md 文件。",
-  "Épingle une maquette du Dialogue à l'accueil, ou importe un artefact de Claude : remixe-le ou installe-le comme app.": "把对话中的原型固定到首页，或导入 Claude 作品：可改编或安装为应用。",
-  "En bas de l'accueil, la charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents.": "首页底部的设计规范（颜色、字体、语气）会被 Nemos 用于原型和文档。",
 });

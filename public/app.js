@@ -182,7 +182,7 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
-// A link to Réglages > Choix des modèles at the end of an error message.
+// A link to Réglages > Usage des modèles at the end of an error message.
 function addAiSettingsLink(msg) {
   const b = document.createElement("button");
   b.type = "button";
@@ -2039,16 +2039,18 @@ $("side-machine-switch-model").addEventListener("click", () => {
 });
 function showSetupSection(name) {
   // the former "Mode focus" section is now the Focus app's settings
-  if (name === "focus") { window.AppSettings.pick("focus"); name = "apps"; }
+  // so are the meeting templates and the folder of the code tools
+  const part = { focus: "focus", syntheses: "reunion", harnais: "code" }[name], at = $("app-" + name);
+  if (part) { window.AppSettings.pick(part); name = "apps"; }
   const secs = [...document.querySelectorAll(".set-sec")];
-  if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
+  if (!secs.some((s) => s.dataset.sec === name)) name = "general";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
   for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === name);
   localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
-  if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
   if (name === "apps" && window.AppSettings) window.AppSettings.show();
+  if (part && at) at.scrollIntoView();
 }
 $("set-nav").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sec]");
@@ -2065,7 +2067,7 @@ function openSetup(_msg = "", section = "") {
   refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadNotesMarkdown();
   if (window.loadConnectors) window.loadConnectors();
   if (window.loadNotify) window.loadNotify();   // phone notifications (#524): the ntfy state may have changed
-  showSetupSection(section || localStorage.getItem("nemos.setupSection") || "profil");
+  showSetupSection(section || localStorage.getItem("nemos.setupSection") || "general");
   refreshVoices();
   loadSettings();
 }
@@ -2165,10 +2167,21 @@ function setSidePanel(open, { focus = false } = {}) {
 $("settings-btn").addEventListener("click", () => setSidePanel(!sideOpen(), { focus: true }));
 $("side-close").addEventListener("click", () => { setSidePanel(false); $("settings-btn").focus(); });
 $("side-settings").addEventListener("click", openSettings);
+// a window too low for the whole panel: "Dictionnaire" and "Paramètres" share a line
+(() => {
+  const panel = $("side-panel");
+  const fit = () => {
+    panel.classList.remove("tight");
+    panel.classList.toggle("tight", panel.scrollHeight > panel.clientHeight + 1);
+  };
+  const seen = new ResizeObserver(fit);
+  seen.observe(panel);
+  for (const card of panel.querySelectorAll(".side-card")) seen.observe(card);
+})();
 // Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
 $("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
 
-// Settings > Choix des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
+// Settings > Usage des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
 // (one card per account), both drawn by chain-ui.js (#625).
 let aiSettings = null, aiProviders = null;
 function loadProvider() {

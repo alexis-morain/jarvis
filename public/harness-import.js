@@ -81,7 +81,7 @@
   const refresh = () => { if (window.refreshCasquettes) window.refreshCasquettes(); };
 
   // ---- settings ----
-  const section = document.querySelector('[data-sec="harnais"].set-sec');
+  const section = document.getElementById("app-harnais");
   if (section) {
     const block = el("div", "hi-block");
     block.append(el("h3", "", "Importer depuis un autre assistant"),

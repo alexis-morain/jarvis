@@ -695,7 +695,6 @@ I18N_PACKS.pt = {
     "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée.": "«Melhorar minhas notas» completa suas notas com a transcrição quando a reunião termina.",
     "« Mes notes / Améliorées » bascule entre tes notes et la version améliorée : ce qui vient de la transcription est en gris.": "«Minhas notas / Melhoradas» alterna entre suas notas e a versão melhorada: o que vem da transcrição fica em cinza.",
     "Survole le bouton « Améliorer mes notes » vers la droite pour changer de modèle de synthèse ou le modifier.": "Passe o mouse para a direita do botão «Melhorar minhas notas» para trocar de modelo de resumo ou editá-lo.",
-    "Réglages > Modèles de synthèse te permet de modifier les modèles de Nemos ou de créer les tiens.": "Configurações > Modelos de resumo permite editar os modelos do Nemos ou criar os seus.",
     "Dans une note, « Pose une question sur cette réunion… » interroge l'IA à partir de tes notes et de la transcription.": "Em uma nota, «Faça uma pergunta sobre esta reunião…» consulta a IA a partir das suas notas e da transcrição.",
     "En mode Dialogue, demande « qu'est-ce qu'on a décidé à ma dernière réunion avec… ? » : Nemos connaît tes notes.": "No modo Diálogo, pergunte «o que decidimos na minha última reunião com…?»: o Nemos conhece suas notas.",
     "L'icône « copier » d'une note garde la mise en forme : colle-la directement dans Notion.": "O ícone «copiar» de uma nota mantém a formatação: cole direto no Notion.",
@@ -2231,7 +2230,6 @@ Object.assign(I18N_PACKS.pt.strings, {
   "réponse inattendue": "resposta inesperada",
 });
 Object.assign(I18N_PACKS.pt.strings, {
-  "Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :": "Para que suas ferramentas de código compartilhem skills, agentes e memória, escolha a pasta comum delas:",
   "Réglages > Dossier des outils de code": "Configurações > Pasta das ferramentas de código",
 });
 Object.assign(I18N_PACKS.pt.strings, {
@@ -2731,23 +2729,23 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Adresse web ou commande": "Endereço web ou comando",
   "Récupérer d'une autre appli": "Importar de outra app",
   "Claude, ChatGPT ou Vibe": "Claude, ChatGPT ou Vibe",
-  "Notion n'est pas encore branché : connecte-le dans Réglages > Services.": "O Notion ainda não está ligado: liga-o em Definições > Serviços.",
+  "Notion n'est pas encore branché : connecte-le dans Réglages > Connecteurs.": "O Notion ainda não está ligado: liga-o em Definições > Conectores.",
   "Choisis ta base de réunions dans les réglages de l'app Réunions.": "Escolhe a base de reuniões nas definições da app Reuniões.",
   "Choisis ta base de tâches dans les réglages de l'app Réunions.": "Escolhe a base de tarefas nas definições da app Reuniões.",
   "Le service met trop de temps à répondre.": "O serviço demora demasiado a responder.",
   "Impossible de joindre ce service (vérifie ta connexion).": "Impossível contactar este serviço (verifica a tua ligação).",
-  "Configure d'abord le serveur d'envoi dans Réglages > Services.": "Configura primeiro o servidor de envio em Definições > Serviços.",
+  "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs.": "Configura primeiro o servidor de envio em Definições > Conectores.",
   "Notion répond : la connexion fonctionne.": "O Notion responde: a ligação funciona.",
   "Service inconnu.": "Serviço desconhecido.",
-  "La connexion a expiré : reconnecte ce service dans Réglages > Services.": "A ligação expirou: reconecta este serviço em Definições > Serviços.",
+  "La connexion a expiré : reconnecte ce service dans Réglages > Connecteurs.": "A ligação expirou: reconecta este serviço em Definições > Conectores.",
   "Connecter le service": "Ligar o serviço",
   "Réglages de l'app Réunions": "Definições da app Reuniões",
   "Connecte-le plutôt depuis la page Services.": "Liga-o antes na página Serviços.",
   "Choisir ta base de réunions": "Escolher a base de reuniões",
   "En connecter un dans les réglages": "Ligar um nas definições",
   "+ Ajouter un service": "+ Adicionar um serviço",
-  "Réglages > Services : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "Definições > Serviços: liga o Notion, Linear, Slack, Gmail… uma só vez, e todas as apps do Nemos os usam.",
-  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Services, puis « Ajouter un autre compte ».": "Tens várias contas? Abre um serviço em Definições > Serviços e depois «Adicionar outra conta».",
+  "Réglages > Connecteurs : connecte Notion, Linear, Slack, Gmail… une seule fois, et toutes les apps de Nemos s'en servent.": "Definições > Conectores: liga o Notion, Linear, Slack, Gmail… uma só vez, e todas as apps do Nemos os usam.",
+  "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte ».": "Tens várias contas? Abre um serviço em Definições > Conectores e depois «Adicionar outra conta».",
   "Envoi de messages et d'e-mails": "Envio de mensagens e e-mails",
   "Ce service ne propose pas la connexion en un clic.": "Este serviço não oferece a ligação num clique.",
   "Le service a refusé la connexion.": "O serviço recusou a ligação.",
@@ -2759,7 +2757,7 @@ Object.assign(I18N_PACKS.pt.strings, {
 });
 Object.assign(I18N_PACKS.pt.rules, {
   "^Nemos n'a pas encore accès à « (.+) »\\. Connecte-le, puis reprends ta demande\\.$": "O Nemos ainda não tem acesso a «$1». Liga-o e retoma o teu pedido.",
-  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Services\\.$": "«$1» não está ligado. Podes reconectá-lo ou ativá-lo em Definições > Serviços.",
+  "^« (.+) » n'est pas connecté\\. Tu peux le reconnecter ou l'activer dans Réglages > Connecteurs\\.$": "«$1» não está ligado. Podes reconectá-lo ou ativá-lo em Definições > Conectores.",
 });
 Object.assign(I18N_PACKS.pt.rules, {
   "^(.+) ne reconnaît pas cette adresse : elle a peut-être été supprimée\\. Recrée-la et colle-la dans le connecteur\\.$": "O $1 não reconhece este endereço: talvez tenha sido excluído. Crie-o de novo e cole-o no conector.",
@@ -2837,7 +2835,7 @@ Object.assign(I18N_PACKS.pt.strings, {
   "{h} est partagé avec Nemos. Ancien contenu archivé, rien n'a été supprimé.": "{h} está partilhado com o Nemos. Conteúdo antigo arquivado, nada foi apagado.",
   "Outil de code": "Ferramenta de código",
   "Quand Nemos a besoin d'un service qui n'est pas connecté, il te montre une carte « Un service manque » : le bouton ouvre les réglages pour le brancher.": "Quando o Nemos precisa de um serviço que não está ligado, mostra-te um cartão «Falta um serviço»: o botão abre as definições para o ligar.",
-  "Réglages > Services > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "Definições > Serviços > Personalizados: «Importar de outra app» traz as ferramentas já ligadas no Claude, ChatGPT ou Vibe.",
+  "Réglages > Connecteurs > Personnalisés : « Récupérer d'une autre appli » reprend les outils déjà branchés dans Claude, ChatGPT ou Vibe.": "Definições > Conectores > Personalizados: «Importar de outra app» traz as ferramentas já ligadas no Claude, ChatGPT ou Vibe.",
   "Par exemple :": "Por exemplo:",
   "Résume cette page en 3 points": "Resume esta página em 3 pontos",
   "Prépare une réponse à ce mail": "Prepara uma resposta a este e-mail",
@@ -2999,7 +2997,15 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Ce que Nemos peut faire sans te demander": "O que o Nemos pode fazer sem te perguntar",
   "Ce que Nemos peut utiliser sur ton ordinateur. Tu peux changer d'avis dans les Réglages.": "O que o Nemos pode usar no seu computador. Você pode mudar de ideia nas Configurações.",
   "Changer les touches": "Mudar as teclas",
-  "Choix des modèles": "Escolha dos modelos",
+  "Voix et raccourcis": "Voz e atalhos",
+  "Épinglés et importés": "Fixados e importados",
+  "Épinglé : retrouve-le dans la barre de gauche, onglet Agents, sous Artefacts.": "Fixado: encontre-o no painel esquerdo, aba Agentes, em Artefatos.",
+  "Épingle une maquette du Dialogue, ou importe un artefact de Claude : l'onglet Agents de la barre de gauche les garde, et peut les installer comme app.": "Fixe um protótipo do Diálogo ou importe um artefato do Claude: a aba Agentes do painel esquerdo os guarda e pode instalá-los como app.",
+  "La charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents : barre de gauche, onglet Agents, Artefacts.": "O Nemos segue o guia de Design (cores, fontes, tom) nos seus protótipos e documentos: painel esquerdo, aba Agentes, Artefatos.",
+  "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et tes artefacts.": "No final da aba Agentes, quatro botões levam à sua memória, aos conectores, às skills e aos artefatos.",
+  "Réglages > Réglages d'app > Réunion te permet de modifier les modèles de synthèse de Nemos ou de créer les tiens.": "Definições > Definições das apps > Reunião permite modificar os modelos de resumo do Nemos ou criar os seus.",
+  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Usa Hermes Agent ou OpenClaw? Em Definições > Definições das apps > Código, traga as conexões de IA, agentes, skills e conectores deles.",
+  "Usage des modèles": "Uso dos modelos",
   "Clique sur « Autoriser » si on te le demande.": "Clique em “Permitir” se for perguntado.",
   "Consigne de Nemos": "Instruções do Nemos",
   "Dans aucune liste pour l'instant": "Em nenhuma lista por enquanto",
@@ -3059,7 +3065,7 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant.": "Se o primeiro modelo falhar ou atingir o limite, o Nemos passa sozinho para o próximo.",
   "Six petites étapes et Nemos est prêt à te répondre.": "Seis passos rápidos e o Nemos estará pronto para te responder.",
   "Ta question est écrite quand tu as fini de parler, avec les modèles de Voix.": "Sua pergunta é escrita quando você termina de falar, com os modelos de Voz.",
-  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles.": "Suas contas de IA e o que consomem hoje. Os modelos são escolhidos em Escolha dos modelos.",
+  "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles.": "Suas contas de IA e o que consomem hoje. Os modelos são escolhidos em Uso dos modelos.",
   "Tes fournisseurs actuels n'en proposent pas. Installe un fournisseur pour en choisir un.": "Seus provedores atuais não oferecem nenhum. Instale um provedor para escolher um.",
   "Tes paroles s'écrivent pendant que tu parles à l'Assistant.": "Suas palavras aparecem enquanto você fala com o Assistente.",
   "Texte": "Texto",
@@ -3088,10 +3094,10 @@ Object.assign(I18N_PACKS.pt.strings, {
 });
 
 Object.assign(I18N_PACKS.pt.strings, {
-  "Réglages > Choix des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Configurações > Escolha dos modelos > Ao vivo: ative “Minhas reuniões” para ver o texto aparecer enquanto as pessoas falam.",
+  "Réglages > Usage des modèles > Live : active « Mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Configurações > Uso dos modelos > Ao vivo: ative “Minhas reuniões” para ver o texto aparecer enquanto as pessoas falam.",
   "Réglages > Fournisseurs d'IA : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Installer un fournisseur supplémentaire > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "Configurações > Provedores de IA: os modelos marcados como “Pago” não entram na oferta gratuita da sua chave. E “Instalar outro provedor > Whisper (instalar localmente)” transcreve sua voz neste PC, sem internet.",
-  "Réglages > Choix des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Configurações > Escolha dos modelos: passe o mouse sobre uma IA para ver o que ela sabe fazer (texto, imagens, raciocínio, escuta, fala), sua oferta gratuita e seus preços.",
-  "Réglages > Choix des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Configurações > Escolha dos modelos: as instruções do Nemos ficam abaixo da lista Conversa, as de limpeza do ditado na aba Voz; “Voltar ao texto padrão” restaura o original.",
+  "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix.": "Configurações > Uso dos modelos: passe o mouse sobre uma IA para ver o que ela sabe fazer (texto, imagens, raciocínio, escuta, fala), sua oferta gratuita e seus preços.",
+  "Réglages > Usage des modèles : la consigne de Nemos est sous la liste Conversation, celle de nettoyage de la dictée dans l'onglet Voix ; « Revenir au texte par défaut » remet l'original.": "Configurações > Uso dos modelos: as instruções do Nemos ficam abaixo da lista Conversa, as de limpeza do ditado na aba Voz; “Voltar ao texto padrão” restaura o original.",
 });
 
 Object.assign(I18N_PACKS.pt.strings, {
@@ -3163,7 +3169,7 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :": "Para outro app (Cursor, VS Code…), informe este programa com o argumento --mcp:",
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Cada leitura feita por outro app aparece na janela Atividade da página inicial, sem o conteúdo.",
   "Copie impossible.": "Não foi possível copiar.",
-  "Réglages > Services > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Configurações > Serviços > Usar o Nemos em outras IAs: Claude, Cursor ou VS Code podem ler e pesquisar suas reuniões, mesmo com o Nemos fechado.",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Configurações > Conectores > Usar o Nemos em outras IAs: Claude, Cursor ou VS Code podem ler e pesquisar suas reuniões, mesmo com o Nemos fechado.",
 });
 
 Object.assign(I18N_PACKS.pt.strings, {
@@ -3230,9 +3236,9 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Nemos ajoute les tâches de tes réunions dans la boîte de réception de Things, sur ce Mac. Aucun compte à relier : la première fois, Things te demande d'autoriser ses liens.": "O Nemos adiciona as tarefas das suas reuniões à caixa de entrada do Things, neste Mac. Nenhuma conta para vincular: na primeira vez, o Things pede para autorizar os links dele.",
   "Où créer les tâches ?": "Onde criar as tarefas?",
   "Impossible de joindre Todoist (vérifie ta connexion).": "Não foi possível acessar o Todoist (verifique a sua conexão).",
-  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Services > Todoist.": "O Todoist recusa este token: cole-o de novo em Configurações > Serviços > Todoist.",
+  "Todoist refuse ce jeton : colle-le à nouveau dans Réglages > Connecteurs > Todoist.": "O Todoist recusa este token: cole-o de novo em Configurações > Conectores > Todoist.",
   "Todoist reçoit trop de demandes : réessaie dans une minute.": "O Todoist está recebendo pedidos demais: tente de novo em um minuto.",
-  "Colle d'abord ton jeton Todoist dans Réglages > Services.": "Cole primeiro o seu token do Todoist em Configurações > Serviços.",
+  "Colle d'abord ton jeton Todoist dans Réglages > Connecteurs.": "Cole primeiro o seu token do Todoist em Configurações > Conectores.",
   "Colle l'identifiant du projet Todoist, ou son lien.": "Cole o identificador do projeto do Todoist, ou o link dele.",
   "Todoist accepte ton jeton.": "O Todoist aceita o seu token.",
   "Things n'existe que sur Mac.": "O Things só existe no Mac.",
@@ -3427,7 +3433,7 @@ Object.assign(I18N_PACKS.pt.strings, {
 
 // tasks to an MCP server (#650)
 Object.assign(I18N_PACKS.pt.strings, {
-  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Services.": "Este serviço já não consegue criar tarefas: volte a ligá-lo em Definições > Serviços.",
+  "Ce service ne sait plus créer de tâche : reconnecte-le dans Réglages > Connecteurs.": "Este serviço já não consegue criar tarefas: volte a ligá-lo em Definições > Conectores.",
   "Destination :": "Destino:",
   "Chaque tâche part avec sa description, son échéance et le nom de la réunion. Rien ne part avant que tu cliques « Créer les tâches ».": "Cada tarefa segue com a descrição, o prazo e o nome da reunião. Nada é enviado até clicar em «Criar as tarefas».",
   "À préciser pour ce service :": "A indicar para este serviço:",
@@ -3578,7 +3584,6 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Aucun skill trouvé sur GitHub pour le moment.": "Nenhuma skill encontrada no GitHub por enquanto.",
   "Ce skill n'est plus dans la liste : recharge-la.": "Esta skill não está mais na lista: recarregue-a.",
   "Le fichier a changé depuis que tu l'as lu : relis-le.": "O arquivo mudou desde que você o leu: leia de novo.",
-  "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Dossier des outils de code, reprends leurs connexions d'IA, agents, skills et connecteurs.": "Você usa o Hermes Agent ou o OpenClaw? Em Configurações > Pasta das ferramentas de código, traga as conexões de IA, agentes, skills e conectores.",
   "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer.": "Configurações > Skills > Inspiração sugere skills populares do GitHub: leia antes de instalar.",
 });
 
@@ -3603,7 +3608,7 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Autoriser": "Autorizar",
   "Commande destructrice : vérifie bien avant de confirmer.": "Comando destrutivo: verifica bem antes de confirmar.",
   "commande destructrice (disque, système ou dossier personnel)": "comando destrutivo (disco, sistema ou pasta pessoal)",
-  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Services pour revenir en arrière).": "Só leitura: depois deste «sim», o Nemos não volta a perguntar para esta ferramenta (Definições > Serviços para reverter).",
+  "Lecture seule : après ce « oui », Nemos ne te le redemandera plus pour cet outil (Réglages > Connecteurs pour revenir en arrière).": "Só leitura: depois deste «sim», o Nemos não volta a perguntar para esta ferramenta (Definições > Conectores para reverter).",
   "C'est autorisé, continue.": "Autorizado, continua.",
   "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil.": "«Só leitura» é declarado pelo servidor. Depois de ler uma página, um ficheiro ou outro conteúdo externo, o Nemos pede o teu acordo uma única vez por ferramenta.",
   "Activer le terminal : Nemos pourra lancer des lignes de commande sur cet ordinateur.": "Ativar o terminal: o Nemos poderá executar linhas de comando neste computador.",
@@ -3640,15 +3645,9 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Réglages d'app": "Definições das apps",
   "Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.": "O microfone fica então ligado e o som vai para um serviço de reconhecimento de voz online para detetar o teu chamado.",
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "Exemplo: «Nemos, que tempo fará amanhã?». O microfone fica sempre ligado e o reconhecimento de voz da janela, um serviço online, recebe o som para detetar a palavra «Nemos». A escuta pausa durante a gravação de uma reunião.",
-  "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills.": "Abaixo dos teus compromissos, três atalhos levam à memória, aos conectores e às skills.",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "Definições > Definições das apps: a instrução e as definições de cada app, de Reunião a Ditado, e o que a inspirou.",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "Definições > Definições das apps > Reunião: ativa «Direto para as minhas reuniões» para ver o texto enquanto as pessoas falam.",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "Definições > Definições das apps: a instrução do Nemos está em Diálogo, a de limpeza do ditado em Ditado; «Voltar ao texto predefinido» repõe o original.",
-  "Ce que Nemos a retenu de toi, et ce qu'il doit oublier.": "O que o Nemos reteve sobre ti e o que deve esquecer.",
-  "Voir la mémoire": "Ver a memória",
-  "Branche tes services une fois : Notion, e-mail, Slack…": "Liga os teus serviços uma vez: Notion, e-mail, Slack…",
-  "Voir les connecteurs": "Ver os conectores",
-  "Les expertises que Nemos et tes agents prennent au besoin.": "As especialidades que o Nemos e os teus agentes usam quando é preciso.",
   "Voir les skills": "Ver as skills",
 });
 
@@ -3755,9 +3754,6 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Police du texte": "Fonte do texto",
   "Ton des textes": "Tom dos textos",
   "Logo et remarques": "Logo e observações",
-  "Épingler à l'accueil": "Fixar no início",
-  "Épinglé : retrouve-le à l'accueil, sous Artefacts.": "Fixado: está no início, em Artefatos.",
-  "Assistant : rédiger à partir de la fenêtre où tu étais": "Assistente: redigir a partir da janela em que você estava",
   "Artefact introuvable.": "Artefato não encontrado.",
   "Choisis un fichier ou colle du code.": "Escolha um arquivo ou cole um código.",
   "Tu as déjà trop d'artefacts : supprimes-en un.": "Você já tem artefatos demais: exclua um.",
@@ -3765,6 +3761,4 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.": "O Nemos não consegue ler este link (precisa da sua conta): abra o artefato no Claude, baixe-o ou copie o código, depois importe o arquivo ou cole o código aqui.",
   "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.": "O Nemos não sabe mostrar um artefato React (.jsx): peça ao Claude “a mesma coisa em uma única página HTML” e importe esse arquivo.",
   "Nemos importe des fichiers .html, .svg ou .md.": "O Nemos importa arquivos .html, .svg ou .md.",
-  "Épingle une maquette du Dialogue à l'accueil, ou importe un artefact de Claude : remixe-le ou installe-le comme app.": "Fixe uma maquete do Diálogo no início ou importe um artefato do Claude: remixe-o ou instale como app.",
-  "En bas de l'accueil, la charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents.": "No fim do início, o Nemos segue o guia de Design (cores, fontes, tom) em maquetes e documentos.",
 });

@@ -7,7 +7,7 @@
 
   const sentence = (connect) => T(connect.kind === "missing"
     ? "Nemos n'a pas encore accès à « " + connect.name + " ». Connecte-le, puis reprends ta demande."
-    : "« " + connect.name + " » n'est pas connecté. Tu peux le reconnecter ou l'activer dans Réglages > Services.");
+    : "« " + connect.name + " » n'est pas connecté. Tu peux le reconnecter ou l'activer dans Réglages > Connecteurs.");
 
   // connect: { name, kind }; onOpen() opens the settings, onRetry() (optional) sends the request again
   function build(connect, onOpen, onRetry) {

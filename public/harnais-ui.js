@@ -115,8 +115,6 @@
     await load();
   });
 
-  // refresh when the settings open on this section
-  const nav = document.querySelector('#set-nav button[data-sec="harnais"]');
-  if (nav) nav.addEventListener("click", load);
+  window.loadHarnais = load;   // read again when the Code app's settings open (app-settings.js)
   load();
 })();
