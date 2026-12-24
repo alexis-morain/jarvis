@@ -118,6 +118,7 @@
     { id: "right-bar-shortcuts", text: "La barre de droite (engrenage en haut) rappelle tes raccourcis clavier : le crayon permet de les changer." },
     { id: "feedback-faces", text: "Nemos te plaît, ou pas ? Dans la barre de droite, clique sur une tête et écris ton message : il arrive à l'équipe par e-mail." },
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
+    { id: "other-tools-skills", text: "Réglages > Réglages d'app > Code : Nemos peut lire les skills de Claude Code, Codex ou Hermes là où ils sont, sans rien copier." },
     { id: "notion-relations", text: "Réunion > Envoyer vers > Notion : cherche et coche un ou plusieurs clients ou projets, la réunion est rangée avec eux." },
     { id: "mcp-server-share", text: "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé." },
     { id: "import-recording", text: "Réunions > « Importer un enregistrement », ou glisse un fichier audio sur la liste : un mémo vocal ou une réunion passée devient une note transcrite." },

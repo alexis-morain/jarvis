@@ -692,8 +692,14 @@
       <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Nemos peut les rassembler dans un dossier commun de ton ordinateur : chaque outil continue de tout voir, où qu'il soit lancé.</p>
       <div class="row field-row">
         <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Nemos\outils" />
-        <button type="button" id="harnais-migrate" class="pill-btn">Migrer vers ce dossier</button>
+        <button type="button" id="harnais-pick" class="pill-btn">Choisir…</button>
       </div>
+      <div class="row field-row">
+        <button type="button" id="harnais-migrate" class="pill-btn">Migrer vers ce dossier</button>
+        <button type="button" id="harnais-adopt" class="pill-btn">Utiliser ce dossier tel quel</button>
+      </div>
+      <p class="muted small">« Utiliser ce dossier tel quel » : pour un dossier commun que tu as déjà. Rien n'est copié, les outils trouvés dedans sont réglés pour l'utiliser.</p>
+      <label class="check-row"><input type="checkbox" id="harnais-read" /> <span>Nemos lit aussi les skills de ces outils, sans rien modifier</span></label>
       <p id="harnais-msg" class="muted small"></p>
       <div id="harnais-list" class="harnais-list"></div>
       <p class="muted small">« Partager » copie les fichiers dans le dossier commun et vérifie la copie. L'original est archivé, jamais supprimé, et l'outil continue de tout retrouver au même endroit.</p>
@@ -718,7 +724,7 @@
 
   <div id="welcome" class="modal" hidden>
     <div class="modal-box wel-box" role="dialog" aria-modal="true" aria-labelledby="wel-title-lang" aria-describedby="wel-count">
-      <button type="button" id="wel-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button type="button" id="wel-x" hidden class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <ol class="wel-dots" aria-hidden="true"></ol>
       <p id="wel-count" class="wel-count muted small" role="status"></p>
 
@@ -727,6 +733,18 @@
         <p class="muted" id="wel-lead-lang">Huit petites étapes et Nemos est prêt à te répondre.</p>
         <div class="wel-lang-row"><label for="wel-lang">Ta langue</label><select id="wel-lang" data-noi18n></select></div>
         <div class="modal-foot"><button type="button" class="pill-btn primary" data-next>Continuer</button></div>
+      </section>
+
+      <section class="wel-step" data-step="harnais" hidden>
+        <h2 id="wel-title-harnais" tabindex="-1">Tes autres outils d'IA</h2>
+        <p class="muted">Nemos a trouvé ces outils sur ton ordinateur. Il peut se servir de leurs skills.</p>
+        <div id="wel-harnais"></div>
+        <div id="wel-import"></div>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
+        </div>
       </section>
 
       <section class="wel-step" data-step="chat" hidden>
