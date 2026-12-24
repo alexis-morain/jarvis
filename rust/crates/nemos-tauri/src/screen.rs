@@ -2,7 +2,7 @@
 // win.rs, mac.rs or linux.rs finds the window and reads it.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use image::codecs::jpeg::JpegEncoder;
@@ -158,6 +158,18 @@ pub fn blocked(app: &AppHandle, h: Win) -> Option<String> {
 
 static GRABBING: AtomicBool = AtomicBool::new(false);
 
+/// Reading the text of some windows never ends: the picture then goes without it.
+const TEXT_WAIT: Duration = Duration::from_secs(5);
+
+/// Lets the next capture start, even when this one panicked (#726).
+struct Grabbing;
+
+impl Drop for Grabbing {
+    fn drop(&mut self) {
+        GRABBING.store(false, Ordering::SeqCst);
+    }
+}
+
 pub fn grab_for_assistant(app: &AppHandle) {
     grab(app, ui::open_assistant);
 }
@@ -175,6 +187,7 @@ fn grab(app: &AppHandle, then: fn(&AppHandle)) {
     let target = win::target().map(win::id);
     let app = app.clone();
     std::thread::spawn(move || {
+        let grabbing = Grabbing;
         let start = Instant::now();
         let shot = read_window(&app, target.map(win::from_id));
         let failed = shot.get("error").is_some();
@@ -187,7 +200,7 @@ fn grab(app: &AppHandle, then: fn(&AppHandle)) {
                 if failed { " (échec)" } else { "" }
             ),
         );
-        GRABBING.store(false, Ordering::SeqCst);
+        drop(grabbing);
         then(&app);
     });
 }
@@ -216,7 +229,21 @@ fn read_window(app: &AppHandle, target: Option<Win>) -> Value {
     if let Some(b) = win::capture(h) {
         d["image"] = json!(encode(&b, 1600, 80));
     }
-    if let Err(e) = win::read_into(app, h, &mut d) {
+    // on a thread of its own, which finishes alone when it is too slow
+    let (tx, rx) = std::sync::mpsc::channel();
+    let (reader, id, mut read) = (app.clone(), win::id(h), d.clone());
+    std::thread::spawn(move || {
+        let done = win::read_into(&reader, win::from_id(id), &mut read);
+        let _ = tx.send((read, done.err()));
+    });
+    let failed = match rx.recv_timeout(TEXT_WAIT) {
+        Ok((read, e)) => {
+            d = read;
+            e
+        }
+        Err(_) => Some("trop long".to_owned()),
+    };
+    if let Some(e) = failed {
         ui::log(
             app,
             &format!("Assistant : lecture du texte impossible ({e})"),

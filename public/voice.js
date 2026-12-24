@@ -117,17 +117,28 @@
   };
 
   // live transcription when it is set up for the Assistant, else the dictation engine
+  async function choice() {
+    const [o, ai] = await Promise.all([
+      fetch("/api/assistant/options", { headers: { "X-Nemos": "1" } }).then((r) => r.json()),
+      fetch("/api/ai").then((r) => r.json()),
+    ]);
+    const first = ((ai.chains || {}).dictation || []).find((x) => x.ready !== false);
+    const engine = first ? first.provider : "chrome";
+    if (engine === "windows" || engine === "apple") await systemSpeech();
+    return (known = { live: !!o.live, engine });
+  }
+  // Asked beforehand: the user talks as soon as the keys are down, and the first words were lost meanwhile (#726).
+  // Asked again behind each question, for the next one.
+  let known = null;
+  const systemSpeech = () => window.NemosSpeech ? Promise.resolve() : new Promise((ok, ko) => {
+    const s = el("script");
+    s.src = "/native-speech.js"; s.onload = ok; s.onerror = ko;
+    document.head.append(s);
+  });
+
   async function open(io, hold) {
-    let live = false, engine = "chrome";
-    try {
-      const [o, ai] = await Promise.all([
-        fetch("/api/assistant/options", { headers: { "X-Nemos": "1" } }).then((r) => r.json()),
-        fetch("/api/ai").then((r) => r.json()),
-      ]);
-      live = !!o.live;
-      const first = ((ai.chains || {}).dictation || []).find((x) => x.ready !== false);
-      if (first) engine = first.provider;
-    } catch (_) {}
+    const asked = choice().catch(() => known || { live: false, engine: "chrome" });
+    const { live, engine } = known || await asked;
     if (!io.alive()) return;
     if (live && await openLive(io, hold)) return;
     if (engine === "windows" || engine === "apple") return openSystem(io, hold);
@@ -234,9 +245,7 @@
 
   // the recognition of Windows or macOS (native-speech.js, loaded only for those who chose it)
   async function openSystem(io, hold) {
-    if (!window.NemosSpeech) {
-      await new Promise((ok, ko) => { const s = el("script"); s.src = "/native-speech.js"; s.onload = ok; s.onerror = ko; document.head.append(s); });
-    }
+    await systemSpeech();
     let id = "", interim = "", off = () => {};
     const said = [];
     const all = () => [...said, interim].filter(Boolean).join(" ");
@@ -419,7 +428,7 @@
     show("thinking", "Je réfléchis…");
     history.push({ role: "user", text });
     // the window in front goes with the question; without an answer from the host, it goes without
-    await new Promise((ok) => { seen = ok; post("/api/bubble", { action: "look" }); setTimeout(ok, 6000); });
+    await new Promise((ok) => { seen = ok; post("/api/bubble", { action: "look" }); setTimeout(ok, 8000); });
     if (mine !== turn) return;
     let r;
     try {
@@ -577,6 +586,7 @@
       end(false);
     }
   };
+  choice().catch(() => {});   // Nemos still starting: the first question asks
   window.voiceActive = () => active;
   window.voiceEnd = () => end(true);
   $("voice-x").addEventListener("click", () => end(true));
