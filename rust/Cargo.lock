@@ -849,6 +849,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "minisign-verify"
+version = "0.2.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "22f9645cb765ea72b8111f36c522475d2daa0d22c957a9826437e97534bc4e9e"
+
+[[package]]
 name = "mio"
 version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -861,12 +867,13 @@ dependencies = [
 
 [[package]]
 name = "nemos-core"
-version = "1.65.1"
+version = "1.70.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
  "chrono-tz",
  "getrandom 0.2.17",
+ "minisign-verify",
  "percent-encoding",
  "portable-pty",
  "regex",
@@ -888,7 +895,7 @@ dependencies = [
 
 [[package]]
 name = "nemos-http"
-version = "1.65.1"
+version = "1.70.0"
 dependencies = [
  "axum",
  "chrono",
@@ -904,7 +911,7 @@ dependencies = [
 
 [[package]]
 name = "nemos-server"
-version = "1.65.1"
+version = "1.70.0"
 dependencies = [
  "axum",
  "nemos-core",

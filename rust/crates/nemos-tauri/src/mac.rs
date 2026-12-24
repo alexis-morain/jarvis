@@ -501,6 +501,7 @@ fn pieces(line: &str) -> Vec<Vec<u16>> {
 
 // ---- the clipboard ----
 
+/// A message on its own, before any window of Nemos exists. Waits for the user to close it.
 pub fn alert(title: &str, text: &str) {
     let _ = Command::new("osascript")
         .args(["-e", "on run argv"])
@@ -793,6 +794,30 @@ pub fn click(el: &El) -> Option<Result<(), String>> {
     Some(done(set(el, n, CFBoolean::true_value().as_CFTypeRef())))
 }
 
+/// The text selected in a field, or in the web page (Chrome and Safari only give it by its markers).
+pub fn selection(el: &El) -> Option<String> {
+    let own = text_of(el, "AXSelectedText");
+    if !own.trim().is_empty() {
+        return Some(own);
+    }
+    let range = get(el, "AXSelectedTextMarkerRange")?;
+    let mut out: CFTypeRef = null_mut::<c_void>();
+    let name = CFString::from_static_string("AXStringForTextMarkerRange");
+    let e = unsafe {
+        AXUIElementCopyParameterizedAttributeValue(
+            el.as_CFTypeRef(),
+            name.as_concrete_TypeRef(),
+            range.as_CFTypeRef(),
+            &mut out,
+        )
+    };
+    if e != 0 || out.is_null() {
+        return None;
+    }
+    let v: CFType = unsafe { TCFType::wrap_under_create_rule(out) };
+    v.downcast::<CFString>().map(|s| s.to_string())
+}
+
 /// The system knows no text cursor: it comes from the app's controls.
 pub fn caret(_h: Win) -> Option<RECT> {
     None
@@ -833,9 +858,187 @@ impl Default for CFRangeBox {
     }
 }
 
+// ---- Calls (#642): which app has the microphone open -------------------------------------------
+
+#[repr(C)]
+struct AudioAddress {
+    selector: u32,
+    scope: u32,
+    element: u32,
+}
+
+#[link(name = "CoreAudio", kind = "framework")]
+extern "C" {
+    fn AudioObjectGetPropertyDataSize(
+        id: u32,
+        address: *const AudioAddress,
+        qualifier_size: u32,
+        qualifier: *const c_void,
+        size: *mut u32,
+    ) -> i32;
+    fn AudioObjectGetPropertyData(
+        id: u32,
+        address: *const AudioAddress,
+        qualifier_size: u32,
+        qualifier: *const c_void,
+        size: *mut u32,
+        data: *mut c_void,
+    ) -> i32;
+}
+
+const fn four(code: &[u8; 4]) -> u32 {
+    u32::from_be_bytes(*code)
+}
+
+fn audio_property<T: Copy>(object: u32, selector: &[u8; 4], empty: T) -> Option<T> {
+    let address = AudioAddress {
+        selector: four(selector),
+        scope: four(b"glob"),
+        element: 0,
+    };
+    let mut value = empty;
+    let mut size = std::mem::size_of::<T>() as u32;
+    let status = unsafe {
+        AudioObjectGetPropertyData(
+            object,
+            &address,
+            0,
+            std::ptr::null(),
+            &mut size,
+            (&mut value as *mut T).cast(),
+        )
+    };
+    (status == 0).then_some(value)
+}
+
+/// The processes Core Audio knows (macOS 14 and later; none before).
+fn audio_processes() -> Vec<u32> {
+    let address = AudioAddress {
+        selector: four(b"prs#"),
+        scope: four(b"glob"),
+        element: 0,
+    };
+    let mut size = 0u32;
+    let system = 1;
+    if unsafe { AudioObjectGetPropertyDataSize(system, &address, 0, std::ptr::null(), &mut size) }
+        != 0
+    {
+        return Vec::new();
+    }
+    let mut ids = vec![0u32; size as usize / 4];
+    let status = unsafe {
+        AudioObjectGetPropertyData(
+            system,
+            &address,
+            0,
+            std::ptr::null(),
+            &mut size,
+            ids.as_mut_ptr().cast(),
+        )
+    };
+    if status != 0 {
+        return Vec::new();
+    }
+    ids.truncate(size as usize / 4);
+    ids
+}
+
+fn path_of(pid: i32) -> String {
+    let mut path = [0u8; 4096];
+    let n = unsafe { proc_pidpath(pid, path.as_mut_ptr().cast(), 4096) };
+    if n <= 0 {
+        return String::new();
+    }
+    CStr::from_bytes_until_nul(&path)
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+/// The call app whose microphone is open, by the name people know it by. Nemos itself (its
+/// page, nemos-audio) never counts. Safari is left out: its microphone goes through WebKit's
+/// shared process, which Nemos's own window uses too.
+pub fn call_app() -> Option<String> {
+    let own = std::env::current_exe().ok().and_then(|e| {
+        e.ancestors()
+            .find(|p| p.extension().is_some_and(|x| x == "app"))
+            .map(|p| p.to_string_lossy().into_owned())
+    });
+    let me = std::process::id() as i32;
+    audio_processes().into_iter().find_map(|object| {
+        if audio_property(object, b"piri", 0u32)? == 0 {
+            return None;
+        }
+        let pid = audio_property(object, b"ppid", 0i32)?;
+        let path = path_of(pid);
+        if pid == me || own.as_deref().is_some_and(|o| path.starts_with(o)) {
+            return None;
+        }
+        call_name(&path)
+    })
+}
+
+/// Name of the call app a program path belongs to, or None for anything else.
+fn call_name(path: &str) -> Option<String> {
+    const APPS: [(&str, &str); 19] = [
+        ("zoom.us", "Zoom"),
+        ("Microsoft Teams", "Teams"),
+        ("Microsoft Teams (work or school)", "Teams"),
+        ("Microsoft Teams classic", "Teams"),
+        ("Webex", "Webex"),
+        ("Cisco Webex Meetings", "Webex"),
+        ("Slack", "Slack"),
+        ("Discord", "Discord"),
+        ("WhatsApp", "WhatsApp"),
+        ("Signal", "Signal"),
+        ("Skype", "Skype"),
+        ("Google Chrome", "Google Chrome"),
+        ("Arc", "Arc"),
+        ("Firefox", "Firefox"),
+        ("Microsoft Edge", "Microsoft Edge"),
+        ("Brave Browser", "Brave"),
+        ("Vivaldi", "Vivaldi"),
+        ("Opera", "Opera"),
+        ("Dia", "Dia"),
+    ];
+    // FaceTime's calls run in this system daemon
+    if path.ends_with("/avconferenced") {
+        return Some("FaceTime".to_owned());
+    }
+    // the outermost app: a browser's or Electron app's helper lives inside it
+    let app = path.split('/').find_map(|p| p.strip_suffix(".app"))?;
+    APPS.iter()
+        .find(|(bundle, _)| *bundle == app)
+        .map(|(_, name)| (*name).to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn call_apps_are_known_by_their_bundle() {
+        assert_eq!(
+            call_name("/Applications/zoom.us.app/Contents/MacOS/zoom.us").as_deref(),
+            Some("Zoom")
+        );
+        let chrome = "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/131/Helpers/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper";
+        assert_eq!(call_name(chrome).as_deref(), Some("Google Chrome"));
+        assert_eq!(
+            call_name("/usr/libexec/avconferenced").as_deref(),
+            Some("FaceTime")
+        );
+        assert_eq!(
+            call_name("/Applications/Music.app/Contents/MacOS/Music"),
+            None
+        );
+        assert_eq!(call_name("/usr/local/bin/sox"), None);
+    }
+
+    #[test]
+    fn the_processes_using_audio_can_be_read() {
+        // on a build machine nothing may use the microphone: what matters is that nothing crashes
+        let _ = call_app();
+    }
 
     #[test]
     fn a_program_is_known_by_its_app() {

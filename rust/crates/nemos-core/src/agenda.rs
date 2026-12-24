@@ -1,5 +1,6 @@
-// Agenda: an iCal feed kept in memory and summarised for the assistant's prompt.
-// The iCal URL is a secret: it stays in agenda.json and never goes back to the page.
+// Agenda: iCal links (Google, Outlook…) and CalDAV accounts (Yahoo, iCloud, Nextcloud…, caldav.rs) kept in
+// memory, merged, and summarised for the assistant's prompt. The links and the app passwords are secrets: they
+// stay in agenda.json and never go back to the page.
 // Port of agenda.js; same parsing, recurrence rules, cache and prompt summary.
 
 use std::collections::{HashMap, HashSet};
@@ -48,7 +49,7 @@ pub struct Event {
     pub end_ms: i64,
 }
 
-/// Shape returned by GET /api/agenda, without the secret URL.
+/// Shape returned by GET /api/agenda, without the secret URLs.
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AgendaView {
@@ -57,15 +58,48 @@ pub struct AgendaView {
     pub updated_at: i64,
     pub events: Vec<Event>,
     pub me: Vec<String>,
+    pub calendars: Vec<CalendarView>,
+}
+
+/// One linked calendar as the page sees it: its host only, never the link.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CalendarView {
+    pub id: String,
+    pub name: String,
+    pub host: String,
+    pub error: String,
+    pub count: usize,
+    pub updated_at: i64,
+}
+
+/// One entry of agenda.json: a secret link, or a CalDAV account when it has a login (`url` is then its server).
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct Calendar {
+    id: String,
+    name: String,
+    url: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    user: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    password: String,
+}
+
+#[derive(Clone, Debug, Default)]
+struct Feed {
+    events: Vec<Event>,
+    me: Vec<String>,
+    error: String,
+    updated_at: i64,
 }
 
 #[derive(Clone, Debug, Default)]
 struct Cache {
-    events: Vec<Event>,
+    feeds: HashMap<String, Feed>,
     updated_at: i64,
-    error: String,
-    me: Vec<String>,
 }
+
+const MAX_CALENDARS: usize = 10;
 
 #[derive(Clone, Debug)]
 struct Line {
@@ -865,17 +899,26 @@ pub fn build_events(raw: &[RawEvent], from_ms: i64, to_ms: i64, me: &[String]) -
 
 // ---- network ----
 
+// reqwest's errors quote the URL, which is a secret: the page only gets a fixed sentence.
+fn fetch_error(e: &reqwest::Error) -> String {
+    if e.is_timeout() {
+        "L'agenda ne répond pas.".to_owned()
+    } else {
+        "Impossible de joindre l'agenda.".to_owned()
+    }
+}
+
 async fn download(url: &str) -> Result<String, String> {
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(FETCH_TIMEOUT_SECS))
         .build()
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| fetch_error(&e))?;
     let res = client
         .get(url)
         .header("User-Agent", "Nemos")
         .send()
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| fetch_error(&e))?;
     let status = res.status();
     if !status.is_success() {
         return Err(if status.as_u16() == 404 {
@@ -884,7 +927,7 @@ async fn download(url: &str) -> Result<String, String> {
             format!("L'agenda a répondu {}", status.as_u16())
         });
     }
-    let text = res.text().await.map_err(|e| e.to_string())?;
+    let text = res.text().await.map_err(|e| fetch_error(&e))?;
     if !text.contains("BEGIN:VCALENDAR") {
         return Err("Ce lien ne renvoie pas un agenda au format iCal.".to_owned());
     }
@@ -897,6 +940,90 @@ fn window_now() -> (i64, i64) {
 }
 
 // ---- agenda.json and cache ----
+
+/// Turns a pasted link into the https address to fetch, or says why it cannot be used.
+pub fn normalize_url(link: &str) -> Result<String, String> {
+    let mut clean = link.trim().to_owned();
+    let starts = |s: &str, with: &str| {
+        s.get(..with.len())
+            .is_some_and(|p| p.eq_ignore_ascii_case(with))
+    };
+    if starts(&clean, "webcal://") {
+        clean = format!("https://{}", &clean[9..]);
+    }
+    let valid = clean.len() <= 2000
+        && starts(&clean, "https://")
+        && !clean.chars().any(char::is_whitespace);
+    if valid {
+        Ok(clean)
+    } else {
+        Err("Colle l'adresse complète, elle commence par https://".to_owned())
+    }
+}
+
+fn host_of(url: &str) -> String {
+    url::Url::parse(url)
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+/// Name given to a calendar added without one, from where it comes.
+pub fn default_name(url: &str) -> String {
+    let host = host_of(url).to_lowercase();
+    if host == "calendar.google.com" {
+        "Google Agenda".to_owned()
+    } else if host == "yahoo.com" || host.ends_with(".yahoo.com") {
+        "Yahoo Agenda".to_owned()
+    } else if host.starts_with("outlook.") {
+        "Outlook".to_owned()
+    } else if host == "icloud.com" || host.ends_with(".icloud.com") {
+        "iCloud".to_owned()
+    } else if url.contains("/remote.php/dav/") {
+        "Nextcloud".to_owned()
+    } else if host.is_empty() {
+        "Agenda".to_owned()
+    } else {
+        host
+    }
+}
+
+fn id_of(url: &str) -> String {
+    use sha2::Digest;
+    let hash = sha2::Sha256::digest(url.as_bytes());
+    hash.iter().take(5).map(|b| format!("{b:02x}")).collect()
+}
+
+fn new_id(taken: &[Calendar]) -> String {
+    loop {
+        let mut buf = [0u8; 5];
+        let _ = getrandom::getrandom(&mut buf);
+        let id: String = buf.iter().map(|b| format!("{b:02x}")).collect();
+        if !taken.iter().any(|c| c.id == id) {
+            return id;
+        }
+    }
+}
+
+/// Merges the events of several calendars: an event in two of them (same UID and start) shows once,
+/// and the owners of every calendar are left out of the guests.
+pub fn merge_events(lists: &[&[Event]], me: &[String]) -> Vec<Event> {
+    let mut seen: HashSet<&str> = HashSet::new();
+    let mut out = Vec::new();
+    for list in lists {
+        for e in list.iter() {
+            if !seen.insert(e.id.as_str()) {
+                continue;
+            }
+            let mut e = e.clone();
+            e.attendees
+                .retain(|a| !me.contains(&a.email.to_lowercase()));
+            out.push(e);
+        }
+    }
+    out.sort_by(|a, b| a.start.cmp(&b.start));
+    out
+}
 
 struct Inner {
     data_dir: PathBuf,
@@ -925,44 +1052,127 @@ impl Agenda {
         self.inner.data_dir.join("agenda.json")
     }
 
-    fn read_config(&self) -> Value {
-        fs::read_to_string(self.file())
+    /// The linked calendars, with their secret links. A file from an older version holds a single
+    /// `icalUrl`: it is read as one calendar whose id comes from the link, so it stays the same
+    /// until the list is written again.
+    fn calendars(&self) -> Vec<Calendar> {
+        let config = fs::read_to_string(self.file())
             .ok()
             .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-            .unwrap_or(Value::Null)
-    }
-
-    /// The secret iCal URL; never put it in a response.
-    pub fn get_url(&self) -> String {
-        match self.read_config().get("icalUrl") {
-            Some(Value::String(s)) => s.clone(),
-            Some(Value::Number(n)) => {
-                if n.as_f64() == Some(0.0) {
-                    String::new()
-                } else {
-                    n.to_string()
-                }
-            }
-            _ => String::new(),
+            .unwrap_or(Value::Null);
+        if let Some(list) = config.get("calendars").and_then(Value::as_array) {
+            return list
+                .iter()
+                .filter_map(|v| serde_json::from_value::<Calendar>(v.clone()).ok())
+                .filter(|c| !c.url.is_empty() && !c.id.is_empty())
+                .collect();
+        }
+        match config.get("icalUrl") {
+            Some(Value::String(url)) if !url.is_empty() => vec![Calendar {
+                id: id_of(url),
+                name: default_name(url),
+                url: url.clone(),
+                ..Calendar::default()
+            }],
+            _ => Vec::new(),
         }
     }
 
-    pub fn save_url(&self, url: &str) -> io::Result<()> {
+    fn write(&self, list: &[Calendar]) -> io::Result<()> {
         let file = self.file();
+        if list.is_empty() {
+            return match fs::remove_file(&file) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+                _ => Ok(()),
+            };
+        }
         if let Some(parent) = file.parent() {
             if !parent.as_os_str().is_empty() {
                 fs::create_dir_all(parent)?;
             }
         }
-        let body = serde_json::json!({ "icalUrl": url });
+        // `icalUrl` keeps the first link for an older Nemos reinstalled over this one.
+        let link = list.iter().find(|c| c.user.is_empty()).map(|c| &c.url);
+        let body = serde_json::json!({ "calendars": list, "icalUrl": link });
         let text = serde_json::to_string_pretty(&body).map_err(io::Error::other)?;
-        fs::write(&file, text)?;
-        self.clear_cache();
-        Ok(())
+        fs::write(&file, text)
     }
 
-    pub fn clear_url(&self) {
-        let _ = fs::remove_file(self.file());
+    /// Adds a calendar whose link was already checked (`test_url`).
+    pub fn add(&self, name: &str, url: &str) -> Result<CalendarView, String> {
+        self.add_entry(name, url, "", "")
+    }
+
+    /// Adds a CalDAV account: all its calendars, read with its app password.
+    pub fn add_account(
+        &self,
+        name: &str,
+        url: &str,
+        user: &str,
+        password: &str,
+    ) -> Result<CalendarView, String> {
+        let (user, password) = (user.trim(), password.trim());
+        if user.is_empty() || password.is_empty() {
+            return Err("Écris ton identifiant et ton mot de passe d'application.".to_owned());
+        }
+        if user.len() > 300 || password.len() > 300 {
+            return Err(crate::caldav::REFUSED.to_owned());
+        }
+        self.add_entry(name, url, user, password)
+    }
+
+    fn add_entry(
+        &self,
+        name: &str,
+        url: &str,
+        user: &str,
+        password: &str,
+    ) -> Result<CalendarView, String> {
+        let mut list = self.calendars();
+        if list.iter().any(|c| c.url == url && c.user == user) {
+            return Err("Cet agenda est déjà relié.".to_owned());
+        }
+        if list.len() >= MAX_CALENDARS {
+            return Err("Dix agendas au plus.".to_owned());
+        }
+        let name: String = name
+            .trim()
+            .replace(['\r', '\n'], " ")
+            .chars()
+            .take(60)
+            .collect();
+        let calendar = Calendar {
+            id: new_id(&list),
+            name: if name.is_empty() {
+                default_name(url)
+            } else {
+                name
+            },
+            url: url.to_owned(),
+            user: user.to_owned(),
+            password: password.to_owned(),
+        };
+        list.push(calendar.clone());
+        self.write(&list)
+            .map_err(|_| "Impossible d'enregistrer l'agenda.".to_owned())?;
+        Ok(Self::calendar_view(&calendar, None))
+    }
+
+    pub fn remove(&self, id: &str) -> bool {
+        let mut list = self.calendars();
+        let before = list.len();
+        list.retain(|c| c.id != id);
+        if list.len() == before || self.write(&list).is_err() {
+            return false;
+        }
+        if let Ok(mut cache) = self.inner.cache.lock() {
+            cache.feeds.remove(id);
+        }
+        true
+    }
+
+    pub fn clear(&self) {
+        let _ = self.write(&[]);
         self.clear_cache();
     }
 
@@ -980,66 +1190,133 @@ impl Agenda {
             .unwrap_or_default()
     }
 
-    fn store(&self, cache: Cache) {
-        if let Ok(mut slot) = self.inner.cache.lock() {
-            *slot = cache;
+    fn calendar_view(c: &Calendar, feed: Option<&Feed>) -> CalendarView {
+        CalendarView {
+            id: c.id.clone(),
+            name: c.name.clone(),
+            host: host_of(&c.url),
+            error: feed.map(|f| f.error.clone()).unwrap_or_default(),
+            count: feed.map_or(0, |f| f.events.len()),
+            updated_at: feed.map_or(0, |f| f.updated_at),
         }
     }
 
-    fn view_of(cache: &Cache, configured: bool) -> AgendaView {
+    fn view_of(cache: &Cache, list: &[Calendar]) -> AgendaView {
+        let feeds: Vec<(&Calendar, &Feed)> = list
+            .iter()
+            .filter_map(|c| cache.feeds.get(&c.id).map(|f| (c, f)))
+            .collect();
+        let mut me: Vec<String> = Vec::new();
+        for (_, f) in &feeds {
+            for m in &f.me {
+                if !me.contains(m) {
+                    me.push(m.clone());
+                }
+            }
+        }
+        let lists: Vec<&[Event]> = feeds.iter().map(|(_, f)| f.events.as_slice()).collect();
+        let errors: Vec<String> = feeds
+            .iter()
+            .filter(|(_, f)| !f.error.is_empty())
+            .map(|(c, f)| {
+                if list.len() > 1 {
+                    format!("{} : {}", c.name, f.error)
+                } else {
+                    f.error.clone()
+                }
+            })
+            .collect();
         AgendaView {
-            configured,
-            error: cache.error.clone(),
+            configured: !list.is_empty(),
+            error: errors.join(" ; "),
             updated_at: cache.updated_at,
-            events: cache.events.clone(),
-            me: cache.me.clone(),
+            events: merge_events(&lists, &me),
+            me,
+            calendars: list
+                .iter()
+                .map(|c| Self::calendar_view(c, cache.feeds.get(&c.id)))
+                .collect(),
         }
     }
 
     /// Current cache, read without any network call.
     pub fn get_view(&self) -> AgendaView {
-        let cache = self.snapshot();
-        Self::view_of(&cache, !self.get_url().is_empty())
+        Self::view_of(&self.snapshot(), &self.calendars())
     }
 
-    /// Fetches the feed when missing or stale (or forced), then returns the view.
+    /// Fetches the feeds when missing or stale (or forced), then returns the view.
     pub async fn refresh(&self, force: bool) -> AgendaView {
-        let url = self.get_url();
-        if url.is_empty() {
+        let list = self.calendars();
+        if list.is_empty() {
             self.clear_cache();
             return self.get_view();
         }
-        if !force && now_ms() - self.snapshot().updated_at < REFRESH_MS {
+        let cache = self.snapshot();
+        let missing = list.iter().any(|c| !cache.feeds.contains_key(&c.id));
+        if !force && !missing && now_ms() - cache.updated_at < REFRESH_MS {
             return self.get_view();
         }
         // One refresh at a time; other callers get the current cache, like the shared promise in agenda.js.
         if self.inner.loading.swap(true, Ordering::SeqCst) {
             return self.get_view();
         }
-        let result = self.load(&url).await;
-        self.inner.loading.store(false, Ordering::SeqCst);
-        match result {
-            Ok((events, me)) => self.store(Cache {
-                events,
-                updated_at: now_ms(),
-                error: String::new(),
-                me,
-            }),
-            Err(message) => {
-                let old = self.snapshot();
-                self.store(Cache {
-                    events: old.events,
-                    updated_at: now_ms(),
-                    error: message,
-                    me: old.me,
-                });
+        let mut tasks = tokio::task::JoinSet::new();
+        for c in &list {
+            let c = c.clone();
+            tasks.spawn(async move { (c.id.clone(), Self::load(&c).await) });
+        }
+        let mut results = Vec::new();
+        while let Some(done) = tasks.join_next().await {
+            if let Ok(r) = done {
+                results.push(r);
             }
+        }
+        self.inner.loading.store(false, Ordering::SeqCst);
+        let now = now_ms();
+        if let Ok(mut cache) = self.inner.cache.lock() {
+            cache.feeds.retain(|id, _| list.iter().any(|c| &c.id == id));
+            for (id, result) in results {
+                let feed = match result {
+                    Ok((events, me)) => Feed {
+                        events,
+                        me,
+                        error: String::new(),
+                        updated_at: now,
+                    },
+                    Err(message) => {
+                        let old = cache.feeds.remove(&id).unwrap_or_default();
+                        Feed {
+                            error: message,
+                            updated_at: now,
+                            ..old
+                        }
+                    }
+                };
+                cache.feeds.insert(id, feed);
+            }
+            cache.updated_at = now;
         }
         self.get_view()
     }
 
-    async fn load(&self, url: &str) -> Result<(Vec<Event>, Vec<String>), String> {
+    async fn load(c: &Calendar) -> Result<(Vec<Event>, Vec<String>), String> {
         let (from, to) = window_now();
+        let url = c.url.as_str();
+        if !c.user.is_empty() {
+            let account = crate::caldav::Account {
+                url: c.url.clone(),
+                user: c.user.clone(),
+                password: c.password.clone(),
+            };
+            let found = crate::caldav::read(&account, from, to).await?;
+            let lists: Vec<Vec<Event>> = found
+                .calendars
+                .iter()
+                .map(|text| build_events(&parse_ics(text), from, to, &found.me))
+                .collect();
+            let lists: Vec<&[Event]> = lists.iter().map(Vec::as_slice).collect();
+            return Ok((merge_events(&lists, &found.me), found.me));
+        }
         let text = download(url).await?;
         let me = owner_emails(&text, url);
         let events = build_events(&parse_ics(&text), from, to, &me);
@@ -1053,10 +1330,46 @@ impl Agenda {
         Ok(build_events(&parse_ics(&text), from, to, &[]).len())
     }
 
+    /// Reads one saved calendar again and updates its part of the cache only, so a test costs one
+    /// download, not a refresh of every calendar. The link never leaves this module.
+    pub async fn test_calendar(&self, id: &str) -> Result<usize, String> {
+        let Some(c) = self.calendars().into_iter().find(|c| c.id == id) else {
+            return Err("Agenda introuvable.".to_owned());
+        };
+        let result = Self::load(&c).await;
+        let updated_at = now_ms();
+        let Ok(mut cache) = self.inner.cache.lock() else {
+            return result.map(|(events, _)| events.len());
+        };
+        let old = cache.feeds.remove(id).unwrap_or_default();
+        let (feed, answer) = match result {
+            Ok((events, me)) => {
+                let count = events.len();
+                let feed = Feed {
+                    events,
+                    me,
+                    error: String::new(),
+                    updated_at,
+                };
+                (feed, Ok(count))
+            }
+            Err(message) => {
+                let feed = Feed {
+                    error: message.clone(),
+                    updated_at,
+                    ..old
+                };
+                (feed, Err(message))
+            }
+        };
+        cache.feeds.insert(id.to_owned(), feed);
+        answer
+    }
+
     /// Event starting within the minute (or started in the last 5 minutes).
     pub fn starting_now(&self) -> Option<Event> {
         let now = now_ms();
-        self.snapshot()
+        self.get_view()
             .events
             .into_iter()
             .find(|e| !e.all_day && now >= e.start_ms - 60_000 && now <= e.start_ms + 5 * 60_000)
@@ -1065,15 +1378,15 @@ impl Agenda {
     pub fn summary_for_prompt(&self) -> String {
         let now = now_ms();
         let end = now + 7 * DAY;
-        let cache = self.snapshot();
-        let list: Vec<&Event> = cache
+        let view = self.get_view();
+        let list: Vec<&Event> = view
             .events
             .iter()
             .filter(|e| e.end_ms >= now - 3_600_000 && e.start_ms <= end)
             .take(40)
             .collect();
         if list.is_empty() {
-            return if cache.updated_at != 0 {
+            return if view.updated_at != 0 {
                 "Aucun rendez-vous dans les 7 prochains jours.".to_owned()
             } else {
                 String::new()
@@ -1124,12 +1437,21 @@ impl Agenda {
 
     #[cfg(test)]
     fn store_for_test(&self, events: Vec<Event>, updated_at: i64) {
-        self.store(Cache {
-            events,
-            updated_at,
-            error: String::new(),
-            me: Vec::new(),
-        });
+        let id = match self.calendars().first() {
+            Some(c) => c.id.clone(),
+            None => self.add("Test", "https://x.test/a.ics").unwrap().id,
+        };
+        if let Ok(mut cache) = self.inner.cache.lock() {
+            cache.feeds.insert(
+                id,
+                Feed {
+                    events,
+                    updated_at,
+                    ..Feed::default()
+                },
+            );
+            cache.updated_at = updated_at;
+        }
     }
 }
 
@@ -1253,25 +1575,261 @@ mod tests {
     }
 
     #[test]
-    fn url_is_stored_and_never_part_of_the_view() {
+    fn urls_are_stored_and_never_part_of_the_view() {
         let dir = tempfile::tempdir().unwrap();
         let agenda = Agenda::new(dir.path());
-        assert_eq!(agenda.get_url(), "");
         assert!(!agenda.get_view().configured);
+        assert!(agenda.get_view().calendars.is_empty());
 
-        agenda.save_url("https://x.test/SECRET").unwrap();
-        assert_eq!(agenda.get_url(), "https://x.test/SECRET");
+        let pro = agenda
+            .add(
+                "Pro",
+                "https://outlook.office365.com/owa/calendar/SECRET1/calendar.ics",
+            )
+            .unwrap();
+        let perso = agenda
+            .add(
+                "",
+                "https://calendar.google.com/calendar/ical/x/private-SECRET2/basic.ics",
+            )
+            .unwrap();
+        assert_eq!(pro.name, "Pro");
+        assert_eq!(pro.host, "outlook.office365.com");
+        assert_eq!(perso.name, "Google Agenda");
+        assert_eq!(pro.id.len(), 10);
+        assert_ne!(pro.id, perso.id);
+        assert_eq!(
+            agenda.add(
+                "Encore",
+                "https://outlook.office365.com/owa/calendar/SECRET1/calendar.ics"
+            ),
+            Err("Cet agenda est déjà relié.".to_owned())
+        );
+
         let file = fs::read_to_string(dir.path().join("agenda.json")).unwrap();
-        assert_eq!(file, "{\n  \"icalUrl\": \"https://x.test/SECRET\"\n}");
+        assert!(file.contains("SECRET1") && file.contains("SECRET2"));
         let view = agenda.get_view();
         assert!(view.configured);
+        assert_eq!(view.calendars.len(), 2);
         let json = serde_json::to_string(&view).unwrap();
-        assert!(!json.contains("SECRET"));
+        assert!(!json.contains("SECRET"), "{json}");
+        assert!(
+            !json.contains("/owa/") && !json.contains("/ical/"),
+            "{json}"
+        );
 
-        agenda.clear_url();
-        assert_eq!(agenda.get_url(), "");
+        assert!(agenda.remove(&pro.id));
+        assert!(!agenda.remove(&pro.id));
+        assert_eq!(agenda.get_view().calendars.len(), 1);
+        agenda.clear();
         assert!(!dir.path().join("agenda.json").exists());
         assert!(!agenda.get_view().configured);
+    }
+
+    #[test]
+    fn single_url_of_older_versions_is_migrated() {
+        let dir = tempfile::tempdir().unwrap();
+        let old =
+            "https://calendar.google.com/calendar/ical/moi%40example.com/private-SECRET/basic.ics";
+        fs::write(
+            dir.path().join("agenda.json"),
+            format!("{{\n  \"icalUrl\": \"{old}\"\n}}"),
+        )
+        .unwrap();
+        let agenda = Agenda::new(dir.path());
+        let list = agenda.get_view().calendars;
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].name, "Google Agenda");
+        assert_eq!(list[0].host, "calendar.google.com");
+        // The id does not change from one read to the next, before anything is written.
+        assert_eq!(agenda.get_view().calendars[0].id, list[0].id);
+
+        agenda
+            .add(
+                "Nextcloud",
+                "https://cloud.example.org/remote.php/dav/calendars/moi/perso?export",
+            )
+            .unwrap();
+        let saved: Value =
+            serde_json::from_str(&fs::read_to_string(dir.path().join("agenda.json")).unwrap())
+                .unwrap();
+        let cals = saved["calendars"].as_array().unwrap();
+        assert_eq!(cals.len(), 2);
+        assert_eq!(cals[0]["url"], old);
+        assert_eq!(cals[0]["id"], list[0].id.as_str());
+        // An older Nemos reinstalled over this one still reads the first calendar.
+        assert_eq!(saved["icalUrl"], old);
+    }
+
+    #[test]
+    fn link_is_checked_and_webcal_accepted() {
+        assert_eq!(
+            normalize_url(" webcal://p01-caldav.icloud.com/published/2/abc "),
+            Ok("https://p01-caldav.icloud.com/published/2/abc".to_owned())
+        );
+        assert!(normalize_url("http://example.com/a.ics").is_err());
+        assert!(normalize_url("https://exa mple.com/a.ics").is_err());
+        assert!(normalize_url("éééééééé").is_err());
+        assert_eq!(
+            default_name("https://p01-caldav.icloud.com/published/2/abc"),
+            "iCloud"
+        );
+        assert_eq!(
+            default_name("https://outlook.live.com/owa/calendar/x/reachcalendar.ics"),
+            "Outlook"
+        );
+        assert_eq!(
+            default_name("https://ics.example.net/a.ics"),
+            "ics.example.net"
+        );
+    }
+
+    fn event(id: &str, start: i64, attendees: &[&str]) -> Event {
+        Event {
+            id: format!("{id}|{}", iso(start)),
+            title: id.to_owned(),
+            start: iso(start),
+            end: iso(start + 3_600_000),
+            all_day: false,
+            location: String::new(),
+            description: String::new(),
+            organizer: None,
+            attendees: attendees
+                .iter()
+                .map(|e| Person {
+                    name: String::new(),
+                    email: (*e).to_owned(),
+                })
+                .collect(),
+            link: String::new(),
+            start_ms: start,
+            end_ms: start + 3_600_000,
+        }
+    }
+
+    #[test]
+    fn events_are_merged_sorted_and_deduplicated() {
+        let t = 1_797_000_000_000i64;
+        let pro = vec![
+            event("a", t + 2 * DAY, &["moi@pro.example", "alice@example.com"]),
+            event("shared", t + DAY, &["moi@pro.example", "moi@perso.example"]),
+        ];
+        let perso = vec![
+            event("shared", t + DAY, &["moi@perso.example"]),
+            event("b", t, &[]),
+        ];
+        let me = vec!["moi@pro.example".to_owned(), "moi@perso.example".to_owned()];
+        let merged = merge_events(&[&pro, &perso], &me);
+        let titles: Vec<&str> = merged.iter().map(|e| e.title.as_str()).collect();
+        assert_eq!(titles, vec!["b", "shared", "a"]);
+        // The owner of each calendar is the user: neither shows among the guests.
+        assert!(merged[1].attendees.is_empty());
+        assert_eq!(merged[2].attendees.len(), 1);
+    }
+
+    // A tiny HTTP server for the tests; the counter tells how many times a feed was downloaded.
+    async fn serve(
+        files: Vec<(&'static str, String)>,
+    ) -> (String, Arc<std::sync::atomic::AtomicUsize>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counter = hits.clone();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            while let Ok((mut sock, _)) = listener.accept().await {
+                let mut buf = vec![0u8; 4096];
+                let n = sock.read(&mut buf).await.unwrap_or(0);
+                let head = String::from_utf8_lossy(&buf[..n]).to_string();
+                let path = head.split_whitespace().nth(1).unwrap_or("").to_owned();
+                counter.fetch_add(1, Ordering::SeqCst);
+                let body = files
+                    .iter()
+                    .find(|(p, _)| *p == path)
+                    .map(|(_, b)| b.clone());
+                let reply = match body {
+                    Some(b) => format!(
+                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{b}",
+                        b.len()
+                    ),
+                    None => {
+                        "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                            .to_owned()
+                    }
+                };
+                let _ = sock.write_all(reply.as_bytes()).await;
+            }
+        });
+        (format!("http://{addr}"), hits)
+    }
+
+    fn ics(calname: &str, uid: &str, title: &str, start: i64) -> String {
+        let at = |ms: i64| {
+            chrono::DateTime::from_timestamp_millis(ms)
+                .unwrap()
+                .format("%Y%m%dT%H%M%SZ")
+                .to_string()
+        };
+        format!(
+            "BEGIN:VCALENDAR\r\nX-WR-CALNAME:{calname}\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nSUMMARY:{title}\r\nDTSTART:{}\r\nDTEND:{}\r\nATTENDEE:mailto:{calname}\r\nATTENDEE:mailto:alice@example.com\r\nEND:VEVENT\r\nEND:VCALENDAR",
+            at(start),
+            at(start + 3_600_000)
+        )
+    }
+
+    #[tokio::test]
+    async fn two_calendars_show_together() {
+        let soon = now_ms() + DAY;
+        // Two servers, as two providers would be: timed events, not all-day ones.
+        let (google, _) = serve(vec![(
+            "/google.ics",
+            ics("moi@gmail.example", "g1", "Dentiste", soon),
+        )])
+        .await;
+        let (base, hits) = serve(vec![(
+            "/outlook.ics",
+            ics("moi@pro.example", "o1", "Comité", soon + 3_600_000),
+        )])
+        .await;
+        let dir = tempfile::tempdir().unwrap();
+        let agenda = Agenda::new(dir.path());
+        let g = agenda
+            .add("Perso", &format!("{google}/google.ics"))
+            .unwrap();
+        let o = agenda.add("Pro", &format!("{base}/outlook.ics")).unwrap();
+        let broken = agenda.add("Vieux", &format!("{base}/gone.ics")).unwrap();
+        // A test reads that calendar only, and its events show at once.
+        assert_eq!(agenda.test_calendar(&o.id).await, Ok(1));
+        assert_eq!(hits.load(Ordering::SeqCst), 1);
+        assert_eq!(agenda.get_view().events.len(), 1);
+        assert!(agenda.test_calendar("inconnu").await.is_err());
+
+        let view = agenda.refresh(true).await;
+        let titles: Vec<&str> = view.events.iter().map(|e| e.title.as_str()).collect();
+        assert_eq!(titles, vec!["Dentiste", "Comité"]);
+        assert!(view.events[0].id.starts_with("g1|"));
+        assert!(view.events[1].id.starts_with("o1|"));
+        assert!(view.events.iter().all(|e| !e.all_day));
+        for e in &view.events {
+            let mails: Vec<&str> = e.attendees.iter().map(|a| a.email.as_str()).collect();
+            assert_eq!(mails, vec!["alice@example.com"]);
+        }
+        assert_eq!(view.me, vec!["moi@gmail.example", "moi@pro.example"]);
+        let state = |id: &str| view.calendars.iter().find(|c| c.id == id).unwrap().clone();
+        assert_eq!(state(&g.id).count, 1);
+        assert_eq!(state(&g.id).error, "");
+        assert!(!state(&broken.id).error.is_empty());
+        assert!(view.error.starts_with("Vieux : "), "{}", view.error);
+        assert!(!serde_json::to_string(&view).unwrap().contains(".ics"));
+
+        assert!(agenda.remove(&o.id));
+        let titles: Vec<String> = agenda
+            .get_view()
+            .events
+            .into_iter()
+            .map(|e| e.title)
+            .collect();
+        assert_eq!(titles, vec!["Dentiste"]);
     }
 
     #[test]

@@ -1,6 +1,8 @@
 use regex::Regex;
 use serde_json::Value;
 
+use crate::regex_once::optional_regex;
+
 /// JavaScript's String(value) for the JSON shapes found in Nemos settings and files.
 pub fn string(value: Option<&Value>) -> String {
     match value {
@@ -126,16 +128,12 @@ pub fn regex(pattern: &str) -> Regex {
 }
 
 pub fn valid_model(value: &str) -> bool {
-    Regex::new(r"(?i)^[a-z0-9][a-z0-9._:/@-]{1,120}$")
-        .expect("valid model regex")
-        .is_match(value)
+    optional_regex(r"(?i)^[a-z0-9][a-z0-9._:/@-]{1,120}$").is_some_and(|re| re.is_match(value))
 }
 
 pub fn valid_url(value: &str) -> bool {
     let trimmed = value.trim();
-    Regex::new(r#"(?i)^https?://[^\s"'<>]{3,300}$"#)
-        .expect("valid url regex")
-        .is_match(trimmed)
+    optional_regex(r#"(?i)^https?://[^\s"'<>]{3,300}$"#).is_some_and(|re| re.is_match(trimmed))
 }
 
 pub fn clean_url(value: &str) -> String {

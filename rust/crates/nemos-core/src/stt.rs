@@ -13,7 +13,7 @@ use crate::js::string;
 const GEMINI_BASE: &str = "https://generativelanguage.googleapis.com/v1beta";
 
 /// The user-facing message of each failure (stt.js `MSG`).
-fn msg(code: &str) -> &'static str {
+pub(crate) fn msg(code: &str) -> &'static str {
     match code {
         "noGeminiKey" => "Il manque la clé Gemini : ajoute-la dans les réglages.",
         "geminiQuota" => "Limite gratuite de Gemini atteinte : la transcription reprendra toute seule.",
@@ -541,7 +541,7 @@ fn lang_code(v: &str) -> String {
 }
 
 /// Whisper invents these on silence or music (stt.js `isHallucination`).
-fn is_hallucination(text: &str) -> bool {
+pub(crate) fn is_hallucination(text: &str) -> bool {
     let t = text.trim();
     let hallucinations = crate::regex_once::optional_regex(
         r"(?i)^(\[.*\]|\(.*\)|\*.*\*$|♪+|sous-titr|merci d'avoir regardé|merci d'avoir suivi|n'oubliez pas de (vous )?abonner|abonnez-vous|thanks for watching|thank you for watching|please subscribe|like and subscribe|subtitles by|amara\.org|untertitel)",
@@ -902,7 +902,13 @@ pub async fn transcribe_clip(data_dir: &Path, buf: &[u8], mime: &str) -> Value {
         .cloned()
         .unwrap_or_default()
         .into_iter()
-        .filter(|i| string(i.get("provider")) != "chrome")
+        // the systems' own tools listen to the microphone, they read no file
+        .filter(|i| {
+            !matches!(
+                string(i.get("provider")).as_str(),
+                "chrome" | "windows" | "apple"
+            )
+        })
         .collect();
     if list.is_empty() {
         return json!({ "error": msg("noClipEngine"), "code": "noClipEngine" });

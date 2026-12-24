@@ -127,7 +127,7 @@
     const ul = data(el("ul", "mcp-tools"));
     for (const x of s.tools) { const li = el("li"); li.append(el("code", "", x.name)); if (x.description) li.append(document.createTextNode(" — " + x.description)); if (x.readOnly) li.append(freeTool(s, x)); ul.append(li); }
     box.append(ul);
-    if (s.tools.some((x) => x.readOnly)) box.append(el("p", "muted small", "« Lecture seule » est déclaré par le serveur. Nemos demande quand même ton accord après avoir lu une page web, un fichier ou un autre contenu extérieur."));
+    if (s.tools.some((x) => x.readOnly)) box.append(el("p", "muted small", "« Lecture seule » est déclaré par le serveur. Après avoir lu une page web, un fichier ou un autre contenu extérieur, Nemos te demande ton accord une seule fois par outil."));
   }
 
   // ---- "Récupérer depuis…" ----
@@ -164,7 +164,7 @@
         l.append(what);
         li.append(l);
         const notes = [];
-        if (s.unsupported) notes.push(s.unsupported === "oauth" ? "Connecte-le plutôt depuis la page Services." : "Type de serveur pas pris en charge (seuls stdio et HTTP le sont).");
+        if (s.unsupported) notes.push(s.unsupported === "oauth" ? "Connecte-le plutôt depuis Réglages > Connecteurs." : "Type de serveur pas pris en charge (seuls stdio et HTTP le sont).");
         if (s.already) notes.push("Déjà dans Nemos.");
         if (s.disabled) notes.push("Désactivé dans l'autre appli.");
         if (s.env.length || s.headers.length) { const n = el("div", "muted small"); n.append(el("span", "", "Secrets copiés dans MES_CLES.txt :"), el("span", "", " "), data(el("span", "", [...s.env, ...s.headers].join(", ")))); li.append(n); }

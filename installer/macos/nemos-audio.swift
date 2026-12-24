@@ -137,9 +137,127 @@ final class SystemAudio: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 }
 
+// Core Audio process tap (macOS 14.2+): only the "System audio recording" permission, no screen
+// recording, no purple indicator, no monthly "continue to allow?" prompt that ScreenCaptureKit brings.
+@available(macOS 14.2, *)
+final class ProcessTap {
+    private var tapID = AudioObjectID(kAudioObjectUnknown)
+    private var aggregateID = AudioObjectID(kAudioObjectUnknown)
+    private var procID: AudioDeviceIOProcID?
+    private let resampler = Resampler()
+    private let queue = DispatchQueue(label: "nemos.tap")
+    private var outputListener: AudioObjectPropertyListenerBlock?
+
+    func start() {
+        build()
+        // Headphones plugged in mid-meeting: the aggregate follows the old device, so rebuild it.
+        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            self?.queue.async { self?.teardown(); self?.build() }
+        }
+        outputListener = listener
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, queue, listener)
+    }
+
+    private func build() {
+        // Leave out Nemos's own voice: the meeting is what the others say.
+        let own = ownProcessObjects()
+        let description = CATapDescription(stereoGlobalTapButExcludeProcesses: own)
+        description.uuid = UUID()
+        description.muteBehavior = .unmuted
+        description.isPrivate = true
+        description.name = "Nemos"
+        var status = AudioHardwareCreateProcessTap(description, &tapID)
+        guard status == noErr else { fail("system-audio", "tap \(status)") }
+
+        guard let outputUID = defaultOutputUID() else { fail("system-audio", "no output device") }
+        let aggregate: [String: Any] = [
+            kAudioAggregateDeviceNameKey: "Nemos tap",
+            kAudioAggregateDeviceUIDKey: "fr.morain.nemos.tap." + UUID().uuidString,
+            kAudioAggregateDeviceMainSubDeviceKey: outputUID,
+            kAudioAggregateDeviceIsPrivateKey: true,
+            kAudioAggregateDeviceIsStackedKey: false,
+            kAudioAggregateDeviceTapAutoStartKey: true,
+            kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputUID]],
+            kAudioAggregateDeviceTapListKey: [[kAudioSubTapDriftCompensationKey: true,
+                                               kAudioSubTapUIDKey: description.uuid.uuidString]],
+        ]
+        status = AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &aggregateID)
+        guard status == noErr else { fail("system-audio", "aggregate \(status)") }
+
+        var asbd = AudioStreamBasicDescription()
+        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        var address = AudioObjectPropertyAddress(mSelector: kAudioTapPropertyFormat,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        status = AudioObjectGetPropertyData(tapID, &address, 0, nil, &size, &asbd)
+        guard status == noErr, let format = AVAudioFormat(streamDescription: &asbd) else {
+            fail("system-audio", "format \(status)")
+        }
+        status = AudioDeviceCreateIOProcIDWithBlock(&procID, aggregateID, queue) { [weak self] _, input, _, _, _ in
+            guard let self = self,
+                  let buffer = AVAudioPCMBuffer(pcmFormat: format, bufferListNoCopy: input, deallocator: nil) else { return }
+            self.resampler.push(buffer)
+        }
+        guard status == noErr else { fail("system-audio", "ioproc \(status)") }
+        status = AudioDeviceStart(aggregateID, procID)
+        guard status == noErr else { fail("system-audio", "start \(status)") }
+    }
+
+    private func teardown() {
+        if aggregateID != kAudioObjectUnknown {
+            AudioDeviceStop(aggregateID, procID)
+            if let procID = procID { AudioDeviceDestroyIOProcID(aggregateID, procID) }
+            AudioHardwareDestroyAggregateDevice(aggregateID)
+        }
+        if tapID != kAudioObjectUnknown { AudioHardwareDestroyProcessTap(tapID) }
+        procID = nil
+        aggregateID = AudioObjectID(kAudioObjectUnknown)
+        tapID = AudioObjectID(kAudioObjectUnknown)
+    }
+
+    private func defaultOutputUID() -> String? {
+        var device = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr else { return nil }
+        var uid: Unmanaged<CFString>?
+        size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        address.mSelector = kAudioDevicePropertyDeviceUID
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &uid) == noErr, let uid = uid else { return nil }
+        return uid.takeRetainedValue() as String
+    }
+
+    // The helper and its parent (the Nemos app, which speaks through its web view).
+    private func ownProcessObjects() -> [AudioObjectID] {
+        [getpid(), getppid()].compactMap { pid -> AudioObjectID? in
+            var pid = pid
+            var object = AudioObjectID(kAudioObjectUnknown)
+            var size = UInt32(MemoryLayout<AudioObjectID>.size)
+            var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyTranslatePIDToProcessObject,
+                                                     mScope: kAudioObjectPropertyScopeGlobal,
+                                                     mElement: kAudioObjectPropertyElementMain)
+            let status = AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address,
+                                                    UInt32(MemoryLayout<pid_t>.size), &pid, &size, &object)
+            return status == noErr && object != kAudioObjectUnknown ? object : nil
+        }
+    }
+}
+
 var systemAudio: AnyObject?
 
 func recordSystem() {
+    // NEMOS_AUDIO_SCK=1 forces the older ScreenCaptureKit path, to compare or work around a tap problem.
+    if #available(macOS 14.2, *), ProcessInfo.processInfo.environment["NEMOS_AUDIO_SCK"] != "1" {
+        let tap = ProcessTap()
+        systemAudio = tap
+        tap.start()
+        return
+    }
     guard #available(macOS 13.0, *) else { fail("unsupported-system") }
     // The first time, macOS shows its own dialog; the permission applies to the next recording.
     if !CGPreflightScreenCaptureAccess() {
@@ -283,6 +401,13 @@ func startSpeech(_ locale: String) {
 // MARK: main
 
 signal(SIGPIPE, SIG_IGN)
+// Nemos quit or crashed while macOS still waits on a permission prompt: nothing is written, so
+// no broken pipe ends this helper. Leave when the parent is gone instead of lingering.
+let parent = getppid()
+let watchParent = DispatchSource.makeTimerSource(queue: .global())
+watchParent.schedule(deadline: .now() + 2, repeating: 2)
+watchParent.setEventHandler { if getppid() != parent { exit(0) } }
+watchParent.resume()
 switch CommandLine.arguments.dropFirst().first ?? "" {
 case "mic": recordMic()
 case "system": recordSystem()

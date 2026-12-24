@@ -1,8 +1,8 @@
-// Activity window (#507): a click on "Activité", at the bottom of the home page, shows what Nemos and the agents did,
-// over the home page. Server side: activity.js (GET /api/activity), which never keeps the content of a message nor a key.
+// Activity window (#507): what Nemos and the agents did, opened from Settings > Données et sauvegarde.
+// Server side: activity.js (GET /api/activity), which never keeps the content of a message nor a key.
 (() => {
-  const home = document.getElementById("home");
-  if (!home) return;
+  const open = document.getElementById("activity-open");
+  if (!open) return;
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };
@@ -11,12 +11,6 @@
   const SHOWN = 300;
   let items = [];
 
-  const open = el("button", "pill-btn", "Activité");
-  open.type = "button";
-  open.id = "activity-open";
-  const foot = el("div", "home-foot");
-  foot.append(open);
-  home.append(foot);
 
   const modal = el("div", "modal");
   modal.id = "activity";

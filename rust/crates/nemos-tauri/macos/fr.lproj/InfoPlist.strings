@@ -1,3 +1,4 @@
 "NSMicrophoneUsageDescription" = "Nemos écoute ton micro quand tu dictes, utilises le mode mains libres ou enregistres une réunion.";
 "NSSpeechRecognitionUsageDescription" = "Nemos utilise la reconnaissance vocale d'Apple pour transformer ta voix en texte.";
-"NSScreenCaptureUsageDescription" = "Nemos enregistre le son de l'ordinateur pendant une réunion, et regarde une fenêtre quand tu le demandes.";
+"NSScreenCaptureUsageDescription" = "Nemos regarde une fenêtre quand tu le demandes, et enregistre le son de l'ordinateur pendant une réunion sous macOS 14.1 ou plus ancien.";
+"NSAudioCaptureUsageDescription" = "Nemos enregistre le son de l'ordinateur pendant une réunion, pour que les notes contiennent ce que disent les autres.";

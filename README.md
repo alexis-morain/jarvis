@@ -36,7 +36,7 @@ Since version 1.61, the app is written in Rust and no longer needs Chrome to sho
 | App | What it does | Instead of |
 |---|---|---|
 | **Meeting** | Listens to your call from your computer (or to the table, in person), tells your voice from the others and completes your notes at the end. No bot joins the call. | Granola, Otter, Fireflies |
-| **Assistant** | Looks at the window you're working in to help you reply or write. If you turn on computer control, Nemos also opens your apps, fills in fields and clicks buttons. | Skydive, Duet |
+| **Assistant** | Looks at the window you're working in to help you reply or write. With your go-ahead, Nemos also opens your apps, fills in fields and clicks buttons. | Skydive, Duet |
 | **Dictation** | Hold a shortcut (Ctrl + Windows on Windows) in any app and talk; the text arrives without the "ums". | Wispr Flow |
 | **Chat** | Typed or spoken conversation. It can look things up in your meetings, your calendar and the tools you connected. | ChatGPT, Claude |
 | **Code** | Runs Claude Code, Codex, OpenCode, Vibe or Antigravity in your folders, with a real terminal. | Juggling three windows |
@@ -80,7 +80,7 @@ Keep the quotes anonymous, and ask before quoting anyone.
 
 ## An assistant that asks before it acts
 
-Computer control is off until you turn it on, and at first Nemos asks for your go-ahead on every action. It only touches the apps and folders you allowed, never passwords, payments or installs. **Ctrl + Alt + Esc** stops everything.
+Computer control is on, and at first Nemos asks for your go-ahead on every action. A switch turns it off in Settings > Studios. It only touches the apps and folders you allowed, never passwords, payments or installs. **Ctrl + Alt + Esc** stops everything.
 
 You can then loosen the leash, one action at a time. The Activity screen keeps 90 days of what it did.
 
@@ -102,7 +102,7 @@ Fair warning: the app isn't signed yet, so Windows and macOS will grumble the fi
 
 Windows is the best tested system. On Mac, shortcuts, dictation into other apps and computer control are recent, and I don't own a Mac to try them: [tell me what breaks](https://github.com/nemos-suite/nemos-desktop/issues/new/choose). On Linux with Wayland, shortcuts only work inside the app's window.
 
-The full walkthrough is in the [user guide](docs/user-guide.md).
+The full walkthrough is in the [documentation](https://docs.nemos-suite.com/).
 
 </details>
 
@@ -126,7 +126,7 @@ To keep everything at home, use **This PC** for transcription and **Ollama** for
 | **Chat, improve your notes, question a meeting** | Your question with your profile, memories, appointments and excerpts of your notes; for a recap, your notes and the transcript | The AI you picked | **Ollama**, or another model running on your computer |
 | **Show a window to the Assistant** | A capture of that window, with your question | The AI you picked | A local model that can read images |
 | **Use an MCP plugin** | The tool's parameters; its result then goes to the AI you picked | The MCP server you added | A local MCP server |
-| **Connect your calendar** | Nothing: Nemos reads it | Google Calendar, through your secret iCal link | Don't connect it |
+| **Connect your calendar** | Nothing: Nemos reads it | Your calendar service, through your secret link or your app password | Don't connect it |
 | **Share a note** | What you chose to send | The service you connected | Don't click **Send** |
 
 The app also asks GitHub, without saying anything about you, whether there's an update. You can turn that off in **Settings > General**.

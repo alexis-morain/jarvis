@@ -18,6 +18,7 @@
     $("focus-setup").hidden = live || done;
     $("focus-live").hidden = !live;
     $("focus-done").hidden = !done;
+    if (past) renderPast();
     document.body.classList.toggle("focus-on", !!live);
     clearInterval(tick);
     if (live) {
@@ -64,35 +65,41 @@
     }
   }
 
-  function renderHistory(list) {
-    const ul = $("focus-history");
-    ul.innerHTML = "";
-    $("focus-hist-title").hidden = !list.length;
-    for (const h of list) {
-      const li = document.createElement("li");
-      const top = document.createElement("div");
-      top.className = "fh-top";
-      const t = document.createElement("b"); t.textContent = h.task;
-      const when = document.createElement("span");
-      when.textContent = new Date(h.startedAt).toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" }) + " · " + dur(h.realMinutes);
-      top.append(t, when);
-      const meta = document.createElement("div");
-      meta.className = "fh-meta";
-      const n = (h.steps || []).filter((x) => x.done).length;
-      meta.textContent = `${n}/${(h.steps || []).length} étapes · ${plural(h.distractions, "décrochage")}`;
-      li.append(top, meta);
-      if (h.summary) {
-        const det = document.createElement("details");
-        const sm = document.createElement("summary"); sm.textContent = "Bilan";
-        const p = document.createElement("p"); p.textContent = h.summary;
-        const del = document.createElement("button");
-        del.type = "button"; del.className = "fh-del"; del.textContent = "Supprimer cette session";
-        del.addEventListener("click", async () => { await fetch("/api/focus/history/" + encodeURIComponent(h.id), { method: "DELETE" }).catch(() => {}); load(); });
-        det.append(sm, p, del);
-        li.append(det);
-      }
-      ul.append(li);
-    }
+  // ---- a past focus, opened from the left panel ----
+  let past = "", known = [];
+  function renderPast() {
+    const h = known.find((x) => x.id === past), box = $("focus-past");
+    box.hidden = !h;
+    if (!h) { past = ""; return; }
+    for (const id of ["focus-setup", "focus-live", "focus-done"]) $(id).hidden = true;
+    const n = (h.steps || []).filter((x) => x.done).length;
+    const title = document.createElement("h2"), meta = document.createElement("p"), steps = document.createElement("ul"), text = document.createElement("p"), acts = document.createElement("div");
+    title.textContent = h.task; title.dataset.noi18n = "";
+    meta.className = "muted";
+    const count = document.createElement("span");   // a sentence of its own, for the translation
+    count.textContent = `${n}/${(h.steps || []).length} étapes · ${plural(h.distractions, "décrochage")}`;
+    meta.append(new Date(h.startedAt).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }) + " · " + dur(h.realMinutes) + " · ", count);
+    steps.className = "f-past-steps";
+    for (const s of h.steps || []) { const li = document.createElement("li"); li.className = s.done ? "done" : ""; li.textContent = s.text; li.dataset.noi18n = ""; steps.append(li); }
+    text.className = "f-summary"; text.textContent = h.summary || ""; text.hidden = !h.summary; text.dataset.noi18n = "";
+    acts.className = "f-actions";
+    const del = document.createElement("button"), again = document.createElement("button");
+    del.type = again.type = "button";
+    del.className = "link-btn danger-link"; del.textContent = "Supprimer ce focus";
+    del.addEventListener("click", async () => { if (!confirm("Supprimer ce focus ?")) return; await fetch("/api/focus/history/" + encodeURIComponent(h.id), { method: "DELETE" }).catch(() => {}); past = ""; load(); });
+    again.className = "btn-primary"; again.textContent = "Nouveau focus";
+    again.addEventListener("click", () => start());
+    acts.append(del, again);
+    box.replaceChildren(title, meta, steps, text, acts);
+  }
+  const panelChanged = () => { if (window.LeftPanel) window.LeftPanel.refresh(); };
+  function start(agentId) {
+    past = "";
+    if (!state.active && state.endedAt) { dismissed = state.id || ""; localStorage.setItem("nemos.focusDismissed", dismissed); }
+    if (agentId && agentPicker) agentPicker.set(agentId);
+    $("focus-past").hidden = true;
+    render(); panelChanged();
+    if (!state.active) $("focus-task").focus();
   }
 
   async function post(url, body) {
@@ -125,24 +132,31 @@
         for (const x of $("focus-durations").querySelectorAll("[data-min]")) x.classList.toggle("on", x.dataset.min === String($("focus-min").value));
       }
       defaultsDirty = false;
-      renderHistory(d.history || []);
+      known = d.history || [];
       render();
+      panelChanged();
     } catch (_) {}
   }
 
-  window.openFocus = () => { $("focus").hidden = false; $("focus-msg").textContent = ""; load(); if (!state.active) setTimeout(() => $("focus-task").focus(), 50); };
+  window.openFocus = () => window.showView("focus");
+  window.FocusView = {
+    current: () => past,
+    refresh: () => { $("focus-msg").textContent = ""; load(); },
+    open: async (id) => { past = id; await load(); renderPast(); panelChanged(); },
+    start,
+  };
   // "Nemos, 25 minutes sur le rapport" (#247): fills the form; starts when a task was said and no focus runs.
   window.prefillFocus = ({ minutes = 0, task = "" } = {}) => {
     if (state.active) return;
+    start();
     if (minutes) {
       $("focus-min").value = minutes; touchedMin = true;
       for (const x of $("focus-durations").querySelectorAll("[data-min]")) x.classList.toggle("on", x.dataset.min === String(minutes));
     }
     if (task) { $("focus-task").value = task; $("focus-setup").requestSubmit(); }
   };
-  $("focus-btn").addEventListener("click", window.openFocus);
-  $("focus-x").addEventListener("click", () => { $("focus").hidden = true; });
-  $("focus").addEventListener("click", (e) => { if (e.target.id === "focus") $("focus").hidden = true; });
+  // the tab of the page you are on brings back its first screen
+  $("focus-btn").addEventListener("click", () => { past = ""; window.openFocus(); render(); panelChanged(); });
 
   $("focus-durations").addEventListener("click", (e) => {
     const b = e.target.closest("[data-min]");
@@ -156,9 +170,6 @@
   });
   // #410: Enter goes to the next line (the field holds several); Ctrl + Enter (Cmd + Enter on a Mac) starts the focus
   $("focus-task").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("focus-setup").requestSubmit(); } });
-  // the field grows with the text, up to about ten lines, then scrolls
-  const fitTask = () => { const ta = $("focus-task"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 240) + "px"; };
-  $("focus-task").addEventListener("input", fitTask);
   // the task being written survives a reload (#554), until its focus starts
   const DRAFT = "nemos.focusDraft";
   $("focus-task").value = localStorage.getItem(DRAFT) || "";
@@ -180,20 +191,19 @@
     if (r.error) { $("focus-msg").textContent = r.error; return; }
     $("focus-task").value = "";
     localStorage.removeItem(DRAFT);
-    fitTask();
   });
   $("focus-stop").addEventListener("click", () => post("/api/focus/stop"));
-  $("focus-again").addEventListener("click", () => { dismissed = state.id || ""; localStorage.setItem("nemos.focusDismissed", dismissed); render(); $("focus-task").focus(); });
+  $("focus-again").addEventListener("click", () => start());
 
   window.onFocusState = (st) => {
     const wasActive = state.active;
     state = st || { active: false };
+    if (state.active) past = "";
     render();
-    if (wasActive && !state.active && state.endedAt) $("focus").hidden = false;
+    // the wrap-up comes to the front, unless a meeting is being recorded
+    if (wasActive && !state.active && state.endedAt && !(window.isMeetingRecording && window.isMeetingRecording())) window.showView("focus");
     if (!state.active && state.endedAt && !state.summaryPending) load();
   };
 
-  load().then(() => {
-    if (!state.active && state.endedAt && Date.now() - state.endedAt < 10 * 60000 && state.id !== dismissed) $("focus").hidden = false;
-  });
+  load();
 })();

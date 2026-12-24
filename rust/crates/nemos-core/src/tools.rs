@@ -194,6 +194,8 @@ pub fn usable(data_dir: &Path) -> Vec<Value> {
         let skip = match ctype {
             "email" => !c.get("ready").and_then(Value::as_bool).unwrap_or(false),
             "notion" => !c.get("tasks").and_then(Value::as_bool).unwrap_or(false),
+            // only for a meeting's tasks, from its Send menu
+            "todoist" | "things" => true,
             _ => !c.get("ready").and_then(Value::as_bool).unwrap_or(false),
         };
         if skip {
@@ -589,6 +591,7 @@ pub fn text_to_html(text: &str) -> String {
 pub fn prompt_section(data_dir: &Path, results: bool) -> String {
     user_tools_section(data_dir)
         + &crate::local_tools::prompt_section(data_dir)
+        + &crate::studios::prompt_section(data_dir)
         + &crate::mcp::prompt_section(data_dir, results)
 }
 
@@ -652,6 +655,9 @@ pub fn extract(data_dir: &Path, raw: &str) -> Value {
                 proposal.insert("local".into(), json!(true));
                 proposal.insert("args".into(), Value::Object(clean));
             } else if let Some((server, tool)) = m {
+                if crate::mcp::first_yes(&server, &tool) {
+                    proposal.insert("remember".into(), json!(true));
+                }
                 let label = format!(
                     "{} · {}",
                     server.get("name").and_then(Value::as_str).unwrap_or(""),

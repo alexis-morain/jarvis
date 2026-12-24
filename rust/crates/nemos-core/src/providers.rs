@@ -263,9 +263,7 @@ pub fn paid_only(id: &str, model: &str) -> bool {
         }
         _ => return false,
     };
-    regex::Regex::new(pattern)
-        .map(|re| re.is_match(model))
-        .unwrap_or(false)
+    crate::regex_once::optional_regex(pattern).is_some_and(|re| re.is_match(model))
 }
 
 pub fn cli_models(id: &str) -> Vec<&'static str> {
@@ -425,6 +423,9 @@ pub async fn list_models(
             }
             None => String::new(),
         };
+        if id == "gemini" {
+            return Err(crate::chat::friendly_error(status, &data));
+        }
         return Err(crate::chat::friendly(
             status,
             &msg,

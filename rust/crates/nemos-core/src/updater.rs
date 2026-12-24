@@ -153,10 +153,15 @@ pub fn update_state(
     };
     let skipped =
         available && settings.get("skipVersion").and_then(Value::as_str) == Some(&found_version);
-    let setup = latest
-        .as_ref()
-        .map(|l| string(l.get("setupUrl")))
-        .unwrap_or_default();
+    // a Mac needs the disk image and its signature (#651)
+    let installable = latest.as_ref().is_some_and(|l| {
+        let has = |k: &str| !string(l.get(k)).is_empty();
+        if platform == "darwin" {
+            has("dmgUrl") && has("sigUrl")
+        } else {
+            has("setupUrl")
+        }
+    });
     json!({
         "current": version,
         "enabled": settings.get("updateCheck") != Some(&Value::Bool(false)),
@@ -166,7 +171,7 @@ pub fn update_state(
         "skipped": skipped,
         "latest": latest_out,
         "platform": platform,
-        "oneClick": available && !setup.is_empty() && one_click,
+        "oneClick": available && installable && one_click,
     })
 }
 
@@ -182,12 +187,7 @@ pub async fn install(url: &str, version: &str) -> Result<(), String> {
         .send()
         .await
         .map_err(|_| OFFLINE)?;
-    // GitHub sends the file from its own download servers
-    let host = res.url().host_str().unwrap_or("").to_owned();
-    let trusted = ["github.com", "githubusercontent.com"]
-        .iter()
-        .any(|d| host == *d || host.ends_with(&format!(".{d}")));
-    if !res.status().is_success() || !trusted {
+    if !res.status().is_success() || !is_github_host(res.url()) {
         return Err(OFFLINE.to_owned());
     }
     let bytes = res.bytes().await.map_err(|_| OFFLINE)?;
@@ -202,6 +202,14 @@ pub async fn install(url: &str, version: &str) -> Result<(), String> {
         .spawn()
         .map_err(|e| e.to_string())?;
     Ok(())
+}
+
+/// GitHub sends a release's files from its own download servers.
+pub(crate) fn is_github_host(url: &reqwest::Url) -> bool {
+    let host = url.host_str().unwrap_or("");
+    ["github.com", "githubusercontent.com"]
+        .iter()
+        .any(|d| host == *d || host.ends_with(&format!(".{d}")))
 }
 
 /// "MZ", and not a short error page: a Windows program.
@@ -265,6 +273,14 @@ async fn via_api() -> Result<Value, (String, u16)> {
             .ok()
             .and_then(|re| re.captures(&label).map(|c| c[1].to_owned()))
     });
+    let url_of = |name: &str| {
+        assets
+            .iter()
+            .find(|a| string(a.get("name")) == name)
+            .map(|a| string(a.get("browser_download_url")))
+            .filter(|u| is_setup_url(u))
+            .unwrap_or_default()
+    };
     let page = string(r.get("html_url"));
     Ok(json!({
         "version": version,
@@ -273,6 +289,8 @@ async fn via_api() -> Result<Value, (String, u16)> {
         "url": if page.starts_with(RELEASES_PAGE) { page } else { format!("{RELEASES_PAGE}latest") },
         "setupUrl": asset.map(|a| string(a.get("browser_download_url"))).unwrap_or_default(),
         "macVersion": if dmg.is_none() { String::new() } else { reused.unwrap_or_else(|| version.clone()) },
+        "dmgUrl": url_of("Nemos-Desktop-macOS.dmg"),
+        "sigUrl": url_of("Nemos-Desktop-macOS.dmg.sig"),
         "publishedAt": string(r.get("published_at")),
     }))
 }
@@ -471,5 +489,15 @@ mod tests {
         let s = update_state(&cache, &json!({}), "1.0.0", "darwin", false, "");
         assert_eq!(s["available"], true);
         assert_eq!(s["latest"]["version"], "8.8.8");
+    }
+
+    #[test]
+    fn offers_a_mac_one_click_only_with_a_signed_image() {
+        let state = |sig: &str| {
+            let cache = json!({ "latest": { "version": "9.9.9", "setupUrl": "s", "dmgUrl": "d", "sigUrl": sig } });
+            update_state(&cache, &json!({}), "1.0.0", "darwin", true, "")["oneClick"].clone()
+        };
+        assert_eq!(state("s"), true);
+        assert_eq!(state(""), false);
     }
 }

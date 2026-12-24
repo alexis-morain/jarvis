@@ -10,6 +10,9 @@ use serde_json::{json, Value};
 
 pub const DEFAULT_DISTRACTIONS: &str = "YouTube, Instagram, Facebook, TikTok, X, Twitter, Netflix, Reddit, Twitch, Prime Video, Disney+";
 
+const TASK_MAX: usize = 2000;
+const STEPS_MAX: usize = 12;
+
 fn file(data_dir: &Path) -> PathBuf {
     data_dir.join("focus.json")
 }
@@ -135,11 +138,13 @@ pub async fn start_with_ai(
     agent_id: &str,
 ) -> Value {
     let valid = !task.trim().is_empty() && (5.0..=240.0).contains(&minutes.round());
-    let steps = if valid && public_state()["active"] != json!(true) {
-        let task: String = task.trim().chars().take(500).collect();
+    let listed = user_steps(task).is_some();
+    let steps = if valid && !listed && public_state()["active"] != json!(true) {
+        let task: String = task.trim().chars().take(TASK_MAX).collect();
         ask(data_dir, &format!("Découpe cette tâche de travail en 3 à 5 petites étapes concrètes, faisables en {minutes} minutes au total.
 Tâche : « {task} »
-Règles : étapes courtes (moins de 70 caractères), verbe d'action au début, en français, tutoiement implicite, dans l'ordre où les faire. La dernière étape peut être de relire ou conclure.
+Si l'utilisateur donne déjà ses étapes ou ses sous-tâches dans la tâche, reprends exactement les siennes, dans son ordre et avec ses mots, sans en ajouter ni en retirer, même s'il y en a plus de 5.
+Sinon, règles : étapes courtes (moins de 70 caractères), verbe d'action au début, en français, tutoiement implicite, dans l'ordre où les faire. La dernière étape peut être de relire ou conclure.
 Réponds UNIQUEMENT par un tableau JSON de chaînes, sans aucun autre texte. Exemple : [\"Ouvrir le document et relire le plan\", \"Rédiger l'introduction\"]")).await
     } else {
         None
@@ -233,6 +238,55 @@ pub fn public_state() -> Value {
     })
 }
 
+/// The steps the user already wrote in the task: a list, or "la tâche : étape 1, étape 2". They are kept
+/// as they are, without asking the AI. Returns the name of the task and its steps.
+fn user_steps(task: &str) -> Option<(String, Vec<String>)> {
+    let bullet = Regex::new(r"^\s*(?:[-*•–]\s+(?:\[[ xX]?\]\s*)?|\d+\s*[.)]\s+)(.+)$").unwrap();
+    let marks = Regex::new(r"^#+\s*|\*\*|\s*:\s*$").unwrap();
+    let clean = |s: &str| marks.replace_all(s.trim(), "").trim().to_owned();
+    let found = |title: String, steps: Vec<String>| {
+        let steps: Vec<String> = steps
+            .into_iter()
+            .map(|s| s.trim().trim_end_matches(['.', ';', ',']).trim().to_owned())
+            .filter(|s| !s.is_empty())
+            .take(STEPS_MAX)
+            .collect();
+        (steps.len() >= 2).then_some((title, steps))
+    };
+    let lines: Vec<&str> = task.lines().filter(|l| !l.trim().is_empty()).collect();
+    let listed: Vec<String> = lines
+        .iter()
+        .filter_map(|l| bullet.captures(l).map(|c| clean(&c[1])))
+        .collect();
+    if listed.len() >= 2 {
+        let title = lines
+            .iter()
+            .find(|l| !bullet.is_match(l))
+            .map(|l| clean(l))
+            .filter(|t| !t.is_empty())
+            .unwrap_or_else(|| listed.join(", "));
+        return found(title, listed);
+    }
+    let first = *lines.first()?;
+    if lines.len() >= 3 && first.trim_end().ends_with(':') {
+        return found(clean(first), lines[1..].iter().map(|l| clean(l)).collect());
+    }
+    // one sentence: the colon is neither the one of an address nor of a time (10:30)
+    let one = lines.join(" ");
+    let colon = Regex::new(r":(?:\s|[^\s/\d])").unwrap().find(&one)?.start();
+    let (title, rest) = one.split_at(colon);
+    let parts: Vec<String> = Regex::new(r"\s*(?:[,;]|\s(?:puis|ensuite)\s)\s*")
+        .unwrap()
+        .split(&rest[1..])
+        .map(clean)
+        .filter(|s| !s.is_empty() && !s.starts_with("etc"))
+        .collect();
+    if title.trim().is_empty() || parts.iter().any(|s| s.chars().count() > 120) {
+        return None;
+    }
+    found(clean(title), parts)
+}
+
 fn parse_steps(text: &str) -> Vec<String> {
     if let Some(m) = Regex::new(r"(?s)\[[\s\S]*\]").unwrap().find(text) {
         if let Ok(Value::Array(arr)) = serde_json::from_str::<Value>(m.as_str()) {
@@ -251,7 +305,7 @@ fn parse_steps(text: &str) -> Vec<String> {
                 .filter(|s| !s.is_empty())
                 .collect();
             if !steps.is_empty() {
-                return steps.into_iter().take(6).collect();
+                return steps.into_iter().take(STEPS_MAX).collect();
             }
         }
     }
@@ -271,8 +325,15 @@ pub fn start(
     agent_id: &str,
     ai_text: Option<&str>,
 ) -> Value {
-    let task = task.trim().chars().take(500).collect::<String>();
-    let agent_id = if Regex::new(r"^[0-9a-z]{3,30}$").unwrap().is_match(agent_id) {
+    let listed = user_steps(task);
+    let task = listed
+        .as_ref()
+        .map_or(task, |(title, _)| title.as_str())
+        .trim()
+        .chars()
+        .take(TASK_MAX)
+        .collect::<String>();
+    let agent_id = if Regex::new(r"^[0-9a-z-]{3,30}$").unwrap().is_match(agent_id) {
         agent_id.to_owned()
     } else {
         String::new()
@@ -299,7 +360,10 @@ pub fn start(
             json!({ "distractions": d.chars().take(1000).collect::<String>() }),
         );
     }
-    let mut steps: Vec<String> = ai_text.map(parse_steps).unwrap_or_default();
+    let mut steps: Vec<String> = match listed {
+        Some((_, own)) => own,
+        None => ai_text.map(parse_steps).unwrap_or_default(),
+    };
     if steps.len() < 2 {
         steps = vec![
             "Préparer ce qu'il te faut".to_owned(),
@@ -643,6 +707,28 @@ mod tests {
         assert_eq!(i["durations"], json!([25, 45, 60]));
         assert_eq!(i["distractions"], "YouTube");
         assert_eq!(remove_entry(&d, "x")["ok"], true);
+    }
+
+    #[test]
+    fn keeps_the_steps_the_user_wrote() {
+        let own = |t: &str| user_steps(t).map(|(title, s)| (title, s.join("|")));
+        let some = |a: &str, b: &str| Some((a.to_owned(), b.to_owned()));
+        assert_eq!(
+            own("Rapport : relire le plan, écrire l'intro, envoyer à Paul"),
+            some("Rapport", "relire le plan|écrire l'intro|envoyer à Paul")
+        );
+        assert_eq!(
+            own("**Site**\n- la page d'accueil\n- le menu : version mobile\n1. publier"),
+            some("Site", "la page d'accueil|le menu : version mobile|publier")
+        );
+        assert_eq!(
+            own("Compta :\ntrier les factures\nles payer"),
+            some("Compta", "trier les factures|les payer")
+        );
+        assert_eq!(own("Écrire le rapport, vite"), None);
+        assert_eq!(own("Appeler Paul à 10:30, puis Marie"), None);
+        assert_eq!(own("Relire https://exemple.fr/a, puis répondre"), None);
+        assert_eq!(own("Rapport : le finir"), None);
     }
 
     #[test]

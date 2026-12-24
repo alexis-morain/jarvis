@@ -31,7 +31,7 @@ for (const l of langs) {
   const missingRules = RULES.filter(([re, rep]) => typeof rep === "string" && !Object.prototype.hasOwnProperty.call(p.rules, re.source)).map(([re]) => re.source);
   assert.deepStrictEqual(missing.concat(missingRules), [], l + ": strings or patterns missing from i18n-" + l + ".js");
 }
-// #595: interface text that used to stay French in English — home cards, seeded agents,
+// #595: interface text that used to stay French in English — app descriptions, seeded agents,
 // speaker labels, meeting status, release notes. The strings must exist, and the improved-notes
 // card header must stay translatable (only its body, the user's notes, is skipped).
 for (const k of ["Montre-lui ta fenêtre pour rédiger un brouillon.",
@@ -42,8 +42,8 @@ for (const k of ["Montre-lui ta fenêtre pour rédiger un brouillon.",
 assert.ok(RULES.some(([re]) => re.source === "^Interlocuteur (\\d+)$"), "speaker-number rule");
 const skip = src.slice(src.indexOf("const SKIP ="), src.indexOf(";", src.indexOf("const SKIP =")));
 assert.ok(skip.includes("#summary-body") && !skip.includes("#note-summary"), "summary header translatable, body skipped");
-const home = fs.readFileSync(path.join(pub, "home.js"), "utf8");
-assert.ok(home.includes("name: T(c.name)") && home.includes("text: T(c.text)"), "home app cards translated at render");
+const home = fs.readFileSync(path.join(pub, "app-settings.js"), "utf8");
+assert.ok(home.includes("title.textContent = T(app.name)") && home.includes("lead.textContent = T(app.text)"), "apps of the settings translated at render");
 const notes = fs.readFileSync(path.join(pub, "notes.js"), "utf8");
-assert.ok(notes.includes('tr(first.speaker') && notes.includes('tr(n.chunks ? "Enregistrée"'), "speaker and status translated at render");
+assert.ok(notes.includes("speakerLabel(label)") && notes.includes("name !== label ? name : tr(label)"), "speaker translated at render");
 console.log("i18n-complete: ok (" + langs.join(", ") + ")");

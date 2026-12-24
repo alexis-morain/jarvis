@@ -136,11 +136,11 @@ const helpEl = $("hotkey-help");
 // The how-to lives in the "?" bubble next to the sphere (#408): the live hint, then the current shortcuts;
 // #status keeps only the live states. No permanent note under the composer any more (#154, #343, #408).
 function setHelp(text) { helpEl.querySelector(".orb-help-now").textContent = text; }
-const HELP_ROWS = [["dialog", "Parler à Nemos"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"]];
+const HELP_ROWS = [["dialog", "Parler à Nemos"], ["dialogfree", "Mains libres"], ["talk", "Dicter"], ["handsfree", "Dictée continue"], ["selection", "Texte sélectionné"]];
 const HELP_KEY_NAMES = { Ctrl: "Ctrl", Alt: "Alt", Shift: "Maj", Win: "Windows", Space: "Espace" };
 async function renderHelpKeys() {
   let keys = { dialog: "Ctrl+Space", dialogfree: "Ctrl+Space+Space", talk: "Ctrl+Win", handsfree: "Ctrl+Win+Win" };
-  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = r.shortcuts; } catch (_) {}
+  try { const r = await (await fetch("/api/shortcuts", { signal: AbortSignal.timeout(5000) })).json(); if (r && r.shortcuts) keys = { ...r.shortcuts, ...(r.available === false && { selection: "" }) }; } catch (_) {}
   const list = helpEl.querySelector(".orb-help-keys");
   list.replaceChildren();
   for (const [field, name] of HELP_ROWS) {
@@ -182,7 +182,7 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
-// A link to Réglages > Choix des modèles at the end of an error message.
+// A link to Réglages > Usage des modèles at the end of an error message.
 function addAiSettingsLink(msg) {
   const b = document.createElement("button");
   b.type = "button";
@@ -200,7 +200,9 @@ const nodeOf = new WeakMap(), sentOf = new WeakMap();   // message -> its bubble
 function addMsg(role, text, container = logEl, via, agent, m = null) {
   const div = document.createElement("div");
   div.className = "msg " + role;
-  div.textContent = text;
+  if (role === "assistant" || role === "user") { div.classList.add("md"); div.innerHTML = answerHtml(text); } else div.textContent = text;
+  const cites = m && m.cites;
+  if (role === "assistant") window.Cites.link(div, cites, (id, t) => window.openCite(id, t));
   if (role === "assistant" && window.Identity) {
     const it = window.Identity.get(agent || "dialogue");
     if (it.avatar !== "g:nemos") { const av = window.Identity.avatarEl(it, 40); av.classList.add("msg-avatar"); div.prepend(av); div.classList.add("has-avatar"); }
@@ -225,7 +227,7 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
     sk.className = "link-btn msg-skill-btn";
     sk.dataset.noi18n = "";
     sk.textContent = T("→ Skill");
-    sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: text }); });
+    sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: window.Cites.unspoken(text, cites) }); });
     acts.append(sk);
     if (div.querySelector(".msg-via")) acts.append(div.querySelector(".msg-via"));
     if (m && sentOf.get(m)) acts.append(window.TurnUI.sentLink(sentOf.get(m)));
@@ -233,6 +235,7 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
   }
   container.appendChild(div);
   if (m) nodeOf.set(m, div);
+  if (m && m.docs && window.DocsPanel && container === logEl) container.append(window.DocsPanel.made(m.docs));
   if (container === logEl) window.TurnUI.follow(logEl, role === "user"); else container.scrollTop = container.scrollHeight;
   return div;
 }
@@ -245,6 +248,7 @@ const opening = (m) => (lastAsk && lastAsk.m === m ? lastAsk : { opts: {}, atts:
 const spokenText = (m) => opening(m).text || m.text;   // without the mention of the attached files
 
 function markLast() {
+  closeCompare();
   logEl.querySelectorAll(".turn-act, .turn-acts").forEach((n) => n.remove());
   const q = lastQuestion(), node = q && nodeOf.get(q);
   if (busy || !node || !node.isConnected) return;
@@ -256,7 +260,63 @@ function markLast() {
   const a = session.messages[session.messages.length - 1];
   const bar = a.role === "assistant" && nodeOf.get(a) && nodeOf.get(a).querySelector(".msg-acts");
   if (!bar) return;
-  bar.append(btn("Refaire", () => redo(q)), btn("Refaire avec…", (b) => chooseModel(b, q)));
+  bar.append(btn("Refaire", () => redo(q)), btn("Refaire avec…", (b) => chooseModel(b, "Refaire avec…", (m) => redo(q, m))));
+  // the server keeps what was sent for the last answer only, in memory (#740)
+  if (sentOf.get(a)) bar.append(btn("Comparer avec…", (b) => chooseModel(b, "Comparer avec…", (m) => compare(a, m), modelOf(a.via))));
+}
+const modelOf = (via) => String(via || "").split(" · ").pop();
+// ---- the same question to a second model, side by side (#740): text only, it does nothing and nothing is kept ----
+let comparing = null;          // { box, node, abort }: the bubble it stands for is hidden meanwhile
+function closeCompare() {
+  if (!comparing) return;
+  comparing.abort.abort();
+  comparing.box.remove();
+  comparing.node.hidden = false;
+  comparing = null;
+}
+async function compare(a, model) {
+  const node = nodeOf.get(a);
+  if (busy || !node || !node.isConnected) return;
+  const box = document.createElement("div"), abort = new AbortController();
+  box.className = "compare";
+  const side = (name, keep) => {
+    const card = document.createElement("section"), head = document.createElement("small"), body = document.createElement("div"), b = document.createElement("button");
+    card.className = "compare-side"; card.setAttribute("aria-label", name);
+    head.className = "muted"; head.dataset.noi18n = ""; head.textContent = name;
+    body.className = "md"; body.setAttribute("aria-live", "polite");
+    b.type = "button"; b.className = "pill-btn"; b.textContent = "Garder celle-ci";
+    b.addEventListener("click", () => { keep(); markLast(); const last = logEl.querySelector(".turn-act"); if (last) last.focus(); });
+    card.append(head, body, b);
+    box.append(card);
+    return { head, body, b };
+  };
+  const left = side(a.via, () => {});
+  left.body.innerHTML = answerHtml(a.text);
+  window.Cites.link(left.body, a.cites, (id, t) => window.openCite(id, t));
+  let reply = null;
+  const right = side(window.AiSetup.optionText(model), () => {
+    a.text = reply.text;
+    a.via = reply.via;
+    delete a.cites;
+    persist();
+    renderSession();
+  });
+  right.body.textContent = "Je réfléchis…";
+  right.b.hidden = true;
+  node.after(box);
+  node.hidden = true;
+  comparing = { box, node, abort };
+  window.TurnUI.follow(logEl);
+  left.b.focus();
+  try {
+    reply = await (await fetch("/api/chat/compare", { signal: abort.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sent: sentOf.get(a), provider: model.provider, model: model.model }) })).json();
+  } catch (_) { reply = { error: "Nemos n'a pas reçu de réponse de l'IA. Réessaie dans un instant." }; }
+  if (!box.isConnected) return;
+  if (reply.error) { right.body.textContent = reply.error; right.body.classList.add("compare-error"); return; }
+  right.head.textContent = reply.via;
+  right.body.innerHTML = answerHtml(reply.text);
+  right.b.hidden = false;
+  window.TurnUI.follow(logEl);
 }
 const DROPPED_DID = "— Échange annulé. Ce que Nemos a déjà fait (action, souvenir…) n'est pas annulé —";
 // Takes the question, its answer and all that followed out of the conversation. -> true when something had been done.
@@ -268,11 +328,12 @@ function dropExchange(q) {
   if (node && node.isConnected) {
     while (node.nextSibling) { if (node.nextSibling.querySelector && node.nextSibling.matches(".tool-card.done, .learn-done")) did = true; node.nextSibling.remove(); }
     node.remove();
+    if (window.DocsPanel) window.DocsPanel.fill();   // a file it had written again shows where it was before
   }
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
-  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "DELETE" }).catch(() => {}); }
+  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
   stopEdit();
   return did;
 }
@@ -283,15 +344,16 @@ function redo(q, model) {
   if (did) addMsg("system", DROPPED_DID);
   handleUserText(text, { ...opts, atts, model });
 }
-async function chooseModel(b, q) {
+// except: the name of a model left out of the list
+async function chooseModel(b, label, on, except = "") {
   let models = [];
   try { models = (await (await fetch("/api/chat/models")).json()).models || []; } catch (_) {}
   if (!b.isConnected) return;
   const sel = document.createElement("select");
-  sel.className = "turn-act turn-model"; sel.dataset.noi18n = ""; sel.setAttribute("aria-label", tr("Refaire avec…"));
+  sel.className = "turn-act turn-model"; sel.dataset.noi18n = ""; sel.setAttribute("aria-label", tr(label));
   sel.add(new Option(tr("Choisis un modèle"), ""));
-  models.forEach((m, i) => sel.add(new Option(window.AiSetup.optionText(m), String(i))));
-  sel.addEventListener("change", () => { if (sel.value) redo(q, models[Number(sel.value)]); });
+  models.forEach((m, i) => (except && m.model === except) || sel.add(new Option(window.AiSetup.optionText(m), String(i))));
+  sel.addEventListener("change", () => { if (sel.value) on(models[Number(sel.value)]); });
   b.replaceWith(sel);
   sel.focus();
 }
@@ -342,6 +404,7 @@ function renderSession() {
   markLast();
   const first = session.messages.find((m) => m.role === "user");
   setTitle(first ? first.text : "");
+  document.dispatchEvent(new CustomEvent("nemos:session", { detail: session.id }));   // docs-panel.js, plan-panel.js
 }
 // The identities arrive after the first paint: draw the bubbles again once, with the right avatars.
 if (window.Identity) {
@@ -358,7 +421,7 @@ function persist() {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: session.messages }),
-    }).catch(() => {});
+    }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
   }, 300);
 }
 
@@ -366,7 +429,7 @@ function pushMsg(role, text, via, agent, extra) {
   const m = { role, text, at: new Date().toISOString() };
   if (via) m.via = via;
   if (agent) m.agent = agent;
-  if (extra) { if (extra.did) m.did = true; if (extra.sent) sentOf.set(m, extra.sent); }
+  if (extra) { if (extra.did) m.did = true; if (extra.sent) sentOf.set(m, extra.sent); if (extra.cites) m.cites = extra.cites; if ((extra.docs || []).length) m.docs = extra.docs; }
   session.messages.push(m);
   persist();
   addMsg(role, text, logEl, via, agent, m);
@@ -533,36 +596,12 @@ async function say(text, record = true, via, agent, extra) {
   const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Nemos parle… (clique sur la sphère pour l'interrompre)");
   speakingMsg = msg;
-  try { await speak(text, false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
+  try { await speak(mdSpoken(window.Cites.unspoken(text, extra && extra.cites)), false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
 }
 // What the model sees of the history: a message cut off by the user says so.
 const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
 
-// Hands-free: saying only "stop" (or an equivalent, whole utterance) closes the listening without sending anything.
-// Exact match on purpose: "stop the container" must go through as a normal request.
-const STOP_PHRASES = {
-  fr: ["stop", "stoppe", "arrete", "arrete toi", "c est tout", "ca suffit", "ca suffit merci"],
-  en: ["stop", "stop listening", "that s all", "that is all", "enough", "that will be all"],
-  es: ["para", "basta", "detente", "eso es todo", "ya esta"],
-  de: ["stopp", "stop", "halt", "das ist alles", "das war s", "das wars", "genug", "es reicht"],
-  it: ["stop", "basta", "fermati", "e tutto", "ferma", "puo bastare"],
-  pt: ["pare", "para", "chega", "e tudo", "isso e tudo", "ja chega"],
-  ru: ["стоп", "хватит", "это все", "достаточно", "все"],
-  zh: ["停", "停止", "够了", "就这样", "就这些", "好了"],
-  ja: ["ストップ", "止まって", "以上", "もういい", "終わり", "やめて"],
-  hi: ["रुको", "बस", "स्टॉप", "बंद करो", "बस इतना ही"],
-  bn: ["থামো", "থামুন", "স্টপ", "যথেষ্ট", "এটুকুই"],
-  ar: ["توقف", "قف", "كفى", "ستوب", "هذا كل شيء"],
-};
-// Unicode-aware (normalize() above keeps a-z only): lower case, no Latin accents, no punctuation.
-function stopNorm(t) {
-  return String(t || "").toLowerCase().replace(/ё/g, "е").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
-}
-function isStopPhrase(text) {
-  const n = stopNorm(text);
-  return !!n && (n === "stop" || (STOP_PHRASES[LANG] || []).some((p) => stopNorm(p) === n));
-}
-
+const isStopPhrase = (text) => window.VoiceWords.isStop(text);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function stopRecognition() {
@@ -1100,13 +1139,15 @@ function listenHandsFree() {
 
 const WAKE_RE = /\b(?:hey |ok |dis )?(?:nemos+e?|nemo|nemoz|nimos)\b(.*)$/;
 function wakeOn() { return !!SR && localStorage.getItem("nemos.wake") === "1"; }
+// the small sphere is talking with the user (voice.js): this page leaves the microphone to it
+let sphereTalks = false;
 function setWakeBadge(on) {
   const b = $("wake-badge");
   if (b) b.hidden = !on;
 }
 function startWake() {
   if (window.isMeetingRecording && window.isMeetingRecording()) { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); return; }
-  if (!wakeOn() || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
+  if (!wakeOn() || sphereTalks || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
   const r = new SR();
   r._wake = true;
   r.lang = SPEECH_LOCALE;
@@ -1290,7 +1331,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
   let turn = null;
   try {
     if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Nemos" (actions.js)
-    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|nemos?|confirme))*$/.test(normalize(text))
+    if (window.pendingToolConfirm && window.VoiceWords.isYes(text)
       || (window.pendingToolConfirm && window.pendingToolConfirm.handover && /^(c est (fait|fini|bon)|j ai fini|continue|reprends)( (continue|tu peux continuer|nemos?|merci))*$/.test(normalize(text)))) {
       addMsg("user", text);
       await window.pendingToolConfirm(text);
@@ -1308,16 +1349,19 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     setMode("thinking", withScreen ? "Je regarde ton écran…" : atts.length ? "Je regarde ce que tu as joint…" : "Je réfléchis…");
 
     let reply;
-    turn = window.TurnUI.listen((step) => { if (busy && thinking) setMode("thinking", step); });   // each step as it starts (#520)
+    // a long task goes on as long as its steps arrive (a command alone may take 15 minutes)
+    let timer = 0;
+    const patience = (ms) => { clearTimeout(timer); timer = setTimeout(() => thinking && thinking.abort(), ms); };
+    turn = window.TurnUI.listen((step) => { if (busy && thinking) { setMode("thinking", step); patience(16 * 60000); } });   // each step as it starts (#520)
     thinking = new AbortController();
-    const timer = setTimeout(() => thinking && thinking.abort(), 90000);
+    patience(90000);
     try {
       const res = await fetch(withScreen ? "/api/screen" : "/api/chat", {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // agentId: the agent chosen in the Dialogue (agent-picker.js, #311)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(window.PlanPanel ? window.PlanPanel.body() : {}), ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
       });
       reply = await res.json();
     } catch (_) {
@@ -1363,7 +1407,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       const did = (reply.reads || []).some((r) => r.kind === "commande") || (reply.proposals || []).some((p) => p.autoResult && !p.autoResult.error)
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
-      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent });
+      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites, docs: reply.documents });
+      document.dispatchEvent(new CustomEvent("nemos:reply", { detail: reply }));
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {
         const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
@@ -1475,6 +1520,8 @@ function connectHotkeys() {
         else dropAssistantShot();
         break;
       case "assistant-session":
+        // a meeting cited in the Assistant (#645) opens here instead
+        if (window.openPendingCite && window.openPendingCite()) break;
         // "Agrandir" (#340): the Assistant handed this conversation to the Dialogue; it is in localStorage.
         if (window.showView) window.showView("dialog");
         loadCurrentSession();
@@ -1519,6 +1566,19 @@ function connectHotkeys() {
       case "handsfree-on":
         if (window.showView) window.showView("dialog");
         if (listenMode !== "handsfree") toggleHandsFree();
+        break;
+      case "voice-start":
+        if (listenMode === "handsfree") toggleHandsFree();
+        sphereTalks = true;
+        stopSpeaking();
+        stopRecognition();
+        break;
+      case "voice-end":
+        sphereTalks = false;
+        setTimeout(startWake, 400);
+        break;
+      case "nemos-actions":   // timers asked aloud to the sphere
+        for (const a of msg.actions || []) if (window.handleNemosAction) window.handleNemosAction(a);
         break;
       case "handsfree-toggle":
         toggleHandsFree();
@@ -1618,31 +1678,50 @@ $("text-input").addEventListener("input", saveDraft);
 try { setDraft(localStorage.getItem(DRAFT) || ""); } catch (_) {}
 $("edit-cancel").addEventListener("click", () => { clearDraft(); stopEdit(); });
 
-$("session-label").before($("new-session-btn"));
+// The Dialogue shrinks by itself (#340): when it is left (another page, another window, Nemos closed), its conversation
+// goes to the Assistant, which shows it the next time it opens (Ctrl + click on the sphere).
+const shrunk = () => session.id + ":" + session.messages.length;
+let handedOver = "";
+function leaveDialog() {
+  if (document.documentElement.dataset.view !== "dialog" || !session.messages.length || busy || handedOver === shrunk()) return;
+  handedOver = shrunk();
+  clearTimeout(saveTimer);
+  // the conversation is written now rather than after persist()'s delay (#442)
+  fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }), keepalive: JSON.stringify(session.messages).length < 60000 }).catch(() => {});
+  try { localStorage.setItem("nemos.assistantHandoff", session.id); } catch (_) {}
+}
+window.addEventListener("blur", leaveDialog);
+window.addEventListener("pagehide", leaveDialog);
+document.addEventListener("visibilitychange", () => { if (document.hidden) leaveDialog(); });
 
-$("new-session-btn").addEventListener("click", () => {
+// What the left panel does with the Dialogue
+async function openDialog(id) {
+  if (busy || id === session.id) return;
+  persist();
+  localStorage.setItem("nemos.currentId", id);
+  await loadCurrentSession();
+  handedOver = shrunk();
+  if (window.LeftPanel) window.LeftPanel.refresh();
+}
+function startDialog(agent) {
   if (busy) return;
+  if (agent) chooseAgent(agent);
   busy = true;
-  newSession().finally(() => {
+  newSession({ announce: false }).finally(() => {
     busy = false;
     if (listenMode === "handsfree") listenHandsFree(); else idle();
+    $("text-input").focus();
+    if (window.LeftPanel) window.LeftPanel.refresh();
   });
-});
-
-// "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue, same conversation.
-$("shrink-assistant").addEventListener("click", async () => {
-  // the small window takes the conversation shown here, written now rather than after persist()'s delay (#442)
-  try { localStorage.setItem("nemos.assistantHandoff", session.id); } catch (_) {}
-  clearTimeout(saveTimer);
-  if (session.messages.length) {
-    await fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }) }).catch(() => {});
-  }
-  try {
-    const r = await (await fetch("/api/assistant/restore", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: "{}" })).json();
-    // no Nemos.exe (macOS, Linux): the page opens the small window itself
-    if (r && r.popup) window.open("/assistant.html", "_blank", "width=440,height=640");
-  } catch (_) {}
-});
+}
+// choose() says whether the picker changed
+function chooseAgent(id) {
+  if (!agentPicker || agentPicker.value === id) return false;
+  agentPicker.set(id);
+  localStorage.setItem("nemos.agent.dialogue", id);
+  return true;
+}
+window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;
@@ -1909,7 +1988,6 @@ async function showDetail(id) {
   $("detail-resume").hidden = s.id === session.id;
 }
 
-$("history-btn").addEventListener("click", openDrawer);
 $("tags-toggle").addEventListener("click", () => {
   tagsShown = !tagsShown;
   $("tags-toggle").setAttribute("aria-pressed", String(tagsShown));
@@ -1928,8 +2006,9 @@ $("detail-resume").addEventListener("click", () => {
   closeDrawer();
 });
 $("detail-delete").addEventListener("click", async () => {
-  if (!viewing || !confirm("Supprimer définitivement cette session ?")) return;
+  if (!viewing || !confirm(tr("Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?"))) return;
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
+  if (window.LeftPanel) window.LeftPanel.refresh();
   if (viewing.id === session.id) {
     session = { id: newId(), messages: [] };
     localStorage.setItem("nemos.currentId", session.id);
@@ -1981,40 +2060,24 @@ async function refreshMachineInfo() {
 
     const ramTotal = m.ramGb || 0, ramFree = m.ramAvailableGb ?? 0;
     const ramUsed = Math.max(0, ramTotal - ramFree), ramPct = ramTotal > 0 ? (ramUsed / ramTotal) * 100 : 0;
-    mText("ram-used", goFmt(ramUsed));
-    mText("ram-total", goFmt(ramTotal));
-    mText("ram-free", goFmt(ramFree));
+    mText("ram-used", ramUsed.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + " sur " + Math.round(ramTotal) + " Go");
     setGauge("ram-bar", ramPct);
 
     mText("cpu", m.cpuPercent == null ? "—" : m.cpuPercent + " %");
     setGauge("cpu-bar", m.cpuPercent);
 
-    mText("disk-used", m.diskUsedPercent == null ? "—" : m.diskUsedPercent + " %");
-    mText("disk", m.freeDiskGb == null ? "—" : goFmt(m.freeDiskGb));
+    mText("disk", m.freeDiskGb == null ? "—" : Math.round(m.freeDiskGb).toLocaleString(LOCALE) + " Go libres");
     setGauge("disk-bar", m.diskUsedPercent);
 
     const hasBattery = m.batteryPercent != null;
     mHide("battery-gauge", !hasBattery);
     if (hasBattery) { mText("battery", m.batteryPercent + " %"); setGauge("battery-bar", m.batteryPercent, true); }
 
-    mHide("ollama", !(m.ollama && m.ollama.running));
     const loc = m.local || {};
-    const model = loc.installed ? (loc.models || []).find((x) => x.id === loc.model) : null;
-    mText("local-status", loc.installed ? "Moteur local : Whisper-server installé."
-      : loc.progress != null ? "Moteur local : Installation en cours…" : "Moteur local : Non installé.");
-    mHide("local-info", !model);
-    if (!model) return;
-    mText("model-name", model.name);
-    mText("model-size", moFmt(model.sizeMb));
-    mText("model-ram", model.minRamGb ? goFmt(model.minRamGb) : "—");
-    const e = m.engine;
-    mHide("engine-idle", !!(loc.running && e));
-    mHide("engine-use", !(loc.running && e));
-    if (loc.running && e) {
-      mText("engine-ram", moFmt(e.rssMb));
-      mHide("engine-cpu-wrap", e.cpuPercent == null);
-      if (e.cpuPercent != null) mText("engine-cpu", e.cpuPercent + " %");
-    }
+    const model = loc.installed ? (loc.models || []).find((x) => x.id === loc.model) : null, e = m.engine;
+    mText("local-status", loc.progress != null ? "Moteur local : Installation en cours…" : !loc.installed ? "Moteur local : Non installé."
+      : loc.running && e ? tr("Moteur local en marche") + " : " + moFmt(e.rssMb) : "Moteur local arrêté");
+    if (!model) return mHide("low-ram-warn", true);
     // rough memory the model needs while transcribing, on top of what the system keeps
     const needFree = Math.max(1, (model.sizeMb * 3) / 1000);
     const tooBig = model.minRamGb > ramTotal, lowFree = ramFree < needFree;
@@ -2035,13 +2098,22 @@ $("side-machine-switch-model").addEventListener("click", () => {
   aiProviders.pickLocalModel(machineLighter);
 });
 function showSetupSection(name) {
+  // the former "Mode focus" section is now the Focus app's settings
+  // so are the meeting templates and the folder of the code tools
+  const part = { focus: "focus", syntheses: "reunion", harnais: "code" }[name], at = $("app-" + name);
+  if (part) { window.AppSettings.pick(part); name = "apps"; }
   const secs = [...document.querySelectorAll(".set-sec")];
-  if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
+  if (!secs.some((s) => s.dataset.sec === name)) name = "general";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
-  for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === name);
+  for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === (name === "pc" ? "studios" : name));
   localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
-  if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
+  window.docsLink("docs-setup", name);
+  if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
+  if (name === "studios" && window.Studios) window.Studios.load();
+  if (name === "pc" && window.loadComputerControl) window.loadComputerControl();
+  if (name === "apps" && window.AppSettings) window.AppSettings.show();
+  if (part && at) at.scrollIntoView();
 }
 $("set-nav").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sec]");
@@ -2055,10 +2127,10 @@ function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
   // every section: the menu leads from one to the other, whatever the one it was opened on
-  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder();
+  refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadNotesMarkdown();
   if (window.loadConnectors) window.loadConnectors();
   if (window.loadNotify) window.loadNotify();   // phone notifications (#524): the ntfy state may have changed
-  showSetupSection(section || localStorage.getItem("nemos.setupSection") || "profil");
+  showSetupSection(section || localStorage.getItem("nemos.setupSection") || "general");
   refreshVoices();
   loadSettings();
 }
@@ -2158,10 +2230,21 @@ function setSidePanel(open, { focus = false } = {}) {
 $("settings-btn").addEventListener("click", () => setSidePanel(!sideOpen(), { focus: true }));
 $("side-close").addEventListener("click", () => { setSidePanel(false); $("settings-btn").focus(); });
 $("side-settings").addEventListener("click", openSettings);
+// a window too low for the whole panel: "Dictionnaire" and "Paramètres" share a line
+(() => {
+  const panel = $("side-panel"), top = panel.querySelector(".side-body");
+  const fit = () => {
+    panel.classList.remove("tight");
+    panel.classList.toggle("tight", top.scrollHeight > top.clientHeight + 1);
+  };
+  const seen = new ResizeObserver(fit);
+  seen.observe(panel);
+  for (const card of panel.querySelectorAll(".side-card")) seen.observe(card);
+})();
 // Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
 $("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
 
-// Settings > Choix des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
+// Settings > Usage des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
 // (one card per account), both drawn by chain-ui.js (#625).
 let aiSettings = null, aiProviders = null;
 function loadProvider() {
@@ -2263,6 +2346,46 @@ $("notes-dir-pick").addEventListener("click", async () => {
     if (r.dir) { $("notes-dir").value = r.dir; saveNotesFolder(r.dir); }
   } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
 });
+// a Markdown copy of each note in a folder of the user's (Obsidian, Logseq, a synced folder)
+function showNotesMarkdown(r, text, warn) {
+  $("md-dir-on").checked = !!r.dir;
+  $("md-dir-row").hidden = !r.dir;
+  $("md-dir").value = r.dir || "";
+  const msg = $("md-dir-msg");
+  msg.className = warn || r.missing ? "warn" : "ok-msg";
+  msg.textContent = text || (r.missing ? "Le dossier choisi est introuvable (" + r.dir + ") : Nemos écrira les fichiers Markdown quand il sera de retour." : "");
+}
+async function loadNotesMarkdown() {
+  try { showNotesMarkdown(await (await fetch("/api/notes-markdown")).json()); } catch (_) {}
+}
+async function saveNotesMarkdown(dir) {
+  const msg = $("md-dir-msg");
+  try {
+    const r = await (await fetch("/api/notes-markdown", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir }) })).json();
+    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
+    showNotesMarkdown(r, dir ? "✓ Tes notes seront aussi écrites dans ce dossier." : "Les fichiers Markdown ne sont plus écrits. Ceux déjà écrits restent dans leur dossier.");
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
+}
+$("md-dir-on").addEventListener("change", () => {
+  if ($("md-dir-on").checked) { $("md-dir-row").hidden = false; $("md-dir").focus(); return; }
+  $("md-dir-row").hidden = true;
+  saveNotesMarkdown("");
+});
+$("md-dir-save").addEventListener("click", () => {
+  const dir = $("md-dir").value.trim();
+  if (!dir) { $("md-dir-msg").className = "warn"; $("md-dir-msg").textContent = "Choisis d'abord un dossier."; return; }
+  saveNotesMarkdown(dir);
+});
+$("md-dir-pick").addEventListener("click", async () => {
+  const msg = $("md-dir-msg");
+  msg.className = "ok-msg"; msg.textContent = "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…";
+  try {
+    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Nemos doit-il écrire tes notes en Markdown ?"), start: $("md-dir").value.trim() }) })).json();
+    if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("md-dir").focus(); return; }
+    msg.textContent = "";
+    if (r.dir) { $("md-dir").value = r.dir; saveNotesMarkdown(r.dir); }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Nemos."; }
+});
 // language: kept by the engine (for answers and notes) and in this browser (for the interface)
 async function loadLanguage() {
   try {
@@ -2291,15 +2414,16 @@ $("startup-check").addEventListener("change", async (e) => {
 $("setup-close").addEventListener("click", () => { $("setup").hidden = true; });
 $("setup-x").addEventListener("click", () => { $("setup").hidden = true; });
 
-let agendaData = { configured: false, events: [], error: "" };
+let agendaData = { configured: false, events: [], error: "", loaded: false };
 const dismissedMeetings = new Set(JSON.parse(localStorage.getItem("nemos.rdvIgnores") || "[]"));
 const tFmt = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 
 async function loadAgenda(force = false) {
   try {
-    agendaData = await (await fetch("/api/agenda" + (force ? "?refresh=1" : ""), { signal: AbortSignal.timeout(20000) })).json();
+    agendaData = { events: [], ...(await (await fetch("/api/agenda" + (force ? "?refresh=1" : ""), { signal: AbortSignal.timeout(20000) })).json()), loaded: true };
   } catch (_) {}
   refreshAgendaState();
+  if (window.refreshUpcoming) window.refreshUpcoming();
   if (window.renderNotePeople) window.renderNotePeople();
   checkMeetingStart();
 }
@@ -2330,41 +2454,10 @@ $("meeting-dismiss").addEventListener("click", () => {
   checkMeetingStart();
 });
 
+// Settings > Agenda: the list and the add form live in agenda-ui.js.
 function refreshAgendaState() {
-  const st = $("agenda-state");
-  if (!agendaData.configured) { st.textContent = "Aucun agenda relié pour l'instant."; $("agenda-remove").hidden = true; return; }
-  $("agenda-remove").hidden = false;
-  st.textContent = agendaData.error
-    ? "Agenda relié, mais illisible pour l'instant : " + agendaData.error
-    : `Agenda relié : ${agendaData.events.length} rendez-vous sur les 15 prochains jours. Nemos peut répondre à tes questions sur ton agenda.`;
+  if (window.renderAgendaSettings) window.renderAgendaSettings(agendaData);
 }
-
-$("agenda-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const url = $("agenda-input").value.trim();
-  if (!url) return;
-  $("agenda-msg").textContent = "Lecture de l'agenda…";
-  try {
-    const r = await (await fetch("/api/agenda/url", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-      signal: AbortSignal.timeout(30000),
-    })).json();
-    if (r.ok) {
-      $("agenda-input").value = "";
-      $("agenda-msg").textContent = "";
-      await loadAgenda();
-    } else $("agenda-msg").textContent = r.error || "Impossible de lire cet agenda.";
-  } catch (_) {
-    $("agenda-msg").textContent = "Impossible de joindre le moteur de Nemos.";
-  }
-});
-$("agenda-remove").addEventListener("click", async () => {
-  if (!confirm("Retirer l'agenda de Nemos ?")) return;
-  await fetch("/api/agenda/url", { method: "DELETE" }).catch(() => {});
-  await loadAgenda();
-});
 
 loadAgenda();
 setInterval(() => loadAgenda(), 60000);
@@ -2486,41 +2579,35 @@ function showUpdateCard(u) {
   $("update-notes-settings").textContent = notes;
   $("update-notes-settings-toggle").hidden = !notes;
   $("update-notes-settings-toggle").textContent = "Voir les nouveautés";
-  $("update-howto").hidden = !(u.platform === "darwin" || u.platform === "linux");
+  $("update-howto").hidden = !!(u.oneClick || u.blocker) || !(u.platform === "darwin" || u.platform === "linux");
   const buttonText = u.oneClick ? "Mettre à jour" : "Ouvrir la page de téléchargement";
   $("update-go").textContent = buttonText;
   $("update-install").textContent = buttonText;
   $("update-go").disabled = false;
   $("update-install").disabled = false;
-  $("update-msg").textContent = "";
+  // why a Mac cannot replace itself (#651)
+  $("update-msg").textContent = u.blocker || "";
+  $("update-msg-settings").textContent = u.blocker || "";
 }
-// Penpot (Navigation / Barre du haut): the chip sits before the round buttons. When the round buttons leave no room for it,
-// it moves to the left, beside ☰, and when even that is too tight it shrinks to its dot (the label stays for screen readers).
+// The chip sits before the gear; when the window leaves no room for its label it shrinks to its dot (the label stays for screen readers).
 function placeUpdateChip() {
-  const bar = document.querySelector(".topbar"), chip = $("update-chip"), actions = bar.querySelector(".top-actions");
-  // measured from its place among the bar's actions; it may have been moved to the rail last time
-  if (chip.parentNode !== actions) actions.insertBefore(chip, $("settings-btn"));
-  bar.classList.remove("chip-left", "chip-dot");
-  chip.style.left = chip.style.top = "";
+  const bar = document.querySelector(".topbar"), chip = $("update-chip");
+  const cs = getComputedStyle(bar), actions = bar.querySelector(".top-actions");
+  bar.classList.remove("chip-dot", "tabs-tight", "tabs-icons");
+  if (!chip.hidden) bar.classList.add("chip-dot");   // the tabs are measured with the chip at its smallest
+  // The tabs tighten, then keep only their icons, before they slide under the gear: the docked panels take their share of the
+  // window, so its width alone does not tell (first column: 58 px, see style.css).
+  const crowded = () => bar.querySelector(".brand").offsetWidth + actions.offsetWidth + 58 + 2 * parseFloat(cs.columnGap) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) > bar.clientWidth;
+  for (const c of ["tabs-tight", "tabs-icons"]) if (crowded()) bar.classList.add(c);
+  bar.classList.remove("chip-dot");
   if (chip.hidden) return;
-  const cs = getComputedStyle(bar);
   const col = (bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * parseFloat(cs.columnGap) - bar.querySelector(".brand").offsetWidth) / 2;
-  if (actions.offsetWidth <= col) return;
-  // the first column is free since the home and list buttons moved to the left rail (#252): the chip goes there,
-  // just after the rail's home button, as a dot if its label does not fit; with no room at all, under the rail's buttons
-  const home = $("home-btn").getBoundingClientRect(), b = bar.getBoundingClientRect();
-  const gap = 12, rtl = getComputedStyle(bar).direction === "rtl", room = col - home.width - gap;
-  bar.classList.add("chip-left");
-  if (chip.offsetWidth > room) bar.classList.add("chip-dot");
-  if (chip.offsetWidth > room) { bar.classList.remove("chip-left", "chip-dot"); document.querySelector(".side-rail").appendChild(chip); return; }
-  chip.style.left = (rtl ? home.left - b.left - gap - chip.offsetWidth : home.right - b.left + gap) + "px";
-  chip.style.top = (home.top - b.top + (home.height - chip.offsetHeight) / 2) + "px";
+  if (bar.querySelector(".top-actions").offsetWidth > col) bar.classList.add("chip-dot");
 }
 new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar"));
 new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar .brand"));
 new MutationObserver(placeUpdateChip).observe($("update-chip"), { attributes: true, attributeFilter: ["hidden"] });
 new MutationObserver(placeUpdateChip).observe($("settings-btn"), { attributes: true, attributeFilter: ["hidden"] });
-new MutationObserver(placeUpdateChip).observe(document.documentElement, { attributes: true, attributeFilter: ["data-view", "dir"] });
 function setUpdatePopover(open) {
   if (open) {
     // the card opens under the chip, on its side of the window
@@ -2579,7 +2666,7 @@ async function performUpdate() {
     u.oneClick = false;   // next click: the release page
     return;
   }
-  const msg2 = "L'installation s'ouvre : suis ses étapes, Nemos redémarre tout seul.";
+  const msg2 = u.platform === "darwin" ? "Mise à jour installée : Nemos redémarre." : "L'installation s'ouvre : suis ses étapes, Nemos redémarre tout seul.";
   $("update-msg").textContent = msg2;
   $("update-msg-settings").textContent = msg2;
 }

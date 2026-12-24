@@ -180,7 +180,7 @@ fn stt_usable(data_dir: &Path, item: &Value, st: &Value, keys: &HashMap<String, 
 }
 
 /// server.js `itemUsable`: the chat lists only need a key, the speech engines go through stt.
-fn item_usable(
+pub fn item_usable(
     data_dir: &Path,
     usage: &str,
     item: &Value,
@@ -463,7 +463,7 @@ pub async fn ai_state(data_dir: &Path) -> Value {
         "detected": local.get("installed").and_then(Value::as_bool) == Some(true),
         "configured": local.get("installed").and_then(Value::as_bool) == Some(true),
         "installable": local.get("supported").and_then(Value::as_bool) == Some(true),
-        "keyState": "none", "usages": ["dictation", "transcription"], "host": "", "credit": Value::Null,
+        "keyState": "none", "usages": ["dictation", "transcription", "live"], "host": "", "credit": Value::Null,
         "accounts": [],
     }));
     if let Some(id) = chain::system_dictation() {
@@ -844,6 +844,21 @@ fn next_account(key_name: &str, keys: &HashMap<String, String>) -> Option<u64> {
     })
 }
 
+/// Asks the service for its models with this key. The error says what it answered: a refused key is not a dead network.
+async fn try_key(p: &providers::ProviderDef, base: &str, key: &str) -> Result<(), String> {
+    providers::list_models(p.id, base, key, false)
+        .await
+        .map(|_| ())
+        .map_err(|e| {
+            // reqwest's own words (no answer at all) mean nothing to the user
+            if e.contains("error sending request") {
+                format!("Impossible de joindre {}.", p.name)
+            } else {
+                e
+            }
+        })
+}
+
 /// Adds a service: saves and tests its key, then puts its default models in the lists (server.js `addProvider`).
 pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
     let id = {
@@ -873,6 +888,11 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
             "transcription".to_owned(),
             json!(chain::with_items(&list, &items)),
         );
+        // like any service added: it takes the live list while that one is empty
+        let live = st["chains"]["live"].as_array().is_none_or(Vec::is_empty);
+        if live {
+            chains.insert("live".to_owned(), json!(items));
+        }
         crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
         return with_ai(data_dir, json!({ "ok": true })).await;
     }
@@ -909,11 +929,8 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         if key.is_empty() {
             return json!({ "error": format!("Colle ta clé {}.", p.name) });
         }
-        if providers::list_models(&id, &base, &key, false)
-            .await
-            .is_err()
-        {
-            return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+        if let Err(e) = try_key(p, &base, &key).await {
+            return json!({ "error": e });
         }
         crate::keys::save_key(
             data_dir,
@@ -949,11 +966,8 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         } else {
             1
         };
-        if providers::list_models(&id, &base, &key, false)
-            .await
-            .is_err()
-        {
-            return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+        if let Err(e) = try_key(p, &base, &key).await {
+            return json!({ "error": e });
         }
         crate::keys::save_key(
             data_dir,
@@ -972,11 +986,8 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
     if use_key.is_empty() && !p.key_optional {
         return json!({ "error": format!("Colle ta clé {}.", p.name) });
     }
-    if providers::list_models(&id, &base, &use_key, false)
-        .await
-        .is_err()
-    {
-        return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+    if let Err(e) = try_key(p, &base, &use_key).await {
+        return json!({ "error": e });
     }
     if !key.is_empty() {
         crate::keys::save_key(data_dir, p.key_name, &key);

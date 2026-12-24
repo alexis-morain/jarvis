@@ -36,7 +36,7 @@ Depuis la version 1.61, l'application est écrite en Rust et n'a plus besoin de 
 | App | Ce qu'elle fait | À la place de |
 |---|---|---|
 | **Réunion** | Écoute ta visio depuis ton ordinateur (ou la table, en présentiel), sépare ta voix de celle des autres et complète tes notes à la fin. Aucun bot ne rejoint l'appel. | Granola, Otter, Fireflies |
-| **Assistant** | Regarde la fenêtre où tu travailles pour t'aider à répondre ou à rédiger. Si tu actives le contrôle de l'ordinateur, Nemos ouvre aussi tes applis, remplit des champs et clique sur les boutons. | Skydive, Duet |
+| **Assistant** | Regarde la fenêtre où tu travailles pour t'aider à répondre ou à rédiger. Avec ton accord, Nemos ouvre aussi tes applis, remplit des champs et clique sur les boutons. | Skydive, Duet |
 | **Dictée** | Maintiens un raccourci (Ctrl + Windows sous Windows) dans n'importe quelle appli et parle ; le texte arrive nettoyé de ses « euh ». | Wispr Flow |
 | **Dialogue** | Le chat, à l'écrit ou à la voix. Il peut consulter tes réunions, ton agenda et les outils que tu as branchés. | ChatGPT, Claude |
 | **Code** | Pilote Claude Code, Codex, OpenCode, Vibe ou Antigravity dans tes dossiers, avec un vrai terminal. | Jongler entre trois fenêtres |
@@ -80,7 +80,7 @@ Garde les verbatims anonymes, et demande l'accord avant de citer quelqu'un.
 
 ## Un assistant qui demande avant d'agir
 
-Le contrôle de l'ordinateur est coupé tant que tu ne l'actives pas, et au départ Nemos te demande ton accord pour chaque action. Il ne touche qu'aux applis et aux dossiers que tu as autorisés, jamais aux mots de passe, aux paiements ni aux installations. **Ctrl + Alt + Échap** arrête tout.
+Le contrôle de l'ordinateur est activé, et au départ Nemos te demande ton accord pour chaque action. Un interrupteur l'éteint dans Réglages > Studios. Il ne touche qu'aux applis et aux dossiers que tu as autorisés, jamais aux mots de passe, aux paiements ni aux installations. **Ctrl + Alt + Échap** arrête tout.
 
 Tu peux ensuite lui lâcher la bride, action par action. L'écran Activité garde 90 jours de ce qu'il a fait.
 
@@ -102,7 +102,7 @@ Petit avertissement : l'application n'est pas encore signée, donc Windows et ma
 
 Windows est le système le mieux rodé. Sur Mac, les raccourcis, la dictée dans les autres applis et le contrôle de l'ordinateur sont arrivés récemment et je n'ai pas de Mac pour les essayer : [dis-moi ce qui coince](https://github.com/nemos-suite/nemos-desktop/issues/new/choose). Sous Linux avec Wayland, les raccourcis ne marchent que dans la fenêtre de l'application.
 
-Le pas à pas complet est dans le [guide d'utilisation](docs/user-guide-fr.md).
+Le pas à pas complet est dans la [documentation](https://docs.nemos-suite.com/fr/).
 
 </details>
 
@@ -126,7 +126,7 @@ Pour tout garder chez toi, prends **Ce PC** pour la transcription et **Ollama** 
 | **Discutes, améliores tes notes, interroges une réunion** | Ta question avec ton profil, tes souvenirs, tes rendez-vous et des extraits de tes notes ; pour un compte rendu, tes notes et la transcription | L'IA choisie | **Ollama**, ou un autre modèle qui tourne sur ton ordinateur |
 | **Montres une fenêtre à l'Assistant** | Une capture de cette fenêtre, avec ta question | L'IA choisie | Un modèle local capable de lire les images |
 | **Utilises un plugin MCP** | Les paramètres de l'outil ; son résultat part ensuite à l'IA choisie | Le serveur MCP que tu as ajouté | Un serveur MCP local |
-| **Relies ton agenda** | Rien : Nemos le lit | Google Agenda, par ton lien secret iCal | Ne pas le relier |
+| **Relies ton agenda** | Rien : Nemos le lit | Ton service d'agenda, par ton lien secret ou ton mot de passe d'application | Ne pas le relier |
 | **Partages une note** | Ce que tu as choisi d'envoyer | Le service que tu as branché | Ne pas cliquer sur **Envoyer** |
 
 L'application demande aussi à GitHub, sans rien dire de toi, s'il existe une mise à jour. Tu peux couper ça dans **Réglages > Général**.

@@ -2,7 +2,7 @@
 // win.rs, mac.rs or linux.rs finds the window and reads it.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use image::codecs::jpeg::JpegEncoder;
@@ -158,7 +158,28 @@ pub fn blocked(app: &AppHandle, h: Win) -> Option<String> {
 
 static GRABBING: AtomicBool = AtomicBool::new(false);
 
+/// Reading the text of some windows never ends: the picture then goes without it.
+const TEXT_WAIT: Duration = Duration::from_secs(5);
+
+/// Lets the next capture start, even when this one panicked (#726).
+struct Grabbing;
+
+impl Drop for Grabbing {
+    fn drop(&mut self) {
+        GRABBING.store(false, Ordering::SeqCst);
+    }
+}
+
 pub fn grab_for_assistant(app: &AppHandle) {
+    grab(app, ui::open_assistant);
+}
+
+/// A question asked to the small sphere: the window in front goes with it, and nothing opens.
+pub fn grab_for_voice(app: &AppHandle) {
+    grab(app, |app| ui::tell_voice(app, "seen"));
+}
+
+fn grab(app: &AppHandle, then: fn(&AppHandle)) {
     if GRABBING.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -166,6 +187,7 @@ pub fn grab_for_assistant(app: &AppHandle) {
     let target = win::target().map(win::id);
     let app = app.clone();
     std::thread::spawn(move || {
+        let grabbing = Grabbing;
         let start = Instant::now();
         let shot = read_window(&app, target.map(win::from_id));
         let failed = shot.get("error").is_some();
@@ -178,9 +200,97 @@ pub fn grab_for_assistant(app: &AppHandle) {
                 if failed { " (échec)" } else { "" }
             ),
         );
-        GRABBING.store(false, Ordering::SeqCst);
+        drop(grabbing);
+        then(&app);
+    });
+}
+
+/// The text selected in the app in front (#739), read when its shortcut is pressed and at no other time.
+/// The Assistant shows it, and nothing leaves the computer until the user asks something.
+pub fn grab_selection(app: &AppHandle) {
+    if GRABBING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    // never the last window used: only what the user has in front of them
+    let target = win::app_window(win::foreground()).map(win::id);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let grabbing = Grabbing;
+        let (tx, rx) = std::sync::mpsc::channel();
+        let reader = app.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(read_selection(&reader, target.map(win::from_id)));
+        });
+        let read = rx.recv_timeout(TEXT_WAIT).unwrap_or_else(|_| {
+            json!({ "error": ui::l(&app,
+                "Cette application met trop de temps à donner le texte sélectionné.",
+                "This app takes too long to give the selected text.") })
+        });
+        let failed = read.get("error").is_some();
+        crate::hotkeys::post(&app, "/api/assistant/context", &read);
+        ui::log(
+            &app,
+            if failed {
+                "Assistant : texte sélectionné non lu"
+            } else {
+                "Assistant : texte sélectionné lu"
+            },
+        );
+        drop(grabbing);
         ui::open_assistant(&app);
     });
+}
+
+fn read_selection(app: &AppHandle, target: Option<Win>) -> Value {
+    let fail = |fr: &str, en: &str| json!({ "error": ui::l(app, fr, en) });
+    let Some(h) = target.filter(|h| win::exists(*h)) else {
+        return fail(
+            "Sélectionne d'abord du texte dans une autre application, puis refais le raccourci.",
+            "Select some text in another app first, then press the shortcut again.",
+        );
+    };
+    if let Some(e) = blocked(app, h) {
+        return json!({ "error": e });
+    }
+    if let Err((fr, en)) = win::prepare(false) {
+        return fail(fr, en);
+    }
+    let ui = match win::Ui::new() {
+        Ok(ui) => ui,
+        Err(e) => return json!({ "error": e }),
+    };
+    let mut password = false;
+    // a browser only describes its page once asked: the first answers may be empty
+    for wait in [0, 250, 500] {
+        std::thread::sleep(Duration::from_millis(wait));
+        if win::foreground() != h {
+            break;
+        }
+        password = ui.password_focused();
+        if password {
+            continue;
+        }
+        let Some(text) = ui.selection() else { continue };
+        // the user went elsewhere meanwhile: this may be the text of another window
+        if win::foreground() != h {
+            break;
+        }
+        return json!({
+            "selection": true, "hwnd": win::id(h).to_string(), "title": win::title(h), "app": win::process(h),
+            "text": text.chars().take(TEXT_MAX).collect::<String>(),
+            "truncated": text.chars().count() > TEXT_MAX,
+        });
+    }
+    if password {
+        return fail(
+            "Refusé : c'est un champ de mot de passe, ou cette application ne dit pas dans quel champ tu es.",
+            "Refused: this is a password field, or this app doesn't say which field you are in.",
+        );
+    }
+    fail(
+        "Aucun texte sélectionné, ou cette application ne le laisse pas lire. Tu peux le coller ici, ou faire Ctrl + clic sur la petite sphère pour montrer toute la fenêtre.",
+        "No text is selected, or this app doesn't let it be read. You can paste it here, or Ctrl + click the small sphere to show the whole window.",
+    )
 }
 
 fn read_window(app: &AppHandle, target: Option<Win>) -> Value {
@@ -207,7 +317,21 @@ fn read_window(app: &AppHandle, target: Option<Win>) -> Value {
     if let Some(b) = win::capture(h) {
         d["image"] = json!(encode(&b, 1600, 80));
     }
-    if let Err(e) = win::read_into(app, h, &mut d) {
+    // on a thread of its own, which finishes alone when it is too slow
+    let (tx, rx) = std::sync::mpsc::channel();
+    let (reader, id, mut read) = (app.clone(), win::id(h), d.clone());
+    std::thread::spawn(move || {
+        let done = win::read_into(&reader, win::from_id(id), &mut read);
+        let _ = tx.send((read, done.err()));
+    });
+    let failed = match rx.recv_timeout(TEXT_WAIT) {
+        Ok((read, e)) => {
+            d = read;
+            e
+        }
+        Err(_) => Some("trop long".to_owned()),
+    };
+    if let Some(e) = failed {
         ui::log(
             app,
             &format!("Assistant : lecture du texte impossible ({e})"),

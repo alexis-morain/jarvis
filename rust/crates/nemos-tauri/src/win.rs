@@ -1,6 +1,6 @@
 // The Windows side of the host: which window the user is on, typing into it, reading and capturing it.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
@@ -9,8 +9,8 @@ use std::time::Duration;
 use image::RgbImage;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, WebviewWindow};
-use windows::core::{w, BOOL, HSTRING, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{CloseHandle, HGLOBAL, HWND, LPARAM, POINT};
+use windows::core::{w, Interface, BOOL, HSTRING, PCWSTR, PWSTR};
+use windows::Win32::Foundation::{CloseHandle, HGLOBAL, HWND, LPARAM, POINT, WPARAM};
 pub use windows::Win32::Foundation::{HWND as Win, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::Graphics::Gdi::{
@@ -19,12 +19,19 @@ use windows::Win32::Graphics::Gdi::{
     BITMAPINFOHEADER, DIB_RGB_COLORS, HDC, MONITORINFO, MONITOR_DEFAULTTONEAREST, SRCCOPY,
 };
 use windows::Win32::Graphics::Printing::{ClosePrinter, OpenPrinterW, PRINTER_HANDLE};
+use windows::Win32::Media::Audio::{
+    eCapture, AudioSessionStateActive, IAudioSessionControl2, IAudioSessionManager2,
+    IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
+};
 use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
 use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
-    COINIT_MULTITHREADED,
+    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, CLSCTX_INPROC_SERVER,
+    COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED,
 };
 use windows::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard};
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
+};
 use windows::Win32::System::Memory::{GlobalLock, GlobalUnlock};
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
@@ -810,10 +817,66 @@ impl Ui {
         Ok(read_text(app, &self.0, &root).0)
     }
 
+    /// The text selected where the user is: in their field, else in the page around it.
+    pub fn selection(&self) -> Option<String> {
+        unsafe {
+            let walker = self.0.ControlViewWalker().ok()?;
+            let mut el = self.0.GetFocusedElement().ok()?;
+            for _ in 0..25 {
+                if is_password(&el) {
+                    return None;
+                }
+                if let Some(t) = selected(&el).filter(|t| !t.trim().is_empty()) {
+                    return Some(t);
+                }
+                el = walker.GetParentElement(&el).ok()?;
+            }
+            None
+        }
+    }
+
     /// The text cursor of the focused field of that program.
     pub fn caret(&self, h: HWND) -> Option<RECT> {
         unsafe { query(&self.0, pid(h)) }
     }
+}
+
+unsafe fn selected(el: &IUIAutomationElement) -> Option<String> {
+    let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId) else {
+        return old_field(el.CurrentNativeWindowHandle().ok()?);
+    };
+    let ranges = p.GetSelection().ok()?;
+    let parts = (0..ranges.Length().ok()?.min(100))
+        .filter_map(|i| ranges.GetElement(i).ok()?.GetText(TEXT_MAX as i32 + 1).ok())
+        .map(|t| t.to_string())
+        .collect::<Vec<_>>();
+    Some(parts.join("\n"))
+}
+
+/// The oldest text fields of Windows only give their selection by their own messages.
+unsafe fn old_field(h: HWND) -> Option<String> {
+    const GET_SELECTION: u32 = 0x00B0;
+    if h.is_invalid() || !class(h).to_lowercase().contains("edit") {
+        return None;
+    }
+    let ask = |msg, w, l| {
+        let mut out = 0usize;
+        let answer = Some(&mut out as *mut usize);
+        let sent = SendMessageTimeoutW(h, msg, w, l, SMTO_ABORTIFHUNG, 500, answer);
+        (sent.0 != 0).then_some(out)
+    };
+    let (mut from, mut to) = (0u32, 0u32);
+    let at = |n: &mut u32| n as *mut u32 as usize;
+    let (w, l) = (WPARAM(at(&mut from)), LPARAM(at(&mut to) as isize));
+    ask(GET_SELECTION, w, l)?;
+    if from >= to {
+        return None;
+    }
+    let size = ask(WM_GETTEXTLENGTH, WPARAM(0), LPARAM(0))?.min(4_000_000) + 1;
+    let mut all = vec![0u16; size];
+    let read = ask(WM_GETTEXT, WPARAM(size), LPARAM(all.as_mut_ptr() as isize))?;
+    let text = all.get(from as usize..(to as usize).min(read))?;
+    Some(String::from_utf16_lossy(text))
 }
 
 /// The value of a field, and whether it is read-only.
@@ -1057,6 +1120,122 @@ pub fn print(file: &str, printer: &str) -> Result<(), PrintError> {
     Ok(())
 }
 
+/// The processes recording right now, on any microphone: a call app may not use the default one.
+fn capturing_pids() -> windows::core::Result<Vec<u32>> {
+    let mut pids = Vec::new();
+    unsafe {
+        let all: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let devices = all.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE)?;
+        for i in 0..devices.GetCount()? {
+            // a device unplugged in between must not hide the others
+            let Ok(sessions) = devices
+                .Item(i)
+                .and_then(|d| d.Activate::<IAudioSessionManager2>(CLSCTX_ALL, None))
+                .and_then(|m| m.GetSessionEnumerator())
+            else {
+                continue;
+            };
+            for j in 0..sessions.GetCount().unwrap_or(0) {
+                let Ok(session) = sessions.GetSession(j) else {
+                    continue;
+                };
+                if session.GetState().ok() != Some(AudioSessionStateActive) {
+                    continue;
+                }
+                if let Ok(pid) = session
+                    .cast::<IAudioSessionControl2>()
+                    .and_then(|s| s.GetProcessId())
+                {
+                    pids.push(pid);
+                }
+            }
+        }
+    }
+    Ok(pids)
+}
+
+/// Every process: its parent and its program, in lower case.
+fn processes() -> HashMap<u32, (u32, String)> {
+    let mut all = HashMap::new();
+    unsafe {
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return all;
+        };
+        let mut entry = PROCESSENTRY32W {
+            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        let mut more = Process32FirstW(snapshot, &mut entry).is_ok();
+        while more {
+            let name = &entry.szExeFile;
+            let len = name.iter().position(|c| *c == 0).unwrap_or(name.len());
+            let name = String::from_utf16_lossy(&name[..len]).to_lowercase();
+            all.insert(entry.th32ProcessID, (entry.th32ParentProcessID, name));
+            more = Process32NextW(snapshot, &mut entry).is_ok();
+        }
+        let _ = CloseHandle(snapshot);
+    }
+    all
+}
+
+/// The call app among the processes recording. A WebView2 process (new Teams, WhatsApp, Nemos
+/// itself) stands for the program that opened it; `me` never counts.
+fn call_among(pids: &[u32], all: &HashMap<u32, (u32, String)>, me: u32) -> Option<String> {
+    pids.iter().find_map(|&pid| {
+        let mut pid = pid;
+        // bounded: a reused process number could close the chain into a loop
+        for _ in 0..8 {
+            let (parent, name) = all.get(&pid)?;
+            if pid == me {
+                return None;
+            }
+            if name != "msedgewebview2.exe" {
+                return call_name(name);
+            }
+            pid = *parent;
+        }
+        None
+    })
+}
+
+/// Name of the call app a program belongs to, or None for anything else.
+fn call_name(exe: &str) -> Option<String> {
+    let name = match exe.strip_suffix(".exe")? {
+        "zoom" => "Zoom",
+        "teams" | "ms-teams" | "ms-teams_modulehost" => "Teams",
+        "webex" | "webexhost" | "ciscocollabhost" | "atmgr" => "Webex",
+        "slack" => "Slack",
+        "discord" | "discordptb" | "discordcanary" => "Discord",
+        "whatsapp" | "whatsapp.root" => "WhatsApp",
+        "signal" => "Signal",
+        "skype" | "skypeapp" => "Skype",
+        "chrome" => "Google Chrome",
+        "arc" => "Arc",
+        "firefox" => "Firefox",
+        "msedge" => "Microsoft Edge",
+        "brave" => "Brave",
+        "vivaldi" => "Vivaldi",
+        "opera" => "Opera",
+        "dia" => "Dia",
+        _ => return None,
+    };
+    Some(name.to_owned())
+}
+
+/// The call app whose microphone is open (#642). Nemos itself (its page, its recorder) never counts.
+pub fn call_app() -> Option<String> {
+    // the thread may already be in an apartment: only our own initialization is undone
+    let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+    let pids = capturing_pids().unwrap_or_default();
+    if com.is_ok() {
+        unsafe { CoUninitialize() };
+    }
+    if pids.is_empty() {
+        return None;
+    }
+    call_among(&pids, &processes(), std::process::id())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1073,5 +1252,87 @@ mod tests {
         assert!(covers(r(500, 500, 1500, 1500), below));
         assert!(!covers(r(990, 0, 1500, 1000), below));
         assert!(!covers(r(1000, 0, 1500, 1000), below));
+    }
+
+    #[test]
+    fn call_apps_are_known_by_their_program() {
+        assert_eq!(call_name("zoom.exe").as_deref(), Some("Zoom"));
+        assert_eq!(call_name("ms-teams.exe").as_deref(), Some("Teams"));
+        assert_eq!(call_name("teams.exe").as_deref(), Some("Teams"));
+        assert_eq!(call_name("ciscocollabhost.exe").as_deref(), Some("Webex"));
+        assert_eq!(call_name("msedge.exe").as_deref(), Some("Microsoft Edge"));
+        assert_eq!(call_name("audacity.exe"), None);
+        assert_eq!(call_name("msedgewebview2.exe"), None);
+    }
+
+    #[test]
+    fn a_webview_stands_for_its_program_and_nemos_never_counts() {
+        let all: HashMap<u32, (u32, String)> = [
+            (10, 1, "nemos-desktop.exe"),
+            (11, 10, "msedgewebview2.exe"),
+            (12, 11, "msedgewebview2.exe"),
+            (20, 1, "ms-teams.exe"),
+            (21, 20, "msedgewebview2.exe"),
+            // opened by Nemos at the user's request: still a call
+            (30, 10, "zoom.exe"),
+        ]
+        .into_iter()
+        .map(|(pid, parent, name)| (pid, (parent, name.to_owned())))
+        .collect();
+        assert_eq!(call_among(&[10, 12], &all, 10), None);
+        assert_eq!(call_among(&[12, 21], &all, 10).as_deref(), Some("Teams"));
+        assert_eq!(call_among(&[30], &all, 10).as_deref(), Some("Zoom"));
+        assert_eq!(call_among(&[99], &all, 10), None);
+    }
+
+    /// A text field of Windows, never shown, which answers on its own thread.
+    fn field(text: PCWSTR, style: i32, from: usize, to: isize) -> HWND {
+        const SET_SELECTION: u32 = 0x00B1;
+        let (tx, rx) = std::sync::mpsc::channel();
+        let text = text.0 as usize;
+        std::thread::spawn(move || unsafe {
+            let h = CreateWindowExW(
+                WINDOW_EX_STYLE(0),
+                w!("EDIT"),
+                PCWSTR(text as *const u16),
+                WINDOW_STYLE(WS_POPUP.0 | style as u32),
+                0,
+                0,
+                300,
+                60,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
+            SendMessageW(h, SET_SELECTION, Some(WPARAM(from)), Some(LPARAM(to)));
+            tx.send(id(h)).unwrap();
+            let mut msg = MSG::default();
+            while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+                let _ = TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+        });
+        from_id(rx.recv().unwrap())
+    }
+
+    #[test]
+    fn only_the_selected_text_is_read_and_a_password_is_known() {
+        let ui = Ui::new().unwrap();
+        let read = |h| unsafe {
+            let el = ui.0.ElementFromHandle(h).unwrap();
+            (is_password(&el), selected(&el).unwrap_or_default())
+        };
+        let text = w!("Bonjour Léa, à jeudi");
+        assert_eq!(read(field(text, 0, 8, 11)), (false, "Léa".to_owned()));
+        assert_eq!(read(field(text, 0, 3, 3)).1, "");
+        assert!(read(field(w!("secret"), ES_PASSWORD, 0, 6)).0);
+    }
+
+    #[test]
+    fn the_sessions_recording_can_be_read() {
+        // a build machine may have no microphone at all: what matters is that nothing crashes
+        let _ = call_app();
     }
 }

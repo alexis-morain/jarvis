@@ -232,6 +232,9 @@ jobs:
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          # signs the .dmg for the Mac's one-click update (#651); empty without the secret
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.NEMOS_UPDATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.NEMOS_UPDATE_KEY_PASSWORD }}
         run: sh .github/scripts/publish-release.sh create "${{ github.ref_name }}"
 
   # Also runs after "Re-run failed jobs" on a macOS job that had no machine the first time.
@@ -248,8 +251,80 @@ jobs:
       - name: Put this version's .dmg in the release
         env:
           GH_TOKEN: ${{ github.token }}
+          # signs the .dmg for the Mac's one-click update (#651); empty without the secret
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.NEMOS_UPDATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.NEMOS_UPDATE_KEY_PASSWORD }}
         run: sh .github/scripts/publish-release.sh macos "${{ github.ref_name }}"
 
+  # Package managers (#653). Each channel is off until its variable is "true", once the first publication by hand is
+  # accepted (CONTRIBUTING.md). A failure never fails the release: ci-verdict.js skips the "packages-" jobs.
+  packages-winget:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' && vars.PACKAGES_WINGET == 'true' }}
+    continue-on-error: true
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      HAS_SECRET: ${{ secrets.PACKAGES_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        if: env.HAS_SECRET == 'true'
+        with:
+          persist-credentials: false
+      # an exact version, checked: this program gets the token
+      - name: Submit the manifests to winget-pkgs
+        if: env.HAS_SECRET == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          WINGETCREATE: ./wingetcreate.exe
+        run: |
+          curl -fsSL --max-time 300 -o wingetcreate.exe https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe
+          echo "63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413  wingetcreate.exe" | sha256sum -c -
+          sh .github/scripts/publish-packages.sh winget "${{ github.ref_name }}"
+  # After publish-macos, which puts this version's .dmg in place of a reused one; skipped when publish already had it.
+  packages-homebrew:
+    needs: [publish, publish-macos]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && (needs.publish-macos.result == 'success' || needs.publish-macos.result == 'skipped') && vars.PACKAGES_HOMEBREW == 'true' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      HAS_SECRET: ${{ secrets.PACKAGES_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        if: env.HAS_SECRET == 'true'
+        with:
+          persist-credentials: false
+      - name: Update the Homebrew tap
+        if: env.HAS_SECRET == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+        run: sh .github/scripts/publish-packages.sh homebrew "${{ github.ref_name }}"
+  packages-aur:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' && vars.PACKAGES_AUR == 'true' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      HAS_SECRET: ${{ secrets.AUR_SSH_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        if: env.HAS_SECRET == 'true'
+        with:
+          persist-credentials: false
+      - name: Update the AUR package
+        if: env.HAS_SECRET == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+        run: sh .github/scripts/publish-packages.sh aur "${{ github.ref_name }}"
   # Points the Microsoft Store listing at this release's installer. The product must already exist in Partner Center.
   store:
     needs: publish

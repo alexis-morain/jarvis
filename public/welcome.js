@@ -1,30 +1,36 @@
-// Guided first launch (#625), six steps: language, the model lists of Conversation, Voix and Live (chain-ui.js),
-// the permissions (microphone, computer control) and the four keyboard shortcuts to try.
-// Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
+// Guided first launch, up to nine steps: language, the other AI tools of this computer (harnais-ui.js; only when there are some), one model list per kind of AI (LLM, transcription, speech, Live: chain-ui.js),
+// the calendar (agenda-ui.js; it can be skipped), the permissions (microphone, computer control) and the four keyboard shortcuts to try.
+// Shown once, on a fresh install (no key yet), and only its last button closes it: the settings it goes through are needed (#731).
+// It can be replayed from Settings > General, where it has its × back.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
   const $ = (id) => document.getElementById(id);
   const box = $("welcome");
   if (!box) return;
-  const ALL = ["lang", "chat", "voice", "live", "perm", "keys"];
+  const ALL = ["lang", "harnais", "chat", "transcription", "tts", "live", "agenda", "perm", "keys"];
   // Live has its own list only with an engine that knows it (#625); without one the step is skipped
-  let steps = ALL.filter((s) => s !== "live");
+  const optional = { harnais: false, live: false };
+  let steps = [];
+  const sortSteps = () => { steps = ALL.filter((s) => optional[s] !== false); };
+  sortSteps();
   let current = "";
   const mounts = {};
-  const ready = { chat: false, voice: false, live: false };
+  const ready = { harnais: false, chat: false, transcription: false, tts: false, live: false };
   const store = (v) => localStorage.setItem("nemos.welcome", v);
+  const REPLAY = "nemos.welcomeReplay";   // kept: changing the language reloads the page
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   const t = (s) => (window.tr ? window.tr(s) : s);
   let micStream = null, micTimer = null, audioCtx = null;
 
   // ---------- navigation ----------
   // Steps saved by an older guide lead to the step that took their place.
-  const OLD = { key: "chat", ai: "chat", try: "chat", mic: "perm" };
+  const OLD = { key: "chat", ai: "chat", try: "chat", voice: "transcription", mic: "perm" };
   function show(step) {
     step = OLD[step] || step;
     if (!steps.includes(step)) step = "lang";
     current = step;
     store(step);
+    $("wel-x").hidden = localStorage.getItem(REPLAY) !== "1";
     box.hidden = false;
     document.documentElement.classList.add("welcoming");   // the update chip waits until the guide is closed
     for (const s of box.querySelectorAll(".wel-step")) s.hidden = s.dataset.step !== step;
@@ -33,29 +39,41 @@
     dots.replaceChildren(...steps.map((_, k) => { const li = document.createElement("li"); if (k <= i) li.className = "on"; return li; }));
     const title = $("wel-title-" + step);
     box.querySelector(".wel-box").setAttribute("aria-labelledby", title.id);
-    $("wel-count").textContent = `Étape ${i + 1} sur ${steps.length}`;
+    $("wel-count").textContent = `Étape ${i + 1}/${steps.length}`;
     title.focus({ preventScroll: true });   // the button that led here is gone
     if (step !== "perm") stopMic();
     keysActive(step === "keys");
-    if (step === "chat" || step === "voice" || step === "live") {
+    if (step === "harnais") {
+      if (!mounts.harnais) mounts.harnais = { ...window.HarnaisStep($("wel-harnais"), (ok) => { ready.harnais = ok; foot(); }), stop() {} };
+      foot();
+    } else if (step in ready) {
       const sec = box.querySelector(`.wel-step[data-step="${step}"]`);
       if (!mounts[step]) mounts[step] = ChainUi.mount(sec.querySelector(".wel-ai"), { view: step, welcome: true, onChange: onAi });
       else mounts[step].refresh();
       foot();
     }
+    if (step === "agenda") { if (!mounts.agenda) { window.AgendaForm($("wel-agenda"), foot); mounts.agenda = { stop() {} }; } foot(); }
     if (step === "perm") loadPc();
     if (step === "keys") drawKeys();
   }
+  function addStep(step) {
+    if (steps.includes(step)) return;
+    optional[step] = true;
+    sortSteps();
+    const n = { 8: "Huit petites étapes et Nemos est prêt à te répondre.", 9: "Neuf petites étapes et Nemos est prêt à te répondre." }[steps.length];
+    if (n) $("wel-lead-lang").textContent = t(n);
+    if (current) show(current);
+  }
   // "Continuer" once the use has a model that answers; "Plus tard" otherwise
   function onAi(s) {
-    ready.chat = s.chat; ready.voice = s.transcription; ready.live = s.live;
-    if (s.hasLive && !steps.includes("live")) { steps = ALL.slice(); if (current) show(current); }
+    ready.chat = s.chat; ready.transcription = s.transcription; ready.tts = s.tts; ready.live = s.live;
+    if (s.hasLive) addStep("live");
     foot();
   }
   function foot() {
     const sec = box.querySelector(`.wel-step[data-step="${current}"]`);
-    if (!sec || !(current in ready)) return;
-    const ok = ready[current];
+    if (!sec || !(current in ready || current === "agenda")) return;
+    const ok = current === "agenda" ? agendaData.configured : ready[current];
     sec.querySelector("[data-continue]").hidden = !ok;
     sec.querySelector("[data-later]").hidden = ok;
   }
@@ -66,6 +84,7 @@
     // #585: the guide is enough; the AI settings no longer pop up on their own at the next launch
     localStorage.setItem("nemos.tried", "1");
     store("done");
+    localStorage.removeItem(REPLAY);
     box.hidden = true;
     document.documentElement.classList.remove("welcoming");
     document.dispatchEvent(new Event("nemos:welcome-closed"));   // tutorial.js shows its cards next
@@ -76,7 +95,7 @@
   });
   $("wel-x").addEventListener("click", close);
   $("wel-finish").addEventListener("click", close);
-  if ($("welcome-again")) $("welcome-again").addEventListener("click", () => { $("setup").hidden = true; show("lang"); });
+  if ($("welcome-again")) $("welcome-again").addEventListener("click", () => { $("setup").hidden = true; localStorage.setItem(REPLAY, "1"); findTools(); show("lang"); });
   for (const c of box.querySelectorAll("[data-caps]")) c.append(ChainUi.capsHead(ChainUi.USE_CAPS[c.dataset.caps]));
 
   // ---------- 1. language ----------
@@ -104,7 +123,7 @@
     return null;
   }
 
-  // ---------- 5. permissions: microphone ----------
+  // ---------- 6. permissions: microphone ----------
   function micHelp(err) {
     const name = err && err.name;
     if (name === "NotFoundError" || name === "OverconstrainedError") return "Aucun micro détecté. Branches-en un, puis réessaie.";
@@ -162,7 +181,7 @@
     }, 80);
   });
 
-  // ---------- 5. permissions: computer control, the four modes of Settings > Contrôle de l'ordinateur ----------
+  // ---------- 6. permissions: computer control, the four modes of Settings > Contrôle de l'ordinateur ----------
   // Same modes and wording as actions.js (MODES)
   const MODES = [
     ["ask", "Demander à chaque fois", "Chaque action t'est proposée avant de partir (les lectures et recherches exceptées)."],
@@ -183,9 +202,11 @@
     const on = !!(pc && pc.enabled), mode = (pc && pc.approval) || "ask";
     $("wel-pc").setAttribute("aria-checked", String(on));
     $("wel-pc-box").hidden = !on;
+    // full access is only turned on from the settings, behind its warning
+    if (mode === "full" && !modeSel.querySelector('[value="full"]')) modeSel.add(new Option("Accès complet : ne plus rien demander", "full"));
     modeSel.value = mode;
     const d = $("wel-pc-desc");
-    d.textContent = (MODES.find((m) => m[0] === mode) || MODES[0])[2];
+    d.textContent = mode === "full" ? "Actions, commandes, fichiers et services connectés : tout part tout de suite." : (MODES.find((m) => m[0] === mode) || MODES[0])[2];
     d.className = mode === "auto" ? "warn small" : "muted small";
   }
   async function loadPc() {
@@ -204,7 +225,7 @@
   $("wel-pc").addEventListener("click", () => savePc(pc && pc.enabled ? { enabled: false } : { enabled: true, approval: (pc && pc.approval) || "ask" }));
   modeSel.addEventListener("change", () => savePc({ approval: modeSel.value }));
 
-  // ---------- 6. keyboard shortcuts ----------
+  // ---------- 7. keyboard shortcuts ----------
   // While this step is shown, the desktop host lets the keys through (as when recording one in the settings),
   // so the page sees them and can tell whether they were pressed.
   const EXAMPLES = {
@@ -286,7 +307,7 @@
     const focus = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.key || "" : "";
     $("wel-keys-lead").textContent = t(st.available === false ? "Essaie-les ici : maintiens les touches, parle, relâche. Sous Wayland, ils ne marchent que dans la fenêtre de Nemos." : "Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.");
     ul.replaceChildren();
-    SU().ROWS.forEach((r, i) => {
+    SU().ROWS.filter((r) => DESC[r.field]).forEach((r, i) => {
       const li = document.createElement("li");
       const open = r.field === openKey;
       const head = document.createElement("button");
@@ -342,6 +363,12 @@
   }
 
   // ---------- start ----------
+  async function findTools() {
+    try {
+      const r = await (await fetch("/api/harnais", { headers: { "X-Nemos": "1" } })).json();
+      if (r.tools && r.tools.length) addStep("harnais");
+    } catch (_) {}
+  }
   async function start() {
     const state = localStorage.getItem("nemos.welcome");
     if (state === "done") return;
@@ -350,18 +377,17 @@
     // already set up (an update, or a reinstall that kept the key): no tour
     if (isReady && !state) { store("done"); return; }
     // /api/ai can take seconds (CLI detection): open the guide first, add the Live step when it answers
-    $("wel-lead-lang").textContent = t("Cinq petites étapes et Nemos est prêt à te répondre.");
+    $("wel-lead-lang").textContent = t("Sept petites étapes et Nemos est prêt à te répondre.");
     fetch("/api/ai").then((r) => r.json()).then((ai) => {
-      if (!ai.chains || !Array.isArray(ai.chains.live) || steps.includes("live")) return;
-      steps = ALL.slice();
-      $("wel-lead-lang").textContent = t("Six petites étapes et Nemos est prêt à te répondre.");
-      if (current) show(current);
+      if (ai.chains && Array.isArray(ai.chains.live)) addStep("live");
     }).catch(() => {});
+    const tools = findTools();
     if (!state) {
       store("lang");
       const l = browserLanguage();
       if (l && l !== LANG) return setLanguage(l);   // reloads, then the tour starts in that language
     }
+    if (state === "harnais") await tools;   // left on that step: it exists once the tools are known
     show(state || "lang");
   }
   start();

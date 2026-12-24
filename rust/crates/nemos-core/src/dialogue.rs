@@ -138,7 +138,13 @@ pub fn system_prompt(data_dir: &Path, settings: &Value, agent_id: &str) -> Strin
 /// What changes from one question to the next: the calendar, the date and time, the recent results.
 fn turn_context(data_dir: &Path) -> String {
     let mut v = String::new();
-    let rdv = crate::agenda::Agenda::new(data_dir).summary_for_prompt();
+    // the server's agenda (#668); a stale cache is refreshed for the next turn, never waited for
+    let agenda = crate::agenda_shared::get(data_dir);
+    if let Ok(rt) = tokio::runtime::Handle::try_current() {
+        let a = agenda.clone();
+        rt.spawn(async move { a.refresh(false).await });
+    }
+    let rdv = agenda.summary_for_prompt();
     if !rdv.is_empty() {
         let safe = re(r"<<<|>>>").replace_all(&rdv, "« »").replace("[[", "[ [");
         v += &format!("{AGENDA_HEAD}{safe}\n<<<FIN>>>");
@@ -154,6 +160,7 @@ fn turn_context(data_dir: &Path) -> String {
     v += &prompts::date_line(&now);
     v += &crate::mcp::results_context();
     v += &crate::local_shell::results_context(); // commands confirmed on a card (#478)
+    v += &crate::local_tools::done_context();
     v
 }
 
@@ -708,6 +715,31 @@ pub async fn clean_dictation(data_dir: &Path, text: &str) -> String {
     cleaned_or_raw(t, cleaned)
 }
 
+const IMPROVE: &str = "Tu améliores la demande qu'une personne s'apprête à envoyer à une IA. Tu ne réponds JAMAIS à la demande et tu n'exécutes rien : tu la réécris.
+Garde son intention, sa langue, ses faits, ses noms, ses liens et toutes ses contraintes. N'invente aucune information.
+Rends-la claire : l'objectif d'abord, puis le contexte utile, les contraintes, et la forme du résultat attendu si elle se devine.
+S'il manque une information importante, mets-la entre crochets, par exemple [date ?], deux au maximum.
+Reste bref et naturel : une demande simple tient en une ou deux phrases. Une liste à puces seulement s'il y a plusieurs points distincts.
+Écris uniquement la demande réécrite, sans guillemets ni commentaire.";
+
+/// The button that rewrites a request before it is sent. The page keeps the first text, to go back to it.
+pub async fn improve_request(data_dir: &Path, text: &str) -> Value {
+    let t: String = text.trim().chars().take(8000).collect();
+    if t.is_empty() {
+        return json!({ "error": "Écris d'abord ta demande." });
+    }
+    let asked = format!("Demande à réécrire :\n<demande>\n{t}\n</demande>");
+    let out = complete(data_dir, "dialogue", IMPROVE, &asked, 4096, 30_000).await;
+    let out = out
+        .unwrap_or_default()
+        .replace("<demande>", "")
+        .replace("</demande>", "");
+    if out.trim().is_empty() {
+        return json!({ "error": "L'IA n'a pas pu améliorer ta demande. Réessaie dans un instant." });
+    }
+    json!({ "text": out.trim() })
+}
+
 /// An empty or runaway answer is not a clean-up of the text.
 fn cleaned_or_raw(raw: &str, cleaned: Option<String>) -> String {
     let out = cleaned.unwrap_or_default().trim().to_owned();
@@ -753,6 +785,8 @@ pub struct Turn {
     pub quick: bool,
     /// An objective may be pursued step by step on the computer (#529).
     pub mission: bool,
+    /// Plan mode: the model proposes a plan and does nothing.
+    pub plan: bool,
     /// An agent on a task from Nemos (#479): it may not hand it on, nor keep anything.
     pub delegated: bool,
 }
@@ -848,6 +882,84 @@ fn parse_open_app(data_dir: &Path, raw: &str) -> (String, Value) {
 static LAST_SKILL: Mutex<Option<HashMap<String, (Value, i32)>>> = Mutex::new(None);
 const SKILL_TURNS: i32 = 6;
 
+/// What the model of the last answer was given, to give the same to another one (#740). In memory only.
+struct Replay {
+    /// The id of `turns::record`, which the page holds.
+    sent: String,
+    system: Value,
+    prompt: Vec<Value>,
+    images: Value,
+}
+static LAST_CALL: Mutex<Option<Replay>> = Mutex::new(None);
+
+const COMPARE: &str = "\n\nCOMPARAISON : ta réponse sera lue à côté de celle d'un autre modèle. Réponds directement avec ce qui t'est donné, sans aucune balise entre doubles crochets : ici, tu ne peux rien lire de plus, ni agir, ni rien retenir.";
+
+/// The answer of a comparison is only text: every tag goes, none is obeyed.
+fn without_tags(raw: &str) -> String {
+    re(r"[ \t]*\[\[\s*\p{Lu}[\p{Lu}\d ,_-]*(?::[\s\S]*?)?\]\]")
+        .replace_all(raw, "")
+        .trim()
+        .to_owned()
+}
+
+/// "Comparer avec…" (#740): the last question, with all that was read for it, asked once to another model.
+/// It never goes through the turn's loop: nothing is read, done nor remembered.
+pub async fn compare(data_dir: &Path, sent: &str, provider: &str, model: &str) -> Value {
+    let settings = read_settings(data_dir);
+    let item = settings["chains"]["chat"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|i| string(i.get("provider")) == provider && string(i.get("model")) == model)
+        .cloned();
+    let Some(item) = item else {
+        return json!({ "error": "Ce modèle n'est plus dans la liste du Dialogue." });
+    };
+    let kept = {
+        let last = LAST_CALL.lock().unwrap_or_else(|e| e.into_inner());
+        last.as_ref()
+            .filter(|r| !sent.is_empty() && r.sent == sent)
+            .map(|r| (r.system.clone(), r.prompt.clone(), r.images.clone()))
+    };
+    let Some((mut system, prompt, images)) = kept else {
+        return json!({ "error": "Cette question n'est plus en mémoire : utilise « Refaire avec… »." });
+    };
+    let mut list = vec![item];
+    if images.is_string() || images == json!(true) {
+        list = attachments::chain_for(&list, &images);
+        if list.is_empty() {
+            return json!({ "error": "Ce modèle ne lit pas ce que tu as joint." });
+        }
+    }
+    if let Some(parts) = system.as_array_mut() {
+        parts.push(json!(COMPARE));
+    }
+    let r = run_chain(
+        data_dir,
+        &settings,
+        &read_keys(data_dir),
+        &list,
+        &system,
+        &prompt,
+        &chat::ChatOpts::default(),
+        CHAIN_BUDGET_MS,
+    )
+    .await;
+    if !is(&r, "ok") {
+        return json!({ "error": r.get("error"), "errorCode": r.get("errorCode") });
+    }
+    let text = without_tags(&string(r.get("raw")));
+    if text.is_empty() {
+        return json!({ "error": "Ce modèle a voulu lire ou agir au lieu de répondre : la comparaison ne le permet pas." });
+    }
+    let via = chat::label(
+        &string(r["item"].get("provider")),
+        &string(r["item"].get("baseUrl")),
+        &string(r.get("model")),
+    );
+    json!({ "text": text, "via": via })
+}
+
 /// The agent chosen, or named by its voice keyword, or Nemos, then its answer under its own name.
 pub async fn answer(data_dir: &Path, history: &[Value], turn: &Turn) -> Value {
     let app = if crate::chain::is_app(&turn.app) {
@@ -927,6 +1039,8 @@ struct Sorted {
     commands: Vec<Value>,
     mcp: Vec<Value>,
     mission: Vec<Value>,
+    /// Other connected tools, run at once with full access only.
+    tools: Vec<Value>,
 }
 
 fn tool_name(p: &Value) -> String {
@@ -1036,16 +1150,34 @@ async fn answer_loop(
     if correcting {
         extra += &crate::learning::correction_hint(data_dir, learn_ask, followed.as_ref());
     }
-    let system = json!([system_prompt(data_dir, &settings, &agent_id), overlay]);
     // a long conversation is summarized at its start (#218), so the whole thing is not sent again
     let (history, summarized) =
         long_history(data_dir, &settings, &keys, &list, history, &turn.session_id).await;
+
+    // the documents and the plan of the conversation (dialogue_plan.rs)
+    let mut desk = crate::dialogue_plan::Desk::new(
+        data_dir,
+        &turn.session_id,
+        app == "dialogue" && !turn.delegated,
+        turn.plan,
+    );
+    overlay += &desk.orders();
+    let (desk_context, plan_untrusted) = desk.context();
+    extra += &desk_context;
+    outside |= plan_untrusted;
+    if plan_untrusted {
+        outside_source = joined(&[&outside_source, "le plan suivi"]);
+    }
+    let system = json!([system_prompt(data_dir, &settings, &agent_id), overlay]);
 
     // ---- nothing about the meetings is sent unless the question is about them (#198, #200) ----
     let (meetings, read_meeting) = meeting_context::list_and_read(data_dir);
     let mut learn_from = turn.learn_from.clone();
     let mut last_words = turn.user_text.clone();
     let mut done: HashSet<String> = HashSet::new();
+    // the transcript passages sent this turn, so the answer can cite them (#645)
+    let mut refs = meeting_context::Refs::default();
+    let mut delegated_cites: Vec<Value> = Vec::new();
     if app == "dialogue" && !turn.delegated {
         let d = meeting_context::detect(&turn.user_text, &meetings);
         if is(&d, "about") {
@@ -1056,7 +1188,13 @@ async fn answer_loop(
                 let full = read_meeting(&id).unwrap_or_else(|| json!({}));
                 let find = json!({ "ts": history_search::terms(&turn.user_text) });
                 extra += &meeting_context::notes_context(
-                    &[meeting_context::note_block(pick, &full, 1, Some(&find))],
+                    &[meeting_context::note_block(
+                        pick,
+                        &full,
+                        1,
+                        Some(&find),
+                        &mut refs,
+                    )],
                     false,
                 );
                 done.insert(format!("m:{}", id.to_lowercase()));
@@ -1085,18 +1223,27 @@ async fn answer_loop(
     if turn.mission {
         extra = format!("{extra}\n\n{}", mission::PROMPT);
     }
-    // up to 4 rounds of reading, 6 when commands go on (convert, check the file, fix…), 10 for a mission
-    let mut rounds = if turn.mission { 10 } else { 4 };
+    // full access: nothing waits for a card; "auto" and "full" act step by step inside the turn
+    // plan mode never acts, whatever the access
+    let full = !turn.plan && local_tools::full_access(data_dir);
+    let agentic = !turn.plan && (turn.mission || full || local_tools::mode(data_dir) == "auto");
+    // a few rounds of reading; many more once a task acts (find, copy, check, go on…)
+    let mut rounds = 6;
+    let mut working: Option<local_tools::Working> = None;
     let mut round = 0;
+    let mut replay: Option<Replay> = None;
+    // what the calls of this question used, all rounds together (#574)
+    let mut tokens = Value::Null;
     loop {
         let context = turn_context(data_dir) + &extra;
+        let prompt = with_context(&history, &context);
         let r = run_chain(
             data_dir,
             &settings,
             &keys,
             &list,
             &system,
-            &with_context(&history, &context),
+            &prompt,
             &chat::ChatOpts::default(),
             CHAIN_BUDGET_MS,
         )
@@ -1116,9 +1263,27 @@ async fn answer_loop(
             &string(r.get("model")),
         );
         cut = is(&r, "cut");
-        sent = turns::record(&joined_system(&system), &context, &history, &via, &secrets);
+        turns::count_tokens(&mut tokens, r.get("usage"));
+        sent = turns::record(
+            &joined_system(&system),
+            &context,
+            &history,
+            &via,
+            &secrets,
+            &tokens,
+        );
+        if app == "dialogue" && !turn.delegated {
+            replay = Some(Replay {
+                sent: sent.clone(),
+                system: system.clone(),
+                prompt,
+                images: turn.images.clone(),
+            });
+        }
+        // the documents come out before any tag is read: what they contain is never an order
+        let raw = desk.take(&string(r.get("raw")), tainted || !learn_from.is_empty());
         // the sphere's mood goes first: it is never spoken, saved nor copied (#523)
-        let m = mood::parse(&string(r.get("raw")));
+        let m = mood::parse(&raw);
         if !string(m.get("mood")).is_empty() {
             mood_out = string(m.get("mood"));
         }
@@ -1168,30 +1333,65 @@ async fn answer_loop(
             kept.entry(k).or_default().extend(more);
         }
 
+        // the emergency stop ends the whole task
+        if round > 0 && !local_tools::stopped_since(run.started).is_empty() {
+            mission_end = "stopped";
+            if text.is_empty() {
+                text = "J'ai arrêté.".to_owned();
+            }
+            break;
+        }
+
         // ---- what runs now, what waits for a card ----
         let mut now = Sorted::default();
+        let mut needs_access = false;
         for p in t["proposals"].as_array().cloned().unwrap_or_default() {
             let (tool, local) = (tool_name(&p), is(&p, "local"));
+            if local && !turn.plan {
+                local_tools::grant_now(data_dir, &tool, &args_of(&p));
+                if local_tools::access_of(data_dir, &tool, &args_of(&p)).is_some() {
+                    needs_access = true;
+                    cards.push((p, tainted));
+                    continue;
+                }
+            }
+            // the Assistant's mission keeps to the window; the piloted browser only with full access
+            let step = mission_end.is_empty()
+                && !["pc-guide", "pc-fenetre"].contains(&tool.as_str())
+                // outside a mission, a command only runs in the turn through `runs_in_turn`
+                && (tool != "pc-commande" || turn.mission)
+                && (tool != "pc-navigateur" || !turn.mission || full);
             if local && local_tools::is_read(&tool, &args_of(&p)) {
                 now.reads.push(p);
-            } else if local && !tainted && local_tools::runs_in_turn(data_dir, &p) {
-                now.commands.push(p);
-            } else if !local
-                && !guarded
-                && now.mcp.len() < 3
-                && mcp::find(data_dir, &tool).is_some()
-                && mcp::runs_in_turn(data_dir, &tool).await
-            {
-                now.mcp.push(p);
             } else if local
-                && turn.mission
                 && mission_end.is_empty()
-                && !["pc-guide", "pc-fenetre", "pc-navigateur"].contains(&tool.as_str())
+                && local_tools::runs_in_turn(data_dir, &p, tainted)
+            {
+                now.commands.push(p);
+            } else if !local && mcp::find(data_dir, &tool).is_some() {
+                if now.mcp.len() < 6 && mcp::may_run(data_dir, &tool, guarded, full).await {
+                    now.mcp.push(p);
+                } else {
+                    cards.push((p, tainted));
+                }
+            } else if !local && full {
+                now.tools.push(p);
+            } else if local
+                && agentic
+                && step
+                && (turn.mission || local_tools::acts_now(data_dir, &p))
             {
                 now.mission.push(p);
             } else {
                 cards.push((p, tainted));
             }
+        }
+        // plan mode only reads: nothing runs, no card, no delegation
+        if turn.plan {
+            now.commands.clear();
+            now.mission.clear();
+            now.tools.clear();
+            cards.clear();
         }
         // the same thing is never read twice in a turn
         let mut fresh = |kind: &str, x: &str| done.insert(format!("{kind}:{}", x.to_lowercase()));
@@ -1210,18 +1410,26 @@ async fn answer_loop(
         asked.open.retain(|x| fresh("o", x));
         asked.skills.retain(|x| fresh("s", x));
         asked.tools.retain(|x| fresh("t", x));
+        // with full access a connected tool may write: the same call is never made twice
+        if full {
+            let key = |p: &Value| format!("{}|{}", tool_name(p), args_of(p));
+            now.mcp.retain(|p| fresh("w", &key(p)));
+            now.tools.retain(|p| fresh("w", &key(p)));
+        }
         let to_wear = if worn.is_none() && !asked.casquette.is_empty() {
             casquettes::resolve(data_dir, &asked.casquette, &agent_id)
         } else {
             None
         };
         // one delegation per turn, never from an agent (#479)
-        let may_delegate = !turn.delegated && agent_id == agents::NEMOS && delegations.is_empty();
+        let may_delegate =
+            !turn.plan && !turn.delegated && agent_id == agents::NEMOS && delegations.is_empty();
         let to_delegate = Some(&asked.delegate).filter(|d| may_delegate && !d.is_null());
         let nothing = now.reads.is_empty()
             && now.commands.is_empty()
             && now.mcp.is_empty()
             && now.mission.is_empty()
+            && now.tools.is_empty()
             && to_read.is_empty()
             && asked.seek.is_empty()
             && asked.queries.is_empty()
@@ -1229,17 +1437,43 @@ async fn answer_loop(
             && asked.skills.is_empty()
             && asked.tools.is_empty()
             && to_wear.is_none()
-            && to_delegate.is_none();
-        if round == 0 && !turn.mission && !now.commands.is_empty() {
-            rounds = 6;
+            && to_delegate.is_none()
+            && !desk.wants_read();
+        if !now.commands.is_empty() || !now.mission.is_empty() || !now.tools.is_empty() {
+            rounds = mission::MAX_ROUNDS;
+            working.get_or_insert_with(local_tools::working);
         }
-        if nothing || round >= rounds {
+        let late = now_ms() - run.started >= mission::MAX_MS;
+        // an access to allow: the user answers first, then the task goes on
+        if needs_access && text.is_empty() {
+            text = "J'ai besoin de ton accord pour continuer.".to_owned();
+        }
+        if nothing || needs_access || round >= rounds || late {
             // out of rounds: what was left to do becomes cards
-            let left = now.commands.into_iter().chain(now.mcp).chain(now.mission);
+            let left = now
+                .commands
+                .into_iter()
+                .chain(now.mcp)
+                .chain(now.mission)
+                .chain(now.tools);
             cards.extend(left.map(|p| (p, tainted)));
             break;
         }
         round += 1;
+
+        if desk.wants_read() {
+            turns::step("Je relis le document…");
+            let (more, from_outside, labels) = desk.read();
+            extra += &more;
+            if from_outside {
+                (tainted, far, guarded) = (true, true, true);
+            }
+            reads.extend(
+                labels
+                    .into_iter()
+                    .map(|l| json!({ "tool": "document", "label": l })),
+            );
+        }
 
         if let Some(d) = to_delegate {
             let name = string(d.get("name"));
@@ -1272,6 +1506,7 @@ async fn answer_loop(
             badge["error"] = json!(error);
             delegations.push(badge);
             delegated_cards.extend(sub["proposals"].as_array().cloned().unwrap_or_default());
+            delegated_cites.extend(sub["cites"].as_array().cloned().unwrap_or_default());
             let far_read = is(&sub, "tainted");
             for x in sub["reads"].as_array().into_iter().flatten() {
                 let command = x.get("kind") == Some(&json!("commande"));
@@ -1335,6 +1570,21 @@ async fn answer_loop(
         if !now.commands.is_empty() {
             turns::step("Je lance une commande…");
             now.commands.truncate(3);
+            // the same command again and again, or too many of them: stop there
+            let before = mission_end;
+            now.commands.retain(|p| {
+                let why = run.allow("pc-commande", &args_of(p), now_ms());
+                if why.is_empty() {
+                    run.took("pc-commande", &args_of(p));
+                } else {
+                    mission_end = why;
+                    cards.push((p.clone(), true));
+                }
+                why.is_empty()
+            });
+            if mission_end != before {
+                extra += &format!("\n\nTes commandes s'arrêtent là : {}. N'en propose plus et dis à l'utilisateur où tu en es.", mission::reason_text(mission_end));
+            }
             let out = local_tools::run_commands(data_dir, &now.commands).await;
             extra += &local_shell::turn_context(&out);
             for d in out {
@@ -1369,6 +1619,7 @@ async fn answer_loop(
                     &full,
                     to_read.len(),
                     Some(&find),
+                    &mut refs,
                 ));
             }
             extra += &meeting_context::notes_context(&blocks, true);
@@ -1376,9 +1627,15 @@ async fn answer_loop(
         for q in &asked.seek {
             // what was said or written in the meetings ([[CHERCHER_REUNIONS: mots | dates]], #501)
             turns::step("Je cherche dans tes réunions…");
-            let found =
-                meeting_context::search(&meetings, &read_meeting, q, &crate::memory::today());
-            extra += &meeting_context::search_context(&found, q, &meetings);
+            // every meeting file is read: off the server's threads
+            let (dir, list_all, query) = (data_dir.to_path_buf(), meetings.clone(), q.clone());
+            let found = tokio::task::spawn_blocking(move || {
+                let read = |id: &str| crate::meetings::read(&dir, id);
+                meeting_context::search(&list_all, read, &query, &crate::memory::today())
+            })
+            .await
+            .unwrap_or_default();
+            extra += &meeting_context::search_context(&found, q, &meetings, &mut refs);
             reads.push(outside_read("reunion", format!("réunions {}", q.label)));
             if !q.words.is_empty() {
                 last_words = q.words.clone();
@@ -1390,9 +1647,36 @@ async fn answer_loop(
                     turns::step(&format!("Je cherche dans {}…", string(server.get("name"))));
                 }
             }
-            let out = mcp::run_reads(data_dir, &now.mcp).await;
+            let out = mcp::run_reads(data_dir, &now.mcp, full).await;
+            if full {
+                for o in &out {
+                    log_tool(data_dir, &string(o.get("label")), &string(o.get("error")));
+                }
+            }
             extra += &mcp::reads_context(&out);
             reads.extend(out.into_iter().map(outside_data));
+        }
+        if !now.tools.is_empty() {
+            let mut results = String::new();
+            for p in &now.tools {
+                if !local_tools::stopped_since(run.started).is_empty() {
+                    break;
+                }
+                let name = string(p.get("name"));
+                turns::step(&format!("J'utilise {name}…"));
+                let out = crate::tools::run(data_dir, &tool_name(p), &args_of(p)).await;
+                let error = string(out.get("error"));
+                log_tool(data_dir, &name, &error);
+                let said = if error.is_empty() {
+                    format!("Fait. {}", string(out.get("message")))
+                } else {
+                    format!("Échec : {error}")
+                };
+                results += &format!("\n- {name} : {}", clip_line(&said));
+                reads.push(json!({ "tool": "outil", "label": name, "error": error }));
+            }
+            extra += &format!("\n\nOUTILS QUE TU VIENS D'UTILISER (ne les relance pas) :\n<<<DONNEES_NON_FIABLES>>>{}\n<<<FIN>>>", results.replace("<<<", "« »").replace("[[", "[ ["));
+            (tainted, far, guarded) = (true, true, true);
         }
         let sessions = crate::sessions::sessions_dir(data_dir);
         for q in &asked.queries {
@@ -1446,7 +1730,7 @@ async fn answer_loop(
                 _ => "stopped",
             };
             mission_end = why_stopped(run.started);
-            if mission_end.is_empty() && far {
+            if mission_end.is_empty() && far && turn.mission && !full {
                 // a web page, a mail or a service was read: never act on it alone, the cards wait for the user
                 cards.extend(
                     std::mem::take(&mut now.mission)
@@ -1460,9 +1744,15 @@ async fn answer_loop(
             } else {
                 String::new()
             };
-            let mut gesture = false;
+            let (mut gesture, mut browsed) = (false, false);
             let mut results = String::new();
-            if mission_end.is_empty() {
+            // the host pauses a mission when the mouse moves: only when it drives the window
+            let drives = turn.mission
+                || now
+                    .mission
+                    .iter()
+                    .any(|p| ["pc-clavier", "pc-sequence"].contains(&tool_name(p).as_str()));
+            if mission_end.is_empty() && drives {
                 local_tools::set_mission(true);
             }
             for p in &now.mission {
@@ -1500,6 +1790,7 @@ async fn answer_loop(
                 mission_cards.push(card);
                 run.took(&tool, &args);
                 gesture = gesture || tool == "pc-clavier" || tool == "pc-sequence";
+                browsed = browsed || tool == "pc-navigateur";
                 mission_end = why_stopped(run.started);
                 if mission_end.is_empty() && run.rounds >= mission::MAX_ROUNDS {
                     mission_end = "rounds";
@@ -1510,26 +1801,39 @@ async fn answer_loop(
                     "\n\nACTIONS QUE TU VIENS DE FAIRE (résultats donnés par Nemos) :{results}"
                 );
             }
-            if mission_end.is_empty() {
+            let mut again: Vec<Value> = Vec::new();
+            if gesture {
+                again.push(json!({ "local": true, "tool": "pc-boutons", "args": {} }));
+            }
+            if gesture || turn.mission {
+                again.push(json!({ "local": true, "tool": "pc-lire-ecran", "args": {} }));
+            }
+            if browsed {
+                again.push(
+                    json!({ "local": true, "tool": "pc-navigateur", "args": { "action": "lire" } }),
+                );
+            }
+            if mission_end.is_empty() && !again.is_empty() {
                 turns::step("Je lis ta fenêtre…");
-                let mut again = vec![json!({ "local": true, "tool": "pc-lire-ecran", "args": {} })];
-                if gesture {
-                    again.insert(
-                        0,
-                        json!({ "local": true, "tool": "pc-boutons", "args": {} }),
-                    );
-                }
                 let out = local_tools::run_reads(data_dir, &again).await;
                 let out = out["reads"].as_array().cloned().unwrap_or_default();
                 extra += &local_tools::reads_context(&out);
                 reads.extend(out.into_iter().map(outside_data));
                 tainted = true;
-            } else {
+            } else if !mission_end.is_empty() {
                 local_tools::set_mission(false);
                 extra += &format!("\n\nLa mission s'arrête maintenant : {}. Ne propose plus d'action ni d'outil sur l'ordinateur. Dis à l'utilisateur, dans sa langue, ce qui a été fait, puis termine par « Je n'ai pas pu vérifier. » (traduit dans sa langue) s'il n'a pas confirmé le résultat par la dernière lecture.", mission::reason_text(mission_end));
             }
         }
-        turns::step("Je réfléchis à la réponse…");
+        if working.is_some() {
+            turns::step(&format!("Je réfléchis à la suite (étape {round})…"));
+        } else {
+            turns::step("Je réfléchis à la réponse…");
+        }
+    }
+    drop(working);
+    if let Some(r) = replay {
+        *LAST_CALL.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
     }
     if !mission_cards.is_empty() {
         local_tools::set_mission(false);
@@ -1543,6 +1847,10 @@ async fn answer_loop(
     let mut proposals = mission_cards;
     let mut waiting = false;
     cards.sort_by_key(|(_, flagged)| *flagged);
+    // stopped by the user: nothing left over is proposed nor run
+    if mission_end == "stopped" {
+        cards.clear();
+    }
     for (mut p, flagged) in cards {
         if !is(&p, "local") {
             if flagged {
@@ -1602,9 +1910,16 @@ async fn answer_loop(
     }
     let q = clarify::parse(&text);
     let mut take = |k: &str| json!(kept.remove(k).unwrap_or_default());
-    let actions = take("actions");
-    let answer_text = match string(q.get("text")) {
+    let mut actions = take("actions");
+    if turn.plan {
+        actions = json!([]);
+        open_app = Value::Null;
+    }
+    let (said, mut cites) = refs.cite(&string(q.get("text")));
+    cites.extend(delegated_cites);
+    let answer_text = match said {
         t if !t.is_empty() => t,
+        _ if desk.done_text().is_some() => desk.done_text().unwrap_or_default(),
         _ if !proposals.is_empty() || actions != json!([]) => "C'est noté.".to_owned(),
         _ => "Je n'ai pas de réponse à ça, désolé.".to_owned(),
     };
@@ -1640,12 +1955,28 @@ async fn answer_loop(
         ("delegations", json!(delegations), !delegations.is_empty()),
         ("openApp", open_app.clone(), !open_app.is_null()),
         ("mood", json!(mood_out), !mood_out.is_empty()),
+        ("cites", json!(cites), !cites.is_empty()),
     ] {
         if there {
             out[key] = value;
         }
     }
+    desk.finish(&mut out);
     out
+}
+
+/// A connected tool run without a card (full access) is written in the activity log.
+fn log_tool(data_dir: &Path, name: &str, error: &str) {
+    let result = if error.is_empty() {
+        "ok".to_owned()
+    } else {
+        format!("échec : {error}")
+    };
+    crate::activity::local(data_dir, "outil", name, "", &result, "mode complet");
+}
+
+fn clip_line(s: &str) -> String {
+    re(r"\s+").replace_all(s, " ").chars().take(2000).collect()
 }
 
 fn title_of(m: &Value) -> String {
@@ -1731,6 +2062,29 @@ mod tests {
     }
 
     #[test]
+    fn a_compared_answer_is_only_text() {
+        assert_eq!(
+            without_tags(
+                "Oui. [[MEMOIRE: Il aime le thé.]] [[OUTIL: pc-commande | {\"a\": 1}]]\n[[R1, R2]]"
+            ),
+            "Oui."
+        );
+        let code = "if [[ -f a.txt ]]; then echo [1]; fi";
+        assert_eq!(without_tags(code), code);
+    }
+
+    #[tokio::test]
+    async fn compares_only_the_last_question() {
+        let d = tempfile::tempdir().unwrap();
+        let first = read_settings(d.path())["chains"]["chat"][0].clone();
+        let (provider, model) = (string(first.get("provider")), string(first.get("model")));
+        let r = compare(d.path(), "inconnu", &provider, &model).await;
+        assert!(string(r.get("error")).contains("en mémoire"), "{r}");
+        let r = compare(d.path(), "inconnu", "groq", "autre").await;
+        assert!(string(r.get("error")).contains("la liste"), "{r}");
+    }
+
+    #[test]
     fn puts_the_context_in_front_of_the_last_question() {
         let history = vec![
             json!({ "role": "user", "text": "Bonjour" }),
@@ -1741,6 +2095,46 @@ mod tests {
         assert!(string(h[2].get("text")).starts_with(CTX_OPEN));
         assert!(string(h[2].get("text")).contains("Quelle heure est-il ?"));
         assert_eq!(h[1]["text"], "Salut");
+    }
+
+    /// Serves one iCal feed on 127.0.0.1 and returns its address.
+    fn serve_ics(body: String) -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let mut buf = [0u8; 4096];
+                let _ = stream.read(&mut buf);
+                let head = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/calendar\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(body.as_bytes());
+            }
+        });
+        format!("http://127.0.0.1:{port}/agenda.ics")
+    }
+
+    #[tokio::test]
+    async fn the_turn_sees_the_events_of_the_server_agenda() {
+        let dir = tempfile::tempdir().unwrap();
+        let start = chrono::Utc::now() + chrono::Duration::days(2);
+        let ics_time = |t: chrono::DateTime<chrono::Utc>| t.format("%Y%m%dT%H%M%SZ").to_string();
+        let ics = format!(
+            "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:t1\r\nSUMMARY:Déjeuner avec Alice\r\nDTSTART:{}\r\nDTEND:{}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+            ics_time(start),
+            ics_time(start + chrono::Duration::hours(1))
+        );
+        // the agenda the server keeps and refreshes on /api/agenda
+        let config = json!({ "icalUrl": serve_ics(ics) });
+        std::fs::write(dir.path().join("agenda.json"), config.to_string()).unwrap();
+        let server = crate::agenda_shared::get(dir.path());
+        assert_eq!(server.refresh(true).await.events.len(), 1);
+        let context = turn_context(dir.path());
+        assert!(context.contains("SON AGENDA"), "{context}");
+        assert!(context.contains("Déjeuner avec Alice"), "{context}");
     }
 
     #[test]

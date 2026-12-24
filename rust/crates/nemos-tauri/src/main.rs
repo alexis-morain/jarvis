@@ -8,6 +8,7 @@
 
 mod actions;
 mod audio;
+mod calls;
 mod caret;
 mod focus;
 mod hotkeys;
@@ -56,7 +57,7 @@ fn public_dir(app: &tauri::App) -> PathBuf {
 
 /// The data folder: `NEMOS_DATA`, or the installed app's. Known before Tauri starts, for the lock and the log.
 fn data_dir() -> Option<PathBuf> {
-    if let Some(dir) = std::env::var_os("NEMOS_DATA") {
+    if let Some(dir) = std::env::var_os("NEMOS_DATA").filter(|v| !v.is_empty()) {
         return Some(dir.into());
     }
     let base = dirs::data_dir()?;
@@ -67,6 +68,17 @@ fn data_dir() -> Option<PathBuf> {
     } else {
         base.join("nemos").join("data")
     })
+}
+
+/// `Nemos --mcp`: another AI app reads the meetings through stdin/stdout, with no window, tray nor
+/// port, whether Nemos runs or not. No Tauri app exists yet, so `dirs` gives the folder Tauri would.
+fn serve_mcp() {
+    let Some(data) = data_dir() else {
+        eprintln!("Nemos MCP : dossier de données introuvable");
+        std::process::exit(1);
+    };
+    eprintln!("Nemos MCP : lecture seule de {}", data.display());
+    nemos_core::mcp_server::run_stdio(&data);
 }
 
 /// 1.61.0 wrote its data next to the program: a first installation of that version gets it back.
@@ -142,9 +154,55 @@ fn request(port: u16, head: &str, body: &str) -> Option<String> {
     Some(out)
 }
 
+/// The Node server of a version before 1.61 (#608) outlives its app when the app is replaced: it keeps
+/// the port and has no window left to show, so the new app opened nothing (#658). Stop it, then start
+/// normally. Without `lsof`, nothing is stopped.
+#[cfg(unix)]
+fn stop_old_node_server(port: u16) -> bool {
+    let output = |program: &str, args: &[&str]| {
+        std::process::Command::new(program)
+            .args(args)
+            .output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+            .unwrap_or_default()
+    };
+    let listening = format!("-iTCP:{port}");
+    let pid = output("lsof", &["-nP", "-t", &listening, "-sTCP:LISTEN"]);
+    // one process only, and the old server for sure: anything else is left alone
+    if pid.parse::<u32>().is_err()
+        || !is_old_node_server(&output("ps", &["-o", "command=", "-p", &pid]))
+    {
+        return false;
+    }
+    output("kill", &[&pid]);
+    for _ in 0..50 {
+        if TcpStream::connect(("127.0.0.1", port)).is_err() {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    false
+}
+
+/// `ps` line of the old server: Node running server.js.
+#[cfg(unix)]
+fn is_old_node_server(command: &str) -> bool {
+    let mut words = command.split_whitespace();
+    let program = words.next().unwrap_or("");
+    let node = Path::new(program)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.starts_with("node"));
+    node && words.any(|w| w == "server.js" || w.ends_with("/server.js"))
+}
+
 /// Nemos already runs: it is asked to show itself, and this second copy has nothing to do.
 fn already_running(port: u16, tray_only: bool) -> bool {
     if !request(port, "GET /api/status", "").is_some_and(|r| r.contains("\"version\"")) {
+        return false;
+    }
+    #[cfg(unix)]
+    if stop_old_node_server(port) {
         return false;
     }
     if !tray_only {
@@ -190,6 +248,9 @@ fn quit(app: &tauri::AppHandle) {
 const PATIENCE: Duration = Duration::from_secs(15);
 
 fn main() {
+    if std::env::args().any(|a| a == "--mcp") {
+        return serve_mcp();
+    }
     let tray_only = std::env::args().any(|a| a == "--tray");
     let port = std::env::var("NEMOS_PORT")
         .ok()
@@ -252,7 +313,7 @@ fn main() {
         .on_window_event(ui::on_window_event)
         .setup(move |app| {
             std::env::set_var("NEMOS_PUBLIC", public_dir(app));
-            if std::env::var_os("NEMOS_DATA").is_none() {
+            if std::env::var_os("NEMOS_DATA").is_none_or(|v| v.is_empty()) {
                 let dir = data.clone();
                 std::fs::create_dir_all(&dir)?;
                 if let Some(old) = std::env::current_exe()?.parent() {
@@ -269,6 +330,7 @@ fn main() {
             let handle = app.handle().clone();
             // the recorder stands in for the old Nemos.exe: it answers the server's commands
             recorder::spawn(handle.clone(), port);
+            calls::spawn(handle.clone());
 
             // wait for the server to answer, then show the page
             let ready = (0..150).any(|_| {
@@ -354,6 +416,9 @@ fn main() {
                 tray = tray.icon(icon.clone());
             }
             tray.build(app)?;
+            // the macOS update quits like the tray does, then reopens the new app (#651)
+            let host = app.handle().clone();
+            nemos_core::mac_update::set_quit(move || quit(&host));
             // the menus of the tray and of the sphere share these entries
             app.on_menu_event(|app, event| match event.id.as_ref() {
                 "open" => ui::show_main(app),
@@ -388,6 +453,18 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn only_the_old_node_server_is_stopped() {
+        assert!(is_old_node_server(
+            "/Applications/Old.app/Contents/Resources/node/node-arm64 server.js"
+        ));
+        assert!(is_old_node_server("node /opt/old/server.js --tray"));
+        assert!(!is_old_node_server("/usr/bin/python3 server.js"));
+        assert!(!is_old_node_server("node other.js"));
+        assert!(!is_old_node_server(""));
+    }
 
     #[test]
     fn data_left_next_to_the_program_is_taken_back_once() {

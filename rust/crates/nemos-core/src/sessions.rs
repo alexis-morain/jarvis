@@ -1,16 +1,14 @@
 use std::fs;
 use std::path::Path;
 
-use regex::Regex;
 use serde_json::{json, Map, Value};
 
 use crate::history_summary;
 use crate::js::{string, truncate_chars};
+use crate::regex_once::optional_regex;
 
 pub fn valid_id(id: &str) -> bool {
-    Regex::new(r"^[0-9A-Za-z-]{5,40}$")
-        .map(|re| re.is_match(id))
-        .unwrap_or(false)
+    optional_regex(r"^[0-9A-Za-z-]{5,40}$").is_some_and(|re| re.is_match(id))
 }
 
 pub fn session_file(data_dir: &Path, id: &str) -> std::path::PathBuf {
@@ -23,7 +21,7 @@ pub fn clean_tags(list: Option<&Value>) -> Vec<String> {
     };
     let mut out: Vec<String> = Vec::new();
     let mut seen = std::collections::HashSet::new();
-    let bad = Regex::new(r"[\u{0000}-\u{001f}\u{007f}<>]").unwrap();
+    let bad = optional_regex(r"[\u{0000}-\u{001f}\u{007f}<>]").unwrap();
     for t in items {
         let Some(s) = t.as_str() else {
             continue;
@@ -125,8 +123,28 @@ pub fn make_title(messages: &[Value]) -> String {
     }
 }
 
+/// The meeting links of an answer (#645): label, meeting id and seconds, nothing else.
+fn clean_cites(cites: Option<&Value>) -> Vec<Value> {
+    cites
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|c| {
+            let label = c.get("label")?.as_str()?;
+            let id = c.get("id")?.as_str()?;
+            let t = c.get("t")?.as_f64()?;
+            Some(json!({
+                "label": truncate_chars(label, 100),
+                "id": truncate_chars(id, 80),
+                "t": t,
+            }))
+        })
+        .take(20)
+        .collect()
+}
+
 fn clean_messages(messages: &[Value]) -> Vec<Value> {
-    let agent_re = Regex::new(r"^[\w-]{1,40}$").unwrap();
+    let agent_re = optional_regex(r"^[\w-]{1,40}$").unwrap();
     let mut out = Vec::new();
     for m in messages {
         let role = string(m.get("role"));
@@ -156,6 +174,23 @@ fn clean_messages(messages: &[Value]) -> Vec<Value> {
                 if ok {
                     obj.insert("agent".to_owned(), Value::String(agent.to_owned()));
                 }
+            }
+            let cites = clean_cites(m.get("cites"));
+            if !cites.is_empty() {
+                obj.insert("cites".to_owned(), Value::Array(cites));
+            }
+            // the files this answer made, shown again under it (docs-panel.js)
+            let docs: Vec<Value> = m
+                .get("docs")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|d| crate::documents::safe_name(d.as_str()?))
+                .take(20)
+                .map(Value::String)
+                .collect();
+            if role == "assistant" && !docs.is_empty() {
+                obj.insert("docs".to_owned(), Value::Array(docs));
             }
             if m.get("did") == Some(&Value::Bool(true)) {
                 obj.insert("did".to_owned(), Value::Bool(true));
@@ -260,6 +295,7 @@ pub fn log_assistant_turn(
     answer: &str,
     via: &str,
     agent: &str,
+    cites: &Value,
 ) {
     if !valid_id(id) || question.is_empty() || answer.is_empty() {
         return;
@@ -273,11 +309,33 @@ pub fn log_assistant_turn(
         .cloned()
         .unwrap_or_default();
     messages.push(json!({ "role": "user", "text": question, "at": at }));
-    messages
-        .push(json!({ "role": "assistant", "text": answer, "at": at, "via": via, "agent": agent }));
+    messages.push(json!({
+        "role": "assistant", "text": answer, "at": at, "via": via, "agent": agent, "cites": cites,
+    }));
     write_session(data_dir, id, &Value::Array(messages));
 }
 
 pub fn sessions_dir(data_dir: &Path) -> std::path::PathBuf {
     data_dir.join("sessions")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_the_files_an_answer_made() {
+        let docs = json!(["a.html", "../b.md", 3, "c.exe"]);
+        let m = clean_messages(&[
+            json!({ "role": "user", "text": "x", "docs": docs }),
+            json!({ "role": "assistant", "text": "y", "docs": docs }),
+        ]);
+        assert!(m[0].get("docs").is_none());
+        let kept = m[1]["docs"].as_array().unwrap();
+        assert_eq!(kept[0], "a.html");
+        assert!(kept
+            .iter()
+            .all(|d| !d.as_str().unwrap().contains(['/', '\\'])));
+        assert!(!kept.contains(&json!("c.exe")));
+    }
 }

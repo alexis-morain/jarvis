@@ -1,7 +1,7 @@
 // The AI model lists (#625), the same in the first-launch guide (welcome.js) and in the settings:
-// - views "chat", "voice", "live": one ordered list of models per use, reordered by drag and drop or the arrow keys,
-//   with the providers to install for that use; "models" shows the three as tabs (Settings > Choix des modèles);
-// - view "providers": one card per account, its key state, usage and plafond (Settings > Fournisseurs d'IA).
+// - views "chat", "transcription", "tts", "live": one ordered list of models per kind of AI, reordered by drag and drop
+//   or the arrow keys; "models" shows the four as tabs (Settings > Usage des modèles);
+// - view "providers": one card per account, its key state, usage and plafond (Settings > Intelligence artificielle).
 // The page follows the contract of #625 (accounts, dictationSystem, tts and live lists) and hides what an older engine
 // does not give, so it keeps working before the engine catches up.
 // Texts are written in French like the rest of the page: i18n.js translates them.
@@ -65,7 +65,9 @@
       // before #625 the conversation list lived in each app: the Dialogue's is the one in use
       let list = chains[u] || [];
       if (u === "chat" && !ai.current && r.apps && Array.isArray(r.apps.dialogue)) list = r.apps.dialogue;
-      const keep = (e) => u === "dictation" || !HIDDEN.has(String(e.provider));
+      // a model whose provider is not installed is not the user's choice: Gemini heads a list never saved (#723)
+      const absent = (e) => e.ready === false && ai.providers.some((p) => p.id === e.provider && !p.added);
+      const keep = (e) => u === "dictation" || (!HIDDEN.has(String(e.provider)) && !absent(e));
       ai.chains[u] = list.filter(keep).map(entry);
       ai.compatible[u] = ((r.compatible || {})[u] || []).filter(keep).map(entry);
       for (const e of list) {
@@ -165,7 +167,7 @@
   const OLLAMA_URL = "http://127.0.0.1:11434/v1";
   // "LM Studio" for an address on its port; the host name for an unknown one
   const localName = (url) => { const i = AiSetup.localInfererOf(url); return i.port ? i.name : (() => { try { return new URL(url).hostname; } catch (_) { return i.name; } })(); };
-  const TABS = { chat: "Conversation", voice: "Voix", live: "Live" };
+  const TABS = { chat: "LLM", transcription: "Transcription", tts: "Texte vers parole", live: "Live" };
   // How each use is named in the server's `usages` of a provider
   const USAGE = { chat: "chat", transcription: "transcription", tts: "tts", live: "live" };
   // Before the engine listed `usages`: who could listen
@@ -203,7 +205,7 @@
   };
   const CAP_ORDER = ["text", "images", "reasoning", "audio", "speech"];
   // The capabilities named next to each use's title, and shown on each row of its list
-  const USE_CAPS = { chat: ["text", "images", "reasoning"], voice: ["audio", "speech"], live: ["audio", "text"], transcription: ["audio"], tts: ["speech"] };
+  const USE_CAPS = { chat: ["text", "images", "reasoning"], live: ["audio", "text"], transcription: ["audio"], tts: ["speech"] };
   const catalog = (id) => (window.AiCatalog ? AiCatalog.info(id === "whisper" ? "local" : id) : null);
   const icon = (k) => {
     const s = el("span", { className: "ai-cap" });
@@ -305,10 +307,9 @@
     return el("div", { className: "ai-perm" }, el("div", { className: "ai-perm-body" }, el("strong", { textContent: title }), text ? el("p", { className: "muted small", textContent: text }) : null, ...more), el("div", { className: "ai-perm-act" }, sw));
   }
 
-  // mount(root, { view, welcome, onChange }): view is "chat", "voice", "live", "models" (the three as tabs) or "providers".
+  // mount(root, { view, welcome, onChange }): view is "chat", "transcription", "tts", "live", "models" (the four as tabs) or "providers".
   function mount(root, { view = "models", welcome = false, onChange } = {}) {
     let ai = null, tab = "chat", openMenu = "", adding = null, editingLimits = "", editingModel = "", dragging = false, advanced = false;
-    let trMode = "chunks", meetingLang = "auto";
     let saving = Promise.resolve();
     const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
     const live = el("p", { className: "sr-only", "aria-live": "polite" });
@@ -321,17 +322,14 @@
       const r = await api("GET", "/api/ai");
       if (r.error || !r.providers) { box.textContent = ""; box.append(el("p", { className: "warn", textContent: r.error || NO_SERVER })); return; }
       ai = normalize(r);
-      if (!welcome && (view === "models" || view === "voice" || view === "live")) {
-        const cur = await api("GET", "/api/meeting/current");
-        if (!cur.error) { trMode = cur.liveMode ? "live" : "chunks"; meetingLang = cur.meetingLanguage || "auto"; }
-      }
       render();
       report();
     }
     // a model whose key is missing is skipped, so it does not make the use work
     const readyOf = (use) => !!(ai && ai.chains[use] && ai.chains[use].some((e) => e.ready));
     function report() {
-      if (onChange && ai) onChange({ ready: readyOf("chat"), chat: readyOf("chat"), transcription: readyOf("transcription"), live: readyOf("live"), hasLive: ai.has.live });
+      // an engine without a voice list speaks with the computer's own voice
+      if (onChange && ai) onChange({ ready: readyOf("chat"), chat: readyOf("chat"), transcription: readyOf("transcription"), tts: !ai.has.tts || readyOf("tts"), live: readyOf("live"), hasLive: ai.has.live });
     }
     function changed() {
       report();
@@ -397,14 +395,12 @@
       if (focus) { const f = box.querySelector(`[data-focus="${CSS.escape(focus)}"]`); if (f) f.focus(); }
     }
 
-    // ---------- Choix des modèles: three tabs ----------
+    // ---------- Usage des modèles: one tab per kind of AI ----------
     function renderModels() {
       const wrap = el("div");
-      const go = el("button", { type: "button", className: "link-btn", textContent: "Fournisseurs d'IA" });
-      go.addEventListener("click", () => { const b = document.querySelector('#set-nav [data-sec="fournisseurs"]'); if (b) b.click(); });
-      wrap.append(el("p", { className: "muted" }, el("span", { textContent: "Les modèles que Nemos utilise, dans l'ordre. Tes comptes et leurs clés sont dans" }), " ", go, "."));
+      wrap.append(el("p", { className: "muted", textContent: "Les modèles que Nemos utilise, par type d'IA, dans l'ordre." }));
       const tabs = Object.keys(TABS);
-      const bar = el("div", { className: "ai-tabs", role: "tablist", "aria-label": "Choix des modèles" });
+      const bar = el("div", { className: "ai-tabs", role: "tablist", "aria-label": "Usage des modèles" });
       for (const u of tabs) {
         const b = el("button", { type: "button", role: "tab", id: "ai-tab-" + u, className: "ai-tab" + (u === tab ? " on" : ""), "aria-selected": String(u === tab), "aria-controls": "ai-panel-" + u, tabIndex: u === tab ? 0 : -1, textContent: TABS[u], dataset: { focus: "tab-" + u } });
         b.addEventListener("click", () => { tab = u; openMenu = ""; adding = null; render(); });
@@ -429,44 +425,33 @@
 
     const LEADS = {
       chat: "Le modèle qui te répond et résume tes réunions.",
-      voice: "Les modèles qui t'écoutent et ceux qui te parlent.",
+      transcription: "Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.",
+      tts: "Les modèles qui te parlent.",
       live: "Le modèle qui écrit pendant qu'on parle, sans attendre la fin : pour tes réunions et pour l'Assistant.",
     };
-    // One use of the guide or one tab of the settings
+    // One step of the guide or one tab of the settings
     function renderPanel(which) {
       const panel = el("div", { className: "ai-panel-use" });
       // the guide draws its own title, with the same icons
       if (!welcome) panel.append(el("div", { className: "ai-head" }, el("p", { className: "muted", textContent: LEADS[which] }), capsHead(USE_CAPS[which])));
-      if (which === "chat") {
-        panel.append(renderUse("chat"), msg);
-        if (!welcome) panel.append(renderPrompt("dialog"));
-      } else if (which === "voice") {
-        const sysOn = systemOn();
-        panel.append(sub("Pour t'écouter", sysOn ? "tes réunions" : "dictée, Dialogue, Assistant et réunions"), renderUse("transcription"));
-        if (!welcome) panel.append(renderMeetingLang());
-        panel.append(sub("Pour te parler", "text-to-speech"), renderUse("tts"));
-        if (!welcome) {
-          const hear = el("button", { type: "button", className: "pill-btn", textContent: "Écouter la voix" });
-          hear.addEventListener("click", () => { if (typeof window.speak === "function") window.speak("Salut ! C'est Nemos. Je suis là si tu as besoin de moi.", true); });
-          panel.append(el("div", { className: "row" }, hear));
-        }
-        panel.append(msg);
+      if (which !== "live" || ai.has.live) panel.append(renderUse(which));
+      panel.append(msg);
+      if (which === "transcription") {
         const dict = renderDictation();
         if (dict) panel.append(dict);
-        if (!welcome) panel.append(renderPrompt("dictation"));
-      } else {
-        if (ai.has.live) panel.append(renderUse("live"), msg);
-        if (!welcome) panel.append(renderLiveFor());
+      } else if (which === "tts" && !welcome) {
+        const hear = el("button", { type: "button", className: "pill-btn", textContent: "Écouter la voix" });
+        hear.addEventListener("click", () => { if (typeof window.speak === "function") window.speak("Salut ! C'est Nemos. Je suis là si tu as besoin de moi.", true); });
+        panel.append(el("div", { className: "row" }, hear));
       }
       return panel;
     }
-    const sub = (title, what) => el("h4", { className: "ai-sub" }, el("span", { textContent: title }), " ", el("span", { className: "ai-sub-what" }, "· ", el("span", { textContent: what })));
 
     // ---------- one ordered list ----------
     // Whether a provider of the menu can serve this use ("all": the providers' page)
     function serves(id, use) {
       if (use === "all") return true;
-      if (id === "whisper") return use === "transcription";
+      if (id === "whisper") return use === "transcription" || use === "live";
       const p = providerOf(id);
       if (p.usages && p.usages.length) return p.usages.includes(USAGE[use]);
       return use === "chat" ? true : use === "transcription" ? LISTENERS.includes(id) : false;
@@ -491,7 +476,8 @@
       if (none) {
         wrap.append(el("p", { className: "ai-empty" }, el("b", { textContent: use === "live" ? "Aucun modèle disponible pour le live" : "Aucun modèle disponible" }),
           el("span", { textContent: use === "live" && addedIds().length ? "Tes fournisseurs actuels n'en proposent pas. Installe un fournisseur pour en choisir un." : "Installe un fournisseur pour en choisir un." })));
-        if (adding && adding.use === use) wrap.append(renderAddForm());
+        if (!welcome) wrap.append(addAiButton());
+        else if (adding && adding.use === use) wrap.append(renderAddForm());
         else wrap.append(renderMenu(use));
         return wrap;
       }
@@ -512,9 +498,10 @@
         links.append(add);
       }
       links.append(el("span", { className: "ai-saved ok-msg", dataset: { use } }));
-      if (menuIds(use).length && !(adding && adding.use === use)) {
+      if (!welcome) links.append(addAiButton());
+      else if (menuIds(use).length && !(adding && adding.use === use)) {
         const open = openMenu === use;
-        const btn = el("button", { type: "button", className: "ai-btn-out", textContent: open ? "Fermer la liste" : "Installer un fournisseur supplémentaire", "aria-expanded": String(open), dataset: { focus: "install-" + use } });
+        const btn = el("button", { type: "button", className: "ai-btn-out", textContent: open ? "Fermer la liste" : "Ajouter une IA", "aria-expanded": String(open), dataset: { focus: "install-" + use } });
         btn.addEventListener("click", () => { openMenu = open ? "" : use; render(); });
         links.append(btn);
       }
@@ -524,6 +511,14 @@
       const paidBy = [...new Set(ai.compatible[use].filter((c) => c.paid).map((c) => c.provider))];
       if (paidBy.length && !welcome) wrap.append(renderPaidNote(paidBy));
       return wrap;
+    }
+    function addAiButton() {
+      const btn = el("button", { type: "button", className: "ai-btn-out", textContent: "Ajouter une IA", dataset: { focus: "add-ai" } });
+      btn.addEventListener("click", () => {
+        if (window.openSetup) window.openSetup("", "fournisseurs");
+        document.dispatchEvent(new Event("nemos:add-ai"));
+      });
+      return btn;
     }
     // Before the text-to-speech lists (#625), Nemos speaks with the voices of the computer only
     function renderSystemVoice() {
@@ -663,11 +658,11 @@
       if (typeof ai.dictationSystem !== "boolean") return null;
       const s = sysInfo(), on = systemOn();
       const title = s.os === "macos" ? "Dicter avec l'outil de macOS" : s.os === "linux" ? "Dicter avec l'outil de l'ordinateur" : "Dicter avec l'outil de Windows";
-      const text = s.os === "linux" ? "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles « Pour t'écouter »."
+      const text = s.os === "linux" ? "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste."
         : s.languageMissing ? (s.os === "macos" ? "La reconnaissance vocale de macOS ne connaît pas cette langue." : "La reconnaissance vocale de Windows n'est pas installée pour cette langue.")
-        : on ? (s.os === "macos" ? "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles « Pour t'écouter »."
-          : "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles « Pour t'écouter ».")
-        : "La dictée, le Dialogue et l'Assistant utilisent les modèles « Pour t'écouter », comme les réunions.";
+        : on ? (s.os === "macos" ? "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste."
+          : "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.")
+        : "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.";
       const more = [];
       if (s.languageMissing && s.os === "windows") more.push(el("p", { className: "ai-warnbox" }, el("span", { textContent: "Ajoute-la dans Paramètres Windows › Heure et langue › Langue et région, puis dans les options de la langue." }), " ",
         el("a", { href: "ms-settings:regionlanguage", textContent: "Ouvrir les paramètres" })));
@@ -681,75 +676,10 @@
       return el("div", { className: "ai-sys" }, switchRow(title, text, sw, ...more));
     }
 
-    // ---------- Live (#625) ----------
-    function renderLiveFor() {
-      const wrap = el("div");
-      if (ai.liveFor) {
-        const set = async (k, v) => {
-          const next = { ...ai.liveFor, [k]: v };
-          // the engine of #625 takes it with the lists; an older one in its settings
-          const r = ai.current ? await api("PUT", "/api/ai/chains", { liveFor: next }) : await api("PUT", "/api/settings", { liveFor: next });
-          if (r.error) say(r.error); else { ai.liveFor = next; render(); }
-        };
-        wrap.append(el("h4", { className: "ai-sub", textContent: "Utiliser le live pour" }),
-          switchRow("Mes réunions", ai.liveFor.meetings ? "Le texte apparaît pendant que les gens parlent." : "Le texte arrive par morceaux, avec les modèles de Voix.", switchEl(ai.liveFor.meetings, "Live pour mes réunions", false, (v) => set("meetings", v))),
-          switchRow("L'Assistant", ai.liveFor.assistant ? "Tes paroles s'écrivent pendant que tu parles à l'Assistant." : "Ta question est écrite quand tu as fini de parler, avec les modèles de Voix.", switchEl(ai.liveFor.assistant, "Live pour l'Assistant", false, (v) => set("assistant", v))));
-        return wrap;
-      }
-      // before #625: the meeting's live text, only when Gemini heads the meeting list (#159)
-      const head = ai.chains.transcription[0];
-      const can = !!(head && head.provider === "gemini" && head.ready);
-      const on = can && trMode === "live";
-      const sw = switchEl(on, "Live pour mes réunions", !can, async (v) => {
-        const r = await api("POST", "/api/meeting/transcription-mode", { mode: v ? "live" : "chunks" });
-        if (r.error) return say(r.error);
-        trMode = r.mode === "live" ? "live" : "chunks";
-        render();
-      });
-      wrap.append(switchRow("Mes réunions", can ? "En direct : le texte apparaît pendant que les gens parlent (Gemini Live, inclus dans l'offre gratuite de ta clé). Les morceaux restent enregistrés et transcrits : ils remplacent ce texte au fil de la réunion. Si le direct coupe, Nemos revient aux morceaux." : "Le live demande Gemini en tête de la liste « Pour t'écouter », dans l'onglet Voix.", sw), msg);
-      return wrap;
-    }
-
-    // #412: the language spoken in meetings, apart from Nemos's own (the summary stays in Nemos's language)
-    function renderMeetingLang() {
-      const wrap = el("div", { className: "ai-field" });
-      const select = el("select", { id: "ai-meeting-lang", dataset: { focus: "meeting-lang" } });
-      select.append(el("option", { value: "auto", textContent: "Détection automatique (recommandé)" }));
-      // the language names as written in the interface's own list, in their language
-      for (const o of document.querySelectorAll("#set-language option")) select.append(el("option", { value: o.value, textContent: o.textContent, dataset: { noi18n: "" } }));
-      select.value = meetingLang;
-      select.addEventListener("change", async () => {
-        const r = await api("PUT", "/api/settings", { meetingLanguage: select.value });
-        if (r.error) return say(r.error);
-        meetingLang = r.meetingLanguage || "auto";
-        flash("transcription");
-      });
-      wrap.append(el("label", { htmlFor: "ai-meeting-lang", textContent: "Langue parlée en réunion" }), select,
-        el("p", { className: "muted small", textContent: "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Nemos." }));
-      return wrap;
-    }
-
-    // ---------- prompts (#158), next to their list ----------
-    // The textareas keep their draft in `pr`, so a re-render (render() rebuilds the whole box) does not lose typing.
-    let pr = null, prLoading = false;
-    async function loadPrompts() {
-      prLoading = true;
-      pr = await loadPromptState(["dictation", "dialog"]);
-      prLoading = false;
-      render();
-    }
-    function renderPrompt(key) {
-      const holder = el("div", { className: "ai-prompt" });
-      if (!pr) { if (!prLoading) loadPrompts(); return holder; }
-      if (pr.error) { holder.append(el("p", { className: "warn", textContent: pr.error })); return holder; }
-      holder.append(promptBlock(PROMPTS.find((p) => p.key === key), pr, promptSaver(pr)));
-      return holder;
-    }
-
     // ---------- installing a provider ----------
     // The menu of providers, in three groups (#565): only those that serve this use.
     function renderMenu(use) {
-      const menu = el("div", { className: "ai-menu inline", role: "group", "aria-label": "Installer un fournisseur supplémentaire" });
+      const menu = el("div", { className: "ai-menu inline", role: "group", "aria-label": "Ajouter une IA" });
       const ids = menuIds(use);
       for (const g of AiSetup.MENU_GROUPS) {
         const items = ids.filter((id) => g.ids.includes(id));
@@ -911,6 +841,8 @@
         if (machine && x.minRamGb && x.minRamGb <= machine.ramGb && (!best.minRamGb || x.minRamGb >= best.minRamGb)) best = x;
       }
       if (local.models.some((x) => x.id === local.recommended)) best = local.models.find((x) => x.id === local.recommended);
+      // live text is read again every second: the lightest model keeps up on any computer
+      if (adding && adding.use === "live") best = local.models.reduce((a, b) => ((b.sizeMb || 0) < (a.sizeMb || 0) ? b : a));
       sel.value = wantModel && local.models.some((x) => x.id === wantModel) ? wantModel : local.model || (best && best.id);
       const installing = local.progress != null && !local.installed && !local.error;
       const go = el("button", { type: "button", className: "pill-btn primary", textContent: "Télécharger", disabled: installing });
@@ -918,7 +850,7 @@
       const note = el("p", { className: "muted small" });
       if (local.error) { note.className = "warn small"; note.textContent = local.error; }
       else if (installing) note.textContent = local.progress.step === "program" ? "Téléchargement du programme… tu peux continuer pendant ce temps." : "Téléchargement en cours… tu peux continuer pendant ce temps.";
-      else note.textContent = "Le modèle conseillé pour ton ordinateur est déjà choisi.";
+      else note.textContent = adding && adding.use === "live" ? "Le modèle le plus léger est déjà choisi : le texte suit mieux ta voix." : "Le modèle conseillé pour ton ordinateur est déjà choisi.";
       go.addEventListener("click", () => installLocal(body, sel.value));
       body.append(el("div", { className: "row" }, sel, go), meter, note);
       if (wantModel) { sel.scrollIntoView({ block: "center" }); sel.focus(); wantModel = ""; }
@@ -954,7 +886,7 @@
     // ---------- Fournisseurs d'IA: one card per account (#625) ----------
     function renderProviders() {
       const wrap = el("div");
-      wrap.append(el("p", { className: "muted", textContent: "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles." }));
+      wrap.append(el("p", { className: "muted", textContent: "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles." }));
       const list = el("div", { className: "ai-cards" });
       const sys = systemCard();
       if (sys) list.append(sys);
@@ -977,7 +909,7 @@
       }
       if (!(adding && adding.use === "all") && menuIds("all").length) {
         const open = openMenu === "all";
-        const btn = el("button", { type: "button", className: "ai-btn-out", textContent: open ? "Fermer la liste" : "Installer un fournisseur supplémentaire", "aria-expanded": String(open), dataset: { focus: "install-all" } });
+        const btn = el("button", { type: "button", className: "ai-btn-out", textContent: open ? "Fermer la liste" : "Ajouter une IA", "aria-expanded": String(open), dataset: { focus: "install-all" } });
         btn.addEventListener("click", () => { openMenu = open ? "" : "all"; render(); });
         links.append(btn);
       }
@@ -1000,7 +932,7 @@
       const url = inst ? inst.baseUrl : "";
       const mine = (e) => e.provider === p.id && (!inst || (e.baseUrl || (p.id === "ollama" ? OLLAMA_URL : "")) === url) && (!account || (e.account || 1) === account);
       const names = [];
-      for (const [u, n] of [["chat", "Conversation"], ["transcription", "Voix"], ["tts", "Voix"], ["dictation", "Voix"], ["live", "Live"]]) {
+      for (const [u, n] of [["chat", "LLM"], ["transcription", "Transcription"], ["tts", "Texte vers parole"], ["dictation", "Transcription"], ["live", "Live"]]) {
         if ((ai.chains[u] || []).some(mine) && !names.includes(n)) names.push(n);
       }
       if (!names.length) return el("span", { className: "ai-card-uses", textContent: "Dans aucune liste pour l'instant" });
@@ -1164,23 +1096,75 @@
       return withInfo(el("div", { className: "ai-card" }, logo(p.id), text), p.id);
     }
 
+    // "Ajouter une IA" of the model lists opens the providers' menu here
+    if (view === "providers") document.addEventListener("nemos:add-ai", () => {
+      openMenu = "all"; adding = null; render();
+      const menu = box.querySelector(".ai-menu");
+      if (menu) menu.scrollIntoView({ block: "nearest" });
+    });
+
     refresh();
     return { refresh, stop: () => clearTimeout(localTimer), pickLocalModel, setView: (v) => { view = v; openMenu = ""; adding = null; render(); } };
   }
 
-  // An app's settings, opened from its home card (#625): its prompt only, the models follow the general lists.
+  // What one app does differently with the general lists, shown in its own settings: live text, meeting language.
+  async function mountAppExtras(root, appId) {
+    const r = await api("GET", "/api/ai");
+    if (r.error || !r.providers) return root.append(el("p", { className: "warn", textContent: r.error || NO_SERVER }));
+    const ai = normalize(r);
+    const msg = el("p", { className: "ai-msg warn" });
+    const box = el("div", { className: "ai-flow" });
+    if (appId === "reunion") {
+      const cur = await api("GET", "/api/meeting/current");
+      const select = el("select", { id: "ai-meeting-lang" });
+      select.append(el("option", { value: "auto", textContent: "Détection automatique (recommandé)" }));
+      // the language names as written in the interface's own list, in their language
+      for (const o of document.querySelectorAll("#set-language option")) select.append(el("option", { value: o.value, textContent: o.textContent, dataset: { noi18n: "" } }));
+      select.value = (!cur.error && cur.meetingLanguage) || "auto";
+      const saved = el("span", { className: "ok-msg", "aria-live": "polite" });
+      select.addEventListener("change", async () => {
+        const x = await api("PUT", "/api/settings", { meetingLanguage: select.value });
+        saved.textContent = x.error ? "" : "✓ Enregistré.";
+        msg.textContent = x.error || "";
+      });
+      box.append(el("div", { className: "ai-field" }, el("label", { htmlFor: "ai-meeting-lang", textContent: "Langue parlée en réunion" }), select, saved,
+        el("p", { className: "muted small", textContent: "Automatique : la langue parlée est reconnue à chaque morceau, et celle qui domine la réunion sert pour les passages faibles ou bruités. Choisis une langue seulement si la détection se trompe. Le compte rendu reste dans la langue de Nemos." })));
+    }
+    const key = appId === "reunion" ? "meetings" : "assistant";
+    if (ai.liveFor) {
+      const holder = el("div");
+      const draw = () => {
+        const on = ai.liveFor[key];
+        const label = key === "meetings" ? "Live pour mes réunions" : "Live pour l'Assistant";
+        const text = key === "meetings" ? (on ? "Le texte apparaît pendant que les gens parlent." : "Le texte arrive par morceaux, avec les modèles de transcription.")
+          : on ? "Tes paroles s'écrivent pendant que tu parles à l'Assistant." : "Ta question est écrite quand tu as fini de parler, avec les modèles de transcription.";
+        holder.replaceChildren(switchRow(label, text, switchEl(on, label, false, async (v) => {
+          const next = { ...ai.liveFor, [key]: v };
+          const x = await api("PUT", "/api/ai/chains", { liveFor: next });
+          if (x.error) { msg.textContent = x.error; return; }
+          msg.textContent = "";
+          ai.liveFor = next;
+          draw();
+        })));
+      };
+      draw();
+      box.append(holder);
+    }
+    box.append(msg);
+    root.append(box);
+  }
+
+  // An app's settings: its prompt, the models follow the general lists.
   async function mountAppPrompts(root, appId) {
     root.replaceChildren();
     const promptKey = APP_PROMPT[appId] || "";
-    const go = el("button", { type: "button", className: "link-btn", textContent: "Choix des modèles" });
+    const go = el("button", { type: "button", className: "link-btn", textContent: "Usage des modèles" });
     go.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "ia"); });
     root.append(el("p", { className: "muted small" }, el("span", { textContent: "Cette app suit les modèles choisis dans Réglages >" }), " ", go, "."));
     const holder = el("section", { className: "app-model-list" }, el("h3", { textContent: "Consigne" }));
     if (appId === "reunion") {
       // the meeting summary follows the templates (Settings > Modèles de synthèse), one per kind of meeting
-      const open = el("button", { type: "button", className: "pill-btn", textContent: "Ouvrir les modèles de synthèse" });
-      open.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
-      holder.append(el("p", { className: "muted", textContent: "Les notes améliorées suivent tes modèles de synthèse." }), el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Nemos du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." })), open);
+      holder.append(el("p", { className: "muted", textContent: "Les notes améliorées suivent tes modèles de synthèse." }), el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Nemos du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." })));
       root.append(holder);
       // #363: the transcript clean-up, its editable instruction and its on/off switch
       const state = await loadPromptState(["meeting"], appId);
@@ -1196,5 +1180,5 @@
     root.append(holder);
   }
 
-  window.ChainUi = { mount, mountAppPrompts, normalize, capsHead, USE_CAPS };
+  window.ChainUi = { mount, mountAppPrompts, mountAppExtras, normalize, capsHead, USE_CAPS };
 })();

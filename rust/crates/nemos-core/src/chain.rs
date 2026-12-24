@@ -120,7 +120,7 @@ pub fn compatible(usage: &str, provider_id: &str) -> bool {
     match usage {
         "chat" => providers::get(provider_id).is_some(),
         "tts" => matches!(provider_id, "system" | "gemini" | "mistral" | "custom"),
-        "live" => matches!(provider_id, "gemini" | "openai" | "mistral"),
+        "live" => matches!(provider_id, "gemini" | "openai" | "mistral" | "local"),
         _ => {
             if matches!(provider_id, "windows" | "apple") {
                 return usage == "dictation" && system_dictation() == Some(provider_id);
@@ -606,9 +606,17 @@ pub fn lists_of(settings: &Value, has_gemini: bool) -> Value {
         .and_then(Value::as_object)
         .unwrap_or(&empty);
     let mut out = Map::new();
-    let list_of = |usage: &str, fallback: &dyn Fn() -> Vec<Value>| match saved.get(usage) {
-        Some(Value::Array(items)) => normalize_list(usage, Some(&Value::Array(items.clone()))),
-        _ => fallback(),
+    let list_of = |usage: &str, fallback: &dyn Fn() -> Vec<Value>| {
+        let mut list = match saved.get(usage) {
+            Some(Value::Array(items)) => normalize_list(usage, Some(&Value::Array(items.clone()))),
+            _ => fallback(),
+        };
+        // Gemini heads a list never saved: without its key, it leaves as soon as another model is there (#723)
+        let other = |i: &Value| string(i.get("provider")) != "gemini";
+        if !has_gemini && list.iter().any(other) {
+            list.retain(other);
+        }
+        list
     };
     let transcription = list_of("transcription", &|| migrate("transcription", settings));
     // the conversation list was kept under "dialogue" before #625
@@ -941,12 +949,12 @@ pub fn state(settings: &Value, keys: &HashMap<String, String>) -> Value {
     })
 }
 
-fn url_re() -> regex::Regex {
-    regex::Regex::new(r#"(?i)^https?://[^\s"'<>]{3,300}$"#).unwrap()
+fn url_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r#"(?i)^https?://[^\s"'<>]{3,300}$"#).unwrap()
 }
 
-fn key_re() -> regex::Regex {
-    regex::Regex::new(r"^[\x21-\x7e]{8,400}$").unwrap()
+fn key_re() -> &'static regex::Regex {
+    crate::regex_once::optional_regex(r"^[\x21-\x7e]{8,400}$").unwrap()
 }
 
 /// Saves the keys the page sent; `Some(error)` when one is refused (server.js `saveKeys`).
@@ -1786,6 +1794,17 @@ mod old_tests {
         let mut names: Vec<_> = lists.as_object().unwrap().keys().collect();
         names.sort();
         assert_eq!(names, ["chat", "dictation", "live", "transcription", "tts"]);
+    }
+
+    #[test]
+    fn gemini_without_a_key_leaves_a_list_that_has_another_model() {
+        let gemini = json!({ "provider": "gemini", "model": "gemini-flash-latest" });
+        let claude = json!({ "provider": "claude-sub", "model": "opus" });
+        let st = json!({ "chains": { "chat": [gemini, claude], "transcription": [gemini] } });
+        let lists = lists_of(&st, false);
+        assert_eq!(lists["chat"], json!([claude]));
+        assert_eq!(lists["transcription"], json!([gemini]));
+        assert_eq!(lists_of(&st, true)["chat"], json!([gemini, claude]));
     }
 
     #[test]

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Nemos</title>
+  <!-- The small window the desktop host shows when a call starts or ends (rust/crates/nemos-tauri/src/calls.rs, #642) -->
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    html, body { height: 100%; margin: 0; user-select: none; }
+    body { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 12px 14px; box-sizing: border-box; background: var(--fond-surface); }
+    .head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    #title { font-weight: 600; }
+    #app { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row { display: flex; gap: 8px; justify-content: flex-end; }
+    #msg { margin: 0; font-size: 12px; color: var(--muted); }
+    #msg:empty { display: none; }
+  </style>
+</head>
+<body>
+  <div class="head"><span id="title"></span><span id="app" data-noi18n></span></div>
+  <p id="msg" role="status"></p>
+  <div class="row">
+    <button type="button" id="no" class="pill-btn"></button>
+    <button type="button" id="yes" class="pill-btn primary"></button>
+  </div>
+  <script src="/i18n.js"></script>
+  <script src="/platform.js"></script>
+  <script src="/call.js"></script>
+</body>
+</html>

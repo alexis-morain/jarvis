@@ -246,7 +246,7 @@ pub fn check_folder(raw: &str) -> Value {
 }
 
 fn cmd_meta_re() -> &'static Regex {
-    crate::regex_once::optional_regex(r#"([()\][%!^"`<>&|;, *?])"#).unwrap()
+    crate::regex_once::optional_regex(r#"([()\]\[%!^"`<>&|;, *?])"#).unwrap()
 }
 
 /// One argument for a cmd.exe line, quoted the way the C runtime reads it, then every cmd character
@@ -837,6 +837,23 @@ pub fn normalize_sessions(raw: Option<&Value>) -> Vec<Value> {
         entry.insert("state".to_owned(), Value::String(state.to_owned()));
         entry.insert("createdAt".to_owned(), json!(created));
         entry.insert("updatedAt".to_owned(), json!(updated));
+        // the files as they were at the last request, and as they were before an undo (code_git.rs)
+        for key in ["turn", "redo"] {
+            let tree = string(obj.get(key));
+            if crate::code_git::valid_tree(&tree) {
+                entry.insert(key.to_owned(), json!(tree));
+            }
+        }
+        if obj.get("readOnly") == Some(&Value::Bool(true)) {
+            entry.insert("readOnly".to_owned(), json!(true));
+        }
+        // the copy of the repository made for this session, and its branch
+        let worktree = string(obj.get("worktree"));
+        if !worktree.is_empty() && worktree.chars().count() <= 500 && !has_control(&worktree) {
+            entry.insert("worktree".to_owned(), json!(worktree));
+            let branch = truncate_chars(&string(obj.get("branch")), 120);
+            entry.insert("branch".to_owned(), json!(branch));
+        }
         out.push(entry);
     }
     out.into_iter().map(Value::Object).collect()
@@ -931,6 +948,24 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    /// An npm shim (`codex.cmd`) goes through cmd.exe: its line must be built, not panic.
+    #[test]
+    fn a_cmd_shim_gets_an_escaped_line() {
+        let dir = std::env::temp_dir().join(format!("nemos-shim-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let shim = dir.join("outil.cmd");
+        std::fs::write(&shim, "@echo off").unwrap();
+        let spec = spawn_spec(
+            &shim.to_string_lossy(),
+            &["a&b [c]".to_owned()],
+            "win32",
+            &HashMap::new(),
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        let line = spec.expect("a line for cmd.exe").args.pop().unwrap();
+        assert!(line.contains("a^^^&b^^^ ^^^[c^^^]"), "{line}");
     }
 
     #[test]

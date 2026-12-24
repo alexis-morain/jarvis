@@ -55,6 +55,6 @@
   window.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !target || target.hidden || e.defaultPrevented) return;
     const x = target.querySelector(".modal-x");
-    if (x) x.click();
+    if (x && !x.hidden) x.click();   // no × shown: the window has to be finished (first launch)
   });
 })();

@@ -1,235 +1,27 @@
 // Relies on globals from app.js: $, agendaData, agendaDay, tFmt, bannerEvent, listenMode, toggleHandsFree.
 
-const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-function mdInline(s) {
-  const codes = [];
-  let t = escHtml(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
-  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-  t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  t = t.replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
-  t = t.replace(/(^|[^\w])_([^_\s][^_]*?)_(?![\w])/g, "$1<em>$2</em>");
-  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => "<code>" + codes[i] + "</code>");
-}
-
-function mdToHtml(md) {
-  const lines = String(md || "").replace(/\r/g, "").split("\n");
-  let html = "";
-  const stack = [];
-  const closeAll = () => { while (stack.length) html += "</li></" + stack.pop().type + ">"; };
-  for (const line of lines) {
-    const m = line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
-    if (m) {
-      const top0 = stack[stack.length - 1];
-      const indent = Math.min(Math.floor(m[1].replace(/\t/g, "  ").length / 2), top0 ? top0.indent + 1 : 0);
-      const type = /\d/.test(m[2]) ? "ol" : "ul";
-      while (stack.length && stack[stack.length - 1].indent > indent) html += "</li></" + stack.pop().type + ">";
-      let top = stack[stack.length - 1];
-      if (top && top.indent === indent && top.type !== type) { html += "</li></" + stack.pop().type + ">"; top = stack[stack.length - 1]; }
-      if (top && top.indent === indent) html += "</li><li>";
-      else { html += "<" + type + "><li>"; stack.push({ type, indent }); }
-      html += mdInline(m[3]) || "<br>";
-      continue;
-    }
-    closeAll();
-    let h;
-    if ((h = line.match(/^(#{1,3})\s+(.*)$/))) html += `<h${h[1].length}>${mdInline(h[2]) || "<br>"}</h${h[1].length}>`;
-    else if ((h = line.match(/^>\s?(.*)$/))) html += `<blockquote>${mdInline(h[1]) || "<br>"}</blockquote>`;
-    else html += `<p>${mdInline(line) || "<br>"}</p>`;
-  }
-  closeAll();
-  return html;
-}
-
-const BLOCK_TAGS = /^(P|DIV|H[1-6]|UL|OL|LI|BLOCKQUOTE)$/;
-
-function htmlToMd(root) {
-  const out = [];
-  const wrap = (inner, mark) => {
-    const m = inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
-    return m[2] ? m[1] + mark + m[2] + mark + m[3] : inner;
-  };
-  const inline = (node) => {
-    let s = "";
-    for (const n of node.childNodes) {
-      if (n.nodeType === 3) { s += n.nodeValue; continue; }
-      if (n.nodeType !== 1) continue;
-      const tag = n.tagName;
-      if (tag === "BR") s += "\n";
-      else if (tag === "STRONG" || tag === "B") s += wrap(inline(n), "**");
-      else if (tag === "EM" || tag === "I") s += wrap(inline(n), "*");
-      else if (tag === "CODE") s += n.textContent.trim() ? "`" + n.textContent + "`" : "";
-      else if (tag === "A") {
-        const href = n.getAttribute("href") || "";
-        s += /^https?:\/\//.test(href) ? `[${inline(n)}](${href})` : inline(n);
-      } else if (tag === "UL" || tag === "OL") { }
-      else s += inline(n);
-    }
-    return s;
-  };
-  const clean = (s) => s.replace(/[ ]/g, " ").replace(/​/g, "").replace(/\n+$/, "");
-  const lines = (s) => clean(s).split("\n");
-  const list = (el, depth) => {
-    let i = 1;
-    for (const c of el.children) {
-      if (c.tagName === "LI") {
-        const own = document.createElement("div");
-        for (const n of c.childNodes) if (!(n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName))) own.appendChild(n.cloneNode(true));
-        const mark = el.tagName === "OL" ? i++ + ". " : "- ";
-        out.push("  ".repeat(depth) + mark + clean(inline(own)).replace(/\n/g, " "));
-        for (const sub of c.children) if (/^(UL|OL)$/.test(sub.tagName)) list(sub, depth + 1);
-      } else if (/^(UL|OL)$/.test(c.tagName)) list(c, depth + 1);
-    }
-  };
-  const block = (el) => {
-    let run = null;
-    const flush = () => { if (run) { const t = clean(inline(run)); if (t.trim()) out.push(...lines(t)); run = null; } };
-    for (const n of el.childNodes) {
-      if (n.nodeType === 3 || (n.nodeType === 1 && !BLOCK_TAGS.test(n.tagName) && n.tagName !== "BR")) {
-        (run = run || document.createElement("div")).appendChild(n.cloneNode(true));
-        continue;
-      }
-      if (n.nodeType !== 1) continue;
-      flush();
-      const tag = n.tagName;
-      if (/^H[1-6]$/.test(tag)) out.push("#".repeat(Math.min(3, +tag[1])) + " " + clean(inline(n)).replace(/\n/g, " "));
-      else if (tag === "UL" || tag === "OL") list(n, 0);
-      else if (tag === "BLOCKQUOTE") {
-        const start = out.length;
-        if ([...n.children].some((c) => BLOCK_TAGS.test(c.tagName))) block(n); else out.push(...lines(inline(n)));
-        for (let k = start; k < out.length; k++) out[k] = "> " + out[k];
-      } else if (tag === "BR") out.push("");
-      else if ([...n.children].some((c) => BLOCK_TAGS.test(c.tagName))) block(n);
-      else out.push(...lines(inline(n)));
-    }
-    flush();
-  };
-  block(root);
-  return out.join("\n").replace(/\s+$/, "");
-}
-
 const editor = $("note-editor");
-document.execCommand("defaultParagraphSeparator", false, "p");
-
-function caretBlock() {
-  const sel = getSelection();
-  if (!sel.rangeCount || !editor.contains(sel.focusNode)) return null;
-  let n = sel.focusNode;
-  while (n && n !== editor) {
-    if (n.nodeType === 1 && BLOCK_TAGS.test(n.tagName) && n.tagName !== "UL" && n.tagName !== "OL") return n;
-    n = n.parentNode;
-  }
-  return null;
-}
-function textBeforeCaret(block) {
-  const sel = getSelection();
-  const r = document.createRange();
-  r.setStart(block, 0);
-  r.setEnd(sel.focusNode, sel.focusOffset);
-  return { text: r.toString().replace(/ /g, " "), range: r };
-}
-
-function blockShortcut() {
-  const b = caretBlock();
-  if (!b || b.tagName === "LI" || /^H\d$/.test(b.tagName)) return;
-  const { text, range } = textBeforeCaret(b);
-  const cmds = { "# ": ["formatBlock", "h1"], "## ": ["formatBlock", "h2"], "### ": ["formatBlock", "h3"],
-    "- ": ["insertUnorderedList"], "* ": ["insertUnorderedList"], "1. ": ["insertOrderedList"], "> ": ["formatBlock", "blockquote"] };
-  const c = cmds[text];
-  if (!c) return;
-  const sel = getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
-  document.execCommand("delete");
-  document.execCommand(c[0], false, c[1]);
-}
-
-function inlineShortcut() {
-  const sel = getSelection();
-  const tn = sel.focusNode;
-  if (!tn || tn.nodeType !== 3 || !editor.contains(tn)) return;
-  const before = tn.nodeValue.slice(0, sel.focusOffset);
-  const rules = [
-    [/\*\*([^*\n]+)\*\*$/, "strong", 0],
-    [/(^|[^*])\*([^*\s][^*\n]*)\*$/, "em", 1],
-    [/(^|[^\w])_([^_\s][^_\n]*)_$/, "em", 1],
-    [/`([^`\n]+)`$/, "code", 0],
-  ];
-  for (const [re, tag, pre] of rules) {
-    const m = before.match(re);
-    if (!m) continue;
-    const inner = pre ? m[2] : m[1];
-    if (!inner.trim()) return;
-    const start = m.index + (pre ? m[1].length : 0);
-    const r = document.createRange();
-    r.setStart(tn, start);
-    r.setEnd(tn, sel.focusOffset);
-    sel.removeAllRanges();
-    sel.addRange(r);
-    document.execCommand("insertHTML", false, `<${tag}>${escHtml(inner)}</${tag}>` + (tag === "code" ? "​" : ""));
-    if (tag === "strong" && document.queryCommandState("bold")) document.execCommand("bold");
-    if (tag === "em" && document.queryCommandState("italic")) document.execCommand("italic");
-    return;
-  }
-}
-
-function refreshPlaceholder() {
-  editor.classList.toggle("is-empty", !editor.textContent.trim() && !editor.querySelector("li,h1,h2,h3,blockquote"));
-}
-
-editor.addEventListener("input", (e) => {
-  if (e.inputType === "insertText" && e.data === " ") blockShortcut();
-  else if (e.inputType === "insertText" && /[*_`]/.test(e.data || "")) inlineShortcut();
-  if (!editor.firstElementChild) editor.innerHTML = "<p><br></p>";
-  refreshPlaceholder();
-  scheduleSave();
-});
-
-editor.addEventListener("keydown", (e) => {
-  const b = caretBlock();
-  if (e.key === "Tab" && b && b.tagName === "LI") {
-    e.preventDefault();
-    document.execCommand(e.shiftKey ? "outdent" : "indent");
-    return;
-  }
-  if (!b || !getSelection().isCollapsed) return;
-  const special = /^H\d$/.test(b.tagName) || b.tagName === "BLOCKQUOTE";
-  if (e.key === "Backspace" && special && textBeforeCaret(b).text === "") {
-    e.preventDefault();
-    document.execCommand("formatBlock", false, "p");
-  }
-  if (e.key === "Enter" && !e.shiftKey && b.tagName === "BLOCKQUOTE" && !b.textContent.trim()) {
-    e.preventDefault();
-    document.execCommand("formatBlock", false, "p");
-  }
-});
-
-editor.addEventListener("paste", (e) => {
-  e.preventDefault();
-  const t = e.clipboardData.getData("text/plain");
-  if (!t) return;
-  if (/\n/.test(t) || /^(#{1,3} |[-*] |\d+\. |> )/.test(t)) document.execCommand("insertHTML", false, mdToHtml(t));
-  else document.execCommand("insertText", false, t);
-});
+const { refreshPlaceholder } = wireMarkdown(editor, () => scheduleSave());
 
 let openNote = null;
 let notesCache = [];
 let recState = { active: false };
 window.isMeetingRecording = () => !!(recState.active && (recState.recording || recState.stopping));
 
-// Four views (order #192): "notes" (Réunions tab, meetings, the default), "dialog", "home" (cards of all tabs, #236: no tab lit, never remembered across launches), "code" (App Code, #344).
+// The views: "notes" (Réunions, the one the app opens on), "dialog", "code" (App Code, #344), "focus", and "agents" (an agent's page).
+const PAGES = { notes: "notes", code: "code", focus: "focus", agents: "agents" };
 function showView(v) {
-  const view = v === "notes" || v === "home" || v === "code" ? v : "dialog";
+  const view = PAGES[v] ? v : "dialog", before = document.documentElement.dataset.view;
   const notes = view === "notes";
+  if (before === "dialog" && view !== "dialog" && window.DialogView) window.DialogView.leave();
   document.documentElement.dataset.view = view;
-  $("notes").hidden = !notes;
-  if ($("home")) $("home").hidden = view !== "home";
-  if ($("code")) { $("code").hidden = view !== "code"; if (view === "code" && window.CodeView) window.CodeView.refresh(); }
-  $("view-notes").classList.toggle("on", notes);
-  $("view-dialog").classList.toggle("on", view === "dialog");
-  $("view-code").classList.toggle("on", view === "code");
-  for (const [id, on] of [["view-notes", notes], ["view-dialog", view === "dialog"], ["view-code", view === "code"], ["home-btn", view === "home"]]) { if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
-  if (view !== "home") localStorage.setItem("nemos.view", view);
+  for (const [name, id] of Object.entries(PAGES)) if ($(id)) $(id).hidden = view !== name;
+  for (const [id, name] of [["view-notes", "notes"], ["view-dialog", "dialog"], ["view-code", "code"], ["focus-btn", "focus"]]) {
+    $(id).classList.toggle("on", view === name);
+    if (view === name) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
+  }
+  if (view === "code" && window.CodeView) window.CodeView.refresh();
+  if (view === "focus" && window.FocusView) window.FocusView.refresh();
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Nemos would answer the meeting or the dictation.
   if (view !== "dialog" && listenMode === "handsfree") toggleHandsFree();
@@ -237,22 +29,25 @@ function showView(v) {
 }
 window.showView = showView;
 $("view-dialog").addEventListener("click", () => showView("dialog"));
-$("view-notes").addEventListener("click", () => showView("notes"));
+// the tab of the page you are on brings back its first screen
+$("view-notes").addEventListener("click", () => { if (document.documentElement.dataset.view === "notes" && openNote) showHome(); else showView("notes"); });
 $("view-code").addEventListener("click", () => showView("code"));
+window.openNoteId = () => (openNote ? openNote.id : "");
+window.recordingId = () => (window.isMeetingRecording() ? recState.id : "");
+const panelChanged = () => { if (window.LeftPanel) window.LeftPanel.refresh(); };
 
 const isLive = (e) => { const now = Date.now(); return now >= Date.parse(e.start) - 15 * 60000 && now < Date.parse(e.end); };
 
 async function showHome() {
   await saveNow();
   openNote = null;
-  localStorage.removeItem("nemos.openNote");
   $("note-view").hidden = true;
   window.reportView();
   $("notes-home").hidden = false;
   renderUpcoming();
   try { notesCache = await (await fetch("/api/meetings")).json(); } catch (_) { notesCache = []; }
   renderUpcoming();
-  renderNotesList();
+  panelChanged();
 }
 window.showHome = showHome;
 
@@ -267,7 +62,7 @@ function sectionTitle(box, text) {
   return card;
 }
 
-// Big heading that splits the Réunions home in two: upcoming (agenda), then past ones.
+// The heading of the day after.
 function groupTitle(box, text) {
   const h = document.createElement("h3");
   h.className = "home-group";
@@ -306,67 +101,88 @@ function othersOf(attendees) {
   return (attendees || []).filter((a) => !me.includes(String(a.email || "").toLowerCase())).map((a) => a.name || a.email).filter(Boolean);
 }
 
+// Today's events, then tomorrow's. Without a calendar: a card to link one, or a single line once the user chose to go without.
+const NO_AGENDA = "nemos.noAgenda";
+const openAgendas = () => window.openSetup("", "agenda");
+function linkBtn(text, fn) { const b = document.createElement("button"); b.type = "button"; b.className = "link-btn"; b.textContent = text; b.addEventListener("click", fn); return b; }
+function agendaInvite(box) {
+  if (localStorage.getItem(NO_AGENDA)) {
+    const p = document.createElement("p");
+    p.className = "agenda-none muted";
+    const s = document.createElement("span");
+    s.textContent = "Aucun agenda relié.";
+    p.append(s, " ", linkBtn("Relier mon agenda", openAgendas));
+    box.appendChild(p);
+    return;
+  }
+  const card = document.createElement("div");
+  card.className = "list-card agenda-invite";
+  const h = document.createElement("h3"), p = document.createElement("p"), acts = document.createElement("div"), go = document.createElement("button");
+  h.textContent = "Tes rendez-vous s'affichent ici";
+  p.className = "muted";
+  p.textContent = "Relie ton agenda (Google, Outlook, Yahoo, iCloud, Nextcloud…) : chaque rendez-vous aura un bouton pour préparer sa note ou lancer l'enregistrement. Compte environ deux minutes.";
+  acts.className = "row";
+  go.type = "button"; go.className = "btn-primary"; go.textContent = "Relier mon agenda";
+  go.addEventListener("click", openAgendas);
+  acts.append(go, linkBtn("Continuer sans agenda", () => { localStorage.setItem(NO_AGENDA, "1"); renderUpcoming(); }));
+  card.append(h, p, acts);
+  box.appendChild(card);
+}
+function eventRow(e, now) {
+  const live = isLive(e);
+  const started = now >= Date.parse(e.start);
+  const existing = notesCache.find((n) => n.eventId === e.id);
+  const who = othersOf(e.attendees);
+  const row = homeRow({
+    time: tFmt(e.start), sub: tFmt(e.end), title: e.title, live,
+    tag: live ? (started ? "En cours" : "Bientôt") : "",
+    meta: who.length ? `${who.length} ${tr(who.length > 1 ? "participants" : "participant")}` : "",
+  });
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = live ? "btn-primary small" : "btn-ghost";
+  btn.textContent = existing ? "Ouvrir la note" : live ? "Démarrer" : "Préparer";
+  btn.addEventListener("click", () => openFromEvent(e, live));
+  row.appendChild(btn);
+  return row;
+}
 function renderUpcoming() {
   const box = $("notes-upcoming");
   box.innerHTML = "";
-  if (!agendaData.configured) return;
-  const now = Date.now(), limit = new Date(); limit.setDate(limit.getDate() + 1); limit.setHours(23, 59, 59);
-  const list = agendaData.events.filter((e) => !e.allDay && Date.parse(e.end) > now && Date.parse(e.start) < +limit).slice(0, 6);
-  if (!list.length) return;
-  groupTitle(box, "À venir");
-  const card = document.createElement("div");
-  card.className = "list-card";
-  box.appendChild(card);
-  for (const e of list) {
-    const live = isLive(e);
-    const started = now >= Date.parse(e.start);
-    const existing = notesCache.find((n) => n.eventId === e.id);
-    const who = othersOf(e.attendees);
-    const row = homeRow({
-      time: tFmt(e.start), sub: tFmt(e.end), title: e.title, live,
-      tag: live ? (started ? "En cours" : "Bientôt") : "",
-      meta: agendaDay(e.start) + (who.length ? ` · ${who.length} ${tr(who.length > 1 ? "participants" : "participant")}` : ""),
-    });
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = live ? "btn-primary small" : "btn-ghost";
-    btn.textContent = existing ? "Ouvrir la note" : live ? "Démarrer" : "Préparer";
-    btn.addEventListener("click", () => openFromEvent(e, live));
-    row.appendChild(btn);
-    card.appendChild(row);
+  const today = new Date().toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" });
+  $("notes-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
+  $("notes-agendas").hidden = !agendaData.configured;
+  const newCard = () => { const c = document.createElement("div"); c.className = "list-card"; box.appendChild(c); return c; };
+  // a note being recorded without an event of its own stays one click away
+  const rec = window.isMeetingRecording() && notesCache.find((n) => n.id === recState.id);
+  if (rec && !agendaData.events.some((e) => e.id === rec.eventId)) {
+    const row = homeRow({ time: tFmt(rec.createdAt), title: rec.title || tr("Sans titre"), meta: "", live: true, tag: "Enregistrement" });
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn-primary small"; b.textContent = "Ouvrir la note";
+    b.addEventListener("click", () => openNoteById(rec.id));
+    row.appendChild(b);
+    newCard().appendChild(row);
   }
+  if (!agendaData.configured) { if (agendaData.loaded) agendaInvite(box); return; }
+  const broken = (agendaData.calendars || []).filter((c) => c.error);
+  if (broken.length) {
+    const p = document.createElement("p"), s = document.createElement("span");
+    p.className = "agenda-none warn";
+    s.textContent = "Un de tes agendas est illisible pour l'instant.";
+    p.append(s, " ", linkBtn("Voir mes agendas", openAgendas));
+    box.appendChild(p);
+  }
+  const now = Date.now(), midnight = new Date(); midnight.setHours(24, 0, 0, 0);
+  const limit = new Date(midnight); limit.setDate(limit.getDate() + 1);
+  const list = agendaData.events.filter((e) => !e.allDay && Date.parse(e.end) > now && Date.parse(e.start) < +limit);
+  const first = list.filter((e) => Date.parse(e.start) < +midnight), next = list.filter((e) => Date.parse(e.start) >= +midnight);
+  if (first.length) { const card = newCard(); for (const e of first) card.appendChild(eventRow(e, now)); }
+  else if (!rec) { const p = document.createElement("p"); p.className = "agenda-none muted"; p.textContent = "Plus aucun rendez-vous aujourd'hui."; box.appendChild(p); }
+  if (next.length) { groupTitle(box, "Demain"); const card = newCard(); for (const e of next) card.appendChild(eventRow(e, now)); }
 }
-
-function renderNotesList() {
-  const box = $("notes-list");
-  box.innerHTML = "";
-  if (!notesCache.length) {
-    const card = sectionTitle(box, "Tes notes");
-    card.innerHTML = '<p class="empty home-empty">Aucune note pour l\'instant. Clique sur « Nouvelle note » au début d\'une réunion.</p>';
-    return;
-  }
-  groupTitle(box, "Passées");
-  let lastDay = "", card = null;
-  for (const n of notesCache) {
-    const when = n.eventStart || n.createdAt;
-    const day = agendaDay(when);
-    if (day !== lastDay) { card = sectionTitle(box, day); lastDay = day; }
-    const rec = recState.active && recState.recording && recState.id === n.id;
-    const row = homeRow({
-      time: tFmt(when), title: n.title || tr("Sans titre"), live: rec,
-      tag: rec ? "Enregistrement" : "",
-      // the status is interface text, the preview is the user's: translate only the status (#595)
-      meta: [tr(n.chunks ? "Enregistrée" : "Note"), n.preview].filter(Boolean).join(" · "),
-    });
-    const badge = rec ? null : aiBadge(n);
-    if (badge) row.querySelector(".home-title").appendChild(badge);
-    row.classList.add("clickable");
-    row.tabIndex = 0;
-    row.addEventListener("click", () => openNoteById(n.id));
-    row.addEventListener("keydown", (ev) => { if (ev.key === "Enter") openNoteById(n.id); });
-    card.appendChild(row);
-  }
-}
+window.refreshUpcoming = () => { if (!$("notes-home").hidden) renderUpcoming(); };
+$("notes-agendas").addEventListener("click", openAgendas);
+window.newMeeting = (agentId) => newNote({ agentId }, true);
 
 $("note-new").addEventListener("click", () => newNote({}, true));
 
@@ -419,7 +235,6 @@ function meetingPickerEl() {
 
 function showNote(note) {
   openNote = note;
-  localStorage.setItem("nemos.openNote", note.id);
   askHistory = [];
   const mp = meetingPickerEl();
   if (mp) mp.set(note.agentId);
@@ -447,6 +262,7 @@ function showNote(note) {
   renderAiBadge(note);
   renderRecBar();
   window.reportView();
+  panelChanged();
 }
 
 function renderPeople(note) {
@@ -504,8 +320,7 @@ $("note-title").addEventListener("keydown", (e) => {
     if (r.error) { $("note-saved").textContent = r.error; return; }
     dirty = false;
     openNote = null;
-    localStorage.removeItem("nemos.openNote");
-    showHome();
+      showHome();
   });
 })();
 
@@ -620,8 +435,9 @@ function renderRecBar() {
   const st = recState;
   const anyRec = st.active && (st.recording || st.stopping);
   $("view-notes").classList.toggle("rec", !!anyRec);
-  if (!openNote) { document.documentElement.classList.remove("recording"); return; }
+  if (!openNote) { document.documentElement.classList.remove("recording"); if (window.MeetingConsent) window.MeetingConsent.update("", false); return; }
   const mine = anyRec && st.id === openNote.id;
+  if (window.MeetingConsent) window.MeetingConsent.update(openNote.id, mine && !st.stopping);
   const pill = $("rec-pill");
   pill.classList.toggle("on", !!mine);
   pill.classList.toggle("open", !$("rec-panel").hidden);
@@ -658,6 +474,8 @@ function renderRecBar() {
 }
 
 let lastRecId = null;
+// false until the page has opened the note being recorded at launch (end of this file)
+let followRecordings = false;
 window.onMeetingState = (st) => {
   const wasRec = recState.active && recState.recording;
   recState = st || { active: false };
@@ -666,7 +484,13 @@ window.onMeetingState = (st) => {
     openNote.chunks = openNote.chunks || 1;
     openPanel();
   }
+  // a recording started outside this window (the call offer, #642): show its note
+  if (followRecordings && !wasRec && recState.active && recState.recording && (!openNote || openNote.id !== recState.id)) {
+    showView("notes");
+    openNoteById(recState.id);
+  }
   renderRecBar();
+  if (wasRec !== !!(recState.active && recState.recording)) panelChanged();
   if (wasRec && !(recState.active && recState.recording) && !$("notes-home").hidden && !$("notes").hidden) showHome();
 };
 
@@ -788,9 +612,14 @@ function renderTranscript(jump) {
     bubble.className = "tseg-bubble";
     const head = document.createElement("span");
     head.className = "tseg-head";
-    const who = document.createElement("b");
-    // stored labels stay French in reunion.json; only their display is translated (#595)
-    who.textContent = tr(first.speaker || (me ? "Moi" : "Les autres"));
+    const label = first.speaker || (me ? "Moi" : "Les autres");
+    const who = document.createElement("button");
+    who.type = "button";
+    who.className = "tseg-who";
+    // stored labels stay French in reunion.json; only their display is translated (#595), a chosen name never
+    who.textContent = speakerLabel(label);
+    who.title = tr("Renommer ce locuteur dans toute la note");
+    who.addEventListener("click", (ev) => { ev.stopPropagation(); openSpeakerPop(who, label); });
     head.append(who, " · " + hms(first.at));
     bubble.append(head);
     for (const s of segs) bubble.append(segmentPart(s));
@@ -816,6 +645,92 @@ function renderTranscript(jump) {
   renderTranscriptStatus();
 }
 
+// The name the user gave a speaker (kept in speakerNames, the segments untouched), else its label translated.
+function speakerLabel(label) {
+  const name = window.NoteExport.speakerOf({ speaker: label }, (openNote && openNote.speakerNames) || {});
+  return name !== label ? name : tr(label);
+}
+
+// Click on a speaker's name: rename it everywhere in the note, with the event's guests offered.
+const openSpeakerPop = (() => {
+  const pop = document.createElement("div");
+  pop.className = "spk-pop";
+  pop.hidden = true;
+  pop.setAttribute("role", "dialog");
+  const head = document.createElement("p");
+  head.className = "spk-head";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 80;
+  input.setAttribute("data-noi18n", "");
+  input.setAttribute("aria-label", tr("Nom du locuteur"));
+  const guests = document.createElement("div");
+  guests.className = "spk-guests";
+  guests.setAttribute("data-noi18n", "");
+  const row = document.createElement("div");
+  row.className = "spk-row";
+  const ok = document.createElement("button");
+  ok.type = "button";
+  ok.className = "btn-primary small";
+  ok.textContent = "Renommer";
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "btn-ghost small";
+  const msg = document.createElement("p");
+  msg.className = "spk-msg";
+  msg.setAttribute("role", "status");
+  row.append(ok, back);
+  pop.append(head, input, guests, row, msg);
+  document.body.append(pop);
+  let label = "";
+  const close = () => { pop.hidden = true; };
+  async function save(name) {
+    if (!openNote) return;
+    const r = await fetch(`/api/meeting/${encodeURIComponent(openNote.id)}/speakers`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ speakerNames: { [label]: name } }), signal: AbortSignal.timeout(10000),
+    }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Nemos." }));
+    if (r.error) { msg.textContent = tr(r.error); return; }
+    openNote.speakerNames = r.speakerNames || {};
+    close();
+    renderTranscript(false);
+  }
+  ok.addEventListener("click", () => save(input.value.trim()));
+  back.addEventListener("click", () => save(""));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); save(input.value.trim()); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", () => { if (!pop.hidden) close(); });
+  return (anchor, lab) => {
+    label = lab;
+    const names = (openNote && openNote.speakerNames) || {};
+    head.textContent = tr("Renommer") + " « " + tr(lab) + " »";
+    input.value = names[lab] || "";
+    input.placeholder = tr(lab);
+    back.textContent = tr("Revenir à") + " « " + tr(lab) + " »";
+    back.hidden = !names[lab];
+    msg.textContent = "";
+    guests.innerHTML = "";
+    for (const g of othersOf(openNote && openNote.attendees)) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip spk-guest";
+      b.textContent = g;
+      b.addEventListener("click", () => save(g));
+      guests.append(b);
+    }
+    guests.hidden = !guests.children.length;
+    const r = anchor.getBoundingClientRect();
+    pop.hidden = false;
+    pop.style.top = Math.min(r.bottom + 6, innerHeight - pop.offsetHeight - 8) + "px";
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + "px";
+    input.focus();
+    input.select();
+  };
+})();
+
 // One segment inside a bubble, with its own delete button (two clicks).
 function segmentPart(s) {
   const part = document.createElement("div");
@@ -830,6 +745,7 @@ function segmentPart(s) {
   del.setAttribute("aria-label", "Supprimer ce bloc");
   del.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
   const segIndex = openNote.transcript.indexOf(s);
+  part.dataset.seg = segIndex;
   del.addEventListener("click", (ev) => {
     ev.stopPropagation();
     if (!del.classList.contains("armed")) {
@@ -902,6 +818,7 @@ function renderTranscriptStatus() {
   let t = "";
   if (banner) t = "";
   else if (transcriptError) t = transcriptError;
+  else if (p && openNote.source === "import" && openNote.chunks >= p) t = `Transcription de l'enregistrement : ${openNote.chunks - p} sur ${openNote.chunks} extraits`;
   else if (p) t = `Transcription en cours… (${p} extrait${p > 1 ? "s" : ""} en attente)`;
   else if (rec && recState.live && recState.stream) t = "En direct : le texte apparaît pendant que les gens parlent, puis la transcription le remplace.";
   else if (rec && recState.live) t = "En direct : le texte apparaît quelques secondes après avoir été dit.";
@@ -943,13 +860,47 @@ window.onTranscript = (msg) => {
   renderRecBar();
 };
 
+// A citation of an answer (#645): the note opens on the transcript, at the segment, briefly highlighted.
+window.openCite = async (id, t) => {
+  await saveNow();
+  let note;
+  try {
+    const r = await fetch("/api/meeting/" + encodeURIComponent(id));
+    if (!r.ok) throw new Error();
+    note = await r.json();
+  } catch (_) { alert("Impossible d'ouvrir cette note."); return; }
+  showNote(note);
+  showView("notes");
+  panelClosedByUser = false;
+  openPanel();
+  const part = $("transcript").querySelector(`[data-seg="${window.NoteExport.segmentAt(note, t)}"]`);
+  if (!part) return;
+  requestAnimationFrame(() => {
+    part.scrollIntoView({ block: "center", behavior: window.scrollMotion() });
+    part.classList.add("cited");
+    setTimeout(() => part.classList.remove("cited"), 2500);
+  });
+};
+
+// The Assistant's window leaves the citation clicked there in localStorage. -> true when there was one.
+window.openPendingCite = () => {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem("nemos.openCite") || "null"); localStorage.removeItem("nemos.openCite"); } catch (_) {}
+  if (!c || !c.id) return false;
+  window.openCite(String(c.id), Number(c.t) || 0);
+  return true;
+};
+// without the desktop host, the Assistant is a popup of this browser: no event from the server
+window.addEventListener("storage", (e) => { if (e.key === "nemos.openCiteNow") window.openPendingCite(); });
+
 function renderAnswers() {
   const box = $("note-answers-list");
   box.innerHTML = "";
   for (const m of askHistory) {
     const d = document.createElement("div");
     d.className = "msg " + m.role;
-    if (m.role === "assistant") { d.classList.add("md"); d.innerHTML = mdToHtml(m.text); } else d.textContent = m.text;
+    d.classList.add("md"); d.innerHTML = answerHtml(m.text);
+    if (m.role === "assistant") { window.Cites.link(d, m.cites, window.openCite); }
     box.appendChild(d);
     if (m.cards) box.append(...m.cards);   // what Nemos proposes to keep, with its state
   }
@@ -973,7 +924,7 @@ $("note-ask").addEventListener("submit", async (e) => {
       body: JSON.stringify({ id: openNote.id, history: askHistory.slice(0, -1).map(({ role, text }) => ({ role, text })), agentId: meetingPicker ? meetingPicker.value : "" }),
     })).json();
   } catch (_) { r = { error: "Impossible de joindre le moteur de Nemos." }; }
-  askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse.",
+  askHistory[askHistory.length - 1] = { role: "assistant", text: r.text || r.error || "Pas de réponse.", cites: r.cites,
     cards: window.learnCard ? (r.learn || []).map(window.learnCard) : [] };
   renderAnswers();
   for (const l of r.learned || []) window.notifyLearned(l);
@@ -1008,19 +959,17 @@ window.openMeeting = async (id) => {
   if (st.liveText && st.id) liveText = { id: st.id, ...st.liveText };
   window.onMeetingState(st);
   const recId = st.active && (st.recording || st.stopping) ? st.id : null;
-  const wantNotes = localStorage.getItem("nemos.view") === "notes";
-  const last = localStorage.getItem("nemos.openNote");
-  const id = recId || (wantNotes ? last : null);
-  if (id) {
+  // the app opens on today's events; only a note being recorded comes back by itself
+  if (recId) {
     try {
-      const r = await fetch("/api/meeting/" + encodeURIComponent(id));
+      const r = await fetch("/api/meeting/" + encodeURIComponent(recId));
       if (r.ok) showNote(await r.json());
-      else localStorage.removeItem("nemos.openNote");
     } catch (_) {}
   }
   // Réunions (meetings) opens first at launch (#192), unless the user already switched tab meanwhile;
   // a meeting being recorded always brings it back.
   if (recId || document.documentElement.dataset.view === "notes") showView("notes");
+  followRecordings = true;
 })();
 
 
@@ -1192,18 +1141,19 @@ async function deleteSegment(index, seg) {
 // Copy as HTML too, so formatting survives pasting into Notion.
 const hm = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 function transcriptMd(note) {
-  return (note.transcript || []).map((s) => `**${s.speaker}** (${hm(s.at)}) : ${s.text}`).join("\n\n");
+  return window.NoteExport.transcriptMd(note, hm);
 }
 function copyParts(kind) {
   const n = openNote;
   const notes = kind === "notes" || kind === "all" ? (dirty ? htmlToMd(editor) : String(n.notes || "")).trim() : "";
   const parts = [];
   const enh = String(n.summary || "").replace(/◆\s?/g, "");
-  if ((kind === "summary" || kind === "all") && enh) parts.push(kind === "all" ? "## Notes améliorées\n\n" + enh : enh);
-  if (notes) parts.push(kind === "all" ? "## Mes notes\n\n" + notes : notes);
+  const under = (md) => window.NoteExport.nestHeadings(md, 3);
+  if ((kind === "summary" || kind === "all") && enh) parts.push(kind === "all" ? "## Notes améliorées\n\n" + under(enh) : enh);
+  if (notes) parts.push(kind === "all" ? "## Mes notes\n\n" + under(notes) : notes);
   if ((kind === "transcript" || kind === "all") && (n.transcript || []).length) parts.push(kind === "all" ? "## Transcription\n\n" + transcriptMd(n) : transcriptMd(n));
   let md = parts.join("\n\n");
-  if (kind === "all" && md) md = `# ${n.title || "Sans titre"}\n\n` + md;
+  if (kind === "all" && md) md = `# ${window.NoteExport.mdText(n.title || "Sans titre")}\n\n` + md;
   return md;
 }
 async function copyNote(kind) {
@@ -1211,11 +1161,11 @@ async function copyNote(kind) {
   const md = copyParts(kind);
   const label = { summary: "la synthèse", transcript: "la transcription", notes: "tes notes", all: "la note" }[kind];
   if (!md) { $("note-saved").textContent = `Rien à copier pour ${label}.`; return; }
-  const plain = md.replace(/\*\*([^*]+)\*\*/g, "$1");
+  const plain = window.NoteExport.plainText(md);
   try {
     if (window.ClipboardItem) {
       await navigator.clipboard.write([new ClipboardItem({
-        "text/html": new Blob([mdToHtml(md)], { type: "text/html" }),
+        "text/html": new Blob([mdToHtml(md, true)], { type: "text/html" }),
         "text/plain": new Blob([plain], { type: "text/plain" }),
       })]);
     } else await navigator.clipboard.writeText(plain);
@@ -1244,6 +1194,89 @@ async function copyNote(kind) {
     copyNote(b.dataset.copy);
   });
   document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".copy-menu")) close(); });
+})();
+
+// A note as a file: Markdown, subtitles, or a PDF through the system's print dialog.
+(() => {
+  const btn = $("note-download"), pop = $("dl-pop");
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const named = () => ({ ...openNote, title: openNote.title || tr("Sans titre") });
+  // the desktop host saves it in the Downloads folder (same as a browser)
+  function saveFile(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $("note-saved").textContent = "✓ Téléchargé : " + name;
+  }
+  function sheet() {
+    let s = $("print-sheet");
+    if (!s) {
+      s = document.createElement("div");
+      s.id = "print-sheet";
+      s.className = "print-sheet";
+      s.setAttribute("data-noi18n", "");
+      document.body.append(s);
+    }
+    return s;
+  }
+  async function printNote() {
+    const n = openNote, when = n.eventStart || n.createdAt;
+    const s = sheet();
+    s.innerHTML = mdToHtml(copyParts("all"), true);
+    for (const p of s.querySelectorAll("p")) if (!p.textContent.trim()) p.remove();
+    const meta = document.createElement("p");
+    meta.className = "print-meta";
+    const who = othersOf(n.attendees);
+    // a file outlives "today": the full date
+    const day = new Date(when).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    meta.textContent = `${day} · ${tFmt(when)}` + (who.length ? " · " + speakerLabel("Moi") + ", " + who.join(", ") : "");
+    const h1 = s.querySelector("h1");
+    if (h1) h1.after(meta); else s.prepend(meta);
+    document.documentElement.classList.add("print-note");
+    // the print dialog names the PDF after the page title
+    const title = document.title;
+    document.title = window.NoteExport.fileName(named(), "pdf").replace(/\.pdf$/, "");
+    const r = await fetch("/api/print", { method: "POST", signal: AbortSignal.timeout(5000) }).then((x) => x.json()).catch(() => ({ browser: true }));
+    if (r.browser) window.print();
+    setTimeout(() => { document.title = title; }, 4000);
+  }
+  window.addEventListener("afterprint", () => document.documentElement.classList.remove("print-note"));
+  function download(kind) {
+    if (!openNote) return;
+    const label = (s) => tr(s);
+    if (kind === "md") {
+      const md = copyParts("all");
+      if (!md) { $("note-saved").textContent = "Rien à télécharger : la note est vide."; return; }
+      saveFile(window.NoteExport.fileName(named(), "md"), md + "\n", "text/markdown;charset=utf-8");
+    } else if (kind === "srt") {
+      // Windows players read a subtitle file without this mark as ANSI
+      saveFile(window.NoteExport.fileName(named(), "srt"), "﻿" + window.NoteExport.srt(openNote, label), "application/x-subrip;charset=utf-8");
+    } else if (kind === "vtt") {
+      saveFile(window.NoteExport.fileName(named(), "vtt"), window.NoteExport.vtt(openNote, label), "text/vtt;charset=utf-8");
+    } else if (kind === "pdf") printNote();
+  }
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) return close();
+    const n = openNote || {};
+    const said = !!(n.transcript || []).length;
+    pop.querySelector('[data-dl="srt"]').disabled = !said;
+    pop.querySelector('[data-dl="vtt"]').disabled = !said;
+    pop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+  });
+  pop.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-dl]");
+    if (!b || b.disabled) return;
+    close();
+    download(b.dataset.dl);
+  });
+  document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".dl-menu")) close(); });
 })();
 
 
@@ -1491,6 +1524,7 @@ async function copyNote(kind) {
     let all = ((await fetch("/api/connectors").then((r) => r.json()).catch(() => ({}))).connectors || []);
     const toChoose = all.find((c) => c.type === "notion" && c.connected && !c.ready);
     all = all.filter((c) => c.ready);
+    const mcp = window.mcpTaskDestinations ? await window.mcpTaskDestinations(openNote.id) : [];
     items.innerHTML = "";
     const add = (label, sub, onClick) => {
       const b = document.createElement("button");
@@ -1512,13 +1546,13 @@ async function copyNote(kind) {
           if (notionId !== c.id) { notionId = c.id; opts = null; }
           if (opts || (await load(false))) { guess(openNote); showExported(openNote); }
         });
-        if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => {
-          sendView("tasks");
-          const box = $("sv-tasks-box");
-          box.innerHTML = "";
-          if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title, false, c.id));
-        });
-      } else add(c.name, c.type === "webhook" ? "Envoyer la réunion à ce webhook" : "Publier les notes améliorées dans ce canal", () => openTool(c));
+        if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => toTasks(c.id));
+      } else if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => toTasks(c.id, c.name));
+      else add(c.name, c.type === "webhook" ? "Envoyer la réunion à ce webhook" : "Publier les notes améliorées dans ce canal", () => openTool(c));
+    }
+    // connected MCP servers that can create a task or an issue (#650)
+    for (const d of mcp) {
+      add(d.name, "Créer les tâches à partir des actions de la réunion", () => toTasks("mcp:" + d.id, d.name));
     }
     const toSettings = () => { close(); if (window.loadConnectors) window.loadConnectors(); if (window.openSetup) window.openSetup("", "connecteurs"); };
     if (!items.children.length) {
@@ -1528,12 +1562,19 @@ async function copyNote(kind) {
       go.addEventListener("click", toSettings);
       msg.append(go);
     } else {
-      // always offer more destinations (#337): Réglages > Services
+      // always offer more destinations (#337): Réglages > Connecteurs
       add("+ Ajouter un service", "Notion, e-mail, Slack, webhook… dans les réglages", toSettings);
       items.lastChild.classList.add("sv-add");
       items.lastChild.querySelector("strong").textContent = tr("+ Ajouter un service");
     }
   });
+  // dest: the name of Todoist or Things, for the result line; Notion keeps its own
+  function toTasks(id, dest) {
+    sendView("tasks");
+    const box = $("sv-tasks-box");
+    box.innerHTML = "";
+    if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title, false, id, dest));
+  }
   function sendView(v) {
     $("sv-list").hidden = v !== "list";
     $("sv-notion").hidden = v !== "notion";

@@ -1,5 +1,4 @@
-// Agents (#161): the bar of the Dialogue (active agent, agents with a button, ways to the agents and the connectors),
-// the Agents window (list, form) and the in-page shortcuts. The server (agents.js) keeps, checks and runs everything;
+// Agents (#161): choosing an agent by its button, the agents' page (an agent runs a project: its form, its sessions, the examples to start from) and the in-page shortcuts. The server (agents.js) keeps, checks and runs everything;
 // the chosen agent goes with each chat request as agentId (app.js).
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -14,10 +13,8 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // the user's own words
   const btn = (cls, text, title) => { const b = el("button", cls, text); b.type = "button"; if (title) b.title = title; return b; };
-  const TRIG = { manual: "bouton", voice: "mot-clé", shortcut: "raccourci" };
 
   let data = { agents: [], builtin: [], families: [], models: [] };
-  let active = null;      // { id, name, icon }
   let editing = null;     // agent being edited, or {} for a new one
   let editingBuiltin = false;
 
@@ -25,7 +22,7 @@
     const d = await api("GET", "/api/agents");
     if (!d.error) apply(d);
   }
-  // identity.js keeps the one copy of the agents; this file redraws when it changes
+  // identity.js keeps the one copy of the agents; this file follows it
   function apply(d) {
     if (!d || !d.agents) return;
     if (window.Identity) window.Identity.set(d); else onData(d);
@@ -33,42 +30,16 @@
   if (window.Identity) window.Identity.onChange(onData);
   function onData(d) {
     data = d;
-    if (active && !data.agents.some((a) => a.id === active.id && a.enabled)) active = null;
-    renderBar(); renderList();
   }
 
   // ---- Dialogue ----
-  window.activeAgentId = () => (active ? active.id : "");
-  window.onAgentReply = (a) => { if (!active || active.id !== a.id) memo(T("Agent") + " : " + (a.icon ? a.icon + " " : "") + a.name); };
+  // a reply from another agent than the one chosen in the Dialogue says who answered
+  window.onAgentReply = (a) => { if (!window.DialogView || window.DialogView.agent() !== a.id) memo(T("Agent") + " : " + (a.icon ? a.icon + " " : "") + a.name); };
   const face = (a, size) => (window.Identity ? window.Identity.avatarEl(a, size) : el("span", "", a.icon || ""));
+  // an agent called by its button (name alone or shortcut) stays chosen in the Dialogue's picker
   function activate(a) {
-    active = a && (!active || active.id !== a.id) ? { id: a.id, name: a.name, icon: a.icon, avatar: a.avatar } : null;
-    renderBar();
-    if (active) memo(T("Agent activé") + " : " + active.name);
+    if (window.DialogView && window.DialogView.choose(a.id)) memo(T("Agent activé") + " : " + a.name);
   }
-  function renderBar() {
-    const chips = $("agents-chips"), act = $("agents-active");
-    if (!chips || !act) return;
-    chips.innerHTML = "";
-    for (const a of data.agents) {
-      if (!a.enabled || !a.triggers.some((t) => t.type === "manual") || (active && active.id === a.id)) continue;
-      const b = btn("chip agent-chip", "", T("Parler à cet agent"));
-      b.append(face(a, 20), own("span", "", a.name));
-      b.addEventListener("click", () => activate(a));
-      chips.append(b);
-    }
-    act.hidden = !active;
-    act.innerHTML = "";
-    if (active) {
-      act.append(el("span", "", "Agent"), " ", face(active, 20), " ", own("strong", "", active.name));
-      const x = btn("link-btn", "✕", T("Revenir au Dialogue habituel"));
-      x.setAttribute("aria-label", T("Revenir au Dialogue habituel"));
-      x.addEventListener("click", () => activate(null));
-      act.append(" ", x);
-    }
-  }
-  if ($("agents-open")) $("agents-open").addEventListener("click", () => openWindow());
-  if ($("agents-connectors")) $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
 
   // shortcuts of the agents, while Nemos's window is in front (Nemos.exe's global shortcuts are not concerned)
   const comboOf = (e) => {
@@ -85,34 +56,30 @@
     if (!a) return;
     e.preventDefault();
     if (window.showView) window.showView("dialog");
-    if (!active || active.id !== a.id) activate(a);
+    activate(a);
     const input = $("text-input");
     if (input) input.focus();
   });
 
-  // ---- Agents window: list ----
-  let fromHome = false;   // the form was opened from a card of the Home (its pencil): closing it goes back there (#448)
-  function openWindow() { fromHome = false; $("agents").hidden = false; showList(); load(); }
-  // "Retour" and after "Enregistrer": the Home when the form came from it, otherwise the list of this window
-  function leaveForm() { if (fromHome) { fromHome = false; $("agents").hidden = true; } else showList(); }
-  // the sheet of an agent is wide (#478); the list and the examples keep the narrower box
-  const wide = (on) => { const b = document.querySelector("#agents .agents-box"); if (b) b.classList.toggle("editing", on); };
-  function showList() { wide(false); editing = null; editingBuiltin = false; $("agents-title").textContent = "Agents"; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
-  window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
-  window.openAgentForm = (id) => { fromHome = true; $("agents").hidden = false; const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) showForm(a); else showList(); };
-  window.openAgentExamples = () => { fromHome = true; $("agents").hidden = false; showExamples(); };   // "+ Ajouter un agent" of the Home
-  window.openSkills = () => { window.showView("home"); if (window.refreshCasquettes) window.refreshCasquettes(); };
+  // ---- the page ----
+  let from = "notes";   // the page the user came from: "← Retour" goes back there
+  function show() { const v = document.documentElement.dataset.view; if (v !== "agents") from = v; window.showView("agents"); }
+  function leave() { editing = null; window.showView(from); }
+  window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a) activate(a); };
+  window.openAgentForm = (id) => { const a = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id); if (a) { show(); showForm(a); } };
+  window.openAgentExamples = () => { show(); showExamples(); };
 
-  // ---- Agents window: start from an example or a blank page ----
+  // ---- the page: start from an example or a blank page ----
+
   function showExamples() {
-    wide(false);
     editing = null;
-    $("agents-list-view").hidden = true;
     $("agents-form").hidden = true;
     $("agents-examples-view").hidden = false;
+    document.querySelector("#agents-examples-view [data-agents-back]").focus({ preventScroll: true });
     const grid = $("agents-examples");
     grid.innerHTML = "";
     for (const x of data.examples || []) {
+      if ((x.tools || []).includes("pc") && window.Studios && !window.Studios.on("pc")) continue;
       const b = btn("ex-card", "");
       b.append(face(x, 36));
       const t = el("span", "ex-text");
@@ -245,81 +212,9 @@
     found.hidden = false;
   });
   $("agents-blank").addEventListener("click", () => showForm(null));
-  $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
-  $("agents").addEventListener("click", (e) => { if (e.target === $("agents")) $("agents").hidden = true; });
 
-  function triggersLine(list) {
-    const span = el("span");
-    list.forEach((t, i) => {
-      if (i) span.append(", ");
-      span.append(el("span", "", TRIG[t.type || t] || t.type || t));
-      if (t.keyword) span.append(" ", own("span", "", "« " + t.keyword + " »"));
-      if (t.keys) span.append(" ", own("span", "", t.keys));
-      if (t.when) span.append(" ", own("span", "", t.when));
-    });
-    return span;
-  }
-  function renderList() {
-    const ul = $("agents-list");
-    if (!ul) return;
-    ul.innerHTML = "";
-    for (const b of data.builtin) {
-      const li = el("li", "tool-item");
-      const info = el("div");
-      info.style.minWidth = "0";
-      const name = el("strong", "ag-name");
-      name.append(face(b, 22), " ", own("span", "", b.name));
-      info.append(name, " ", el("span", "muted small", b.role), " · ", el("span", "muted small", "fourni avec Nemos"));
-      info.append(el("div", "muted small", b.about));
-      const meta = el("div", "muted small");
-      meta.append(el("span", "", "Déclencheurs"), " : ", triggersLine(b.triggers));
-      info.append(meta);
-      const btns = el("div", "row");
-      btns.style.flexWrap = "wrap";
-      btns.style.justifyContent = "flex-end";
-      const ident = btn("link-btn", "Personnaliser");
-      ident.addEventListener("click", () => { if (window.Identity) window.Identity.edit(b.id); });
-      btns.append(ident);
-      if (b.edit) {
-        const edit = btn("link-btn", b.edit === "syntheses" ? "Modèles de synthèse" : "Consignes système");
-        edit.addEventListener("click", () => { $("agents").hidden = true; if (window.openSetup) window.openSetup("", b.edit); });
-        btns.append(edit);
-      }
-      li.append(info, btns);
-      ul.append(li);
-    }
-    for (const a of data.agents) {
-      const li = el("li", "tool-item");
-      const info = el("div");
-      info.style.minWidth = "0";
-      const nm = el("strong", "ag-name");
-      nm.append(face(a, 22), " ", own("span", "", a.name));
-      info.append(nm);
-      if (!a.enabled) info.append(" ", el("span", "muted small", "en pause"));
-      info.append(own("div", "muted small ag-persona", a.persona));
-      const meta = el("div", "muted small");
-      meta.append(el("span", "", "Déclencheurs"), " : ", a.triggers.length ? triggersLine(a.triggers) : el("span", "", "aucun"));
-      info.append(meta);
-      const st = el("div", "muted small");
-      st.append(el("span", "", "Aujourd'hui"), " ", own("span", "", a.runsToday + "/" + a.limits.callsPerDay));
-      info.append(st);
-      const btns = el("div", "row");
-      btns.style.flexWrap = "wrap";
-      btns.style.justifyContent = "flex-end";
-      const mod = btn("link-btn", "Modifier");
-      mod.addEventListener("click", () => showForm(a));
-      const pause = btn("link-btn", a.enabled ? "Pause" : "Reprendre");
-      pause.addEventListener("click", async () => { const r = await api("PUT", "/api/agents/" + a.id, { enabled: !a.enabled }); if (r.error) $("agents-msg").textContent = r.error; else apply(r); });
-      const del = btn("link-btn danger-link", "Supprimer");
-      del.addEventListener("click", async () => { if (!confirm(T("Supprimer cet agent ?"))) return; apply(await api("DELETE", "/api/agents/" + a.id)); });
-      btns.append(mod, pause, del);
-      li.append(info, btns);
-      ul.append(li);
-    }
-  }
-  $("agents-new").addEventListener("click", showExamples);
+  // ---- the page: an agent ----
 
-  // ---- Agents window: form ----
   const trigBox = (type) => document.querySelector('#agents-form [data-trig="' + type + '"]');
   function syncSubs() {
     for (const sub of document.querySelectorAll("#agents-form .ag-sub")) sub.hidden = !trigBox(sub.dataset.for).checked;
@@ -342,16 +237,25 @@
   function showForm(a) {
     editing = a || {};
     editingBuiltin = !!(a && a.id === "nemos");
-    $("agents-list-view").hidden = true;
     $("agents-examples-view").hidden = true;
     $("agents-form").hidden = false;
-    wide(true);
+    $("agents").scrollTop = 0;
     $("ag-msg").textContent = "";
+    // only a saved agent has sessions, can start one, be paused or removed
+    const saved = !!(a && a.id);
+    $("ag-start").hidden = !saved;
+    $("ag-sessions-card").hidden = !saved;
+    $("ag-danger").hidden = !saved || editingBuiltin;
+    $("agent-folder").hidden = editingBuiltin;
+    $("ag-pause").textContent = a && a.enabled === false ? "Reprendre cet agent" : "Mettre en pause";
+    $("ag-face").replaceChildren(face(a || {}, 48));
+    folder = (a && a.folder) || "";
+    renderFolder();
+    if (saved) renderSessions(a.id);
     // Nemos has an avatar, not an icon: hide that field only, its name stays editable (#451)
     $("ag-icon").hidden = editingBuiltin;
     $("agent-triggers").hidden = editingBuiltin;
     $("agent-limits").hidden = editingBuiltin;
-    $("agents-title").textContent = editingBuiltin ? "Agent · Nemos" : "Agent";
     $("ag-icon").value = (a && a.icon) || "";
     $("ag-name").value = (a && a.name) || "";
     nameHint();
@@ -382,7 +286,7 @@
       if (!editingBuiltin && !ceiling.has(f.id)) l.append(el("span", "muted small ag-tool-off", "désactivé dans les Réglages"));
       tools.append(l);
     }
-    tools.append(el("p", "muted small", editingBuiltin ? "Nemos a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations."));
+    tools.append(el("p", "muted small", editingBuiltin ? "Nemos a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Studios > Contrôle de l'ordinateur > Autorisations."));
     loadAgentSkills(a && a.id);
     const sel = $("ag-model");
     sel.innerHTML = "";
@@ -391,8 +295,56 @@
     sel.value = a && a.model ? a.model.provider + "|" + (a.model.model || "") : "";
     if (sel.selectedIndex < 0) sel.value = "";
     $("ag-calls").value = (a && a.limits && a.limits.callsPerDay) || 20;
-    $("ag-name").focus();
+    if (!saved) $("ag-name").focus();
   }
+  // ---- the project: its folder, its latest sessions, a new one ----
+  let folder = "";
+  const lastPart = (p) => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
+  function renderFolder() {
+    const p = $("ag-folder");
+    p.textContent = folder ? lastPart(folder) : T("Aucun dossier");
+    p.title = folder;
+    p.classList.toggle("muted", !folder);
+    $("ag-folder-clear").hidden = !folder;
+    const about = $("ag-about");
+    about.replaceChildren();
+    if (editingBuiltin) about.textContent = "Assistant personnel";
+    else if (folder) about.append(el("span", "", "Dirige le projet du dossier"), " ", own("span", "", lastPart(folder)));
+  }
+  $("ag-folder-pick").addEventListener("click", async () => {
+    const d = await api("POST", "/api/code/pick-folder", { start: folder });
+    if (d.error) { $("ag-msg").textContent = d.error; return; }
+    const dir = d.unsupported ? (window.prompt("Chemin du dossier sur cet ordinateur :", folder) || "").trim() : d.dir;
+    if (dir) { folder = dir; renderFolder(); }
+  });
+  $("ag-folder-clear").addEventListener("click", () => { folder = ""; renderFolder(); });
+  async function renderSessions(id) {
+    const box = $("ag-sessions");
+    box.replaceChildren();
+    const found = window.agentSessions ? await window.agentSessions(id, 6) : [];
+    if (!editing || editing.id !== id) return;
+    for (const s of found) {
+      const b = btn("ag-session", "");
+      b.append(s.icon, own("span", "ag-session-title", s.title), own("span", "muted small", s.when));
+      b.addEventListener("click", s.open);
+      box.append(b);
+    }
+    if (!found.length) box.append(el("p", "muted small", "Aucune session pour l'instant."));
+  }
+  for (const b of document.querySelectorAll("#ag-start [data-start]")) b.addEventListener("click", () => window.startSession(b.dataset.start, editing.id));
+  $("ag-pause").addEventListener("click", async () => {
+    const r = await api("PUT", "/api/agents/" + editing.id, { enabled: editing.enabled === false });
+    if (r.error) { $("ag-msg").textContent = r.error; return; }
+    apply(r);
+    showForm(data.agents.find((x) => x.id === editing.id));
+  });
+  $("ag-delete").addEventListener("click", async () => {
+    if (!confirm(T("Supprimer cet agent ?") + " " + T("Ses sessions restent, rangées avec Nemos."))) return;
+    const r = await api("DELETE", "/api/agents/" + editing.id);
+    if (r.error) { $("ag-msg").textContent = r.error; return; }
+    apply(r);
+    leave();
+  });
   let skillSnapshot = [];
   let skillAgentId = "";
   async function loadAgentSkills(agentId) {
@@ -409,7 +361,7 @@
       cb.checked = !skill.agents || !skill.agents.length || skill.agents.includes(agentId);
       label.append(cb, " ", own("span", "", (skill.icon ? skill.icon + " " : "") + skill.name)); root.append(label);
     }
-    if (!skillSnapshot.length) root.append(el("p", "muted small", "Aucun skill pour l'instant : crée-en depuis l'Accueil, section Skills."));
+    if (!skillSnapshot.length) root.append(el("p", "muted small", "Aucun skill pour l'instant : crée-en dans Réglages > Skills."));
     root.dataset.agentId = agentId; root.dataset.wearers = JSON.stringify(wearers);
   }
   for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.addEventListener("change", syncSubs);
@@ -420,7 +372,7 @@
     const c = comboOf(e);
     if (c) e.target.value = c;
   });
-  $("ag-cancel").addEventListener("click", leaveForm);
+  for (const b of document.querySelectorAll("[data-agents-back]")) b.addEventListener("click", leave);
   $("agents-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const triggers = [];
@@ -436,12 +388,13 @@
       name: $("ag-name").value, avatar: avatarPick ? avatarPick.value() : "", personality: $("ag-persona").value,
       voice: voicePick ? voicePick.value() : "", model: provider ? { provider, model } : null,
     } : {
-      name: $("ag-name").value, icon: $("ag-icon").value, persona: $("ag-persona").value, triggers,
+      name: $("ag-name").value, icon: $("ag-icon").value, persona: $("ag-persona").value, triggers, folder,
       avatar: avatarPick ? avatarPick.value() : undefined, voice: voicePick ? voicePick.value() : undefined,
       capabilities: { tools: [...document.querySelectorAll("#ag-tools input:checked")].map((c) => c.value) },
       model: provider ? { provider, model } : null, limits: { callsPerDay: +$("ag-calls").value || 20 },
     };
     $("ag-save").disabled = true;
+    const known = new Set(data.agents.map((x) => x.id));
     const r = editingBuiltin ? await api("PUT", "/api/agents/nemos/identity", body) : editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
     $("ag-save").disabled = false;
     if (r.error) { $("ag-msg").textContent = r.error; return; }
@@ -459,9 +412,15 @@
         if (saved.error) { $("ag-msg").textContent = saved.error; return; }
       }
     }
+    const id = editingBuiltin ? "nemos" : (editing && editing.id) || ((r.agents || []).find((x) => !known.has(x.id)) || {}).id;
     apply(r);
-    leaveForm();
+    const saved = data.agents.find((x) => x.id === id) || data.builtin.find((x) => x.id === id);
+    if (saved) showForm(saved);
+    $("ag-save").textContent = "✓ Enregistré";
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { $("ag-save").textContent = "Enregistrer"; }, 2000);
   });
+  let savedTimer = 0;
 
   load();
 })();

@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use serde_json::{json, Value};
 
-use crate::code_sessions;
+use crate::{chat::SpawnSpec, code_git, code_sessions};
 
 /// The end of the display, kept to come back to a session.
 pub const MAX_BUFFER: usize = 2 * 1024 * 1024;
@@ -143,12 +143,27 @@ fn get(id: &str) -> Option<Term> {
     with_terms(|m| m.get(id).cloned())
 }
 
+/// The program and its arguments, for a pseudo-terminal. It quotes each argument again, which breaks a
+/// line written for cmd.exe: that line goes through a variable, that cmd.exe expands before it reads it.
+fn command_of(spec: &SpawnSpec) -> CommandBuilder {
+    let mut cmd = CommandBuilder::new(&spec.cmd);
+    match spec.args.split_last() {
+        Some((line, head)) if spec.verbatim => {
+            cmd.args(head);
+            cmd.arg("%NEMOS_LINE%");
+            let bare = line.strip_prefix('"').and_then(|l| l.strip_suffix('"'));
+            cmd.env("NEMOS_LINE", bare.unwrap_or(line));
+        }
+        _ => cmd.args(&spec.args),
+    }
+    cmd
+}
+
 /// Opens the terminal of a session and starts the harness inside it.
 #[allow(clippy::too_many_arguments)]
 pub fn open(
     id: &str,
-    command: &str,
-    args: &[String],
+    spec: &SpawnSpec,
     cwd: &str,
     env: &HashMap<String, String>,
     size: &Value,
@@ -169,10 +184,7 @@ pub fn open(
     }) else {
         return json!({ "error": "Impossible d'ouvrir le terminal." });
     };
-    let mut cmd = CommandBuilder::new(command);
-    for a in args {
-        cmd.arg(a);
-    }
+    let mut cmd = command_of(spec);
     if !cwd.is_empty() {
         cmd.cwd(cwd);
     }
@@ -274,7 +286,9 @@ pub fn open(
                 code_sessions::poll(&ctx, &mut m)
             };
             if let Some(s) = signal {
-                apply(&poll_term, &id, &s);
+                if apply(&poll_term, &id, &s) {
+                    begin_turn(&id);
+                }
             }
         });
     }
@@ -363,16 +377,22 @@ fn live_sids(exclude: &str) -> Vec<String> {
     })
 }
 
-/// Applies what a harness says of itself: `{ state, sid, title }`. Nothing here ever answers for the user.
-fn apply(term: &Term, id: &str, s: &Value) {
-    let (sid, title, state, patch) = {
+/// Applies what a harness says of itself: `{ state, sid, title, turn }`. Nothing here ever answers for the user.
+/// True when a new request of the user begins.
+fn apply(term: &Term, id: &str, s: &Value) -> bool {
+    let (sid, title, state, patch, began) = {
         let Ok(mut g) = term.lock() else {
-            return;
+            return false;
         };
         if g.ended {
-            return;
+            return false;
         }
         let new_state = s.get("state").and_then(Value::as_str).unwrap_or("");
+        // Claude Code tells it; for the others, work that starts without a question having been answered
+        let began = match s.get("turn").and_then(Value::as_bool) {
+            Some(turn) => turn,
+            None => new_state == "running" && !matches!(g.state.as_str(), "running" | "waiting"),
+        };
         let state = if !new_state.is_empty() && new_state != g.state {
             g.state = new_state.to_owned();
             new_state.to_owned()
@@ -395,10 +415,10 @@ fn apply(term: &Term, id: &str, s: &Value) {
         if !title.is_empty() {
             g.title = title.clone();
         }
-        (sid, title, state, g.watch.patch.clone())
+        (sid, title, state, g.watch.patch.clone(), began)
     };
     let Some(patch) = patch else {
-        return;
+        return false;
     };
     if !state.is_empty() {
         patch(
@@ -412,12 +432,31 @@ fn apply(term: &Term, id: &str, s: &Value) {
     if !title.is_empty() {
         patch(id, json!({ "title": title }));
     }
+    began
+}
+
+/// Keeps the state of the folder at the start of a request, to show its changes and undo them (#738).
+/// Reads the whole folder: never on a thread that serves the page.
+pub fn begin_turn(id: &str) {
+    let Some((cwd, patch)) = get(id).and_then(|t| {
+        let g = t.lock().ok()?;
+        Some((g.watch.cwd.clone(), g.watch.patch.clone()?))
+    }) else {
+        return;
+    };
+    let tree = code_git::root_of(std::path::Path::new(&cwd))
+        .and_then(|root| code_git::snapshot(&root).ok())
+        .unwrap_or_default();
+    patch(id, json!({ "turn": tree, "redo": "" }));
 }
 
 /// A signal that did not come from the terminal's own reader (an OpenCode event, a hook).
 pub fn signal(id: &str, s: &Value) {
     if let Some(term) = get(id) {
-        apply(&term, id, s);
+        if apply(&term, id, s) {
+            let id = id.to_owned();
+            std::thread::spawn(move || begin_turn(&id));
+        }
     }
 }
 
@@ -427,7 +466,8 @@ pub fn state_of_live(id: &str) -> String {
 }
 
 /// Called by the hooks of a harness: the token says which terminal it runs in. Returns whether it
-/// was accepted (the answer itself is always empty, which decides nothing for the harness).
+/// was accepted (the answer itself is always empty, which decides nothing for the harness). It may block for
+/// a moment: Claude Code waits for the answer, so its first change comes after the state that is kept.
 pub fn hook(token: &str, name: &str, body: &Value) -> bool {
     let id = {
         let t = by_token().lock().unwrap_or_else(|e| e.into_inner());
@@ -444,7 +484,9 @@ pub fn hook(token: &str, name: &str, body: &Value) -> bool {
         .map(|g| (g.driver.clone(), g.state.clone()))
         .unwrap_or_default();
     if let Some(s) = code_sessions::hook(&driver, name, body, &state) {
-        apply(&term, &id, &s);
+        if apply(&term, &id, &s) {
+            begin_turn(&id);
+        }
     }
     true
 }
@@ -470,6 +512,14 @@ pub fn attach(id: &str) -> Option<(Vec<u8>, u64, bool, u64)> {
     let already = (replay.len() as u64).saturating_sub(fresh);
     g.seen = total;
     Some((replay, already, !g.ended, total))
+}
+
+/// The last bytes the harness showed, to look at its screen without copying the whole buffer.
+pub fn tail(id: &str, max: usize) -> Option<Vec<u8>> {
+    let t = get(id)?;
+    let g = t.lock().ok()?;
+    let b = g.buf.lock().ok()?;
+    Some(b.data[b.data.len().saturating_sub(max)..].to_vec())
 }
 
 /// The bytes written since `offset`, the new offset, and whether the terminal is still live.
@@ -569,6 +619,36 @@ mod tests {
         assert_eq!(size_of(&json!({ "cols": 10, "rows": 1000 })), (20, 200));
         assert_eq!(size_of(&json!({})), (100, 30));
         assert_eq!(size_of(&json!({ "cols": 120, "rows": 40 })), (120, 40));
+    }
+
+    /// What npm installs on Windows is a .cmd: it starts, and hands each argument on whole.
+    #[cfg(windows)]
+    #[test]
+    fn starts_a_cmd_shim_in_the_terminal() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("un dossier");
+        std::fs::create_dir_all(&folder).unwrap();
+        let shim = folder.join("outil.cmd");
+        std::fs::write(&shim, "@echo off\r\n>\"%~dp0vu.txt\" echo %*\r\n").unwrap();
+        let args = ["deux mots".to_owned(), "(fin)".to_owned()];
+        let env = std::env::vars().collect();
+        let spec =
+            crate::app_code::spawn_spec(&shim.to_string_lossy(), &args, "win32", &env).unwrap();
+        let pair = native_pty_system().openpty(PtySize::default()).unwrap();
+        // ConPTY waits for its output to be read before it lets the program go on
+        let mut out = pair.master.try_clone_reader().unwrap();
+        std::thread::spawn(move || std::io::copy(&mut out, &mut std::io::sink()));
+        let mut child = pair.slave.spawn_command(command_of(&spec)).unwrap();
+        let seen = folder.join("vu.txt");
+        let read = || std::fs::read_to_string(&seen).unwrap_or_default();
+        for _ in 0..100 {
+            if read().ends_with('\n') {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let _ = child.kill();
+        assert_eq!(read().trim(), "\"deux mots\" \"(fin)\"");
     }
 
     #[test]

@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::frontmatter;
+use crate::harness_import;
 use crate::memory;
 
 pub const MAX: usize = 30;
@@ -19,6 +20,9 @@ pub const ABOUT_MAX: usize = 120;
 pub const CONSIGNE_MAX: usize = 12000;
 const ICON_MAX: usize = 4;
 const INDEX_MAX: usize = 2000;
+// the skills of the other tools have their own room, so that they never push out those written here
+const OUTSIDE_MAX: usize = 2000;
+const OUTSIDE_ABOUT: usize = 60;
 
 fn file(data_dir: &Path) -> PathBuf {
     data_dir.join("casquettes.json")
@@ -65,8 +69,8 @@ fn fence(t: &str) -> String {
         .replace("]]", "] ]")
 }
 
-fn agent_re() -> Regex {
-    Regex::new(r"^[0-9a-z]{3,30}$").unwrap()
+fn agent_re() -> &'static Regex {
+    crate::regex_once::optional_regex(r"^[0-9a-z]{3,30}$").unwrap()
 }
 
 fn agent_ids(list: Option<&Value>) -> Vec<Value> {
@@ -260,12 +264,57 @@ fn allowed_for(c: &Value, agent_id: &str) -> bool {
     }
 }
 
-/// The casquettes this agent may wear.
+/// The casquettes this agent may wear: Nemos's own, then those read in the other tools.
 pub fn for_agent(data_dir: &Path, agent_id: &str) -> Vec<Value> {
-    all(data_dir)
+    let mut items: Vec<Value> = all(data_dir)
         .into_iter()
         .filter(|c| allowed_for(c, agent_id))
-        .collect()
+        .collect();
+    items.extend(outside(data_dir, &harness_import::Roots::system()));
+    items
+}
+
+/// The skills of the other tools (#731), read where they are at each use: nothing is copied. Same
+/// filter as a skill written here; one refused, or of a name Nemos already has, is left out.
+pub fn outside(data_dir: &Path, roots: &harness_import::Roots) -> Vec<Value> {
+    let harnais = crate::harnais::harnais_of(data_dir);
+    if !crate::harnais::reads_skills(&harnais) {
+        return Vec::new();
+    }
+    let mut seen: std::collections::HashSet<String> = all(data_dir)
+        .iter()
+        .filter_map(|c| c.get("id").and_then(Value::as_str).map(str::to_owned))
+        .collect();
+    let mut sources: Vec<(String, Vec<harness_import::Skill>)> =
+        harness_import::tools(&harnais, roots)
+            .into_iter()
+            .map(|t| (t.label.to_owned(), t.skills))
+            .collect();
+    let dir = harnais.get("dir").and_then(Value::as_str).unwrap_or("");
+    if !dir.is_empty() {
+        sources.push((
+            dir.to_owned(),
+            harness_import::folder_skills(Path::new(dir)),
+        ));
+    }
+    let mut out = Vec::new();
+    for (origin, skills) in sources {
+        for (name, about, body) in skills {
+            let c = check(&json!({ "name": name, "about": about, "consigne": body }));
+            let Some(mut c) = c.get("out").cloned() else {
+                continue;
+            };
+            let id = slug(&name);
+            if id.is_empty() || !seen.insert(id.clone()) {
+                continue;
+            }
+            c["id"] = json!(id);
+            c["origin"] = json!(origin);
+            c["outside"] = json!(true);
+            out.push(c);
+        }
+    }
+    out
 }
 
 const REFUSED_LINK: &str = "Refusé : le skill contient une adresse web suspecte.";
@@ -435,6 +484,19 @@ pub fn rewrite(data_dir: &Path, id: &str, consigne: &str) -> Value {
     }
 }
 
+/// Where a skill installed from the web comes from; edits keep it.
+pub fn set_origin(data_dir: &Path, id: &str, origin: &str) {
+    let mut data = read(data_dir);
+    if let Some(items) = data.get_mut("items").and_then(Value::as_array_mut) {
+        for c in items.iter_mut() {
+            if c.get("id").and_then(Value::as_str) == Some(id) {
+                c["origin"] = json!(origin);
+            }
+        }
+    }
+    write_value(data_dir, &data);
+}
+
 /// Back to the version before the last change.
 pub fn restore(data_dir: &Path, id: &str) -> Value {
     let c = get(data_dir, id);
@@ -551,17 +613,32 @@ pub fn prompt_section(data_dir: &Path, agent_id: &str) -> String {
         return String::new();
     }
     let mut idx = String::new();
+    let mut room = INDEX_MAX;
     for c in &items {
+        let outside = c.get("outside").is_some();
+        if outside && room == INDEX_MAX {
+            room = idx.chars().count() + OUTSIDE_MAX;
+        }
         let line = format!(
             "\n- {}{}",
             fence(c.get("name").and_then(Value::as_str).unwrap_or("")),
             match c.get("about").and_then(Value::as_str) {
-                Some(a) if !a.is_empty() => format!(" : {}", fence(a)),
+                Some(a) if !a.is_empty() => format!(
+                    " : {}",
+                    fence(&frontmatter::one_line(
+                        a,
+                        if outside { OUTSIDE_ABOUT } else { ABOUT_MAX }
+                    ))
+                ),
                 _ => String::new(),
             }
         );
-        if idx.chars().count() + line.chars().count() > INDEX_MAX {
-            break;
+        if idx.chars().count() + line.chars().count() > room {
+            // the list is in order: past its room, only the other tools' skills are left to try
+            if outside {
+                break;
+            }
+            continue;
         }
         idx += &line;
     }
@@ -673,6 +750,13 @@ fn collect(dir: &Path, only_skill_md: bool, depth: usize, files: &mut Vec<PathBu
     }
 }
 
+/// A git worktree is another copy of a project, with the same skills (`.git` is a file there, a folder in
+/// the project itself). One already deleted from the disk has nothing to read anyway.
+fn is_worktree(project: &Path) -> bool {
+    std::fs::read_to_string(project.join(".git"))
+        .is_ok_and(|t| t.replace('\\', "/").contains("/worktrees/"))
+}
+
 /// The skills Claude Code already wrote on this computer, for the import checklist.
 pub fn scan_claude() -> Value {
     let root = std::env::var_os("CLAUDE_CONFIG_DIR")
@@ -685,7 +769,12 @@ pub fn scan_claude() -> Value {
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| v.get("projects").and_then(Value::as_object).cloned())
-        .map(|o| o.keys().cloned().collect())
+        .map(|o| {
+            o.keys()
+                .filter(|p| !is_worktree(Path::new(p)))
+                .cloned()
+                .collect()
+        })
         .unwrap_or_default();
     let mut files: Vec<PathBuf> = Vec::new();
     collect(&root.join("skills"), true, 0, &mut files);
@@ -707,6 +796,8 @@ pub fn scan_claude() -> Value {
         );
     }
     let mut items: Vec<Value> = Vec::new();
+    // the same text under the same name twice (a copied project) is offered once
+    let mut seen = std::collections::HashSet::new();
     let md_re = Regex::new(r"(?i)\.(md|markdown)$").unwrap();
     let skill_dir_re = Regex::new(r"[\\/]skills[\\/]").unwrap();
     for f in &files {
@@ -740,7 +831,7 @@ pub fn scan_claude() -> Value {
             .chars()
             .take(40)
             .collect();
-        if name.is_empty() {
+        if name.is_empty() || !seen.insert((name.clone(), body.clone())) {
             continue;
         }
         let path_str = f.to_string_lossy().into_owned();
@@ -765,6 +856,16 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn a_worktree_is_told_from_a_project_and_a_submodule() {
+        let d = dir("worktree");
+        assert!(!is_worktree(&d));
+        std::fs::write(d.join(".git"), "gitdir: C:\\p\\.git\\worktrees\\a\n").unwrap();
+        assert!(is_worktree(&d));
+        std::fs::write(d.join(".git"), "gitdir: ../.git/modules/a\n").unwrap();
+        assert!(!is_worktree(&d));
     }
 
     #[test]

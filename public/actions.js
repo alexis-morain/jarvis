@@ -38,10 +38,8 @@
   document.head.append(css);
 
   // ---- settings section, added to the settings window ----
-  const ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m9 10 2 2 4-4"/></svg>';
   const FAMS = [
     ["open", "Ouvrir une appli, un dossier, un fichier ou un site"],
-    ["web", "Chercher sur le web et lire des pages"],
     ["download", "Télécharger des documents"],
     ["print", "Imprimer un document"],
     ["screen", "Lire la fenêtre active et le presse-papiers"],
@@ -57,40 +55,55 @@
     ["edits", "Accepter les modifications de fichiers", "Ce qui crée ou modifie des fichiers dans les dossiers autorisés part tout de suite ; le reste est demandé."],
     ["smart", "Intelligent : demander pour les actions risquées", "Tout part tout de suite, sauf ce qui supprime, envoie, paie, publie ou connecte, va sur internet, installe, touche au système ou sort des dossiers autorisés."],
     ["auto", "Autonome : tout autoriser", "Rien n'est demandé, même après avoir lu une page ou une fenêtre. À réserver aux tâches que tu surveilles."],
+    ["full", "Accès complet : ne plus rien demander", "Actions, commandes, fichiers et services connectés : tout part tout de suite."],
   ];
   const KNOWN = { downloads: "Téléchargements", desktop: "Bureau", pictures: "Images", screenshots: "Captures d'écran", documents: "Documents" };
   let state = null;
   let sec = null;
 
   function addSection() {
-    const nav = $("set-nav"), body = document.querySelector(".set-body");
-    if (!nav || !body || nav.querySelector('[data-sec="pc"]')) return;
-    const b = document.createElement("button");
-    b.type = "button"; b.dataset.sec = "pc";
-    b.innerHTML = ICON + "<span></span>";
-    b.querySelector("span").textContent = "Contrôle de l'ordinateur";
-    const before = nav.querySelector('[data-sec="syntheses"]');
-    nav.insertBefore(b, before || null);
+    const body = document.querySelector(".set-body");
+    if (!body) return;
     sec = document.createElement("section");
     sec.className = "set-sec"; sec.dataset.sec = "pc"; sec.hidden = true;
-    const general = body.querySelector('.set-sec[data-sec="syntheses"]');
-    body.insertBefore(sec, general || null);
-    b.addEventListener("click", load);
+    body.insertBefore(sec, body.querySelector('.set-sec[data-sec="agenda"]'));
+    window.loadComputerControl = load;   // each time it is opened (app.js), from Settings > Studios
   }
 
   async function load() {
     const r = await api("GET", "/api/actions");
     if (r.error) return;
     state = r;
+    showFull(state.enabled && state.approval === "full");
     render();
   }
   async function save(patch, msgEl) {
     const r = await api("PUT", "/api/actions", patch);
     if (r.error) { if (msgEl) { msgEl.className = "warn"; msgEl.textContent = r.error; } return; }
     state = r;
+    showFull(state.enabled && state.approval === "full");
     render();
+    if ("enabled" in patch && window.Studios) window.Studios.load();
     const m = sec && sec.querySelector(".pc-saved");
     if (m) { m.textContent = "✓ Enregistré"; setTimeout(() => { if (m.isConnected) m.textContent = ""; }, 2500); }
+  }
+
+  // full access is turned on only after the warning was read
+  function askFull(modes) {
+    if (modes.parentNode.querySelector(".pc-full-ask")) return;
+    const box = el("div", "pc-full-ask");
+    box.setAttribute("role", "alert");
+    box.append(
+      el("p", "warn", "Attention : Nemos et les agents lanceront des commandes, modifieront tes fichiers et enverront des messages avec tes services connectés sans rien te demander. Une page web, un mail ou un document piégé peut alors les faire agir à ta place."),
+      el("p", "muted small", "Le terminal et la gestion des fichiers seront activés, et les dossiers demandés ajoutés d'office. Seules les commandes qui détruisent un disque, le système ou ton dossier personnel restent confirmées."),
+    );
+    const yes = el("button", "pill-btn", "Activer l'accès complet"); yes.type = "button";
+    yes.addEventListener("click", () => save({ approval: "full", families: { shell: true, files: true } }));
+    const no = el("button", "link-btn", "Annuler"); no.type = "button";
+    no.addEventListener("click", () => render());
+    const row = el("div", "row"); row.append(no, yes);
+    box.append(row);
+    modes.after(box);
   }
 
   let out = null, advOpen = false;   // where render() adds; whether the advanced part is open, kept across the renders
@@ -99,9 +112,11 @@
     if (!sec || !state) return;
     sec.innerHTML = "";
     out = sec;
-    out.append(el("h3", "", "Contrôle de l'ordinateur"));
+    const back = el("button", "link-btn", "← Studios"); back.type = "button";
+    back.addEventListener("click", () => window.openSetup("", "studios"));
+    out.append(back, el("h3", "", "Contrôle de l'ordinateur"));
     out.append(el("p", "muted", "Nemos peut ouvrir, chercher, télécharger ou ranger à ta place sur cet ordinateur."), moreOf("Nemos peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
-    out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors du mode « Autonome », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin."));
+    out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin."));
     const on = el("label", "check-row");
     const onBox = el("input"); onBox.type = "checkbox"; onBox.checked = state.enabled;
     onBox.addEventListener("change", () => save({ enabled: onBox.checked }));
@@ -110,19 +125,23 @@
     if (!state.enabled) return;
 
     out.append(el("h3", "", "Autorisations"));
-    out.append(moreOf("Pour Nemos et tous les agents. Une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée, quel que soit le mode. Les clics et les touches dans la fenêtre où Nemos agit suivent le mode choisi."));
+    out.append(moreOf("Pour Nemos et tous les agents. Hors des modes « Autonome » et « Accès complet », une action proposée après la lecture d'une page web, d'un mail ou d'un fichier est toujours redemandée. Les clics et les touches dans la fenêtre où Nemos agit suivent le mode choisi."));
     const modes = el("div", "pc-modes");
     for (const [id, label, help] of MODES) {
       const row = el("label", "check-row");
       const r = el("input"); r.type = "radio"; r.name = "pc-approval"; r.value = id; r.checked = state.approval === id;
-      r.addEventListener("change", () => { if (r.checked) save({ approval: id }); });
+      r.addEventListener("change", () => {
+        if (!r.checked) return;
+        if (id === "full") askFull(modes); else save({ approval: id });
+      });
       const txt = el("span", "");
       txt.append(el("span", "", label), el("br"), el("span", "muted small", help));
       row.append(r, txt);
       modes.append(row);
     }
-    out.append(modes);
+    out.append(modes, el("p", "muted small", "Il lit sans te demander la fenêtre active, le presse-papiers et les dossiers autorisés quand ta demande en a besoin. Ce qu'il lit part à l'IA que tu utilises."));
     if (state.approval === "auto") out.append(el("p", "warn small", "Mode autonome : Nemos et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour."));
+    if (state.approval === "full") out.append(el("p", "warn small", "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là."));
 
     // emergency stop
     out.append(el("h3", "", "Arrêt d'urgence"));
@@ -149,16 +168,6 @@
     adv.firstChild.addEventListener("click", () => { advOpen = !adv.open; });
     sec.append(adv);
     out = adv;
-
-    if (state.families.web) {
-      out.append(el("h3", "", "Moteur de recherche"));
-      const sel = el("select");
-      for (const [v, l] of [["google", "Google (par Gemini)"], ["duckduckgo", "DuckDuckGo"], ["brave", "Brave Search (clé BRAVE_API_KEY)"]]) { const o = el("option", "", l); o.value = v; sel.append(o); }
-      sel.value = state.engine;
-      sel.addEventListener("change", () => save({ engine: sel.value }));
-      out.append(inRow(sel));
-      if (state.engine === "brave" && !state.hasBrave) out.append(el("p", "warn small", "Ajoute la ligne BRAVE_API_KEY=… dans MES_CLES.txt pour utiliser Brave Search."));
-    }
 
     // allowed folders
     out.append(el("h3", "", "Dossiers autorisés"));
@@ -369,7 +378,8 @@
     const log = $("log");
     const card = el("div", "msg tool-card");
     const mine = p.kind === "main";   // the piloted browser is the user's for a moment (#508)
-    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : "Nemos veut agir sur l'ordinateur"));
+    const access = p.kind === "acces";
+    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.studio ? "Studio désactivé" : access ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur"));
     // one line per element, so each sentence is translated on its own (i18n.js rules)
     if (p.summary) {
       const s = el("div", "pc-summary");
@@ -382,6 +392,7 @@
       card.append(s);
     }
     if (p.untrusted) card.append(warnLine(p.source));
+    if (p.cls === "danger") card.append(el("p", "warn small", "Commande destructrice : vérifie bien avant de confirmer."));
     const actions = el("div", "tool-actions");
     const status = el("span", "tool-status");
     actions.append(status);
@@ -406,7 +417,7 @@
     if (p.sensitive) card.insertBefore(el("p", "pc-hint", "Action sensible : pour confirmer à la voix, dis « je confirme »."), actions);
     if (mine) card.insertBefore(el("p", "muted small", "Nemos est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini."), actions);
     const no = el("button", "link-btn", mine ? "Abandonner" : "Annuler"); no.type = "button";
-    const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : "Confirmer"); ok.type = "button";
+    const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : p.studio ? "Activer" : access ? "Autoriser" : "Confirmer"); ok.type = "button";
     actions.append(no, ok);
 
     // A card left alone expires (the server refuses it too): a confirmation long after the request is not a confirmation (#224).
@@ -420,6 +431,7 @@
       card.classList.add(r.error ? "failed" : "done");
       setStatus(status, r.error ? "✗" : "✓", r.error || r.message || "C'est fait.");
       if (r.undo) undoLink(card);
+      if (p.studio && window.Studios) window.Studios.load();
       // a command's output goes back to Nemos, even a failed one (#478); so does the page the user was busy with
       if ((p.kind === "commande" || (mine && !r.error) || r.again) && window.followToolResult) window.followToolResult(p);
     };
@@ -453,6 +465,16 @@
   const topbar = document.querySelector(".topbar");
   if (topbar) topbar.after(banner); else document.body.prepend(banner);
 
+  // the reminder that stays in the Dialogue while full access is on
+  const full = el("div", "pc-banner pc-full");
+  full.hidden = true;
+  full.setAttribute("role", "status");
+  const fullOff = el("button", "pill-btn", "Désactiver"); fullOff.type = "button";
+  fullOff.addEventListener("click", () => save({ approval: "ask" }));
+  full.append(el("span", "", "Accès complet : Nemos agit sans rien demander."), fullOff);
+  banner.after(full);
+  function showFull(on) { full.hidden = !on; }
+
   async function stopAll(source) {
     banner.hidden = true;   // at once, even if the server is slow to answer
     await api("POST", "/api/actions/stop", { source });
@@ -464,6 +486,7 @@
   }
   window.onActionsState = (s) => {
     if (!s) return;
+    if (s.full !== undefined) { showFull(s.full); return; }
     if (s.busy) { bannerLabel.textContent = s.label || ""; banner.hidden = false; }
     else banner.hidden = true;
     if (s.stopped && typeof addMsg === "function") addMsg("system", "Arrêt d'urgence : les actions sur l'ordinateur sont annulées.");

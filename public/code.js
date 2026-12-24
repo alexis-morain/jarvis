@@ -1,6 +1,6 @@
 // App Code (#344, #457, #549): the view of the Code card. A session is its harness, in its own terminal: xterm.js shows
 // what code-terminal.js relays, and what is typed goes back to it. The arrival screen starts a session (folder, harness,
-// agent, model, and an optional first message); the sessions are in the panel behind the three-bar button.
+// agent, model, and an optional first message); the sessions are in the left panel (left-panel.js).
 // The permissions are the harness's own: it asks, and the user answers, in the terminal.
 // The settings modal (the pencil of the home card) keeps the harnesses: name, launch command and options.
 (() => {
@@ -29,7 +29,6 @@
   const sessionOf = (id) => state.sessions.find((s) => s.id === id) || null;
   const baseName = (p) => String(p || "").replace(/[\\/]+$/, "").split(/[\\/]/).pop() || p;
   function flash(id, text) { const p = $(id); p.hidden = !text; p.textContent = text || ""; }
-  const byDate = () => [...state.sessions].sort((a, b) => b.updatedAt - a.updatedAt);
   function when(t) {
     const d = new Date(t), now = new Date(), lang = document.documentElement.lang || undefined;
     const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
@@ -42,12 +41,7 @@
     const d = await api("GET", "/api/code");
     if (d.failed) {
       // say it instead of an empty list that looks like "no session yet" (#427)
-      const box = $("code-sessions");
-      box.innerHTML = "";
-      const p = el("p", "code-load-error small");
-      p.append(el("span", "", "Impossible de lire les discussions et les outils de code de l'app Code."), " ", el("span", "", d.failed));
-      box.append(p);
-      drawn = "";
+      flash("code-start-state", T("Impossible de lire les discussions et les outils de code de l'app Code.") + " " + d.failed);
       return;
     }
     state = d;
@@ -72,6 +66,7 @@
     $("code-start").hidden = !!chosen;
     $("code-detail").hidden = !chosen;
     if (chosen) renderHead(); else renderStart();
+    if (!chosen) { window.CodeSide.update(null); window.CodeChat.update(null); }
     refreshGithubButton();
   }
 
@@ -102,14 +97,11 @@
     p.inert = !on;
     $("code-github-btn").setAttribute("aria-expanded", String(on));
     if (on) {
-      if ($("code-panel").classList.contains("open")) setPanel(false);
       $("code-scrim").hidden = false;
       $("code-gh-repo").textContent = gh.repo.fullName;
       $("code-gh-close").focus();
       loadGithub(false);
-    } else if (!$("code-panel").classList.contains("open")) {
-      $("code-scrim").hidden = true;
-    }
+    } else $("code-scrim").hidden = true;
   }
   async function loadGithub(refresh) {
     const s = chosen ? sessionOf(chosen) : null;
@@ -148,75 +140,17 @@
     }
   }
 
-  // ---- the panel: the sessions, grouped by folder, the latest first ----
+  // ---- the left panel shows the sessions; the Code tab counts those waiting for the user ----
   let drawn = "";
   function renderSessions() {
     const waiting = state.sessions.filter((s) => s.state === "waiting").length, badge = $("code-badge");
     badge.hidden = !waiting;
     badge.textContent = waiting;
-    $("code-menu").setAttribute("aria-label", waiting ? `${T("Sessions")} (${T("Attend ta réponse")} : ${waiting})` : T("Sessions"));
-    const q = $("code-search").value.trim().toLowerCase();
-    const sig = JSON.stringify([q, chosen, state.harnesses.map((h) => [h.id, h.name]), state.sessions.map((s) => [s.id, s.title, s.state, s.updatedAt])]);
+    badge.title = waiting ? T("Attend ta réponse") : "";
+    const sig = JSON.stringify([chosen, state.harnesses.map((h) => h.name), state.sessions.map((s) => [s.id, s.title, s.state, s.updatedAt])]);
     if (sig === drawn) return;
     drawn = sig;
-    const box = $("code-sessions"), focused = document.activeElement && document.activeElement.dataset.session;
-    box.innerHTML = "";
-    const groups = new Map();
-    for (const s of byDate()) {
-      const hs = harnessOf(s.harnessId);
-      if (q && ![s.title, s.path, hs && hs.name].some((x) => String(x || "").toLowerCase().includes(q))) continue;
-      const k = s.path.toLowerCase();
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(s);
-    }
-    for (const list of groups.values()) {
-      const g = el("section", "code-group");
-      const h = own("h3", "", baseName(list[0].path));
-      h.title = list[0].path;
-      g.append(h);
-      for (const s of list) {
-        const b = el("button", "code-session" + (s.id === chosen ? " on" : ""));
-        b.type = "button";
-        b.dataset.session = s.id;
-        if (s.id === chosen) b.setAttribute("aria-current", "true");
-        const top = el("span", "code-session-top"), sub = el("small", "code-session-sub");
-        const hs = harnessOf(s.harnessId);
-        top.append(s.title ? own("strong", "", s.title) : el("strong", "", "Nouvelle session"), own("time", "", when(s.updatedAt)));
-        sub.append(el("span", "code-dot " + s.state), own("span", "", hs ? hs.name : "—"), " · ", el("span", "", STATE[s.state] || STATE.idle));
-        b.append(top, sub);
-        b.addEventListener("click", () => { setPanel(false); openSession(s.id); });
-        g.append(b);
-        if (s.id === focused) setTimeout(() => b.focus());
-      }
-      box.append(g);
-    }
-    if (!groups.size) box.append(el("p", "muted small", state.sessions.length ? "Aucune session ne correspond." : "Aucune session pour l'instant."));
-    renderRecent();
-  }
-  function setPanel(open) {
-    const p = $("code-panel");
-    if (open === p.classList.contains("open")) return;
-    if (open && gh.open) setGithubPanel(false);
-    p.classList.toggle("open", open);
-    p.setAttribute("aria-hidden", String(!open));
-    p.inert = !open;
-    $("code-scrim").hidden = !open;
-    $("code-menu").setAttribute("aria-expanded", String(open));
-    if (open) { $("code-search").value = ""; renderSessions(); $("code-search").focus(); } else $("code-menu").focus();
-  }
-  // under the arrival screen: the latest ones, those waiting for the user first
-  function renderRecent() {
-    const list = byDate().sort((a, b) => (b.state === "waiting") - (a.state === "waiting")).slice(0, 5), box = $("code-recent-list");
-    $("code-recent").hidden = !list.length;
-    box.innerHTML = "";
-    for (const s of list) {
-      const b = el("button"), info = el("small");
-      b.type = "button";
-      info.append(own("span", "", baseName(s.path)), " · ", s.live ? el("span", "", STATE[s.state]) : own("span", "", when(s.updatedAt)));
-      b.append(el("span", "code-dot " + s.state), s.title ? own("strong", "", s.title) : el("strong", "", "Nouvelle session"), info);
-      b.addEventListener("click", () => openSession(s.id));
-      box.append(b);
-    }
+    if (window.LeftPanel) window.LeftPanel.refresh();
   }
 
   // ---- the arrival screen: the four menus ----
@@ -234,7 +168,7 @@
   // the folders of the sessions, the latest first, then the other known ones
   function recentFolders() {
     const seen = new Set(), out = [];
-    for (const p of [folder, ...[...state.sessions].sort((a, b) => b.updatedAt - a.updatedAt).map((s) => s.path), ...state.folders.map((f) => f.path)]) {
+    for (const p of [folder, ...state.sessions.filter((s) => !s.worktree).sort((a, b) => b.updatedAt - a.updatedAt).map((s) => s.path), ...state.folders.map((f) => f.path)]) {
       if (!p || seen.has(p.toLowerCase())) continue;
       seen.add(p.toLowerCase());
       out.push(p);
@@ -290,7 +224,7 @@
   }
   function chooseHarness() {
     const v = $("code-harness").value;
-    if (v === MANAGE) { renderStart(); openSettings(); return; }
+    if (v === MANAGE) { renderStart(); window.openAppSettings("code"); return; }
     harness = v;
     model = "";
     loadModels();
@@ -308,12 +242,37 @@
     if (!harness) { flash("code-start-state", T("Installe d'abord un outil de code (Claude Code, Codex…), puis rouvre cette page.")); return; }
     btn.disabled = true;
     flash("code-start-state", "");
-    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "nemos", model, text, ...size });
+    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "nemos", model, text, worktree: $("code-worktree").checked, ...size });
     btn.disabled = false;
     if (d.failed) { flash("code-start-state", d.failed); return; }
     input.value = "";
+    $("code-worktree").checked = false;
+    $("code-worktree-hint").hidden = true;
     state = d;
     openSession(d.id);
+  }
+
+  // Another harness reads the work of this session (#737): a new session in the same folder, which cannot write.
+  function renderOpinions(s) {
+    const box = $("code-opinions"), others = state.terminal ? state.harnesses.filter((h) => h.installed && h.readsOnly && h.id !== s.harnessId) : [];
+    const sig = JSON.stringify(others.map((h) => [h.id, h.name]));
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = "";
+    for (const h of others) {
+      const b = el("button", "", T("Demander un second avis à {outil}").replace("{outil}", h.name));
+      b.type = "button"; b.dataset.noi18n = "";
+      b.addEventListener("click", () => askOpinion(h.id));
+      box.append(b);
+    }
+  }
+  async function askOpinion(harnessId) {
+    const id = chosen;
+    $("code-more").open = false;
+    const d = await api("POST", "/api/code/sessions/opinion", { id, harnessId, title: T("Second avis"), ...size });
+    if (d.failed) { if (chosen === id) flash("code-state", d.failed); return; }
+    state = d;
+    if (chosen === id) openSession(d.id); else render();
   }
 
   // ---- the terminal: one xterm.js, showing the chosen session ----
@@ -432,7 +391,7 @@
     const s = sessionOf(chosen), h = harnessOf(s.harnessId);
     $("code-title").textContent = s.title || T("Nouvelle session");
     const who = agent && s.agentId !== "nemos" && window.Identity ? (window.Identity.get(s.agentId) || {}).name : "";
-    $("code-about").textContent = [baseName(s.path), h ? h.name : "", who, s.model].filter(Boolean).join(" · ");
+    $("code-about").textContent = [baseName(s.path), h ? h.name : "", who, s.model, s.branch, s.readOnly ? T("lecture seule") : ""].filter(Boolean).join(" · ");
     $("code-about").title = s.path;
     $("code-dot").className = "code-dot " + s.state;
     const now = T(STATE[s.state] || STATE.idle);
@@ -440,6 +399,9 @@
     // "open": no way to know whether it works, so the button stays
     $("code-interrupt").hidden = !s.live || !["running", "open"].includes(s.state);
     $("code-stop").disabled = !s.live;
+    renderOpinions(s);
+    window.CodeSide.update(s);
+    window.CodeChat.update(s);
   }
   // The harness starts again if it was stopped: it resumes the session by its own id.
   async function openSession(id) {
@@ -462,8 +424,10 @@
     }
     watch();
     attach(id);
-    term.focus();
+    focusSession();
   }
+  // the conversation's field when it is shown, else the terminal
+  function focusSession() { const field = window.CodeChat.field(); if (field) field.focus(); else term.focus(); }
   function noTerminal() {
     ended("stopped");
     $("code-resume").hidden = true;
@@ -485,8 +449,9 @@
     $("code-more").open = false;
     if (!s) return;
     if (s.live && !window.confirm(T("L'outil de code de cette session est ouvert : l'arrêter et retirer la session ?"))) return;
-    const d = await api("POST", "/api/code/sessions/remove", { id: s.id });
-    if (d.failed) { flash("code-state", d.failed); return; }
+    const removeCopy = !!s.worktree && window.confirm(T("Supprimer aussi la copie séparée de cette session ? Sa branche et ses commits sont gardés ; les fichiers ignorés par git y sont supprimés.") + "\n\n" + s.worktree);
+    const d = await api("POST", "/api/code/sessions/remove", { id: s.id, removeCopy });
+    if (d.failed) { await refresh(); if (chosen === s.id) flash("code-state", d.failed); return; }
     state = d;
     if (chosen === s.id) openStart();
   }
@@ -502,7 +467,10 @@
     if (!state.terminal) $("code-resume").hidden = true;
     flash("code-state", d.failed || T("Terminal lancé : la suite se passe dans ta fenêtre de terminal."));
   }
-  const type = (text) => { if (term && stream) { term.paste(text); term.focus(); } };
+  const type = (text) => {
+    if (window.CodeChat.field()) { window.CodeChat.insert(text); return; }
+    if (term && stream) { term.paste(text); term.focus(); }
+  };
   async function attachFile() {
     const id = chosen, d = await api("POST", "/api/code/pick-file", { id });
     if (d.failed) { flash("code-state", d.failed); return; }
@@ -514,7 +482,7 @@
   function dictate() {
     if (!window.toggleDictation || !term) return;
     const on = !window.isDictating();
-    window.toggleDictation(term.textarea);
+    window.toggleDictation(window.CodeChat.field() || term.textarea);
     clearInterval(dictating);
     dictating = 0;
     const show = (v) => { $("code-dictate").setAttribute("aria-pressed", String(v)); $("code-dictate").textContent = T(v ? "Arrêter la dictée" : "Dicter"); };
@@ -609,23 +577,19 @@
   // ---- wiring ----
   const agent = window.AgentPicker ? window.AgentPicker({ app: "code" }) : null;
   if (agent) $("code-agent").append(agent.el);
-  $("code-menu").addEventListener("click", () => setPanel(!$("code-panel").classList.contains("open")));
-  $("code-panel-close").addEventListener("click", () => setPanel(false));
-  $("code-scrim").addEventListener("click", () => { setGithubPanel(false); setPanel(false); });
-  $("code-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") setPanel(false); });
-  $("code-github-btn").addEventListener("click", () => setGithubPanel(!gh.open));
+  $("code-scrim").addEventListener("click", () => setGithubPanel(false));
+  $("code-github-btn").addEventListener("click", () => { window.CodeSide.close(); setGithubPanel(!gh.open); });
   $("code-gh-close").addEventListener("click", () => { setGithubPanel(false); $("code-github-btn").focus(); });
   $("code-gh-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setGithubPanel(false); $("code-github-btn").focus(); } });
   $("code-gh-refresh").addEventListener("click", () => loadGithub(true));
   $("code-gh-issues").addEventListener("click", () => { gh.kind = "issues"; loadGithub(false); });
   $("code-gh-pulls").addEventListener("click", () => { gh.kind = "pulls"; loadGithub(false); });
-  $("code-panel-new").addEventListener("click", () => { setPanel(false); openStart(); });
-  $("code-search").addEventListener("input", renderSessions);
   $("code-new").addEventListener("click", openStart);
   $("code-folder").addEventListener("change", chooseFolder);
   $("code-harness").addEventListener("change", chooseHarness);
   $("code-model").addEventListener("change", chooseModel);
   $("code-start-send").addEventListener("click", startSession);
+  $("code-worktree").addEventListener("change", (e) => { $("code-worktree-hint").hidden = !e.target.checked; });
   $("code-start-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); startSession(); } });
   $("code-stop").addEventListener("click", stop);
   $("code-forget").addEventListener("click", forget);
@@ -638,17 +602,20 @@
   document.addEventListener("click", (e) => { if (!$("code-more").contains(e.target)) $("code-more").open = false; });
   $("code-more").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("code-more").open = false; $("code-more").firstElementChild.focus(); } });
   // another view: the harnesses go on, the display is read again on the way back
-  new MutationObserver(() => { if ($("code").hidden) { detach(); setPanel(false); setGithubPanel(false); gh.session = ""; gh.checked = false; } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if ($("code").hidden) { detach(); setGithubPanel(false); window.CodeSide.update(null); gh.session = ""; gh.checked = false; } }).observe($("code"), { attributes: true, attributeFilter: ["hidden"] });
   $("code-settings-x").addEventListener("click", () => { $("code-settings").hidden = true; });
   $("code-settings").addEventListener("click", (e) => { if (e.target === $("code-settings")) $("code-settings").hidden = true; });
   $("code-harness-add").addEventListener("click", () => { edit.push({ name: "", command: "", args: [] }); renderSettings(); });
   $("code-settings-save").addEventListener("click", saveSettings);
-  // the harnesses' common folder lives in the Settings (#372): one click there instead of a reference to an issue (#435)
-  $("code-settings-harnais").addEventListener("click", () => { $("code-settings").hidden = true; if (window.openSetup) window.openSetup("", "harnais"); });
 
   window.openCodeSettings = openSettings;
   // coming back to the view shows the same session again; a stopped one is not started by that
-  window.CodeView = { type, refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); term.focus(); } } };
+  window.CodeView = {
+    type, current: () => chosen, open: openSession, focus: () => { if (term) term.focus(); },
+    // from an agent: it is chosen, and so is the folder of its project
+    start: (id, dir) => { if (dir) folder = dir; if (agent && id) agent.set(id); openStart(); },
+    refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); focusSession(); window.CodeChat.refresh(); } },
+  };
 
   // the harnesses' "installé" state can change while Nemos runs: a fresh read each time the view shows
   refresh();

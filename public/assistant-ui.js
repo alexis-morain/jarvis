@@ -19,11 +19,20 @@
   function say(role, text) {
     const d = el("div", "msg " + role, text);
     if (role === "assistant") d.dataset.noi18n = "";
+    if (role === "assistant" || role === "user") { d.classList.add("md"); d.innerHTML = answerHtml(text); }
     log.append(d);
     scroll(role === "user");
     return d;
   }
   function note(text) { const d = el("div", "msg system", text); log.append(d); scroll(); return d; }
+  // A cited meeting (#645) opens in the main window: localStorage says which, the server brings that window forward.
+  async function openCite(id, t) {
+    try { localStorage.setItem("nemos.openCite", JSON.stringify({ id, t })); } catch (_) { return; }
+    const r = await post("/api/assistant/dialogue", {});
+    if (r.error) say("error", T(r.error));
+    // no desktop host, no event from the server: the other window hears the storage
+    else if (r.popup) try { localStorage.setItem("nemos.openCiteNow", String(Date.now())); } catch (_) {}
+  }
 
   // identity (#242): the name and avatar of the agent answering in this window
   function identity() {
@@ -39,8 +48,15 @@
   // an example fills the field, the user sends it
   for (const b of document.querySelectorAll("#asst-empty button")) b.addEventListener("click", () => { $("asst-input").value = b.textContent; $("asst-input").dispatchEvent(new Event("input")); $("asst-input").focus(); });
 
+  // the text selected in another app (#739): a ready request leaves at once, the text is already on screen
+  for (const b of document.querySelectorAll("#asst-sel button")) b.addEventListener("click", () => { if (!busy) ask(T(b.dataset.ask)); });
+
   function showState(s) {
     state = s || { ready: false };
+    const selected = !!state.ready && !state.error && state.selection;
+    $("asst-sel").hidden = !selected;
+    $("asst-sel-text").textContent = selected || "";
+    for (const e of document.querySelectorAll("#asst-empty button, #asst-empty small")) e.hidden = !!selected;
     $("asst-shot").hidden = !!state.windows;
     if (state.error) {
       $("asst-ctx").hidden = false;
@@ -50,7 +66,7 @@
       return;
     }
     $("asst-ctx").hidden = !state.ready && !!state.windows;   // on Mac and Linux it holds the capture button
-    $("asst-hint").textContent = T(state.ready ? "Pose ta question sur cette fenêtre." : state.windows ? "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer." : "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.");
+    $("asst-hint").textContent = T(selected ? "Choisis une demande, ou écris ta question. Rien n'est encore parti vers l'IA." : state.ready ? "Pose ta question sur cette fenêtre." : state.windows ? "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer." : "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.");
     if (!state.ready) {
       $("asst-title").textContent = $("asst-meta").textContent = "";
       $("asst-thumb").hidden = true;
@@ -58,7 +74,7 @@
     }
     $("asst-title").textContent = state.title || state.app || T("Fenêtre");
     const bits = [];
-    if (state.textChars) bits.push(T("texte complet") + " : " + state.textChars.toLocaleString(window.LOCALE) + " " + T("caractères") + (state.truncated ? " (" + T("coupé") + ")" : ""));
+    if (state.textChars) bits.push(T(selected ? "texte sélectionné" : "texte complet") + " : " + state.textChars.toLocaleString(window.LOCALE) + " " + T("caractères") + (state.truncated ? " (" + T("coupé") + ")" : ""));
     if (state.frames) bits.push(state.frames + " " + T("écrans en défilant"));
     if (!bits.length) bits.push(T("capture de la partie visible"));
     $("asst-meta").textContent = bits.join(" · ");
@@ -71,7 +87,7 @@
     try { s = await (await fetch("/api/assistant/state", { headers: { "X-Nemos": "1" } })).json(); } catch (_) { return; }
     // a new capture starts a new conversation
     if (s.ready && s.at !== at) {
-      if (at) { log.innerHTML = ""; history = []; session = newSession(); hideCard(); note(T("Nouvelle fenêtre capturée.")); }
+      if (at) { log.innerHTML = ""; history = []; session = newSession(); hideCard(); note(T(s.selection ? "Nouveau texte sélectionné." : "Nouvelle fenêtre capturée.")); }
       at = s.at;
     }
     showState(s);
@@ -93,7 +109,7 @@
       catch (_) { ta.select(); document.execCommand("copy"); }
     });
     row.append(copy);
-    if (state.windows && state.canType) {
+    if (state.windows && state.canType && (!window.Studios || window.Studios.on("pc"))) {
       const type = el("button", "btn-primary small", T("Écrire dans la fenêtre"));
       type.type = "button";
       type.addEventListener("click", () => proposeType(ta.value));
@@ -104,7 +120,7 @@
     scroll();
   }
 
-  // A refusal that points at Réglages > Contrôle de l'ordinateur gets a button that opens that section (#263).
+  // A refusal that points at Réglages > Studios > Contrôle de l'ordinateur gets a button that opens that section (#263).
   function sayError(msg) {
     const d = say("error", T(msg));
     if (!/Contrôle de l'ordinateur/.test(msg) || !window.openSetup) return d;
@@ -112,14 +128,12 @@
     b.type = "button";
     b.addEventListener("click", () => {
       window.openSetup("", "pc");
-      const nav = document.querySelector('#set-nav [data-sec="pc"]');
-      if (nav) nav.click();   // actions.js fills the section when its tab is clicked
     });
     d.append(" ", b);
     return d;
   }
 
-  // Every model of the list out of its limits (#304): a link to Réglages > Choix des modèles, in Nemos's main window.
+  // Every model of the list out of its limits (#304): a link to Réglages > Usage des modèles, in Nemos's main window.
   function sayOutOfLimits(msg) {
     const d = say("error", T(msg));
     const a = el("a", "", T("Ouvrir les réglages de l'IA"));
@@ -189,11 +203,11 @@
     busy = true;
     const mine = say("user", text);
     history.push({ role: "user", text });
-    const wait = note(T("Je regarde ta fenêtre…"));
+    const wait = note(T(state.selection ? "Je lis ton texte…" : "Je regarde ta fenêtre…"));
     const turn = window.TurnUI.listen((step) => { wait.textContent = T(step); });   // each step as it starts (#520)
     let r;
     // a mission (#529) may take up to 2 minutes of actions plus the model's answers: wait longer than the Dialogue
-    const stop = AbortSignal.timeout(240000);
+    const stop = AbortSignal.timeout(20 * 60000);
     try { r = await (await fetch("/api/assistant/chat", { method: "POST", headers: H, signal: stop, body: JSON.stringify({ history, session, turn: turn.id, agentId: agentPicker ? agentPicker.value : "" }) })).json(); }
     catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
     turn.close();
@@ -213,9 +227,10 @@
     if (steps) log.append(steps);
     const shown = r.text || (r.draft ? "" : "…");
     const bubble = shown ? say("assistant", shown) : null;
+    if (bubble) window.Cites.link(bubble, r.cites, openCite);
     if (bubble && r.sent) { const acts = el("div", "msg-acts"); acts.append(window.TurnUI.sentLink(r.sent)); bubble.append(acts); }
-    if (r.draft) draftBox(r.draft);
-    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : c.kind === "guide" ? "C'est cliqué, montre-moi la suite." : "Réponds-moi avec le résultat de l'outil.")) });
+    if (r.draft) draftBox(window.Cites.unspoken(r.draft, r.cites));
+    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : c.kind === "guide" ? "C'est cliqué, montre-moi la suite." : c.kind === "acces" ? "C'est autorisé, continue." : "Réponds-moi avec le résultat de l'outil.")) });
     // what it keeps (#493): the window is outside content, so a memory is always a card
     for (const m of r.memorized || []) note(T("Retenu : " + m));
     for (const m of r.forgotten || []) note(T("Oublié : " + m));
@@ -230,7 +245,7 @@
     if (r.connect && window.ConnectCard) scroll();
     // clarifying question (#302): the answer is the next question
     if (r.ask && window.AskCard) { log.append(window.AskCard.build(r.ask, (t) => ask(t))); scroll(); }
-    history.push({ role: "assistant", text: (r.text || "") + (r.draft ? "\n[[BROUILLON]]\n" + r.draft + "\n[[/BROUILLON]]" : "") });
+    history.push({ role: "assistant", text: (r.text || "") + (r.draft ? "\n[[BROUILLON]]\n" + r.draft + "\n[[/BROUILLON]]" : ""), cites: r.cites });
   }
 
   const input = $("asst-input");
@@ -245,12 +260,10 @@
   }
   let waiting = null;
   try { input.value = localStorage.getItem(DRAFT) || localStorage.getItem(FAILED) || ""; localStorage.removeItem(FAILED); } catch (_) {}
-  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); input.style.height = ""; ask(t); });
+  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); ask(t); });
   input.addEventListener("input", saveDraft);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("asst-form").requestSubmit(); } });
-  input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(140, input.scrollHeight) + "px"; });
 
-  // ---- live (#625): with Réglages > Choix des modèles > Live > « L'Assistant », the words are written in the box while
+  // ---- live (#625): with Réglages > Usage des modèles > Live > « L'Assistant », the words are written in the box while
   // the user speaks, by the first model of the Live list (the engine moves to the next one if it fails). The question
   // leaves after a pause, or on a second click on the microphone. ----
   let liveOn = false, talk = null, starting = false;
@@ -308,7 +321,7 @@
       const text = [...said, interim].filter(Boolean).join(" ").trim();
       // a failure keeps the words in the box, to send or correct
       if (error) { input.value = text; saveDraft(); note(T(error)); return; }
-      input.value = ""; saveDraft(); input.style.height = "";
+      input.value = ""; saveDraft();
       if (text) ask(text);
     }
     function onEvent(e) {
@@ -461,10 +474,10 @@
       if (r.ok) messages = ((await r.json()).messages || []).filter((m) => (m.role === "user" || m.role === "assistant") && m.text);
     } catch (_) { return; }
     session = id;
-    history = messages.map((m) => ({ role: m.role, text: m.text }));
+    history = messages.map((m) => ({ role: m.role, text: m.text, cites: m.cites }));
     log.innerHTML = "";
     hideCard();
-    for (const m of history) say(m.role, m.text);
+    for (const m of history) window.Cites.link(say(m.role, m.text), m.cites, openCite);
   }
 
   // Ctrl + click again, or "Réduire", brings this window back: the conversation handed over, then the new capture

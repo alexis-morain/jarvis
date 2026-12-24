@@ -107,6 +107,8 @@ enum Kind {
     Dialog,
     HandsFree,
     DialogFree,
+    /// The text selected in the app in front goes to the Assistant (#739).
+    Selection,
 }
 use Kind::*;
 
@@ -141,6 +143,7 @@ impl Machine {
             (Dialog, "dialog"),
             (HandsFree, "handsfree"),
             (DialogFree, "dialogfree"),
+            (Selection, "selection"),
         ]
         .into_iter()
         .filter_map(|(k, f)| Some((k, Shortcut::parse(cfg.get(f)?.as_str()?)?)))
@@ -226,8 +229,12 @@ impl Machine {
             .map(|s| s.keys.clone());
         if let Some(keys) = keys {
             let same = |k: Kind| Some((k, self.get(k).filter(|s| s.keys == keys)?.clone()));
-            let free = same(HandsFree).or_else(|| same(DialogFree));
-            if free.is_some() || matches!(pressed, Some(Talk | Dialog)) {
+            let free = same(HandsFree)
+                .or_else(|| same(DialogFree))
+                .or_else(|| same(Selection));
+            // a request about a text says nothing to hands-free listening
+            let listens = free.as_ref().is_some_and(|(k, _)| *k != Selection);
+            if listens || matches!(pressed, Some(Talk | Dialog)) {
                 fx.push(Fx::Tap);
             }
             match free {
@@ -396,6 +403,7 @@ fn run(app: &AppHandle, fx: Fx) {
         Fx::Mask => win::mask_key(),
         Fx::Tap => {
             turns::broadcast("ctrlwin-tap");
+            ui::tell_voice(app, "tap");
         }
         Fx::StopContinuous => {
             set_continuous(false);
@@ -405,11 +413,14 @@ fn run(app: &AppHandle, fx: Fx) {
             HOLDING.store(false, Ordering::Relaxed);
             caret::release();
             turns::broadcast("ptt-stop");
+            ui::tell_voice(app, "release");
         }
+        Fx::Free(DialogFree) if ui::reduced(app) => ui::tell_voice(app, "handsfree"),
         Fx::Free(DialogFree) => {
             turns::broadcast("handsfree-on");
             ui::show_main(app);
         }
+        Fx::Free(Selection) => screen::grab_selection(app),
         Fx::Free(_) => match place(app) {
             Place::App(h) => {
                 aim(Some(h));
@@ -428,6 +439,8 @@ fn run(app: &AppHandle, fx: Fx) {
             match (kind, place(app)) {
                 (Talk, Place::App(h)) => {
                     aim(Some(h));
+                    // the sphere lets go of the microphone
+                    ui::tell_voice(app, "stop");
                     turns::broadcast("dictate-start");
                     caret::begin(app, false);
                 }
@@ -436,6 +449,7 @@ fn run(app: &AppHandle, fx: Fx) {
                     turns::broadcast("dictate-start");
                 }
                 // talking to Nemos; also when there is nowhere to write (desktop, taskbar)
+                _ if ui::reduced(app) => ui::tell_voice(app, "ptt"),
                 _ => {
                     turns::broadcast("ptt-start");
                     ui::show_main(app);
@@ -445,17 +459,23 @@ fn run(app: &AppHandle, fx: Fx) {
     }
 }
 
-/// Posts to Nemos's own server and waits; a failure is written in nemos.log. Never on the main thread.
-pub fn post(app: &AppHandle, path: &str, body: &Value) {
-    let url = format!("http://127.0.0.1:{}{path}", ui::port(app));
-    let sent = tauri::async_runtime::block_on(
+/// The request is made inside the runtime: its time limit needs one, and panics on a plain thread (#726).
+fn local_post(url: &str, body: &Value) -> reqwest::Result<reqwest::Response> {
+    tauri::async_runtime::block_on(async {
         reqwest::Client::new()
             .post(url)
             .timeout(Duration::from_secs(30))
             .json(body)
-            .send(),
-    )
-    .and_then(|r| r.error_for_status());
+            .send()
+            .await?
+            .error_for_status()
+    })
+}
+
+/// Posts to Nemos's own server and waits; a failure is written in nemos.log. Never on the main thread.
+pub fn post(app: &AppHandle, path: &str, body: &Value) {
+    let url = format!("http://127.0.0.1:{}{path}", ui::port(app));
+    let sent = local_post(&url, body);
     if let Err(e) = sent {
         ui::log(app, &format!("Envoi au moteur impossible ({path}) : {e}"));
     }
@@ -582,6 +602,13 @@ mod tests {
     const MS: Duration = Duration::from_millis(1);
 
     #[test]
+    fn a_post_from_a_plain_thread_fails_without_a_panic() {
+        // nothing listens on port 9: an error is expected, not the loss of the thread
+        let sent = std::thread::spawn(|| local_post("http://127.0.0.1:9/x", &json!({})).is_err());
+        assert!(sent.join().unwrap());
+    }
+
+    #[test]
     fn reads_shortcuts() {
         let s = Shortcut::parse("Ctrl+Win+Win").unwrap();
         assert!(s.double && s.trigger == WIN && s.keys.len() == 2);
@@ -634,6 +661,19 @@ mod tests {
         }
         m.press(0x20, t + 2000 * MS, false, false);
         assert_eq!(m.tick(t + 2300 * MS), [Fx::Hold(Talk)]);
+    }
+
+    #[test]
+    fn the_selection_shortcut_acts_once_and_stops_nothing() {
+        let cfg = json!({ "talk": "Ctrl+Win", "selection": "Shift+Win+E" });
+        let (mut m, t) = (Machine::new(&cfg), Instant::now());
+        m.press(SHIFT, t, false, false);
+        m.press(WIN, t, false, false);
+        assert_eq!(m.press(0x45, t, false, false), [Fx::Mask]);
+        assert!(m.tick(t + 900 * MS).is_empty());
+        assert_eq!(m.release(0x45, t + 900 * MS, false), [Fx::Free(Selection)]);
+        assert!(m.release(WIN, t + 910 * MS, false).is_empty());
+        assert!(m.release(SHIFT, t + 920 * MS, false).is_empty());
     }
 
     #[test]

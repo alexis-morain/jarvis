@@ -1,3 +1,5 @@
+mod artefacts_api;
+mod documents_api;
 mod screen;
 
 use std::path::{Path, PathBuf};
@@ -15,26 +17,35 @@ use nemos_core::attachments;
 use nemos_core::backup::{Backup, Places};
 use nemos_core::casquettes;
 use nemos_core::chain;
+use nemos_core::code_chat;
+use nemos_core::code_git;
 use nemos_core::code_sessions;
+use nemos_core::code_side;
 use nemos_core::code_terminal;
+use nemos_core::code_timeline;
 use nemos_core::connectors;
 use nemos_core::dialogue;
 use nemos_core::dictionary::Dictionary;
+use nemos_core::documents;
 use nemos_core::feedback;
 use nemos_core::focus;
 use nemos_core::github;
+use nemos_core::harness_import;
 use nemos_core::history_search;
 use nemos_core::js::string;
 use nemos_core::keys::{read_keys, save_key};
 use nemos_core::learning;
 use nemos_core::local_engine;
 use nemos_core::local_tools;
+use nemos_core::mac_update;
 use nemos_core::mcp;
 use nemos_core::mcp_oauth;
+use nemos_core::mcp_server;
 use nemos_core::meeting_send;
 use nemos_core::meetings;
 use nemos_core::memory::{Agent, EditOpts, Memory};
 use nemos_core::native_speech;
+use nemos_core::notes_markdown;
 use nemos_core::notify;
 use nemos_core::notion;
 use nemos_core::ollama;
@@ -46,9 +57,11 @@ use nemos_core::providers;
 use nemos_core::sessions;
 use nemos_core::settings::{read_raw_settings, read_settings, save_settings};
 use nemos_core::shortcuts;
+use nemos_core::skills_catalog;
 use nemos_core::skills_store;
 use nemos_core::stats::Stats;
 use nemos_core::status::status;
+use nemos_core::studios;
 use nemos_core::summary_templates;
 use nemos_core::tools;
 use nemos_core::turns;
@@ -60,6 +73,8 @@ use serde_json::{json, Map, Value};
 
 const MAX_BODY: usize = 6_000_000;
 const MAX_BACKUP: usize = 512 * 1024 * 1024;
+/// A JSON-RPC message to `/mcp`: a method and a few arguments.
+const MAX_MCP_BODY: usize = 64 * 1024;
 
 #[derive(Clone)]
 struct AppState {
@@ -86,17 +101,9 @@ fn notes_dir(data_dir: &Path) -> PathBuf {
     }
 }
 
-fn default_agents() -> Vec<Agent> {
-    ["recherche-web", "redaction", "bidouille"]
-        .into_iter()
-        .map(|id| Agent {
-            id: id.to_owned(),
-            name: id.to_owned(),
-        })
-        .collect()
-}
-
 fn agent_roster(data_dir: &Path) -> Vec<Agent> {
+    // reading them first drops the agents Nemos no longer comes with
+    nemos_core::agents::all(data_dir);
     let raw = read_raw_settings(data_dir);
     let name = raw
         .get("agentIdentities")
@@ -130,20 +137,7 @@ fn agent_roster(data_dir: &Path) -> Vec<Agent> {
                 })
                 .collect()
         })
-        .unwrap_or_else(|| {
-            default_agents()
-                .into_iter()
-                .map(|mut a| {
-                    a.name = match a.id.as_str() {
-                        "recherche-web" => "Recherche web".to_owned(),
-                        "redaction" => "Rédaction".to_owned(),
-                        "bidouille" => "Bidouille".to_owned(),
-                        other => other.to_owned(),
-                    };
-                    a
-                })
-                .collect()
-        });
+        .unwrap_or_default();
     for agent in stored {
         if !out.iter().any(|a| a.id == agent.id) {
             out.push(agent);
@@ -158,10 +152,12 @@ fn build_state(paths: NemosPaths) -> AppState {
     let stats = Stats::new(&paths.data_dir);
     // The legacy tools of outils.json become connectors once, like tools.js at startup (#545).
     tools::migrate(&paths.data_dir);
+    nemos_core::agents::split_web(&paths.data_dir);
     // A focus session left running comes back (focus.js at startup).
     focus::restore(&paths.data_dir);
     AppState {
-        agenda: Agenda::new(&paths.data_dir),
+        // the Dialogue reads the same events (#668)
+        agenda: nemos_core::agenda_shared::get(&paths.data_dir),
         memory: Arc::new(Mutex::new(memory)),
         stats: Arc::new(Mutex::new(stats)),
         backup: Arc::new(Backup::new(places, version())),
@@ -322,6 +318,32 @@ async fn read_raw(body: Body, max: usize) -> Result<Bytes, Response<Body>> {
     to_bytes(body, max).await.map_err(|_| internal_error())
 }
 
+/// Streams a large upload to `file` instead of memory. Err(true) past `max` bytes, Err(false) on a disk
+/// or connection error; the partial file is removed in both cases.
+async fn save_upload(body: Body, file: &std::path::Path, max: usize) -> Result<(), bool> {
+    use futures_util::StreamExt;
+    use tokio::io::AsyncWriteExt;
+    let r = async {
+        let mut out = tokio::fs::File::create(file).await.map_err(|_| false)?;
+        let mut stream = body.into_data_stream();
+        let mut size = 0usize;
+        while let Some(part) = stream.next().await {
+            let part = part.map_err(|_| false)?;
+            size += part.len();
+            if size > max {
+                return Err(true);
+            }
+            out.write_all(&part).await.map_err(|_| false)?;
+        }
+        out.flush().await.map_err(|_| false)
+    }
+    .await;
+    if r.is_err() {
+        let _ = tokio::fs::remove_file(file).await;
+    }
+    r
+}
+
 fn has_refresh(query: &str) -> bool {
     query.split('&').any(|part| part == "refresh=1")
 }
@@ -364,13 +386,35 @@ fn from_page(port: u16, headers: &HeaderMap) -> bool {
     allowed && flag
 }
 
-/// The one-click update is only offered by the installed Windows app (Nemos.exe next to the binary).
+/// The one-click update is only offered by the installed Windows app (Nemos.exe next to the binary)
+/// and by a Mac app that can be replaced where it is (#651).
 fn can_self_update() -> bool {
+    if cfg!(target_os = "macos") {
+        return mac_update::ready();
+    }
     cfg!(windows)
         && std::env::current_exe()
             .ok()
             .and_then(|p| p.parent().map(|d| d.join("Nemos.exe")))
             .is_some_and(|p| p.exists())
+}
+
+fn update_response(cache: &Value, settings: &Value) -> Response<Body> {
+    let mut out = updater::update_state(
+        cache,
+        settings,
+        version(),
+        updater::platform(),
+        can_self_update(),
+        &updater::last_error(),
+    );
+    // on a Mac, say why the button only opens the download page
+    if cfg!(target_os = "macos") && out["available"] == true && out["oneClick"] == false {
+        if let Some(why) = mac_update::why_not(&cache["latest"]) {
+            out["blocker"] = json!(why);
+        }
+    }
+    json_response(&out)
 }
 
 /// The view the page shows ("dialog" or "notes"); the launcher reads it to route Ctrl + Windows.
@@ -505,13 +549,80 @@ fn assistant_options(data_dir: &Path) -> Value {
             Some(h) => json!({ "provider": string(h.get("provider")), "model": string(h.get("model")) }),
             None => Value::Null,
         },
-        // Réglages > Choix des modèles > Live > « L'Assistant » (#625): the words written while the user speaks
+        // Réglages > Usage des modèles > Live > « L'Assistant » (#625): the words written while the user speaks
         "live": nemos_core::live_talk::ready(data_dir),
         "casquettes": casquettes::for_agent(data_dir, "nemos")
             .iter()
             .map(casquettes::badge)
             .collect::<Vec<_>>(),
     })
+}
+
+/// Nemos as an MCP server over HTTP (#640): the messages of `--mcp`, one JSON answer each, no SSE
+/// stream and no session. Off at first; then only with the token of Settings > Services.
+async fn mcp_endpoint(
+    paths: &NemosPaths,
+    method: &Method,
+    headers: &HeaderMap,
+    body: Body,
+) -> Response<Body> {
+    let data_dir = paths.data_dir.clone();
+    if !mcp_server::http_enabled(&data_dir) {
+        return empty(StatusCode::NOT_FOUND);
+    }
+    let text = |name: &str| headers.get(name).map(|v| v.to_str().unwrap_or("?"));
+    // no CORS header anywhere: a web page is refused, whatever its method
+    let port = paths.port;
+    if text("origin").is_some_and(|o| {
+        o != format!("http://localhost:{port}") && o != format!("http://127.0.0.1:{port}")
+    }) {
+        return empty(StatusCode::FORBIDDEN);
+    }
+    if !mcp_server::authorized(&data_dir, text("authorization").unwrap_or("")) {
+        let mut res = empty(StatusCode::UNAUTHORIZED);
+        res.headers_mut()
+            .insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
+        return res;
+    }
+    if method != Method::POST {
+        let mut res = empty(StatusCode::METHOD_NOT_ALLOWED);
+        res.headers_mut()
+            .insert(header::ALLOW, HeaderValue::from_static("POST"));
+        return res;
+    }
+    let Ok(raw) = to_bytes(body, MAX_MCP_BODY).await else {
+        return empty(StatusCode::PAYLOAD_TOO_LARGE);
+    };
+    // An empty 400 tells a client of a newer protocol to fall back to `initialize`, which is where
+    // the version is negotiated, as with stdio.
+    let initialize = serde_json::from_slice::<Value>(&raw)
+        .is_ok_and(|m| m.get("method").and_then(Value::as_str) == Some("initialize"));
+    if !initialize && text("mcp-protocol-version").is_some_and(|v| !mcp_server::speaks(v)) {
+        return empty(StatusCode::BAD_REQUEST);
+    }
+    // "claude-code/2.1.0 (cli)" is noted as "claude-code" in the activity journal
+    let client = text("user-agent")
+        .and_then(|a| a.split(['/', ' ']).next())
+        .filter(|a| !a.is_empty())
+        .unwrap_or("Client MCP (HTTP)")
+        .to_owned();
+    let answer = tokio::task::spawn_blocking(move || {
+        mcp_server::Server::for_client(&data_dir, &client).answer(&raw)
+    })
+    .await;
+    match answer {
+        Ok(Some(a)) => {
+            let unreadable = matches!(a["error"]["code"].as_i64(), Some(-32700 | -32600));
+            let status = if unreadable {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            };
+            json_status(status, &a)
+        }
+        Ok(None) => empty(StatusCode::ACCEPTED),
+        Err(_) => internal_error(),
+    }
 }
 
 async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<Body> {
@@ -547,6 +658,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     let query = req.uri().query().unwrap_or("").to_owned();
     let headers = req.headers().clone();
     let body = req.into_body();
+
+    // Decided before any /api route, so its token opens none of them.
+    if path == "/mcp" {
+        return mcp_endpoint(paths, &method, &headers, body).await;
+    }
 
     if method == Method::GET && path == "/api/status" {
         let value = serde_json::to_value(status(&paths.data_dir)).unwrap_or_else(|_| json!({}));
@@ -762,6 +878,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&json!({ "models": list }));
     }
 
+    // A request rewritten more clearly, before it is sent.
+    if method == Method::POST && path == "/api/prompt/improve" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let text = string(b.get("text"));
+        return json_response(&dialogue::improve_request(&paths.data_dir, &text).await);
+    }
+
     // Dialogue with the AI: POST /api/chat with a history (the page sends the messages so far).
     if method == Method::POST && path == "/api/chat" {
         let Ok(b) = read_body(body, MAX_BODY).await else {
@@ -779,6 +904,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if let Some(e) = att.get("error").and_then(Value::as_str) {
             return json_response(&json!({ "error": e }));
         }
+        let plan = b.get("plan") == Some(&Value::Bool(true));
+        documents::keep_imports(
+            &paths.data_dir,
+            &string(b.get("sessionId")),
+            b.get("attachments").unwrap_or(&Value::Null),
+        );
         let last_user = history
             .iter()
             .rev()
@@ -796,7 +927,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             by_name: b.get("byName") == Some(&Value::Bool(true)),
             confirm_reads: any,
             learn_from: if any { "pièces jointes" } else { "" }.to_owned(),
-            quick: !any && pinned.is_none(),
+            quick: !any && !plan && pinned.is_none(),
+            plan,
             extra: string(att.get("extra")),
             images: att.get("need").cloned().unwrap_or(Value::Bool(false)),
             casquette: b
@@ -829,6 +961,23 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Stats::new(&paths.data_dir).add_dialogue();
         }
         return json_response(&r);
+    }
+
+    // "Comparer avec…" (#740): the last question asked to another model, which only answers.
+    if method == Method::POST && path == "/api/chat/compare" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let field = |k: &str| string(b.get(k));
+        return json_response(
+            &dialogue::compare(
+                &paths.data_dir,
+                &field("sent"),
+                &field("provider"),
+                &field("model"),
+            )
+            .await,
+        );
     }
 
     // Learning (#221): the cards the user confirms, the undo of a change, the review and the clean-up.
@@ -1030,6 +1179,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre.".to_owned(),
                 ),
             };
+            // asked aloud to the small sphere (voice.js)
+            let voice = b.get("voice") == Some(&Value::Bool(true));
+            let (overlay, extra) = if voice {
+                window_context::spoken(overlay, extra, ctx.is_some())
+            } else {
+                (overlay, extra)
+            };
             let user_text = string(history.last().and_then(|m| m.get("text")));
             let pc = local_tools::read(&paths.data_dir);
             let turn = dialogue::Turn {
@@ -1052,7 +1208,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 quick: true,
                 // "tout automatique" with computer control on: an objective becomes a mission (#529)
                 mission: pc.get("enabled") == Some(&Value::Bool(true))
-                    && pc.get("approval") == Some(&json!("auto")),
+                    && matches!(
+                        pc.get("approval").and_then(Value::as_str),
+                        Some("auto" | "full")
+                    ),
                 source: ctx.as_ref().map_or(String::new(), |c| {
                     let title = string(c.get("title"));
                     let shown = if title.is_empty() {
@@ -1088,6 +1247,17 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "errorCode": r.get("errorCode").cloned().unwrap_or(Value::Null),
                 }));
             }
+            let mut other_actions = r
+                .get("actions")
+                .and_then(Value::as_array)
+                .is_some_and(|a| !a.is_empty());
+            // timers and the like live in the main page, which goes on running while hidden
+            if voice && other_actions {
+                turns::broadcast_value(
+                    &json!({ "action": "nemos-actions", "actions": r["actions"] }),
+                );
+                other_actions = false;
+            }
             let out = window_context::parse_draft(&string(r.get("text")));
             let agent = r.get("agent").cloned().unwrap_or(Value::Null);
             let shown = [string(out.get("text")), string(out.get("draft"))]
@@ -1102,12 +1272,14 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &shown,
                 &string(r.get("via")),
                 &string(agent.get("id")),
+                &r["cites"],
             );
             return json_response(&json!({
                 "text": out.get("text"),
                 "draft": out.get("draft"),
                 "agent": agent,
                 "via": r.get("via"),
+                "cites": r.get("cites"),
                 "sent": r.get("sent"),
                 "ask": r.get("ask"),
                 "casquette": r.get("casquette"),
@@ -1118,7 +1290,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 "memorized": r.get("memorized"),
                 "forgotten": r.get("forgotten"),
                 "memoryRefused": r.get("memoryRefused"),
-                "otherActions": r.get("actions").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false),
+                "otherActions": other_actions,
                 "mood": r.get("mood").cloned().unwrap_or(Value::Null),
             }));
         }
@@ -1474,6 +1646,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let turn = dialogue::Turn {
             app: "dialogue".to_owned(),
             agent_id: string(b.get("agentId")),
+            plan: b.get("plan") == Some(&Value::Bool(true)),
             extra,
             images: json!(true),
             user_text,
@@ -1685,47 +1858,98 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or(Value::Null);
         return json_response(&json!({ "event": event }));
     }
-    if path == "/api/agenda/url" {
-        if method == Method::PUT {
-            let Ok(b) = read_body(body, MAX_BODY).await else {
-                return internal_error();
-            };
-            let link = nemos_core::js::string(b.get("url"));
-            let mut clean = link.trim().to_owned();
-            if clean.len() >= 9 && clean[..9].eq_ignore_ascii_case("webcal://") {
-                clean = format!("https://{}", &clean[9..]);
-            }
-            let valid = clean.len() <= 2000
-                && clean.len() >= 8
-                && clean[..8].eq_ignore_ascii_case("https://")
-                && !clean.chars().any(char::is_whitespace);
-            if !valid {
-                return json_status(
-                    StatusCode::BAD_REQUEST,
-                    &json!({ "error": "Colle l'adresse complète, elle commence par https://" }),
-                );
-            }
-            match state.agenda.test_url(&clean).await {
-                Ok(count) => {
-                    let _ = state.agenda.save_url(&clean);
-                    state.agenda.refresh(true).await;
-                    return json_response(&json!({ "ok": true, "count": count }));
-                }
-                Err(message) => {
-                    let message = if message.is_empty() {
-                        "Impossible de lire cet agenda.".to_owned()
-                    } else {
-                        message
-                    };
-                    return json_status(StatusCode::BAD_REQUEST, &json!({ "error": message }));
-                }
-            }
-        }
-        if method == Method::DELETE {
-            state.agenda.clear_url();
+    let agenda_error = |message: String| {
+        let message = if message.is_empty() {
+            "Impossible de lire cet agenda.".to_owned()
+        } else {
+            message
+        };
+        json_status(StatusCode::BAD_REQUEST, &json!({ "error": message }))
+    };
+    // Former single-calendar route: PUT adds a calendar, DELETE removes them all.
+    if path == "/api/agenda/url" || (method == Method::POST && path == "/api/agenda/calendars") {
+        if path == "/api/agenda/url" && method == Method::DELETE {
+            state.agenda.clear();
             return json_response(&json!({ "ok": true }));
         }
-        return empty(StatusCode::METHOD_NOT_ALLOWED);
+        let expected = if path == "/api/agenda/url" {
+            Method::PUT
+        } else {
+            Method::POST
+        };
+        if method != expected {
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        // The server fetches the link and keeps it as a secret: only Nemos's own page may add one.
+        if path != "/api/agenda/url" && !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let field = |key: &str| nemos_core::js::string(b.get(key));
+        // An account (Yahoo, iCloud, Nextcloud…) comes with a login; the known providers have their own server.
+        let account = !field("kind").is_empty();
+        let mut link = field("url").trim().to_owned();
+        if let Some(server) = nemos_core::caldav::server_of(&field("kind")) {
+            link = server.to_owned();
+        } else if account && !link.is_empty() && !link.contains("://") {
+            link = format!("https://{link}");
+        }
+        let clean = match nemos_core::agenda::normalize_url(&link) {
+            Ok(clean) => clean,
+            Err(message) => return agenda_error(message),
+        };
+        let added = if account {
+            state
+                .agenda
+                .add_account(&field("name"), &clean, &field("user"), &field("password"))
+        } else {
+            state.agenda.add(&field("name"), &clean)
+        };
+        let calendar = match added {
+            Ok(calendar) => calendar,
+            Err(message) => return agenda_error(message),
+        };
+        // Saved first, then read once: an unreadable link is removed again.
+        let count = match state.agenda.test_calendar(&calendar.id).await {
+            Ok(count) => count,
+            Err(message) => {
+                state.agenda.remove(&calendar.id);
+                return agenda_error(message);
+            }
+        };
+        return json_response(&json!({ "ok": true, "count": count, "calendar": calendar }));
+    }
+    if let Some(rest) = path.strip_prefix("/api/agenda/calendars/") {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let missing = || {
+            json_status(
+                StatusCode::NOT_FOUND,
+                &json!({ "error": "Agenda introuvable." }),
+            )
+        };
+        if let Some(id) = rest.strip_suffix("/test") {
+            if method != Method::POST {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            if !state.agenda.get_view().calendars.iter().any(|c| c.id == id) {
+                return missing();
+            }
+            return match state.agenda.test_calendar(id).await {
+                Ok(count) => json_response(&json!({ "ok": true, "count": count })),
+                Err(message) => agenda_error(message),
+            };
+        }
+        if method != Method::DELETE {
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        if !state.agenda.remove(rest) {
+            return missing();
+        }
+        return json_response(&json!({ "ok": true }));
     }
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
@@ -1768,12 +1992,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
+    // The Markdown copy of each note (Settings > Data): GET the folder, PUT { dir } ("" = off).
+    if path == "/api/notes-markdown" {
+        if method == Method::GET {
+            let dir = notes_markdown::chosen_dir(&paths.data_dir);
+            let missing = !dir.is_empty() && !Path::new(&dir).is_dir();
+            return json_response(&json!({ "dir": dir, "missing": missing }));
+        }
+        if method == Method::PUT {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            if let Err(e) = notes_markdown::set_dir(&paths.data_dir, &string(b.get("dir"))) {
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            }
+            let dir = notes_markdown::chosen_dir(&paths.data_dir);
+            return json_response(&json!({ "ok": true, "dir": dir, "missing": false }));
+        }
+        return empty(StatusCode::METHOD_NOT_ALLOWED);
+    }
     // Choosing the notes folder (Settings > Meetings): the picker of this computer.
     if method == Method::POST && path == "/api/notes-folder/pick" {
         let b = read_body(body, MAX_BODY)
             .await
             .unwrap_or_else(|_| json!({}));
-        let start = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let notes = string(meetings::folder_info(&paths.data_dir).get("dir"));
+        let start = notes_markdown::picker_start(&string(b.get("start")), &notes);
         let title = string(b.get("title"));
         let env: std::collections::HashMap<String, String> = std::env::vars().collect();
         let r = tokio::task::spawn_blocking(move || {
@@ -1800,7 +2044,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let b = read_body(body, MAX_BODY)
             .await
             .unwrap_or_else(|_| json!({}));
-        let ok = code_terminal::hook(&token, &name, &b);
+        // at the start of a request it reads the whole folder
+        let ok = tokio::task::spawn_blocking(move || code_terminal::hook(&token, &name, &b))
+            .await
+            .unwrap_or(false);
         return empty(if ok {
             StatusCode::OK
         } else {
@@ -1922,9 +2169,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                             &code_env
                         )),
                     );
+                    let driver = code_sessions::driver_of(&h);
+                    o.insert("follows".to_owned(), json!(driver.is_some()));
                     o.insert(
-                        "follows".to_owned(),
-                        json!(code_sessions::driver_of(&h).is_some()),
+                        "readsOnly".to_owned(),
+                        json!(driver.is_some_and(code_sessions::reads_only)),
                     );
                     Value::Object(o)
                 })
@@ -1972,6 +2221,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &string(s.get("sid")),
                 &string(s.get("model")),
                 agent.as_ref(),
+                s.get("readOnly") == Some(&Value::Bool(true)),
                 &format!("http://127.0.0.1:{port}/api/code/hook"),
                 &home_dir,
                 &code_env,
@@ -1998,16 +2248,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 patch: Some(patch_session.clone()),
             };
             let sid = string(s.get("id"));
-            let r = code_terminal::open(
-                &sid,
-                &spec.cmd,
-                &spec.args,
-                &folder_path,
-                &env,
-                size,
-                &prep.driver,
-                watch,
-            );
+            let r = code_terminal::open(&sid, &spec, &folder_path, &env, size, &prep.driver, watch);
             if r.get("error").is_none() {
                 if prep.driver == "opencode" && prep.port > 0 {
                     code_sessions::spawn_opencode_follow(
@@ -2083,6 +2324,250 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &github::state(std::path::Path::new(&folder), kind, &title, refresh).await,
             );
         }
+        // what changed in the folder since the last request, and the way back (#738)
+        if path == "/api/code/turn" || path.starts_with("/api/code/turn/") {
+            let b = if method == Method::POST {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            } else {
+                json!({})
+            };
+            let refused = |e: &str| json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            let id = if method == Method::POST {
+                string(b.get("id"))
+            } else {
+                query_param(&query, "session")
+            };
+            let Some(s) = session_of(&id) else {
+                return refused("Session introuvable.");
+            };
+            let folder = PathBuf::from(string(s.get("path")));
+            let (turn, redo) = (string(s.get("turn")), string(s.get("redo")));
+            let lost = "Git n'a plus l'état d'avant cette demande.";
+            let done: Result<Value, String> = match (method.as_str(), path.as_str()) {
+                ("GET", "/api/code/turn") => {
+                    tokio::task::spawn_blocking(move || {
+                        if code_git::root_of(&folder).is_none() {
+                            return Ok(json!({ "why": code_git::NOT_GIT }));
+                        }
+                        if turn.is_empty() {
+                            return Ok(json!({ "why": "Aucune demande envoyée depuis cette session pour l'instant." }));
+                        }
+                        let mut out = code_git::changes(&folder, &turn)?;
+                        out["redo"] = json!(!redo.is_empty());
+                        Ok(out)
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err(lost.to_owned()))
+                }
+                ("GET", "/api/code/turn/diff") => {
+                    let (now, file) = (query_param(&query, "now"), query_param(&query, "path"));
+                    tokio::task::spawn_blocking(move || {
+                        code_git::diff(&folder, &turn, &now, &file).map(|t| json!({ "text": t }))
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err(lost.to_owned()))
+                }
+                ("POST", "/api/code/turn/undo") => {
+                    // any session that works in this repository: its files would change under it
+                    let st = app_code::state(&read_settings(&paths.data_dir));
+                    let busy: Vec<PathBuf> = st
+                        .get("sessions")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter(|x| {
+                            let now = code_terminal::state_of(&string(x.get("id")));
+                            matches!(now.as_deref(), Some("running" | "waiting"))
+                        })
+                        .map(|x| PathBuf::from(string(x.get("path"))))
+                        .collect();
+                    let target = if b.get("redo") == Some(&Value::Bool(true)) {
+                        redo
+                    } else {
+                        turn
+                    };
+                    let now = string(b.get("now"));
+                    let r = tokio::task::spawn_blocking(move || {
+                        let root = code_git::root_of(&folder);
+                        if busy.iter().any(|p| code_git::root_of(p) == root) {
+                            return Err("Un outil de code travaille dans ce dossier : attends qu'il ait fini, ou interromps-le.".to_owned());
+                        }
+                        code_git::go_back(&folder, &target, &now)
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err(lost.to_owned()));
+                    r.map(|left| {
+                        let again = b.get("redo") == Some(&Value::Bool(true));
+                        let left = if again { String::new() } else { left };
+                        patch_session(&id, json!({ "redo": left }));
+                        json!({ "ok": true })
+                    })
+                }
+                _ => return empty(StatusCode::NOT_FOUND),
+            };
+            return match done {
+                Ok(v) => json_response(&v),
+                Err(e) => refused(&e),
+            };
+        }
+        // the conversation view of a session, and the timeline of its repository's issues
+        if path.starts_with("/api/code/chat") || path == "/api/code/timeline" {
+            let b = if method == Method::GET {
+                json!({})
+            } else {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            };
+            let id = if method == Method::GET {
+                query_param(&query, "session")
+            } else {
+                string(b.get("id"))
+            };
+            let Some(s) = session_of(&id) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let folder = PathBuf::from(string(s.get("path")));
+            let ctx = code_chat::Ctx {
+                id: id.clone(),
+                sid: string(s.get("sid")),
+                driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                folder: folder.clone(),
+                env: code_env.clone(),
+            };
+            let done = |r: Result<(), &str>| match r {
+                Ok(()) => json_response(&json!({ "ok": true })),
+                Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+            };
+            return match (method.as_str(), path.as_str()) {
+                ("GET", "/api/code/chat") => {
+                    json_response(&code_chat::read(&ctx, &query_param(&query, "version")))
+                }
+                ("GET", "/api/code/chat/commands") => {
+                    json_response(&json!({ "commands": code_chat::commands(&ctx) }))
+                }
+                ("POST", "/api/code/chat/send") => {
+                    done(code_chat::send(&ctx, &string(b.get("text"))).await)
+                }
+                ("GET", "/api/code/timeline") => {
+                    let refresh = query.split('&').any(|p| p.starts_with("refresh"));
+                    json_response(&code_timeline::state(&paths.data_dir, &folder, refresh).await)
+                }
+                ("PUT", "/api/code/timeline") => {
+                    done(code_timeline::save(&paths.data_dir, &folder, &b).await)
+                }
+                _ => json_status(StatusCode::NOT_FOUND, &json!({ "error": "Refusé." })),
+            };
+        }
+        // the right bar of a session (#567): everything goes by the session and an item id, never a path
+        if path == "/api/code/side" || path.starts_with("/api/code/side/") {
+            let b = if method == Method::POST {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            } else {
+                json!({})
+            };
+            let id = if method == Method::POST {
+                string(b.get("id"))
+            } else {
+                query_param(&query, "session")
+            };
+            let Some(s) = session_of(&id) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let ctx = code_side::Ctx {
+                driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                folder: PathBuf::from(string(s.get("path"))),
+                env: code_env.clone(),
+            };
+            let since = s.get("createdAt").and_then(Value::as_i64).unwrap_or(0);
+            let unknown = || {
+                json_status(
+                    StatusCode::NOT_FOUND,
+                    &json!({ "error": "Élément introuvable : actualise la liste." }),
+                )
+            };
+            if method == Method::GET && path == "/api/code/side" {
+                let untracked = code_side::untracked(&ctx.folder).await;
+                let out = tokio::task::spawn_blocking(move || ctx.overview(since, untracked))
+                    .await
+                    .unwrap_or_else(|_| json!({}));
+                return json_response(&out);
+            }
+            if method == Method::GET && path == "/api/code/side/text" {
+                let text = ctx.text(&query_param(&query, "kind"), &query_param(&query, "id"));
+                return match text {
+                    Some(v) => json_response(&v),
+                    None => unknown(),
+                };
+            }
+            if method == Method::GET && path == "/api/code/side/file" {
+                let untracked = code_side::untracked(&ctx.folder).await;
+                let found = ctx.new_file(since, untracked, &query_param(&query, "id"));
+                let Some((kind, bytes)) = found.as_ref().and_then(code_side::preview) else {
+                    return unknown();
+                };
+                let mut res = Response::new(Body::from(bytes));
+                let headers = res.headers_mut();
+                headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));
+                headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                headers.insert(
+                    header::X_CONTENT_TYPE_OPTIONS,
+                    HeaderValue::from_static("nosniff"),
+                );
+                headers.insert(
+                    header::CONTENT_SECURITY_POLICY,
+                    HeaderValue::from_static("sandbox; default-src 'none'"),
+                );
+                return res;
+            }
+            if method == Method::POST && path == "/api/code/side/open" {
+                let untracked = code_side::untracked(&ctx.folder).await;
+                let Some(f) = ctx.new_file(since, untracked, &string(b.get("item"))) else {
+                    return unknown();
+                };
+                if !code_side::open(&f) {
+                    return json_status(
+                        StatusCode::BAD_REQUEST,
+                        &json!({ "error": "Impossible d'ouvrir ce fichier." }),
+                    );
+                }
+                return json_response(&json!({ "ok": true }));
+            }
+            if method == Method::POST
+                && (path == "/api/code/side/save" || path == "/api/code/side/delete")
+            {
+                // the version before each write; kept apart from the project and the harness
+                let backups = paths.data_dir.join("instructions-anciennes");
+                let (item, version) = (string(b.get("item")), string(b.get("version")));
+                let done = if path.ends_with("/delete") {
+                    ctx.delete(&item, &version, &backups)
+                        .map(|()| String::new())
+                } else {
+                    let Some(text) = b.get("text").and_then(Value::as_str) else {
+                        return empty(StatusCode::BAD_REQUEST);
+                    };
+                    ctx.save(&string(b.get("kind")), &item, text, &version, &backups)
+                };
+                return match done {
+                    Ok(version) => json_response(&json!({ "ok": true, "version": version })),
+                    Err(e) => json_status(
+                        StatusCode::from_u16(e.status()).unwrap_or(StatusCode::BAD_REQUEST),
+                        &json!({ "error": e.message() }),
+                    ),
+                };
+            }
+            return empty(StatusCode::NOT_FOUND);
+        }
         if method == Method::POST && path == "/api/code/pick-folder" {
             let b = read_body(body, MAX_BODY)
                 .await
@@ -2113,10 +2598,35 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .unwrap_or_else(|_| json!({ "unsupported": true }));
             return json_response(&r);
         }
-        if method == Method::POST && path == "/api/code/sessions" {
-            let b = read_body(body, MAX_BODY)
+        if method == Method::POST
+            && (path == "/api/code/sessions" || path == "/api/code/sessions/opinion")
+        {
+            let mut b = read_body(body, MAX_BODY)
                 .await
                 .unwrap_or_else(|_| json!({}));
+            let opinion = path.ends_with("/opinion");
+            if opinion {
+                // another harness reads the work of this session, in the same folder (#737)
+                let Some(s) = session_of(&string(b.get("id"))) else {
+                    return json_status(
+                        StatusCode::BAD_REQUEST,
+                        &json!({ "error": "Session introuvable." }),
+                    );
+                };
+                let ctx = code_chat::Ctx {
+                    id: string(s.get("id")),
+                    sid: string(s.get("sid")),
+                    driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                    folder: PathBuf::from(string(s.get("path"))),
+                    env: code_env.clone(),
+                };
+                let asked = code_chat::last_request(&ctx).unwrap_or_else(|| string(s.get("title")));
+                b["path"] = json!(string(s.get("path")));
+                b["agentId"] = json!("nemos");
+                b["model"] = json!("");
+                b["worktree"] = json!(false);
+                b["text"] = json!(code_sessions::second_opinion(&asked));
+            }
             let st = app_code::state(&read_settings(&paths.data_dir));
             let harnesses = st
                 .get("harnesses")
@@ -2133,6 +2643,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     &json!({ "error": "Outil de code inconnu." }),
                 );
             };
+            if opinion && !code_sessions::driver_of(&h).is_some_and(code_sessions::reads_only) {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Cet outil de code n'a pas de mode lecture seule." }),
+                );
+            }
             let text = string(b.get("text"));
             let q = if text.trim().is_empty() {
                 json!({ "text": "" })
@@ -2151,9 +2667,35 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let folder_path = string(folder.get("path"));
             let q_text = string(q.get("text"));
             let now = code_sessions::now_ms();
+            let title = if opinion {
+                Some(app_code::title_of(&string(b.get("title"))))
+                    .filter(|t| !t.is_empty())
+                    .unwrap_or_else(|| "Second avis".to_owned())
+            } else {
+                app_code::title_of(&q_text)
+            };
+            // its own copy of the repository, when asked: two sessions never write the same files (#713)
+            let copy = if b.get("worktree") == Some(&Value::Bool(true)) {
+                let (dir, title) = (PathBuf::from(&folder_path), title.clone());
+                let made =
+                    tokio::task::spawn_blocking(move || code_git::add_worktree(&dir, &title))
+                        .await
+                        .unwrap_or_else(|_| Err(code_git::NOT_GIT.to_owned()));
+                match made {
+                    Ok(w) => Some(w),
+                    Err(e) => {
+                        return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+                    }
+                }
+            } else {
+                None
+            };
             let new = app_code::normalize_sessions(Some(&json!([{
-                "path": folder_path,
-                "title": app_code::title_of(&q_text),
+                "path": copy.as_ref().map_or(folder_path.clone(), |w| w.folder.to_string_lossy().into_owned()),
+                "worktree": copy.as_ref().map(|w| w.root.to_string_lossy().into_owned()),
+                "branch": copy.as_ref().map(|w| w.branch.clone()),
+                "readOnly": opinion,
+                "title": title,
                 "harnessId": string(h.get("id")),
                 "agentId": string(b.get("agentId")),
                 "model": string(b.get("model")),
@@ -2227,6 +2769,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     &paths.data_dir,
                     &json!({ "codeLastHarness": st.get("lastHarness"), "codeSessions": keep }),
                 );
+                if let Some(w) = copy {
+                    let _ = tokio::task::spawn_blocking(move || code_git::remove_worktree(&w.root))
+                        .await;
+                }
                 return json_status(
                     StatusCode::BAD_REQUEST,
                     &json!({ "error": r.get("error").cloned().unwrap_or_else(|| json!("")) }),
@@ -2358,6 +2904,35 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             if path.ends_with("/remove") {
                 code_terminal::close(&id);
+                let copy = string(s.get("worktree"));
+                if b.get("removeCopy") == Some(&Value::Bool(true)) && !copy.is_empty() {
+                    let shared = app_code::state(&read_settings(&paths.data_dir))
+                        .get("sessions")
+                        .and_then(Value::as_array)
+                        .is_some_and(|a| {
+                            a.iter().any(|x| {
+                                string(x.get("id")) != id
+                                    && std::path::Path::new(&string(x.get("path")))
+                                        .starts_with(&copy)
+                            })
+                        });
+                    if shared {
+                        return json_status(
+                            StatusCode::BAD_REQUEST,
+                            &json!({ "error": "Une autre session travaille dans cette copie séparée : retire-la d'abord." }),
+                        );
+                    }
+                    let removed = tokio::task::spawn_blocking(move || {
+                        // Windows keeps the folder for a moment after the harness has gone
+                        std::thread::sleep(std::time::Duration::from_millis(500));
+                        code_git::remove_worktree(std::path::Path::new(&copy))
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err("Session introuvable.".to_owned()));
+                    if let Err(e) = removed {
+                        return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+                    }
+                }
                 code_terminal::forget(&id);
                 let keep: Vec<Value> = app_code::state(&read_settings(&paths.data_dir))
                     .get("sessions")
@@ -2390,10 +2965,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let sid = session_of(&id)
                 .map(|x| string(x.get("sid")))
                 .unwrap_or_else(|| string(s.get("sid")));
-            let extra = match driver {
+            let mut extra = match driver {
                 Some(d) if !sid.is_empty() => code_sessions::resume_args(d, &sid),
                 _ => Vec::new(),
             };
+            if s.get("readOnly") == Some(&Value::Bool(true)) {
+                extra.extend(code_sessions::read_only_args(driver.unwrap_or(""), &[]));
+            }
             let r = app_code::launch_terminal(
                 &string(h.get("command")),
                 &folder_path,
@@ -2732,7 +3310,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .cloned()
             .unwrap_or_else(|| json!({}));
         if method == Method::GET && path == "/api/harnais" {
-            return json_response(&nemos_core::harnais::state(&paths.data_dir, &harnais, &env));
+            let mut out = nemos_core::harnais::state(&paths.data_dir, &harnais, &env);
+            let roots = nemos_core::harness_import::Roots::system();
+            out["tools"] = json!(nemos_core::harness_import::tools_view(&harnais, &roots));
+            return json_response(&out);
         }
         if method == Method::POST {
             let b = read_body(body, MAX_BODY)
@@ -2747,6 +3328,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 }
                 "/api/harnais/restore" => {
                     nemos_core::harnais::restore(&paths.data_dir, &env, &string(b.get("id")))
+                }
+                "/api/harnais/read" => nemos_core::harnais::set_read_skills(
+                    &paths.data_dir,
+                    b.get("on") == Some(&Value::Bool(true)),
+                ),
+                "/api/harnais/adopt" => {
+                    nemos_core::harnais::adopt(&paths.data_dir, &env, &string(b.get("dir")))
                 }
                 "/api/harnais/migrate" => {
                     nemos_core::harnais::migrate_all(&paths.data_dir, &env, &string(b.get("dir")))
@@ -2822,7 +3410,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 Some(base) => (base, true),
                 None => (rest, false),
             };
-            // the identity route takes a 3..20 lowercase id; the stored agents 5..30 [0-9a-z]
+            // the identity route takes a 3..20 lowercase id; the stored agents 5..30 [0-9a-z-]
             let identity_id = identity
                 && (3..=20).contains(&id.len())
                 && id.chars().all(|c| c.is_ascii_lowercase());
@@ -2830,7 +3418,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 && (5..=30).contains(&id.len())
                 && id
                     .chars()
-                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
             if identity_id && method == Method::PUT {
                 return match nemos_core::agents::set_identity(&paths.data_dir, id, &body) {
                     Ok(r) => send(Value::Object(r)),
@@ -2880,6 +3468,51 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
+    // import from other assistants, and the skills found on GitHub
+    if path == "/api/harness-import" || path.starts_with("/api/inspiration") {
+        if headers.get("x-nemos").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let b = if method == Method::POST {
+            read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}))
+        } else {
+            json!({})
+        };
+        let id = b.get("id").and_then(Value::as_str).unwrap_or("");
+        let r = match (&method, path.as_str()) {
+            (&Method::GET, "/api/harness-import") => {
+                harness_import::view(&paths.data_dir, &harness_import::Roots::system())
+            }
+            (&Method::POST, "/api/harness-import") if b.get("remove").is_some() => {
+                harness_import::remove(
+                    &paths.data_dir,
+                    &harness_import::Roots::system(),
+                    &b["remove"],
+                )
+            }
+            (&Method::POST, "/api/harness-import") => harness_import::import(
+                &paths.data_dir,
+                &harness_import::Roots::system(),
+                b.get("ids").unwrap_or(&Value::Null),
+            ),
+            (&Method::GET, "/api/inspiration") => skills_catalog::list(&paths.data_dir).await,
+            (&Method::POST, "/api/inspiration/preview") => {
+                skills_catalog::preview(&paths.data_dir, id).await
+            }
+            (&Method::POST, "/api/inspiration/install") => {
+                let sha = b.get("sha").and_then(Value::as_str).unwrap_or("");
+                skills_catalog::install(&paths.data_dir, id, sha).await
+            }
+            _ => return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." })),
+        };
+        return match r.get("error") {
+            Some(_) => json_status(StatusCode::BAD_REQUEST, &r),
+            None => json_response(&r),
+        };
+    }
+
     if path.starts_with("/api/casquettes") {
         if headers.get("x-nemos").and_then(|v| v.to_str().ok()) != Some("1") {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
@@ -2954,25 +3587,36 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let st = read_settings(&paths.data_dir);
         let force = query.split('&').any(|p| p == "refresh=1");
         let cache = updater::check(&paths.data_dir, &st, force, updater::UPDATE_EVERY_MS).await;
-        return json_response(&updater::update_state(
-            &cache,
-            &st,
-            version(),
-            updater::platform(),
-            can_self_update(),
-            &updater::last_error(),
-        ));
+        return update_response(&cache, &st);
     }
-    // One-click update: only the installed Windows app (server.js `installUpdate`).
+    // One-click update: the installed Windows app (server.js `installUpdate`) or Mac app (#651).
     if method == Method::POST && path == "/api/update/install" {
-        if !can_self_update() {
-            return json_status(
-                StatusCode::BAD_REQUEST,
-                &json!({ "error": "La mise à jour en un clic n'est disponible que dans l'application Windows installée." }),
-            );
-        }
         let cache = updater::read_cache(&paths.data_dir);
         let latest = cache.get("latest").cloned().unwrap_or(Value::Null);
+        if !can_self_update() {
+            let error = mac_update::why_not(&latest).unwrap_or(
+                "La mise à jour en un clic n'est disponible que dans l'application Windows installée.",
+            );
+            return json_status(StatusCode::BAD_REQUEST, &json!({ "error": error }));
+        }
+        if cfg!(target_os = "macos") {
+            let found = updater::latest_for(&latest, "darwin");
+            let dmg = string(found.get("dmgUrl"));
+            let sig = string(found.get("sigUrl"));
+            if !updater::newer_than(&string(found.get("version")), version())
+                || !updater::is_setup_url(&dmg)
+                || !(sig.is_empty() || updater::is_setup_url(&sig))
+            {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Aucune mise à jour à installer." }),
+                );
+            }
+            return match mac_update::install(&dmg, &sig, version()).await {
+                Ok(()) => json_response(&json!({ "ok": true })),
+                Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+            };
+        }
         let v = string(latest.get("version"));
         let setup = string(latest.get("setupUrl"));
         if !updater::newer_than(&v, version()) || !updater::is_setup_url(&setup) {
@@ -3048,14 +3692,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         } else {
             updater::read_cache(&paths.data_dir)
         };
-        return json_response(&updater::update_state(
-            &cache,
-            &st,
-            version(),
-            updater::platform(),
-            can_self_update(),
-            &updater::last_error(),
-        ));
+        return update_response(&cache, &st);
     }
     if method == Method::POST && path == "/api/update/skip" {
         let b = read_body(body, MAX_BODY)
@@ -3070,14 +3707,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         save_settings(&paths.data_dir, &json!({ "skipVersion": skip }));
         let st = read_settings(&paths.data_dir);
         let cache = updater::read_cache(&paths.data_dir);
-        return json_response(&updater::update_state(
-            &cache,
-            &st,
-            version(),
-            updater::platform(),
-            can_self_update(),
-            &updater::last_error(),
-        ));
+        return update_response(&cache, &st);
     }
 
     // The Gemini key pasted on the first-run page.
@@ -3127,7 +3757,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     // ---- recording a meeting (#159, #477): the state, the commands, the chunks ----
     {
-        // Réglages > Choix des modèles > Live > « Mes réunions » (#625), the older transcriptionMode follows it
+        // Réglages > Usage des modèles > Live > « Mes réunions » (#625), the older transcriptionMode follows it
         let live = read_settings(&paths.data_dir)["liveFor"]["meetings"] == json!(true);
         let stream = live && nemos_core::stt_live::ready(&paths.data_dir);
         nemos_core::recorder::configure(live, stream);
@@ -3147,6 +3777,46 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .cloned()
             .unwrap_or_else(|| json!("fr-FR"));
         return json_response(&out);
+    }
+    // A recording made elsewhere becomes a note (#647): the raw file in the body, ?name= and ?modified= (ms).
+    if method == Method::POST && path == "/api/meeting/import" {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let dir = meetings::folder(&paths.data_dir).0;
+        let _ = std::fs::create_dir_all(&dir);
+        // two uploads in the same millisecond must not share a file
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let file = dir.join(format!(
+            "import-{}-{seq}.part",
+            chrono::Utc::now().timestamp_millis()
+        ));
+        match save_upload(body, &file, nemos_core::audio_import::MAX_BYTES).await {
+            Ok(()) => {}
+            Err(true) => {
+                return json_status(
+                    StatusCode::PAYLOAD_TOO_LARGE,
+                    &json!({ "error": "Fichier trop gros (500 Mo au plus)." }),
+                )
+            }
+            Err(false) => return internal_error(),
+        }
+        let data_dir = paths.data_dir.clone();
+        let (name, modified) = (query_param(&query, "name"), query_param(&query, "modified"));
+        let r = tokio::task::spawn_blocking(move || {
+            nemos_core::audio_import::import_file(&data_dir, &file, &name, &modified)
+        })
+        .await
+        .unwrap_or_else(|_| json!({ "error": "Erreur interne de Nemos." }));
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::UNPROCESSABLE_ENTITY
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
     }
     if method == Method::POST && path == "/api/meeting/start" {
         let b = read_body(body, MAX_BODY)
@@ -3359,7 +4029,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         else {
             return json_status(
                 StatusCode::CONFLICT,
-                &json!({ "code": "noLive", "error": "Aucun modèle de la liste Live n'est disponible. Choisis-en un dans Réglages > Choix des modèles > Live." }),
+                &json!({ "code": "noLive", "error": "Aucun modèle de la liste Live n'est disponible. Choisis-en un dans Réglages > Usage des modèles > Live." }),
             );
         };
         let first = format!("data: {}\n\n", json!({ "type": "start", "id": id }));
@@ -3537,6 +4207,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
     }
+    // WKWebView ignores window.print(): the desktop host opens the print dialog of its window.
+    if method == Method::POST && path == "/api/print" {
+        if !nemos_core::recorder::recorder_ready() {
+            return json_response(&json!({ "browser": true }));
+        }
+        nemos_core::recorder::send_recorder(&json!({ "cmd": "print" }));
+        return json_response(&json!({ "ok": true }));
+    }
+    // The names given to a meeting's speakers, kept apart from the segments.
+    if let Some(id) = path
+        .strip_prefix("/api/meeting/")
+        .and_then(|rest| rest.strip_suffix("/speakers"))
+    {
+        if method == Method::POST && (5..=60).contains(&id.len()) {
+            let b = read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}));
+            let r = nemos_core::speakers::rename(&paths.data_dir, id, &b);
+            let status = if r.get("error").is_some() {
+                StatusCode::BAD_REQUEST
+            } else {
+                StatusCode::OK
+            };
+            return json_status(status, &r);
+        }
+    }
     if let Some(rest) = path.strip_prefix("/api/meeting/") {
         if let Some(id) = rest.strip_suffix("/transcript/delete") {
             if method == Method::POST && (5..=60).contains(&id.len()) {
@@ -3569,7 +4265,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     ) {
         if (5..=60).contains(&id.len())
             && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-            && ["export", "email", "tasks", "tasks/extract", "send"].contains(&action)
+            && [
+                "export",
+                "email",
+                "tasks",
+                "tasks/extract",
+                "tasks/destinations",
+                "send",
+            ]
+            .contains(&action)
         {
             let action = action.to_owned();
             let b = read_body(body, MAX_BODY)
@@ -3620,7 +4324,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .await
             .unwrap_or_else(|_| json!({}));
         let id = b.get("id").and_then(Value::as_str).unwrap_or("");
-        let m = meetings::get(&paths.data_dir, id);
+        let m = nemos_core::speakers::named(&meetings::get(&paths.data_dir, id));
         if m.is_null() {
             return json_status(
                 StatusCode::NOT_FOUND,
@@ -3994,6 +4698,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Some("focus-back") => "focus-back",
             Some("caret-click") => "caret-click",
             Some("focus-snooze") => "focus-snooze",
+            Some("call-close") => "call-close",
+            Some("call-notes") => "call-notes",
+            Some("voice") => "voice",
+            Some("look") => "voice-look",
             _ => {
                 return json_status(
                     StatusCode::BAD_REQUEST,
@@ -4001,7 +4709,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 )
             }
         };
-        nemos_core::recorder::send_recorder(&json!({ "cmd": action }));
+        // w and h: the size the sphere's window takes while it listens
+        nemos_core::recorder::send_recorder(
+            &json!({ "cmd": action, "w": b.get("w"), "h": b.get("h") }),
+        );
         return json_response(&json!({ "ok": true }));
     }
     // Keyboard shortcuts (shortcuts.rs).
@@ -4258,6 +4969,55 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         }
+        if path == "/api/mcp/share" {
+            if method == Method::GET {
+                let exe = std::env::current_exe().unwrap_or_default();
+                return json_response(&mcp_server::share(&exe, &paths.data_dir, port));
+            }
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        // whether that server also lends the skills
+        if path == "/api/mcp/skills" {
+            if method != Method::POST {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let on = b.get("enabled") == Some(&Value::Bool(true));
+            return match mcp_server::set_skills(&paths.data_dir, on) {
+                Ok(()) => json_response(&json!({ "enabled": on })),
+                Err(e) => json_status(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e })),
+            };
+        }
+        // the HTTP transport of that server: its switch and its token
+        if path == "/api/mcp/http" || path.starts_with("/api/mcp/http/") {
+            if method != Method::POST {
+                return empty(StatusCode::METHOD_NOT_ALLOWED);
+            }
+            let done = match path.as_str() {
+                "/api/mcp/http" => {
+                    let Ok(b) = read_body(body, MAX_BODY).await else {
+                        return internal_error();
+                    };
+                    let on = b.get("enabled") == Some(&Value::Bool(true));
+                    mcp_server::set_http(&paths.data_dir, on).map(|()| json!({ "enabled": on }))
+                }
+                "/api/mcp/http/renew" => {
+                    mcp_server::renew_token(&paths.data_dir).map(|()| json!({ "ok": true }))
+                }
+                // the only answer that holds the token: the Copy buttons ask for it
+                "/api/mcp/http/token" => match mcp_server::http_token(&paths.data_dir) {
+                    Some(token) => Ok(json!({ "token": token })),
+                    None => return empty(StatusCode::NOT_FOUND),
+                },
+                _ => return empty(StatusCode::NOT_FOUND),
+            };
+            return match done {
+                Ok(v) => json_response(&v),
+                Err(e) => json_status(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e })),
+            };
+        }
         if path == "/api/mcp/import" {
             if method == Method::GET {
                 return json_response(&json!({ "sources": mcp::scan_for_page(&paths.data_dir) }));
@@ -4507,6 +5267,39 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
+    if path == "/api/studios" {
+        if method == Method::PUT {
+            if !from_page(port, &headers) {
+                return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+            }
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let (id, on) = (string(b.get("id")), b.get("on") == Some(&json!(true)));
+            if let Err(e) = studios::set(&paths.data_dir, &id, on) {
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            }
+        }
+        return json_response(&studios::state(&paths.data_dir));
+    }
+
+    if path == "/api/charte" || path == "/api/artefacts" || path.starts_with("/api/artefacts/") {
+        return artefacts_api::route(&paths.data_dir, port, &method, &path, &headers, body).await;
+    }
+
+    if path.starts_with("/api/docs/") {
+        return documents_api::route(
+            &paths.data_dir,
+            port,
+            &method,
+            &path,
+            &query,
+            &headers,
+            body,
+        )
+        .await;
+    }
+
     // Dialogue history (sessions).
     if method == Method::GET && path == "/api/sessions" {
         return json_response(&sessions::list_sessions(&paths.data_dir));
@@ -4572,6 +5365,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         if method == Method::DELETE {
             sessions::delete_session(&paths.data_dir, &id);
+            // "Refaire" empties a conversation that goes on: its documents stay
+            if query_param(&query, "keepDocs") != "1" {
+                documents::delete_all(&paths.data_dir, &id);
+            }
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
@@ -4641,6 +5438,204 @@ mod tests {
 
     fn app(f: &Fixture) -> Router {
         router(NemosPaths::new(47821, &f.data, &f.public))
+    }
+
+    #[tokio::test]
+    async fn gives_the_mcp_server_config_to_the_page_only() {
+        let f = fixture();
+        let (status, _, _) = send(
+            app(&f),
+            request("GET", "/api/mcp/share", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        let mut req = request("GET", "/api/mcp/share", "localhost:47821", None);
+        req.headers_mut()
+            .insert("x-nemos", HeaderValue::from_static("1"));
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::OK);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["args"], json!(["--mcp"]));
+        assert_eq!(v["dataDir"], f.data.to_string_lossy().as_ref());
+        assert!(v["claudeCode"].as_str().unwrap().ends_with(" --mcp"));
+    }
+
+    /// A request to /mcp as Claude Code, Cursor or VS Code send it.
+    fn mcp_request(token: &str, body: &str) -> Request<Body> {
+        let mut req = request("POST", "/mcp", "127.0.0.1:47821", Some(body));
+        let h = req.headers_mut();
+        h.insert(
+            header::AUTHORIZATION,
+            HeaderValue::from_str(&format!("Bearer {token}")).unwrap(),
+        );
+        h.insert(
+            header::ACCEPT,
+            HeaderValue::from_static("application/json, text/event-stream"),
+        );
+        h.insert(
+            header::USER_AGENT,
+            HeaderValue::from_static("claude-code/2.1.0 (cli)"),
+        );
+        req
+    }
+
+    /// A POST from Nemos's own page.
+    fn page_post(uri: &str, body: &str) -> Request<Body> {
+        let mut req = request("POST", uri, "localhost:47821", Some(body));
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        req.headers_mut()
+            .insert("x-nemos", HeaderValue::from_static("1"));
+        req
+    }
+
+    /// Switches the HTTP transport on as the page does, and returns the token.
+    async fn mcp_on(f: &Fixture) -> String {
+        let (status, _, _) = send(app(f), page_post("/api/mcp/http", r#"{"enabled":true}"#)).await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, _, body) = send(app(f), page_post("/api/mcp/http/token", "{}")).await;
+        assert_eq!(status, StatusCode::OK);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        v["token"].as_str().unwrap().to_owned()
+    }
+
+    const LIST: &str = r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#;
+
+    #[tokio::test]
+    async fn mcp_over_http_does_not_exist_until_switched_on() {
+        let f = fixture();
+        for method in ["POST", "GET", "DELETE"] {
+            let req = request(method, "/mcp", "127.0.0.1:47821", None);
+            assert_eq!(send(app(&f), req).await.0, StatusCode::NOT_FOUND);
+        }
+        // switched off again: the token it had opens nothing
+        let token = mcp_on(&f).await;
+        send(app(&f), page_post("/api/mcp/http", r#"{"enabled":false}"#)).await;
+        let (status, _, _) = send(app(&f), mcp_request(&token, LIST)).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn mcp_over_http_needs_the_token_and_a_local_caller() {
+        let f = fixture();
+        let token = mcp_on(&f).await;
+        assert_eq!(token.len(), 64);
+
+        let none = request("POST", "/mcp", "127.0.0.1:47821", Some(LIST));
+        let (status, headers, body) = send(app(&f), none).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        assert_eq!(headers[header::WWW_AUTHENTICATE], "Bearer");
+        assert!(body.is_empty());
+        for wrong in ["", "nope", &token[1..], &"0".repeat(64)] {
+            let (status, _, _) = send(app(&f), mcp_request(wrong, LIST)).await;
+            assert_eq!(status, StatusCode::UNAUTHORIZED, "{wrong}");
+        }
+
+        for method in ["POST", "GET"] {
+            let mut req = mcp_request(&token, LIST);
+            *req.method_mut() = method.parse().unwrap();
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("https://evil.test"),
+            );
+            let (status, headers, _) = send(app(&f), req).await;
+            assert_eq!(status, StatusCode::FORBIDDEN);
+            assert!(!headers.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
+        }
+        let mut req = mcp_request(&token, LIST);
+        req.headers_mut()
+            .insert(header::HOST, HeaderValue::from_static("evil.test:47821"));
+        assert_eq!(send(app(&f), req).await.0, StatusCode::FORBIDDEN);
+
+        let mut req = mcp_request(&token, "");
+        *req.method_mut() = Method::GET;
+        assert_eq!(send(app(&f), req).await.0, StatusCode::METHOD_NOT_ALLOWED);
+        let big = " ".repeat(MAX_MCP_BODY + 1);
+        let (status, _, _) = send(app(&f), mcp_request(&token, &big)).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+
+        // renewed: only the new token works
+        let (status, _, _) = send(app(&f), page_post("/api/mcp/http/renew", "{}")).await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, _, _) = send(app(&f), mcp_request(&token, LIST)).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        let new = mcp_on(&f).await;
+        assert_ne!(new, token);
+        let (status, _, _) = send(app(&f), mcp_request(&new, LIST)).await;
+        assert_eq!(status, StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn mcp_over_http_answers_like_stdio() {
+        let f = fixture();
+        let token = mcp_on(&f).await;
+        let ask = |body: &'static str| send(app(&f), mcp_request(&token, body));
+
+        let (status, headers, body) = ask(
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}"#,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            headers[header::CONTENT_TYPE],
+            "application/json; charset=utf-8"
+        );
+        assert!(!headers.contains_key("mcp-session-id"));
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["result"]["protocolVersion"], "2025-06-18");
+
+        let (status, _, body) =
+            ask(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert!(body.is_empty());
+
+        let (_, _, body) = ask(LIST).await;
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["result"]["tools"][0]["name"], "list_meetings");
+
+        let (status, _, body) = ask(
+            r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_meetings"}}"#,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        let text = v["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("<<<DONNEES_NON_FIABLES>>>"));
+        let journal = fs::read_to_string(f.data.join("activite.log")).unwrap();
+        assert_eq!(journal.lines().count(), 1);
+        assert!(journal.contains("claude-code") && journal.contains("list_meetings"));
+        assert!(!journal.contains(&token));
+
+        assert_eq!(ask("{nope").await.0, StatusCode::BAD_REQUEST);
+        // a client of a newer protocol is told to fall back
+        let mut req = mcp_request(&token, LIST);
+        req.headers_mut().insert(
+            "mcp-protocol-version",
+            HeaderValue::from_static("2026-07-28"),
+        );
+        let (status, _, body) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(body.is_empty());
+    }
+
+    #[tokio::test]
+    async fn the_mcp_token_opens_no_api_route() {
+        let f = fixture();
+        let token = mcp_on(&f).await;
+        for uri in ["/api/mcp/share", "/api/mcp", "/api/mcp/http/token"] {
+            let mut req = mcp_request(&token, "{}");
+            *req.uri_mut() = uri.parse().unwrap();
+            assert_eq!(send(app(&f), req).await.0, StatusCode::FORBIDDEN, "{uri}");
+        }
+        // and the page's own view of the server never holds it
+        let mut req = request("GET", "/api/mcp/share", "localhost:47821", None);
+        req.headers_mut()
+            .insert("x-nemos", HeaderValue::from_static("1"));
+        let (_, _, body) = send(app(&f), req).await;
+        let text = String::from_utf8(body).unwrap();
+        assert!(text.contains("JETON") && !text.contains(&token));
     }
 
     #[tokio::test]
@@ -4860,6 +5855,54 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn names_the_speakers_of_a_meeting() {
+        let f = fixture();
+        nemos_core::meetings::write(
+            &f.data,
+            &json!({ "id": "2026-12-22-1000-spkr", "transcript": [{ "speaker": "Les autres", "text": "Salut" }] }),
+        );
+        let (status, _, body) = send(
+            app(&f),
+            request(
+                "POST",
+                "/api/meeting/2026-12-22-1000-spkr/speakers",
+                "localhost:47821",
+                Some(r#"{"speakerNames":{"Les autres":"Claire"}}"#),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["speakerNames"]["Les autres"], "Claire");
+        let (_, _, body) = send(
+            app(&f),
+            request(
+                "GET",
+                "/api/meeting/2026-12-22-1000-spkr",
+                "localhost:47821",
+                None,
+            ),
+        )
+        .await;
+        let m: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(m["speakerNames"]["Les autres"], "Claire");
+        assert_eq!(m["transcript"][0]["speaker"], "Les autres");
+    }
+
+    #[tokio::test]
+    async fn a_browser_prints_the_page_itself() {
+        let f = fixture();
+        let (status, _, body) = send(
+            app(&f),
+            request("POST", "/api/print", "localhost:47821", Some("{}")),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["browser"], true);
+    }
+
+    #[tokio::test]
     async fn unknown_method_is_405() {
         let f = fixture();
         let (status, _, body) = send(
@@ -5003,5 +6046,215 @@ mod tests {
         let ag: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(ag["configured"], false);
         assert_eq!(ag["events"], json!([]));
+        assert_eq!(ag["calendars"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn agenda_calendar_routes_hide_links_and_need_the_page() {
+        let f = fixture();
+        // A link from an older version; port 9 refuses at once, so the refresh fails without waiting.
+        fs::write(
+            f.data.join("agenda.json"),
+            r#"{ "icalUrl": "https://127.0.0.1:9/private-SECRET/basic.ics" }"#,
+        )
+        .unwrap();
+        let page = |method: &str, uri: &str, body: Option<&str>| {
+            let mut req = request(method, uri, "localhost:47821", body);
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("http://localhost:47821"),
+            );
+            req.headers_mut()
+                .insert("x-nemos", HeaderValue::from_static("1"));
+            req
+        };
+
+        let (status, _, body) = send(
+            app(&f),
+            request("GET", "/api/agenda?refresh=1", "localhost:47821", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let text = String::from_utf8(body).unwrap();
+        assert!(
+            !text.contains("SECRET") && !text.contains("basic.ics"),
+            "{text}"
+        );
+        let ag: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(ag["configured"], true);
+        assert_eq!(ag["calendars"][0]["host"], "127.0.0.1");
+        assert_ne!(ag["calendars"][0]["error"], "");
+        let id = ag["calendars"][0]["id"].as_str().unwrap().to_owned();
+
+        // An account that does not answer is not kept, and its password never comes back.
+        let account =
+            r#"{"kind":"nextcloud","url":"127.0.0.1:9","user":"lea","password":"MOTDEPASSE"}"#;
+        let (status, _, body) = send(
+            app(&f),
+            page("POST", "/api/agenda/calendars", Some(account)),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(!String::from_utf8(body).unwrap().contains("MOTDEPASSE"));
+        let kept = fs::read_to_string(f.data.join("agenda.json")).unwrap();
+        assert!(!kept.contains("MOTDEPASSE"), "{kept}");
+
+        // Without X-Nemos, adding a calendar is refused.
+        let mut req = request(
+            "POST",
+            "/api/agenda/calendars",
+            "localhost:47821",
+            Some(r#"{"url":"https://x.test/a.ics"}"#),
+        );
+        req.headers_mut().insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:47821"),
+        );
+        let (status, _, _) = send(app(&f), req).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, _, body) = send(
+            app(&f),
+            page(
+                "POST",
+                "/api/agenda/calendars",
+                Some(r#"{"url":"http://x.test/a.ics"}"#),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        let err: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            err["error"],
+            "Colle l'adresse complète, elle commence par https://"
+        );
+
+        let (status, _, body) = send(
+            app(&f),
+            page(
+                "POST",
+                &format!("/api/agenda/calendars/{id}/test"),
+                Some("{}"),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(!String::from_utf8(body).unwrap().contains("SECRET"));
+
+        let (status, _, _) = send(
+            app(&f),
+            page("DELETE", "/api/agenda/calendars/inconnu", None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        let (status, _, _) = send(
+            app(&f),
+            page("DELETE", &format!("/api/agenda/calendars/{id}"), None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(!f.data.join("agenda.json").exists());
+    }
+
+    fn short_wav(seconds: f64) -> Vec<u8> {
+        let n = (16_000.0 * seconds) as usize;
+        let mut out = Vec::new();
+        out.extend_from_slice(b"RIFF");
+        out.extend_from_slice(&(36 + 2 * n as u32).to_le_bytes());
+        out.extend_from_slice(b"WAVEfmt ");
+        for v in [
+            16u32.to_le_bytes().to_vec(),
+            vec![1, 0, 1, 0],
+            16_000u32.to_le_bytes().to_vec(),
+            32_000u32.to_le_bytes().to_vec(),
+            vec![2, 0, 16, 0],
+        ] {
+            out.extend_from_slice(&v);
+        }
+        out.extend_from_slice(b"data");
+        out.extend_from_slice(&(2 * n as u32).to_le_bytes());
+        for i in 0..n {
+            let v = ((i as f64 * 0.17).sin() * 8000.0) as i16;
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        out
+    }
+
+    fn import_request(name: &str, body: Vec<u8>, page: bool) -> Request<Body> {
+        let mut req = Request::builder()
+            .method("POST")
+            .uri(format!(
+                "/api/meeting/import?name={name}&modified=1767261725000"
+            ))
+            .header(header::HOST, "localhost:47821")
+            .body(Body::from(body))
+            .unwrap();
+        if page {
+            req.headers_mut().insert(
+                header::ORIGIN,
+                HeaderValue::from_static("http://localhost:47821"),
+            );
+            req.headers_mut()
+                .insert("x-nemos", HeaderValue::from_static("1"));
+        }
+        req
+    }
+
+    #[tokio::test]
+    async fn imports_an_audio_file_as_a_note() {
+        let f = fixture();
+        let (status, _, _) = send(app(&f), import_request("memo.wav", short_wav(3.0), false)).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, _, body) = send(
+            app(&f),
+            import_request("M%C3%A9mo.wav", short_wav(3.0), true),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let r: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(r["chunks"], 1);
+        let id = r["id"].as_str().unwrap().to_owned();
+        let (_, _, body) = send(
+            app(&f),
+            request(
+                "GET",
+                &format!("/api/meeting/{id}"),
+                "localhost:47821",
+                None,
+            ),
+        )
+        .await;
+        let note: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(note["title"], "Mémo");
+        assert_eq!(note["source"], "import");
+        assert_eq!(note["chunks"], 1);
+
+        let (status, _, body) = send(
+            app(&f),
+            import_request("notes.txt", b"pas du son".to_vec(), true),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(serde_json::from_slice::<Value>(&body).unwrap()["error"].is_string());
+        // nothing is left behind by the uploads
+        let left: Vec<_> = fs::read_dir(f.data.join("reunions"))
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().is_file())
+            .collect();
+        assert!(left.is_empty());
+    }
+
+    #[tokio::test]
+    async fn stops_an_upload_past_the_limit() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("big.part");
+        let r = save_upload(Body::from(vec![0u8; 2048]), &file, 1024).await;
+        assert_eq!(r, Err(true));
+        assert!(!file.exists());
+        let r = save_upload(Body::from(vec![0u8; 512]), &file, 1024).await;
+        assert_eq!(r, Ok(()));
+        assert_eq!(fs::metadata(&file).unwrap().len(), 512);
     }
 }

@@ -3,6 +3,9 @@
 // accessibility bus (AT-SPI), and the keyboard from the desktop portal, which asks the user first.
 
 use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::io::Read as _;
+use std::process::{Command, Stdio};
 use std::rc::Rc;
 use std::sync::mpsc::channel;
 use std::sync::{Mutex, OnceLock};
@@ -566,6 +569,7 @@ fn on_main<T: Send + 'static>(
     rx.recv_timeout(Duration::from_secs(3)).ok()
 }
 
+/// A message on its own, before any window of Nemos exists. Waits for the user to close it.
 pub fn alert(title: &str, text: &str) {
     let tries: [(&str, &[&str]); 3] = [
         (
@@ -758,6 +762,8 @@ const FOCUSED: u32 = 12;
 const SENSITIVE: u32 = 24;
 const SHOWING: u32 = 25;
 const READ_ONLY: u32 = 43;
+// AtspiRole
+const PASSWORD: u32 = 40;
 
 /// A control, by its address on the accessibility bus.
 #[derive(Clone, PartialEq)]
@@ -988,7 +994,7 @@ pub fn look(el: &El) -> Option<Look> {
     Some(Look {
         kind: kind_of(role, editable),
         enabled: on(s, ENABLED) || on(s, SENSITIVE),
-        password: role == 40,
+        password: role == PASSWORD,
         read_only: !editable,
     })
 }
@@ -1108,6 +1114,41 @@ pub fn click(el: &El) -> Option<Result<(), String>> {
     })
 }
 
+/// The text selected in an element and in those inside it: a page holds one selection per paragraph.
+/// Not the mouse selection of X11, which may still be the one of another app.
+pub fn selection(el: &El) -> Option<String> {
+    let until = Instant::now() + Duration::from_secs(2);
+    let (mut out, mut left) = (String::new(), 2000);
+    let mut todo = vec![el.clone()];
+    while let Some(el) = todo.pop() {
+        left -= 1;
+        if left == 0 || Instant::now() > until || out.len() > crate::screen::TEXT_MAX * 4 {
+            break;
+        }
+        if role(&el) == PASSWORD {
+            continue;
+        }
+        let count = call(&el, TEXT, "GetNSelections", None);
+        let count: i32 = count.and_then(|v| v.child_value(0).get()).unwrap_or(0);
+        for i in 0..count.clamp(0, 100) {
+            let range = call(&el, TEXT, "GetSelection", Some((i,).to_variant()));
+            let Some((from, to)) = range.and_then(|v| v.get::<(i32, i32)>()) else {
+                continue;
+            };
+            let text = call(&el, TEXT, "GetText", Some((from, to).to_variant()));
+            let text = text.and_then(|v| v.child_value(0).str().map(str::to_owned));
+            // the embedded objects of a text are elements of their own
+            let text = text.unwrap_or_default().replace('\u{fffc}', "");
+            if !text.trim().is_empty() {
+                out += &text;
+                out.push('\n');
+            }
+        }
+        todo.extend(children(&el).into_iter().rev());
+    }
+    Some(out.trim_end().to_owned())
+}
+
 /// X11 knows no text cursor: it comes from the app's controls.
 pub fn caret(_h: Win) -> Option<RECT> {
     None
@@ -1126,6 +1167,178 @@ pub fn caret_in(_h: Win) -> Option<RECT> {
         let r = around(at.checked_sub(1).filter(|i| *i >= 0)?)?;
         Some(RECT { left: r.right, ..r })
     })
+}
+
+// ---- calls (#642) ----
+
+/// A sound server that does not answer must not hold the watcher.
+const PACTL_LIMIT: Duration = Duration::from_secs(2);
+
+/// One recording stream, as PulseAudio or PipeWire describes it.
+#[derive(Default)]
+struct Stream {
+    source: u64,
+    corked: bool,
+    props: HashMap<String, String>,
+}
+
+/// What pactl prints; None without pactl, on an error or past the time limit.
+fn pactl(args: &[&str]) -> Option<String> {
+    let mut child = Command::new("pactl")
+        .args(args)
+        // the text form is translated otherwise
+        .env("LC_ALL", "C")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut out = child.stdout.take()?;
+    let (tx, rx) = channel();
+    std::thread::spawn(move || {
+        let mut said = Vec::new();
+        if out.read_to_end(&mut said).is_ok() {
+            let _ = tx.send(said);
+        }
+    });
+    let said = rx.recv_timeout(PACTL_LIMIT);
+    if said.is_err() {
+        let _ = child.kill();
+    }
+    // always waited for, so no dead process is left behind
+    let ok = child.wait().is_ok_and(|s| s.success());
+    match said {
+        Ok(said) if ok => Some(String::from_utf8_lossy(&said).into_owned()),
+        _ => None,
+    }
+}
+
+/// `pactl -f json list source-outputs`; None when it is not JSON.
+fn json_streams(said: &str) -> Option<Vec<Stream>> {
+    let list: serde_json::Value = serde_json::from_str(said).ok()?;
+    let stream = |v: &serde_json::Value| Stream {
+        source: v["source"].as_u64().unwrap_or_default(),
+        corked: v["corked"].as_bool().unwrap_or_default(),
+        props: v["properties"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
+            .collect(),
+    };
+    Some(list.as_array()?.iter().map(stream).collect())
+}
+
+/// `LC_ALL=C pactl list source-outputs`, for the versions without JSON.
+fn text_streams(said: &str) -> Vec<Stream> {
+    let mut all: Vec<Stream> = Vec::new();
+    for line in said.lines() {
+        if line.starts_with("Source Output #") {
+            all.push(Stream::default());
+            continue;
+        }
+        let Some(stream) = all.last_mut() else {
+            continue;
+        };
+        let line = line.trim();
+        if let Some(n) = line.strip_prefix("Source: ") {
+            stream.source = n.parse().unwrap_or_default();
+        } else if let Some(c) = line.strip_prefix("Corked: ") {
+            stream.corked = c == "yes";
+        } else if let Some((key, value)) = line.split_once(" = ") {
+            let value = value.trim_matches('"');
+            stream.props.insert(key.to_owned(), value.to_owned());
+        }
+    }
+    all
+}
+
+/// The sources that only carry what the computer plays, from `pactl list short sources`.
+fn monitors(said: &str) -> HashSet<u64> {
+    said.lines()
+        .filter_map(|line| {
+            let mut columns = line.split('\t');
+            let index = columns.next()?.parse().ok()?;
+            columns.next()?.ends_with(".monitor").then_some(index)
+        })
+        .collect()
+}
+
+/// Name of the call app a program, an application id or a stream name stands for.
+fn call_name(known_as: &str) -> Option<String> {
+    let name = match known_as.to_lowercase().as_str() {
+        "zoom" | "zoom voiceengine" | "us.zoom.zoom" => "Zoom",
+        "teams" | "teams-for-linux" | "com.github.ismaelmartinez.teams_for_linux" => "Teams",
+        "webex" | "ciscocollabhost" => "Webex",
+        "slack" | "com.slack.slack" => "Slack",
+        "discord"
+        | "discordcanary"
+        | "discordptb"
+        | "com.discordapp.discord"
+        | "vesktop"
+        | "dev.vencord.vesktop" => "Discord",
+        "whatsapp-for-linux"
+        | "wasistlos"
+        | "com.github.eneshecan.whatsappforlinux"
+        | "zapzap"
+        | "com.rtosta.zapzap" => "WhatsApp",
+        "signal" | "signal-desktop" | "org.signal.signal" => "Signal",
+        "skype" | "skypeforlinux" | "com.skype.client" => "Skype",
+        "chrome"
+        | "google-chrome"
+        | "google chrome"
+        | "google chrome input"
+        | "com.google.chrome" => "Google Chrome",
+        "chromium" | "chromium-browser" | "org.chromium.chromium" => "Chromium",
+        "firefox" | "firefox-bin" | "firefox-esr" | "org.mozilla.firefox" => "Firefox",
+        "msedge" | "microsoft-edge" | "com.microsoft.edge" => "Microsoft Edge",
+        "brave" | "brave-browser" | "com.brave.browser" => "Brave",
+        "vivaldi" | "vivaldi-bin" | "com.vivaldi.vivaldi" => "Vivaldi",
+        "opera" | "com.opera.opera" => "Opera",
+        _ => return None,
+    };
+    Some(name.to_owned())
+}
+
+/// The call app among the streams really listening to a microphone. Nemos records through
+/// parec or pw-record and its page through WebKit: none of those names is a call app.
+fn call_in(streams: &[Stream], monitors: &HashSet<u64>, me: u32) -> Option<String> {
+    let me = me.to_string();
+    streams.iter().find_map(|s| {
+        let prop = |key: &str| s.props.get(key).map(String::as_str);
+        // paused, the computer's own sound, or a level meter
+        if s.corked
+            || monitors.contains(&s.source)
+            || prop("stream.capture.sink") == Some("true")
+            || prop("stream.monitor") == Some("true")
+            || prop("application.process.id") == Some(me.as_str())
+        {
+            return None;
+        }
+        // the Flatpak id first: inside one, Chromium's program is called « chrome » too
+        [
+            "pipewire.access.portal.app_id",
+            "application.id",
+            "application.process.binary",
+            "application.name",
+        ]
+        .into_iter()
+        .find_map(|key| call_name(prop(key)?))
+    })
+}
+
+/// The call app whose microphone is open (#642), asked to PulseAudio or PipeWire through pactl.
+/// Without pactl there is no answer, and nothing to report.
+pub fn call_app() -> Option<String> {
+    let streams = pactl(&["-f", "json", "list", "source-outputs"])
+        .and_then(|s| json_streams(&s))
+        // before PulseAudio 16, pactl has no JSON
+        .or_else(|| pactl(&["list", "source-outputs"]).map(|s| text_streams(&s)))?;
+    if streams.is_empty() {
+        return None;
+    }
+    let sources = pactl(&["list", "short", "sources"]).unwrap_or_default();
+    call_in(&streams, &monitors(&sources), std::process::id())
 }
 
 #[cfg(test)]
@@ -1162,6 +1375,84 @@ mod tests {
             Some(vec![(8, 0), (8, 1), (8, 2), (9, 1)])
         );
         assert_eq!(map.text("й", false), None);
+    }
+
+    // as `pactl list short sources` prints them
+    const SOURCES: &str =
+        "57\talsa_output.pci.analog-stereo.monitor\tPipeWire\ts32le 2ch 48000Hz\tRUNNING\n\
+        58\talsa_input.pci.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tRUNNING\n";
+
+    fn json(source: u64, corked: bool, binary: &str, name: &str) -> String {
+        format!(
+            r#"{{"index":1,"driver":"PipeWire","source":{source},"corked":{corked},"mute":false,
+            "properties":{{"application.name":"{name}","application.process.binary":"{binary}",
+            "application.process.id":"4242"}}}}"#
+        )
+    }
+
+    fn heard(streams: &[String]) -> Option<String> {
+        let streams = json_streams(&format!("[{}]", streams.join(","))).unwrap();
+        call_in(&streams, &monitors(SOURCES), 1)
+    }
+
+    #[test]
+    fn a_call_is_found_in_the_json_of_pactl() {
+        let zoom = json(58, false, "zoom", "ZOOM VoiceEngine");
+        assert_eq!(heard(&[zoom]).as_deref(), Some("Zoom"));
+        let chrome = json(58, false, "chrome", "Google Chrome input");
+        assert_eq!(heard(&[chrome]).as_deref(), Some("Google Chrome"));
+        assert_eq!(heard(&[]), None);
+        assert!(json_streams("Source Output #1").is_none());
+    }
+
+    #[test]
+    fn the_computers_sound_a_pause_and_nemos_are_no_call() {
+        // recording what is played, not the microphone
+        assert_eq!(heard(&[json(57, false, "zoom", "Zoom")]), None);
+        assert_eq!(
+            heard(&[json(58, true, "Discord", "WEBRTC VoiceEngine")]),
+            None
+        );
+        let nemos = [
+            json(58, false, "parec", "parec"),
+            json(57, false, "pw-record", "pw-record"),
+            json(58, false, "WebKitWebProcess", "Nemos"),
+        ];
+        assert_eq!(heard(&nemos), None);
+        // and a real call beside them is still found
+        let mut with_call = nemos.to_vec();
+        with_call.push(json(58, false, "Discord", "WEBRTC VoiceEngine"));
+        assert_eq!(heard(&with_call).as_deref(), Some("Discord"));
+        let own = json_streams(&format!("[{}]", json(58, false, "zoom", "Zoom"))).unwrap();
+        assert_eq!(call_in(&own, &monitors(SOURCES), 4242), None);
+    }
+
+    #[test]
+    fn a_call_is_found_in_the_text_of_pactl() {
+        let said = "Source Output #71\n\
+            \tDriver: protocol-native.c\n\
+            \tSource: 57\n\
+            \tCorked: no\n\
+            \tProperties:\n\
+            \t\tapplication.process.binary = \"zoom\"\n\
+            \n\
+            Source Output #72\n\
+            \tDriver: protocol-native.c\n\
+            \tSource: 58\n\
+            \tCorked: no\n\
+            \tVolume: mono: 65536 / 100% / 0.00 dB\n\
+            \t        balance 0.00\n\
+            \tProperties:\n\
+            \t\tapplication.name = \"Chromium input\"\n\
+            \t\tapplication.process.binary = \"chrome\"\n\
+            \t\tpipewire.access.portal.app_id = \"org.chromium.Chromium\"\n";
+        let streams = text_streams(said);
+        assert_eq!(streams.len(), 2);
+        assert_eq!(
+            call_in(&streams, &monitors(SOURCES), 1).as_deref(),
+            Some("Chromium")
+        );
+        assert!(text_streams("").is_empty());
     }
 
     /// The whole chain on a real X11 session with an accessible window: ci.yml opens one.

@@ -23,17 +23,14 @@
   <header class="topbar">
     <div class="brand">
       <div class="view-switch" role="navigation" aria-label="Mode de Nemos">
-        <button type="button" id="view-notes" class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
-        <button type="button" id="view-dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
-        <button type="button" id="view-code" title="Code"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Code</span></button>
-        <button type="button" id="focus-btn" aria-haspopup="dialog" title="Mode focus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Focus</span><i class="focus-dot"></i></button>
+        <button type="button" id="view-notes" title="Réunions" class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
+        <button type="button" id="view-dialog" title="Dialogue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
+        <button type="button" id="view-code" title="Code"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Code</span><i id="code-badge" class="code-badge" data-noi18n hidden></i></button>
+        <button type="button" id="focus-btn" title="Mode focus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Focus</span><i class="focus-dot"></i></button>
       </div>
       <span id="session-label" class="session-label">Nouvelle session</span>
     </div>
     <div class="top-actions">
-      <!-- "Réduire" (#340): back to the Assistant, the reduced form of the Dialogue; shown in the Dialogue view only -->
-      <button id="shrink-assistant" class="pill-btn" title="Revenir à l'Assistant de fenêtre (Ctrl + clic sur la sphère)">Réduire</button>
-      <button id="new-session-btn" class="pill-btn" title="Nouvelle session (repartir de zéro)">+ Nouvelle session</button>
       <!-- a new version is out: a discreet chip, before the scripts so app.js wires it up as soon as it loads (#100) -->
       <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span><span class="update-chip-label">Mises à jour</span></button>
       <button id="settings-btn" class="icon-btn" title="Paramètres et état de l'ordinateur" aria-label="Paramètres et état de l'ordinateur" aria-controls="side-panel" aria-expanded="false">
@@ -43,20 +40,26 @@
   </header>
 
   <div class="workarea">
-  <!-- left rail (#252): home, then the tab's own list (history of the Dialogue, all notes, meetings); out of the tab bar -->
+  <!-- left panel: the agents, and the sessions of the app being shown (left-panel.js); one button opens it -->
+  <aside id="left-panel" class="left-panel" aria-label="Agents et sessions" hidden>
+    <div class="lp-head">
+      <div class="lp-tabs">
+        <button type="button" id="lp-tab-agents" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 7V5h6v2M9 12h.01M15 12h.01M9 16h6"/></svg><span>Agents</span></button>
+        <button type="button" id="lp-tab-sessions" aria-pressed="true"></button>
+      </div>
+      <a id="docs-left" class="lp-close" href="https://docs.nemos-suite.com/" target="_blank" rel="noopener" title="Ouvrir la documentation" aria-label="Ouvrir la documentation"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></a>
+      <button type="button" id="left-close" class="lp-close" title="Fermer le panneau" aria-label="Fermer le panneau"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <label id="lp-search-box" class="tr-search lp-search" hidden>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="lp-search" type="search" placeholder="Chercher un titre…" aria-label="Chercher un titre" autocomplete="off" />
+    </label>
+    <div id="lp-body" class="lp-body"></div>
+    <button type="button" id="lp-tags" class="link-btn lp-tags" hidden>Chercher dans le texte, trier par tag</button>
+  </aside>
   <nav class="side-rail" aria-label="Navigation">
-    <button type="button" id="home-btn" class="icon-btn" title="Accueil" aria-label="Accueil">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-    </button>
-    <button type="button" id="note-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <button id="history-btn" class="icon-btn" title="Historique des sessions" aria-label="Historique des sessions">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <button type="button" id="code-menu" class="icon-btn" title="Sessions" aria-label="Sessions" aria-controls="code-panel" aria-expanded="false">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-      <span id="code-badge" class="code-badge" data-noi18n hidden></span>
+    <button type="button" id="left-open" class="icon-btn" title="Agents et sessions" aria-label="Agents et sessions" aria-controls="left-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
     </button>
     <!-- GitHub menu (#570): shown in the Code view only while the session's repository is on GitHub -->
     <button type="button" id="code-github-btn" class="icon-btn" title="GitHub" aria-label="GitHub" aria-controls="code-gh-panel" aria-expanded="false" hidden>
@@ -111,7 +114,7 @@
     <p id="edit-hint" class="edit-hint muted small" hidden><span>Tu modifies ta dernière question : l'ancienne sera retirée de la conversation.</span> <button type="button" id="edit-cancel" class="link-btn">Ne pas modifier</button></p>
     <form id="text-form" class="composer bar-pill" autocomplete="off">
       <button type="button" id="composer-mic" class="bar-circle" title="Mode mains libres (parler à Nemos)" aria-label="Mode mains libres"><svg class="ic-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
-      <input id="text-input" type="text" placeholder="Écris à Nemos…" />
+      <textarea id="text-input" rows="1" data-rich="send" data-improve="bar-icon" aria-label="Écris à Nemos…" placeholder="Écris à Nemos…"></textarea>
       <button type="button" id="composer-screen" class="bar-icon" title="Montrer mon écran à Nemos (la fenêtre que tu utilisais juste avant)" aria-label="Montrer mon écran à Nemos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><circle cx="12" cy="10" r="2.2"/></svg></button>
       <button type="button" id="composer-tune" class="bar-icon" title="Réglages de la discussion" aria-label="Réglages de la discussion" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></button>
       <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
@@ -138,16 +141,18 @@
   <section id="notes" class="notes">
     <div id="notes-home" class="notes-home">
       <div class="notes-home-head">
-        <h2>Réunions</h2>
-        <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button>
+        <div class="notes-home-title"><h2>Aujourd'hui</h2><span id="notes-date" class="muted" data-noi18n></span></div>
+        <span class="notes-home-actions"><button type="button" id="notes-agendas" class="btn-ghost" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Mes agendas</span></button><button type="button" id="note-import" class="btn-ghost" title="Un fichier audio (dictaphone, mémo vocal, réunion passée) devient une note transcrite. Tu peux aussi le glisser ici."><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg><span>Importer un enregistrement</span></button>
+        <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button></span>
       </div>
-      <p class="notes-sub">Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.</p>
       <div id="notes-upcoming"></div>
-      <div id="notes-list"></div>
+      <p class="notes-sub">Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.</p>
+      <p class="left-hint">Tes réunions passées sont dans la barre de gauche. <button type="button" class="link-btn" data-open-left>Les voir</button></p>
     </div>
 
     <div id="note-view" class="note-view" hidden>
       <div class="note-scroll">
+        <button type="button" id="note-back" class="link-btn note-back">← Mes rendez-vous</button>
         <header class="note-header">
           <img class="note-avatar" src="/icon-192.png" alt="" />
           <div class="note-header-text">
@@ -169,6 +174,15 @@
                 <button type="button" data-copy="all">Tout (synthèse, notes, transcription)</button>
               </div>
             </div>
+            <div class="dl-menu">
+              <button type="button" id="note-download" class="note-icon" title="Télécharger" aria-label="Télécharger" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></button>
+              <div id="dl-pop" class="copy-pop" hidden>
+                <button type="button" data-dl="md">Markdown (.md)</button>
+                <button type="button" data-dl="srt">Sous-titres SRT (.srt)</button>
+                <button type="button" data-dl="vtt">Sous-titres WebVTT (.vtt)</button>
+                <button type="button" data-dl="pdf">PDF (par l'impression)</button>
+              </div>
+            </div>
             <div class="notion-menu">
               <button type="button" id="note-notion" class="note-icon" title="Envoyer vers…" aria-label="Envoyer vers" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></button>
               <div id="notion-pop" class="notion-pop" hidden>
@@ -184,7 +198,7 @@
                 </div>
                 <div id="sv-tasks" hidden>
                   <button type="button" class="np-back np-link">‹ Envoyer vers</button>
-                  <p class="np-title">Créer les tâches dans Notion</p>
+                  <p class="np-title">Créer les tâches</p>
                   <div id="sv-tasks-box"></div>
                 </div>
                 <div id="sv-notion" hidden>
@@ -260,6 +274,7 @@
         <div id="transcript-dots" class="tr-dots" role="status" aria-label="Transcription en cours" hidden><i></i><i></i><i></i></div>
         <p id="transcript-status" class="muted"></p>
       </div>
+      <div id="consent-line" class="consent-line" hidden><span>Prévenir les participants</span> <button type="button" id="consent-copy" class="btn-ghost small" title="À coller dans le chat de la visio">Copier le message</button> <button type="button" id="consent-never" class="link-btn small">Ne plus afficher</button> <button type="button" id="consent-x" class="icon-btn consent-x" title="Masquer pour cette note" aria-label="Masquer pour cette note">×</button></div>
       <p id="rec-msg" class="rec-msg"></p>
       <p id="rec-warn" class="rec-msg" role="status"></p>
       <div id="rec-idle" class="rec-idle" role="alert" hidden><span id="rec-idle-text"></span> <button type="button" id="rec-idle-keep" class="btn-ghost small">Continuer</button></div>
@@ -284,7 +299,7 @@
           <span class="bar-sep"></span>
           <span id="note-agent" class="note-agent" title="Agent de cette réunion : il répond aux questions et rédige la synthèse"></span>
           <form id="note-ask" class="note-ask" autocomplete="off">
-            <input id="note-ask-input" type="text" placeholder="Pose une question sur cette réunion…" />
+            <textarea id="note-ask-input" rows="1" data-rich="send" aria-label="Pose une question sur cette réunion…" placeholder="Pose une question sur cette réunion…"></textarea>
             <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
           </form>
         </div>
@@ -296,7 +311,7 @@
     <div id="code-start" class="code-start">
       <h3>Sur quoi on travaille ?</h3>
       <div class="code-composer">
-        <textarea id="code-start-input" rows="3" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou laisse vide pour arriver directement dans le terminal"></textarea>
+        <textarea id="code-start-input" rows="3" data-rich data-improve="link-btn" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou laisse vide pour arriver directement dans le terminal"></textarea>
         <div class="code-choices">
           <div class="code-choice"><span>Dossier</span><select id="code-folder" aria-label="Dossier"></select></div>
           <div class="code-choice"><span>Outil de code</span><select id="code-harness" aria-label="Outil de code"></select></div>
@@ -305,11 +320,10 @@
           <button type="button" id="code-start-send" class="pill-btn primary">Lancer</button>
         </div>
       </div>
+      <label class="check-row"><input type="checkbox" id="code-worktree" /> <span>Travailler dans une copie séparée (worktree git)</span></label>
+      <p id="code-worktree-hint" class="muted small" hidden>La session part du dernier commit, sur une nouvelle branche, dans un dossier à côté du dépôt. Tes changements non commités n'y sont pas.</p>
       <p id="code-start-state" class="code-load-error small" role="status" hidden></p>
-      <div id="code-recent" class="code-recent" hidden>
-        <h4>Reprendre</h4>
-        <div id="code-recent-list"></div>
-      </div>
+      <p class="left-hint">Tes sessions de code sont dans la barre de gauche : clique sur l'une d'elles pour la reprendre. <button type="button" class="link-btn" data-open-left>Les voir</button></p>
     </div>
     <div id="code-detail" class="code-detail" hidden>
       <div class="code-detail-head">
@@ -319,9 +333,11 @@
         </div>
         <div class="code-detail-actions">
           <button type="button" id="code-new" class="pill-btn">+ Nouvelle</button>
+          <button type="button" id="code-side-btn" class="pill-btn" aria-controls="code-side" aria-expanded="false">Contexte</button>
           <details id="code-more" class="code-more">
             <summary class="icon-btn" title="Autres actions" aria-label="Autres actions"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
             <div class="code-more-list">
+              <div id="code-opinions" class="code-opinions"></div>
               <button type="button" id="code-open">Ouvrir dans une fenêtre à part</button>
               <button type="button" id="code-stop">Arrêter l'outil de code</button>
               <button type="button" id="code-forget">Retirer cette session de Nemos</button>
@@ -340,213 +356,61 @@
       </div>
     </div>
   </section>
-  </div>
-
-
-  <aside id="side-panel" class="side-panel" aria-label="Paramètres et état de l'ordinateur" hidden>
-    <div class="side-head">
-      <button type="button" id="side-close" class="side-close" title="Fermer le panneau" aria-label="Fermer le panneau">✕</button>
-    </div>
-    <div class="side-body">
-    <h3 class="side-title">Mon ordinateur</h3>
-    <div class="side-gauge">
-      <div class="side-gauge-top"><span class="gauge-label">Mémoire (RAM)</span><b id="side-machine-ram-used">—</b></div>
-      <div class="gauge-bar"><div id="side-machine-ram-bar" class="gauge-fill"></div></div>
-      <div class="gauge-sub"><span>Disponible :</span> <b id="side-machine-ram-free">—</b> · <span>Total :</span> <b id="side-machine-ram-total">—</b></div>
-    </div>
-    <div class="side-gauge">
-      <div class="side-gauge-top"><span class="gauge-label">Processeur</span><b id="side-machine-cpu">—</b></div>
-      <div class="gauge-bar"><div id="side-machine-cpu-bar" class="gauge-fill"></div></div>
-    </div>
-    <div class="side-gauge">
-      <div class="side-gauge-top"><span class="gauge-label">Disque</span><b id="side-machine-disk-used">—</b></div>
-      <div class="gauge-bar"><div id="side-machine-disk-bar" class="gauge-fill"></div></div>
-      <div class="gauge-sub"><span>Libre :</span> <b id="side-machine-disk">—</b></div>
-    </div>
-    <div class="side-gauge" id="side-machine-battery-gauge" hidden>
-      <div class="side-gauge-top"><span class="gauge-label">Batterie</span><b id="side-machine-battery">—</b></div>
-      <div class="gauge-bar"><div id="side-machine-battery-bar" class="gauge-fill"></div></div>
-    </div>
-    <h3 class="side-title">Moteur local</h3>
-    <p id="side-machine-ollama" class="muted" hidden>Moteur local : Ollama tourne.</p>
-    <p id="side-machine-local-status" class="muted">—</p>
-    <div id="side-machine-local-info" hidden>
-      <p class="muted"><span>Modèle choisi :</span> <b id="side-machine-model-name"></b></p>
-      <p class="muted" id="side-machine-engine-idle" hidden>Le moteur local est arrêté, il ne consomme rien.</p>
-      <p class="muted" id="side-machine-engine-use" hidden><span>Consommation du moteur local :</span> <b id="side-machine-engine-ram"></b> <span>de mémoire</span><span id="side-machine-engine-cpu-wrap"> · <b id="side-machine-engine-cpu"></b> <span>du processeur</span></span></p>
-      <div class="warn-box" id="side-machine-low-ram-warn" hidden>
-        <strong>Attention :</strong>
-        <span id="side-machine-warn-total" hidden>Ce modèle demande plus de mémoire que ton ordinateur n'en a.</span>
-        <span id="side-machine-warn-free" hidden>Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.</span><br/>
-        <button type="button" id="side-machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
-      </div>
-    </div>
-    <h3 class="side-title">Statistiques</h3>
-    <dl id="side-stats" class="side-stats">
-      <div><dt>Mots dictés</dt><dd id="stat-words">—</dd></div>
-      <div><dt>Mots par minute</dt><dd id="stat-wpm">—</dd></div>
-      <div><dt>Durée des réunions</dt><dd id="stat-meetings-time">—</dd></div>
-      <div><dt>Échanges en Dialogue</dt><dd id="stat-dialogues">—</dd></div>
-    </dl>
-    <p class="muted">Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.</p>
-    <button type="button" id="feedback-toggle" class="link-btn feedback-toggle" aria-expanded="false" aria-controls="feedback-form">Un problème, une envie ?</button>
-    <form id="feedback-form" class="feedback-form" hidden>
-      <select id="feedback-type" aria-label="Type de message">
-        <option value="probleme">Problème</option>
-        <option value="envie">Envie</option>
-      </select>
-      <textarea id="feedback-message" rows="4" maxlength="4000" placeholder="Décris ton problème ou ton envie…" aria-label="Ton message" required></textarea>
-      <input id="feedback-name" type="text" maxlength="200" placeholder="Ton nom (facultatif)" aria-label="Ton nom (facultatif)" autocomplete="off">
-      <input id="feedback-email" type="email" maxlength="200" placeholder="Ton e-mail (facultatif)" aria-label="Ton e-mail (facultatif)" autocomplete="off">
-      <button type="submit" id="feedback-send" class="pill-btn primary">Envoyer</button>
-      <p id="feedback-status" class="muted" role="status" aria-live="polite"></p>
-      <p class="muted">Seul ce que tu écris ici est envoyé, avec la version de Nemos et ton système.</p>
-    </form>
-    </div>
-    <button type="button" id="dict-btn" class="side-settings side-dict" title="Dictionnaire : mots à reconnaître et raccourcis texte" aria-controls="dictionary" aria-haspopup="dialog">
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 2.5-6L13 13"/><path d="M9 11h3"/></svg>
-      <span>Dictionnaire</span>
-    </button>
-    <button type="button" id="side-settings" class="side-settings">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
-      <span>Paramètres</span>
-    </button>
-  </aside>
-  </div>
-
-  <aside id="drawer" class="drawer" aria-hidden="true">
-    <div class="drawer-head">
-      <h2 id="drawer-title">Historique</h2>
-      <!-- tags of the cards take a full line: hidden by default, this button shows them -->
-      <button id="tags-toggle" class="icon-btn tags-toggle" type="button" aria-pressed="false" title="Afficher ou masquer les tags" aria-label="Afficher ou masquer les tags" hidden>Tags</button>
-      <button id="drawer-close" class="icon-btn" aria-label="Fermer">✕</button>
-    </div>
-    <label id="history-search-box" class="tr-search history-search">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="history-search" type="search" placeholder="Chercher dans les conversations…" aria-label="Chercher dans les conversations" autocomplete="off" />
-    </label>
-    <!-- tags of the conversations (#250): one click filters the list and the search -->
-    <div id="history-tags" class="history-tags" role="group" aria-label="Filtrer par tag" hidden></div>
-    <datalist id="tag-suggest"></datalist>
-    <div id="drawer-list" class="drawer-list"></div>
-    <div id="drawer-detail" class="drawer-detail" hidden>
-      <button id="detail-back" class="link-btn">← Toutes les sessions</button>
-      <div id="detail-meta" class="detail-meta"></div>
-      <div id="detail-tags"></div>
-      <div id="detail-log" class="detail-log"></div>
-      <div class="detail-actions">
-        <button id="detail-resume" class="pill-btn primary">Reprendre cette session</button>
-        <button id="detail-delete" class="pill-btn danger">Supprimer</button>
-      </div>
-    </div>
-  </aside>
-  <div id="scrim" class="scrim" hidden></div>
-  <!-- the sessions of the App Code (#549), same panel as the history of the Dialogue -->
-  <aside id="code-panel" class="drawer" aria-label="Sessions" aria-hidden="true" inert>
-    <div class="drawer-head">
-      <h2>Sessions</h2>
-      <button type="button" id="code-panel-new" class="pill-btn code-panel-new">+ Nouvelle</button>
-      <button type="button" id="code-panel-close" class="icon-btn" aria-label="Fermer">✕</button>
-    </div>
-    <label class="tr-search history-search">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="code-search" type="search" placeholder="Chercher dans les sessions…" aria-label="Chercher dans les sessions" autocomplete="off" />
-    </label>
-    <nav id="code-sessions" class="drawer-list code-sessions" aria-label="Sessions"></nav>
-  </aside>
-  <!-- GitHub (#570): issues and pull requests of the session's repository, behind the GitHub button of the left rail -->
-  <aside id="code-gh-panel" class="drawer code-gh-panel" aria-label="GitHub" aria-hidden="true" inert>
-    <div class="drawer-head">
-      <h2>GitHub</h2>
-      <span id="code-gh-repo" class="code-gh-repo muted small" data-noi18n></span>
-      <button type="button" id="code-gh-refresh" class="icon-btn" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-      <button type="button" id="code-gh-close" class="icon-btn" aria-label="Fermer">✕</button>
-    </div>
-    <div class="code-gh-tabs" role="tablist" aria-label="GitHub">
-      <button type="button" id="code-gh-issues" class="code-gh-tab on" role="tab" aria-selected="true" aria-controls="code-gh-list">Issues</button>
-      <button type="button" id="code-gh-pulls" class="code-gh-tab" role="tab" aria-selected="false" aria-controls="code-gh-list">PR</button>
-    </div>
-    <p id="code-gh-state" class="muted small" role="status" hidden></p>
-    <nav id="code-gh-list" class="drawer-list code-gh-list" role="tabpanel"></nav>
-  </aside>
-  <div id="code-scrim" class="scrim" hidden></div>
-
-  <div id="dictionary" class="modal" hidden>
-    <div class="modal-box dict-box" role="dialog" aria-modal="true" aria-labelledby="dict-title">
-      <button type="button" id="dict-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <h2 id="dict-title">Dictionnaire</h2>
-      <h3>Mots à reconnaître</h3>
-      <p class="muted small">Noms, outils, acronymes que Nemos doit toujours bien écrire en dictée et en réunion. Un mot par ligne.</p>
-      <textarea id="dict-words" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Nemos, Notion, RGPD"></textarea>
-      <h3>Raccourcis texte</h3>
-      <p class="muted small">Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Nemos le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.</p>
-      <div id="dict-snippets" class="dict-snippets"></div>
-      <button type="button" id="dict-add" class="btn-ghost small">+ Ajouter un raccourci</button>
-      <p id="dict-msg" class="muted small" role="status"></p>
-      <div class="modal-foot"><button type="button" id="dict-close" class="btn-ghost">Fermer</button><button type="button" id="dict-save" class="btn-primary">Enregistrer</button></div>
-    </div>
-  </div>
-
-  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2><div id="meeting-send" hidden></div><div id="app-model-editor"></div></div></div>
-
-  <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
-  <div id="code-settings" class="modal" hidden>
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="code-settings-title">
-      <button type="button" class="icon-btn modal-x" id="code-settings-x" aria-label="Fermer">×</button>
-      <h2 id="code-settings-title">Réglages de l'app Code</h2>
-      <p class="muted small">Les outils de code (Claude Code, OpenCode, Antigravity, Vibe CLI…) s'installent à part ; ajoute ici ceux que tu veux utiliser dans Nemos.</p>
-      <p id="code-settings-error" class="code-load-error small" hidden></p>
-      <div id="code-harness-list" class="code-harness-list"></div>
-      <button type="button" id="code-harness-add" class="pill-btn">+ Ajouter un outil de code</button>
-      <div id="code-presets" class="code-presets"></div>
-      <p class="muted small code-settings-link"><span>Pour que tes outils de code partagent leurs skills, leurs agents et leur mémoire, choisis leur dossier commun :</span> <button type="button" id="code-settings-harnais" class="link-btn">Réglages &gt; Dossier des outils de code</button></p>
-      <div class="code-settings-actions"><button type="button" id="code-settings-save" class="pill-btn primary">Enregistrer</button></div>
-    </div>
-  </div>
-
-  <div id="agents" class="modal" hidden>
-    <div class="modal-box agents-box" role="dialog" aria-modal="true" aria-labelledby="agents-title">
-      <button type="button" id="agents-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <h2 id="agents-title">Agents</h2>
-      <div id="agents-list-view">
-        <div id="agents-own">
-        <p class="muted">Un agent, c'est Nemos avec une consigne, des outils et des déclencheurs à toi : un bouton, un mot-clé, une heure, la fin d'une réunion… Quand personne n'est devant l'écran, il n'agit jamais : ce qu'il propose attend ta confirmation.</p>
-        <ul id="agents-list" class="tools-list" aria-label="Agents"></ul>
-        <div class="row"><span id="agents-msg" class="warn"></span><button type="button" id="agents-new" class="pill-btn primary">+ Nouvel agent</button></div>
-        <p class="muted small">Journal : agents.log, dans le dossier des données.</p>
+  <section id="focus" class="page focus-page" hidden>
+      <form id="focus-setup" autocomplete="off">
+        <h2>Sur quoi veux-tu te concentrer ?</h2>
+        <p class="muted">Nemos découpe ta tâche en petites étapes. Le chrono et l'étape en cours restent au-dessus de tes fenêtres.</p>
+        <span class="f-label">Ta tâche</span>
+        <textarea id="focus-task" rows="2" data-rich aria-label="Ta tâche" placeholder="Par exemple : préparer la proposition pour l'atelier de jeudi" aria-describedby="focus-task-hint"></textarea>
+        <span id="focus-task-hint" class="muted small">Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus</span>
+        <span class="muted small">Tu as déjà tes étapes ? Écris « tâche : étape 1, étape 2 » ou une liste : Nemos les garde telles quelles.</span>
+        <span class="f-label">Durée</span>
+        <div class="f-durations" id="focus-durations">
+          <button type="button" data-min="25">25 min</button>
+          <button type="button" data-min="45" class="on">45 min</button>
+          <button type="button" data-min="60">1 h</button>
+          <button type="button" data-min="90">1 h 30</button>
+          <span id="focus-dur-end" hidden></span>
+          <label class="f-custom"><input id="focus-min" type="number" min="5" max="240" step="5" value="45" aria-label="Durée en minutes" /> min</label>
         </div>
-        <!-- the whole block moves to the home (#330): the scan and the form stay inside, so home.js moves it in one piece -->
-        <div id="casq-block" class="casq-block">
-          <div id="casq-view">
-            <h3>Skills</h3>
-            <p class="muted small">Un skill est une expertise que Nemos ou un agent prend au besoin : SEO, marketing, relecture…</p>
-            <ul id="casq-list" class="tools-list" aria-label="Skills"></ul>
-            <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-import" class="pill-btn">Importer des .md (Claude)</button><button type="button" id="casq-scan" class="pill-btn">Chercher dans Claude Code</button><button type="button" id="casq-new" class="pill-btn primary">+ Ajouter un skill</button></div>
-            <input type="file" id="casq-import-files" multiple accept=".md,.markdown,text/markdown" hidden />
-          </div>
-          <div id="casq-claude" hidden>
-            <p class="muted small">Skills trouvés dans ~/.claude (Claude Code) : coche ceux à importer, Nemos les lit sans les modifier.</p>
-            <ul id="casq-claude-list" class="tools-list" aria-label="Skills de Claude Code"></ul>
-            <div class="row"><span id="casq-claude-msg" class="warn"></span><button type="button" id="casq-claude-cancel" class="btn-ghost">Retour</button><button type="button" id="casq-claude-import" class="btn-primary">Importer la sélection</button></div>
-          </div>
-          <form id="casq-form" hidden autocomplete="off">
-        <h3>Skill</h3>
-        <div class="row field-row"><input id="cq-icon" type="text" maxlength="4" class="ag-icon" placeholder="🎩" aria-label="Icône" /><input id="cq-name" type="text" maxlength="40" placeholder="Nom du skill (ex. : Expert SEO)" aria-label="Nom" /></div>
-        <div class="field"><span class="field-label">En une ligne : quand la prendre</span>
-          <div class="row"><input id="cq-about" type="text" maxlength="120" placeholder="Référencement d'un site, mots-clés, titres et descriptions" /></div></div>
-        <div class="field"><span class="field-label">Consigne : son expertise et sa façon de travailler</span>
-          <textarea id="cq-consigne" rows="6" maxlength="12000" placeholder="Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…"></textarea></div>
-        <div class="field"><span class="field-label">Modèle</span><select id="cq-model"></select></div>
-        <div class="field"><span class="field-label">Qui peut la porter</span>
-          <p class="muted small">Rien de coché : tous les agents.</p>
-          <div id="cq-agents" class="casq-agents"></div></div>
-        <div class="row"><span id="cq-msg" class="warn"></span></div>
-        <div class="modal-foot"><button type="button" id="cq-cancel" class="btn-ghost">Retour</button><button type="submit" class="btn-primary">Enregistrer</button></div>
+        <details class="f-more">
+          <summary>Sites et applis qui me distraient</summary>
+          <p class="muted small">Si l'un d'eux passe au premier plan pendant la session, un rappel s'affiche en grand par-dessus ton écran. Sépare-les par des virgules.</p>
+          <textarea id="focus-distractions" rows="2" maxlength="1000"></textarea>
+        </details>
+        <span class="f-label">Agent</span>
+        <span id="focus-agent" class="focus-agent"></span>
+        <div class="f-actions">
+          <span id="focus-msg" class="warn"></span>
+          <button type="submit" id="focus-start" class="btn-primary">Démarrer le focus</button>
+        </div>
       </form>
+
+      <div id="focus-live" hidden>
+        <p class="f-task" id="focus-live-task"></p>
+        <div class="f-clock"><span id="focus-clock">0:00</span><div class="f-track"><i id="focus-progress"></i></div></div>
+        <ol class="f-steps" id="focus-steps"></ol>
+        <div class="f-actions">
+          <span class="muted small" id="focus-distract"></span>
+          <button type="button" id="focus-stop" class="pill-btn">Terminer maintenant</button>
         </div>
       </div>
+
+      <div id="focus-done" hidden>
+        <p class="f-task" id="focus-done-task"></p>
+        <div class="f-stats" id="focus-stats"></div>
+        <p class="f-summary" id="focus-summary"></p>
+        <div class="f-actions"><span></span><button type="button" id="focus-again" class="btn-primary">Nouveau focus</button></div>
+      </div>
+
+      <div id="focus-past" hidden></div>
+      <p class="left-hint">Tes anciens focus sont dans la barre de gauche. <button type="button" class="link-btn" data-open-left>Les voir</button></p>
+  </section>
+  <section id="agents" class="page agents-page" hidden>
       <div id="agents-examples-view" hidden>
-        <h3>Partir d'un exemple</h3>
+        <button type="button" class="link-btn page-back" data-agents-back>← Retour</button>
+        <h2>Ajouter un agent-projet</h2>
+        <p class="muted">Un agent dirige un projet : il a sa consigne, son dossier et ses sessions. Pars d'un exemple ou d'une page blanche.</p>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
         <div id="agents-examples" class="ex-grid"></div>
         <!-- import from Claude (#353): where the files are, and the steps of the claude.ai export -->
@@ -577,20 +441,38 @@
       </div>
       <form id="agents-form" class="ag-form" hidden autocomplete="off">
         <!-- two columns on a wide screen (#478): what the agent is on the left, how it is reached and what it may do on the right -->
-        <div id="agent-icon-name" class="row field-row ag-identity"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
-        <p id="ag-name-hint" class="muted small" hidden></p>
+        <button type="button" class="link-btn page-back" data-agents-back>← Retour</button>
+        <div class="ag-top">
+          <span id="ag-face"></span>
+          <div class="ag-who">
+            <div id="agent-icon-name" class="row field-row ag-identity"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
+            <p id="ag-about" class="muted small"></p>
+            <p id="ag-name-hint" class="muted small" hidden></p>
+          </div>
+          <button type="submit" id="ag-save" class="btn-primary">Enregistrer</button>
+        </div>
+        <p id="ag-msg" class="warn" role="status"></p>
+        <div id="ag-start" class="ag-card ag-start"><span class="field-label">Commencer avec lui</span>
+          <button type="button" class="btn-ghost" data-start="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
+          <button type="button" class="btn-ghost" data-start="notes"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunion</span></button>
+          <button type="button" class="btn-ghost" data-start="code"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Code</span></button>
+        </div>
         <div class="ag-grid">
           <div class="ag-main">
             <section class="ag-card ag-card-persona">
-              <div class="ag-card-head"><label class="field-label" for="ag-persona">Consigne : qui il est, ce qu'il fait</label><span id="ag-persona-count" class="muted small" data-noi18n></span></div>
-              <textarea id="ag-persona" rows="14" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea>
-              <p class="muted small">Écris-la comme pour un collègue : son rôle, sa façon de travailler, ce qu'il ne fait jamais.</p>
+              <div class="ag-card-head"><label class="field-label" for="ag-persona">Consigne</label><span id="ag-persona-count" class="muted small" data-noi18n></span></div>
+              <p class="muted small">Son rôle, sa façon de travailler, ce qu'il ne fait jamais.</p>
+              <textarea id="ag-persona" rows="10" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea>
             </section>
-            <section class="ag-card"><span class="field-label">Skills</span><p class="muted small">Les expertises qu'il peut endosser quand la demande s'y prête.</p><div id="ag-skills" class="ag-skills"></div></section>
+            <section class="ag-card" id="ag-sessions-card"><span class="field-label">Ses dernières sessions</span><p class="muted small">Toutes les apps ensemble.</p><div id="ag-sessions" class="ag-sessions"></div></section>
+            <section class="ag-card"><span class="field-label">Skills</span><p class="muted small">Les expertises qu'il prend quand la demande s'y prête.</p><div id="ag-skills" class="ag-skills"></div></section>
           </div>
           <div class="ag-side">
-            <section class="ag-card"><span class="field-label">Image</span><div id="ag-avatar"></div><span class="field-label ag-sub-label">Voix</span><div id="ag-voice"></div></section>
-            <section class="ag-card" id="agent-triggers"><span class="field-label">Déclencheurs</span>
+            <section class="ag-card" id="agent-folder"><span class="field-label">Dossier du projet</span>
+              <div class="row ag-folder"><span id="ag-folder" class="ag-folder-path"></span><button type="button" id="ag-folder-pick" class="btn-ghost small">Changer</button><button type="button" id="ag-folder-clear" class="link-btn" hidden>Retirer</button></div>
+              <p class="muted small">Ses sessions de code s'ouvrent dans ce dossier.</p>
+            </section>
+            <section class="ag-card" id="agent-triggers"><span class="field-label">Comment l'appeler</span>
               <label class="check-row"><input type="checkbox" data-trig="manual" /> <span>Bouton dans le Dialogue</span></label>
               <label class="check-row"><input type="checkbox" data-trig="voice" /> <span>Mot-clé en début de phrase</span></label>
               <div class="row ag-sub" data-for="voice"><input id="ag-keyword" type="text" maxlength="40" placeholder="mode compta" /></div>
@@ -598,85 +480,286 @@
               <div class="row ag-sub" data-for="shortcut"><input id="ag-keys" type="text" maxlength="30" readonly placeholder="Appuie sur les touches (ex. : Ctrl+Alt+K)" /></div>
             </section>
             <section class="ag-card"><span class="field-label">Autorisations</span><div id="ag-tools"></div></section>
-            <section class="ag-card"><label class="field-label" for="ag-model">Modèle</label><select id="ag-model"></select>
+            <section class="ag-card"><span class="field-label">Voix et modèle</span><div id="ag-voice"></div><label class="ag-sub-label small" for="ag-model">Modèle</label><select id="ag-model"></select>
               <div class="row ag-inline" id="agent-limits"><label for="ag-calls">Appels à l'IA par jour, au plus</label><input id="ag-calls" type="number" min="1" max="200" value="20" /></div>
             </section>
+            <section class="ag-card"><span class="field-label">Image</span><div id="ag-avatar"></div></section>
           </div>
         </div>
-        <div class="modal-foot ag-foot"><span id="ag-msg" class="warn" role="status"></span><button type="button" id="ag-cancel" class="btn-ghost">Retour</button><button type="submit" id="ag-save" class="btn-primary">Enregistrer</button></div>
+        <div id="ag-danger" class="ag-danger"><button type="button" id="ag-pause" class="link-btn">Mettre en pause</button><button type="button" id="ag-delete" class="link-btn danger-link">Supprimer cet agent</button></div>
       </form>
+  </section>
+  </div>
+
+
+  <aside id="side-panel" class="side-panel" aria-label="Paramètres et état de l'ordinateur" hidden>
+    <div class="side-head">
+      <button type="button" id="side-close" class="side-close" title="Fermer le panneau" aria-label="Fermer le panneau">✕</button>
+    </div>
+    <div class="side-body">
+    <section class="side-card">
+      <div class="side-card-head"><h3>Raccourcis</h3><button type="button" id="side-keys-edit" class="lp-pen" title="Modifier les raccourcis" aria-label="Modifier les raccourcis"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>
+      <div id="side-keys"></div>
+    </section>
+    <section class="side-card">
+      <h3>Mon ordinateur</h3>
+      <div class="side-gauge">
+        <div class="side-gauge-top"><span class="gauge-label">Mémoire</span><b id="side-machine-ram-used">—</b></div>
+        <div class="gauge-bar"><div id="side-machine-ram-bar" class="gauge-fill"></div></div>
+      </div>
+      <div class="side-gauge">
+        <div class="side-gauge-top"><span class="gauge-label">Processeur</span><b id="side-machine-cpu">—</b></div>
+        <div class="gauge-bar"><div id="side-machine-cpu-bar" class="gauge-fill"></div></div>
+      </div>
+      <div class="side-gauge">
+        <div class="side-gauge-top"><span class="gauge-label">Disque</span><b id="side-machine-disk">—</b></div>
+        <div class="gauge-bar"><div id="side-machine-disk-bar" class="gauge-fill"></div></div>
+      </div>
+      <div class="side-gauge" id="side-machine-battery-gauge" hidden>
+        <div class="side-gauge-top"><span class="gauge-label">Batterie</span><b id="side-machine-battery">—</b></div>
+        <div class="gauge-bar"><div id="side-machine-battery-bar" class="gauge-fill"></div></div>
+      </div>
+      <p id="side-machine-local-status" class="muted">—</p>
+      <div class="warn-box" id="side-machine-low-ram-warn" hidden>
+        <strong>Attention :</strong>
+        <span id="side-machine-warn-total" hidden>Ce modèle demande plus de mémoire que ton ordinateur n'en a.</span>
+        <span id="side-machine-warn-free" hidden>Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.</span><br/>
+        <button type="button" id="side-machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
+      </div>
+    </section>
+    </div>
+    <!-- always in view; what is above scrolls -->
+    <div class="side-fixed">
+    <form id="feedback-form" class="side-card feedback-form" autocomplete="off">
+      <h3>Nemos te plaît ?</h3>
+      <div id="feedback-faces" class="faces" role="group" aria-label="Ton avis"></div>
+      <div id="feedback-more" class="feedback-more" hidden>
+        <label id="feedback-ask" for="feedback-message">Qu'est-ce qui te plaît ?</label>
+        <textarea id="feedback-message" rows="4" maxlength="4000" placeholder="Écris ton message…"></textarea>
+        <input id="feedback-email" type="email" maxlength="200" placeholder="Ton e-mail (facultatif)" aria-label="Ton e-mail (facultatif)" />
+        <div class="row feedback-actions"><button type="button" id="feedback-cancel" class="btn-ghost small">Annuler</button><button type="submit" id="feedback-send" class="btn-primary small">Envoyer</button></div>
+        <p class="muted">Seuls ton avis et la version de Nemos sont envoyés.</p>
+      </div>
+      <p id="feedback-status" class="muted" role="status" aria-live="polite"></p>
+    </form>
+    <section id="side-donate" class="side-card side-donate">
+      <h3>Nemos est gratuit et le restera</h3>
+      <p class="muted">Un don à prix libre aide à le faire vivre.</p>
+      <a id="side-donate-go" class="btn-primary small" target="_blank" rel="noopener">Faire un don</a>
+    </section>
+    <div class="side-foot">
+    <button type="button" id="dict-btn" class="side-settings side-dict" title="Dictionnaire : mots à reconnaître et raccourcis texte" aria-controls="dictionary" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 2.5-6L13 13"/><path d="M9 11h3"/></svg>
+      <span>Dictionnaire</span>
+    </button>
+    <button type="button" id="side-settings" class="side-settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Paramètres</span>
+    </button>
+    </div>
+    </div>
+  </aside>
+  </div>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Historique</h2>
+      <!-- tags of the cards take a full line: hidden by default, this button shows them -->
+      <button id="tags-toggle" class="icon-btn tags-toggle" type="button" aria-pressed="false" title="Afficher ou masquer les tags" aria-label="Afficher ou masquer les tags" hidden>Tags</button>
+      <button id="drawer-close" class="icon-btn" aria-label="Fermer">✕</button>
+    </div>
+    <label id="history-search-box" class="tr-search history-search">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="history-search" type="search" placeholder="Chercher dans les conversations…" aria-label="Chercher dans les conversations" autocomplete="off" />
+    </label>
+    <!-- tags of the conversations (#250): one click filters the list and the search -->
+    <div id="history-tags" class="history-tags" role="group" aria-label="Filtrer par tag" hidden></div>
+    <datalist id="tag-suggest"></datalist>
+    <div id="drawer-list" class="drawer-list"></div>
+    <div id="drawer-detail" class="drawer-detail" hidden>
+      <button id="detail-back" class="link-btn">← Toutes les sessions</button>
+      <div id="detail-meta" class="detail-meta"></div>
+      <div id="detail-tags"></div>
+      <div id="detail-log" class="detail-log"></div>
+      <div class="detail-actions">
+        <button id="detail-resume" class="pill-btn primary">Reprendre cette session</button>
+        <button id="detail-delete" class="pill-btn danger">Supprimer</button>
+      </div>
+    </div>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+  <!-- GitHub (#570): issues and pull requests of the session's repository, behind the GitHub button of the left rail -->
+  <aside id="code-gh-panel" class="drawer code-gh-panel" aria-label="GitHub" aria-hidden="true" inert>
+    <div class="drawer-head">
+      <h2>GitHub</h2>
+      <span id="code-gh-repo" class="code-gh-repo muted small" data-noi18n></span>
+      <button type="button" id="code-gh-refresh" class="icon-btn" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button type="button" id="code-gh-close" class="icon-btn" aria-label="Fermer">✕</button>
+    </div>
+    <div class="code-gh-tabs" role="tablist" aria-label="GitHub">
+      <button type="button" id="code-gh-issues" class="code-gh-tab on" role="tab" aria-selected="true" aria-controls="code-gh-list">Issues</button>
+      <button type="button" id="code-gh-pulls" class="code-gh-tab" role="tab" aria-selected="false" aria-controls="code-gh-list">PR</button>
+    </div>
+    <p id="code-gh-state" class="muted small" role="status" hidden></p>
+    <nav id="code-gh-list" class="drawer-list code-gh-list" role="tabpanel"></nav>
+  </aside>
+  <!-- App Code (#567): the right bar of a session, filled by code-side.js -->
+  <div id="code-side-scrim" class="scrim code-side-scrim" hidden></div>
+  <aside id="code-side" class="drawer drawer-right code-side" aria-label="Contexte de la session" aria-hidden="true" inert>
+    <div class="drawer-head">
+      <h2>Contexte</h2>
+      <span class="code-side-gap"></span>
+      <button type="button" id="code-side-refresh" class="icon-btn" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button type="button" id="code-side-close" class="icon-btn" aria-label="Fermer">✕</button>
+    </div>
+    <p id="code-side-state" class="muted small" role="status" hidden></p>
+    <div id="code-side-list" class="drawer-list">
+      <details class="code-side-sec" open>
+        <summary>Changements de la dernière demande</summary>
+        <div id="code-side-changes" class="code-gh-list"></div>
+      </details>
+      <details class="code-side-sec" open>
+        <summary>Instructions</summary>
+        <div id="code-side-instructions" class="code-gh-list"></div>
+      </details>
+      <details class="code-side-sec" open>
+        <summary>Mémoire</summary>
+        <div id="code-side-memory" class="code-gh-list"></div>
+      </details>
+      <details class="code-side-sec" open>
+        <summary>Connecteurs</summary>
+        <div id="code-side-connectors" class="code-gh-list"></div>
+      </details>
+      <details class="code-side-sec" open>
+        <summary>Fichiers créés</summary>
+        <div id="code-side-files" class="code-gh-list"></div>
+      </details>
+    </div>
+    <div id="code-side-detail" class="drawer-detail" hidden>
+      <div class="code-side-actions">
+        <button type="button" id="code-side-back" class="pill-btn">Retour</button>
+        <button type="button" id="code-side-open" class="pill-btn" hidden>Ouvrir</button>
+        <button type="button" id="code-side-edit" class="pill-btn" hidden>Modifier</button>
+        <button type="button" id="code-side-save" class="pill-btn primary" hidden>Enregistrer</button>
+        <button type="button" id="code-side-cancel" class="pill-btn" hidden>Annuler</button>
+        <button type="button" id="code-side-delete" class="pill-btn" hidden>Supprimer</button>
+      </div>
+      <h3 id="code-side-name" data-noi18n></h3>
+      <div id="code-side-body" class="drawer-list code-side-body"></div>
+    </div>
+  </aside>
+  <div id="code-scrim" class="scrim" hidden></div>
+
+  <div id="dictionary" class="modal" hidden>
+    <div class="modal-box dict-box" role="dialog" aria-modal="true" aria-labelledby="dict-title">
+      <button type="button" id="dict-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <h2 id="dict-title">Dictionnaire</h2>
+      <h3>Mots à reconnaître</h3>
+      <p class="muted small">Noms, outils, acronymes que Nemos doit toujours bien écrire en dictée et en réunion. Un mot par ligne.</p>
+      <textarea id="dict-words" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Nemos, Notion, RGPD"></textarea>
+      <h3>Raccourcis texte</h3>
+      <p class="muted small">Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Nemos le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.</p>
+      <div id="dict-snippets" class="dict-snippets"></div>
+      <button type="button" id="dict-add" class="btn-ghost small">+ Ajouter un raccourci</button>
+      <p id="dict-msg" class="muted small" role="status"></p>
+      <div class="modal-foot"><button type="button" id="dict-close" class="btn-ghost">Fermer</button><button type="button" id="dict-save" class="btn-primary">Enregistrer</button></div>
     </div>
   </div>
 
-  <div id="focus" class="modal" hidden>
-    <div class="modal-box focus-box" role="dialog" aria-modal="true" aria-labelledby="focus-title">
-      <button type="button" id="focus-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <h2 id="focus-title">Mode focus</h2>
-
-      <form id="focus-setup" autocomplete="off">
-        <p class="muted">Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.</p>
-        <label class="f-label" for="focus-task">Sur quoi veux-tu travailler ?</label>
-        <textarea id="focus-task" rows="2" maxlength="500" placeholder="Par exemple : préparer la proposition pour l'atelier de jeudi" aria-describedby="focus-task-hint"></textarea>
-        <span id="focus-task-hint" class="muted small">Entrée : aller à la ligne · Ctrl + Entrée : démarrer le focus</span>
-        <span class="f-label">Pendant combien de temps ?</span>
-        <div class="f-durations" id="focus-durations">
-          <button type="button" data-min="25">25 min</button>
-          <button type="button" data-min="45" class="on">45 min</button>
-          <button type="button" data-min="60">1 h</button>
-          <button type="button" data-min="90">1 h 30</button>
-          <span id="focus-dur-end" hidden></span>
-          <label class="f-custom"><input id="focus-min" type="number" min="5" max="240" step="5" value="45" aria-label="Durée en minutes" /> min</label>
-        </div>
-        <details class="f-more">
-          <summary>Sites et applis qui me distraient</summary>
-          <p class="muted small">Si l'un d'eux passe au premier plan pendant la session, un rappel s'affiche en grand par-dessus ton écran. Sépare-les par des virgules.</p>
-          <textarea id="focus-distractions" rows="2" maxlength="1000"></textarea>
-        </details>
-        <span class="f-label">Agent</span>
-        <span id="focus-agent" class="focus-agent"></span>
-        <div class="f-actions">
-          <span id="focus-msg" class="warn"></span>
-          <button type="submit" id="focus-start" class="pill-btn primary">Démarrer le focus</button>
-        </div>
-      </form>
-
-      <div id="focus-live" hidden>
-        <p class="f-task" id="focus-live-task"></p>
-        <div class="f-clock"><span id="focus-clock">0:00</span><div class="f-track"><i id="focus-progress"></i></div></div>
-        <ol class="f-steps" id="focus-steps"></ol>
-        <div class="f-actions">
-          <span class="muted small" id="focus-distract"></span>
-          <button type="button" id="focus-stop" class="pill-btn">Terminer maintenant</button>
-        </div>
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><a id="docs-app" class="icon-btn docs-link" href="https://docs.nemos-suite.com/" target="_blank" rel="noopener" title="Ouvrir la documentation" aria-label="Ouvrir la documentation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></a><h2 id="app-settings-title">Réglages de l'app</h2>
+    <!-- one panel, moved between this window and Settings > Réglages d'app (app-settings.js) -->
+    <div id="app-panel">
+      <div id="app-extras"></div>
+      <div id="meeting-consent" hidden></div><div id="meeting-send" hidden></div>
+      <div id="app-focus" hidden>
+      <h3>Durées proposées</h3>
+      <p class="muted">Les durées sur lesquelles il suffit de cliquer au lancement du mode focus. Clique sur une durée pour en faire celle par défaut (★), sur × pour la retirer.</p>
+      <div id="set-focus-chips" class="dur-chips"></div>
+      <div class="row field-row">
+        <input id="set-focus-add" type="number" min="5" max="240" step="5" placeholder="30" aria-label="Durée à ajouter, en minutes" class="num-input" />
+        <span class="muted">minutes</span>
+        <button type="button" id="set-focus-add-btn" class="pill-btn">Ajouter</button>
       </div>
-
-      <div id="focus-done" hidden>
-        <p class="f-task" id="focus-done-task"></p>
-        <div class="f-stats" id="focus-stats"></div>
-        <p class="f-summary" id="focus-summary"></p>
-        <div class="f-actions"><span></span><button type="button" id="focus-again" class="pill-btn primary">Nouvelle session</button></div>
+      <h3>Ce qui te distrait</h3>
+      <p class="muted">Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.</p>
+      <textarea id="set-focus-distract" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
+      <div class="row save-row">
+        <span id="set-focus-msg" class="ok-msg" role="status"></span>
       </div>
+      </div>
+      <div id="app-model-editor"></div>
+      <div id="app-syntheses" class="app-part" hidden>
+      <h3>Modèles de synthèse</h3>
+      <p class="muted">Le plan que Nemos suit pour rédiger le compte rendu d'une réunion. Écris un titre de section par ligne (commençant par <code>##</code>), avec si besoin une consigne entre parenthèses en dessous.</p>
+      <div id="tpl-list" class="tpl-list"></div>
+      <div class="row">
+        <button type="button" id="tpl-add" class="pill-btn">+ Nouveau modèle</button>
+        <span id="tpl-msg" class="ok-msg"></span>
+      </div>
+      </div>
+      <div id="app-code"></div>
+      <div id="app-harnais" class="app-part" hidden>
+      <h3>Dossier des skills et agents des outils de code</h3>
+      <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Nemos peut les rassembler dans un dossier commun de ton ordinateur : chaque outil continue de tout voir, où qu'il soit lancé.</p>
+      <div class="row field-row">
+        <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Nemos\outils" />
+        <button type="button" id="harnais-pick" class="pill-btn">Choisir…</button>
+      </div>
+      <div class="row field-row">
+        <button type="button" id="harnais-migrate" class="pill-btn">Migrer vers ce dossier</button>
+        <button type="button" id="harnais-adopt" class="pill-btn">Utiliser ce dossier tel quel</button>
+      </div>
+      <p class="muted small">« Utiliser ce dossier tel quel » : pour un dossier commun que tu as déjà. Rien n'est copié, les outils trouvés dedans sont réglés pour l'utiliser.</p>
+      <label class="check-row"><input type="checkbox" id="harnais-read" /> <span>Nemos lit aussi les skills de ces outils, sans rien modifier</span></label>
+      <p id="harnais-msg" class="muted small"></p>
+      <div id="harnais-list" class="harnais-list"></div>
+      <p class="muted small">« Partager » copie les fichiers dans le dossier commun et vérifie la copie. L'original est archivé, jamais supprimé, et l'outil continue de tout retrouver au même endroit.</p>
+      </div>
+      <div id="app-inspired" class="inspired"></div>
+    </div>
+  </div></div>
 
-      <h3 class="f-hist-title" id="focus-hist-title" hidden>Mes sessions</h3>
-      <ul class="f-history" id="focus-history"></ul>
+  <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
+  <div id="code-settings" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="code-settings-title">
+      <button type="button" class="icon-btn modal-x" id="code-settings-x" aria-label="Fermer">×</button>
+      <h2 id="code-settings-title">Réglages de l'app Code</h2>
+      <p class="muted small">Les outils de code (Claude Code, OpenCode, Antigravity, Vibe CLI…) s'installent à part ; ajoute ici ceux que tu veux utiliser dans Nemos.</p>
+      <p id="code-settings-error" class="code-load-error small" hidden></p>
+      <div id="code-harness-list" class="code-harness-list"></div>
+      <button type="button" id="code-harness-add" class="pill-btn">+ Ajouter un outil de code</button>
+      <div id="code-presets" class="code-presets"></div>
+      <div class="code-settings-actions"><button type="button" id="code-settings-save" class="pill-btn primary">Enregistrer</button></div>
     </div>
   </div>
 
   <div id="welcome" class="modal" hidden>
     <div class="modal-box wel-box" role="dialog" aria-modal="true" aria-labelledby="wel-title-lang" aria-describedby="wel-count">
-      <button type="button" id="wel-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button type="button" id="wel-x" hidden class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <ol class="wel-dots" aria-hidden="true"></ol>
-      <p id="wel-count" class="sr-only" role="status"></p>
+      <p id="wel-count" class="wel-count muted small" role="status"></p>
 
       <section class="wel-step" data-step="lang" hidden>
         <h2 id="wel-title-lang" tabindex="-1">Bienvenue !</h2>
-        <p class="muted" id="wel-lead-lang">Six petites étapes et Nemos est prêt à te répondre.</p>
+        <p class="muted" id="wel-lead-lang">Huit petites étapes et Nemos est prêt à te répondre.</p>
         <div class="wel-lang-row"><label for="wel-lang">Ta langue</label><select id="wel-lang" data-noi18n></select></div>
         <div class="modal-foot"><button type="button" class="pill-btn primary" data-next>Continuer</button></div>
       </section>
 
+      <section class="wel-step" data-step="harnais" hidden>
+        <h2 id="wel-title-harnais" tabindex="-1">Tes autres outils d'IA</h2>
+        <p class="muted">Nemos a trouvé ces outils sur ton ordinateur. Il peut se servir de leurs skills.</p>
+        <div id="wel-harnais"></div>
+        <div id="wel-import"></div>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
+        </div>
+      </section>
+
       <section class="wel-step" data-step="chat" hidden>
-        <div class="wel-head"><h2 id="wel-title-chat" tabindex="-1">Conversation</h2><span class="wel-caps" data-caps="chat"></span></div>
+        <div class="wel-head"><h2 id="wel-title-chat" tabindex="-1">LLM</h2><span class="wel-caps" data-caps="chat"></span></div>
         <p class="muted">Le modèle qui te répond et résume tes réunions.</p>
         <div class="wel-ai" data-view="chat"></div>
         <div class="modal-foot wel-foot">
@@ -686,10 +769,21 @@
         </div>
       </section>
 
-      <section class="wel-step" data-step="voice" hidden>
-        <div class="wel-head"><h2 id="wel-title-voice" tabindex="-1">Voix</h2><span class="wel-caps" data-caps="voice"></span></div>
-        <p class="muted">Les modèles qui t'écoutent et ceux qui te parlent.</p>
-        <div class="wel-ai" data-view="voice"></div>
+      <section class="wel-step" data-step="transcription" hidden>
+        <div class="wel-head"><h2 id="wel-title-transcription" tabindex="-1">Transcription</h2><span class="wel-caps" data-caps="transcription"></span></div>
+        <p class="muted">Les modèles qui t'écoutent : dictée, Dialogue, Assistant et réunions.</p>
+        <div class="wel-ai" data-view="transcription"></div>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="tts" hidden>
+        <div class="wel-head"><h2 id="wel-title-tts" tabindex="-1">Texte vers parole</h2><span class="wel-caps" data-caps="tts"></span></div>
+        <p class="muted">Les modèles qui te parlent.</p>
+        <div class="wel-ai" data-view="tts"></div>
         <div class="modal-foot wel-foot">
           <button type="button" class="link-btn" data-back>← Retour</button>
           <button type="button" class="link-btn" data-next data-later>Plus tard</button>
@@ -705,6 +799,17 @@
           <button type="button" class="link-btn" data-back>← Retour</button>
           <button type="button" class="link-btn" data-next data-later>Plus tard</button>
           <button type="button" class="pill-btn primary" data-next data-continue>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="agenda" hidden>
+        <h2 id="wel-title-agenda" tabindex="-1">Relie ton agenda</h2>
+        <p class="muted">Nemos s'ouvre sur tes rendez-vous du jour. Il lit ton agenda, il ne le modifie pas.</p>
+        <div id="wel-agenda"></div>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-back>← Retour</button>
+          <button type="button" class="link-btn" data-next data-later>Plus tard</button>
+          <button type="button" class="pill-btn primary" data-next data-continue hidden>Continuer</button>
         </div>
       </section>
 
@@ -727,11 +832,12 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
           <div class="ai-perm-body">
             <strong>Accès à l'ordinateur</strong> <span class="muted small">· facultatif</span>
-            <p class="muted small">Pour ouvrir tes applis et tes fichiers, chercher sur le web ou remplir un champ à ta place.</p>
+            <p class="muted small">Pour ouvrir tes applis et tes fichiers, ou remplir un champ à ta place.</p>
             <div id="wel-pc-box" class="wel-sound" hidden>
               <label for="wel-pc-mode" class="wel-mode-label">Ce que Nemos peut faire sans te demander</label>
               <select id="wel-pc-mode" aria-describedby="wel-pc-desc"></select>
               <p id="wel-pc-desc" class="muted small"></p>
+              <p class="muted small">Il lit sans te demander la fenêtre active, le presse-papiers et les dossiers autorisés quand ta demande en a besoin. Ce qu'il lit part à l'IA que tu utilises.</p>
             </div>
             <p id="wel-pc-msg" class="warn small" hidden></p>
           </div>
@@ -759,20 +865,22 @@
   <div id="setup" class="modal" hidden>
     <div class="modal-box set-box" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <button type="button" id="setup-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <a id="docs-setup" class="icon-btn docs-link" href="https://docs.nemos-suite.com/" target="_blank" rel="noopener" title="Ouvrir la documentation" aria-label="Ouvrir la documentation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></a>
       <h2 id="setup-title">Réglages</h2>
       <div class="set-layout">
       <nav class="set-nav" id="set-nav" aria-label="Catégories de réglages">
-        <button type="button" data-sec="profil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil et mémoire</span></button>
-        <button type="button" data-sec="voix"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span>Voix</span></button>
-        <button type="button" data-sec="focus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mode focus</span></button>
-        <button type="button" data-sec="fournisseurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Fournisseurs d'IA</span></button>
-        <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Choix des modèles</span></button>
-        <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
-        <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Services</span></button>
-        <button type="button" data-sec="harnais"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Dossier des outils de code</span></button>
-        <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
-        <button type="button" data-sec="donnees"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span>Données et sauvegarde</span></button>
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
+        <button type="button" data-sec="profil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil et mémoire</span></button>
+        <button type="button" data-sec="voix"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span>Voix et raccourcis</span></button>
+        <button type="button" data-sec="studios"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg><span>Studios</span></button>
+        <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
+        <button type="button" data-sec="fournisseurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Intelligence artificielle</span></button>
+        <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Usage des modèles</span></button>
+        <button type="button" data-sec="apps" aria-expanded="false" aria-controls="set-app-sub"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Réglages d'app</span><svg class="set-fold" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="set-sub" id="set-app-sub" hidden></div>
+        <button type="button" data-sec="skills"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.7 6.2.7-4.6 4.2 1.300 6.100L12 16.600l-5.500 3.100 1.300-6.100L3.200 9.400l6.200-.7z"/></svg><span>Skills</span></button>
+        <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs</span></button>
+        <button type="button" data-sec="donnees"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span>Données et sauvegarde</span></button>
         <button type="button" data-sec="notif"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.6 18 8a6 6 0 0 0-12 0c0 4.6-1.4 6-2.7 7.3"/></svg><span>Notifications</span></button>
       </nav>
       <div class="set-body">
@@ -833,7 +941,7 @@
       <details class="more"><summary>En savoir plus</summary><p class="muted small">Une fois par mois, Nemos relit ses souvenirs et te propose de fusionner les doublons et d'archiver ce qui est périmé. Rien ne change sans ton accord.</p></details>
 
       <h3>Savoir-faire</h3>
-      <p class="muted">Un savoir-faire est une marche à suivre, étape par étape (« fais ma note de frais »…). Pour une expertise, ajoute plutôt un skill depuis l'Accueil.</p>
+      <p class="muted">Un savoir-faire est une marche à suivre, étape par étape (« fais ma note de frais »…). Pour une expertise, ajoute plutôt un skill, dans la section Skills.</p>
       <details class="more"><summary>En savoir plus</summary><p class="muted">Des procédures que Nemos suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p></details>
       <ul id="skill-list" class="memory-list skill-list"></ul>
       <div id="skill-form" class="skill-form" hidden>
@@ -860,8 +968,8 @@
 
       <h3>Appeler Nemos par son nom</h3>
       <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Nemos est ouverte, dire « Nemos, … » suffit pour lui parler</span></label>
-      <p class="muted">Le micro reste alors ouvert, et Chrome envoie le son à Google pour repérer ton appel.</p>
-      <details class="more"><summary>En savoir plus</summary><p class="muted">Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p><p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nemos, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p></details>
+      <p class="muted">Le micro reste alors ouvert, et le son part à un service de reconnaissance vocale en ligne pour repérer ton appel.</p>
+      <details class="more"><summary>En savoir plus</summary><p class="muted">Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p><p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nemos, quelle heure est-il ? », ou « Dis Léa, relis ce mail » pour un agent que tu as ajouté sous le nom de Léa. Un nom changé dans sa fiche est reconnu aussitôt.</p></details>
 
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
@@ -872,72 +980,110 @@
       <p id="shortcuts-msg" class="ok-msg"></p>
 
       </section>
-      <section class="set-sec" data-sec="focus" hidden>
-      <h3>Durées proposées</h3>
-      <p class="muted">Les durées sur lesquelles il suffit de cliquer au lancement du mode focus. Clique sur une durée pour en faire celle par défaut (★), sur × pour la retirer.</p>
-      <div id="set-focus-chips" class="dur-chips"></div>
-      <div class="row field-row">
-        <input id="set-focus-add" type="number" min="5" max="240" step="5" placeholder="30" aria-label="Durée à ajouter, en minutes" class="num-input" />
-        <span class="muted">minutes</span>
-        <button type="button" id="set-focus-add-btn" class="pill-btn">Ajouter</button>
-      </div>
-      <h3>Ce qui te distrait</h3>
-      <p class="muted">Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.</p>
-      <textarea id="set-focus-distract" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
-      <div class="row save-row">
-        <span id="set-focus-msg" class="ok-msg" role="status"></span>
-      </div>
-      </section>
       <section class="set-sec" data-sec="fournisseurs" hidden>
-      <h3>Fournisseurs d'IA</h3>
+      <h3>Intelligence artificielle</h3>
       <div id="set-providers"></div>
       <details class="more more-block" id="set-local-box"><summary>Modèles sur ce PC</summary><div id="set-local-models" class="ai-flow"></div></details>
       </section>
       <section class="set-sec" data-sec="ia" hidden>
-      <h3>Choix des modèles</h3>
+      <h3>Usage des modèles</h3>
       <div id="set-ai"></div>
       </section>
+      <section class="set-sec" data-sec="studios" hidden>
+      <h3>Studios</h3>
+      <p class="muted">Ce que Nemos peut faire pour toi. Éteins ce qui ne te sert pas : il ne le proposera plus.</p>
+      <div id="studios"></div>
+      <p id="studios-msg" class="muted small" role="status"></p>
+      </section>
       <section class="set-sec" data-sec="agenda" hidden>
-      <h3>Agenda Google</h3>
+      <h3>Mes agendas</h3>
       <p id="agenda-state" class="muted"></p>
-      <ol>
-        <li>Ouvre <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener">les paramètres de Google Agenda</a>.</li>
-        <li>À gauche, sous « Paramètres de mes agendas », clique sur ton agenda.</li>
-        <li>Descends jusqu'à « Intégrer l'agenda » et copie l'<strong>Adresse secrète au format iCal</strong>.</li>
-        <li>Colle-la ci-dessous. Elle reste sur ton PC : ne la partage avec personne.</li>
-      </ol>
-      <form id="agenda-form" class="row" autocomplete="off">
-        <input id="agenda-input" type="password" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" />
-        <button type="submit" class="pill-btn primary">Enregistrer</button>
-      </form>
-      <p id="agenda-msg" class="warn"></p>
-      <button type="button" id="agenda-remove" class="link-btn danger-link" hidden>Retirer l'agenda</button>
+      <ul id="agenda-list" class="agenda-list"></ul>
+      <p id="agenda-msg" class="muted" role="status"></p>
+      <h3>Ajouter un agenda</h3>
+      <div id="agenda-add"></div>
+      <p class="muted">La page Réunions montre les rendez-vous d'aujourd'hui et de demain, sans les événements « toute la journée » (jours fériés, vacances). Nemos les connaît quand même.</p>
 
+      </section>
+      <section class="set-sec" data-sec="skills" id="set-skills" hidden>
+        <div id="casq-block" class="casq-block">
+          <div id="casq-view">
+            <h3>Skills</h3>
+            <p class="muted small">Un skill est une expertise que Nemos ou un agent prend au besoin : SEO, marketing, relecture…</p>
+            <ul id="casq-list" class="tools-list" aria-label="Skills"></ul>
+            <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-import" class="pill-btn">Importer des .md (Claude)</button><button type="button" id="casq-scan" class="pill-btn">Chercher dans Claude Code</button><button type="button" id="casq-new" class="pill-btn primary">+ Ajouter un skill</button></div>
+            <input type="file" id="casq-import-files" multiple accept=".md,.markdown,text/markdown" hidden />
+          </div>
+          <div id="casq-claude" hidden>
+            <p class="muted small">Skills trouvés dans ~/.claude (Claude Code) : coche ceux à importer, Nemos les lit sans les modifier.</p>
+            <ul id="casq-claude-list" class="tools-list" aria-label="Skills de Claude Code"></ul>
+            <div class="row"><span id="casq-claude-msg" class="warn"></span><button type="button" id="casq-claude-cancel" class="btn-ghost">Retour</button><button type="button" id="casq-claude-import" class="btn-primary">Importer la sélection</button></div>
+          </div>
+          <form id="casq-form" hidden autocomplete="off">
+        <h3>Skill</h3>
+        <div class="row field-row"><input id="cq-icon" type="text" maxlength="4" class="ag-icon" placeholder="🎩" aria-label="Icône" /><input id="cq-name" type="text" maxlength="40" placeholder="Nom du skill (ex. : Expert SEO)" aria-label="Nom" /></div>
+        <div class="field"><span class="field-label">En une ligne : quand la prendre</span>
+          <div class="row"><input id="cq-about" type="text" maxlength="120" placeholder="Référencement d'un site, mots-clés, titres et descriptions" /></div></div>
+        <div class="field"><span class="field-label">Consigne : son expertise et sa façon de travailler</span>
+          <textarea id="cq-consigne" rows="6" maxlength="12000" placeholder="Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…"></textarea></div>
+        <div class="field"><span class="field-label">Modèle</span><select id="cq-model"></select></div>
+        <div class="field"><span class="field-label">Qui peut la porter</span>
+          <p class="muted small">Rien de coché : tous les agents.</p>
+          <div id="cq-agents" class="casq-agents"></div></div>
+        <div class="row"><span id="cq-msg" class="warn"></span></div>
+        <div class="modal-foot"><button type="button" id="cq-cancel" class="btn-ghost">Retour</button><button type="submit" class="btn-primary">Enregistrer</button></div>
+      </form>
+        </div>
+      </section>
+      <section class="set-sec" data-sec="apps" hidden>
+      <h3 id="app-sec-title">Réglages d'app</h3>
+      <p id="app-sec-lead" class="muted"></p>
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
       <div id="services"></div>
-      </section>
-      <section class="set-sec" data-sec="harnais" hidden>
-      <h3>Dossier des skills et agents des outils de code</h3>
-      <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Nemos peut les rassembler dans un dossier commun de ton ordinateur : chaque outil continue de tout voir, où qu'il soit lancé.</p>
-      <div class="row field-row">
-        <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Nemos\outils" />
-        <button type="button" id="harnais-migrate" class="pill-btn">Migrer vers ce dossier</button>
-      </div>
-      <p id="harnais-msg" class="muted small"></p>
-      <div id="harnais-list" class="harnais-list"></div>
-      <p class="muted small">« Partager » copie les fichiers dans le dossier commun et vérifie la copie. L'original est archivé, jamais supprimé, et l'outil continue de tout retrouver au même endroit.</p>
-      </section>
-      <section class="set-sec" data-sec="syntheses" hidden>
-      <h3>Modèles de synthèse</h3>
-      <p class="muted">Le plan que Nemos suit pour rédiger le compte rendu d'une réunion. Écris un titre de section par ligne (commençant par <code>##</code>), avec si besoin une consigne entre parenthèses en dessous.</p>
-      <div id="tpl-list" class="tpl-list"></div>
-      <div class="row">
-        <button type="button" id="tpl-add" class="pill-btn">+ Nouveau modèle</button>
-        <span id="tpl-msg" class="ok-msg"></span>
+      <div id="mcp-share" class="mcp-share">
+        <h3>Utiliser Nemos dans d'autres IA</h3>
+        <p class="muted">Claude, Cursor, VS Code ou une autre app d'IA compatible MCP peut lire et chercher tes réunions (notes, synthèses, transcriptions), en lecture seule, même quand Nemos est fermé. Rien n'est partagé tant que tu ne l'ajoutes pas à une de ces apps.</p>
+        <p id="mcp-share-mac" class="muted small" hidden>Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.</p>
+        <h4>Claude Desktop</h4>
+        <p class="muted small">Dans Claude Desktop, ouvre Paramètres > Développeur > Modifier la configuration et colle ce bloc dans claude_desktop_config.json (s'il contient déjà « mcpServers », ajoute seulement l'entrée « nemos »), puis redémarre Claude.</p>
+        <pre id="mcp-share-desktop" class="mcp-share-code" data-noi18n></pre>
+        <button type="button" class="pill-btn" data-copy-from="mcp-share-desktop">Copier</button>
+        <h4>Claude Code</h4>
+        <p class="muted small">Pour Claude Code, lance cette commande dans un terminal :</p>
+        <pre id="mcp-share-cli" class="mcp-share-code" data-noi18n></pre>
+        <button type="button" class="pill-btn" data-copy-from="mcp-share-cli">Copier</button>
+        <p class="muted small">Pour une autre app (Cursor, VS Code…), indique ce programme avec l'argument --mcp :</p>
+        <pre id="mcp-share-path" class="mcp-share-code" data-noi18n></pre>
+        <p class="muted small">Chaque lecture faite par une autre app apparaît dans la fenêtre Activité (Réglages > Données et sauvegarde), sans son contenu.</p>
+        <label class="check-row"><input type="checkbox" id="mcp-skills-on" /> <span>Prêter aussi mes skills à ces apps</span></label>
+        <p class="muted small">Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.</p>
+        <h4>Par HTTP (option)</h4>
+        <p class="muted small">Préfère les réglages ci-dessus quand ils suffisent : ils n'ouvrent aucun accès à Nemos. HTTP sert aux apps qui ne savent pas lancer un programme, et Nemos doit alors être ouvert.</p>
+        <label class="check-row"><input type="checkbox" id="mcp-http-on" /> <span>Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP</span></label>
+        <p class="muted small">Toute application qui a le jeton peut lire tes réunions. Le jeton est un mot de passe : il n'est pas affiché (« JETON » le remplace), le bouton Copier l'ajoute.</p>
+        <div id="mcp-http-box" hidden>
+          <h4>Claude Code</h4>
+          <pre id="mcp-http-cli" class="mcp-share-code" data-noi18n></pre>
+          <button type="button" class="pill-btn" data-copy-token="mcp-http-cli">Copier</button>
+          <h4>Cursor</h4>
+          <p class="muted small">À ajouter dans ~/.cursor/mcp.json :</p>
+          <pre id="mcp-http-cursor" class="mcp-share-code" data-noi18n></pre>
+          <button type="button" class="pill-btn" data-copy-token="mcp-http-cursor">Copier</button>
+          <h4>VS Code</h4>
+          <p class="muted small">À ajouter dans ~/.copilot/mcp-config.json (dans l'ancien fichier mcp.json de VS Code, remplace « mcpServers » par « servers ») :</p>
+          <pre id="mcp-http-vscode" class="mcp-share-code" data-noi18n></pre>
+          <button type="button" class="pill-btn" data-copy-token="mcp-http-vscode">Copier</button>
+          <p class="muted small">Si le jeton a pu fuiter, renouvelle-le : l'ancien cesse aussitôt de marcher, et chaque app doit être reconfigurée.</p>
+          <button type="button" id="mcp-http-renew" class="pill-btn">Renouveler le jeton</button>
+        </div>
+        <p id="mcp-share-msg" class="ok-msg"></p>
       </div>
       </section>
       <section class="set-sec" data-sec="donnees" hidden>
+      <h3>Activité</h3>
+      <p class="muted">Ce que Nemos et tes agents ont fait sur ton ordinateur ces 90 derniers jours.</p>
+      <button type="button" id="activity-open" class="pill-btn">Voir l'activité</button>
       <h3>Confidentialité</h3>
       <p class="muted">Tout reste sur ton PC, sauf ce que Nemos envoie à l'IA choisie pour te répondre.</p>
       <details class="more"><summary>En savoir plus</summary><p class="muted small">Ton profil (y compris le contenu du fichier ou de l'adresse web que tu as choisi), tes préférences, les souvenirs de Nemos, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p></details>
@@ -955,6 +1101,16 @@
         <button type="button" id="notes-dir-reset" class="pill-btn" hidden>Revenir au dossier par défaut</button>
       </div>
       <p id="notes-dir-msg" class="ok-msg"></p>
+
+      <h3>Notes en Markdown</h3>
+      <p class="muted">Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.</p>
+      <label class="check-row"><input type="checkbox" id="md-dir-on" /> <span>Écrire aussi mes notes en Markdown dans…</span></label>
+      <div class="row" id="md-dir-row" hidden>
+        <input type="text" id="md-dir" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
+        <button type="button" id="md-dir-pick" class="pill-btn">Parcourir…</button>
+        <button type="button" id="md-dir-save" class="pill-btn primary">Utiliser ce dossier</button>
+      </div>
+      <p id="md-dir-msg" class="ok-msg"></p>
 
       <h3>Espace disque</h3>
       <p class="muted">Ce que Nemos enregistre sur ton ordinateur, par catégorie. Les anciens installeurs de mise à jour sont supprimés à chaque démarrage.</p>
@@ -988,6 +1144,9 @@
       </div>
       <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
       <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
+
+      <h3>Appels</h3>
+      <label class="check-row"><input type="checkbox" id="call-detect" checked /> <span>Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)</span></label>
 
       <h3>Assistant</h3>
       <label class="check-row"><input type="checkbox" id="mood-check" /> <span>La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)</span></label>
@@ -1076,6 +1235,7 @@
 
   <script src="/i18n.js"></script>
   <script src="/platform.js"></script>
+  <script src="/docs-link.js"></script>
   <script src="/native-speech.js"></script>
   <script src="/sphere.js"></script>
   <script src="/wake-words.js"></script>
@@ -1084,12 +1244,29 @@
   <script src="/identity.js"></script>
   <script src="/agent-picker.js"></script>
   <script src="/turn-ui.js"></script>
+  <script src="/cites.js"></script>
+  <script src="/voice-words.js"></script>
+  <script src="/md-editor.js"></script>
+  <script src="/rich-box.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
+  <script src="/docs-panel.js"></script>
+  <script src="/plan-panel.js"></script>
+  <script src="/note-export.js"></script>
   <script src="/notes.js"></script>
-  <script src="/home.js"></script>
+  <script src="/agenda-ui.js"></script>
+  <script src="/notes-import.js"></script>
+  <script src="/meeting-consent.js"></script>
+  <script src="/app-settings.js"></script>
+  <script src="/code-side.js"></script>
+  <script src="/code-chat.js"></script>
   <script src="/code.js"></script>
+  <script src="/code-timeline.js"></script>
   <script src="/focus-ui.js"></script>
+  <script src="/left-panel.js"></script>
+  <script src="/artefacts-ui.js"></script>
+  <script src="/design-ui.js"></script>
+  <script src="/studios-ui.js"></script>
   <script src="/templates-ui.js"></script>
   <script src="/shortcuts-ui.js"></script>
   <script src="/proposal-card.js"></script>
@@ -1099,18 +1276,23 @@
   <script src="/ask-card.js"></script>
   <script src="/connect-card.js"></script>
   <script src="/casquettes-ui.js"></script>
+  <script src="/emoji-picker.js"></script>
+  <script src="/skills-inspiration.js"></script>
   <script src="/actions.js"></script>
   <script src="/activity-ui.js"></script>
   <script src="/learn-card.js"></script>
   <script src="/memory-ui.js"></script>
   <script src="/learning-ui.js"></script>
 <script src="/notify-ui.js"></script>
+<script src="/call-detect-ui.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>
   <script src="/harnais-ui.js"></script>
+  <script src="/harness-import.js"></script>
   <script src="/service-logos.js"></script>
   <script src="/services-catalog.js"></script>
   <script src="/connectors.js"></script>
+  <script src="/mcp-share.js"></script>
   <script src="/meeting-send.js"></script>
   <script src="/rich-select.js"></script>
 
@@ -1121,7 +1303,6 @@
   <script src="/backup-ui.js"></script>
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
-  <script src="/stats-ui.js"></script>
   <script src="/feedback-ui.js"></script>
   <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>

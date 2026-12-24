@@ -5,12 +5,14 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use chrono::{Local, SecondsFormat, TimeZone, Utc};
 use regex::Regex;
 use serde_json::{json, Value};
 use unicode_normalization::UnicodeNormalization;
+
+use crate::file_text;
 
 /// Where a "delete" moves the file, inside the same allowed folder.
 pub const TRASH: &str = "_A trier";
@@ -20,6 +22,12 @@ pub const MAX_RESULTS: usize = 100;
 pub const MAX_VISITS: usize = 5000;
 pub const MAX_DEPTH: usize = 6;
 pub const MAX_READ: usize = 20000;
+/// Searching inside the files: how many are opened, how much of each, how long, and how many are shown.
+const MAX_OPENED: usize = 2000;
+const MAX_TEXT_READ: u64 = 2 * 1024 * 1024;
+const MAX_SEARCH_TIME: Duration = Duration::from_secs(10);
+const MAX_CONTENT_RESULTS: usize = 30;
+const EXCERPT: usize = 240;
 
 /// Extensions Nemos agrees to read as text.
 pub const TEXT_EXT: &[&str] = &[
@@ -395,7 +403,7 @@ pub fn check_blocked(
     let roots = live_roots(roots, data_dir);
     if roots.is_empty() {
         return Err(
-            "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Contrôle de l'ordinateur."
+            "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Studios > Contrôle de l'ordinateur."
                 .to_owned(),
         );
     }
@@ -1078,7 +1086,7 @@ impl SearchState<'_> {
     }
 }
 
-/// Search by name, extension or date, from the allowed folders (or one given folder).
+/// Search by name, extension, date or words of the content, from the allowed folders (or one given folder).
 pub fn search(
     args: &Value,
     roots: &[PathBuf],
@@ -1104,8 +1112,10 @@ pub fn search(
             return json!({ "error": "Date non comprise : donne un nombre de jours ou une date AAAA-MM-JJ." })
         }
     };
-    if name.is_empty() && exts.is_empty() && from == 0 {
-        return json!({ "error": "Dis ce qu'il faut chercher : un morceau du nom, une extension ou une date." });
+    let content = first_str(&a, &["contenu", "content", "texte"]);
+    let words = file_text::words(&content);
+    if name.is_empty() && exts.is_empty() && from == 0 && words.is_empty() {
+        return json!({ "error": "Dis ce qu'il faut chercher : un morceau du nom, une extension, une date ou des mots du contenu." });
     }
     let where_ = clip(&first_str(&a, &["dossier", "folder"]), 500);
     let starts: Vec<(PathBuf, PathBuf)> = if !where_.is_empty() {
@@ -1120,7 +1130,7 @@ pub fn search(
             .collect()
     };
     if starts.is_empty() {
-        return json!({ "error": "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Contrôle de l'ordinateur." });
+        return json!({ "error": "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Studios > Contrôle de l'ordinateur." });
     }
     let re = if name.contains('*') {
         let pattern = name
@@ -1150,6 +1160,9 @@ pub fn search(
     }
     let mut found = state.found;
     found.sort_by_key(|(e, _)| std::cmp::Reverse(ms_of(e.mtime)));
+    if !words.is_empty() {
+        return search_inside(&found, &words, state.cut);
+    }
     let shown: Vec<&(Entry, PathBuf)> = found.iter().take(MAX_RESULTS).collect();
     let mut lines: Vec<String> = shown
         .iter()
@@ -1191,7 +1204,61 @@ pub fn search(
     })
 }
 
-/// Read the start of a small text file.
+/// The files, latest first, whose text holds every word, each with an excerpt.
+fn search_inside(found: &[(Entry, PathBuf)], words: &[String], cut: bool) -> Value {
+    let start = Instant::now();
+    let mut lines: Vec<String> = Vec::new();
+    let mut opened = 0;
+    let mut stopped = "";
+    let files = found
+        .iter()
+        .map(|(e, _)| e)
+        .filter(|e| !e.dir && file_text::readable(&e.name));
+    for e in files {
+        if lines.len() >= MAX_CONTENT_RESULTS {
+            stopped = "assez de résultats";
+        } else if opened >= MAX_OPENED || start.elapsed() > MAX_SEARCH_TIME {
+            stopped = "trop de fichiers à ouvrir";
+        }
+        if !stopped.is_empty() {
+            break;
+        }
+        opened += 1;
+        let excerpt = file_text::text_of(&e.path, MAX_TEXT_READ)
+            .and_then(|t| file_text::excerpt(&t, words, EXCERPT));
+        if let Some(x) = excerpt {
+            lines.push(format!(
+                "{} — {} — {}\n  « {x} »",
+                e.path.to_string_lossy(),
+                size_text(e.size),
+                day_of(e.mtime)
+            ));
+        }
+    }
+    let count = lines.len();
+    if lines.is_empty() {
+        lines.push("(aucun)".to_owned());
+    }
+    if cut {
+        stopped = "trop d'éléments";
+    }
+    if !stopped.is_empty() {
+        lines.push(format!(
+            "(recherche arrêtée, {stopped} : précise le dossier, le nom ou la date)"
+        ));
+    }
+    json!({
+        "ok": true,
+        "title": "Recherche dans les fichiers",
+        "count": count,
+        "text": format!(
+            "{count} fichier(s) avec ces mots, sur {opened} ouverts (textes, Word, Excel, PowerPoint et OpenDocument ; pas les PDF) :\n{}",
+            lines.join("\n")
+        ),
+    })
+}
+
+/// Read the start of a small text file, or of the text of an office file.
 pub fn read_small(
     input: &str,
     roots: &[PathBuf],
@@ -1214,8 +1281,22 @@ pub fn read_small(
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
+    if file_text::is_office(&name) {
+        let Some(text) = file_text::text_of(&c.path, 0) else {
+            return json!({ "error": "Ce document ne contient pas de texte lisible." });
+        };
+        let mut out: String = text.trim().chars().take(MAX_READ).collect();
+        if out.len() < text.trim().len() {
+            out.push_str("\n… (début seulement)");
+        }
+        return json!({
+            "ok": true,
+            "title": format!("Fichier {}", c.path.to_string_lossy()),
+            "text": out,
+        });
+    }
     if !TEXT_EXT.contains(&ext_name(&name).to_lowercase().as_str()) {
-        return json!({ "error": "Nemos ne lit que les petits fichiers texte (txt, md, csv, json…)." });
+        return json!({ "error": "Nemos ne lit que les fichiers texte (txt, md, csv, json…), Word, Excel, PowerPoint et OpenDocument." });
     }
     let size = st.len();
     let take = std::cmp::min(size, MAX_READ as u64) as usize;
@@ -2058,6 +2139,43 @@ mod tests {
             .as_str()
             .unwrap()
             .starts_with("Date non comprise"));
+    }
+
+    #[test]
+    fn searches_inside_the_files() {
+        let (root, data) = fixture("inside");
+        std::fs::write(
+            root.join("Sous").join("bail.txt"),
+            "Le loyer passe à 800 euros",
+        )
+        .unwrap();
+        std::fs::write(root.join("secret.txt"), "loyer").unwrap();
+        let roots = vec![root.clone()];
+        let blocked = |p: &Path| {
+            if p.ends_with("secret.txt") {
+                "non".to_owned()
+            } else {
+                String::new()
+            }
+        };
+        let r = search(&json!({ "contenu": "LOYER 800" }), &roots, &data, &blocked);
+        assert_eq!(r["count"], 1);
+        assert!(r["text"].as_str().unwrap().contains("« Le loyer passe"));
+        // the other criteria still narrow it, and a blocked file is never opened
+        let one = search(
+            &json!({ "contenu": "loyer", "nom": "secret" }),
+            &roots,
+            &data,
+            &blocked,
+        );
+        assert_eq!(one["count"], 0);
+        let ext = search(
+            &json!({ "contenu": "loyer", "extension": "md" }),
+            &roots,
+            &data,
+            &blocked,
+        );
+        assert_eq!(ext["count"], 0);
     }
 
     #[test]

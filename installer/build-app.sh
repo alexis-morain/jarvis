@@ -17,7 +17,7 @@ case "$(uname -s)" in
     # tauri.macos.conf.json puts it next to the program in Nemos Desktop.app
     sh "$ROOT/installer/macos/build-audio.sh" "$ROOT/dist/nemos-audio"
     if [ "${NEMOS_MAC_NATIVE:-}" = true ]; then
-      # this machine's architecture only, in half the time: to test a pull request, never to ship
+      # this machine's architecture only, a quarter faster: to test a pull request, never to ship
       tauri build --bundles dmg
       cp target/release/bundle/dmg/*.dmg "$ROOT/dist/Nemos-Desktop-macOS.dmg"
     else

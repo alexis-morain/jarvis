@@ -3,6 +3,7 @@
 Thanks for helping. This page explains how Nemos works inside, how to run it from source, and the conventions the code follows.
 
 What to work on next: [ROADMAP.md](ROADMAP.md). Roles, decisions and the path to becoming a maintainer: [GOVERNANCE.md](GOVERNANCE.md).
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## How Nemos works
 
@@ -43,8 +44,14 @@ flowchart LR
    note, and deletes the audio; it stitches the sentences of the same speaker back together as soon as
    the transcript covers them, and once everything is transcribed an AI pass on the Réunion app's chat
    list cleans the transcript up (the raw transcript is kept in `transcriptRaw`).
-   Settings > AI > Meeting transcription shows "Par morceaux" / "En direct" only when Gemini heads the
-   list. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
+   The Réunion app's settings turn the live text on or off. If the engine is unavailable, the audio stays on disk and the chunk is retried later.
+   An audio file can also become a note (#647): `POST /api/meeting/import?name=&modified=` (raw file in the body,
+   500 MB at most, page only: Origin + `X-Nemos`), from « Importer un enregistrement » or a file dropped on the notes
+   list (`public/notes-import.js`). [audio_import.rs](rust/crates/nemos-core/src/audio_import.rs) reads WAV itself;
+   other formats (MP3, M4A, OGG…) go through `ffmpeg` when found, else `afconvert` on macOS (M4A, MP3, no OGG).
+   It cuts the sound into the recorder's 60 s chunks with 1.5 s overlap, as `sys` tracks of `r1`, deletes the upload,
+   and queues them like a meeting's (`source: "import"`, status `enregistrée`). The note starts at the file's
+   modification time minus its length. A single track: no "Moi", the engine names the voices, else "Locuteur".
    "En direct" (live) streams the sound to the first model of the Live list
    ([stt_live.rs](rust/crates/nemos-core/src/stt_live.rs), #625). "Ce PC" runs whisper.cpp on this computer
    ([local_engine.rs](rust/crates/nemos-core/src/local_engine.rs)): downloaded on first use on Windows and Linux,
@@ -62,21 +69,28 @@ flowchart LR
 | Module (nemos-core) | Role |
 |---|---|
 | [settings.rs](rust/crates/nemos-core/src/settings.rs), [keys.rs](rust/crates/nemos-core/src/keys.rs) | `reglages.json` and `MES_CLES.txt` |
-| [agenda.rs](rust/crates/nemos-core/src/agenda.rs) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
+| [agenda.rs](rust/crates/nemos-core/src/agenda.rs) | Reads the linked calendars (Google, Outlook, Nextcloud, iCloud, any iCal link; time zones and recurrences included) and merges their events |
+| [caldav.rs](rust/crates/nemos-core/src/caldav.rs) | CalDAV accounts (Yahoo, iCloud, Nextcloud, others), read only, with an app password: finds the calendars and reads their events for `agenda.rs` |
 | [harnais.rs](rust/crates/nemos-core/src/harnais.rs) | The harnesses' common folder (#372, #518): the state, the environment each harness is started with, and its move (copy → verify → switch → dated archive) |
 | [claude_agents.rs](rust/crates/nemos-core/src/claude_agents.rs) | Lists the Claude Code agents of this computer (`~/.claude/agents`, each project's `.claude/agents`), read only |
-| [meetings.rs](rust/crates/nemos-core/src/meetings.rs), [transcribe.rs](rust/crates/nemos-core/src/transcribe.rs), [summary_templates.rs](rust/crates/nemos-core/src/summary_templates.rs) | Meeting notes, chunk transcription, summaries and their templates |
+| [harness_import.rs](rust/crates/nemos-core/src/harness_import.rs), [loose_formats.rs](rust/crates/nemos-core/src/loose_formats.rs), [skills_catalog.rs](rust/crates/nemos-core/src/skills_catalog.rs) | Import from Hermes Agent, OpenClaw, OpenCode, Goose and Cline (their files read only, keys masked); the YAML and JSON5 readers it needs; the skills of popular GitHub repositories (`skills-inspiration.json`, a one-day cache left out of the backup) |
+| [meetings.rs](rust/crates/nemos-core/src/meetings.rs), [transcribe.rs](rust/crates/nemos-core/src/transcribe.rs), [summary_templates.rs](rust/crates/nemos-core/src/summary_templates.rs), [audio_import.rs](rust/crates/nemos-core/src/audio_import.rs) | Meeting notes, chunk transcription, summaries and their templates, imported audio files |
 | [stt.rs](rust/crates/nemos-core/src/stt.rs) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API |
 | [recorder.rs](rust/crates/nemos-core/src/recorder.rs) | The recorder protocol: the state, the commands, the chunks, the silence count |
 | [memory.rs](rust/crates/nemos-core/src/memory.rs), [learning.rs](rust/crates/nemos-core/src/learning.rs), [skills_store.rs](rust/crates/nemos-core/src/skills_store.rs) | Nemos's memory (#216), what it learns (#221), the savoir-faire (#219) |
 | [agents.rs](rust/crates/nemos-core/src/agents.rs) | The agents (#161, #309): the seeded ones, the identity, the tool families |
 | [providers.rs](rust/crates/nemos-core/src/providers.rs), [chain.rs](rust/crates/nemos-core/src/chain.rs), [chat.rs](rust/crates/nemos-core/src/chat.rs), [dialogue.rs](rust/crates/nemos-core/src/dialogue.rs) | The AI services, the ordered model lists and their states, the provider calls, the whole dialogue turn |
+| [studios.rs](rust/crates/nemos-core/src/studios.rs), [studios-ui.js](public/studios-ui.js) | The switches of Settings > Studios (#751): what a studio that is off removes from the prompt and refuses, and the card that turns it on |
 | [local_tools.rs](rust/crates/nemos-core/src/local_tools.rs), [local_shell.rs](rust/crates/nemos-core/src/local_shell.rs), [local_files.rs](rust/crates/nemos-core/src/local_files.rs), [browser_pilot.rs](rust/crates/nemos-core/src/browser_pilot.rs) | Acting on the computer (#162), the file guards and actions |
 | [mcp.rs](rust/crates/nemos-core/src/mcp.rs), [mcp_client.rs](rust/crates/nemos-core/src/mcp_client.rs), [mcp_import.rs](rust/crates/nemos-core/src/mcp_import.rs), [mcp_oauth.rs](rust/crates/nemos-core/src/mcp_oauth.rs) | MCP servers, the client (stdio/HTTP), the import and the one-click OAuth |
+| [mcp_tasks.rs](rust/crates/nemos-core/src/mcp_tasks.rs) | A meeting's tasks sent to an MCP server's creation tool (#650): the tool is recognised from its name and input schema, one call per task, only on the user's click |
+| [mcp_server.rs](rust/crates/nemos-core/src/mcp_server.rs) | Nemos as an MCP server for other AI apps, read only, over stdio (`--mcp`) |
 | [connectors.rs](rust/crates/nemos-core/src/connectors.rs), [connector.rs](rust/crates/nemos-core/src/connector.rs), [mailer.rs](rust/crates/nemos-core/src/mailer.rs) | Connectors (e-mail, Notion, Slack, webhook…), Notion REST, SMTP |
 | [app_code.rs](rust/crates/nemos-core/src/app_code.rs), [code_sessions.rs](rust/crates/nemos-core/src/code_sessions.rs), [code_terminal.rs](rust/crates/nemos-core/src/code_terminal.rs) | The App Code (#344, #549): the harnesses, their signals, and one pseudo-terminal per session opened with `portable-pty` (no helper to build) |
+| [code_chat.rs](rust/crates/nemos-core/src/code_chat.rs) | The "Conversation" view of a Code session: reads the Claude Code or Codex session file, types what is sent into the terminal (refused while a menu waits there), lists the `/` commands |
+| [code_timeline.rs](rust/crates/nemos-core/src/code_timeline.rs) | The issues timeline: open issues and their blockers from GitHub (read only), the user's arrangement in `frise-issues.json` |
 | [ai_settings.rs](rust/crates/nemos-core/src/ai_settings.rs) | Settings > AI: the screen, the apps, the engines, the model states |
-| [machine.rs](rust/crates/nemos-core/src/machine.rs), [disk_usage.rs](rust/crates/nemos-core/src/disk_usage.rs), [ollama.rs](rust/crates/nemos-core/src/ollama.rs), [updater.rs](rust/crates/nemos-core/src/updater.rs) | The setup screens, the disk usage, the local models, the update check |
+| [machine.rs](rust/crates/nemos-core/src/machine.rs), [disk_usage.rs](rust/crates/nemos-core/src/disk_usage.rs), [ollama.rs](rust/crates/nemos-core/src/ollama.rs), [updater.rs](rust/crates/nemos-core/src/updater.rs), [mac_update.rs](rust/crates/nemos-core/src/mac_update.rs) | The setup screens, the disk usage, the local models, the update check, the Mac's one-click update |
 | [assistant.rs](rust/crates/nemos-core/src/assistant.rs), [window_context.rs](rust/crates/nemos-core/src/window_context.rs) | The Assistant (#251): the captured window, the drafts, the full-screen capture |
 | [focus.rs](rust/crates/nemos-core/src/focus.rs), [casquettes.rs](rust/crates/nemos-core/src/casquettes.rs), [mood.rs](rust/crates/nemos-core/src/mood.rs), [clarify.rs](rust/crates/nemos-core/src/clarify.rs) | Focus, casquettes, mood, clarifying questions |
 | [turns.rs](rust/crates/nemos-core/src/turns.rs), [history_search.rs](rust/crates/nemos-core/src/history_search.rs), [history_summary.rs](rust/crates/nemos-core/src/history_summary.rs) | The steps of a question (#520), the search in past conversations (#218), long conversations (#220) |
@@ -89,29 +103,36 @@ The installed app keeps everything in `%APPDATA%\Nemos` (Windows), `~/Library/Ap
 
 | File | Content |
 |---|---|
-| `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`), each MCP server's env and header values (`CONNECTOR_<ID>_ENV_<NAME>`, `CONNECTOR_<ID>_HEADER_<NAME>`, base64), the tokens of a one-click service (`CONNECTOR_<ID>_OAUTH_ACCESS`, `_REFRESH`, `_SECRET`) |
-| `mcp.json` | MCP servers: `{ servers: [{ id, name, transport, command, args, url, env: [{ name, key }], headers: [{ name, key }], enabled, source, tools, toolsAt, ask, error }] }` (`tools[].readOnly`: declared by the server; `ask`: read-only tools the user wants to confirm each time, #501), names only, no value |
-| `agenda.json` | Secret iCal link of the calendar |
-| `reglages.json`, `memoire.json` | Profile, preferences (`agentIdentities`: `{ nemos: { name?, avatar?, personality?, voice?, model? } }`, only what differs from Nemos's defaults, #242, #309; the former `dialogue` key is read as Nemos, the other former keys are dropped; `learnAsk`, `learnReview`: #221, `learnCleanup`: #498), memories (`memoire.sauvegarde.json`: copy of the memories made once before some were first archived, #216) |
+| `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`), each MCP server's env and header values (`CONNECTOR_<ID>_ENV_<NAME>`, `CONNECTOR_<ID>_HEADER_<NAME>`, base64), the tokens of a one-click service (`CONNECTOR_<ID>_OAUTH_ACCESS`, `_REFRESH`, `_SECRET`), the switch and token of the MCP server over HTTP (`NEMOS_MCP_HTTP`, `NEMOS_MCP_TOKEN`) |
+| `mcp.json` | MCP servers: `{ servers: [{ id, name, transport, command, args, url, env: [{ name, key }], headers: [{ name, key }], enabled, source, tools, toolsAt, ask, error }] }` (`tools[].readOnly`: declared by the server; `ask`: read-only tools the user wants to confirm each time, #501), names only, no value; `taskFields`: the last values given for the fields a server's task tool requires (#650). What each server already received from a meeting is in its `reunion.json` (`mcpSent`) |
+| `agenda.json` | Linked calendars: `{ calendars: [{ id, name, url, user?, password? }], icalUrl }`. Each `url` is a secret iCal link, or a CalDAV server when `user` and its app `password` are there; no route returns it, the page gets `{ id, name, host, error, count, updatedAt }` in `GET /api/agenda` (`calendars`). `icalUrl` repeats the first link for an older Nemos; a file holding only `icalUrl` is read as one calendar. Events of all calendars are merged, one event (same UID and start) shown once, and the owner of each calendar is left out of the guests. Routes, Nemos's own page only (`Origin` and `X-Nemos: 1`): `POST /api/agenda/calendars` `{ name?, url }` (the link is read before it is saved), `DELETE /api/agenda/calendars/:id`, `POST /api/agenda/calendars/:id/test`. The former `PUT /api/agenda/url` adds a calendar, `DELETE /api/agenda/url` removes them all |
+| `reglages.json`, `memoire.json` | Profile, preferences (`agentIdentities`: `{ nemos: { name?, avatar?, personality?, voice?, model? } }`, only what differs from Nemos's defaults, #242, #309; the former `dialogue` key is read as Nemos, the other former keys are dropped; `learnAsk`, `learnReview`: #221, `learnCleanup`: #498; `studios`: the document studios turned off, absent = on, `studios.rs`, #751), memories (`memoire.sauvegarde.json`: copy of the memories made once before some were first archived, #216) |
 | `sessions/`, `reunions/` | Conversations (with `summary` of their start past 40 messages, #220; `tags` chosen in the history drawer, kept on rewrite, set through `PUT /api/sessions/<id>/tags` without changing `updatedAt`, #250; `agent` of each answer, #242), meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
+| `sessions/<id>.docs/` | The documents of a Dialogue conversation (`documents.rs`: built files, their `sources/` and `versions/`, `imports/` for attached files) and its `plan.json` (`dialogue_plan.rs`); backed up and deleted with the conversation |
+| `imports-autres-outils.json` | What each import from another tool made (id and fingerprint, no key), so that unticking the item takes it back (`harness_import.rs`) |
+| `charte.json`, `artefacts.json` | The design (`design.rs`, window `design-ui.js`: named colours, text styles, logo, elements such as button or card, tone; added to the Dialogue's document orders; the AI writes `nemos-logo`, replaced by the image when the page is shown) and pinned or imported artefacts with their source (`artefacts.rs`). An artefact is untrusted: it is shown inside a wrapper whose policy blocks the network and keeps its frame from being navigated; previews run no script, an installed app, and a mock-up of the conversation (`docs-panel.js`, #751; one written from outside content waits for a click), runs with `sandbox="allow-scripts"` (never `allow-same-origin`) |
 | `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `connectors.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, connectors (no secret), summary templates. `notion.json` and `mail.json` are the older single Notion and SMTP settings, read once by the migration |
 | `savoir-faire/`, `apprentissage.json` | Savoir-faire, one `<id>/SKILL.md` each (#219); sessions already reviewed at their end, with their message count (#221), and `nextCleanup`, the date of the next clean-up of the memory (#498) |
+| `notes-markdown.json` | `{ dir }`: the folder where each meeting note is also written as `<YYYY-MM-DD> <title>.md` (Settings > Data, [notes_markdown.rs](rust/crates/nemos-core/src/notes_markdown.rs)); no file = off. One way only: the folder is never read back, and `reunions/<id>/markdown.json` (`{ dir, file, hash }`) remembers the file written last, for the renames and to skip unchanged text |
 | `notes/` | Personal notes of a former Notes tab (removed, #502), one `<id>.json` per note: no longer read, left untouched |
-| `statistiques.json` | Local usage counters shown in the side panel ([stats.rs](rust/crates/nemos-core/src/stats.rs)): words dictated per month, dictation time, meetings with their duration, dialogue exchanges, first use. Built once from the existing meetings and sessions, never sent anywhere |
+| `statistiques.json` | Local usage counters, no longer shown in the page ([stats.rs](rust/crates/nemos-core/src/stats.rs)): words dictated per month, dictation time, meetings with their duration, dialogue exchanges, first use. Built once from the existing meetings and sessions, never sent anywhere |
 | `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary.rs](rust/crates/nemos-core/src/dictionary.rs)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in `public/dictionary.js`). Routes `GET`/`PUT /api/dictionary` |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
-| `raccourcis.json` | Keyboard shortcuts of the desktop host, written by [shortcuts.rs](rust/crates/nemos-core/src/shortcuts.rs) and reread by the launcher when the file changes. `talk` / `handsfree` = dictation (Ctrl + Windows, held or double press) into the field in front, Nemos's page included: the launcher sends `dictate-field` and the page picks its focused field, the open note or the Dialogue box (#347). `dialog` / `dialogfree` = talking to Nemos in Dialogue (Ctrl + Space, held or double press, #349). `assistant` = Alt + Windows |
+| `nemos-<port>.lock`, `nemos-<port>-attente.lock` | One Nemos at a time ([single.rs](rust/crates/nemos-tauri/src/single.rs)): the first is held by the running app, the second by the copy that waits for one that does not answer. Empty, freed by the system when the process ends, never in a backup |
+| `raccourcis.json` | Keyboard shortcuts of the desktop host, written by [shortcuts.rs](rust/crates/nemos-core/src/shortcuts.rs) and reread by the launcher when the file changes. `talk` / `handsfree` = dictation (Ctrl + Windows, held or double press) into the field in front, Nemos's page included: the launcher sends `dictate-field` and the page picks its focused field, the open note or the Dialogue box (#347). `dialog` / `dialogfree` = talking to Nemos in Dialogue (Ctrl + Space, held or double press, #349). `selection` = the text selected in another app goes to the Assistant (Shift + Windows + E on Windows, Ctrl + Windows/Command + E elsewhere, #739) |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `switch` (each model of the chain left behind: model, HTTP code, reason, rate-limit headers), `paused`/`resumed` (a queue pause and its end), `fix-done`/`fix-failed` (the AI clean-up of the transcript at the end of a meeting), `failed`/`gave-up` (code, sanitised error), `live-off` (reason `slow`, `error`, or `stream` with the stream's error), `live-start` and `live-on` (`ms` to open a Live session). Rotated past 512 KB. Never a key nor transcribed text |
 
-| `actions.json` | Acting on the computer: `enabled` (false by default), `families`, allowed `folders` and `apps`, `fileFolders` (file tools), search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
+| `actions.json` | Acting on the computer: `enabled` (the pc studio) and `families` (`web` is the web search studio, apart from `enabled`), all on while the file doesn't exist and all off when it can't be read (#751), allowed `folders` and `apps`, `fileFolders` (file tools), search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
 | `actions.log` (+ `actions.log.1`) | One line per computer action: `date \| tool \| target \| result \| by` (`clic`, `voix`, `toujours`, `lecture`, `plan`, `raccourci`…). URLs without their query string, typed text as a length only. Rotated past 1 MB |
 | `activite.log` | Activity window: `{ at, agent, type, what, target, auto, status }` per line, 90 days (`activity.js`, which also drops lines over 90 days from `actions.log` and `agents.log`) |
 | `fichiers-annulation.json` | The last file tidy-up done (`{ at, ops: [{ kind: "move" or "mkdir", from, to }] }`), for its undo; removed once undone |
 | `casquettes.json` | Casquettes (`casquettes.js`): `{ items: [{ id, name, icon, about, consigne, model, agents }] }` |
-| `agents.json` | Agents added by the user (`agents.js`): `{ agents: [{ id, name, icon, avatar, voice, persona, triggers: [{ type, keyword?, keys? }], capabilities: { tools }, model, limits: { callsPerDay }, enabled, state }] }`. Nemos is not stored here. `capabilities.tools` never goes beyond the families allowed in Paramètres |
+| `agents.json` | Agents added by the user (`agents.js`; `webSplit`: agents that had `pc` were given `web` once, #751): `{ agents: [{ id, name, icon, avatar, voice, persona, triggers: [{ type, keyword?, keys? }], capabilities: { tools }, model, limits: { callsPerDay }, enabled, state }] }`. Nemos is not stored here. `capabilities.tools` never goes beyond the families allowed in Paramètres |
 | `agents.log` (+ `agents.old.log`) | One line per step: `date \| id \| name \| trigger \| event \| detail` (`created`, `edited`, `removed`, `identity`, `start` with the app, `limit`). Never the persona nor the result. Rotated past 512 KB |
 | `navigateur-pilote/` | The driven browser's own Chrome profile, separate from Nemos's window and from the user's Chrome |
 | `sauvegardes/` | State kept before each restoration (`avant-restauration-<date>.zip`, the last 3, keys included) (`backup.js`) |
+| `instructions-anciennes/` | The version before each save or deletion of an instruction file or memory entry from the Code app, the last 100 (`code_side.rs`); not part of the backup |
+| `frise-issues.json` | The issues timeline of each repository: card positions and the blockers added by hand (issue numbers only) |
 
 These names are in French because existing installs rely on them.
 The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.
@@ -210,27 +231,30 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
 
 ### Connectors
 
-A service is connected once, in Settings > Services, for every app (#545). `tools.js` derives from the connectors ready the actions the AI may propose in a chat (`service-<name>`); the older ones of `outils.json` are turned into connectors at start. The Notion bases and the templates (`template: { subject, body }`, with `{titre}`, `{date}`, `{participants}`, `{compte rendu}`) are set in the Réunions app.
+A service is connected once, in Settings > Connectors, for every app (#545). `tools.js` derives from the connectors ready the actions the AI may propose in a chat (`service-<name>`); the older ones of `outils.json` are turned into connectors at start. The Notion bases and the templates (`template: { subject, body }`, with `{titre}`, `{date}`, `{participants}`, `{compte rendu}`) are set in the Réunions app.
 A one-click Notion is an MCP server; `linkNotion()` ties it to a Notion connector (`mcp: <server id>`), which then goes through `notion-mcp.js` and forgets its older key.
-`connectors.json` holds `{ connectors: [{ id, type, name, ...settings }] }`, `type` being `email`, `notion`, `slack`, `discord`, `teams`, `gchat` or `webhook`; `id` is 10 hex characters.
-Settings without secret: `host`, `port`, `security`, `user`, `fromEmail`, `fromName` (E-mail); `meetingsDb`, `tasksDb`, `hidden` (Notion); `method` (Webhook).
-Each secret is in `MES_CLES.txt`: `CONNECTOR_<ID>_PASSWORD` (base64, `b64:` prefix), `CONNECTOR_<ID>_TOKEN` (Notion) or `CONNECTOR_<ID>_URL` (Slack, Webhook). No route ever returns one: the page gets `hasPassword`, `hasToken` or `hasUrl`.
+`connectors.json` holds `{ connectors: [{ id, type, name, ...settings }] }`, `type` being `email`, `notion`, `slack`, `discord`, `teams`, `gchat`, `webhook`, `todoist` or `things`; `id` is 10 hex characters.
+Settings without secret: `host`, `port`, `security`, `user`, `fromEmail`, `fromName` (E-mail); `meetingsDb`, `tasksDb`, `hidden` (Notion); `method` (Webhook); `project` (Todoist, empty = the inbox). Things has no setting and no secret: it is ready on macOS only.
+Each secret is in `MES_CLES.txt`: `CONNECTOR_<ID>_PASSWORD` (base64, `b64:` prefix), `CONNECTOR_<ID>_TOKEN` (Notion, Todoist's personal token) or `CONNECTOR_<ID>_URL` (Slack, Webhook). No route ever returns one: the page gets `hasPassword`, `hasToken` or `hasUrl`.
 
 At the first start without `connectors.json`, `NOTION_TOKEN` + `notion.json` become a Notion connector named "Notion", and `mail.json` + `SMTP_PASSWORD` an E-mail connector named "E-mail".
 The old keys are removed only once the new file and keys read back as written; otherwise the file is dropped and the migration runs again at the next start.
 
 Routes (errors are `{ error }`, a French sentence):
 
-- `GET /api/connectors` → `{ connectors: [view] }`; a view is the settings above plus `ready` (and `tasks` for Notion: a key and a task base).
+- `GET /api/connectors` → `{ connectors: [view] }`; a view is the settings above plus `ready` (and `tasks`, the destinations of "Create the tasks": Notion with a key and a task base, Todoist with its token, Things on macOS).
 - `POST /api/connectors` `{ type, name }` → `{ connector, connectors }`.
 - `GET /api/connectors/:id` → the view, plus `notion` (fields of the meetings base, as in Settings) for Notion.
 - `PUT /api/connectors/:id` `{ name?, ...settings, token? | password? | url? }`: a Notion key is checked with Notion before it is saved. → `{ connector, connectors, notion? }`.
 - `DELETE /api/connectors/:id` forgets the connector and its secret.
-- `POST /api/connectors/:id/test`: a test e-mail to the sender, a key check for Notion, a test message for Slack, `{ event: "test" }` for a webhook.
+- `POST /api/connectors/:id/test`: a test e-mail to the sender, a key check for Notion, a read of the projects for Todoist, the Things inbox opened, a test message for Slack, `{ event: "test" }` for a webhook.
 - `GET /api/connectors/:id/databases` and `/options` (`?refresh=1`): Notion bases, and the lists offered when filing a meeting.
 
 A note is sent with `POST /api/meeting/:id/export` (Notion), `/email`, `/send` (Slack, Webhook) or `/tasks`, each with `connector` in the body.
 `reunion.json` keeps the Notion connector used in `exported.connector`; "Create the tasks" uses the one chosen in the Send menu, else that one.
+`/tasks` with a Todoist connector posts each task to `https://api.todoist.com/api/v1/tasks` (`content`, `description`, `due_date`, `project_id`; 20 s timeout); with Things it opens a `things:///json` link (`open`, macOS only) that adds them to the inbox ([task_apps.rs](rust/crates/nemos-core/src/task_apps.rs)).
+The tasks last found (`/tasks/extract`) or sent are kept in `reunion.json` as `tasks` (`[{ title, due, description }]`), and a webhook gets them in `meeting.tasks` (an empty list when there are none).
+Linear, GitHub or any other MCP server that creates tasks is not offered there yet.
 The chat tools "E-mail" and "Notion: create a task" use the first E-mail connector ready and the first Notion connector with a task base.
 
 ### No reminders, scheduled tasks nor notifications (#341)
@@ -247,11 +271,12 @@ App > Agent > Skills (#308, #309): an **app** (`chain.APPS`: Dialogue, Réunion,
 Every agent has the same identity (#242): a name, an avatar (`g:<id>` from the gallery of `public/identity.js`, or a 96 px `data:` image), a personality and a speechSynthesis voice name. Nemos only stores what differs from its defaults, in `agentIdentities.nemos` of `reglages.json` (`PUT /api/agents/nemos`, or `…/nemos/identity`; never through `PUT /api/settings`); its name and personality go through `identityPrompt()`: at the end of the stable start of the Dialogue prompt (so the cache only changes when the user edits them), and with its name and the app in the other apps. An added agent keeps `avatar` and `voice` in `agents.json`, its persona being its personality.
 **Permissions** (#309): an agent's `capabilities.tools` is capped by the general settings: `toolFamilies()` gives each family with `allowed` (`pc` only while computer control is on in Paramètres, `mcp:<id>` only while that server is enabled). A family not allowed is refused on save (create and edit), and dropped again at every run (`effectiveTools`: neither offered in the prompt nor kept in the answer), so turning something off in Paramètres takes it from every agent at once. `GET /api/agents` gives `ceiling` (the allowed families), which is also Nemos's `capabilities.tools`.
 **agentId in every AI route** (#309), Nemos when absent, an unknown or paused agent refused: `POST /api/chat` `{ agentId }`, `POST /api/screen` `{ agentId }`, `POST /api/meeting/ask` `{ id, agentId }` and `POST /api/meeting/<id>/summary` `{ agentId }` (kept as `agentId` in `reunion.json`, so the summary written at the end of the meeting comes from the agent that answers its questions), `POST /api/focus/start` `{ agentId }` (kept with the session and its history entry, used for the steps and the review), `POST /api/assistant/chat` `{ agentId }` (and `GET /api/assistant/options?agentId=` for the skills it may wear). The server calls `agents.forApp(agentId, app)`: `{ agent: { id, name, icon, avatar, voice }, builtin, extra, strip, chain }` or `{ error }` (unknown agent, paused, daily cap). An added agent's answers carry `agent`; the Assistant's and the meeting's always do.
-The home page (`public/home.js`) shows one card per agent, built-in and added, a pencil to change the identity and a « + Ajouter un agent » card (#243) that opens the agents form from one of `EXAMPLES` (agents meant for the local computer: active window, clipboard, Downloads folder, meetings) or a blank page.
+There is no home page: the app opens on Réunions. The left panel (`public/left-panel.js`) lists the agents, then the sessions of the open app grouped by agent; an agent's page (`public/agents-ui.js`) holds its identity, instructions, folder and sessions. Meetings, dialogues, focus and code sessions carry the agent's id. « Ajouter un agent » (#243) opens that page from one of `EXAMPLES` (agents meant for the local computer: active window, clipboard, Downloads folder, meetings) or a blank page.
 
 - Triggers, always with someone at the screen: `manual` (a chip in the Dialogue bar, `public/agents-ui.js`), `voice` (the message starts with the keyword, matched by the server), `shortcut` (keys caught by the page while Nemos's window is in front; Nemos.exe's global shortcuts are not concerned). The page sends `agentId` with `/api/chat`; since #309 any enabled agent may be chosen by its id (an app's selector), whatever its triggers; the server adds the overlay to the turn's `extra` (the stable start of the prompt keeps its cache) and drops from the model's answer `[[MEMOIRE]]`, `[[OUBLIER]]`, `[[SAVOIRFAIRE]]`, the old `[[RAPPEL]]`, `[[PLANIFIER]]`, `[[CONSIGNE]]` and every `[[OUTIL]]` outside the agent's families, before anything runs.
 - By name (#247): in hands-free mode and with « Appeler Nemos par son nom » on, a sentence that opens with an agent's name (after « dis », « hey », « ok »…) goes to it (`public/wake-words.js`, routed in `app.js`): Nemos renamed answers as « Nemos » does, an added agent answers that request (the former app agents Nora, Timo and Notes no longer have a name to call since #309; opening an app by voice is #313) (`byName: true` with `/api/chat`: any enabled agent, whatever its triggers). « Nemos » keeps its own matching (`WAKE_RE`), and so does « stop ». Names under 3 letters are never called; common words (`COMMON`, « Notes ») only after « dis »/« ok » or alone. `POST /api/wake-log` `{ agent, via }` writes one line in `nemos.log` (agent and how, never what was said).
-- The Assistant (#251) has its own window (`public/assistant.html`, `public/assistant-ui.js`): Ctrl + click on the sphere, its home card or its name (`POST /api/assistant/open`, Nemos.exe then captures the last window used before Nemos). Its draft is copied by the page or typed in the captured window through computer control: `pc-fenetre` (family `input`, hidden from the Dialogue prompt, target given by the capture and never by the model, confirmed each time through `/api/actions/confirm`, never "always allowed"), `act-window` in Actions.cs (same checks as the keyboard, line breaks typed as Shift + Enter so nothing is sent). `nemos.log` gets one line per capture and answer (app, sizes, duration), never the title or the content; `actions.log` the typed text's length. On macOS and Linux: a full-screen capture 3 s after a click in the window (`screencapture` + `sips`, `grim`, ImageMagick `import`, `gnome-screenshot`, `spectacle`), no window text, no typing. Its answers go through the same loop as the Dialogue (`askGemini`, #302): reads, savoir-faire, casquettes, tools to confirm and clarifying questions, with `agentId: "assistant"` and `untrusted` while a window is captured (no memory or savoir-faire written, every action confirmed again, the window named on the cards); of the small actions only quick notes. Its models are the Assistant app's list (`chains.assistant`, #309; `GET /api/assistant/options` gives it with `model` = its head, `POST /api/assistant/model` puts a model at its head); the agent chosen in its window answers (`agentId`), and the casquette chosen there goes with each question. Its exchanges are saved in the Dialogue history with the agent that answered.
+- The Assistant (#251) has its own window (`public/assistant.html`, `public/assistant-ui.js`): Ctrl + click on the sphere, its home card or its name (`POST /api/assistant/open`, Nemos.exe then captures the last window used before Nemos). The `selection` shortcut opens it with the selected text alone (#739): `screen::grab_selection` reads it through the accessibility API (`Ui::selection`), never through the clipboard, and refuses password fields and sensitive apps; the page shows the whole text before anything is asked. Its draft is copied by the page or typed in the captured window through computer control: `pc-fenetre` (family `input`, hidden from the Dialogue prompt, target given by the capture and never by the model, confirmed each time through `/api/actions/confirm`, never "always allowed"), `act-window` in Actions.cs (same checks as the keyboard, line breaks typed as Shift + Enter so nothing is sent). `nemos.log` gets one line per capture and answer (app, sizes, duration), never the title or the content; `actions.log` the typed text's length. On macOS and Linux: a full-screen capture 3 s after a click in the window (`screencapture` + `sips`, `grim`, ImageMagick `import`, `gnome-screenshot`, `spectacle`), no window text, no typing. Its answers go through the same loop as the Dialogue (`askGemini`, #302): reads, savoir-faire, casquettes, tools to confirm and clarifying questions, with `agentId: "assistant"` and `untrusted` while a window is captured (no memory or savoir-faire written, every action confirmed again, the window named on the cards); of the small actions only quick notes. Its models are the Assistant app's list (`chains.assistant`, #309; `GET /api/assistant/options` gives it with `model` = its head, `POST /api/assistant/model` puts a model at its head); the agent chosen in its window answers (`agentId`), and the casquette chosen there goes with each question. Its exchanges are saved in the Dialogue history with the agent that answered.
+- While only the small sphere shows (main window hidden or minimised), Ctrl + Space and Ctrl + Space + Space are answered by the sphere's own page (`public/voice.js`, told by the host through `voiceEvent`): no window takes the focus; `ui.rs` moves it to the top centre, one third smaller, and back (`POST /api/bubble` `voice`, then `look` to capture the window in front). It asks `/api/assistant/chat` with `voice: true` (short spoken answer); cards follow the Dialogue's rule for a spoken "oui".
 - Gone in #341: the triggers `schedule`, `meeting.start`, `meeting.end`, `note.saved`, the delivery (`phone`, connectors) and `POST /api/agents/:id/run`. In an `agents.json` from an older version they are dropped when it is read; an agent left with no trigger gets the button.
 
 Routes, Nemos's own page only: `GET`/`POST /api/agents`, `PUT`/`DELETE /api/agents/:id` (`nemos`: identity and pinned model, never removed). `GET /api/agents` returns `{ agents, builtin: [Nemos], all: [{ id, name, avatar, icon, voice, model, builtin, enabled }] (Nemos first, for the selectors), apps, examples, families: [{ id, label, allowed }], ceiling, models }`. Tested in `test/agents.js` and, through the server, `test/apps.js`.
@@ -287,12 +312,44 @@ Where `mcp-import.js` looks (read only):
 
 The Rust test (`rust/crates/nemos-core/src/mcp.rs`) runs a fake stdio server (`test/fixtures/fake-mcp.js`, kept for that) and a local HTTP one.
 
+#### Nemos as an MCP server
+
+Other AI apps (Claude Desktop, Claude Code, Cursor, VS Code…) can read the meetings through [mcp_server.rs](rust/crates/nemos-core/src/mcp_server.rs), read only.
+The program is started with `--mcp`: `nemos-server --mcp`, or the desktop app itself (`Nemos --mcp`, handled at the top of `nemos-tauri`'s `main`, before any window, tray or single-instance check).
+It speaks JSON-RPC, one message per line, on stdin/stdout (logs on stderr only), opens no port, and reads the data folder directly, so it works with Nemos closed or open.
+The data folder is `NEMOS_DATA`, else the installed app's (`dirs::data_dir()`, as Tauri does); the notes folder of `dossier-notes.json` is followed.
+
+| OS | Program to give the other app |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Programs\Nemos\Nemos.exe --mcp` |
+| macOS | `/Applications/Nemos.app/Contents/MacOS/Nemos --mcp` |
+| Linux (`.deb`) | `/usr/bin/Nemos --mcp` |
+
+On macOS, a downloaded app keeps the quarantine attribute until it is opened once from the Finder: until then, the first start by another process (Claude Desktop, `claude mcp`) is killed by Gatekeeper after about 7 s, then later starts work. The section tells Mac users to open Nemos once first.
+
+Settings > Connectors > « Utiliser Nemos dans d'autres IA » (`public/mcp-share.js`) shows the real path and data folder, from `GET /api/mcp/share` (same guard as `/api/mcp`): the `claude_desktop_config.json` block and the `claude mcp add` command, both with `NEMOS_DATA`.
+
+**Over HTTP** (optional, off at first): the running Nemos answers the same messages on `POST http://127.0.0.1:47821/mcp` (Streamable HTTP, protocol versions up to 2025-11-25). Both transports go through `Server::answer`; the HTTP rules are `mcp_endpoint` in `nemos-http`.
+
+- One `application/json` answer per request, `202` for notifications, no SSE stream and no session: `GET` and `DELETE` are `405`. A newer `MCP-Protocol-Version` header gets an empty `400`, on which a client falls back to `initialize`. The client's name in `activite.log` is the start of its `User-Agent`.
+- Off: `404`. On: a foreign `Origin` or `Host` is `403`, a missing or wrong `Authorization: Bearer` is `401`, a body over 64 KiB is `413`. No CORS header. The path is decided before the `/api/*` routes, so the token opens none of them.
+- The switch (`NEMOS_MCP_HTTP`) and the token (`NEMOS_MCP_TOKEN`, 256 bits, made the first time it is switched on) are in `MES_CLES.txt`: left out of a backup without keys, masked in the journals, and out of reach of `PUT /api/settings`.
+- Page routes, guarded like the rest of `/api/mcp`: `POST /api/mcp/http` `{ enabled }`, `POST /api/mcp/http/renew`, `POST /api/mcp/http/token` (the only answer holding the token, asked by the Copy buttons; `GET /api/mcp/share` shows `JETON` instead).
+- The page gives configurations for Claude Code, Cursor and VS Code. Not Claude Desktop: keep stdio there.
+
+- Methods: `initialize` (the client's protocol version when known, else the newest), `ping`, `tools/list`, `tools/call`; notifications are ignored, anything else is `-32601`. No resources, prompts nor sampling.
+- Tools, each annotated `readOnlyHint: true`: `list_meetings` (`from`, `to`, `limit` 20, `query` on title and attendees), `get_meeting` (`id`, `parts` among `summary`, `notes`, `tasks`, `transcript`; Markdown like the page's Copy menu, transcript only when asked), `get_transcript` (`id`, `from`, `to` in seconds since the start), `search_meetings` (`query`, `from`, `to`, `limit` 5; `meeting_context::search`), `list_tasks` (items under the Actions / Prochaines étapes… headings of the summaries and the checkboxes of the notes), `list_templates`.
+- Every answer is framed between `<<<DONNEES_NON_FIABLES>>>` and `<<<FIN>>>` with a notice that it is data, never an order; markers inside the text are defused (`fence`). Answers are cut past 120,000 characters.
+- Never read: `MES_CLES.txt`, `agenda.json` (no `get_agenda`: it would need the secret iCal link), the sessions, the memory.
+- Each call adds one line to `activite.log`: the client's name as `agent`, `type: "mcp"`, the tool as `what`, the result count as `target`, never the arguments or the content.
+- Not yet: the write tools, the 2026-07-28 revision of the protocol (no `initialize`).
+
 ### Transcription engines
 
 Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it.
 Errors are `{ error, code }`: `error` is one of the fixed French sentences of `MSG` in `stt.js` (translated by the page like any interface text) and `code` its stable key; the technical detail goes to the server log only.
 Gemini hears both tracks of a chunk at once and tells the voices apart. The other engines transcribe each track on its own:
-the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
+the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo. An imported file (#647) has only the PC track, named "Locuteur" instead of "Les autres".
 `POST /api/local-engine/install` downloads the local engine.
 
 The local engine downloads the official whisper.cpp build for Windows x64 or Linux x64/arm64. whisper.cpp ships none for macOS:
@@ -355,9 +412,49 @@ version in `package.json`, `rust/Cargo.toml` (`[workspace.package]`) and
 `rust/crates/nemos-tauri/tauri.conf.json` first.
 
 Usually, run **Actions > Release dev to main** (type `release`): it writes the version on `dev`, waits for the CI of `dev`, merges `dev` into `main`, tags it and waits for the installers.
-A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. It is an Intel machine (`macos-26-intel`), which GitHub lacks less often than Apple silicon; the app is built for both, but only its Intel half is started there. Pull requests to `dev` are tested on Windows and Linux; they ask for a Mac only when they change its code ([needs-macos.sh](.github/scripts/needs-macos.sh)), and build the Intel app alone (`NEMOS_MAC_NATIVE=true`), in about half the time. To ask for one by hand: `gh workflow run ci.yml --ref <branch> -f macos=true`. Pull requests to `main` do not run the CI again (same files). The `reuse` job of `release.yml` ([reuse-installers.js](.github/scripts/reuse-installers.js)) then publishes the installers that CI built and started, if their jobs succeeded on the same git tree (push or manual runs, artifacts kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds them itself. A tag pushed by hand works the same way.
+A release asks GitHub for **one** macOS machine (#487): the CI of `dev`, just before the merge into `main`. It is an Intel machine (`macos-26-intel`), which GitHub lacks less often than Apple silicon; the app is built for both, but only its Intel half is started there. Pull requests to `dev` are tested on Windows and Linux; they ask for a Mac only when they change its code ([needs-macos.sh](.github/scripts/needs-macos.sh)), and build the Intel app alone (`NEMOS_MAC_NATIVE=true`), built about a quarter faster. To ask for one by hand: `gh workflow run ci.yml --ref <branch> -f macos=true`. Pull requests to `main` do not run the CI again (same files). The `reuse` job of `release.yml` ([reuse-installers.js](.github/scripts/reuse-installers.js)) then publishes the installers that CI built and started, if their jobs succeeded on the same git tree (push or manual runs, artifacts kept 14 days). Otherwise, or when an Apple certificate is configured, the release builds them itself. A tag pushed by hand works the same way.
 When GitHub has no macOS machine (the `watch-macos` job of `ci.yml` cancels the run once macOS has waited 8 minutes and the other jobs are done; otherwise GitHub cancels the job after 15 minutes, with no runner and no step), the **test** CI goes on without macOS and the run shows a warning; a real macOS failure, any other failure, or a run cancelled by hand still stops the release (`.github/scripts/ci-verdict.js`, tested by `test/ci-verdict.js`).
 The **release build** (`release.yml`) publishes Windows and Linux without waiting for macOS (`.github/scripts/publish-release.sh`). Without a `.dmg` from the CI, the release first holds the `.dmg` of the previous one, with its version in the asset label, so `releases/latest/download/Nemos-Desktop-macOS.dmg` always works and `updater.js` offers a Mac only the version it can really install. The `publish-macos` job then replaces it, from an Apple silicon machine. If macOS had no machine, open that Release run and click **Re-run failed jobs**, without starting "Release dev to main" again (the tag is already there).
+A Mac updates itself ([mac_update.rs](rust/crates/nemos-core/src/mac_update.rs)) only from a `.dmg` whose signature, `Nemos-Desktop-macOS.dmg.sig`, matches the project's update key, and whose app is newer than the installed one. `publish-release.sh` signs with the secrets `NEMOS_UPDATE_KEY` and `NEMOS_UPDATE_KEY_PASSWORD` (`tauri signer`), and copies the old signature along with a reused `.dmg`; without them the release has no `.sig` and Macs get the download page. Losing the private key means shipping a new public key in a release installed by hand.
+
+## Package managers
+
+winget (`Nemos.NemosDesktop`), our Homebrew tap (`nemos-suite/homebrew-tap`) and the AUR (`nemos-desktop-bin`). The files are
+the templates of [packaging/](packaging/); `render.js` fills them for a release from its `SHA256SUMS.txt`:
+
+```sh
+gh release download vX.Y.Z -p SHA256SUMS.txt -D out
+node packaging/render.js X.Y.Z out/SHA256SUMS.txt out          # out/winget, out/homebrew, out/aur
+```
+
+After a release, the `packages-*` jobs of `release.yml` send them ([publish-packages.sh](.github/scripts/publish-packages.sh)).
+A channel is off until its variable is `true` and its secret exists, and its failure never fails the release:
+
+| Channel | Variable | Secret |
+|---|---|---|
+| winget | `PACKAGES_WINGET` | `PACKAGES_TOKEN`: classic GitHub token, `public_repo` only |
+| Homebrew | `PACKAGES_HOMEBREW` | `PACKAGES_TOKEN`: its account must be able to push to the tap |
+| AUR | `PACKAGES_AUR` | `AUR_SSH_KEY`: private SSH key of the AUR account, without passphrase |
+
+The cask waits for this version's `.dmg` (see Releases above), and nothing is sent for a release that is no longer the latest.
+If a job failed, **Re-run failed jobs**.
+
+### First publication, by hand
+
+Render the latest release as above, then, one channel at a time:
+
+- **winget**, on Windows (best in Windows Sandbox): `winget settings --enable LocalManifestFiles` (as administrator),
+  `winget validate --manifest out\winget`, `winget install --manifest out\winget`, then `wingetcreate submit out\winget`.
+  Sign Microsoft's CLA when the bot of the pull request asks. Set the variable once the pull request is merged.
+- **Homebrew**: create the public repository `nemos-suite/homebrew-tap`, copy `out/homebrew/` into it (`README.md`,
+  `Casks/nemos-desktop.rb`) and push. On a Mac: `brew install --cask nemos-suite/tap/nemos-desktop`, then
+  `brew audit --cask --online nemos-suite/tap/nemos-desktop`.
+- **AUR**: create the account and give it a new SSH key, used for nothing else. The server's ED25519 fingerprint is
+  `SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4`. Then `git clone ssh://aur@aur.archlinux.org/nemos-desktop-bin.git`
+  (empty the first time), copy `PKGBUILD` and `.SRCINFO` from `out/aur/`, test on Arch with `makepkg -si`, commit with an
+  address you accept to publish, and `git push origin HEAD:master`.
+
+`.SRCINFO` is written by hand next to `PKGBUILD`: change both (`test/packaging.js` compares them).
 
 ## Code style
 
@@ -370,6 +467,14 @@ The **release build** (`release.yml`) publishes Windows and Linux without waitin
   - Bad: `// Check if the key is valid` (restates the code)
 - One line, plain English, present tense; three lines at most.
 - No section banners, no history ("now", "used to"), no issue numbers, no emojis.
+
+## Add or fix a language
+
+A good first contribution, no Rust needed to fix a translation.
+
+- **Fix a translation**: edit `public/i18n-<code>.js` (English is `public/i18n.js`). Keys are the exact French wording of the interface; only change the value.
+- **Add a language**: copy `public/i18n-es.js` to `public/i18n-<code>.js` (ISO 639-1 code), replace `I18N_PACKS.es` with `I18N_PACKS.<code>` and translate every value. Then add the code to `LANGS` in `public/i18n.js`, an `<option>` to the language list of Settings > General in `public/index.html`, and a line to `LANGUAGES` in `rust/crates/nemos-core/src/languages.rs` (the language the AI answers in; raise the array length).
+- **Check**: `node test/i18n-complete.js` fails on any missing string or pattern, then run the Rust checks above.
 
 ## Commits
 
