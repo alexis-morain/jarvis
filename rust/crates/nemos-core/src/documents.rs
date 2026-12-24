@@ -276,6 +276,15 @@ pub fn read(data_dir: &Path, session: &str, name: &str) -> Option<Value> {
     }))
 }
 
+/// -> (real name, source, written from outside data).
+pub fn source_of(data_dir: &Path, session: &str, name: &str) -> Option<(String, String, bool)> {
+    let dir = folder(data_dir, session)?;
+    let e = entry(&dir, name)?;
+    let name = string(e.get("name"));
+    let source = fs::read_to_string(source_file(&dir, &name)).ok()?;
+    Some((name, source, e.get("untrusted") == Some(&json!(true))))
+}
+
 /// The documents and the attached files of a conversation.
 pub fn list(data_dir: &Path, session: &str) -> Value {
     let Some(dir) = folder(data_dir, session) else {
@@ -460,12 +469,7 @@ pub fn context(data_dir: &Path, session: &str) -> String {
 
 /// The source of a document for the model, framed as data. -> (context, written from outside data).
 pub fn read_context(data_dir: &Path, session: &str, name: &str) -> (String, bool) {
-    let found = folder(data_dir, session).and_then(|dir| {
-        let e = entry(&dir, name)?;
-        let name = string(e.get("name"));
-        let source = fs::read_to_string(source_file(&dir, &name)).ok()?;
-        Some((name, source, e.get("untrusted") == Some(&json!(true))))
-    });
+    let found = source_of(data_dir, session, name);
     let Some((name, source, untrusted)) = found else {
         return (
             format!("\n\nDOCUMENT INTROUVABLE : « {} ».", clean_name(name)),

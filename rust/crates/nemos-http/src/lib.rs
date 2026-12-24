@@ -1,3 +1,4 @@
+mod artefacts_api;
 mod documents_api;
 mod screen;
 
@@ -5056,6 +5057,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             };
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    if path == "/api/charte" || path == "/api/artefacts" || path.starts_with("/api/artefacts/") {
+        return artefacts_api::route(&paths.data_dir, port, &method, &path, &headers, body).await;
     }
 
     if path.starts_with("/api/docs/") {

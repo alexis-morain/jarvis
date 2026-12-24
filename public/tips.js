@@ -25,6 +25,8 @@
     { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
     { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Nemos regarde la dernière fenêtre que tu utilisais et te répond." },
+    { id: "home-artefacts", text: "Épingle une maquette du Dialogue à l'accueil, ou importe un artefact de Claude : remixe-le ou installe-le comme app." },
+    { id: "home-design", text: "En bas de l'accueil, la charte Design (couleurs, polices, ton) est suivie par Nemos dans ses maquettes et documents." },
     { id: "home-bands", text: "Sous tes rendez-vous, trois raccourcis mènent à ta mémoire, tes connecteurs et tes skills." },
     { id: "skills-settings", text: "Un skill est une expertise que Nemos prend au besoin : crée les tiens dans Réglages > Skills." },
     { id: "assistant-model", text: "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte." },

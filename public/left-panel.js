@@ -27,7 +27,7 @@
       tab: "view-notes", label: "Réunions", add: "Nouvelle réunion", none: "Aucune réunion pour cet agent.",
       read: async () => ((await list("/api/meetings")) || []).map((m) => {
         const length = Date.parse(m.endedAt) - Date.parse(m.startedAt), live = window.recordingId && window.recordingId() === m.id;
-        return { id: m.id, title: m.title || T("Sans titre"), agent: m.agentId, at: Date.parse(m.eventStart || m.createdAt), live, meta: live ? T("Enregistrement") : length > 0 ? minutes(length / 60000) : "" };
+        return { id: m.id, title: m.title || T("Sans titre"), agent: m.agentId, at: Date.parse(m.eventStart || m.createdAt), live, meta: live ? T("Enregistrement") : length > 0 ? minutes(length / 60000) : "", preview: m.preview, badge: window.aiBadge && window.aiBadge(m) };
       }),
       current: () => window.openNoteId && window.openNoteId(),
       open: (id) => { window.showView("notes"); window.openNoteById(id); },
@@ -139,6 +139,9 @@
     const who = el("span", "lp-who"), sub = own("span", "lp-sub", [day(s.at), s.meta].filter(Boolean).join(", "));
     if (s.live) sub.classList.add("lp-live");
     who.append(own("span", "lp-title", s.title), sub);
+    // a meeting: the start of its note, and which AI transcribed it
+    if (s.preview) who.append(own("span", "lp-sub", s.preview));
+    if (s.badge) who.append(s.badge);
     b.append(appIcon(app, 16), who);
     if (s.state && s.state !== "idle" && s.state !== "done") b.append(el("span", "code-dot " + s.state));
     b.title = s.title;

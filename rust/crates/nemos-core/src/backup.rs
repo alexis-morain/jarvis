@@ -21,7 +21,7 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 pub const FORMAT: u32 = 1;
 pub const MANIFEST: &str = "nemos-sauvegarde.json";
-pub const FILES: [&str; 15] = [
+pub const FILES: [&str; 17] = [
     "reglages.json",
     "memoire.json",
     "dictionnaire.json",
@@ -37,6 +37,8 @@ pub const FILES: [&str; 15] = [
     "statistiques.json",
     "notes-markdown.json",
     "frise-issues.json",
+    "charte.json",
+    "artefacts.json",
 ];
 // mcp.json is an access: the addresses and arguments of the servers often carry a token
 pub const SECRET_FILES: [&str; 3] = ["MES_CLES.txt", "agenda.json", "mcp.json"];

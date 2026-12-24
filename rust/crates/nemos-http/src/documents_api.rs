@@ -23,7 +23,6 @@ fn decoded(query: &str, name: &str) -> String {
     super::decode_path(&query_param(query, name)).unwrap_or_default()
 }
 
-/// Always an attachment, in a sandbox: what the model wrote never runs as a page of Nemos.
 fn download(file: &Path) -> Response<Body> {
     let Ok(bytes) = std::fs::read(file) else {
         return missing();
@@ -32,6 +31,11 @@ fn download(file: &Path) -> Response<Body> {
         .file_name()
         .and_then(|n| n.to_str())
         .unwrap_or("document");
+    attachment(name, bytes)
+}
+
+/// Always an attachment, in a sandbox: what the model wrote never runs as a page of Nemos.
+pub(super) fn attachment(name: &str, bytes: Vec<u8>) -> Response<Body> {
     let extension = name.rsplit_once('.').map_or("", |x| x.1).to_lowercase();
     let kind = match extension.as_str() {
         "png" => "image/png",
