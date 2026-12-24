@@ -844,6 +844,21 @@ fn next_account(key_name: &str, keys: &HashMap<String, String>) -> Option<u64> {
     })
 }
 
+/// Asks the service for its models with this key. The error says what it answered: a refused key is not a dead network.
+async fn try_key(p: &providers::ProviderDef, base: &str, key: &str) -> Result<(), String> {
+    providers::list_models(p.id, base, key, false)
+        .await
+        .map(|_| ())
+        .map_err(|e| {
+            // reqwest's own words (no answer at all) mean nothing to the user
+            if e.contains("error sending request") {
+                format!("Impossible de joindre {}.", p.name)
+            } else {
+                e
+            }
+        })
+}
+
 /// Adds a service: saves and tests its key, then puts its default models in the lists (server.js `addProvider`).
 pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
     let id = {
@@ -909,11 +924,8 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         if key.is_empty() {
             return json!({ "error": format!("Colle ta clé {}.", p.name) });
         }
-        if providers::list_models(&id, &base, &key, false)
-            .await
-            .is_err()
-        {
-            return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+        if let Err(e) = try_key(p, &base, &key).await {
+            return json!({ "error": e });
         }
         crate::keys::save_key(
             data_dir,
@@ -949,11 +961,8 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         } else {
             1
         };
-        if providers::list_models(&id, &base, &key, false)
-            .await
-            .is_err()
-        {
-            return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+        if let Err(e) = try_key(p, &base, &key).await {
+            return json!({ "error": e });
         }
         crate::keys::save_key(
             data_dir,
@@ -972,11 +981,8 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
     if use_key.is_empty() && !p.key_optional {
         return json!({ "error": format!("Colle ta clé {}.", p.name) });
     }
-    if providers::list_models(&id, &base, &use_key, false)
-        .await
-        .is_err()
-    {
-        return json!({ "error": format!("Impossible de joindre {}.", p.name) });
+    if let Err(e) = try_key(p, &base, &use_key).await {
+        return json!({ "error": e });
     }
     if !key.is_empty() {
         crate::keys::save_key(data_dir, p.key_name, &key);

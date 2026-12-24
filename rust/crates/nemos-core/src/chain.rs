@@ -606,9 +606,17 @@ pub fn lists_of(settings: &Value, has_gemini: bool) -> Value {
         .and_then(Value::as_object)
         .unwrap_or(&empty);
     let mut out = Map::new();
-    let list_of = |usage: &str, fallback: &dyn Fn() -> Vec<Value>| match saved.get(usage) {
-        Some(Value::Array(items)) => normalize_list(usage, Some(&Value::Array(items.clone()))),
-        _ => fallback(),
+    let list_of = |usage: &str, fallback: &dyn Fn() -> Vec<Value>| {
+        let mut list = match saved.get(usage) {
+            Some(Value::Array(items)) => normalize_list(usage, Some(&Value::Array(items.clone()))),
+            _ => fallback(),
+        };
+        // Gemini heads a list never saved: without its key, it leaves as soon as another model is there (#723)
+        let other = |i: &Value| string(i.get("provider")) != "gemini";
+        if !has_gemini && list.iter().any(other) {
+            list.retain(other);
+        }
+        list
     };
     let transcription = list_of("transcription", &|| migrate("transcription", settings));
     // the conversation list was kept under "dialogue" before #625
@@ -1786,6 +1794,17 @@ mod old_tests {
         let mut names: Vec<_> = lists.as_object().unwrap().keys().collect();
         names.sort();
         assert_eq!(names, ["chat", "dictation", "live", "transcription", "tts"]);
+    }
+
+    #[test]
+    fn gemini_without_a_key_leaves_a_list_that_has_another_model() {
+        let gemini = json!({ "provider": "gemini", "model": "gemini-flash-latest" });
+        let claude = json!({ "provider": "claude-sub", "model": "opus" });
+        let st = json!({ "chains": { "chat": [gemini, claude], "transcription": [gemini] } });
+        let lists = lists_of(&st, false);
+        assert_eq!(lists["chat"], json!([claude]));
+        assert_eq!(lists["transcription"], json!([gemini]));
+        assert_eq!(lists_of(&st, true)["chat"], json!([gemini, claude]));
     }
 
     #[test]
