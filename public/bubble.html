@@ -4,15 +4,30 @@
   <meta charset="utf-8" />
   <title>Nemos</title>
   <!-- The small floating sphere, shown by the desktop host while the main window is closed (rust/crates/nemos-tauri/src/ui.rs) -->
+  <link rel="stylesheet" href="/style.css" />
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
     #sphere { display: block; width: 100vw; height: 100vh; cursor: pointer; border-radius: 50%; touch-action: none; }
     body.dictating #sphere { box-shadow: inset 0 0 0 3px #26c6a0; }
   </style>
 </head>
-<body>
+<body class="bubble">
   <canvas id="sphere"></canvas>
+  <section id="voice" hidden aria-live="polite">
+    <button type="button" id="voice-x" class="link-btn" title="Fermer" aria-label="Fermer">✕</button>
+    <p id="voice-heard" data-noi18n></p>
+    <p id="voice-state" class="muted small" hidden></p>
+    <div id="voice-log"></div>
+  </section>
+  <script src="/i18n.js"></script>
+  <script src="/platform.js"></script>
   <script src="/sphere.js"></script>
   <script src="/bubble.js"></script>
+  <script src="/voice-words.js"></script>
+  <script src="/cites.js"></script>
+  <script src="/turn-ui.js"></script>
+  <script src="/ask-card.js"></script>
+  <script src="/proposal-card.js"></script>
+  <script src="/voice.js"></script>
 </body>
 </html>

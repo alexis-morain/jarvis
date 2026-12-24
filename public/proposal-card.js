@@ -75,13 +75,14 @@
     // A card left alone expires (#224): the Assistant can ask for a shorter life (p.expiresIn).
     const finish = () => { clearTimeout(expiry); if (typeof opts.onFinish === "function") opts.onFinish(); };
     const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Nemos."); }, p.expiresIn || 5 * 60000);
-    const run = () => (p.local ? post("/api/actions/confirm", { id: p.id, by: "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args, agent: p.agent }));
+    // by: "voix" when confirmed aloud (voice.js); a click passes its event
+    const run = (by) => (p.local ? post("/api/actions/confirm", { id: p.id, by: by === "voix" ? "voix" : "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args, agent: p.agent }));
     const stop = () => { if (p.local) post("/api/actions/cancel", { id: p.id }); };
     // the caller may keep the confirmation for a later "oui" said by voice (app.js, pendingToolConfirm)
-    const confirm = async () => {
+    const confirm = async (by) => {
       ok.disabled = no.disabled = true;
       status.textContent = T(p.kind === "guide" ? "Suis le cercle violet à l'écran : c'est toi qui cliques." : "En cours…");
-      const r = await run();
+      const r = await run(by);
       finish();
       card.classList.add(r.error ? "failed" : "done");
       status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");

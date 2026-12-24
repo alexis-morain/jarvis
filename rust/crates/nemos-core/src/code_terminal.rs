@@ -472,6 +472,14 @@ pub fn attach(id: &str) -> Option<(Vec<u8>, u64, bool, u64)> {
     Some((replay, already, !g.ended, total))
 }
 
+/// The last bytes the harness showed, to look at its screen without copying the whole buffer.
+pub fn tail(id: &str, max: usize) -> Option<Vec<u8>> {
+    let t = get(id)?;
+    let g = t.lock().ok()?;
+    let b = g.buf.lock().ok()?;
+    Some(b.data[b.data.len().saturating_sub(max)..].to_vec())
+}
+
 /// The bytes written since `offset`, the new offset, and whether the terminal is still live.
 pub fn read_from(id: &str, offset: u64) -> Option<(Vec<u8>, u64, bool)> {
     let t = get(id)?;

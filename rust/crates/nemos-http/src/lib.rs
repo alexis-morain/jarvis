@@ -16,9 +16,11 @@ use nemos_core::attachments;
 use nemos_core::backup::{Backup, Places};
 use nemos_core::casquettes;
 use nemos_core::chain;
+use nemos_core::code_chat;
 use nemos_core::code_sessions;
 use nemos_core::code_side;
 use nemos_core::code_terminal;
+use nemos_core::code_timeline;
 use nemos_core::connectors;
 use nemos_core::dialogue;
 use nemos_core::dictionary::Dictionary;
@@ -1177,6 +1179,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre.".to_owned(),
                 ),
             };
+            // asked aloud to the small sphere (voice.js)
+            let voice = b.get("voice") == Some(&Value::Bool(true));
+            let (overlay, extra) = if voice {
+                window_context::spoken(overlay, extra, ctx.is_some())
+            } else {
+                (overlay, extra)
+            };
             let user_text = string(history.last().and_then(|m| m.get("text")));
             let pc = local_tools::read(&paths.data_dir);
             let turn = dialogue::Turn {
@@ -1238,6 +1247,17 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "errorCode": r.get("errorCode").cloned().unwrap_or(Value::Null),
                 }));
             }
+            let mut other_actions = r
+                .get("actions")
+                .and_then(Value::as_array)
+                .is_some_and(|a| !a.is_empty());
+            // timers and the like live in the main page, which goes on running while hidden
+            if voice && other_actions {
+                turns::broadcast_value(
+                    &json!({ "action": "nemos-actions", "actions": r["actions"] }),
+                );
+                other_actions = false;
+            }
             let out = window_context::parse_draft(&string(r.get("text")));
             let agent = r.get("agent").cloned().unwrap_or(Value::Null);
             let shown = [string(out.get("text")), string(out.get("draft"))]
@@ -1270,7 +1290,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 "memorized": r.get("memorized"),
                 "forgotten": r.get("forgotten"),
                 "memoryRefused": r.get("memoryRefused"),
-                "otherActions": r.get("actions").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false),
+                "otherActions": other_actions,
                 "mood": r.get("mood").cloned().unwrap_or(Value::Null),
             }));
         }
@@ -2306,6 +2326,58 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(
                 &github::state(std::path::Path::new(&folder), kind, &title, refresh).await,
             );
+        }
+        // the conversation view of a session, and the timeline of its repository's issues
+        if path.starts_with("/api/code/chat") || path == "/api/code/timeline" {
+            let b = if method == Method::GET {
+                json!({})
+            } else {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            };
+            let id = if method == Method::GET {
+                query_param(&query, "session")
+            } else {
+                string(b.get("id"))
+            };
+            let Some(s) = session_of(&id) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let folder = PathBuf::from(string(s.get("path")));
+            let ctx = code_chat::Ctx {
+                id: id.clone(),
+                sid: string(s.get("sid")),
+                driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                folder: folder.clone(),
+                env: code_env.clone(),
+            };
+            let done = |r: Result<(), &str>| match r {
+                Ok(()) => json_response(&json!({ "ok": true })),
+                Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+            };
+            return match (method.as_str(), path.as_str()) {
+                ("GET", "/api/code/chat") => {
+                    json_response(&code_chat::read(&ctx, &query_param(&query, "version")))
+                }
+                ("GET", "/api/code/chat/commands") => {
+                    json_response(&json!({ "commands": code_chat::commands(&ctx) }))
+                }
+                ("POST", "/api/code/chat/send") => {
+                    done(code_chat::send(&ctx, &string(b.get("text"))).await)
+                }
+                ("GET", "/api/code/timeline") => {
+                    let refresh = query.split('&').any(|p| p.starts_with("refresh"));
+                    json_response(&code_timeline::state(&paths.data_dir, &folder, refresh).await)
+                }
+                ("PUT", "/api/code/timeline") => {
+                    done(code_timeline::save(&paths.data_dir, &folder, &b).await)
+                }
+                _ => json_status(StatusCode::NOT_FOUND, &json!({ "error": "Refusé." })),
+            };
         }
         // the right bar of a session (#567): everything goes by the session and an item id, never a path
         if path == "/api/code/side" || path.starts_with("/api/code/side/") {
@@ -4433,6 +4505,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Some("focus-snooze") => "focus-snooze",
             Some("call-close") => "call-close",
             Some("call-notes") => "call-notes",
+            Some("voice") => "voice",
+            Some("look") => "voice-look",
             _ => {
                 return json_status(
                     StatusCode::BAD_REQUEST,
@@ -4440,7 +4514,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 )
             }
         };
-        nemos_core::recorder::send_recorder(&json!({ "cmd": action }));
+        // w and h: the size the sphere's window takes while it listens
+        nemos_core::recorder::send_recorder(
+            &json!({ "cmd": action, "w": b.get("w"), "h": b.get("h") }),
+        );
         return json_response(&json!({ "ok": true }));
     }
     // Keyboard shortcuts (shortcuts.rs).

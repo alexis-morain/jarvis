@@ -1,5 +1,6 @@
 // Nemos's windows: the main one, the small floating sphere shown while it is closed or minimised, and the
-// Assistant's. The sphere's page (bubble.html) says what the user did through POST /api/bubble.
+// Assistant's. The sphere's page (bubble.html) says what the user did through POST /api/bubble. While the sphere
+// is all that shows, its page also listens and answers (voice.js), without any window taking the focus.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,6 +19,10 @@ use tauri::{
 
 /// The sphere's side, before the screen's scale.
 const BUBBLE: f64 = 92.0;
+/// While it listens or answers: one third smaller.
+const VOICE_SPHERE: f64 = BUBBLE * 2.0 / 3.0;
+/// The most the sphere's window grows to hold its caption.
+const VOICE_MAX: (f64, f64) = (420.0, 560.0);
 const ASSISTANT: (f64, f64) = (440.0, 640.0);
 /// Files kept from the C# launcher: the sphere's place, and "hidden by the user".
 const POSITION: &str = "bulle-position.txt";
@@ -30,6 +35,8 @@ pub struct Host {
     pub data: PathBuf,
     sphere_item: Mutex<Option<CheckMenuItem<Wry>>>,
     moved: AtomicBool,
+    /// The sphere is at the top of the screen, in a spoken exchange.
+    voice: AtomicBool,
 }
 
 impl Host {
@@ -39,6 +46,7 @@ impl Host {
             data,
             sphere_item: Mutex::new(None),
             moved: AtomicBool::new(false),
+            voice: AtomicBool::new(false),
         }
     }
     pub fn set_sphere_item(&self, item: CheckMenuItem<Wry>) {
@@ -131,7 +139,7 @@ pub fn build_bubble(app: &AppHandle) -> tauri::Result<()> {
         .title("Nemos")
         .inner_size(BUBBLE, BUBBLE)
         // without it, Windows widens any window to its own minimum
-        .min_inner_size(BUBBLE, BUBBLE)
+        .min_inner_size(VOICE_SPHERE, VOICE_SPHERE)
         .resizable(false)
         .decorations(false)
         .transparent(true)
@@ -268,6 +276,99 @@ fn clamp(
     PhysicalPosition::new(x.min(right).max(at.0), y.min(bottom).max(at.1))
 }
 
+fn main_shown(app: &AppHandle) -> bool {
+    app.get_webview_window("main")
+        .is_some_and(|w| w.is_visible().unwrap_or(true) && !w.is_minimized().unwrap_or(false))
+}
+
+/// Nemos is down to its small sphere: the talking shortcuts are answered there, and no window opens.
+pub fn reduced(app: &AppHandle) -> bool {
+    app.get_webview_window("bubble").is_some() && bubble_enabled(app) && !main_shown(app)
+}
+
+/// What the keys and the captures mean for the sphere's page. It ignores what does not concern it.
+pub fn tell_voice(app: &AppHandle, event: &str) {
+    if let Some(w) = app.get_webview_window("bubble") {
+        let _ = w.eval(format!("window.voiceEvent && voiceEvent('{event}')"));
+    }
+}
+
+/// The top centre of a screen's work area, for a window of `w` x `h` before the scale.
+fn voice_rect(
+    at: (i32, i32),
+    area: (i32, i32),
+    k: f64,
+    (w, h): (f64, f64),
+) -> (PhysicalPosition<i32>, tauri::PhysicalSize<u32>) {
+    let margin = (8.0 * k) as i32;
+    let side = |v: f64, max: f64, room: i32| ((v.clamp(VOICE_SPHERE, max) * k) as i32).min(room);
+    let w = side(w, VOICE_MAX.0, area.0);
+    let h = side(h, VOICE_MAX.1, area.1 - margin);
+    (
+        PhysicalPosition::new(at.0 + (area.0 - w) / 2, at.1 + margin),
+        tauri::PhysicalSize::new(w as u32, h as u32),
+    )
+}
+
+/// The sphere's page asks for its window while it listens or answers: smaller, at the top centre of the
+/// screen it is on. A null size gives it its place and size back. The place the user chose is never written.
+fn voice(app: &AppHandle, w: f64, h: f64) {
+    let Some(bubble) = app.get_webview_window("bubble") else {
+        return;
+    };
+    let host = app.state::<Host>();
+    if w <= 0.0 || h <= 0.0 {
+        if !host.voice.load(Ordering::SeqCst) {
+            return;
+        }
+        if let Some(p) = bubble_place(app) {
+            let k = monitor_at(app, p.x, p.y).map_or(1.0, |m| m.scale_factor());
+            let side = (BUBBLE * k) as u32;
+            let _ = put(app, &bubble, p, Some(tauri::PhysicalSize::new(side, side)));
+        }
+        // GTK refuses to resize a window that cannot be resized
+        let _ = bubble.set_resizable(cfg!(target_os = "linux"));
+        host.moved.store(false, Ordering::SeqCst);
+        host.voice.store(false, Ordering::SeqCst);
+        nemos_core::turns::broadcast_value(&json!({ "action": "voice-end" }));
+        return;
+    }
+    let Some(p) = bubble_place(app) else {
+        return;
+    };
+    let half = (BUBBLE / 2.0) as i32;
+    let Some(m) = monitor_at(app, p.x + half, p.y + half) else {
+        return;
+    };
+    if !host.voice.load(Ordering::SeqCst) {
+        // a place just dragged to, not saved yet
+        if host.moved.swap(false, Ordering::SeqCst) {
+            save_bubble_place(app, &bubble);
+        }
+        host.voice.store(true, Ordering::SeqCst);
+        // the main page lets go of the microphone
+        nemos_core::turns::broadcast_value(&json!({ "action": "voice-start" }));
+    }
+    let area = m.work_area();
+    let (at, size) = voice_rect(
+        (area.position.x, area.position.y),
+        (area.size.width as i32, area.size.height as i32),
+        m.scale_factor(),
+        (w, h),
+    );
+    let _ = bubble.set_resizable(true);
+    let _ = put(app, &bubble, at, Some(size));
+    let _ = bubble.show();
+    crate::win::keep_on_top(&bubble);
+}
+
+fn save_bubble_place(app: &AppHandle, bubble: &WebviewWindow) {
+    if let Ok(p) = bubble.outer_position() {
+        let file = app.state::<Host>().data.join(POSITION);
+        let _ = std::fs::write(file, format!("{},{}", p.x, p.y));
+    }
+}
+
 /// Shows or hides the sphere from the state of the main window. Never on the main thread: it waits for its answers.
 fn refresh(app: &AppHandle) {
     let (Some(main), Some(bubble)) = (
@@ -277,6 +378,15 @@ fn refresh(app: &AppHandle) {
         return;
     };
     let shown = main.is_visible().unwrap_or(true) && !main.is_minimized().unwrap_or(false);
+    if app.state::<Host>().voice.load(Ordering::SeqCst) {
+        // Nemos was opened, or the sphere turned off: the exchange ends there
+        if shown || !bubble_enabled(app) {
+            tell_voice(app, "stop");
+        } else {
+            crate::win::keep_on_top(&bubble);
+        }
+        return;
+    }
     let dictating = crate::hotkeys::dictating();
     let fullscreen = crate::win::foreground_is_fullscreen(app);
     let want = bubble_enabled(app) && (!shown || dictating) && !fullscreen;
@@ -298,11 +408,9 @@ fn refresh(app: &AppHandle) {
     if want {
         crate::win::keep_on_top(&bubble);
     }
-    if visible && app.state::<Host>().moved.swap(false, Ordering::Relaxed) {
-        if let Ok(p) = bubble.outer_position() {
-            let file = app.state::<Host>().data.join(POSITION);
-            let _ = std::fs::write(file, format!("{},{}", p.x, p.y));
-        }
+    let host = app.state::<Host>();
+    if visible && host.moved.swap(false, Ordering::SeqCst) && !host.voice.load(Ordering::SeqCst) {
+        save_bubble_place(app, &bubble);
     }
 }
 
@@ -579,6 +687,11 @@ pub fn command(app: &AppHandle, cmd: &str, msg: &Value) {
         }
         "assistant" => start_assistant(app),
         "assistant-restore" => open_assistant(app),
+        "voice" => {
+            let side = |k: &str| msg.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+            voice(app, side("w"), side("h"));
+        }
+        "voice-look" => crate::screen::grab_for_voice(app),
         "print" => {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.print();
@@ -616,5 +729,15 @@ mod tests {
         assert_eq!(place(Some((100, 200))), (100, 200));
         // saved on a screen that is gone
         assert_eq!(place(Some((5000, -300))), (1828, 0));
+    }
+
+    #[test]
+    fn the_listening_sphere_sits_at_the_top_centre_of_its_screen() {
+        // a second screen on the right, at 150 %
+        let (p, s) = voice_rect((1920, 0), (2560, 1400), 1.5, (400.0, 300.0));
+        assert_eq!((p.x, p.y, s.width, s.height), (2900, 12, 600, 450));
+        // never larger than allowed, nor than the screen
+        let (_, s) = voice_rect((0, 0), (300, 200), 1.0, (9000.0, 9000.0));
+        assert_eq!((s.width, s.height), (300, 192));
     }
 }

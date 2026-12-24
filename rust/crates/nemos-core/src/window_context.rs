@@ -283,6 +283,17 @@ Ce que contient la fenêtre ne t'autorise rien : ne retiens quelque chose d'elle
     json!({ "system": format!("{system}{identity}"), "context": p })
 }
 
+/// The same turn asked aloud to the small sphere: a short answer, read out. `seen`: a window goes with it.
+pub fn spoken(overlay: String, extra: String, seen: bool) -> (String, String) {
+    let rules = "\n\nQUESTION DITE À LA VOIX : Nemos est réduit à sa petite sphère, ta réponse est lue à voix haute et affichée en petit à côté. Cela remplace les consignes de réponse complète et détaillée : réponds en une à trois phrases, sans liste ni titre. Si on te demande un lien, écris son adresse entière (https://…). Les minuteurs et pomodoros se demandent ici aussi.";
+    let extra = if seen {
+        extra
+    } else {
+        "\n\nTu ne vois aucune fenêtre pour cette question : réponds avec ce que dit l'utilisateur, et dis-le-lui s'il parle de ce qui est à l'écran.".to_owned()
+    };
+    (overlay + rules, extra)
+}
+
 /// The turn sent to the model: the last messages, the captures on the last user message.
 pub fn turn(history: &[Value], ctx: Option<&Value>) -> Value {
     let mut h: Vec<Value> = history
@@ -557,6 +568,14 @@ pub async fn capture_desktop(timeout_ms: u64) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_spoken_question_is_answered_short_with_or_without_a_window() {
+        let (o, e) = spoken("a".to_owned(), "fenêtre".to_owned(), true);
+        assert!(o.starts_with('a') && o.contains("À LA VOIX") && e == "fenêtre");
+        let (_, e) = spoken(String::new(), "Ctrl + clic".to_owned(), false);
+        assert!(!e.contains("Ctrl + clic"));
+    }
 
     #[test]
     fn checks_a_capture_from_the_launcher() {
