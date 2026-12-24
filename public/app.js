@@ -1721,7 +1721,7 @@ function chooseAgent(id) {
   localStorage.setItem("nemos.agent.dialogue", id);
   return true;
 }
-window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
+window.DialogView = { current: () => session.id, messages: () => session.messages, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;

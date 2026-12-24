@@ -1664,7 +1664,13 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 .feedback-form .pill-btn { align-self: flex-start; }
 .feedback-form .pill-btn:disabled { opacity: .6; cursor: default; }
 #feedback-status:empty { display: none; }
-#feedback-status.error { color: var(--danger); }
+#feedback-status.error, #report-status.error { color: var(--danger); }
+html:not(:is([data-view="dialog"], [data-view="notes"], [data-view="code"], [data-view="focus"])) #report-btn { display: none; }
+.report-box { display: flex; flex-direction: column; gap: var(--espace-8); max-width: 620px; }
+.report-box .modal-x { position: absolute; top: var(--espace-8); inset-inline-end: var(--espace-16); margin: 0; }
+.report-box textarea { width: 100%; font: inherit; font-size: var(--taille-14); color: var(--ink); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8); resize: vertical; }
+.report-box p { margin: 0; }
+#report-status:empty { display: none; }
 /* what only one system does (data-os set by platform.js, #177) */
 html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:not([data-os="linux"]) .linux-only { display: none; }
 /* agents (#161): bar of the Dialogue and the Agents window */

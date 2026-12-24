@@ -5135,7 +5135,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // The "Un problème, une envie ?" form (feedback.js, #180): the server posts to the n8n webhook.
-    if method == Method::POST && path == "/api/feedback" {
+    // "preview" (#755): the conversation of a report as it would leave, for the user to read first.
+    if method == Method::POST && (path == "/api/feedback" || path == "/api/feedback/preview") {
         if !from_page(port, &headers) {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
         }
@@ -5146,8 +5147,18 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
+        let keys = nemos_core::keys::read_keys(&paths.data_dir);
+        if path == "/api/feedback/preview" {
+            let raw = string(b.get("conversation"));
+            let (text, cut) = feedback::conversation(&raw, &keys);
+            return json_response(&json!({ "text": text, "cut": cut }));
+        }
         // The lock is dropped before the network call: a guard is not Send.
-        let prepared = state.feedback.lock().unwrap().prepare(&b, version(), now);
+        let prepared = state
+            .feedback
+            .lock()
+            .unwrap()
+            .prepare(&b, version(), now, &keys);
         let payload = match prepared {
             Ok(p) => p,
             Err((status, out)) => {
