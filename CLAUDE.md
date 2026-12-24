@@ -18,7 +18,7 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 2. Release : version changée dans **3 fichiers** (`package.json`, `rust/Cargo.toml` (`[workspace.package]`) et `rust/crates/nemos-tauri/tauri.conf.json`), par un commit direct sur `dev` : le workflow ci-dessous s'en charge.
 3. PR `dev` → `main` intitulée « Release X.Y.Z : … », qui liste les PR incluses.
 4. Tag annoté `vX.Y.Z` sur le commit de fusion dans `main`, puis push du tag : `release.yml` construit et publie les installateurs (~6 min ; la signature SignPath peut attendre mon approbation).
-- Pour les releases suivantes, lancer **Actions → Release dev to main** et saisir `release` en confirmation. Le workflow incrémente par défaut le numéro mineur, écrit la version sur `dev`, attend sa CI, ouvre la PR de release, fusionne, tague, puis attend la publication.
+- Pour les releases suivantes, lancer **Actions → Release dev to main** et saisir `release` en confirmation. Le workflow incrémente par défaut le numéro mineur, écrit la version sur `dev`, attend sa CI, ouvre la PR de release, fusionne, tague, puis attend la publication. La PR part d'une branche `release/X.Y.Z` posée sur le commit testé (#760) : dès que le commit « chore(release) » est sur `dev` et que sa CI a démarré, on peut de nouveau fusionner dans `dev`, ce sera pour la version suivante.
 - Depuis le CLI : `gh workflow run release-dev.yml --ref main -f confirm=release`. Pour choisir la version : ajouter `-f release_version=2.3.4` (le préfixe `v` est accepté).
 - Patch = corrections seules, mineure = nouveautés.
 - En CI, un job `macos` « annulé » est souvent un doublon (push + pull_request) : vérifie l'autre exécution avant de croire à un échec.

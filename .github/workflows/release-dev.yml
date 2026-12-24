@@ -123,7 +123,9 @@ jobs:
           gh run watch "$run_id" >/dev/null || true
           node .github/scripts/ci-verdict.js "$run_id"
 
-      - name: Open and merge dev to main
+      # A branch stopped at the tested commit (#760): what is merged into dev meanwhile waits for the next release.
+      # The CI above runs on dev all the same: a new branch cannot read dev's compilation caches.
+      - name: Open and merge the tested commit to main
         id: main_pr
         env:
           GH_TOKEN: ${{ github.token }}
@@ -134,7 +136,7 @@ jobs:
         run: |
           set -euo pipefail
           # dev's own history only: merge commits ("Merge pull request #n from ...") and squash commits ("Title (#n)")
-          prs=$(git log --first-parent --format='%s' "$LATEST..origin/dev" \
+          prs=$(git log --first-parent --format='%s' "$LATEST..$DEV_SHA" \
             | sed -En -e 's/^Merge pull request #([0-9]+) .*/\1/p' -e 's/.*\(#([0-9]+)\)$/\1/p' | sort -nu)
           if [[ -n "$prs" ]]; then included=$(printf '#%s, ' $prs); included=${included%, }; else included='No merged pull requests detected'; fi
           # GitHub closes an issue only when the PR that says "Closes #n" lands on main; feature PRs land on dev,
@@ -149,13 +151,19 @@ jobs:
             [[ -z "$closes" ]] || printf '\n'
             printf 'This workflow will merge the PR, tag its merge commit, and publish the installers.\n'
           } > "$RUNNER_TEMP/release-body.md"
-          pr=$(gh pr create --base main --head dev \
+          branch="release/$VERSION"
+          # force: an earlier attempt may have left the branch on another commit
+          git push --force origin "$DEV_SHA:refs/heads/$branch"
+          old=$(gh pr list --base main --head "$branch" --state open --json number --jq '.[0].number // empty')
+          [[ -z "$old" ]] || gh pr close "$old"
+          pr=$(gh pr create --base main --head "$branch" \
             --title "Release $VERSION : dev to main" \
             --body-file "$RUNNER_TEMP/release-body.md")
           number=${pr##*/}
           head_sha=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
-          [[ "$head_sha" == "$DEV_SHA" ]] || { echo 'dev changed after CI passed'; exit 1; }
+          [[ "$head_sha" == "$DEV_SHA" ]] || { echo 'The release branch is not on the tested commit'; exit 1; }
           gh pr merge "$number" --merge
+          git push origin --delete "$branch" || echo "::warning::Delete the branch $branch by hand"
           echo "number=$number" >> "$GITHUB_OUTPUT"
           echo "closes=$(echo $closes)" >> "$GITHUB_OUTPUT"
 
