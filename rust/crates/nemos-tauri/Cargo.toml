@@ -23,7 +23,7 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync",
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 
 base64 = "0.22"
-# the version Tauri already brings: the data folder for `--mcp`, before any Tauri app exists
+# the version Tauri already brings: the data folder is needed before Tauri starts, and for `--mcp`
 dirs = "7"
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 

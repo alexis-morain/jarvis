@@ -569,6 +569,22 @@ fn on_main<T: Send + 'static>(
     rx.recv_timeout(Duration::from_secs(3)).ok()
 }
 
+/// A message on its own, before any window of Nemos exists. Waits for the user to close it.
+pub fn alert(title: &str, text: &str) {
+    let tries: [(&str, &[&str]); 3] = [
+        (
+            "zenity",
+            &["--warning", "--no-markup", "--title", title, "--text", text],
+        ),
+        ("kdialog", &["--title", title, "--sorry", text]),
+        ("notify-send", &[title, text]),
+    ];
+    // the first one installed: its exit code only says how it was closed
+    let _ = tries
+        .iter()
+        .find(|(cmd, args)| std::process::Command::new(cmd).args(*args).status().is_ok());
+}
+
 pub fn clipboard(app: &AppHandle) -> String {
     on_main(app, || {
         let c = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);

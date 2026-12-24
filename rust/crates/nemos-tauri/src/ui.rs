@@ -2,7 +2,7 @@
 // Assistant's. The sphere's page (bubble.html) says what the user did through POST /api/bubble. While the sphere
 // is all that shows, its page also listens and answers (voice.js), without any window taking the focus.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -64,15 +64,23 @@ pub fn log(app: &AppHandle, msg: &str) {
 
 /// The menus and messages of the host exist in French and English: any other language gets English.
 pub fn l(app: &AppHandle, fr: &str, en: &str) -> String {
-    let settings = std::fs::read_to_string(app.state::<Host>().data.join("reglages.json"))
+    if french(&app.state::<Host>().data) {
+        fr
+    } else {
+        en
+    }
+    .to_owned()
+}
+
+pub fn french(data: &Path) -> bool {
+    let settings = std::fs::read_to_string(data.join("reglages.json"))
         .ok()
         .and_then(|s| serde_json::from_str::<Value>(&s).ok());
-    let french = settings
+    settings
         .as_ref()
         .and_then(|s| s.get("language"))
         .and_then(Value::as_str)
-        .is_none_or(|lang| lang == "fr");
-    if french { fr } else { en }.to_owned()
+        .is_none_or(|lang| lang == "fr")
 }
 
 fn page(app: &AppHandle, path: &str) -> Url {
