@@ -451,17 +451,23 @@ fn run(app: &AppHandle, fx: Fx) {
     }
 }
 
-/// Posts to Nemos's own server and waits; a failure is written in nemos.log. Never on the main thread.
-pub fn post(app: &AppHandle, path: &str, body: &Value) {
-    let url = format!("http://127.0.0.1:{}{path}", ui::port(app));
-    let sent = tauri::async_runtime::block_on(
+/// The request is made inside the runtime: its time limit needs one, and panics on a plain thread (#726).
+fn local_post(url: &str, body: &Value) -> reqwest::Result<reqwest::Response> {
+    tauri::async_runtime::block_on(async {
         reqwest::Client::new()
             .post(url)
             .timeout(Duration::from_secs(30))
             .json(body)
-            .send(),
-    )
-    .and_then(|r| r.error_for_status());
+            .send()
+            .await?
+            .error_for_status()
+    })
+}
+
+/// Posts to Nemos's own server and waits; a failure is written in nemos.log. Never on the main thread.
+pub fn post(app: &AppHandle, path: &str, body: &Value) {
+    let url = format!("http://127.0.0.1:{}{path}", ui::port(app));
+    let sent = local_post(&url, body);
     if let Err(e) = sent {
         ui::log(app, &format!("Envoi au moteur impossible ({path}) : {e}"));
     }
@@ -586,6 +592,13 @@ mod tests {
         (Machine::new(&cfg), Instant::now())
     }
     const MS: Duration = Duration::from_millis(1);
+
+    #[test]
+    fn a_post_from_a_plain_thread_fails_without_a_panic() {
+        // nothing listens on port 9: an error is expected, not the loss of the thread
+        let sent = std::thread::spawn(|| local_post("http://127.0.0.1:9/x", &json!({})).is_err());
+        assert!(sent.join().unwrap());
+    }
 
     #[test]
     fn reads_shortcuts() {

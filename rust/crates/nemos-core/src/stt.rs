@@ -902,7 +902,13 @@ pub async fn transcribe_clip(data_dir: &Path, buf: &[u8], mime: &str) -> Value {
         .cloned()
         .unwrap_or_default()
         .into_iter()
-        .filter(|i| string(i.get("provider")) != "chrome")
+        // the systems' own tools listen to the microphone, they read no file
+        .filter(|i| {
+            !matches!(
+                string(i.get("provider")).as_str(),
+                "chrome" | "windows" | "apple"
+            )
+        })
         .collect();
     if list.is_empty() {
         return json!({ "error": msg("noClipEngine"), "code": "noClipEngine" });
