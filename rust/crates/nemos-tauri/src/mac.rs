@@ -501,6 +501,17 @@ fn pieces(line: &str) -> Vec<Vec<u16>> {
 
 // ---- the clipboard ----
 
+pub fn alert(title: &str, text: &str) {
+    let _ = Command::new("osascript")
+        .args(["-e", "on run argv"])
+        .args([
+            "-e",
+            "display alert (item 1 of argv) message (item 2 of argv)",
+        ])
+        .args(["-e", "end run", title, text])
+        .status();
+}
+
 pub fn clipboard(_app: &AppHandle) -> String {
     let out = Command::new("/usr/bin/pbpaste")
         .env("LC_CTYPE", "UTF-8")

@@ -954,6 +954,12 @@ pub fn clipboard(_app: &AppHandle) -> String {
 /// Only for a system that refuses `prepare`: never Windows.
 pub fn copy(_app: &AppHandle, _text: &str) {}
 
+/// A message on its own, before any window of Nemos exists. Waits for the user to close it.
+pub fn alert(title: &str, text: &str) {
+    let flags = MB_OK | MB_ICONWARNING | MB_SETFOREGROUND;
+    unsafe { MessageBoxW(None, &HSTRING::from(text), &HSTRING::from(title), flags) };
+}
+
 /// Nothing to ask for on Windows: Nemos may read and type at once.
 pub fn prepare(_typing: bool) -> Result<(), (&'static str, &'static str)> {
     Ok(())

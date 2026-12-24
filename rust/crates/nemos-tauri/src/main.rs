@@ -16,6 +16,7 @@ mod hotkeys;
 mod keys;
 mod recorder;
 mod screen;
+mod single;
 #[cfg(not(target_os = "linux"))]
 #[cfg_attr(target_os = "macos", path = "speech_mac.rs")]
 mod speech;
@@ -27,9 +28,10 @@ mod win;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use nemos_core::paths::{NemosPaths, DEFAULT_PORT};
+use nemos_core::wake_log::wake_log;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::Manager;
@@ -52,10 +54,13 @@ fn public_dir(app: &tauri::App) -> PathBuf {
         .unwrap_or(repo)
 }
 
-/// The data folder of the installed app.
-fn data_dir(app: &tauri::App) -> tauri::Result<PathBuf> {
-    let base = app.path().data_dir()?;
-    Ok(if cfg!(windows) {
+/// The data folder: `NEMOS_DATA`, or the installed app's. Known before Tauri starts, for the lock and the log.
+fn data_dir() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("NEMOS_DATA") {
+        return Some(dir.into());
+    }
+    let base = dirs::data_dir()?;
+    Some(if cfg!(windows) {
         base.join("Nemos")
     } else if cfg!(target_os = "macos") {
         base.join("Nemos").join("data")
@@ -102,17 +107,20 @@ fn adopt_misplaced_data(from: &Path, to: &Path) -> std::io::Result<()> {
 /// Serves the API on the loopback, like `nemos-server` does, on a thread of its own.
 fn start_server(paths: NemosPaths) {
     std::thread::spawn(move || {
-        let Ok(rt) = tokio::runtime::Runtime::new() else {
-            return;
+        let log = |msg: String| wake_log(&paths.data_dir, &msg);
+        let rt = match tokio::runtime::Runtime::new() {
+            Ok(rt) => rt,
+            Err(e) => return log(format!("Serveur impossible à lancer : {e}")),
         };
-        rt.block_on(async move {
+        rt.block_on(async {
             let port = paths.port;
             let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
             match tokio::net::TcpListener::bind(addr).await {
                 Ok(listener) => {
-                    let _ = axum::serve(listener, nemos_http::router(paths)).await;
+                    let served = axum::serve(listener, nemos_http::router(paths.clone())).await;
+                    log(format!("Serveur arrêté : {served:?}"));
                 }
-                Err(_) => eprintln!("Nemos tourne déjà sur http://localhost:{port}"),
+                Err(e) => log(format!("Port {port} indisponible : {e}")),
             }
         });
     });
@@ -145,6 +153,29 @@ fn already_running(port: u16, tray_only: bool) -> bool {
     true
 }
 
+/// The window's program has no console: without this, an error that ends Nemos leaves no trace.
+fn log_panics(data: PathBuf) {
+    let default = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        wake_log(&data, &format!("Erreur interne : {info}"));
+        default(info);
+    }));
+}
+
+/// Tells the user why this copy closes: the first one is stuck, and only they can end it.
+fn say_stuck(data: &Path) {
+    let folder = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.display().to_string()))
+        .unwrap_or_default();
+    let text = if ui::french(data) {
+        format!("Nemos est déjà ouvert, mais il ne répond pas.\n\nTermine « Nemos » dans le gestionnaire des tâches (Moniteur d'activité sur Mac), puis rouvre-le.\n\nSi ça recommence, ton antivirus le bloque peut-être : ajoute une exception pour le dossier\n{folder}")
+    } else {
+        format!("Nemos is already open, but it does not answer.\n\nEnd \"Nemos\" in the task manager (Activity Monitor on a Mac), then open it again.\n\nIf it happens again, your antivirus may be blocking it: add an exception for the folder\n{folder}")
+    };
+    win::alert("Nemos", &text);
+}
+
 fn quit(app: &tauri::AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -155,6 +186,9 @@ fn quit(app: &tauri::AppHandle) {
     });
 }
 
+/// How long a second Nemos waits for the first one to answer or to end.
+const PATIENCE: Duration = Duration::from_secs(15);
+
 fn main() {
     let tray_only = std::env::args().any(|a| a == "--tray");
     let port = std::env::var("NEMOS_PORT")
@@ -162,9 +196,37 @@ fn main() {
         .and_then(|p| p.parse().ok())
         .filter(|p| *p > 0)
         .unwrap_or(DEFAULT_PORT);
-    if already_running(port, tray_only) {
-        return;
-    }
+    let begin = Instant::now();
+    let data = data_dir().expect("a data folder");
+    let _ = std::fs::create_dir_all(&data);
+    log_panics(data.clone());
+    let pid = std::process::id();
+    let log = |msg: &str| wake_log(&data, &format!("{msg} (processus {pid})"));
+    let answers = || already_running(port, tray_only);
+    // held until the end of main, so for the whole life of the app
+    let _lock = match single::start(&data, port, tray_only, PATIENCE, answers) {
+        single::Start::First(lock) => {
+            if lock.is_none() {
+                log("Verrou de démarrage impossible");
+            }
+            lock
+        }
+        single::Start::Running => return log("Nemos tourne déjà : deuxième lancement arrêté"),
+        single::Start::Waited => {
+            return log("Nemos ne répond pas encore : lancement de trop arrêté");
+        }
+        single::Start::Stuck(_waiting) => {
+            log("Nemos est déjà ouvert mais ne répond pas : lancement arrêté");
+            if !tray_only {
+                say_stuck(&data);
+            }
+            return;
+        }
+    };
+    log(&format!(
+        "Démarrage de Nemos {}",
+        nemos_core::version::version()
+    ));
     tauri::Builder::default()
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -191,14 +253,11 @@ fn main() {
         .setup(move |app| {
             std::env::set_var("NEMOS_PUBLIC", public_dir(app));
             if std::env::var_os("NEMOS_DATA").is_none() {
-                let dir = data_dir(app)?;
+                let dir = data.clone();
                 std::fs::create_dir_all(&dir)?;
                 if let Some(old) = std::env::current_exe()?.parent() {
                     if let Err(e) = adopt_misplaced_data(old, &dir) {
-                        nemos_core::wake_log::wake_log(
-                            &dir,
-                            &format!("Données de la 1.61.0 non reprises : {e}"),
-                        );
+                        wake_log(&dir, &format!("Données de la 1.61.0 non reprises : {e}"));
                     }
                 }
                 std::env::set_var("NEMOS_DATA", dir);
@@ -212,12 +271,23 @@ fn main() {
             recorder::spawn(handle.clone(), port);
 
             // wait for the server to answer, then show the page
-            for _ in 0..150 {
-                if TcpStream::connect(("127.0.0.1", port)).is_ok() {
-                    break;
+            let ready = (0..150).any(|_| {
+                let up = TcpStream::connect(("127.0.0.1", port)).is_ok();
+                if !up {
+                    std::thread::sleep(Duration::from_millis(100));
                 }
-                std::thread::sleep(Duration::from_millis(100));
-            }
+                up
+            });
+            let ms = begin.elapsed().as_millis();
+            // the last line of a Nemos stuck on its webview
+            ui::log(
+                &handle,
+                &if ready {
+                    format!("Serveur prêt en {ms} ms, ouverture des fenêtres")
+                } else {
+                    format!("Le serveur ne répond pas après {ms} ms, ouverture des fenêtres")
+                },
+            );
             ui::build_main(&handle, !tray_only)?;
             ui::build_bubble(&handle)?;
             ui::watch(&handle);
@@ -305,6 +375,10 @@ fn main() {
                     );
                 }
             }
+            ui::log(
+                &handle,
+                &format!("Nemos ouvert en {} ms", begin.elapsed().as_millis()),
+            );
             Ok(())
         })
         .run(tauri::generate_context!())
