@@ -424,9 +424,8 @@ pub fn read_settings(data_dir: &Path) -> Value {
     for (k, v) in profile_source_settings(&s) {
         out.insert(k, v);
     }
-    let has_gemini = crate::keys::read_keys(data_dir)
-        .get("GEMINI_API_KEY")
-        .is_some_and(|k| !k.is_empty());
+    // any of its accounts
+    let has_gemini = !chain::accounts_of("gemini", &crate::keys::read_keys(data_dir)).is_empty();
     for (k, v) in ai_settings(&s, has_gemini) {
         out.insert(k, v);
     }

@@ -97,6 +97,11 @@ pub fn headers_for(id: &str, key: &str) -> Vec<(String, String)> {
         ];
     }
     let mut out = vec![("Content-Type".to_owned(), "application/json".to_owned())];
+    // Google takes a Bearer for an OAuth token and answers 401 to an API key sent that way (#723)
+    if id == "gemini" {
+        out.push(("x-goog-api-key".to_owned(), key.to_owned()));
+        return out;
+    }
     if !key.is_empty() {
         out.push(("Authorization".to_owned(), format!("Bearer {key}")));
     }
@@ -1078,6 +1083,9 @@ mod tests {
         let h = headers_for("anthropic", "k");
         assert!(h.iter().any(|(k, v)| k == "x-api-key" && v == "k"));
         assert!(h.iter().any(|(k, _)| k == "anthropic-version"));
+        let h = headers_for("gemini", "k");
+        assert!(h.contains(&("x-goog-api-key".to_owned(), "k".to_owned())));
+        assert!(!h.iter().any(|(n, _)| n == "Authorization"));
         let h = headers_for("openrouter", "k");
         assert!(h
             .iter()
