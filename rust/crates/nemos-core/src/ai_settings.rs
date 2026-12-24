@@ -463,7 +463,7 @@ pub async fn ai_state(data_dir: &Path) -> Value {
         "detected": local.get("installed").and_then(Value::as_bool) == Some(true),
         "configured": local.get("installed").and_then(Value::as_bool) == Some(true),
         "installable": local.get("supported").and_then(Value::as_bool) == Some(true),
-        "keyState": "none", "usages": ["dictation", "transcription"], "host": "", "credit": Value::Null,
+        "keyState": "none", "usages": ["dictation", "transcription", "live"], "host": "", "credit": Value::Null,
         "accounts": [],
     }));
     if let Some(id) = chain::system_dictation() {
@@ -888,6 +888,11 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
             "transcription".to_owned(),
             json!(chain::with_items(&list, &items)),
         );
+        // like any service added: it takes the live list while that one is empty
+        let live = st["chains"]["live"].as_array().is_none_or(Vec::is_empty);
+        if live {
+            chains.insert("live".to_owned(), json!(items));
+        }
         crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
         return with_ai(data_dir, json!({ "ok": true })).await;
     }

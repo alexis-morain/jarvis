@@ -12,7 +12,7 @@ use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
 use crate::js::string;
 use crate::stt_live::{
-    attempt, choices, failure, spawn_stream, Choice, LiveEvent, LiveOptions, Say,
+    attempt, choices, failure, spawn_stream, Choice, LiveEvent, LiveOptions, LiveProvider, Say,
 };
 
 /// A question longer than this is cut: nobody talks to the Assistant for 3 minutes.
@@ -31,6 +31,9 @@ struct Talk {
     opts: LiveOptions,
     data_dir: PathBuf,
 }
+
+/// The engine of this computer still has the whole last sentence to transcribe.
+const LAST_WORDS_LOCAL: Duration = Duration::from_secs(20);
 
 /// One question at a time: a new one replaces the one before.
 static TALK: Mutex<Option<Talk>> = Mutex::new(None);
@@ -193,7 +196,7 @@ pub fn audio(id: &str, pcm: Vec<u8>) -> bool {
 
 /// The user stopped talking: the service sends its last words, then the events end.
 pub fn stop(id: &str) {
-    {
+    let wait = {
         let mut g = lock();
         let Some(t) = g.as_mut().filter(|t| t.id == id) else {
             return;
@@ -201,7 +204,12 @@ pub fn stop(id: &str) {
         if t.audio.take().is_none() {
             return;
         }
-    }
+        if t.current.engine.provider == LiveProvider::Local {
+            LAST_WORDS_LOCAL
+        } else {
+            LAST_WORDS
+        }
+    };
     let id = id.to_owned();
     let close = move || {
         let mut g = lock();
@@ -211,7 +219,7 @@ pub fn stop(id: &str) {
     };
     if tokio::runtime::Handle::try_current().is_ok() {
         tokio::spawn(async move {
-            tokio::time::sleep(LAST_WORDS).await;
+            tokio::time::sleep(wait).await;
             close();
         });
     } else {
@@ -222,7 +230,7 @@ pub fn stop(id: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stt_live::{LiveEngine, LiveProvider};
+    use crate::stt_live::LiveEngine;
 
     fn choice(provider: LiveProvider) -> Choice {
         Choice {

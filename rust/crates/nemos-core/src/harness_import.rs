@@ -16,6 +16,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -27,6 +28,8 @@ const FILE_MAX: u64 = 2_000_000;
 const SKILLS_MAX: usize = 100;
 const AGENTS_MAX: usize = 20;
 const PERSONA_MAX: usize = 2000;
+/// What the imports made, so that unticking takes it back.
+const RECORDS: &str = "imports-autres-outils.json";
 
 /// Where to look: the home folder and the variables that move these apps' folders.
 pub struct Roots {
@@ -1038,6 +1041,8 @@ struct Mine {
     agents: Vec<String>,
     skills: Vec<String>,
     servers: Vec<Map<String, Value>>,
+    records: Map<String, Value>,
+    data_dir: PathBuf,
 }
 
 impl Mine {
@@ -1056,6 +1061,24 @@ impl Mine {
                 .map(|c| lower(text(c, "name")))
                 .collect(),
             servers: mcp::list(data_dir),
+            records: records(data_dir),
+            data_dir: data_dir.to_path_buf(),
+        }
+    }
+
+    /// This very item came from an import, and what it made is still as the import left it.
+    fn imported(&self, item: &Item) -> bool {
+        let Some(r) = self.records.get(&item.id) else {
+            return false;
+        };
+        match &item.payload {
+            Payload::Ai {
+                provider,
+                key,
+                base,
+                ..
+            } => key.is_empty() || self.keys.get(&key_name(provider, base)) == Some(key),
+            p => mark(&self.data_dir, p, text(r, "ref")).is_some_and(|m| m == text(r, "mark")),
         }
     }
 
@@ -1143,7 +1166,10 @@ fn shown(item: &Item, mine: &Mine) -> Value {
         }
     };
     out["id"] = json!(item.id);
-    out["already"] = json!(mine.has(&item.payload));
+    let already = mine.has(&item.payload);
+    out["already"] = json!(already);
+    // only what the import brought, and only while the user has not made it their own
+    out["removable"] = json!(already && mine.imported(item));
     out
 }
 
@@ -1163,10 +1189,135 @@ pub fn view(data_dir: &Path, roots: &Roots) -> Value {
     json!({ "harnesses": list })
 }
 
+// ---- what the imports made ----
+
+/// One import or removal at a time: each reads the record, then writes it.
+static LOCK: Mutex<()> = Mutex::new(());
+
+/// `{ "<item id>": { ref, mark } }`, or `{ items }` for an AI: what to undo when the item is unticked. No key in it.
+fn records(data_dir: &Path) -> Map<String, Value> {
+    read_json(&data_dir.join(RECORDS))
+        .as_object()
+        .cloned()
+        .unwrap_or_default()
+}
+
+fn save_records(data_dir: &Path, all: &Map<String, Value>) {
+    let _ = std::fs::create_dir_all(data_dir);
+    let _ = std::fs::write(
+        data_dir.join(RECORDS),
+        serde_json::to_string_pretty(all).unwrap_or_default(),
+    );
+}
+
+/// What the user can edit in an agent, a skill or a connector, as one fingerprint. None: it is no longer there.
+fn mark(data_dir: &Path, payload: &Payload, id: &str) -> Option<String> {
+    let (list, fields): (Vec<Value>, &[&str]) = match payload {
+        Payload::Ai { .. } => return None,
+        Payload::Agent { .. } => (
+            agents::all(data_dir)
+                .into_iter()
+                .map(Value::Object)
+                .collect(),
+            &[
+                "name",
+                "persona",
+                "icon",
+                "avatar",
+                "voice",
+                "triggers",
+                "capabilities",
+                "model",
+                "folder",
+            ],
+        ),
+        Payload::Skill { .. } => (casquettes::all(data_dir), &["name", "about", "consigne"]),
+        Payload::Mcp { .. } => (
+            mcp::read(data_dir).into_iter().map(Value::Object).collect(),
+            &[
+                "name",
+                "transport",
+                "command",
+                "args",
+                "url",
+                "env",
+                "headers",
+            ],
+        ),
+    };
+    let it = list.iter().find(|x| text(x, "id") == id)?;
+    let kept: Vec<&Value> = fields.iter().map(|f| &it[*f]).collect();
+    Some(item_id("", "", &[&json!(kept).to_string()]))
+}
+
+/// Takes back what an import made.
+fn undo(data_dir: &Path, payload: &Payload, record: &Value) -> Result<(), String> {
+    let id = text(record, "ref");
+    match payload {
+        Payload::Ai {
+            provider,
+            key,
+            base,
+            ..
+        } => {
+            if !key.is_empty() {
+                keys::remove_key(data_dir, &key_name(provider, base));
+            }
+            let made = record["items"].as_array().cloned().unwrap_or_default();
+            let list: Vec<Value> = chat_list(data_dir)
+                .into_iter()
+                .filter(|i| !made.contains(i))
+                .collect();
+            crate::settings::save_settings(data_dir, &json!({ "chains": { "chat": list } }));
+            Ok(())
+        }
+        Payload::Agent { .. } => agents::remove_agent(id, &data_dir.to_path_buf()).map(|_| ()),
+        Payload::Skill { .. } => match casquettes::remove(data_dir, id)["error"].as_str() {
+            Some(e) => Err(e.to_owned()),
+            None => Ok(()),
+        },
+        Payload::Mcp { .. } => mcp::remove(data_dir, id).map(|_| ()),
+    }
+}
+
+/// Unticked items: `{ removed, errors }`. Never something the user had before, or has changed since.
+pub fn remove(data_dir: &Path, roots: &Roots, ids: &Value) -> Value {
+    let _one = LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    let want = wanted(ids);
+    let mut removed = 0;
+    let mut errors: Vec<String> = Vec::new();
+    for h in scan(roots) {
+        for item in h.items.iter().filter(|i| want.contains(&i.id.as_str())) {
+            let mine = Mine::read(data_dir);
+            if !mine.imported(item) {
+                continue;
+            }
+            match undo(data_dir, &item.payload, &mine.records[&item.id]) {
+                Ok(()) => {
+                    let mut all = mine.records;
+                    all.remove(&item.id);
+                    save_records(data_dir, &all);
+                    removed += 1;
+                }
+                Err(e) => errors.push(e),
+            }
+        }
+    }
+    json!({ "ok": true, "removed": removed, "errors": errors })
+}
+
+fn wanted(ids: &Value) -> Vec<&str> {
+    ids.as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect()
+}
+
 // ---- import ----
 
 /// Saves the key and puts the model at the end of the conversation list: nothing moves before it.
-fn import_ai(data_dir: &Path, provider: &str, key: &str, base: &str, model: &str) {
+fn import_ai(data_dir: &Path, provider: &str, key: &str, base: &str, model: &str) -> Value {
     if !key.is_empty() {
         keys::save_key(data_dir, &key_name(provider, base), key);
         chain::states_for(data_dir).clear_provider(provider);
@@ -1192,9 +1343,17 @@ fn import_ai(data_dir: &Path, provider: &str, key: &str, base: &str, model: &str
         })
         .collect();
     if !items.is_empty() {
-        let list = chain::with_items(&chat_list(data_dir), &items);
+        let before = chat_list(data_dir);
+        let list = chain::with_items(&before, &items);
         crate::settings::save_settings(data_dir, &json!({ "chains": { "chat": list } }));
+        // read back: the settings may have written them in another way
+        let made: Vec<Value> = chat_list(data_dir)
+            .into_iter()
+            .filter(|i| !before.contains(i))
+            .collect();
+        return json!({ "items": made });
     }
+    json!({ "items": [] })
 }
 
 fn pairs(v: &Value) -> Vec<Value> {
@@ -1203,23 +1362,23 @@ fn pairs(v: &Value) -> Vec<Value> {
         .collect()
 }
 
-fn import_one(data_dir: &Path, harness: &str, payload: &Payload) -> Result<(), String> {
-    match payload {
+/// -> what to write in the record.
+fn import_one(data_dir: &Path, harness: &str, payload: &Payload) -> Result<Value, String> {
+    let id = match payload {
         Payload::Ai {
             provider,
             key,
             base,
             model,
         } => {
-            import_ai(data_dir, provider, key, base, model);
-            Ok(())
+            return Ok(import_ai(data_dir, provider, key, base, model));
         }
         // no tool and no shortcut: an imported agent does nothing until the user gives it more
         Payload::Agent { name, persona } => agents::create_agent(
             &json!({ "name": name, "persona": persona.chars().take(PERSONA_MAX).collect::<String>() }),
             &data_dir.to_path_buf(),
         )
-        .map(|_| ()),
+        .map(|r| text(&r["agent"], "id").to_owned()),
         Payload::Skill { name, about, body } => {
             let r = casquettes::create(
                 data_dir,
@@ -1227,7 +1386,7 @@ fn import_one(data_dir: &Path, harness: &str, payload: &Payload) -> Result<(), S
             );
             match r.get("error").and_then(Value::as_str) {
                 Some(e) => Err(e.to_owned()),
-                None => Ok(()),
+                None => Ok(text(&r["casquette"], "id").to_owned()),
             }
         }
         // as the other imports do (mcp.rs import_selected)
@@ -1244,18 +1403,15 @@ fn import_one(data_dir: &Path, harness: &str, payload: &Payload) -> Result<(), S
                 "headers": pairs(&server["headers"]),
             }),
         )
-        .map(|_| ()),
-    }
+        .map(|r| text(&r["server"], "id").to_owned()),
+    }?;
+    Ok(json!({ "ref": id, "mark": mark(data_dir, payload, &id) }))
 }
 
 /// Imports the ticked items: `{ added, errors }`. The files are read again here.
 pub fn import(data_dir: &Path, roots: &Roots, ids: &Value) -> Value {
-    let want: Vec<&str> = ids
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .collect();
+    let _one = LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    let want = wanted(ids);
     let mut added = 0;
     let mut errors: Vec<String> = Vec::new();
     for h in scan(roots) {
@@ -1267,7 +1423,12 @@ pub fn import(data_dir: &Path, roots: &Roots, ids: &Value) -> Value {
                 continue;
             }
             match import_one(data_dir, h.id, &item.payload) {
-                Ok(()) => added += 1,
+                Ok(record) => {
+                    let mut all = records(data_dir);
+                    all.insert(item.id.clone(), record);
+                    save_records(data_dir, &all);
+                    added += 1;
+                }
                 Err(e) => {
                     let name = text(&shown(item, &Mine::read(data_dir)), "name").to_owned();
                     errors.push(format!("{name} : {e}"));
@@ -1389,6 +1550,60 @@ mod tests {
             "mine-stays-here"
         );
         assert_eq!(import(data.path(), &r, &json!(ids))["added"], 0);
+        // unticking takes back the import, never the key that was there before
+        assert_eq!(remove(data.path(), &r, &json!(ids))["removed"], 3);
+        assert_eq!(
+            keys::read_keys(data.path())["OPENROUTER_API_KEY"],
+            "mine-stays-here"
+        );
+        let v = view(data.path(), &r);
+        let left: Vec<bool> = v["harnesses"][0]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|i| i["already"] == true)
+            .collect();
+        assert_eq!(left, [true, false, false, false]);
+    }
+
+    #[test]
+    fn unticking_an_ai_removes_its_key_and_its_models_only() {
+        let home = hermes_home();
+        let data = tempfile::tempdir().unwrap();
+        let (d, r) = (data.path(), roots(home.path()));
+        let before = chat_list(d);
+        let id = view(d, &r)["harnesses"][0]["items"][0]["id"].clone();
+        import(d, &r, &json!([id]));
+        assert!(keys::read_keys(d).contains_key("OPENROUTER_API_KEY"));
+        let router = |l: &[Value]| l.iter().any(|i| text(i, "provider") == "openrouter");
+        assert!(!router(&before) && router(&chat_list(d)));
+        assert!(!std::fs::read_to_string(d.join(RECORDS))
+            .unwrap()
+            .contains("fake-router-key"));
+        assert_eq!(remove(d, &r, &json!([id]))["removed"], 1);
+        assert!(!keys::read_keys(d).contains_key("OPENROUTER_API_KEY"));
+        assert!(!router(&chat_list(d)));
+    }
+
+    #[test]
+    fn a_skill_changed_since_its_import_is_the_users() {
+        let home = hermes_home();
+        let data = tempfile::tempdir().unwrap();
+        let (d, r) = (data.path(), roots(home.path()));
+        let id = view(d, &r)["harnesses"][0]["items"][2]["id"].clone();
+        import(d, &r, &json!([id]));
+        assert_eq!(
+            view(d, &r)["harnesses"][0]["items"][2]["removable"],
+            json!(true)
+        );
+        let skill = text(&casquettes::all(d)[0], "id").to_owned();
+        casquettes::rewrite(d, &skill, "Ma version.");
+        assert_eq!(
+            view(d, &r)["harnesses"][0]["items"][2]["removable"],
+            json!(false)
+        );
+        assert_eq!(remove(d, &r, &json!([id]))["removed"], 0);
+        assert_eq!(casquettes::all(d).len(), 1);
     }
 
     #[test]

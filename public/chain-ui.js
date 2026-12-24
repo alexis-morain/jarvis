@@ -451,7 +451,7 @@
     // Whether a provider of the menu can serve this use ("all": the providers' page)
     function serves(id, use) {
       if (use === "all") return true;
-      if (id === "whisper") return use === "transcription";
+      if (id === "whisper") return use === "transcription" || use === "live";
       const p = providerOf(id);
       if (p.usages && p.usages.length) return p.usages.includes(USAGE[use]);
       return use === "chat" ? true : use === "transcription" ? LISTENERS.includes(id) : false;
@@ -841,6 +841,8 @@
         if (machine && x.minRamGb && x.minRamGb <= machine.ramGb && (!best.minRamGb || x.minRamGb >= best.minRamGb)) best = x;
       }
       if (local.models.some((x) => x.id === local.recommended)) best = local.models.find((x) => x.id === local.recommended);
+      // live text is read again every second: the lightest model keeps up on any computer
+      if (adding && adding.use === "live") best = local.models.reduce((a, b) => ((b.sizeMb || 0) < (a.sizeMb || 0) ? b : a));
       sel.value = wantModel && local.models.some((x) => x.id === wantModel) ? wantModel : local.model || (best && best.id);
       const installing = local.progress != null && !local.installed && !local.error;
       const go = el("button", { type: "button", className: "pill-btn primary", textContent: "Télécharger", disabled: installing });
@@ -848,7 +850,7 @@
       const note = el("p", { className: "muted small" });
       if (local.error) { note.className = "warn small"; note.textContent = local.error; }
       else if (installing) note.textContent = local.progress.step === "program" ? "Téléchargement du programme… tu peux continuer pendant ce temps." : "Téléchargement en cours… tu peux continuer pendant ce temps.";
-      else note.textContent = "Le modèle conseillé pour ton ordinateur est déjà choisi.";
+      else note.textContent = adding && adding.use === "live" ? "Le modèle le plus léger est déjà choisi : le texte suit mieux ta voix." : "Le modèle conseillé pour ton ordinateur est déjà choisi.";
       go.addEventListener("click", () => installLocal(body, sel.value));
       body.append(el("div", { className: "row" }, sel, go), meter, note);
       if (wantModel) { sel.scrollIntoView({ block: "center" }); sel.focus(); wantModel = ""; }

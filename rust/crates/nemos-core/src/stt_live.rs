@@ -1,5 +1,5 @@
 // True live transcription (#159, #625): the audio is streamed to a Live API, which sends text back while people speak.
-// Gemini, OpenAI (gpt-live-transcribe) and Mistral (Voxtral realtime) sit behind one interface: `spawn_stream` takes
+// Gemini, OpenAI (gpt-live-transcribe), Mistral (Voxtral realtime) and the engine of this computer (whisper.cpp) sit behind one interface: `spawn_stream` takes
 // 16 kHz mono PCM and says `LiveEvent`s, whatever the provider. For meetings it is display only: the text is kept in
 // memory and shown under the transcript until the chunks covering it are transcribed; the WAV chunks on disk stay the
 // source of truth. Port of stt-live.js and of the stream part of transcribe.js.
@@ -47,6 +47,8 @@ pub enum LiveProvider {
     Gemini,
     OpenAi,
     Mistral,
+    /// whisper.cpp on this computer: no socket, see `local_stream`.
+    Local,
 }
 
 impl LiveProvider {
@@ -56,6 +58,7 @@ impl LiveProvider {
             "gemini" => Some(Self::Gemini),
             "openai" => Some(Self::OpenAi),
             "mistral" => Some(Self::Mistral),
+            "local" => Some(Self::Local),
             _ => None,
         }
     }
@@ -65,6 +68,7 @@ impl LiveProvider {
             Self::Gemini => "gemini",
             Self::OpenAi => "openai",
             Self::Mistral => "mistral",
+            Self::Local => "local",
         }
     }
 
@@ -74,6 +78,8 @@ impl LiveProvider {
             Self::Gemini => "gemini-transcribe-live-1",
             Self::OpenAi => "gpt-live-transcribe",
             Self::Mistral => "voxtral-mini-transcribe-realtime-3",
+            // the one installed
+            Self::Local => "",
         }
     }
 
@@ -82,6 +88,7 @@ impl LiveProvider {
             Self::Gemini => "generativelanguage.googleapis.com",
             Self::OpenAi => "api.openai.com",
             Self::Mistral => "api.mistral.ai",
+            Self::Local => "127.0.0.1",
         }
     }
 }
@@ -152,7 +159,12 @@ pub fn failure(reason: &str) -> Value {
             .unwrap()
             .is_match(reason)
     };
-    let (code, error) = if re(r"(?i)\b(401|403)\b|api.key|unauthori|permission") {
+    let (code, error) = if let Some(local) = ["localMissing", "localStart", "localDown"]
+        .into_iter()
+        .find(|c| *c == reason)
+    {
+        (local, crate::stt::msg(local))
+    } else if re(r"(?i)\b(401|403)\b|api.key|unauthori|permission") {
         (
             "badKey",
             "Le service de transcription en direct refuse la clé. Vérifie-la dans les réglages.",
@@ -274,6 +286,7 @@ fn endpoint(engine: &LiveEngine) -> (String, String) {
             format!("/v1/audio/transcriptions/realtime?model={}", engine.model()),
             format!("Authorization: Bearer {key}"),
         ),
+        LiveProvider::Local => unreachable!("the engine of this computer has no socket"),
     }
 }
 
@@ -287,6 +300,7 @@ fn first_message(engine: &LiveEngine, opts: &LiveOptions) -> Option<String> {
             Some(openai_session(engine.model(), &opts.language, &opts.words).to_string())
         }
         LiveProvider::Mistral => None,
+        LiveProvider::Local => unreachable!("the engine of this computer has no socket"),
     }
 }
 
@@ -360,6 +374,7 @@ fn audio_message(provider: LiveProvider, pcm: &[u8]) -> String {
             json!({ "type": "input_audio_buffer.append", "audio": b64(&upsample(pcm)) })
         }
         LiveProvider::Mistral => json!({ "type": "input_audio.append", "audio": b64(pcm) }),
+        LiveProvider::Local => unreachable!("the engine of this computer has no socket"),
     }
     .to_string()
 }
@@ -370,6 +385,7 @@ fn end_message(provider: LiveProvider) -> String {
         LiveProvider::Gemini => json!({ "realtimeInput": { "audioStreamEnd": true } }),
         LiveProvider::OpenAi => json!({ "type": "input_audio_buffer.commit" }),
         LiveProvider::Mistral => json!({ "type": "input_audio.end" }),
+        LiveProvider::Local => unreachable!("the engine of this computer has no socket"),
     }
     .to_string()
 }
@@ -510,6 +526,7 @@ impl Heard {
                 "error" => out.push(Out::Fail(server_error(msg))),
                 _ => {}
             },
+            LiveProvider::Local => {}
             LiveProvider::Mistral => match kind.as_str() {
                 "transcription.text.delta" => {
                     self.mistral_words(&string(msg.get("text")), &mut out)
@@ -643,7 +660,166 @@ pub fn spawn_stream(
     audio: UnboundedReceiver<Vec<u8>>,
     say: Say,
 ) {
-    tokio::spawn(stream(engine, opts, audio, say));
+    if engine.provider == LiveProvider::Local {
+        tokio::spawn(local_stream(opts, audio, say));
+    } else {
+        tokio::spawn(stream(engine, opts, audio, say));
+    }
+}
+
+/// New speech needed before the current sentence is read again.
+const LOCAL_STEP: usize = RATE * 2;
+/// Finished sentences a slow computer still has to read: past this, the oldest audio is dropped.
+const LOCAL_LATE: usize = RATE * 2 * 60;
+
+/// whisper.cpp reads whole clips, not a stream: the sentence being said is read again and again (`Interim`), then once
+/// more at its end (`Text`). One reading at a time, so a slow computer only refreshes less often.
+async fn local_stream(opts: LiveOptions, mut audio: UnboundedReceiver<Vec<u8>>, say: Say) {
+    let started = Instant::now();
+    let data_dir = crate::transcribe::data_dir();
+    if let Err(code) = crate::local_engine::ensure_running(&data_dir).await {
+        say(LiveEvent::End(code.to_owned()));
+        return;
+    }
+    say(LiveEvent::Ready(started.elapsed().as_millis()));
+    let mut speech = Sentences::default();
+    let mut reading: Option<(bool, tokio::task::JoinHandle<Result<String, String>>)> = None;
+    let mut open = true;
+    let mut fails = 0;
+    loop {
+        if reading.is_none() {
+            if let Some((last, clip)) = speech.next(!open) {
+                let (dir, language) = (data_dir.clone(), opts.language.clone());
+                reading = Some((
+                    last,
+                    tokio::spawn(async move { read_clip(&dir, &clip, &language).await }),
+                ));
+            } else if !open {
+                return;
+            }
+        }
+        tokio::select! {
+            pcm = audio.recv(), if open => match pcm {
+                Some(pcm) => speech.feed(&pcm),
+                None => open = false,
+            },
+            done = async { (&mut reading.as_mut().unwrap().1).await }, if reading.is_some() => {
+                let last = reading.take().unwrap().0;
+                match done.unwrap_or_else(|e| Err(e.to_string())) {
+                    Ok(text) => {
+                        fails = 0;
+                        if !last {
+                            // the sentence may have ended meanwhile: its final text follows
+                            say(LiveEvent::Interim(text));
+                        } else {
+                            if !text.is_empty() {
+                                say(LiveEvent::Text(text));
+                            }
+                            say(LiveEvent::Interim(String::new()));
+                        }
+                    }
+                    Err(reason) => {
+                        fails += 1;
+                        if fails >= 3 {
+                            say(LiveEvent::End(reason));
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One clip through the engine, started again if it stopped. The invented sentences of silence come back empty.
+async fn read_clip(data_dir: &Path, pcm: &[u8], language: &str) -> Result<String, String> {
+    let url = crate::local_engine::ensure_running(data_dir).await?;
+    let samples: Vec<i16> = pcm
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|b| i16::from_le_bytes(*b))
+        .collect();
+    let wav = crate::audio_import::wav_bytes(&samples);
+    let part = reqwest::multipart::Part::bytes(wav)
+        .file_name("audio.wav")
+        .mime_str("audio/wav")
+        .map_err(|e| e.to_string())?;
+    let language = if language.is_empty() {
+        "auto"
+    } else {
+        language
+    };
+    let form = reqwest::multipart::Form::new()
+        .part("file", part)
+        .text("language", language.to_owned())
+        .text("temperature", "0")
+        .text("audio_ctx", window_of(samples.len()).to_string());
+    let answer = reqwest::Client::new()
+        .post(format!("{url}/audio/transcriptions"))
+        .multipart(form)
+        .timeout(Duration::from_secs(60))
+        .send()
+        .await
+        .and_then(reqwest::Response::error_for_status)
+        .map_err(|_| "localDown".to_owned())?;
+    let data: Value = answer.json().await.map_err(|_| "localDown".to_owned())?;
+    let text = string(data.get("text"));
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    Ok(if crate::stt::is_hallucination(&text) {
+        String::new()
+    } else {
+        text
+    })
+}
+
+/// How much of its 30 s window (1500 steps, 50 a second) whisper.cpp listens to. All of it, it takes three times as long
+/// on a short sentence, for the same text.
+fn window_of(samples: usize) -> usize {
+    (samples * 50 / RATE + 128).clamp(512, 1500)
+}
+
+/// The microphone cut into sentences for `local_stream`.
+#[derive(Default)]
+struct Sentences {
+    turns: Turns,
+    /// The sentence being said, with half a second before its first word.
+    now: Vec<u8>,
+    /// How much of `now` was already read.
+    read: usize,
+    /// Finished ones, waiting to be read: several become one clip.
+    ended: Vec<u8>,
+}
+
+impl Sentences {
+    fn feed(&mut self, pcm: &[u8]) {
+        self.now.extend_from_slice(pcm);
+        if self.turns.feed(pcm) {
+            self.ended.append(&mut self.now);
+            self.read = 0;
+            let extra = self.ended.len().saturating_sub(LOCAL_LATE);
+            self.ended.drain(..extra + extra % 2);
+        } else if !self.turns.spoke {
+            let extra = self.now.len().saturating_sub(RATE);
+            self.now.drain(..extra + extra % 2);
+        }
+    }
+
+    /// What to read now, and whether it is its final reading. `over`: the audio ended.
+    fn next(&mut self, over: bool) -> Option<(bool, Vec<u8>)> {
+        if over && self.turns.spoke {
+            self.ended.append(&mut self.now);
+            self.turns = Turns::default();
+        }
+        if !self.ended.is_empty() {
+            return Some((true, std::mem::take(&mut self.ended)));
+        }
+        if self.turns.spoke && self.now.len() >= self.read + LOCAL_STEP {
+            self.read = self.now.len();
+            return Some((false, self.now.clone()));
+        }
+        None
+    }
 }
 
 async fn stream(
@@ -780,7 +956,12 @@ pub fn choices(data_dir: &Path) -> Vec<Choice> {
             let provider = LiveProvider::from_id(&string(item.get("provider")))?;
             let key = crate::chain::key_for("live", &item, &keys, &settings);
             let key_print = crate::chain::fingerprint(&key);
-            if key.is_empty() || !states.available(&item, &key_print) {
+            let usable = if provider == LiveProvider::Local {
+                crate::local_engine::installed(data_dir)
+            } else {
+                !key.is_empty()
+            };
+            if !usable || !states.available(&item, &key_print) {
                 return None;
             }
             let engine = LiveEngine {
@@ -1077,6 +1258,42 @@ fn push(id: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn tone(ms: usize, loud: i16) -> Vec<u8> {
+        (0..RATE * ms / 1000)
+            .flat_map(|i| (if i % 2 == 0 { loud } else { -loud }).to_le_bytes())
+            .collect()
+    }
+
+    #[test]
+    fn cuts_the_microphone_into_sentences_for_the_local_engine() {
+        let mut s = Sentences::default();
+        for _ in 0..30 {
+            s.feed(&tone(100, 0));
+        }
+        assert_eq!(window_of(RATE * 4), 512);
+        assert_eq!(window_of(RATE * 60), 1500);
+        // silence is never read, and only its last half second is kept
+        assert!(s.next(false).is_none());
+        assert_eq!(s.now.len(), RATE);
+        for _ in 0..11 {
+            s.feed(&tone(100, 4000));
+        }
+        let (last, first) = s.next(false).unwrap();
+        assert!(!last);
+        // nothing new since: not read again
+        assert!(s.next(false).is_none());
+        for _ in 0..7 {
+            s.feed(&tone(100, 0));
+        }
+        let (last, whole) = s.next(false).unwrap();
+        assert!(last && whole.len() > first.len());
+        // the end of the audio closes the sentence being said
+        s.feed(&tone(300, 4000));
+        assert!(s.next(false).is_none());
+        assert!(s.next(true).unwrap().0);
+        assert!(s.next(true).is_none());
+    }
 
     #[test]
     fn mixes_the_two_tracks_without_overflow() {

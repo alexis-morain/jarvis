@@ -4,22 +4,22 @@
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  // `inspired`: only projects the repository's issues, discussions or README name; [name, address, logo of /logos].
+  // `inspired`: only projects the repository's issues, discussions or README name; [name, address, file of /logos]; without a file, its initial.
   const APPS = [
     { id: "reunion", name: "Réunion", text: "Enregistre tes réunions et retrouve la transcription et des notes claires.", inspired: [
-      ["Granola", "https://www.granola.ai"], ["Meetily", "https://github.com/Zackriya-Solutions/meetily"], ["anarlog", "https://github.com/fastrepl/anarlog"],
-      ["Fathom", "https://www.fathom.ai"], ["Jamie", "https://www.meetjamie.ai"]] },
+      ["Granola", "https://www.granola.ai", "inspired/granola.png"], ["Meetily", "https://github.com/Zackriya-Solutions/meetily", "inspired/meetily.png"], ["anarlog", "https://github.com/fastrepl/anarlog", "inspired/anarlog.png"],
+      ["Fathom", "https://www.fathom.ai", "inspired/fathom.png"], ["Jamie", "https://www.meetjamie.ai", "inspired/jamie.png"]] },
     { id: "dialogue", name: "Dialogue", text: "Parle à Nemos ou écris-lui : il répond et agit pour toi.", inspired: [
-      ["Hermes Agent", "https://github.com/NousResearch/hermes-agent"], ["Open WebUI", "https://github.com/open-webui/open-webui"],
-      ["Williams", "https://github.com/nyawuwe/williams"], ["OpenBot", "https://github.com/CopilotKit/OpenBot"]] },
+      ["Hermes Agent", "https://github.com/NousResearch/hermes-agent", "inspired/hermes.png"], ["Open WebUI", "https://github.com/open-webui/open-webui", "inspired/open-webui.png"],
+      ["Williams", "https://github.com/nyawuwe/williams", "inspired/williams.png"], ["OpenBot", "https://github.com/CopilotKit/OpenBot", "inspired/openbot.png"]] },
     { id: "code", name: "Code", text: "Discute avec ton outil de code (Claude Code, Codex, OpenCode…) dans tes dossiers, sans quitter Nemos.", inspired: [
-      ["Claude Code", "https://claude.com/claude-code", "claude"], ["OpenCode", "https://github.com/anomalyco/opencode"]] },
+      ["Claude Code", "https://claude.com/claude-code", "claude.svg"], ["OpenCode", "https://github.com/anomalyco/opencode", "inspired/opencode.svg"]] },
     { id: "focus", name: "Focus", text: "Découpe une tâche en étapes et reste concentré, minuteur compris.", inspired: [] },
     { id: "assistant", name: "Assistant", text: "Montre-lui ta fenêtre pour rédiger un brouillon.", inspired: [
       ["Skydive", "https://community.openai.com/t/meet-skydive-use-your-computer-at-the-speed-of-thought/1431315"],
-      ["Freefall", "https://github.com/walidboulanouar/freefall"], ["Opensky", "https://github.com/saadkamal/opensky"]] },
+      ["Freefall", "https://github.com/walidboulanouar/freefall", "inspired/freefall.svg"], ["Opensky", "https://github.com/saadkamal/opensky", "inspired/opensky.svg"]] },
     { id: "dictee", name: "Dictée", text: "Tiens Ctrl + Win dans une autre appli : Nemos écrit et nettoie ce que tu dictes.", inspired: [
-      ["Wispr Flow", "https://wisprflow.ai"], ["Handy", "https://github.com/cjpais/Handy"], ["OpenWhispr", "https://github.com/OpenWhispr/openwhispr"]] },
+      ["Wispr Flow", "https://wisprflow.ai", "inspired/wispr.png"], ["Handy", "https://github.com/cjpais/Handy", "inspired/handy.png"], ["OpenWhispr", "https://github.com/OpenWhispr/openwhispr", "inspired/openwhispr.svg"]] },
   ];
   const appOf = (id) => APPS.find((a) => a.id === id) || APPS[0];
   // The Assistant (#251): the desktop host captures the window used before Nemos and opens the Assistant's window;
@@ -57,11 +57,13 @@
     const ul = el("ul", "inspired-list");
     for (const [name, url, logo] of app.inspired) {
       const a = el("a");
-      a.href = url; a.target = "_blank"; a.rel = "noopener"; a.dataset.noi18n = "";
+      a.href = url; a.target = "_blank"; a.rel = "noopener"; a.dataset.noi18n = ""; a.setAttribute("aria-label", name);
       let mark;
-      if (logo) { mark = el("img", "inspired-mark"); mark.src = "/logos/" + logo + ".svg"; mark.alt = ""; }
+      if (logo) { mark = el("img", "inspired-mark"); mark.src = "/logos/" + logo; mark.alt = ""; }
       else { mark = el("span", "inspired-mark", name[0].toUpperCase()); mark.setAttribute("aria-hidden", "true"); }
-      a.append(mark, el("span", "", name));
+      const tip = el("span", "inspired-name", name);   // shown on hover and on keyboard focus
+      tip.setAttribute("aria-hidden", "true");
+      a.append(mark, tip);
       const li = el("li");
       li.append(a);
       ul.append(li);

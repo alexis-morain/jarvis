@@ -148,7 +148,7 @@ fn spans(len: usize) -> Vec<(usize, usize, usize)> {
 }
 
 /// Writes a 16 kHz mono 16-bit WAV, as the recorder does.
-fn wav_bytes(pcm: &[i16]) -> Vec<u8> {
+pub(crate) fn wav_bytes(pcm: &[i16]) -> Vec<u8> {
     let data_len = (pcm.len() * 2) as u32;
     let mut out = Vec::with_capacity(44 + pcm.len() * 2);
     out.extend_from_slice(b"RIFF");

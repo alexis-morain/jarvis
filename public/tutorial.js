@@ -1,19 +1,21 @@
 // Guide shown once right after the first launch (welcome.js), replayed from Settings > General. Each step lights up a real
-// part of the window and the card sits next to it: a click on that part, or "Suivant", goes on. The rest is out of reach meanwhile.
+// part of the window, opens the section it is about, and the card sits next to it: a click on that part, or "Suivant", goes on. The rest is out of reach meanwhile.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
   const KEY = "nemos.tutorial";
   const ROOT = document.documentElement;
   const $ = (id) => document.getElementById(id);
+  const panels = (left, right) => { if (window.LeftPanel) window.LeftPanel.open(left); setSidePanel(!!right); };   // setSidePanel: app.js
+  const home = () => { window.showView("notes"); panels("sessions"); };
   const STEPS = [
-    { at: "#notes-upcoming", title: "Ta journée commence ici", text: "Nemos s'ouvre sur tes rendez-vous du jour. « Préparer » ouvre la note d'une réunion, « Démarrer » lance l'enregistrement." },
-    { at: "#note-new", click: true, title: "Une note, à tout moment", text: "Un appel imprévu ? Ce bouton ouvre une note : Nemos transcrit la réunion, en écrit la synthèse et en tire les tâches à faire." },
-    { at: "#lp-tab-agents", click: true, before: () => window.LeftPanel.open("sessions"), after: () => window.LeftPanel.open("agents"), title: "Tes agents et tes sessions", text: "À gauche, tes réunions passées. Clique sur « Agents » : chaque agent dirige un projet, et le + lui ouvre un dialogue, une réunion ou une session de code." },
-    { at: "#view-dialog", click: true, title: "Parle à Nemos", text: "Ici, tu lui parles ou tu lui écris : il répond et agit pour toi." },
-    { at: "#focus-btn", click: true, title: "Reste concentré", text: "Focus découpe une tâche en petites étapes et garde le chrono au-dessus de tes fenêtres." },
-    { at: "#settings-btn", click: true, title: "Tes réglages", text: "Ce bouton ouvre la barre de droite : tes raccourcis clavier, ton ordinateur, et tous les paramètres." },
+    { at: "#notes-upcoming", open: home, title: "Ta journée commence ici", text: "Nemos s'ouvre sur tes rendez-vous du jour. « Préparer » ouvre la note d'une réunion, « Démarrer » lance l'enregistrement." },
+    { at: "#note-new", click: true, open: home, title: "Une note, à tout moment", text: "Un appel imprévu ? Ce bouton ouvre une note : Nemos transcrit la réunion, en écrit la synthèse et en tire les tâches à faire." },
+    { at: "#left-panel", click: true, open: () => { window.showView("notes"); panels("agents"); }, title: "Tes agents et tes sessions", text: "À gauche, tes sessions passées et, dans « Agents », ceux qui travaillent pour toi : chaque agent dirige un projet, et le + lui ouvre un dialogue, une réunion ou une session de code." },
+    { at: "#view-dialog", click: true, open: () => { window.showView("dialog"); panels("sessions"); }, title: "Parle à Nemos", text: "Ici, tu lui parles ou tu lui écris : il répond et agit pour toi." },
+    { at: "#focus-btn", click: true, open: () => { window.showView("focus"); panels("sessions"); }, title: "Reste concentré", text: "Focus découpe une tâche en petites étapes et garde le chrono au-dessus de tes fenêtres." },
+    { at: "#side-panel", click: true, open: () => { window.showView("notes"); panels("sessions", true); }, title: "Tes réglages", text: "Le bouton en haut à droite ouvre cette barre : tes raccourcis clavier, ton ordinateur, et tous les paramètres." },
   ];
-  let box = null, card = null, hole = null, idx = 0, opener = null, watch = null;
+  let box = null, card = null, hole = null, idx = 0, opener = null, watch = null, before = null;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
   const target = () => document.querySelector(STEPS[idx].at);
 
@@ -62,7 +64,7 @@
     if (i < 0 || i >= STEPS.length) return;
     idx = i;
     const s = STEPS[i], last = i === STEPS.length - 1;
-    if (s.before && window.LeftPanel) s.before();
+    s.open();
     $("tuto-title").textContent = s.title;
     $("tuto-text").textContent = s.text;
     $("tuto-count").textContent = (i + 1) + " / " + STEPS.length;
@@ -82,8 +84,6 @@
     $("tuto-next").focus({ preventScroll: true });
   }
   function next() {
-    const s = STEPS[idx];
-    if (s.after && window.LeftPanel) s.after();
     if (idx === STEPS.length - 1) close(); else go(idx + 1);
   }
 
@@ -108,6 +108,7 @@
     opener = document.activeElement;
     localStorage.setItem(KEY, "done");   // seen once, whether finished or skipped
     ROOT.classList.add("tutoring");      // the update card and tips wait until the guide is closed
+    before = { left: !$("left-panel").hidden, right: !$("side-panel").hidden };
     window.showView("notes");
     window.showHome();
     box.hidden = false;
@@ -124,6 +125,10 @@
     document.removeEventListener("keydown", onKey, true);
     removeEventListener("resize", place);
     removeEventListener("scroll", place, true);
+    // the window as it was, on the first screen
+    window.showView("notes");
+    panels("sessions", before.right);
+    if (!before.left && window.LeftPanel) window.LeftPanel.close();
     if (opener && opener.focus && document.contains(opener)) opener.focus();
     opener = null;
   }
