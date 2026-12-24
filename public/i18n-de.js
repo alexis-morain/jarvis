@@ -2354,6 +2354,7 @@ Object.assign(I18N_PACKS.de.strings, {
   "Séquence d'actions validée en une fois": "Auf einmal bestätigte Aktionsfolge",
   "Lister un dossier": "Einen Ordner auflisten",
   "Chercher des fichiers": "Dateien suchen",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "Frag Nemos „In welcher Datei geht es um die Miete?“: Es durchsucht den Text deiner Dokumente in den Ordnern, die du erlaubst (nicht in PDFs).",
   "Lire un petit fichier texte": "Eine kleine Textdatei lesen",
   "Renommer, déplacer, créer des dossiers": "Umbenennen, verschieben, Ordner anlegen",
   "Annuler le dernier rangement de fichiers": "Das letzte Aufräumen rückgängig machen",
@@ -3041,6 +3042,10 @@ Object.assign(I18N_PACKS.de.strings, {
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Jeder Lesezugriff einer anderen App erscheint im Fenster Aktivität der Startseite, ohne Inhalt.",
   "Copie impossible.": "Kopieren nicht möglich.",
   "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Einstellungen > Connectors > Nemos in anderen KI-Apps nutzen: Claude, Cursor oder VS Code können deine Besprechungen lesen und durchsuchen, auch wenn Nemos geschlossen ist.",
+  "Prêter aussi mes skills à ces apps": "Diesen Apps auch meine Skills leihen",
+  "Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.": "Claude Code, Codex oder Cursor können die in Nemos geschriebenen Skills lesen und nutzen. Weder dein Gedächtnis noch dein Profil noch deine Schlüssel.",
+  "C'est noté : rouvre les autres IA pour qu'elles voient le changement.": "Gespeichert: Öffne die anderen KIs neu, damit sie die Änderung sehen.",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : coche « Prêter aussi mes skills » pour que Claude Code ou Cursor se servent des skills écrits dans Nemos.": "Einstellungen > Konnektoren > Nemos in anderen KIs nutzen: Hake „Auch meine Skills leihen“ an, damit Claude Code oder Cursor die in Nemos geschriebenen Skills nutzen.",
 });
 
 Object.assign(I18N_PACKS.de.strings, {

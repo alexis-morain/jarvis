@@ -2480,6 +2480,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Séquence d'actions validée en une fois": "一次批准的操作序列",
   "Lister un dossier": "列出文件夹",
   "Chercher des fichiers": "搜索文件",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "问 Nemos“我在哪个文件里提到了房租？”：它会在你允许的文件夹中搜索文档的正文（不包括 PDF）。",
   "Lire un petit fichier texte": "读取小型文本文件",
   "Renommer, déplacer, créer des dossiers": "重命名、移动、新建文件夹",
   "Annuler le dernier rangement de fichiers": "撤销上次文件整理",
@@ -3167,6 +3168,10 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "其他应用的每次读取都会显示在主页的“活动”窗口中，不含内容。",
   "Copie impossible.": "无法复制。",
   "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "设置 > 连接器 > 在其他 AI 中使用 Nemos：Claude、Cursor 或 VS Code 可以查看和搜索你的会议，即使 Nemos 已关闭。",
+  "Prêter aussi mes skills à ces apps": "也把我的技能借给这些应用",
+  "Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.": "Claude Code、Codex 或 Cursor 将能读取并使用在 Nemos 中编写的技能。不包括你的记忆、个人资料和密钥。",
+  "C'est noté : rouvre les autres IA pour qu'elles voient le changement.": "已保存：重新打开其他 AI 应用即可看到更改。",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : coche « Prêter aussi mes skills » pour que Claude Code ou Cursor se servent des skills écrits dans Nemos.": "设置 > 连接器 > 在其他 AI 中使用 Nemos：勾选“也把我的技能借给这些应用”，Claude Code 或 Cursor 就能使用在 Nemos 中编写的技能。",
 });
 
 Object.assign(I18N_PACKS.zh.strings, {

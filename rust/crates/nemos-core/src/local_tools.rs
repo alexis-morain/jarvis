@@ -114,8 +114,8 @@ pub const TOOLS: &[(&str, &str, bool, bool, &str, &str)] = &[
     ("pc-fenetre", "input", false, true, "Écrire dans la fenêtre de l'Assistant", "texte"),
     ("pc-sequence", "sequence", false, false, "Séquence d'actions validée en une fois", "titre, etapes (liste de 2 à 15 étapes, chacune {\"outil\": \"pc-…\", …ses champs})"),
     ("pc-fichiers-lister", "files", true, false, "Lister un dossier", "dossier (dossier de fichiers autorisé ou sous-dossier)"),
-    ("pc-fichiers-chercher", "files", true, false, "Chercher des fichiers", "dossier (facultatif : sinon tous les dossiers de fichiers autorisés), nom (morceau du nom, * possible), extension (ex. pdf ou jpg,png), depuis (nombre de jours ou date AAAA-MM-JJ) ; au moins un des trois"),
-    ("pc-fichiers-lire", "files", true, false, "Lire un petit fichier texte", "fichier (txt, md, csv, json… ; début du fichier seulement)"),
+    ("pc-fichiers-chercher", "files", true, false, "Chercher des fichiers", "dossier (facultatif : sinon tous les dossiers de fichiers autorisés), nom (morceau du nom, * possible), extension (ex. pdf ou jpg,png), depuis (nombre de jours ou date AAAA-MM-JJ), contenu (mots à trouver dans le texte des fichiers, tous présents ; pas les PDF) ; au moins un des quatre"),
+    ("pc-fichiers-lire", "files", true, false, "Lire un petit fichier texte", "fichier (txt, md, csv, json, docx, xlsx, pptx, odt… ; début du fichier seulement)"),
     ("pc-fichiers", "files", false, false, "Renommer, déplacer, créer des dossiers", "dossier (dossier de base des chemins relatifs, facultatif), operations (liste de 1 à 200, dans l'ordre : {\"action\": \"renommer\", \"de\": \"…\", \"nom\": \"nouveau nom\"}, {\"action\": \"deplacer\", \"de\": \"…\", \"vers\": \"dossier\"}, {\"action\": \"creer-dossier\", \"chemin\": \"…\"}, {\"action\": \"a-trier\", \"de\": \"…\"} pour écarter un fichier dans « _A trier » au lieu de le supprimer)"),
     ("pc-fichiers-annuler", "files", false, false, "Annuler le dernier rangement de fichiers", "aucun"),
     ("pc-commande", "shell", false, false, "Lancer une commande en arrière-plan", "commande (PowerShell sous Windows, sh ailleurs ; aucune fenêtre ne s'ouvre), dossier (dossier de travail parmi les dossiers autorisés ; sinon le premier)"),
@@ -1642,6 +1642,7 @@ fn plan_files(data_dir: &Path, tool: &str, args: &Value, s: &Value) -> Value {
                 str_arg(args, &["nom", "name", "q"]),
                 str_arg(args, &["extension", "ext"]),
                 str_arg(args, &["depuis", "since"]),
+                str_arg(args, &["contenu", "content", "texte"]),
             ]
             .into_iter()
             .filter(|x| !x.is_empty())
@@ -1868,7 +1869,15 @@ pub async fn exec(data_dir: &Path, tool: &str, args: &Value) -> Value {
                     None,
                     &blocked,
                 ),
-                "pc-fichiers-chercher" => local_files::search(args, &roots, data_dir, &blocked),
+                "pc-fichiers-chercher" => {
+                    // it may open hundreds of files: not on a thread that serves the page
+                    let (args, data, s) = (args.clone(), data_dir.to_path_buf(), s.clone());
+                    tokio::task::spawn_blocking(move || {
+                        local_files::search(&args, &roots, &data, &never_path(&s))
+                    })
+                    .await
+                    .unwrap_or_else(|_| json!({ "error": "La recherche a échoué." }))
+                }
                 _ => local_files::read_small(
                     &str_arg(args, &["fichier", "file", "chemin", "cible"]),
                     &roots,

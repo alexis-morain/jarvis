@@ -33,6 +33,7 @@ pub mod dictionary;
 pub mod disk_usage;
 pub mod documents;
 pub mod feedback;
+pub mod file_text;
 pub mod focus;
 pub mod frontmatter;
 pub mod gesture;

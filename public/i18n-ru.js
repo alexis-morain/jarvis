@@ -2480,6 +2480,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Séquence d'actions validée en une fois": "Последовательность действий, подтверждённая сразу",
   "Lister un dossier": "Показать содержимое папки",
   "Chercher des fichiers": "Найти файлы",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "Спросите Nemos «в каком файле я пишу об аренде?»: он ищет в тексте ваших документов в разрешённых папках (но не в PDF).",
   "Lire un petit fichier texte": "Прочитать небольшой текстовый файл",
   "Renommer, déplacer, créer des dossiers": "Переименовать, переместить, создать папки",
   "Annuler le dernier rangement de fichiers": "Отменить последнюю уборку файлов",
@@ -3167,6 +3168,10 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Каждое чтение другим приложением отображается в окне «Активность» на главной, без содержимого.",
   "Copie impossible.": "Не удалось скопировать.",
   "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Настройки > Коннекторы > Использовать Nemos в других ИИ: Claude, Cursor или VS Code могут читать твои встречи и искать в них, даже когда Nemos закрыт.",
+  "Prêter aussi mes skills à ces apps": "Предоставить этим приложениям и мои навыки",
+  "Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.": "Claude Code, Codex или Cursor смогут читать навыки, написанные в Nemos, и пользоваться ими. Но не вашу память, профиль или ключи.",
+  "C'est noté : rouvre les autres IA pour qu'elles voient le changement.": "Сохранено: откройте другие ИИ-приложения заново, чтобы они увидели изменение.",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : coche « Prêter aussi mes skills » pour que Claude Code ou Cursor se servent des skills écrits dans Nemos.": "Настройки > Коннекторы > Nemos в других ИИ: отметьте «Предоставить и мои навыки», чтобы Claude Code или Cursor пользовались навыками, написанными в Nemos.",
 });
 
 Object.assign(I18N_PACKS.ru.strings, {
