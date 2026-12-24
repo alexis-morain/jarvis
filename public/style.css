@@ -1663,11 +1663,8 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:not([data-os="linux"]) .linux-only { display: none; }
 /* agents (#161): bar of the Dialogue and the Agents window */
 .agents-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--espace-6); width: 100%; margin: var(--espace-4) 0; }
-.agents-chips { display: contents; }
 .agents-bar .chip { cursor: pointer; padding: var(--espace-4) 11px; font-size: var(--taille-14); }
 .agents-bar .chip:hover { border-color: var(--accent); color: var(--texte-accent); }
-.agents-active { display: inline-flex; align-items: center; gap: var(--espace-4); padding: var(--espace-4) 11px; border-radius: var(--arrondi-bouton); background: var(--couleur-violet-500-voile); color: var(--texte-accent); font-size: var(--taille-14); }
-.agents-active[hidden] { display: none; }
 .agents-page { max-width: 760px; }
 /* an agent's sheet (#478): wide, two columns, the buttons always in view */
 .ag-form .ag-identity { gap: var(--espace-8); margin: var(--espace-8) 0 var(--espace-12); }
@@ -1727,7 +1724,7 @@ html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:n
 .msg-avatar { position: absolute; left: -54px; top: 0; }
 [dir="rtl"] .msg-avatar { left: auto; right: -54px; }
 .msg-who { display: block; margin-bottom: var(--espace-4); font-size: var(--taille-12); font-weight: 600; color: var(--texte-accent); white-space: normal; }
-.agent-chip .avatar, #agents-active .avatar { margin-inline-end: var(--espace-4); }
+.agent-chip .avatar { margin-inline-end: var(--espace-4); }
 
 /* Agent picker (#311): the one agent chooser of every app; each slot lays it out */
 .agent-picker { display: inline-flex; min-width: 0; max-width: 100%; }
@@ -2465,3 +2462,31 @@ img.inspired-mark { border-radius: 0; background: none; }
 .code-tl-line { display: flex; justify-content: space-between; gap: var(--espace-8); font-size: var(--taille-12); }
 .code-tl-badge { font-weight: 600; }
 .code-tl-pick { font: inherit; font-size: var(--taille-12); max-width: 100%; }
+
+/* ===== The home's apps, artefacts and design charter (home-artefacts.js) ===== */
+.lp-who .ai-badge { align-self: flex-start; margin: var(--espace-2) 0 0; }
+.art-section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espace-8); }
+.art-none { margin: 0 var(--espace-6); }
+.art-row { display: flex; justify-content: space-between; gap: var(--espace-16); width: 100%; padding: var(--espace-12) var(--espace-16); border: none; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.art-row:first-child { border-top: none; }
+.art-row:hover, .art-row:focus-visible { background: var(--fond-surface-douce); }
+.art-row .art-name { min-width: 0; overflow-wrap: anywhere; }
+.art-apps { display: flex; flex-wrap: wrap; gap: var(--espace-12); }
+.art-app { display: flex; flex-direction: column; align-items: center; gap: var(--espace-6); width: 96px; padding: var(--espace-8); border: none; border-radius: var(--arrondi-10); background: none; color: var(--ink); font: inherit; font-size: var(--taille-12); cursor: pointer; }
+.art-app:hover { background: var(--soft); }
+.art-app .art-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.art-initial { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--arrondi-10); background: var(--lav); color: var(--texte-accent-sombre); font-size: var(--taille-24); text-transform: uppercase; }
+.art-design { display: flex; flex-direction: column; gap: var(--espace-8); padding: var(--espace-16); }
+.art-words p { margin: 0; }
+.art-swatches { display: flex; flex-wrap: wrap; gap: var(--espace-6); }
+.art-swatch { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); }
+.art-colour { display: inline-flex; align-items: center; gap: var(--espace-2); }
+.art-label { display: flex; flex-direction: column; gap: var(--espace-4); font-size: var(--taille-14); font-weight: 600; }
+.art-design :is(input:not([type=color]), textarea), .art-import textarea { width: 100%; font: inherit; font-weight: 400; color: var(--ink); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10); padding: var(--espace-8) var(--espace-12); }
+.modal-box.art-box { display: flex; flex-direction: column; max-width: 960px; height: min(760px, 92vh); }
+.art-head { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-8); }
+.art-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.art-head .modal-x { flex: none; margin: 0; }
+.art-body { display: flex; flex-direction: column; gap: var(--espace-8); flex: 1; min-height: 0; }
+.art-tools { display: flex; flex-wrap: wrap; gap: var(--espace-6); }
+.art-tools a { text-decoration: none; }

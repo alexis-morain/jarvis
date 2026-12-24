@@ -30,6 +30,8 @@
     else if (r.popup) window.open("/assistant.html", "nemos-assistant", "popup,width=440,height=640");
   };
 
+  $("assistant-btn").addEventListener("click", () => window.openAssistant());
+
   const panel = $("app-panel"), modal = $("app-settings"), modalBox = modal.querySelector(".modal-box");
   const section = document.querySelector('.set-sec[data-sec="apps"]'), title = $("app-sec-title"), lead = $("app-sec-lead"), sub = $("set-app-sub");
   let current = appOf(localStorage.getItem("nemos.setupApp")).id;

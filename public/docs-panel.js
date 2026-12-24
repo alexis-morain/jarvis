@@ -135,6 +135,16 @@
     return grip;
   }
 
+  // a copy kept on the home (home-artefacts.js)
+  async function pin(name, msg) {
+    try {
+      const r = await fetch("/api/artefacts/pin", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ session, name }), signal: AbortSignal.timeout(15000) });
+      const d = await r.json();
+      msg.textContent = T(r.ok ? "Épinglé : retrouve-le à l'accueil, sous Artefacts." : d.error);
+      if (r.ok) document.dispatchEvent(new CustomEvent("nemos:artefacts"));
+    } catch (_) { msg.textContent = T("Nemos ne répond pas. Réessaie."); }
+  }
+
   function view() {
     const f = shown;
     root.hidden = false;
@@ -154,6 +164,7 @@
       btn("btn-ghost small", T("Afficher dans le dossier"), () => act("reveal", target)),
       save,
     );
+    if (!f.imported) tools.appendChild(btn("btn-ghost small", T("Épingler à l'accueil"), () => pin(f.name, msg)));
     if (f.versions) tools.appendChild(btn("btn-ghost small", T("Annuler la dernière modification"), async () => { if (await act("undo", target)) openFile(f.name, false); }));
     const box = el("div", "dp-body");
     preview(box, f);
@@ -195,5 +206,5 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown && root.contains(document.activeElement)) { shown = null; render(); load(); } });
 
   setSession(window.DialogView && window.DialogView.current());
-  window.DocsPanel = { open: (name) => openFile(name, false), refresh: load };
+  window.DocsPanel = { open: (name) => openFile(name, false), refresh: load, preview };
 })();

@@ -4,6 +4,7 @@ pub mod agenda_shared;
 pub mod agents;
 pub mod ai_settings;
 pub mod app_code;
+pub mod artefacts;
 pub mod assistant;
 pub mod attachments;
 pub mod audio_import;
