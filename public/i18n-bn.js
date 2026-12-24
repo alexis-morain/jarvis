@@ -2478,6 +2478,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Séquence d'actions validée en une fois": "একবারে অনুমোদিত কাজের ক্রম",
   "Lister un dossier": "ফোল্ডারের তালিকা",
   "Chercher des fichiers": "ফাইল খোঁজা",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "Nemos-কে জিজ্ঞাসা করুন «কোন ফাইলে আমি ভাড়ার কথা লিখেছি?»: আপনার অনুমোদিত ফোল্ডারে আপনার নথির লেখার ভেতরে সে খোঁজে (PDF-এ নয়)।",
   "Lire un petit fichier texte": "ছোট টেক্সট ফাইল পড়া",
   "Renommer, déplacer, créer des dossiers": "নাম বদলানো, সরানো, ফোল্ডার তৈরি",
   "Annuler le dernier rangement de fichiers": "শেষ ফাইল গোছানো বাতিল করা",

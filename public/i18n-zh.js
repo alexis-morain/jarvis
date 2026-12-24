@@ -2478,6 +2478,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Séquence d'actions validée en une fois": "一次批准的操作序列",
   "Lister un dossier": "列出文件夹",
   "Chercher des fichiers": "搜索文件",
+  "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF).": "问 Nemos“我在哪个文件里提到了房租？”：它会在你允许的文件夹中搜索文档的正文（不包括 PDF）。",
   "Lire un petit fichier texte": "读取小型文本文件",
   "Renommer, déplacer, créer des dossiers": "重命名、移动、新建文件夹",
   "Annuler le dernier rangement de fichiers": "撤销上次文件整理",

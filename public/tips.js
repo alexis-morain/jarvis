@@ -107,6 +107,7 @@
     { id: "ai-provider-info", text: "Réglages > Usage des modèles : survole une IA pour voir ce qu'elle sait faire (texte, images, réflexion, écoute, parole), son offre gratuite et ses prix." },
     { id: "connectors-many", text: "Tu as plusieurs comptes ? Ouvre un service dans Réglages > Connecteurs, puis « Ajouter un autre compte »." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Nemos peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
+    { id: "search-inside-files", text: "Demande à Nemos « dans quel fichier je parle du loyer ? » : il cherche dans le texte de tes documents, dans les dossiers que tu autorises (pas dans les PDF)." },
     { id: "show-me", text: "Nemos peut te montrer où cliquer : demande « montre-moi comment créer un dossier », il entoure le bon bouton et tu cliques toi-même." },
     { id: "phone-notify", text: "Reçois sur ton téléphone un message court quand un compte rendu est prêt, qu'une tâche est terminée ou qu'une action t'attend : Réglages > Notifications (ntfy, sans compte)." },
     { id: "sphere-mood", text: "La sphère prend la couleur de l'humeur de Nemos : calme, content, curieux, désolé ou alerte (Réglages > Général, « Assistant »)." },
