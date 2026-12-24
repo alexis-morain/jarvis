@@ -102,7 +102,7 @@ Petit avertissement : l'application n'est pas encore signée, donc Windows et ma
 
 Windows est le système le mieux rodé. Sur Mac, les raccourcis, la dictée dans les autres applis et le contrôle de l'ordinateur sont arrivés récemment et je n'ai pas de Mac pour les essayer : [dis-moi ce qui coince](https://github.com/nemos-suite/nemos-desktop/issues/new/choose). Sous Linux avec Wayland, les raccourcis ne marchent que dans la fenêtre de l'application.
 
-Le pas à pas complet est dans le [guide d'utilisation](docs/user-guide-fr.md).
+Le pas à pas complet est dans la [documentation](https://docs.nemos-suite.com/fr/).
 
 </details>
 
