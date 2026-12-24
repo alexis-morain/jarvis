@@ -15,9 +15,11 @@ use nemos_core::attachments;
 use nemos_core::backup::{Backup, Places};
 use nemos_core::casquettes;
 use nemos_core::chain;
+use nemos_core::code_chat;
 use nemos_core::code_sessions;
 use nemos_core::code_side;
 use nemos_core::code_terminal;
+use nemos_core::code_timeline;
 use nemos_core::connectors;
 use nemos_core::dialogue;
 use nemos_core::dictionary::Dictionary;
@@ -2296,6 +2298,58 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(
                 &github::state(std::path::Path::new(&folder), kind, &title, refresh).await,
             );
+        }
+        // the conversation view of a session, and the timeline of its repository's issues
+        if path.starts_with("/api/code/chat") || path == "/api/code/timeline" {
+            let b = if method == Method::GET {
+                json!({})
+            } else {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            };
+            let id = if method == Method::GET {
+                query_param(&query, "session")
+            } else {
+                string(b.get("id"))
+            };
+            let Some(s) = session_of(&id) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let folder = PathBuf::from(string(s.get("path")));
+            let ctx = code_chat::Ctx {
+                id: id.clone(),
+                sid: string(s.get("sid")),
+                driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                folder: folder.clone(),
+                env: code_env.clone(),
+            };
+            let done = |r: Result<(), &str>| match r {
+                Ok(()) => json_response(&json!({ "ok": true })),
+                Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+            };
+            return match (method.as_str(), path.as_str()) {
+                ("GET", "/api/code/chat") => {
+                    json_response(&code_chat::read(&ctx, &query_param(&query, "version")))
+                }
+                ("GET", "/api/code/chat/commands") => {
+                    json_response(&json!({ "commands": code_chat::commands(&ctx) }))
+                }
+                ("POST", "/api/code/chat/send") => {
+                    done(code_chat::send(&ctx, &string(b.get("text"))).await)
+                }
+                ("GET", "/api/code/timeline") => {
+                    let refresh = query.split('&').any(|p| p.starts_with("refresh"));
+                    json_response(&code_timeline::state(&paths.data_dir, &folder, refresh).await)
+                }
+                ("PUT", "/api/code/timeline") => {
+                    done(code_timeline::save(&paths.data_dir, &folder, &b).await)
+                }
+                _ => json_status(StatusCode::NOT_FOUND, &json!({ "error": "Refusé." })),
+            };
         }
         // the right bar of a session (#567): everything goes by the session and an item id, never a path
         if path == "/api/code/side" || path.starts_with("/api/code/side/") {
