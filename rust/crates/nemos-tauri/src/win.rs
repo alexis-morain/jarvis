@@ -10,7 +10,7 @@ use image::RgbImage;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::core::{w, Interface, BOOL, HSTRING, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{CloseHandle, HGLOBAL, HWND, LPARAM, POINT};
+use windows::Win32::Foundation::{CloseHandle, HGLOBAL, HWND, LPARAM, POINT, WPARAM};
 pub use windows::Win32::Foundation::{HWND as Win, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::Graphics::Gdi::{
@@ -842,13 +842,41 @@ impl Ui {
 }
 
 unsafe fn selected(el: &IUIAutomationElement) -> Option<String> {
-    let p: IUIAutomationTextPattern = el.GetCurrentPatternAs(UIA_TextPatternId).ok()?;
+    let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId) else {
+        return old_field(el.CurrentNativeWindowHandle().ok()?);
+    };
     let ranges = p.GetSelection().ok()?;
     let parts = (0..ranges.Length().ok()?.min(100))
         .filter_map(|i| ranges.GetElement(i).ok()?.GetText(TEXT_MAX as i32 + 1).ok())
         .map(|t| t.to_string())
         .collect::<Vec<_>>();
     Some(parts.join("\n"))
+}
+
+/// The oldest text fields of Windows only give their selection by their own messages.
+unsafe fn old_field(h: HWND) -> Option<String> {
+    const GET_SELECTION: u32 = 0x00B0;
+    if h.is_invalid() || !class(h).to_lowercase().contains("edit") {
+        return None;
+    }
+    let ask = |msg, w, l| {
+        let mut out = 0usize;
+        let answer = Some(&mut out as *mut usize);
+        let sent = SendMessageTimeoutW(h, msg, w, l, SMTO_ABORTIFHUNG, 500, answer);
+        (sent.0 != 0).then_some(out)
+    };
+    let (mut from, mut to) = (0u32, 0u32);
+    let at = |n: &mut u32| n as *mut u32 as usize;
+    let (w, l) = (WPARAM(at(&mut from)), LPARAM(at(&mut to) as isize));
+    ask(GET_SELECTION, w, l)?;
+    if from >= to {
+        return None;
+    }
+    let size = ask(WM_GETTEXTLENGTH, WPARAM(0), LPARAM(0))?.min(4_000_000) + 1;
+    let mut all = vec![0u16; size];
+    let read = ask(WM_GETTEXT, WPARAM(size), LPARAM(all.as_mut_ptr() as isize))?;
+    let text = all.get(from as usize..(to as usize).min(read))?;
+    Some(String::from_utf16_lossy(text))
 }
 
 /// The value of a field, and whether it is read-only.
@@ -1205,7 +1233,6 @@ pub fn call_app() -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::Foundation::WPARAM;
 
     #[test]
     fn a_window_covers_another_past_a_sliver() {
