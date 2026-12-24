@@ -3506,6 +3506,48 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "नया टोकन बन गया: कॉन्फ़िगरेशन अपने ऐप में फिर से कॉपी करें।",
 });
 
+// Dialogue: documents and plan
+Object.assign(I18N_PACKS.hi.strings, {
+  "Fichiers importés": "आयात की गई फ़ाइलें",
+  "Afficher les documents": "दस्तावेज़ दिखाएँ",
+  "Replier": "समेटें",
+  "Pas d'aperçu : ouvre le fichier.": "पूर्वावलोकन नहीं: फ़ाइल खोलें।",
+  "Aperçu de la maquette": "मॉकअप का पूर्वावलोकन",
+  "Afficher dans le dossier": "फ़ोल्डर में दिखाएँ",
+  "Annuler la dernière modification": "पिछला बदलाव वापस लें",
+  "Document :": "दस्तावेज़:",
+  "Nemos ne répond pas. Réessaie.": "Nemos जवाब नहीं दे रहा। फिर कोशिश करें।",
+  "Plan": "योजना",
+  "Mode plan : Nemos propose les étapes sans rien faire": "योजना मोड: Nemos कुछ किए बिना चरण सुझाता है",
+  "Plan suivi": "चालू योजना",
+  "Passe à l'action : suis le plan.": "अब काम शुरू करो: योजना का पालन करो।",
+  "Afficher le plan": "योजना दिखाएँ",
+  "Étape": "चरण",
+  "Retirer l'étape": "चरण हटाएँ",
+  "Ajouter une étape": "चरण जोड़ें",
+  "Passer à l'action": "काम शुरू करें",
+  "Abandonner le plan": "योजना छोड़ें",
+  "Abandonner ce plan ?": "यह योजना छोड़ें?",
+  "Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?": "इस सत्र को इसके दस्तावेज़ों और संलग्न फ़ाइलों सहित हमेशा के लिए हटाएँ?",
+  "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier.": "संवाद: Word दस्तावेज़, स्प्रेडशीट, प्रस्तुति या वेबसाइट मॉकअप माँगें; वह दाईं ओर खुलता है और आप उसे बदलवा सकते हैं।",
+  "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure.": "संवाद: फ़ील्ड के पास “योजना” बटन कुछ किए बिना चरण सुझाता है; “काम शुरू करें” योजना चलाता है और चरणों पर निशान लगाता है।",
+  "Demande illisible.": "अनुरोध पढ़ा नहीं जा सका।",
+  "Il n'y a pas de version plus ancienne.": "कोई पुराना संस्करण नहीं है।",
+  "Document introuvable.": "दस्तावेज़ नहीं मिला।",
+  "Version illisible.": "संस्करण पढ़ा नहीं जा सका।",
+  "Le fichier n'a pas pu être enregistré.": "फ़ाइल सहेजी नहीं जा सकी।",
+  "Cette conversation a déjà trop de documents.": "इस बातचीत में पहले से बहुत अधिक दस्तावेज़ हैं।",
+  "Conversation inconnue.": "अज्ञात बातचीत।",
+  "Je relis le document…": "दस्तावेज़ दोबारा पढ़ रहा हूँ…",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^C'est prêt : (.+)\\.$": "तैयार है: $1।",
+  "^« (.+) » est incomplet : la réponse a été coupée\\.$": "“$1” अधूरा है: उत्तर कट गया।",
+  "^« (.+) » est trop long\\.$": "“$1” बहुत लंबा है।",
+  "^« (.+) » : Nemos fabrique des \\.docx, \\.xlsx, \\.pptx, \\.md et \\.html\\.$": "“$1”: Nemos .docx, .xlsx, .pptx, .md और .html बनाता है।",
+  "^Le fichier n'a pas pu être fabriqué : (.+)$": "फ़ाइल नहीं बनाई जा सकी: $1",
+  "^document « (.+) »$": "दस्तावेज़ “$1”",
+});
 // import from other assistants, and skills from GitHub
 Object.assign(I18N_PACKS.hi.strings, {
   "Connexions d'IA": "AI कनेक्शन",

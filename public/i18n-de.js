@@ -3380,6 +3380,48 @@ Object.assign(I18N_PACKS.de.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Neuer Token erstellt: Kopiere die Konfiguration erneut in deine Apps.",
 });
 
+// Dialogue: documents and plan
+Object.assign(I18N_PACKS.de.strings, {
+  "Fichiers importés": "Importierte Dateien",
+  "Afficher les documents": "Dokumente anzeigen",
+  "Replier": "Einklappen",
+  "Pas d'aperçu : ouvre le fichier.": "Keine Vorschau: Öffne die Datei.",
+  "Aperçu de la maquette": "Vorschau des Entwurfs",
+  "Afficher dans le dossier": "Im Ordner anzeigen",
+  "Annuler la dernière modification": "Letzte Änderung rückgängig machen",
+  "Document :": "Dokument:",
+  "Nemos ne répond pas. Réessaie.": "Nemos antwortet nicht. Versuche es erneut.",
+  "Plan": "Plan",
+  "Mode plan : Nemos propose les étapes sans rien faire": "Planmodus: Nemos schlägt die Schritte vor, ohne etwas zu tun",
+  "Plan suivi": "Aktueller Plan",
+  "Passe à l'action : suis le plan.": "Leg los: Folge dem Plan.",
+  "Afficher le plan": "Plan anzeigen",
+  "Étape": "Schritt",
+  "Retirer l'étape": "Schritt entfernen",
+  "Ajouter une étape": "Schritt hinzufügen",
+  "Passer à l'action": "Loslegen",
+  "Abandonner le plan": "Plan verwerfen",
+  "Abandonner ce plan ?": "Diesen Plan verwerfen?",
+  "Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?": "Diese Sitzung samt Dokumenten und angehängten Dateien endgültig löschen?",
+  "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier.": "Dialog: Bitte um ein Word-Dokument, eine Tabelle, eine Präsentation oder einen Website-Entwurf; es öffnet sich rechts und lässt sich ändern.",
+  "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure.": "Dialog: Die Taste „Plan“ neben dem Feld lässt die Schritte vorschlagen, ohne etwas zu tun; „Loslegen“ startet den Plan, der nach und nach abgehakt wird.",
+  "Demande illisible.": "Unlesbare Anfrage.",
+  "Il n'y a pas de version plus ancienne.": "Es gibt keine ältere Version.",
+  "Document introuvable.": "Dokument nicht gefunden.",
+  "Version illisible.": "Unlesbare Version.",
+  "Le fichier n'a pas pu être enregistré.": "Die Datei konnte nicht gespeichert werden.",
+  "Cette conversation a déjà trop de documents.": "Diese Unterhaltung hat schon zu viele Dokumente.",
+  "Conversation inconnue.": "Unbekannte Unterhaltung.",
+  "Je relis le document…": "Ich lese das Dokument erneut…",
+});
+Object.assign(I18N_PACKS.de.rules, {
+  "^C'est prêt : (.+)\\.$": "Fertig: $1.",
+  "^« (.+) » est incomplet : la réponse a été coupée\\.$": "„$1“ ist unvollständig: Die Antwort wurde abgeschnitten.",
+  "^« (.+) » est trop long\\.$": "„$1“ ist zu lang.",
+  "^« (.+) » : Nemos fabrique des \\.docx, \\.xlsx, \\.pptx, \\.md et \\.html\\.$": "„$1“: Nemos erstellt .docx, .xlsx, .pptx, .md und .html.",
+  "^Le fichier n'a pas pu être fabriqué : (.+)$": "Die Datei konnte nicht erstellt werden: $1",
+  "^document « (.+) »$": "Dokument „$1“",
+});
 // import from other assistants, and skills from GitHub
 Object.assign(I18N_PACKS.de.strings, {
   "Connexions d'IA": "KI-Verbindungen",

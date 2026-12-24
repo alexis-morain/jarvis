@@ -3506,6 +3506,48 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "已生成新令牌：请把配置重新复制到你的应用中。",
 });
 
+// Dialogue: documents and plan
+Object.assign(I18N_PACKS.zh.strings, {
+  "Fichiers importés": "导入的文件",
+  "Afficher les documents": "显示文档",
+  "Replier": "收起",
+  "Pas d'aperçu : ouvre le fichier.": "无法预览：请打开文件。",
+  "Aperçu de la maquette": "原型预览",
+  "Afficher dans le dossier": "在文件夹中显示",
+  "Annuler la dernière modification": "撤销上一次修改",
+  "Document :": "文档：",
+  "Nemos ne répond pas. Réessaie.": "Nemos 没有响应。请重试。",
+  "Plan": "计划",
+  "Mode plan : Nemos propose les étapes sans rien faire": "计划模式：Nemos 只提出步骤，不执行任何操作",
+  "Plan suivi": "当前计划",
+  "Passe à l'action : suis le plan.": "开始执行：按计划进行。",
+  "Afficher le plan": "显示计划",
+  "Étape": "步骤",
+  "Retirer l'étape": "删除步骤",
+  "Ajouter une étape": "添加步骤",
+  "Passer à l'action": "开始执行",
+  "Abandonner le plan": "放弃计划",
+  "Abandonner ce plan ?": "要放弃此计划吗？",
+  "Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?": "要永久删除此会话及其文档和附件吗？",
+  "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier.": "对话：让它制作 Word 文档、表格、演示文稿或网站原型，文件会在右侧打开，并可继续修改。",
+  "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure.": "对话：输入框旁的“计划”按钮只提出步骤不执行；“开始执行”按计划进行并逐项打勾。",
+  "Demande illisible.": "无法读取请求。",
+  "Il n'y a pas de version plus ancienne.": "没有更早的版本。",
+  "Document introuvable.": "找不到文档。",
+  "Version illisible.": "无法读取该版本。",
+  "Le fichier n'a pas pu être enregistré.": "无法保存文件。",
+  "Cette conversation a déjà trop de documents.": "此对话中的文档已经太多。",
+  "Conversation inconnue.": "未知对话。",
+  "Je relis le document…": "正在重新阅读文档……",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^C'est prêt : (.+)\\.$": "已完成：$1。",
+  "^« (.+) » est incomplet : la réponse a été coupée\\.$": "“$1”不完整：回答被截断。",
+  "^« (.+) » est trop long\\.$": "“$1”太长。",
+  "^« (.+) » : Nemos fabrique des \\.docx, \\.xlsx, \\.pptx, \\.md et \\.html\\.$": "“$1”：Nemos 可生成 .docx、.xlsx、.pptx、.md 和 .html。",
+  "^Le fichier n'a pas pu être fabriqué : (.+)$": "无法生成文件：$1",
+  "^document « (.+) »$": "文档“$1”",
+});
 // import from other assistants, and skills from GitHub
 Object.assign(I18N_PACKS.zh.strings, {
   "Connexions d'IA": "AI 连接",

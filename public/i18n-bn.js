@@ -3506,6 +3506,48 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "নতুন টোকেন তৈরি হয়েছে: কনফিগারেশনটি আপনার অ্যাপগুলোতে আবার কপি করুন।",
 });
 
+// Dialogue: documents and plan
+Object.assign(I18N_PACKS.bn.strings, {
+  "Fichiers importés": "আমদানি করা ফাইল",
+  "Afficher les documents": "নথি দেখান",
+  "Replier": "গুটিয়ে রাখুন",
+  "Pas d'aperçu : ouvre le fichier.": "কোনো প্রিভিউ নেই: ফাইলটি খুলুন।",
+  "Aperçu de la maquette": "মকআপের প্রিভিউ",
+  "Afficher dans le dossier": "ফোল্ডারে দেখান",
+  "Annuler la dernière modification": "শেষ পরিবর্তন বাতিল করুন",
+  "Document :": "নথি:",
+  "Nemos ne répond pas. Réessaie.": "Nemos সাড়া দিচ্ছে না। আবার চেষ্টা করুন।",
+  "Plan": "পরিকল্পনা",
+  "Mode plan : Nemos propose les étapes sans rien faire": "পরিকল্পনা মোড: Nemos কিছু না করে ধাপগুলো প্রস্তাব করে",
+  "Plan suivi": "চলমান পরিকল্পনা",
+  "Passe à l'action : suis le plan.": "কাজ শুরু করো: পরিকল্পনা অনুসরণ করো।",
+  "Afficher le plan": "পরিকল্পনা দেখান",
+  "Étape": "ধাপ",
+  "Retirer l'étape": "ধাপটি সরান",
+  "Ajouter une étape": "একটি ধাপ যোগ করুন",
+  "Passer à l'action": "কাজ শুরু করুন",
+  "Abandonner le plan": "পরিকল্পনা বাদ দিন",
+  "Abandonner ce plan ?": "এই পরিকল্পনা বাদ দেবেন?",
+  "Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?": "নথি ও সংযুক্ত ফাইলসহ এই সেশনটি স্থায়ীভাবে মুছবেন?",
+  "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier.": "ডায়ালগ: Word নথি, স্প্রেডশিট, প্রেজেন্টেশন বা ওয়েবসাইট মকআপ চান; এটি ডানদিকে খোলে এবং বদলাতেও বলতে পারেন।",
+  "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure.": "ডায়ালগ: ফিল্ডের পাশের “পরিকল্পনা” বোতাম কিছু না করে ধাপ প্রস্তাব করে; “কাজ শুরু করুন” পরিকল্পনা চালায় ও ধাপে ধাপে টিক দেয়।",
+  "Demande illisible.": "অনুরোধটি পড়া যাচ্ছে না।",
+  "Il n'y a pas de version plus ancienne.": "কোনো পুরোনো সংস্করণ নেই।",
+  "Document introuvable.": "নথি পাওয়া যায়নি।",
+  "Version illisible.": "সংস্করণটি পড়া যাচ্ছে না।",
+  "Le fichier n'a pas pu être enregistré.": "ফাইলটি সংরক্ষণ করা যায়নি।",
+  "Cette conversation a déjà trop de documents.": "এই কথোপকথনে ইতিমধ্যে অনেক বেশি নথি আছে।",
+  "Conversation inconnue.": "অজানা কথোপকথন।",
+  "Je relis le document…": "নথিটি আবার পড়ছি…",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^C'est prêt : (.+)\\.$": "তৈরি: $1।",
+  "^« (.+) » est incomplet : la réponse a été coupée\\.$": "“$1” অসম্পূর্ণ: উত্তরটি কেটে গেছে।",
+  "^« (.+) » est trop long\\.$": "“$1” খুব বড়।",
+  "^« (.+) » : Nemos fabrique des \\.docx, \\.xlsx, \\.pptx, \\.md et \\.html\\.$": "“$1”: Nemos .docx, .xlsx, .pptx, .md ও .html তৈরি করে।",
+  "^Le fichier n'a pas pu être fabriqué : (.+)$": "ফাইলটি তৈরি করা যায়নি: $1",
+  "^document « (.+) »$": "নথি “$1”",
+});
 // import from other assistants, and skills from GitHub
 Object.assign(I18N_PACKS.bn.strings, {
   "Connexions d'IA": "AI সংযোগ",

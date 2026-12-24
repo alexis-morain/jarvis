@@ -3506,6 +3506,48 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "Создан новый токен: снова скопируйте конфигурацию в свои приложения.",
 });
 
+// Dialogue: documents and plan
+Object.assign(I18N_PACKS.ru.strings, {
+  "Fichiers importés": "Импортированные файлы",
+  "Afficher les documents": "Показать документы",
+  "Replier": "Свернуть",
+  "Pas d'aperçu : ouvre le fichier.": "Предпросмотра нет: откройте файл.",
+  "Aperçu de la maquette": "Предпросмотр макета",
+  "Afficher dans le dossier": "Показать в папке",
+  "Annuler la dernière modification": "Отменить последнее изменение",
+  "Document :": "Документ:",
+  "Nemos ne répond pas. Réessaie.": "Nemos не отвечает. Попробуйте ещё раз.",
+  "Plan": "План",
+  "Mode plan : Nemos propose les étapes sans rien faire": "Режим плана: Nemos предлагает шаги, ничего не выполняя",
+  "Plan suivi": "Текущий план",
+  "Passe à l'action : suis le plan.": "Приступай: следуй плану.",
+  "Afficher le plan": "Показать план",
+  "Étape": "Шаг",
+  "Retirer l'étape": "Удалить шаг",
+  "Ajouter une étape": "Добавить шаг",
+  "Passer à l'action": "Приступить",
+  "Abandonner le plan": "Отказаться от плана",
+  "Abandonner ce plan ?": "Отказаться от этого плана?",
+  "Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?": "Удалить эту сессию навсегда вместе с документами и вложениями?",
+  "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier.": "Диалог: попросите документ Word, таблицу, презентацию или макет сайта — он откроется справа, и его можно менять.",
+  "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure.": "Диалог: кнопка «План» у поля предлагает шаги, ничего не делая; «Приступить» запускает план, отмечая выполненное.",
+  "Demande illisible.": "Не удалось прочитать запрос.",
+  "Il n'y a pas de version plus ancienne.": "Более ранней версии нет.",
+  "Document introuvable.": "Документ не найден.",
+  "Version illisible.": "Версия не читается.",
+  "Le fichier n'a pas pu être enregistré.": "Не удалось сохранить файл.",
+  "Cette conversation a déjà trop de documents.": "В этой беседе уже слишком много документов.",
+  "Conversation inconnue.": "Неизвестная беседа.",
+  "Je relis le document…": "Перечитываю документ…",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^C'est prêt : (.+)\\.$": "Готово: $1.",
+  "^« (.+) » est incomplet : la réponse a été coupée\\.$": "«$1» неполный: ответ был оборван.",
+  "^« (.+) » est trop long\\.$": "«$1» слишком длинный.",
+  "^« (.+) » : Nemos fabrique des \\.docx, \\.xlsx, \\.pptx, \\.md et \\.html\\.$": "«$1»: Nemos создаёт файлы .docx, .xlsx, .pptx, .md и .html.",
+  "^Le fichier n'a pas pu être fabriqué : (.+)$": "Не удалось создать файл: $1",
+  "^document « (.+) »$": "документ «$1»",
+});
 // import from other assistants, and skills from GitHub
 Object.assign(I18N_PACKS.ru.strings, {
   "Connexions d'IA": "Подключения ИИ",

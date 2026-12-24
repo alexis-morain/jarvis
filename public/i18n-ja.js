@@ -3506,6 +3506,48 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Nouveau jeton créé : recopie la configuration dans tes apps.": "新しいトークンを作成しました。設定をアプリにもう一度コピーしてください。",
 });
 
+// Dialogue: documents and plan
+Object.assign(I18N_PACKS.ja.strings, {
+  "Fichiers importés": "取り込んだファイル",
+  "Afficher les documents": "ドキュメントを表示",
+  "Replier": "折りたたむ",
+  "Pas d'aperçu : ouvre le fichier.": "プレビューはありません。ファイルを開いてください。",
+  "Aperçu de la maquette": "モックアップのプレビュー",
+  "Afficher dans le dossier": "フォルダーで表示",
+  "Annuler la dernière modification": "直前の変更を元に戻す",
+  "Document :": "ドキュメント：",
+  "Nemos ne répond pas. Réessaie.": "Nemos が応答しません。もう一度お試しください。",
+  "Plan": "プラン",
+  "Mode plan : Nemos propose les étapes sans rien faire": "プランモード：Nemos は何も実行せず手順を提案します",
+  "Plan suivi": "進行中のプラン",
+  "Passe à l'action : suis le plan.": "実行して：プランに沿って進めて。",
+  "Afficher le plan": "プランを表示",
+  "Étape": "ステップ",
+  "Retirer l'étape": "ステップを削除",
+  "Ajouter une étape": "ステップを追加",
+  "Passer à l'action": "実行する",
+  "Abandonner le plan": "プランを破棄",
+  "Abandonner ce plan ?": "このプランを破棄しますか？",
+  "Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?": "このセッションをドキュメントと添付ファイルごと完全に削除しますか？",
+  "Dialogue : demande un document Word, un tableur, une présentation ou une maquette de site, il s'ouvre à droite et tu peux le faire modifier.": "ダイアログ：Word 文書、表、プレゼン、サイトのモックアップを頼むと右側に開き、修正も依頼できます。",
+  "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure.": "ダイアログ：入力欄の横の「プラン」は実行せずに手順を提案し、「実行する」で進めながらチェックします。",
+  "Demande illisible.": "リクエストを読み取れません。",
+  "Il n'y a pas de version plus ancienne.": "これより前のバージョンはありません。",
+  "Document introuvable.": "ドキュメントが見つかりません。",
+  "Version illisible.": "バージョンを読み取れません。",
+  "Le fichier n'a pas pu être enregistré.": "ファイルを保存できませんでした。",
+  "Cette conversation a déjà trop de documents.": "この会話にはドキュメントが多すぎます。",
+  "Conversation inconnue.": "不明な会話です。",
+  "Je relis le document…": "ドキュメントを読み直しています…",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^C'est prêt : (.+)\\.$": "できました：$1。",
+  "^« (.+) » est incomplet : la réponse a été coupée\\.$": "「$1」は不完全です。回答が途中で切れました。",
+  "^« (.+) » est trop long\\.$": "「$1」は長すぎます。",
+  "^« (.+) » : Nemos fabrique des \\.docx, \\.xlsx, \\.pptx, \\.md et \\.html\\.$": "「$1」：Nemos が作成できるのは .docx、.xlsx、.pptx、.md、.html です。",
+  "^Le fichier n'a pas pu être fabriqué : (.+)$": "ファイルを作成できませんでした：$1",
+  "^document « (.+) »$": "ドキュメント「$1」",
+});
 // import from other assistants, and skills from GitHub
 Object.assign(I18N_PACKS.ja.strings, {
   "Connexions d'IA": "AI 接続",
