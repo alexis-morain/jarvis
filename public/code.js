@@ -168,7 +168,7 @@
   // the folders of the sessions, the latest first, then the other known ones
   function recentFolders() {
     const seen = new Set(), out = [];
-    for (const p of [folder, ...[...state.sessions].sort((a, b) => b.updatedAt - a.updatedAt).map((s) => s.path), ...state.folders.map((f) => f.path)]) {
+    for (const p of [folder, ...state.sessions.filter((s) => !s.worktree).sort((a, b) => b.updatedAt - a.updatedAt).map((s) => s.path), ...state.folders.map((f) => f.path)]) {
       if (!p || seen.has(p.toLowerCase())) continue;
       seen.add(p.toLowerCase());
       out.push(p);
@@ -242,12 +242,37 @@
     if (!harness) { flash("code-start-state", T("Installe d'abord un outil de code (Claude Code, Codex…), puis rouvre cette page.")); return; }
     btn.disabled = true;
     flash("code-start-state", "");
-    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "nemos", model, text, ...size });
+    const d = await api("POST", "/api/code/sessions", { path: folder, harnessId: harness, agentId: agent ? agent.value : "nemos", model, text, worktree: $("code-worktree").checked, ...size });
     btn.disabled = false;
     if (d.failed) { flash("code-start-state", d.failed); return; }
     input.value = "";
+    $("code-worktree").checked = false;
+    $("code-worktree-hint").hidden = true;
     state = d;
     openSession(d.id);
+  }
+
+  // Another harness reads the work of this session (#737): a new session in the same folder, which cannot write.
+  function renderOpinions(s) {
+    const box = $("code-opinions"), others = state.terminal ? state.harnesses.filter((h) => h.installed && h.readsOnly && h.id !== s.harnessId) : [];
+    const sig = JSON.stringify(others.map((h) => [h.id, h.name]));
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = "";
+    for (const h of others) {
+      const b = el("button", "", T("Demander un second avis à {outil}").replace("{outil}", h.name));
+      b.type = "button"; b.dataset.noi18n = "";
+      b.addEventListener("click", () => askOpinion(h.id));
+      box.append(b);
+    }
+  }
+  async function askOpinion(harnessId) {
+    const id = chosen;
+    $("code-more").open = false;
+    const d = await api("POST", "/api/code/sessions/opinion", { id, harnessId, title: T("Second avis"), ...size });
+    if (d.failed) { if (chosen === id) flash("code-state", d.failed); return; }
+    state = d;
+    if (chosen === id) openSession(d.id); else render();
   }
 
   // ---- the terminal: one xterm.js, showing the chosen session ----
@@ -366,7 +391,7 @@
     const s = sessionOf(chosen), h = harnessOf(s.harnessId);
     $("code-title").textContent = s.title || T("Nouvelle session");
     const who = agent && s.agentId !== "nemos" && window.Identity ? (window.Identity.get(s.agentId) || {}).name : "";
-    $("code-about").textContent = [baseName(s.path), h ? h.name : "", who, s.model].filter(Boolean).join(" · ");
+    $("code-about").textContent = [baseName(s.path), h ? h.name : "", who, s.model, s.branch, s.readOnly ? T("lecture seule") : ""].filter(Boolean).join(" · ");
     $("code-about").title = s.path;
     $("code-dot").className = "code-dot " + s.state;
     const now = T(STATE[s.state] || STATE.idle);
@@ -374,6 +399,7 @@
     // "open": no way to know whether it works, so the button stays
     $("code-interrupt").hidden = !s.live || !["running", "open"].includes(s.state);
     $("code-stop").disabled = !s.live;
+    renderOpinions(s);
     window.CodeSide.update(s);
     window.CodeChat.update(s);
   }
@@ -423,8 +449,9 @@
     $("code-more").open = false;
     if (!s) return;
     if (s.live && !window.confirm(T("L'outil de code de cette session est ouvert : l'arrêter et retirer la session ?"))) return;
-    const d = await api("POST", "/api/code/sessions/remove", { id: s.id });
-    if (d.failed) { flash("code-state", d.failed); return; }
+    const removeCopy = !!s.worktree && window.confirm(T("Supprimer aussi la copie séparée de cette session ? Sa branche et ses commits sont gardés ; les fichiers ignorés par git y sont supprimés.") + "\n\n" + s.worktree);
+    const d = await api("POST", "/api/code/sessions/remove", { id: s.id, removeCopy });
+    if (d.failed) { await refresh(); if (chosen === s.id) flash("code-state", d.failed); return; }
     state = d;
     if (chosen === s.id) openStart();
   }
@@ -562,6 +589,7 @@
   $("code-harness").addEventListener("change", chooseHarness);
   $("code-model").addEventListener("change", chooseModel);
   $("code-start-send").addEventListener("click", startSession);
+  $("code-worktree").addEventListener("change", (e) => { $("code-worktree-hint").hidden = !e.target.checked; });
   $("code-start-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); startSession(); } });
   $("code-stop").addEventListener("click", stop);
   $("code-forget").addEventListener("click", forget);

@@ -118,6 +118,7 @@
     title.textContent = T(app.name);
     lead.textContent = T(app.text);
     section.append(panel);
+    window.docsLink("docs-setup", current);
     mark();
     fill(current);
   }
@@ -144,6 +145,7 @@
     returnCode();
     modalBox.append(panel);
     modal.hidden = false;
+    window.docsLink("docs-app", id);
     $("app-settings-title").textContent = id === "reunion" ? T("Réglages de l'app Réunions") : T("Réglages de l'app") + " · " + T(appOf(id).name);
     fill(id);
   };

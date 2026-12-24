@@ -229,7 +229,7 @@
       if (r.error) { status.textContent = T(r.error); ok.disabled = false; return; }
       finish();
       card.classList.add("done");
-      status.textContent = "✓ Skill créé : " + r.casquette.name;
+      status.textContent = window.tr("✓ Skill créé :") + " " + r.casquette.name;
       load();
     };
     ok.addEventListener("click", confirm);
@@ -241,7 +241,7 @@
   window.openSkillFromConversation = ({ question = "", answer = "" } = {}) => {
     window.openSetup("", "skills");
     setTimeout(() => showForm({
-      name: (question || "Nouveau skill").slice(0, 40),
+      name: (question || window.tr("Nouveau skill")).slice(0, 40),
       consigne: (question ? `Quand il demande « ${question} », réponds dans cet esprit :\n\n` : "") + answer,
     }), 0);
   };

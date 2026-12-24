@@ -2108,6 +2108,7 @@ function showSetupSection(name) {
   for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === (name === "pc" ? "studios" : name));
   localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
+  window.docsLink("docs-setup", name);
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
   if (name === "studios" && window.Studios) window.Studios.load();
   if (name === "pc" && window.loadComputerControl) window.loadComputerControl();

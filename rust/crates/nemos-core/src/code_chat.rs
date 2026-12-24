@@ -366,6 +366,18 @@ fn waits_for_choice(id: &str, items: &[Value]) -> bool {
         || (state != "done" && code_terminal::tail(id, 8192).is_some_and(|b| menu_on_screen(&b)))
 }
 
+/// The last thing the user asked in this session, commands left out.
+pub fn last_request(ctx: &Ctx) -> Option<String> {
+    let driver = ctx.driver.filter(|d| matches!(*d, "claude" | "codex"))?;
+    let items = parse(driver, &tail_of(&ctx.file()?));
+    items
+        .iter()
+        .rev()
+        .filter(|i| i["kind"] == "user")
+        .map(|i| string(i.get("text")))
+        .find(|t| !t.starts_with('/'))
+}
+
 /// The discussion, unless it has not changed since `version`.
 pub fn read(ctx: &Ctx, version: &str) -> Value {
     let Some(driver) = ctx.driver.filter(|d| matches!(*d, "claude" | "codex")) else {

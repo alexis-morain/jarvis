@@ -87,6 +87,7 @@
   async function load() {
     if (!side.open || !side.session) return;
     const seq = ++side.seq;
+    loadChanges();   // apart: git may take longer than the rest
     say(T("Chargement…"));
     const d = await read(at("/api/code/side"));
     if (seq !== side.seq) return;
@@ -102,6 +103,47 @@
     }
     section("files", d.files, "Aucun fichier créé depuis le début de la session.", file);
     if (d.files.truncated) $("code-side-files").append(el("p", "muted small", "Liste incomplète : trop de fichiers."));
+  }
+
+  // ---- what the last request changed (#738) ----
+  const CHANGE = { A: "ajouté", M: "modifié", D: "supprimé", T: "modifié" };
+  async function loadChanges() {
+    const session = side.session, seq = side.seq, box = $("code-side-changes");
+    if (!box.children.length) box.append(el("p", "muted small", "Chargement…"));
+    const d = await read(at("/api/code/turn"));
+    if (side.session !== session || seq !== side.seq) return;
+    box.innerHTML = "";
+    if (d.failed || d.why) { box.append(el("p", "small " + (d.failed ? "code-load-error" : "muted"), d.failed || d.why)); return; }
+    for (const f of d.files) box.append(row(f.path, el("span", "code-gh-sub", CHANGE[f.status] || "modifié"), 0, (b) => showDiff(f, d.now, b)));
+    if (d.count > d.files.length) box.append(el("p", "muted small", "Liste incomplète : trop de fichiers."));
+    if (!d.count) box.append(el("p", "muted small", "Aucun fichier changé."));
+    const acts = el("div", "code-side-actions");
+    const btn = (text, redo) => { const b = el("button", "pill-btn", text); b.type = "button"; b.addEventListener("click", () => goBack(d, redo, b)); acts.append(b); };
+    if (d.count) btn("Annuler ces changements", false);
+    if (d.redo) btn("Rétablir ce qui a été annulé", true);
+    if (acts.children.length) box.append(acts);
+    if (d.count) box.append(el("p", "muted small", "Compte tout ce qui a changé dans le dépôt depuis la dernière demande, tes propres modifications comprises. Les fichiers ignorés par git n'y sont pas."));
+  }
+  async function showDiff(f, now, from) {
+    detail(f.path, from);
+    const session = side.session;
+    const d = await read(at("/api/code/turn/diff", "&now=" + now + "&path=" + encodeURIComponent(f.path)));
+    if (side.session !== session || $("code-side-detail").hidden || $("code-side-name").textContent !== f.path) return;
+    $("code-side-body").append(d.failed ? el("p", "small code-load-error", d.failed) : own("pre", "code-side-text", d.text));
+  }
+  async function goBack(d, redo, b) {
+    const names = d.files.slice(0, 15).map((f) => "- " + f.path).join("\n") + (d.count > 15 ? "\n…" : "");
+    const ask = redo ? T("Remettre les fichiers comme avant l'annulation ?")
+      : T("Remettre ces fichiers comme avant la dernière demande ? Les commits faits entre-temps restent. Tu pourras rétablir.") + "\n\n" + names;
+    if (!window.confirm(ask)) return;
+    const session = side.session;
+    b.disabled = true;
+    const r = await read("/api/code/turn/undo", { id: session, now: d.now, redo });
+    if (side.session !== session) return;
+    b.disabled = false;
+    if (r.failed) { say(r.failed, true); return; }
+    await load();
+    $("code-side-refresh").focus();   // the button pressed is gone
   }
 
   // ---- one item ----
@@ -231,7 +273,7 @@
       const changed = id !== side.session, ended = !changed && side.state === "running" && state !== "running";
       side.session = id; side.state = state;
       if (!id) { if (side.open) set(false); return; }
-      if (changed) { side.seq++; for (const n of ["instructions", "memory", "connectors", "files"]) $("code-side-" + n).innerHTML = ""; list(false); }
+      if (changed) { side.seq++; for (const n of ["changes", "instructions", "memory", "connectors", "files"]) $("code-side-" + n).innerHTML = ""; list(false); }
       if (changed || ended) load();
     },
     close: () => set(false),
