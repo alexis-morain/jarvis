@@ -6,7 +6,7 @@
     reunion: "meetings/record/", dialogue: "chat/talk/", code: "code/sessions/", focus: "focus/stay-focused/", assistant: "computer/assistant/", dictee: "dictation/dictate/",
     // the other sections of the settings, by data-sec; one without a page opens the home
     profil: "chat/memory/", voix: "help/shortcuts/", agenda: "meetings/calendar/", fournisseurs: "start/choose-your-ai/", ia: "models/lists/", skills: "agents/skills/",
-    connecteurs: "services/connect/", donnees: "data/where-your-data-goes/", pc: "computer/permissions/",
+    connecteurs: "services/connect/", donnees: "data/where-your-data-goes/", studios: "computer/studios/", pc: "computer/permissions/",
   };
   window.docsLink = (id, page) => { document.getElementById(id).href = "https://docs.nemos-suite.com/" + (LANG === "fr" ? "fr/" : "") + (PAGES[page] || ""); };
   for (const id of ["docs-left", "docs-setup", "docs-app"]) window.docsLink(id);
