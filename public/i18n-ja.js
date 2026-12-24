@@ -3282,6 +3282,9 @@ Object.assign(I18N_PACKS.ja.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.ja.strings, {
   "Appel détecté": "通話を検出しました",
+  "Ta réunion commence": "会議が始まります",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "カレンダーの会議が始まるときにメモを提案する",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "カレンダー（Notion Calendar など）がすでに通知する場合は、通知が重複しないようにこのチェックを外してください。",
   "Appel terminé": "通話が終了しました",
   "Appel": "通話",
   "Appels": "通話",

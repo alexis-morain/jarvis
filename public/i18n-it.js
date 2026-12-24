@@ -3156,6 +3156,9 @@ Object.assign(I18N_PACKS.it.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.it.strings, {
   "Appel détecté": "Chiamata rilevata",
+  "Ta réunion commence": "La tua riunione inizia",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "Proporre di prendere appunti quando inizia una riunione del tuo calendario",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "Se il tuo calendario (per esempio Notion Calendar) ti avvisa già, deseleziona questa casella per non ricevere due notifiche.",
   "Appel terminé": "Chiamata terminata",
   "Appel": "Chiamata",
   "Appels": "Chiamate",

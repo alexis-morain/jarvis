@@ -1174,7 +1174,7 @@ pub fn caret_in(_h: Win) -> Option<RECT> {
 /// A sound server that does not answer must not hold the watcher.
 const PACTL_LIMIT: Duration = Duration::from_secs(2);
 
-/// One recording stream, as PulseAudio or PipeWire describes it.
+/// One recording or playing stream, as PulseAudio or PipeWire describes it.
 #[derive(Default)]
 struct Stream {
     source: u64,
@@ -1213,7 +1213,7 @@ fn pactl(args: &[&str]) -> Option<String> {
     }
 }
 
-/// `pactl -f json list source-outputs`; None when it is not JSON.
+/// `pactl -f json list source-outputs` (or `sink-inputs`); None when it is not JSON.
 fn json_streams(said: &str) -> Option<Vec<Stream>> {
     let list: serde_json::Value = serde_json::from_str(said).ok()?;
     let stream = |v: &serde_json::Value| Stream {
@@ -1229,11 +1229,11 @@ fn json_streams(said: &str) -> Option<Vec<Stream>> {
     Some(list.as_array()?.iter().map(stream).collect())
 }
 
-/// `LC_ALL=C pactl list source-outputs`, for the versions without JSON.
+/// `LC_ALL=C pactl list source-outputs` (or `sink-inputs`), for the versions without JSON.
 fn text_streams(said: &str) -> Vec<Stream> {
     let mut all: Vec<Stream> = Vec::new();
     for line in said.lines() {
-        if line.starts_with("Source Output #") {
+        if line.starts_with("Source Output #") || line.starts_with("Sink Input #") {
             all.push(Stream::default());
             continue;
         }
@@ -1315,30 +1315,49 @@ fn call_in(streams: &[Stream], monitors: &HashSet<u64>, me: u32) -> Option<Strin
         {
             return None;
         }
-        // the Flatpak id first: inside one, Chromium's program is called « chrome » too
-        [
-            "pipewire.access.portal.app_id",
-            "application.id",
-            "application.process.binary",
-            "application.name",
-        ]
-        .into_iter()
-        .find_map(|key| call_name(prop(key)?))
+        stream_app(s)
     })
+}
+
+fn stream_app(s: &Stream) -> Option<String> {
+    // the Flatpak id first: inside one, Chromium's program is called « chrome » too
+    [
+        "pipewire.access.portal.app_id",
+        "application.id",
+        "application.process.binary",
+        "application.name",
+    ]
+    .into_iter()
+    .find_map(|key| call_name(s.props.get(key)?))
 }
 
 /// The call app whose microphone is open (#642), asked to PulseAudio or PipeWire through pactl.
 /// Without pactl there is no answer, and nothing to report.
 pub fn call_app() -> Option<String> {
-    let streams = pactl(&["-f", "json", "list", "source-outputs"])
-        .and_then(|s| json_streams(&s))
-        // before PulseAudio 16, pactl has no JSON
-        .or_else(|| pactl(&["list", "source-outputs"]).map(|s| text_streams(&s)))?;
+    let streams = streams_of("source-outputs")?;
     if streams.is_empty() {
         return None;
     }
     let sources = pactl(&["list", "short", "sources"]).unwrap_or_default();
     call_in(&streams, &monitors(&sources), std::process::id())
+}
+
+/// Is this app playing sound (#756)? A paused stream does not count; a silent one does.
+pub fn plays(app: &str) -> bool {
+    plays_in(&streams_of("sink-inputs").unwrap_or_default(), app)
+}
+
+fn plays_in(streams: &[Stream], app: &str) -> bool {
+    streams
+        .iter()
+        .any(|s| !s.corked && stream_app(s).as_deref() == Some(app))
+}
+
+fn streams_of(kind: &str) -> Option<Vec<Stream>> {
+    pactl(&["-f", "json", "list", kind])
+        .and_then(|s| json_streams(&s))
+        // before PulseAudio 16, pactl has no JSON
+        .or_else(|| pactl(&["list", kind]).map(|s| text_streams(&s)))
 }
 
 #[cfg(test)]
@@ -1453,6 +1472,10 @@ mod tests {
             Some("Chromium")
         );
         assert!(text_streams("").is_empty());
+        let playing = text_streams(&said.replace("Source Output", "Sink Input"));
+        assert!(plays_in(&playing, "Chromium") && !plays_in(&playing, "Firefox"));
+        let paused = text_streams(&said.replace("Corked: no", "Corked: yes"));
+        assert!(!plays_in(&paused, "Chromium"));
     }
 
     /// The whole chain on a real X11 session with an accessible window: ci.yml opens one.

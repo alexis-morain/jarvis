@@ -3282,6 +3282,9 @@ Object.assign(I18N_PACKS.bn.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.bn.strings, {
   "Appel détecté": "কল শনাক্ত হয়েছে",
+  "Ta réunion commence": "তোমার মিটিং শুরু হচ্ছে",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "ক্যালেন্ডারের কোনো মিটিং শুরু হলে নোট নেওয়ার প্রস্তাব দাও",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "তোমার ক্যালেন্ডার (যেমন Notion Calendar) আগে থেকেই জানালে, দুটি নোটিফিকেশন এড়াতে এই ঘরের টিক তুলে দাও।",
   "Appel terminé": "কল শেষ হয়েছে",
   "Appel": "কল",
   "Appels": "কল",

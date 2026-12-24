@@ -3282,6 +3282,9 @@ Object.assign(I18N_PACKS.ru.rules, {
 // call offer (#642)
 Object.assign(I18N_PACKS.ru.strings, {
   "Appel détecté": "Обнаружен звонок",
+  "Ta réunion commence": "Твоя встреча начинается",
+  "Proposer de prendre des notes quand une réunion de ton agenda commence": "Предлагать вести заметки, когда начинается встреча из календаря",
+  "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "Если календарь (например, Notion Calendar) уже присылает уведомления, сними этот флажок, чтобы не получать их дважды.",
   "Appel terminé": "Звонок завершён",
   "Appel": "Звонок",
   "Appels": "Звонки",

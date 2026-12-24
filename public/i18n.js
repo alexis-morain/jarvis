@@ -2564,6 +2564,9 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Réunion > Envoyer vers : un service MCP connecté qui sait créer une tâche ou une issue (Linear, GitHub…) apparaît aussi dans la liste.": "Meeting > Send to: a connected MCP service that can create a task or an issue (Linear, GitHub…) is listed too.",
     // call offer (#642)
     "Appel détecté": "Call detected",
+    "Ta réunion commence": "Your meeting is starting",
+    "Proposer de prendre des notes quand une réunion de ton agenda commence": "Offer to take notes when a meeting in your calendar starts",
+    "Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.": "If your calendar (Notion Calendar, for example) already notifies you, untick this box to avoid getting two notifications.",
     "Appel terminé": "Call ended",
     "Appel": "Call",
     "Appels": "Calls",
