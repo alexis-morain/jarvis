@@ -2106,6 +2106,7 @@ function showSetupSection(name) {
   for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === name);
   localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
+  window.docsLink("docs-setup", name);
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
   if (name === "apps" && window.AppSettings) window.AppSettings.show();
   if (part && at) at.scrollIntoView();

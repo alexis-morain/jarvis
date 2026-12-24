@@ -27,6 +27,7 @@
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Nemos regarde la dernière fenêtre que tu utilisais et te répond." },
     { id: "home-artefacts", text: "Épingle une maquette du Dialogue, ou importe un artefact de Claude : ils restent sous tes agents, dans la barre de gauche, et peuvent s'installer comme app." },
     { id: "design-window", text: "Barre de gauche, onglet Agents, Design : règle tes couleurs, tes textes, ton logo, tes boutons et tes cartes. Nemos les suit dans ses documents et ses maquettes." },
+    { id: "docs-book", text: "Le livre ouvert, en haut de la barre de gauche et des réglages, ouvre la documentation de Nemos." },
     { id: "agents-foot", text: "En bas de l'onglet Agents, quatre boutons mènent à ta mémoire, tes connecteurs, tes skills et ton design." },
     { id: "skills-settings", text: "Un skill est une expertise que Nemos prend au besoin : crée les tiens dans Réglages > Skills." },
     { id: "assistant-selection", text: "Sélectionne un texte dans une autre appli, puis fais le raccourci « Demander sur le texte sélectionné » (Réglages > Voix et raccourcis) : l'Assistant le corrige, le traduit, le résume ou l'explique." },

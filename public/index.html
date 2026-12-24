@@ -47,6 +47,7 @@
         <button type="button" id="lp-tab-agents" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 7V5h6v2M9 12h.01M15 12h.01M9 16h6"/></svg><span>Agents</span></button>
         <button type="button" id="lp-tab-sessions" aria-pressed="true"></button>
       </div>
+      <a id="docs-left" class="lp-close" href="https://docs.nemos-suite.com/" target="_blank" rel="noopener" title="Ouvrir la documentation" aria-label="Ouvrir la documentation"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></a>
       <button type="button" id="left-close" class="lp-close" title="Fermer le panneau" aria-label="Fermer le panneau"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <label id="lp-search-box" class="tr-search lp-search" hidden>
@@ -658,7 +659,7 @@
     </div>
   </div>
 
-  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><h2 id="app-settings-title">Réglages de l'app</h2>
+  <div id="app-settings" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button type="button" class="icon-btn modal-x" id="app-settings-x" aria-label="Fermer">×</button><a id="docs-app" class="icon-btn docs-link" href="https://docs.nemos-suite.com/" target="_blank" rel="noopener" title="Ouvrir la documentation" aria-label="Ouvrir la documentation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></a><h2 id="app-settings-title">Réglages de l'app</h2>
     <!-- one panel, moved between this window and Settings > Réglages d'app (app-settings.js) -->
     <div id="app-panel">
       <div id="app-extras"></div>
@@ -856,6 +857,7 @@
   <div id="setup" class="modal" hidden>
     <div class="modal-box set-box" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <button type="button" id="setup-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <a id="docs-setup" class="icon-btn docs-link" href="https://docs.nemos-suite.com/" target="_blank" rel="noopener" title="Ouvrir la documentation" aria-label="Ouvrir la documentation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></a>
       <h2 id="setup-title">Réglages</h2>
       <div class="set-layout">
       <nav class="set-nav" id="set-nav" aria-label="Catégories de réglages">
@@ -1218,6 +1220,7 @@
 
   <script src="/i18n.js"></script>
   <script src="/platform.js"></script>
+  <script src="/docs-link.js"></script>
   <script src="/native-speech.js"></script>
   <script src="/sphere.js"></script>
   <script src="/wake-words.js"></script>

@@ -3090,6 +3090,23 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.": "Nemos can't read this link (it needs your account): open the artifact in Claude, download it or copy its code, then import the file or paste the code here.",
     "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.": "Nemos can't display a React artifact (.jsx): ask Claude for “the same thing as a single HTML page”, then import that file.",
     "Nemos importe des fichiers .html, .svg ou .md.": "Nemos imports .html, .svg or .md files.",
+    "+ Ajouter un skill": "+ Add a skill",
+    "Chercher dans Claude Code": "Look in Claude Code",
+    "Ouvrir la documentation": "Open the documentation",
+    "Le livre ouvert, en haut de la barre de gauche et des réglages, ouvre la documentation de Nemos.": "The open book, at the top of the left bar and of the settings, opens Nemos's documentation.",
+    "Aucun skill pour l'instant.": "No skill yet.",
+    "Supprimer ce skill ?": "Delete this skill?",
+    "Aucun skill trouvé dans ~/.claude.": "No skill found in ~/.claude.",
+    "Coche au moins un skill.": "Tick at least one skill.",
+    "Skill proposé": "Suggested skill",
+    "Quand le prendre": "When to use it",
+    "Rien n'est créé avant ta confirmation ; tu pourras le modifier dans les Skills.": "Nothing is created before you confirm; you can edit it later in Skills.",
+    "Créer le skill": "Create the skill",
+    "✓ Skill créé :": "✓ Skill created:",
+    "Nouveau skill": "New skill",
+    "Skills trouvés dans ~/.claude (Claude Code) : coche ceux à importer, Nemos les lit sans les modifier.": "Skills found in ~/.claude (Claude Code): tick the ones to import, Nemos reads them without changing them.",
+    "Skills de Claude Code": "Claude Code skills",
+    "Nom du skill (ex. : Expert SEO)": "Skill name (e.g. SEO expert)",
   };
   // sentences with a variable part
   const RULES = [
