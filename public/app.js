@@ -2169,10 +2169,10 @@ $("side-close").addEventListener("click", () => { setSidePanel(false); $("settin
 $("side-settings").addEventListener("click", openSettings);
 // a window too low for the whole panel: "Dictionnaire" and "Paramètres" share a line
 (() => {
-  const panel = $("side-panel");
+  const panel = $("side-panel"), top = panel.querySelector(".side-body");
   const fit = () => {
     panel.classList.remove("tight");
-    panel.classList.toggle("tight", panel.scrollHeight > panel.clientHeight + 1);
+    panel.classList.toggle("tight", top.scrollHeight > top.clientHeight + 1);
   };
   const seen = new ResizeObserver(fit);
   seen.observe(panel);
@@ -2529,9 +2529,15 @@ function showUpdateCard(u) {
 // The chip sits before the gear; when the window leaves no room for its label it shrinks to its dot (the label stays for screen readers).
 function placeUpdateChip() {
   const bar = document.querySelector(".topbar"), chip = $("update-chip");
+  const cs = getComputedStyle(bar), actions = bar.querySelector(".top-actions");
+  bar.classList.remove("chip-dot", "tabs-tight", "tabs-icons");
+  if (!chip.hidden) bar.classList.add("chip-dot");   // the tabs are measured with the chip at its smallest
+  // The tabs tighten, then keep only their icons, before they slide under the gear: the docked panels take their share of the
+  // window, so its width alone does not tell (first column: 58 px, see style.css).
+  const crowded = () => bar.querySelector(".brand").offsetWidth + actions.offsetWidth + 58 + 2 * parseFloat(cs.columnGap) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) > bar.clientWidth;
+  for (const c of ["tabs-tight", "tabs-icons"]) if (crowded()) bar.classList.add(c);
   bar.classList.remove("chip-dot");
   if (chip.hidden) return;
-  const cs = getComputedStyle(bar);
   const col = (bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * parseFloat(cs.columnGap) - bar.querySelector(".brand").offsetWidth) / 2;
   if (bar.querySelector(".top-actions").offsetWidth > col) bar.classList.add("chip-dot");
 }

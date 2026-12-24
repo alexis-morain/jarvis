@@ -1,4 +1,4 @@
-// The home's design charter (`charte.json`) and pinned artefacts (`artefacts.json`): copies of documents of the
+// The pinned artefacts (`artefacts.json`): copies of documents of the
 // Dialogue, or files imported from elsewhere. An artefact is untrusted content: it only ever runs enclosed.
 
 use std::fs;
@@ -8,23 +8,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
+use crate::design::with_logo;
 use crate::documents;
 use crate::js::string;
 use crate::office;
 use crate::regex_once::optional_regex;
 
 const ITEMS: &str = "artefacts.json";
-const CHARTER: &str = "charte.json";
 const MAX_SOURCE: usize = 400_000;
 const MAX_ITEMS: usize = 60;
-const MAX_COLORS: usize = 8;
-const CHARTER_FIELDS: [(&str, &str, usize); 4] = [
-    ("titleFont", "Police des titres", 100),
-    ("textFont", "Police du texte", 100),
-    ("tone", "Ton des textes", 500),
-    ("notes", "Logo et remarques", 2000),
-];
-
 const LINK: &str = "Nemos ne peut pas lire ce lien (il faut ton compte) : ouvre l'artefact dans Claude, télécharge-le ou copie son code, puis importe le fichier ou colle le code ici.";
 const REACT: &str = "Nemos ne sait pas afficher un artefact React (.jsx) : demande à Claude « la même chose en une seule page HTML », puis importe ce fichier.";
 const KIND: &str = "Nemos importe des fichiers .html, .svg ou .md.";
@@ -84,14 +76,15 @@ pub fn list(data_dir: &Path) -> Value {
 pub fn read(data_dir: &Path, id: &str) -> Option<Value> {
     let a = find(data_dir, id)?;
     let (kind, source) = (string(a.get("kind")), string(a.get("source")));
-    let run = (kind == "html").then(|| run_page(&source));
+    let shown = with_logo(data_dir, &kind, &source);
+    let run = (kind == "html").then(|| run_page(&shown));
     Some(json!({
         "id": a.get("id"),
         "name": a.get("name"),
         "kind": kind,
         "app": a.get("app"),
         "source": source,
-        "preview": office::preview(&kind, &source),
+        "preview": office::preview(&kind, &shown),
         "run": run,
     }))
 }
@@ -100,7 +93,8 @@ pub fn read(data_dir: &Path, id: &str) -> Option<Value> {
 pub fn file(data_dir: &Path, id: &str) -> Option<(String, Vec<u8>)> {
     let a = find(data_dir, id)?;
     let kind = string(a.get("kind"));
-    let bytes = office::build(&kind, &string(a.get("source"))).ok()?;
+    let source = with_logo(data_dir, &kind, &string(a.get("source")));
+    let bytes = office::build(&kind, &source).ok()?;
     Some((format!("{}.{kind}", string(a.get("name"))), bytes))
 }
 
@@ -258,78 +252,6 @@ pub fn run_page(source: &str) -> String {
     format!("<!doctype html>\n<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"{RUN_POLICY}\">\n<style>html,body{{margin:0;height:100%}}iframe{{border:0;width:100%;height:100%;display:block;background:#fff}}</style>\n<iframe sandbox=\"allow-scripts\" srcdoc=\"{inner}\"></iframe>\n")
 }
 
-// ---------- the design charter ----------
-
-fn hex_color(c: &str) -> bool {
-    c.strip_prefix('#')
-        .is_some_and(|h| h.len() == 6 && h.chars().all(|x| x.is_ascii_hexdigit()))
-}
-
-fn clean_charter(raw: &Value) -> Value {
-    let colors: Vec<String> = raw
-        .get("colors")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .filter(|c| hex_color(c))
-        .take(MAX_COLORS)
-        .map(str::to_lowercase)
-        .collect();
-    let mut out = json!({ "colors": colors });
-    for (key, _, max) in CHARTER_FIELDS {
-        let text: String = string(raw.get(key)).trim().chars().take(max).collect();
-        out[key] = json!(text);
-    }
-    out
-}
-
-pub fn charter(data_dir: &Path) -> Value {
-    let raw = fs::read_to_string(data_dir.join(CHARTER))
-        .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .unwrap_or(Value::Null);
-    clean_charter(&raw)
-}
-
-pub fn save_charter(data_dir: &Path, raw: &Value) -> Result<Value, String> {
-    let clean = clean_charter(raw);
-    let text = serde_json::to_string_pretty(&clean).unwrap_or_default();
-    fs::write(data_dir.join(CHARTER), text).map_err(|_| NOT_SAVED.to_owned())?;
-    Ok(clean)
-}
-
-/// Added to the orders when the Dialogue may make documents; empty without a charter.
-pub fn charter_orders(data_dir: &Path) -> String {
-    let c = charter(data_dir);
-    let mut lines = Vec::new();
-    let colors: Vec<&str> = c["colors"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .collect();
-    if !colors.is_empty() {
-        lines.push(format!(
-            "Couleurs (la première est la principale) : {}",
-            colors.join(", ")
-        ));
-    }
-    for (key, label, _) in CHARTER_FIELDS {
-        let text = string(c.get(key));
-        if !text.is_empty() {
-            lines.push(format!("{label} : {text}"));
-        }
-    }
-    if lines.is_empty() {
-        return String::new();
-    }
-    format!(
-        "\n\nCHARTE GRAPHIQUE de l'utilisateur, à suivre dans les documents et les maquettes que tu fabriques, sauf demande contraire (les polices doivent déjà être sur l'ordinateur, avec une police de secours) :\n{}",
-        lines.join("\n")
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -387,22 +309,5 @@ mod tests {
         // nothing of the artefact leaves the attribute it sits in
         assert_eq!(page.matches("</iframe>").count(), 2);
         assert!(page.contains("title=&quot;a&amp;b&quot;>&quot;></iframe>"));
-    }
-
-    #[test]
-    fn keeps_the_charter_short_and_clean() {
-        let dir = tempfile::tempdir().unwrap();
-        let d = dir.path();
-        assert_eq!(charter_orders(d), "");
-        let saved = save_charter(
-            d,
-            &json!({ "colors": ["#AA00ff", "red", "#12"], "tone": "  simple  ", "x": 1 }),
-        )
-        .unwrap();
-        assert_eq!(saved["colors"], json!(["#aa00ff"]));
-        assert_eq!(saved["tone"], "simple");
-        assert!(saved.get("x").is_none());
-        let orders = charter_orders(d);
-        assert!(orders.contains("#aa00ff") && orders.contains("Ton des textes : simple"));
     }
 }
