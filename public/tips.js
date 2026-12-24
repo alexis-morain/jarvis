@@ -132,6 +132,7 @@
     { id: "meeting-consent", text: "Quand tu enregistres une réunion, « Copier le message » te donne une phrase à coller dans le chat de la visio pour prévenir les participants. Le texte se change dans les réglages de l'app Réunions." },
     { id: "dialogue-files", text: "Dialogue : demande un document Word, un tableur ou une présentation, il s'ouvre à droite et tu peux le faire modifier." },
     { id: "live-mockup", studio: "maquettes", text: "Dialogue : demande la maquette d'un écran ou d'un petit outil, elle s'affiche sous la réponse et tu peux cliquer dedans." },
+    { id: "compare-models", text: "Dialogue : sous la dernière réponse, « Comparer avec… » pose la même question à un autre modèle et montre les deux réponses côte à côte. Garde celle que tu préfères." },
     { id: "plan-mode", text: "Dialogue : le bouton « Plan » près du champ fait proposer les étapes sans rien faire ; « Passer à l'action » lance le plan, coché au fur et à mesure." },
     { id: "meeting-cites", text: "Quand Nemos cite une réunion avec une heure, comme [Point budget, 12:34], clique dessus : la note s'ouvre à ce moment de la transcription." },
   ];
