@@ -13,6 +13,7 @@ Nemos runs on your computer, with no account, no server of its own and no teleme
 | Conversations, memories, profile, calendar | Readable files | To the AI you chose, with your questions; nothing with a local AI (Ollama, LM Studio…) |
 | Screen, window, attached files | Not kept | To the AI you chose, only when you ask |
 | API keys and passwords | `MES_CLES.txt`, **not encrypted** | To the service concerned only; never in the page nor in the logs |
+| Report (the flag at the top of the apps) | Nothing more | Only when you send it: your message, the version, your email if you give it, and the conversation shown in the form unless you remove it. It all reaches the Nemos team by email |
 | `.zip` backup | Where you save it, **not encrypted**; keys and accesses inside only if you tick the box | Nowhere |
 
 With a free Gemini key, Google may use what it receives to improve its products. Use by use: [privacy policy](https://nemos-suite.com/confidentialite.html).

@@ -1156,6 +1156,9 @@ function copyParts(kind) {
   if (kind === "all" && md) md = `# ${window.NoteExport.mdText(n.title || "Sans titre")}\n\n` + md;
   return md;
 }
+// The open note as plain text, for a report (#755).
+window.openNoteText = () => (openNote ? window.NoteExport.plainText(copyParts("all")) : "");
+window.openNoteModels = () => (openNote ? [openNote.transcribedBy && window.AiSetup.optionText(openNote.transcribedBy), ...(openNote.engines || []), ...(openNote.engineHosts || [])].filter(Boolean) : []);
 async function copyNote(kind) {
   if (!openNote) return;
   const md = copyParts(kind);
