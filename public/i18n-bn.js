@@ -3165,6 +3165,10 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "অন্য অ্যাপের প্রতিটি পড়া হোম পেজের কার্যকলাপ উইন্ডোতে দেখা যায়, বিষয়বস্তু ছাড়া।",
   "Copie impossible.": "কপি করা যায়নি।",
   "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "সেটিংস > কানেক্টর > অন্য AI-তে Nemos ব্যবহার করো: Claude, Cursor বা VS Code তোমার মিটিং পড়তে ও খুঁজতে পারে, Nemos বন্ধ থাকলেও।",
+  "Prêter aussi mes skills à ces apps": "এই অ্যাপগুলোকে আমার স্কিলও ধার দিন",
+  "Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.": "Claude Code, Codex বা Cursor Nemos-এ লেখা স্কিল পড়তে ও ব্যবহার করতে পারবে। আপনার স্মৃতি, প্রোফাইল বা কী নয়।",
+  "C'est noté : rouvre les autres IA pour qu'elles voient le changement.": "সংরক্ষিত: পরিবর্তনটি দেখতে অন্য AI অ্যাপগুলো আবার খুলুন।",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : coche « Prêter aussi mes skills » pour que Claude Code ou Cursor se servent des skills écrits dans Nemos.": "সেটিংস > কানেক্টর > অন্য AI-তে Nemos ব্যবহার: «আমার স্কিলও ধার দিন» টিক দিন, তাহলে Claude Code বা Cursor Nemos-এ লেখা স্কিল ব্যবহার করবে।",
 });
 
 Object.assign(I18N_PACKS.bn.strings, {

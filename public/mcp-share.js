@@ -51,6 +51,17 @@
     }
   });
 
+  $("mcp-skills-on").addEventListener("change", async (e) => {
+    msg("");
+    try {
+      await post("/api/mcp/skills", { enabled: e.target.checked });
+      msg("C'est noté : rouvre les autres IA pour qu'elles voient le changement.");
+    } catch (_) {
+      e.target.checked = !e.target.checked;
+      msg("Nemos ne peut pas enregistrer ce réglage.");
+    }
+  });
+
   $("mcp-http-renew").addEventListener("click", async () => {
     try {
       await post("/api/mcp/http/renew");
@@ -68,6 +79,7 @@
       $("mcp-share-cli").textContent = v.claudeCode;
       $("mcp-share-path").textContent = v.command;
       showHttp(v.http);
+      $("mcp-skills-on").checked = v.skills;
     } catch (_) {
       msg("Impossible de joindre le moteur de Nemos.");
     }

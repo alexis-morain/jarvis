@@ -3165,6 +3165,10 @@ Object.assign(I18N_PACKS.es.strings, {
   "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Cada lectura hecha por otra app aparece en la ventana Actividad de la página de inicio, sin su contenido.",
   "Copie impossible.": "No se pudo copiar.",
   "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Ajustes > Conectores > Usar Nemos en otras IA: Claude, Cursor o VS Code pueden leer y buscar en tus reuniones, incluso con Nemos cerrado.",
+  "Prêter aussi mes skills à ces apps": "Prestar también mis skills a estas apps",
+  "Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.": "Claude Code, Codex o Cursor podrán leer las skills escritas en Nemos y usarlas. Ni tu memoria, ni tu perfil, ni tus claves.",
+  "C'est noté : rouvre les autres IA pour qu'elles voient le changement.": "Guardado: vuelve a abrir las otras IA para que vean el cambio.",
+  "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : coche « Prêter aussi mes skills » pour que Claude Code ou Cursor se servent des skills écrits dans Nemos.": "Ajustes > Conectores > Usar Nemos en otras IA: marca «Prestar también mis skills» para que Claude Code o Cursor usen las skills escritas en Nemos.",
 });
 
 Object.assign(I18N_PACKS.es.strings, {

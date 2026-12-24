@@ -2452,6 +2452,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Chaque lecture faite par une autre app apparaît dans la fenêtre Activité de l'accueil, sans son contenu.": "Each read by another app shows in the Activity window of the home page, without its content.",
     "Copie impossible.": "Copy failed.",
     "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : Claude, Cursor ou VS Code peuvent lire et chercher tes réunions, même quand Nemos est fermé.": "Settings > Connectors > Use Nemos in other AI apps: Claude, Cursor or VS Code can read and search your meetings, even when Nemos is closed.",
+    "Prêter aussi mes skills à ces apps": "Also lend my skills to these apps",
+    "Claude Code, Codex ou Cursor pourront lire les skills écrits dans Nemos et s'en servir. Ni ta mémoire, ni ton profil, ni tes clés.": "Claude Code, Codex or Cursor will be able to read the skills written in Nemos and use them. Not your memory, your profile or your keys.",
+    "C'est noté : rouvre les autres IA pour qu'elles voient le changement.": "Saved: reopen the other AIs so they see the change.",
+    "Réglages > Connecteurs > Utiliser Nemos dans d'autres IA : coche « Prêter aussi mes skills » pour que Claude Code ou Cursor se servent des skills écrits dans Nemos.": "Settings > Connectors > Use Nemos in other AIs: tick “Also lend my skills” so Claude Code or Cursor can use the skills written in Nemos.",
     "Sur macOS, ouvre Nemos une fois depuis le Finder avant de le brancher à une autre IA : sinon, au premier lancement par cette app, macOS vérifie le téléchargement et l'arrête au bout de quelques secondes.": "On macOS, open Nemos once from the Finder before connecting it to another AI app: otherwise, the first time that app starts it, macOS checks the download and stops it after a few seconds.",
     // the HTTP transport of that MCP server (mcp-share.js, #640)
     "Par HTTP (option)": "Over HTTP (optional)",
