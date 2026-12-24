@@ -782,6 +782,30 @@ pub fn click(el: &El) -> Option<Result<(), String>> {
     Some(done(set(el, n, CFBoolean::true_value().as_CFTypeRef())))
 }
 
+/// The text selected in a field, or in the web page (Chrome and Safari only give it by its markers).
+pub fn selection(el: &El) -> Option<String> {
+    let own = text_of(el, "AXSelectedText");
+    if !own.trim().is_empty() {
+        return Some(own);
+    }
+    let range = get(el, "AXSelectedTextMarkerRange")?;
+    let mut out: CFTypeRef = null_mut::<c_void>();
+    let name = CFString::from_static_string("AXStringForTextMarkerRange");
+    let e = unsafe {
+        AXUIElementCopyParameterizedAttributeValue(
+            el.as_CFTypeRef(),
+            name.as_concrete_TypeRef(),
+            range.as_CFTypeRef(),
+            &mut out,
+        )
+    };
+    if e != 0 || out.is_null() {
+        return None;
+    }
+    let v: CFType = unsafe { TCFType::wrap_under_create_rule(out) };
+    v.downcast::<CFString>().map(|s| s.to_string())
+}
+
 /// The system knows no text cursor: it comes from the app's controls.
 pub fn caret(_h: Win) -> Option<RECT> {
     None

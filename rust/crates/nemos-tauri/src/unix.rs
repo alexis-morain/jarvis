@@ -259,6 +259,15 @@ impl Ui {
         Ok(out)
     }
 
+    /// The text selected where the user is.
+    pub fn selection(&self) -> Option<String> {
+        let el = win::focused().into_iter().next()?;
+        if self.is_password(&el) {
+            return None;
+        }
+        win::selection(&el).filter(|t| !t.trim().is_empty())
+    }
+
     pub fn caret(&self, h: Win) -> Option<RECT> {
         win::caret_in(h)
     }
