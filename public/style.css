@@ -803,6 +803,11 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .copy-menu { position: relative; margin-left: auto; margin-right: var(--espace-8); }
 .copy-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-10);
   box-shadow: 0 14px 40px rgba(31, 24, 53, 0.14); padding: var(--espace-6); min-width: 240px; display: flex; flex-direction: column; }
+.chip-menu { position: relative; display: inline-flex; min-width: 0; }
+.ai-pop { right: auto; inset-inline-start: 0; max-width: min(340px, 90vw); }
+.ai-pop p { margin: var(--espace-6) var(--espace-12); }
+button.ai-chip { cursor: pointer; font-family: inherit; }
+button.ai-chip:hover { border-color: var(--accent); }
 .copy-pop[hidden] { display: none; }
 .copy-pop button { text-align: left; border: none; background: none; font: inherit; font-size: var(--taille-14); padding: 9px var(--espace-12); border-radius: 9px; cursor: pointer; color: var(--ink); }
 .copy-pop button:hover:not(:disabled) { background: var(--lav); color: var(--texte-accent-sombre); }
@@ -1414,6 +1419,7 @@ ol.steps a { color: var(--texte-accent); }
 [dir="rtl"] .notion-menu { margin-right: 0; margin-left: var(--espace-8); }
 [dir="rtl"] .note-actions .note-saved { margin-right: 0; margin-left: var(--espace-6); }
 [dir="rtl"] .copy-pop, [dir="rtl"] .notion-pop, [dir="rtl"] .del-pop { right: auto; left: 0; }
+[dir="rtl"] .ai-pop { right: 0; left: auto; }
 [dir="rtl"] .note-item.event { border-left: 1px solid var(--line); border-right: 3px solid var(--accent); }
 [dir="rtl"] .note-item.event.live { border-right-color: var(--accent-2); }
 [dir="rtl"] .home-row.live::before { left: auto; right: 0; border-radius: 3px 0 0 3px; }

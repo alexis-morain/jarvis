@@ -549,6 +549,15 @@ pub fn pinned_first(list: Vec<Value>, item: Option<&Value>) -> Vec<Value> {
     out
 }
 
+/// The list with the model chosen for one meeting first (#758). A model that left the list since is ignored.
+pub fn chosen_first(mut list: Vec<Value>, chosen: Option<&Value>) -> Vec<Value> {
+    if let Some(at) = chosen.and_then(|c| list.iter().position(|i| same_item(i, c))) {
+        let item = list.remove(at);
+        list.insert(0, item);
+    }
+    list
+}
+
 /// The old dictation list, as saved or as an older Nemos would have made it.
 fn old_dictation(settings: &Value) -> Vec<Value> {
     match settings.get("chains").and_then(|c| c.get("dictation")) {
@@ -1886,5 +1895,20 @@ mod old_tests {
         let lists = json!({ "chat": [one.clone(), two.clone()] });
         assert_eq!(without_account(&lists, "gemini", 2)["chat"], json!([one]));
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_model_of_a_meeting_goes_first() {
+        let item = |p: &str, m: &str| json!({ "provider": p, "model": m });
+        let list = vec![item("gemini", "a"), item("groq", "b"), item("mistral", "c")];
+        let first = chosen_first(list.clone(), Some(&item("mistral", "c")));
+        assert_eq!(
+            first,
+            vec![item("mistral", "c"), item("gemini", "a"), item("groq", "b")]
+        );
+        // removed from the settings since, or nothing chosen: the list as it is
+        assert_eq!(chosen_first(list.clone(), Some(&item("openai", "d"))), list);
+        assert_eq!(chosen_first(list.clone(), Some(&Value::Null)), list);
+        assert_eq!(chosen_first(list.clone(), None), list);
     }
 }
