@@ -3646,6 +3646,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "উদাহরণ: « Nemos, কাল আবহাওয়া কেমন থাকবে? »। তখন মাইক সবসময় চালু থাকে, আর উইন্ডোর ভয়েস রিকগনিশন, একটি অনলাইন সেবা, « Nemos » শব্দটি ধরতে শব্দ পায়। মিটিং রেকর্ডের সময় শোনা থেমে থাকে।",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "সেটিংস > অ্যাপ সেটিংস: মিটিং থেকে ডিক্টেশন পর্যন্ত প্রতিটি অ্যাপের নির্দেশ, সেটিংস ও অনুপ্রেরণা।",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "সেটিংস > অ্যাপ সেটিংস > মিটিং: কথা বলার সময় লেখা দেখতে « আমার মিটিং-এর জন্য লাইভ » চালু করো।",
+  "Whisper, installé sur ton ordinateur, sert aussi au Live : le texte s'affiche pendant que tu parles, sans internet et sans clé.": "তোমার কম্পিউটারে ইনস্টল করা Whisper লাইভেও কাজ করে: কথা বলার সময় লেখা দেখা যায়, ইন্টারনেট ও কী ছাড়াই।",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "সেটিংস > অ্যাপ সেটিংস: Nemos-এর নির্দেশ আছে সংলাপে, ডিক্টেশন পরিষ্কারের নির্দেশ ডিক্টেশনে; « ডিফল্ট লেখায় ফিরুন » মূলটি ফিরিয়ে আনে।",
   "Voir les skills": "স্কিল দেখুন",
 });

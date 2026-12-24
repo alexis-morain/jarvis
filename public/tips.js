@@ -100,6 +100,7 @@
     { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Nemos est à jour, et affiche la version installée." },
     { id: "live-transcript", text: "Dans une réunion, le bouton « Afficher le texte en direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Nemos revient tout seul aux morceaux de 15 à 30 secondes." },
     { id: "live-stream", text: "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent." },
+    { id: "live-whisper", text: "Whisper, installé sur ton ordinateur, sert aussi au Live : le texte s'affiche pendant que tu parles, sans internet et sans clé." },
     { id: "dictionary-bar", text: "Le bouton Dictionnaire (le livre, en bas de la barre de droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Nemos écrit l'URL enregistrée." },
     { id: "whats-new", text: "Après une mise à jour, Nemos te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
     { id: "ai-paid-whisper", text: "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },

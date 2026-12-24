@@ -3646,6 +3646,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "مثال: «Nemos، كيف سيكون الطقس غدًا؟». يبقى الميكروفون مفتوحًا دائمًا، ويستقبل التعرف على الكلام في النافذة، وهو خدمة عبر الإنترنت، الصوت لالتقاط كلمة «Nemos». يتوقف الاستماع مؤقتًا أثناء تسجيل اجتماع.",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "الإعدادات > إعدادات التطبيقات: تعليمات كل تطبيق وإعداداته، من الاجتماع إلى الإملاء، وما ألهمه.",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "الإعدادات > إعدادات التطبيقات > الاجتماع: فعّل «البث المباشر لاجتماعاتي» لترى النص أثناء حديث الناس.",
+  "Whisper, installé sur ton ordinateur, sert aussi au Live : le texte s'affiche pendant que tu parles, sans internet et sans clé.": "يعمل Whisper المثبّت على حاسوبك مع البث المباشر أيضًا: يظهر النص أثناء كلامك، دون إنترنت ودون مفتاح.",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > إعدادات التطبيقات: تعليمات Nemos في الحوار، وتعليمات تنقيح الإملاء في الإملاء؛ «العودة إلى النص الافتراضي» تعيد الأصل.",
   "Voir les skills": "عرض المهارات",
 });

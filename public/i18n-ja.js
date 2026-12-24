@@ -3646,6 +3646,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "例：「Nemos、明日の天気は？」。マイクは常にオンになり、ウィンドウの音声認識（オンラインサービス）が音声を受け取って「Nemos」という言葉を検出します。会議の録音中は聞き取りを一時停止します。",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "設定 > アプリの設定：会議から音声入力まで、各アプリの指示文と設定、そして着想元。",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "設定 > アプリの設定 > 会議：「会議でライブを使う」をオンにすると、発言中に文字が表示されます。",
+  "Whisper, installé sur ton ordinateur, sert aussi au Live : le texte s'affiche pendant que tu parles, sans internet et sans clé.": "パソコンにインストールした Whisper はライブでも使えます。話している間に文字が表示され、インターネットもキーも不要です。",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "設定 > アプリの設定：Nemosの指示文は「対話」、音声入力の整形の指示文は「音声入力」にあります。「デフォルトの文章に戻す」で元に戻せます。",
   "Voir les skills": "スキルを見る",
 });

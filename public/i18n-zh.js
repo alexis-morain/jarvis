@@ -3646,6 +3646,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Exemple : « Nemos, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de la fenêtre, un service en ligne, reçoit le son pour repérer le mot « Nemos ». L'écoute se met en pause pendant l'enregistrement d'une réunion.": "示例：“Nemos，明天天气怎么样？”。麦克风会一直开启，窗口的语音识别（在线服务）会接收声音以识别“Nemos”一词。录制会议时监听会暂停。",
   "Réglages > Réglages d'app : la consigne et les réglages de chaque app, de Réunion à Dictée, et ce qui l'a inspirée.": "设置 > 应用设置：从会议到听写，每个应用的指令、设置和灵感来源。",
   "Réglages > Réglages d'app > Réunion : active « Live pour mes réunions » pour voir le texte s'afficher pendant que les gens parlent.": "设置 > 应用设置 > 会议：开启“会议实时转写”，说话时即可看到文字。",
+  "Whisper, installé sur ton ordinateur, sert aussi au Live : le texte s'affiche pendant que tu parles, sans internet et sans clé.": "安装在你电脑上的 Whisper 也可用于实时转写：说话时文字随即显示，无需联网，也无需密钥。",
   "Réglages > Réglages d'app : la consigne de Nemos est dans Dialogue, celle de nettoyage de la dictée dans Dictée ; « Revenir au texte par défaut » remet l'original.": "设置 > 应用设置：Nemos 的指令在“对话”中，听写清理指令在“听写”中；“恢复默认文本”可还原原文。",
   "Voir les skills": "查看技能",
 });
