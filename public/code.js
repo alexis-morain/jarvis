@@ -66,7 +66,7 @@
     $("code-start").hidden = !!chosen;
     $("code-detail").hidden = !chosen;
     if (chosen) renderHead(); else renderStart();
-    if (!chosen) window.CodeSide.update(null);
+    if (!chosen) { window.CodeSide.update(null); window.CodeChat.update(null); }
     refreshGithubButton();
   }
 
@@ -375,6 +375,7 @@
     $("code-interrupt").hidden = !s.live || !["running", "open"].includes(s.state);
     $("code-stop").disabled = !s.live;
     window.CodeSide.update(s);
+    window.CodeChat.update(s);
   }
   // The harness starts again if it was stopped: it resumes the session by its own id.
   async function openSession(id) {
@@ -397,8 +398,10 @@
     }
     watch();
     attach(id);
-    term.focus();
+    focusSession();
   }
+  // the conversation's field when it is shown, else the terminal
+  function focusSession() { const field = window.CodeChat.field(); if (field) field.focus(); else term.focus(); }
   function noTerminal() {
     ended("stopped");
     $("code-resume").hidden = true;
@@ -437,7 +440,10 @@
     if (!state.terminal) $("code-resume").hidden = true;
     flash("code-state", d.failed || T("Terminal lancé : la suite se passe dans ta fenêtre de terminal."));
   }
-  const type = (text) => { if (term && stream) { term.paste(text); term.focus(); } };
+  const type = (text) => {
+    if (window.CodeChat.field()) { window.CodeChat.insert(text); return; }
+    if (term && stream) { term.paste(text); term.focus(); }
+  };
   async function attachFile() {
     const id = chosen, d = await api("POST", "/api/code/pick-file", { id });
     if (d.failed) { flash("code-state", d.failed); return; }
@@ -449,7 +455,7 @@
   function dictate() {
     if (!window.toggleDictation || !term) return;
     const on = !window.isDictating();
-    window.toggleDictation(term.textarea);
+    window.toggleDictation(window.CodeChat.field() || term.textarea);
     clearInterval(dictating);
     dictating = 0;
     const show = (v) => { $("code-dictate").setAttribute("aria-pressed", String(v)); $("code-dictate").textContent = T(v ? "Arrêter la dictée" : "Dicter"); };
@@ -579,10 +585,10 @@
   window.openCodeSettings = openSettings;
   // coming back to the view shows the same session again; a stopped one is not started by that
   window.CodeView = {
-    type, current: () => chosen, open: openSession,
+    type, current: () => chosen, open: openSession, focus: () => { if (term) term.focus(); },
     // from an agent: it is chosen, and so is the folder of its project
     start: (id, dir) => { if (dir) folder = dir; if (agent && id) agent.set(id); openStart(); },
-    refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); term.focus(); } },
+    refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); focusSession(); window.CodeChat.refresh(); } },
   };
 
   // the harnesses' "installé" state can change while Nemos runs: a fresh read each time the view shows

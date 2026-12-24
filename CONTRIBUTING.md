@@ -86,6 +86,8 @@ flowchart LR
 | [mcp_server.rs](rust/crates/nemos-core/src/mcp_server.rs) | Nemos as an MCP server for other AI apps, read only, over stdio (`--mcp`) |
 | [connectors.rs](rust/crates/nemos-core/src/connectors.rs), [connector.rs](rust/crates/nemos-core/src/connector.rs), [mailer.rs](rust/crates/nemos-core/src/mailer.rs) | Connectors (e-mail, Notion, Slack, webhook…), Notion REST, SMTP |
 | [app_code.rs](rust/crates/nemos-core/src/app_code.rs), [code_sessions.rs](rust/crates/nemos-core/src/code_sessions.rs), [code_terminal.rs](rust/crates/nemos-core/src/code_terminal.rs) | The App Code (#344, #549): the harnesses, their signals, and one pseudo-terminal per session opened with `portable-pty` (no helper to build) |
+| [code_chat.rs](rust/crates/nemos-core/src/code_chat.rs) | The "Conversation" view of a Code session: reads the Claude Code or Codex session file, types what is sent into the terminal (refused while a menu waits there), lists the `/` commands |
+| [code_timeline.rs](rust/crates/nemos-core/src/code_timeline.rs) | The issues timeline: open issues and their blockers from GitHub (read only), the user's arrangement in `frise-issues.json` |
 | [ai_settings.rs](rust/crates/nemos-core/src/ai_settings.rs) | Settings > AI: the screen, the apps, the engines, the model states |
 | [machine.rs](rust/crates/nemos-core/src/machine.rs), [disk_usage.rs](rust/crates/nemos-core/src/disk_usage.rs), [ollama.rs](rust/crates/nemos-core/src/ollama.rs), [updater.rs](rust/crates/nemos-core/src/updater.rs), [mac_update.rs](rust/crates/nemos-core/src/mac_update.rs) | The setup screens, the disk usage, the local models, the update check, the Mac's one-click update |
 | [assistant.rs](rust/crates/nemos-core/src/assistant.rs), [window_context.rs](rust/crates/nemos-core/src/window_context.rs) | The Assistant (#251): the captured window, the drafts, the full-screen capture |
@@ -125,6 +127,7 @@ The installed app keeps everything in `%APPDATA%\Nemos` (Windows), `~/Library/Ap
 | `navigateur-pilote/` | The driven browser's own Chrome profile, separate from Nemos's window and from the user's Chrome |
 | `sauvegardes/` | State kept before each restoration (`avant-restauration-<date>.zip`, the last 3, keys included) (`backup.js`) |
 | `instructions-anciennes/` | The version before each save or deletion of an instruction file or memory entry from the Code app, the last 100 (`code_side.rs`); not part of the backup |
+| `frise-issues.json` | The issues timeline of each repository: card positions and the blockers added by hand (issue numbers only) |
 
 These names are in French because existing installs rely on them.
 The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.
