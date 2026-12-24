@@ -6,14 +6,32 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // names and content
   const btn = (cls, text, act) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", act); return b; };
-  const workarea = document.querySelector(".workarea");
-  if (!workarea) return;
+  const workarea = document.querySelector(".workarea"), main = document.querySelector(".workmain");
+  if (!workarea || !main) return;
 
-  const COLLAPSED = "nemos.docsBar", WIDTH = "nemos.docsWidth";
+  const COLLAPSED = "nemos.docsBar", SHARE = "nemos.docsShare";
+  const MIN_CHAT = 360, MIN_FILE = 320, BAR = 200;
   const NARROW = matchMedia("(max-width: 1000px)");
   const root = el("aside", "docs-panel");
   root.id = "docs-panel"; root.hidden = true; root.setAttribute("aria-label", T("Documents"));
   workarea.appendChild(root);
+
+  // ---- the room there really is (#754): the window less the panels on each side, never the window itself ----
+  function room() {
+    const s = getComputedStyle(workarea), plan = $("plan-panel");
+    return workarea.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - (plan ? plan.offsetWidth : 0);
+  }
+  const solo = () => room() < MIN_CHAT + MIN_FILE;   // no room for both: the file alone, or the conversation alone
+  // The width is kept as a share of the room, so one chosen in a large window still fits a small one.
+  function fit() {
+    main.classList.toggle("wide", main.clientWidth >= 760);   // two columns in the conversation (style.css)
+    const all = room();
+    if (root.hidden || all <= 0) return;
+    if (!shown) { root.classList.toggle("dp-over", !collapsed() && all < MIN_CHAT + BAR); return; }
+    root.classList.toggle("dp-solo", solo());
+    const share = Number(localStorage.getItem(SHARE)) || Math.min(0.5, 520 / all);
+    root.style.width = solo() ? "" : Math.round(Math.max(MIN_FILE, Math.min(share * all, all - MIN_CHAT))) + "px";
+  }
 
   let session = "", data = { docs: [], imports: [] }, services = [], shown = null, wanted = 0;
   const collapsed = () => (localStorage.getItem(COLLAPSED) === null ? NARROW.matches : localStorage.getItem(COLLAPSED) === "1");
@@ -168,14 +186,23 @@
       e.preventDefault();
       grip.setPointerCapture(e.pointerId);
       root.classList.add("dp-resizing");   // the frame would swallow the pointer
-      const move = (ev) => {
-        const w = Math.round(Math.max(320, Math.min(workarea.getBoundingClientRect().right - ev.clientX, window.innerWidth - 360)));
-        root.style.width = w + "px";
-        localStorage.setItem(WIDTH, String(w));
+      const all = room(), side = root.getBoundingClientRect(), rtl = document.documentElement.dir === "rtl";
+      let x = e.clientX, w = 0, frame = 0;
+      const draw = () => {   // once per image: the mock-up is laid out again at every width
+        frame = 0;
+        w = Math.max(MIN_FILE, Math.min(rtl ? x - side.left : side.right - x, all - MIN_CHAT));
+        root.style.width = Math.round(w) + "px";
       };
-      const up = () => { grip.removeEventListener("pointermove", move); root.classList.remove("dp-resizing"); };
+      const move = (ev) => { x = ev.clientX; if (!frame) frame = requestAnimationFrame(draw); };
+      const up = () => {
+        grip.removeEventListener("pointermove", move);
+        if (frame) { cancelAnimationFrame(frame); draw(); }
+        root.classList.remove("dp-resizing");
+        if (w) localStorage.setItem(SHARE, String(w / all));
+        fit();
+      };
       grip.addEventListener("pointermove", move);
-      grip.addEventListener("pointerup", up, { once: true });
+      grip.addEventListener("lostpointercapture", up, { once: true });   // released, or taken away by the system
     });
     return grip;
   }
@@ -194,10 +221,11 @@
     const f = shown;
     root.hidden = false;
     root.className = "docs-panel dp-open";
-    root.style.width = (Number(localStorage.getItem(WIDTH)) || 520) + "px";
     const head = el("div", "dp-head"), tools = el("div", "dp-tools"), msg = el("p", "dp-msg");
     msg.setAttribute("role", "status");
-    const close = btn("dp-toggle", "×", () => { shown = null; render(); load(); });
+    const leave = () => { shown = null; render(); load(); };
+    const back = btn("link-btn dp-back", "‹ " + T("Conversation"), leave);   // shown when the file is alone (style.css)
+    const close = btn("dp-toggle", "×", leave);
     close.title = T("Fermer"); close.setAttribute("aria-label", close.title);
     head.append(own("strong", "dp-name", f.name), close);
     const act = async (action, body) => { const r = await post(action, body); msg.textContent = r.error ? T(r.error) : ""; return !r.error; };
@@ -213,9 +241,12 @@
     if (f.versions) tools.appendChild(btn("btn-ghost small", T("Annuler la dernière modification"), async () => { if (await act("undo", target)) { openFile(f.name, false); redraw(f.name); } }));
     const box = el("div", "dp-body");
     preview(box, f);
-    root.replaceChildren(resizer(), head, tools, msg, box);
+    root.replaceChildren(resizer(), back, head, tools, msg, box);
   }
-  const render = () => (shown ? view() : bar());
+  function render() {
+    if (shown) view(); else bar();
+    fit();
+  }
 
   // the one shown in the conversation follows
   function redraw(name) {
@@ -229,6 +260,7 @@
     if (turn !== wanted || asked !== session) return;
     shown = f ? { ...f, imported } : null;
     render();
+    if (root.classList.contains("dp-solo")) root.querySelector(".dp-back").focus();   // the conversation is hidden
     if (!f) load();
   }
 
@@ -250,10 +282,15 @@
     const written = reply.documents || [];
     // a mock-up is already in the conversation: the panel opens for the other files, or to follow the one it shows
     const beside = written.filter((n) => !/\.html$/i.test(n) || (shown && shown.name === n));
-    if (beside.length) openFile(beside[beside.length - 1], false);
+    // alone on the screen it would hide the answer: its button under the answer opens it
+    if (beside.length && (shown || !solo())) openFile(beside[beside.length - 1], false);
     if (window.TurnUI && written.length) window.TurnUI.follow($("log"));
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown && root.contains(document.activeElement)) { shown = null; render(); load(); } });
+
+  // the window, the left and right panels, the plan: all of them change one of the two
+  const seen = new ResizeObserver(() => { if (!root.classList.contains("dp-resizing")) fit(); });
+  seen.observe(workarea); seen.observe(main);
 
   window.DocsPanel = { open: (name) => openFile(name, false), refresh: load, preview, made, fill };
   setSession(window.DialogView && window.DialogView.current());

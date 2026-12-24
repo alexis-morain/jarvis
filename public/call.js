@@ -1,11 +1,11 @@
-// The small call window (call.html): « take notes » starts a note and its recording, then opens Nemos on it;
+// The small call window (call.html), for a call or a meeting of the calendar: « take notes » starts a note and its recording, then opens Nemos on it;
 // at the end of the call, « stop » ends the recording. The host closes the window (calls.rs, #642).
 (() => {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const q = new URLSearchParams(location.search);
   const end = q.get("kind") === "end";
-  const app = q.get("app") || "";
+  const app = q.get("app") || "", eventId = q.get("event") || "";   // the title of the meeting stands for the app
   const host = (action) => fetch("/api/bubble", {
     method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ action }),
   }).catch(() => {});
@@ -13,7 +13,7 @@
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}),
   })).json();
 
-  $("title").textContent = T(end ? "Appel terminé" : "Appel détecté");
+  $("title").textContent = T(end ? "Appel terminé" : eventId ? "Ta réunion commence" : "Appel détecté");
   $("app").textContent = app;
   $("yes").textContent = T(end ? "Arrêter l'enregistrement" : "Prendre des notes");
   $("no").textContent = T(end ? "Continuer" : "Pas maintenant");
@@ -27,7 +27,7 @@
     try {
       const a = await (await fetch("/api/agenda")).json();
       const now = Date.now();
-      ev = (a.events || []).find((e) => !e.allDay && Date.parse(e.start) - 10 * 60000 <= now && now < Date.parse(e.end)) || null;
+      ev = (a.events || []).find((e) => eventId && e.id === eventId) || (a.events || []).find((e) => !e.allDay && Date.parse(e.start) - 10 * 60000 <= now && now < Date.parse(e.end)) || null;
     } catch (_) {}
     if (ev) {
       try {
@@ -36,7 +36,7 @@
       } catch (_) {}
       return (await post("/api/meeting/new", { title: ev.title, eventId: ev.id, attendees: ev.attendees, eventStart: ev.start, eventEnd: ev.end, meetLink: ev.link || "" })).id;
     }
-    return (await post("/api/meeting/new", { title: T("Appel") + " " + app })).id;
+    return (await post("/api/meeting/new", { title: eventId ? app : T("Appel") + " " + app })).id;
   }
 
   $("yes").addEventListener("click", async () => {

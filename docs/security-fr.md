@@ -13,6 +13,7 @@ Nemos tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémétr
 | Conversations, souvenirs, profil, agenda | Fichiers lisibles | Vers l'IA choisie, avec tes questions ; rien avec une IA locale (Ollama, LM Studio…) |
 | Écran, fenêtre, fichiers joints | Pas gardés | Vers l'IA choisie, seulement quand tu le demandes |
 | Clés API et mots de passe | `MES_CLES.txt`, **non chiffré** | Vers le service concerné seulement ; jamais dans la page ni dans les journaux |
+| Signalement (drapeau en haut des apps) | Rien de plus | Seulement quand tu l'envoies : ton message, la version, ton e-mail si tu le donnes, et la conversation affichée dans le formulaire, sauf si tu la retires. Le tout arrive par e-mail à l'équipe de Nemos |
 | Sauvegarde `.zip` | Là où tu l'enregistres, **non chiffrée** ; clés et accès dedans seulement si tu coches la case | Nulle part |
 
 Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améliorer ses produits. Usage par usage : [politique de confidentialité](https://nemos-suite.com/confidentialite.html).
@@ -22,6 +23,7 @@ Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améli
 - Le serveur n'écoute que sur ton ordinateur (`127.0.0.1`) et refuse les demandes venant d'un autre site.
 - D'autres IA peuvent lire tes réunions (lecture seule) si tu les branches. Par défaut, elles lancent Nemos elles-mêmes, sans accès réseau. L'option HTTP (`http://127.0.0.1:47821/mcp`) est désactivée au départ ; activée, elle exige un jeton de 256 bits rangé dans `MES_CLES.txt`, refuse les pages web, et ce jeton ne donne accès à rien d'autre. Toute application qui l'a peut lire tes réunions : renouvelle-le dans Réglages > Connecteurs en cas de doute.
 - Les contenus extérieurs (page web, fenêtre, fichier, réunion, résultat MCP) sont donnés à l'IA comme des données, jamais comme des ordres. Après les avoir lus, Nemos redemande ton accord pour agir sur l'ordinateur.
+- Un service connecté agit selon le niveau choisi pour chaque outil dans Réglages > Connecteurs : toujours autoriser, demander sauf en accès complet, toujours demander, bloquer. Au départ, ce qui modifie quelque chose est demandé. « Toujours autoriser » vaut même après la lecture d'un contenu extérieur, aux risques de l'utilisateur.
 - Le contrôle de l'ordinateur est activé au départ, et chaque action attend ton accord. Il se limite aux dossiers et applications que tu autorises. Lire la fenêtre active, le presse-papiers ou un dossier autorisé ne demande rien : ce qui est lu part à l'IA que tu utilises. Pour tout couper : Réglages > Studios. Ce qu'il fait est noté dans `actions.log` et dans la fenêtre **Activité** (Réglages > Données et sauvegarde), sans le contenu des messages ni tes clés, pendant 90 jours.
 - Aucune dépendance npm. Le dépôt est surveillé par GitHub : clés publiées par erreur, dépendances, analyse du code.
 

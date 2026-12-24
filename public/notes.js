@@ -260,6 +260,7 @@ function showNote(note) {
   $("chip-date").lastElementChild.textContent = `${agendaDay(when)} · ${tFmt(when)}`;
   renderPeople(note);
   renderAiBadge(note);
+  if (!note.transcribedBy) loadSttList().then(() => { if (openNote === note) renderAiBadge(note); });
   renderRecBar();
   window.reportView();
   panelChanged();
@@ -283,14 +284,75 @@ function aiBadge(note) {
   el.textContent = b.label;
   return el;
 }
-function renderAiBadge(note) {
-  const b = window.AiSetup && window.AiSetup.noteBadge(note);
-  const chip = $("chip-ai");
-  chip.hidden = !b;
-  if (!b) return;
-  chip.className = "chip ai-chip z-" + b.zone;
-  chip.lastElementChild.textContent = b.label;
+// The model that transcribes this note (#758): the one that did the last chunk, or else the first one that will be
+// tried. The menu holds the list of the settings; a choice is for this meeting only.
+let sttList = [];
+const sameModel = (a, b) => !!a && !!b && ["provider", "model", "baseUrl"].every((k) => String(a[k] || "") === String(b[k] || "")) && (a.account || 1) === (b.account || 1);
+const chosenModel = (note) => sttList.find((e) => sameModel(e, note.transcriptionModel)) || sttList[0];
+async function loadSttList() {
+  try {
+    const r = await (await fetch("/api/ai", { signal: AbortSignal.timeout(10000) })).json();
+    sttList = ((r.chains || {}).transcription || []).filter((e) => e.ready !== false);
+  } catch (_) {}
 }
+function renderAiBadge(note) {
+  const chip = $("chip-ai"), S = window.AiSetup, b = S && S.noteBadge(note);
+  // a note transcribed before the model was kept only says where
+  const model = S && (note.transcribedBy || (b ? null : chosenModel(note)));
+  chip.hidden = !model && !b;
+  if (chip.hidden) return;
+  chip.className = "chip ai-chip z-" + (model ? S.placeOf(model).zone : b.zone);
+  chip.lastElementChild.textContent = model ? S.optionText(model) : tr(b.label);
+  chip.title = tr("Modèle qui transcrit cette réunion") + (b ? " (" + tr(b.label) + ")" : "");
+}
+(() => {
+  const chip = $("chip-ai"), pop = $("ai-pop");
+  const close = () => { pop.hidden = true; chip.setAttribute("aria-expanded", "false"); };
+  const line = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = tr(text); return p; };
+  function item(e, note) {
+    const b = document.createElement("button"), on = e === chosenModel(note);
+    b.type = "button"; b.dataset.noi18n = "";
+    b.textContent = (on ? "✓ " : "") + window.AiSetup.optionText(e);
+    if (on) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", async () => {
+      close(); chip.focus();
+      // the first of the list is what the settings already say
+      const { provider, model, baseUrl, account } = e, pick = e === sttList[0] ? null : { provider, model, baseUrl, account };
+      try {
+        const r = await (await fetch("/api/meeting/transcription-model", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ id: note.id, item: pick }), signal: AbortSignal.timeout(10000) })).json();
+        if (r.error) throw new Error(r.error);
+        note.transcriptionModel = r.item; note.transcriptionFallback = false;
+        $("note-saved").textContent = tr("La suite de cette réunion sera transcrite avec") + " " + window.AiSetup.optionText(e);
+      } catch (err) { $("note-saved").textContent = tr(err instanceof TypeError ? "Impossible de joindre le moteur de Nemos." : err.message); }
+    });
+    return b;
+  }
+  chip.addEventListener("click", async (ev) => {
+    ev.stopPropagation();
+    if (!pop.hidden) return close();
+    const note = openNote;
+    await loadSttList();
+    if (!note || note !== openNote) return;
+    const settings = document.createElement("button");
+    settings.type = "button"; settings.textContent = tr("Modifier la liste dans les réglages");
+    settings.addEventListener("click", () => { close(); window.openAppSettings("reunion"); });
+    pop.replaceChildren(
+      line("muted small", "Pour cette réunion seulement :"),
+      ...sttList.map((e) => item(e, note)),
+      ...(note.transcriptionFallback ? [line("warn small", "Le premier modèle n'a pas répondu : Nemos est passé au suivant.")] : []),
+      settings);
+    pop.hidden = false; chip.setAttribute("aria-expanded", "true");
+    (pop.querySelector("[aria-current]") || settings).focus();
+  });
+  document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target)) close(); });
+  pop.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); close(); chip.focus(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const all = [...pop.querySelectorAll("button")], at = all.indexOf(document.activeElement);
+    all[(at + (e.key === "ArrowDown" ? 1 : all.length - 1)) % all.length].focus();
+  });
+})();
 
 $("note-back").addEventListener("click", showHome);
 function fitTitle() { const t = $("note-title"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
@@ -855,6 +917,10 @@ window.onTranscript = (msg) => {
   if (Array.isArray(msg.missing)) openNote.missing = msg.missing;
   // A "pending only" message (chunk just queued) must not clear an error shown for an earlier chunk.
   if ("error" in msg) transcriptError = msg.error || "";
+  if (msg.transcribedBy) {
+    for (const k of ["transcribedBy", "transcriptionFallback", "engines", "engineHosts"]) if (k in msg) openNote[k] = msg[k];
+    renderAiBadge(openNote);
+  }
   renderTranscript(false);
   if (recState.active && recState.recording && recState.id === openNote.id && (openNote.transcript || []).length) openPanel();
   renderRecBar();
@@ -1156,6 +1222,9 @@ function copyParts(kind) {
   if (kind === "all" && md) md = `# ${window.NoteExport.mdText(n.title || "Sans titre")}\n\n` + md;
   return md;
 }
+// The open note as plain text, for a report (#755).
+window.openNoteText = () => (openNote ? window.NoteExport.plainText(copyParts("all")) : "");
+window.openNoteModels = () => (openNote ? [openNote.transcribedBy && window.AiSetup.optionText(openNote.transcribedBy), ...(openNote.engines || []), ...(openNote.engineHosts || [])].filter(Boolean) : []);
 async function copyNote(kind) {
   if (!openNote) return;
   const md = copyParts(kind);

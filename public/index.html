@@ -33,6 +33,7 @@
     <div class="top-actions">
       <!-- a new version is out: a discreet chip, before the scripts so app.js wires it up as soon as it loads (#100) -->
       <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span><span class="update-chip-label">Mises à jour</span></button>
+      <button type="button" id="report-btn" class="icon-btn" title="Signaler un résultat décevant" aria-label="Signaler un résultat décevant" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></button>
       <button id="settings-btn" class="icon-btn" title="Paramètres et état de l'ordinateur" aria-label="Paramètres et état de l'ordinateur" aria-controls="side-panel" aria-expanded="false">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
@@ -161,7 +162,7 @@
               <div class="note-chips">
                 <span id="chip-date" class="chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span></span></span>
                 <span id="chip-people" class="chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Moi</span></span>
-                <span id="chip-ai" class="chip ai-chip" title="Où l'audio de cette réunion a été transcrit" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span></span></span>
+                <span class="chip-menu"><button type="button" id="chip-ai" class="chip ai-chip" aria-haspopup="true" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span data-noi18n></span></button><div id="ai-pop" class="copy-pop ai-pop" hidden></div></span>
               </div>
             <div class="note-actions">
               <span id="note-saved" class="note-saved"></span>
@@ -720,6 +721,24 @@
   </div></div>
 
   <!-- App Code (#344): the harnesses of the Code card — name, launch command, and how it answers one question -->
+  <div id="report" class="modal" hidden>
+    <form id="report-form" class="modal-box report-box" role="dialog" aria-modal="true" aria-labelledby="report-title" autocomplete="off">
+      <button type="button" class="icon-btn modal-x" id="report-x" aria-label="Fermer">×</button>
+      <h2 id="report-title">Signaler un résultat décevant</h2>
+      <label for="report-message">Qu'est-ce qui ne va pas ?</label>
+      <textarea id="report-message" rows="3" maxlength="4000" placeholder="Une réponse, une action ou une transcription ratée…"></textarea>
+      <input id="report-email" type="email" maxlength="200" placeholder="Ton e-mail, si tu veux une réponse (facultatif)" aria-label="Ton e-mail, si tu veux une réponse (facultatif)" />
+      <label class="check-row"><input type="checkbox" id="report-join" checked /> <span>Joindre la conversation</span></label>
+      <div id="report-joined">
+        <textarea id="report-text" rows="9" maxlength="60000" spellcheck="false" aria-label="Ce qui sera envoyé" data-noi18n></textarea>
+        <p class="muted small">Voici ce qui part, par e-mail, à l'équipe de Nemos. Tu peux en effacer des passages, surtout si d'autres personnes y parlent. Les clés reconnues sont masquées.</p>
+        <p id="report-cut" class="warn small" hidden>La conversation est longue : seule la fin est jointe.</p>
+      </div>
+      <p id="report-status" class="small" role="status"></p>
+      <div class="modal-foot"><button type="submit" id="report-send" class="pill-btn primary">Envoyer</button></div>
+    </form>
+  </div>
+
   <div id="code-settings" class="modal" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="code-settings-title">
       <button type="button" class="icon-btn modal-x" id="code-settings-x" aria-label="Fermer">×</button>
@@ -1147,6 +1166,8 @@
 
       <h3>Appels</h3>
       <label class="check-row"><input type="checkbox" id="call-detect" checked /> <span>Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)</span></label>
+      <label class="check-row"><input type="checkbox" id="meeting-offer" checked /> <span>Proposer de prendre des notes quand une réunion de ton agenda commence</span></label>
+      <p class="muted small">Si ton agenda (Notion Calendar, par exemple) te prévient déjà, décoche cette case pour ne pas avoir deux notifications.</p>
 
       <h3>Assistant</h3>
       <label class="check-row"><input type="checkbox" id="mood-check" /> <span>La couleur de la sphère change selon l'humeur de la réponse (calme, content, curieux, désolé, alerte)</span></label>
@@ -1304,6 +1325,7 @@
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
   <script src="/feedback-ui.js"></script>
+  <script src="/report-ui.js"></script>
   <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
   <script src="/donate.js"></script>

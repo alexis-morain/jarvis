@@ -1368,11 +1368,19 @@ impl Agenda {
 
     /// Event starting within the minute (or started in the last 5 minutes).
     pub fn starting_now(&self) -> Option<Event> {
+        self.starting(|_| true)
+    }
+
+    /// The same for a meeting only: others are invited, or it has a video link (#757).
+    pub fn meeting_now(&self) -> Option<Event> {
+        self.starting(|e| !e.link.is_empty() || !e.attendees.is_empty())
+    }
+
+    fn starting(&self, keep: impl Fn(&Event) -> bool) -> Option<Event> {
         let now = now_ms();
-        self.get_view()
-            .events
-            .into_iter()
-            .find(|e| !e.all_day && now >= e.start_ms - 60_000 && now <= e.start_ms + 5 * 60_000)
+        self.get_view().events.into_iter().find(|e| {
+            !e.all_day && now >= e.start_ms - 60_000 && now <= e.start_ms + 5 * 60_000 && keep(e)
+        })
     }
 
     pub fn summary_for_prompt(&self) -> String {
@@ -1888,10 +1896,23 @@ mod tests {
             start_ms: now - 30_000,
             end_ms: now + 600_000,
         };
-        agenda.store_for_test(vec![event], now);
+        let call = Event {
+            id: "v|s".to_owned(),
+            title: "Point".to_owned(),
+            link: "https://meet.example/a".to_owned(),
+            ..event.clone()
+        };
+        agenda.store_for_test(vec![event.clone()], now);
         assert_eq!(
             agenda.starting_now().map(|e| e.title),
             Some("Rdv".to_owned())
+        );
+        // alone and without a link, it is no meeting
+        assert!(agenda.meeting_now().is_none());
+        agenda.store_for_test(vec![event, call], now);
+        assert_eq!(
+            agenda.meeting_now().map(|e| e.title),
+            Some("Point".to_owned())
         );
     }
 

@@ -141,6 +141,8 @@
   window.openFocus = () => window.showView("focus");
   window.FocusView = {
     current: () => past,
+    // the focus on screen (running, just ended or past), for a report (#755)
+    shown: () => (past ? known.find((x) => x.id === past) : state.active || (state.endedAt && state.id !== dismissed) ? state : null) || null,
     refresh: () => { $("focus-msg").textContent = ""; load(); },
     open: async (id) => { past = id; await load(); renderPast(); panelChanged(); },
     start,

@@ -1851,12 +1851,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     if method == Method::GET && path == "/api/agenda/now" {
         state.agenda.refresh(false).await;
-        let event = state
-            .agenda
-            .starting_now()
-            .and_then(|e| serde_json::to_value(e).ok())
-            .unwrap_or(Value::Null);
-        return json_response(&json!({ "event": event }));
+        return json_response(&json!({
+            "event": state.agenda.starting_now(),
+            "meeting": state.agenda.meeting_now(),
+        }));
     }
     let agenda_error = |message: String| {
         let message = if message.is_empty() {
@@ -3887,6 +3885,23 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         nemos_core::recorder::set_live(mode == "live", "");
         return json_response(&json!({ "ok": true, "mode": mode }));
     }
+    // The model tried first for this meeting only (#758): null goes back to the order of the settings.
+    if method == Method::POST && path == "/api/meeting/transcription-model" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let Some(mut m) = nemos_core::meetings::read(&paths.data_dir, &string(b.get("id"))) else {
+            return json_status(
+                StatusCode::NOT_FOUND,
+                &json!({ "error": "Réunion introuvable." }),
+            );
+        };
+        m["transcriptionModel"] =
+            nemos_core::chain::normalize_item("transcription", &b["item"]).unwrap_or(Value::Null);
+        m["transcriptionFallback"] = json!(false);
+        nemos_core::meetings::write(&paths.data_dir, &m);
+        return json_response(&json!({ "ok": true, "item": m["transcriptionModel"] }));
+    }
     if method == Method::POST && path == "/api/meeting/retry-transcription" {
         let b = read_body(body, MAX_BODY)
             .await
@@ -5120,7 +5135,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
 
     // The "Un problème, une envie ?" form (feedback.js, #180): the server posts to the n8n webhook.
-    if method == Method::POST && path == "/api/feedback" {
+    // "preview" (#755): the conversation of a report as it would leave, for the user to read first.
+    if method == Method::POST && (path == "/api/feedback" || path == "/api/feedback/preview") {
         if !from_page(port, &headers) {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
         }
@@ -5131,8 +5147,18 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
+        let keys = nemos_core::keys::read_keys(&paths.data_dir);
+        if path == "/api/feedback/preview" {
+            let raw = string(b.get("conversation"));
+            let (text, cut) = feedback::conversation(&raw, &keys);
+            return json_response(&json!({ "text": text, "cut": cut }));
+        }
         // The lock is dropped before the network call: a guard is not Send.
-        let prepared = state.feedback.lock().unwrap().prepare(&b, version(), now);
+        let prepared = state
+            .feedback
+            .lock()
+            .unwrap()
+            .prepare(&b, version(), now, &keys);
         let payload = match prepared {
             Ok(p) => p,
             Err((status, out)) => {
