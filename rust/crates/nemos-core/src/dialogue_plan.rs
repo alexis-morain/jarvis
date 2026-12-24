@@ -231,8 +231,11 @@ impl<'a> Desk<'a> {
             out += &format!("\n\n{PLAN_MODE}");
         }
         if self.on && !self.planning {
-            out += &format!("\n\n{}", documents::PROMPT);
-            out += &crate::design::orders(self.data_dir);
+            let documents = documents::prompt(self.data_dir);
+            if !documents.is_empty() {
+                out += &documents;
+                out += &crate::design::orders(self.data_dir);
+            }
         }
         out
     }
@@ -258,7 +261,7 @@ impl<'a> Desk<'a> {
     pub fn take(&mut self, raw: &str, untrusted: bool) -> String {
         let (text, docs) = documents::take(raw);
         let (text, reads) = documents::take_reads(&text);
-        let (text, tags) = take(&text);
+        let (mut text, tags) = take(&text);
         if !self.on {
             return text;
         }
@@ -269,6 +272,14 @@ impl<'a> Desk<'a> {
                         "« {} » est incomplet : la réponse a été coupée.",
                         d.name.chars().take(80).collect::<String>()
                     ));
+                    continue;
+                }
+                // its studio is off: the card that turns it on, instead of the file
+                if let Some(id) = documents::off_studio(self.data_dir, &d.name) {
+                    let tag = format!("[[OUTIL: {} | {{\"id\": \"{id}\"}}]]", crate::studios::TOOL);
+                    if !text.contains(&tag) {
+                        text = format!("{text}\n{tag}").trim().to_owned();
+                    }
                     continue;
                 }
                 match documents::write(self.data_dir, &self.session, &d.name, &d.content, untrusted)
@@ -382,6 +393,30 @@ mod tests {
         assert_eq!(mine["untrusted"], false);
         assert!(save_user(d, S, &json!({ "steps": [] })).is_none());
         assert!(read(d, S).is_none());
+    }
+
+    #[test]
+    fn a_studio_that_is_off_makes_no_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        crate::studios::set(d, "presentations", false).unwrap();
+        let mut desk = Desk::new(d, S, true, false);
+        let orders = desk.orders();
+        assert!(!orders.contains(".pptx") && orders.contains(".xlsx"));
+        let text = desk.take(
+            "[[DOCUMENT: a.pptx]]\n# A\n[[FIN_DOCUMENT]]\n[[DOCUMENT: b.md]]\n# B\n[[FIN_DOCUMENT]]",
+            false,
+        );
+        assert_eq!(text, r#"[[OUTIL: studio | {"id": "presentations"}]]"#);
+        assert_eq!(desk.written, ["b.md"]);
+        // a file made before stays readable
+        crate::studios::set(d, "documents", false).unwrap();
+        assert!(documents::read(d, S, "b.md").is_some());
+        assert!(documents::write(d, S, "b.md", "x", false).is_err());
+        for id in ["maquettes", "tableurs"] {
+            crate::studios::set(d, id, false).unwrap();
+        }
+        assert_eq!(desk.orders(), "");
     }
 
     #[test]

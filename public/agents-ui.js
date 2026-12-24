@@ -79,6 +79,7 @@
     const grid = $("agents-examples");
     grid.innerHTML = "";
     for (const x of data.examples || []) {
+      if ((x.tools || []).includes("pc") && window.Studios && !window.Studios.on("pc")) continue;
       const b = btn("ex-card", "");
       b.append(face(x, 36));
       const t = el("span", "ex-text");
@@ -285,7 +286,7 @@
       if (!editingBuiltin && !ceiling.has(f.id)) l.append(el("span", "muted small ag-tool-off", "désactivé dans les Réglages"));
       tools.append(l);
     }
-    tools.append(el("p", "muted small", editingBuiltin ? "Nemos a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Contrôle de l'ordinateur > Autorisations."));
+    tools.append(el("p", "muted small", editingBuiltin ? "Nemos a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Studios > Contrôle de l'ordinateur > Autorisations."));
     loadAgentSkills(a && a.id);
     const sel = $("ag-model");
     sel.innerHTML = "";

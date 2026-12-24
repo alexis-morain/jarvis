@@ -30,7 +30,7 @@ Lance **Nemos** : une fenêtre Nemos s'ouvre avec un petit guide en neuf étapes
 4. **Transcription** puis **Texte vers parole** : les modèles qui transcrivent ta voix et tes réunions, puis ceux qui te parlent. Sous Windows et macOS, l'interrupteur **Dicter avec l'outil de Windows/macOS** fait passer la dictée, le Dialogue et l'Assistant par la reconnaissance vocale du système : gratuite et sans internet. Il est grisé si la langue n'est pas installée (un lien mène aux paramètres) et absent sous Linux.
 5. **Live** : le modèle qui écrit pendant qu'on parle, sans attendre la fin, pour tes réunions et l'Assistant. Sans service en ligne, **Whisper (installer en local)** marche aussi : le texte est relu toutes les secondes environ, et rien ne quitte ton ordinateur.
 6. **Agenda** : relie ton agenda (Google, Outlook, Yahoo, iCloud, Nextcloud ou un autre) pour voir tes rendez-vous à l'arrivée. **Continuer sans agenda** passe l'étape : tu pourras le relier depuis Réunions.
-7. **Autorisations** : active le **Micro** ; parle, la barre bouge et Nemos affiche « Je t'entends bien ». En cas de refus, le guide dit où le réactiver. **Accès à l'ordinateur** est facultatif et désactivé au départ : active-le pour que Nemos ouvre tes applis et tes fichiers, cherche sur le web ou remplisse un champ, puis choisis ce qu'il peut faire sans te demander (« Demander à chaque fois » au départ).
+7. **Autorisations** : active le **Micro** ; parle, la barre bouge et Nemos affiche « Je t'entends bien ». En cas de refus, le guide dit où le réactiver. **Accès à l'ordinateur** est activé au départ : Nemos peut ouvrir tes applis et tes fichiers ou remplir un champ. Éteins-le si tu n'en veux pas, ou choisis ce qu'il peut faire sans te demander (« Demander à chaque fois » au départ).
 8. **Raccourcis** : les quatre raccourcis clavier, chacun avec ce qu'il fait, un exemple et un essai des touches. **Changer les touches** en choisit d'autres.
 
 Dans chaque liste, Nemos essaie les modèles dans l'ordre : si le premier est en panne ou a atteint sa limite, il passe tout seul au suivant. **+ Ajouter un modèle supplémentaire** en ajoute un, **Ajouter une IA** ouvre la liste des fournisseurs. **Plus tard** passe une étape sans modèle : tu la retrouves dans **Réglages > Usage des modèles**.
@@ -108,6 +108,8 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Nemos`), mais elles s
 - Les **sessions de l'app ouverte** (réunions, dialogues, code ou focus), rangées par agent, les dernières en premier. Dans Code, elles sont aussi rangées par dossier.
 
 **Design** (barre de gauche, onglet Agents, en bas) : le style que Nemos suit dans ses documents et ses maquettes. Au départ, seulement tes **couleurs** (nommées, avec un palettier) et tes **textes** (Titre, Titre 1 à 5, Sous-titre, Texte…). **+ Ajouter un élément** propose le reste : logo (500 Ko au plus), ton, arrondi, ombre, bordure, bouton, navigation, section, pastille, carte, bloc de mise en avant, bandeau, tableau, formulaire, ou un composant HTML à importer. Chaque changement est enregistré aussitôt.
+
+**Maquettes** : demande au Dialogue la maquette d'un écran ou d'un petit outil. Elle s'affiche sous la réponse et tu peux cliquer dedans. **Agrandir** l'ouvre dans le panneau de droite, **Garder en artefact** la range sous les agents. Si Nemos a lu un contenu extérieur (page web, e-mail…) avant de l'écrire, elle reste figée jusqu'à ce que tu cliques sur **Lancer la maquette**.
 
 **Contexte d'une session de code** (bouton **Contexte** au-dessus du terminal) : un panneau à droite montre ce que suit l'outil de code de la session, et ce qu'il a produit.
 - **Instructions** : les fichiers `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`… lus par l'outil pour ce dossier. Clic pour le texte complet (les fichiers importés par `@` ne sont pas suivis).
@@ -194,8 +196,11 @@ Le bouton **Dictionnaire** (le livre, en bas du panneau de droite ouvert par l'e
 
 Les deux sont enregistrés dans `%APPDATA%\Nemos\dictionnaire.json`, sur ton ordinateur.
 
+## Studios
+**Réglages > Studios** : un interrupteur pour chaque chose que Nemos sait faire (recherche web, maquettes, documents, tableurs, présentations, contrôle de l'ordinateur). Tout est activé au départ. Un studio éteint n'est plus proposé ; si tu en as besoin dans une conversation, Nemos affiche une carte pour l'**activer**. Tes fichiers et tes réglages sont gardés. **Régler** ouvre le choix du moteur de recherche, ou la page Contrôle de l'ordinateur.
+
 ## Contrôle de l'ordinateur
-Nemos peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Réglages > Contrôle de l'ordinateur** (désactivé par défaut).
+Nemos peut **agir sur ton ordinateur**, après ton accord : **Réglages > Studios > Contrôle de l'ordinateur** (activé par défaut, un interrupteur l'éteint). Il lit sans te demander la fenêtre active, le presse-papiers et les dossiers autorisés quand ta demande en a besoin ; ce qu'il lit part à l'IA que tu utilises.
 - **Ouvrir** une appli de ta liste (« ouvre le tableur »), un dossier ou un fichier de tes dossiers autorisés, ou un site.
 - **Chercher sur le web** (« trouve la notice du lave-linge X ») : Google par défaut (la recherche passe par ta clé Gemini), ou DuckDuckGo, ou Brave Search (clé `BRAVE_API_KEY` dans `MES_CLES.txt`). Nemos lit les résultats et te répond avec les liens ; il peut aussi lire une page.
 - **Télécharger** un document (PDF, Word, Excel, images… jamais un programme) dans `Documents\Nemos\Téléchargements`, 50 Mo au plus ; Windows le marque comme venu d'Internet.
@@ -210,7 +215,7 @@ Nemos peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Régl
 
 **Rien ne se fait sans toi** : chaque action s'affiche dans la discussion (« Nemos veut agir sur l'ordinateur ») avec **Confirmer** / **Annuler** ; tu peux aussi répondre « oui » à la voix. Pour les actions sensibles (clavier, formulaires, ou tout ce qui est proposé après la lecture d'une page web), dis « je confirme ».
 **Toujours autoriser** : sur une proposition d'ouverture ou de téléchargement, coche la case pour ne plus avoir à confirmer ce type d'action sur cette cible (cette appli, ce site, ce dossier). La liste est dans les réglages, où tu peux tout retirer. Jamais pour le clavier, l'impression, les séquences ni ce qui vient d'une page web.
-**Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; jamais de commande libre (invite de commandes, PowerShell), d'installation, de mot de passe ni de paiement ; Nemos refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
+**Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; une commande du terminal attend ton accord ; jamais d'installation, de mot de passe ni de paiement ; Nemos refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
 **Arrêt d'urgence** : **Ctrl + Alt + Échap**, le bouton **Arrêter** du bandeau orange qui s'affiche pendant une action, ou « stop Nemos » à la voix.
 **Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Nemos\actions.log` ; **Afficher le journal** dans les réglages.
 **Activité** : **Réglages > Données et sauvegarde > Voir l'activité** montre ce que Nemos et les agents ont fait ces 90 derniers jours (ordinateur, fichiers, commandes, web, outils MCP, envois), qui l'a fait, sur quoi, et si tu l'avais validé. Le contenu des messages et les clés n'y sont jamais.

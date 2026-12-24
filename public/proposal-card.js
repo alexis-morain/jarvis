@@ -6,7 +6,7 @@
   const H = { "Content-Type": "application/json", "X-Nemos": "1" };
   const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
 
-  // A refusal that points at Réglages > Contrôle de l'ordinateur gets a warning line above the buttons.
+  // A refusal that points at Réglages > Studios > Contrôle de l'ordinateur gets a warning line above the buttons.
   function warnLine(source) {
     const w = document.createElement("p");
     w.className = "pc-warn";
@@ -35,7 +35,7 @@
     actions.className = "tool-actions";
     actions.append(status);
     if (p.local) {
-      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.kind === "acces" ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur");
+      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.studio ? "Studio désactivé" : p.kind === "acces" ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur");
       card.append(head);
       if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; if (p.kind === "commande") d.dataset.noi18n = ""; card.append(d); }
       // a command classified risky (#478): why it asks even in the smart mode
@@ -69,7 +69,7 @@
     const no = document.createElement("button");
     no.type = "button"; no.className = "link-btn"; no.textContent = T(p.kind === "main" ? "Abandonner" : "Annuler");
     const ok = document.createElement("button");
-    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T(p.kind === "main" ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : p.kind === "acces" ? "Autoriser" : "Confirmer");
+    ok.type = "button"; ok.className = "pill-btn primary"; ok.textContent = T(p.kind === "main" ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : p.studio ? "Activer" : p.kind === "acces" ? "Autoriser" : "Confirmer");
     actions.append(no, ok);
     if (p.kind === "main") card.insertBefore(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Nemos est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini.") }), actions);
     // A card left alone expires (#224): the Assistant can ask for a shorter life (p.expiresIn).
@@ -84,6 +84,7 @@
       status.textContent = T(p.kind === "guide" ? "Suis le cercle violet à l'écran : c'est toi qui cliques." : "En cours…");
       const r = await run(by);
       finish();
+      if (p.studio && window.Studios) window.Studios.load();
       card.classList.add(r.error ? "failed" : "done");
       status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
       // an MCP tool returns data: Nemos answers with it right away (the caller sends the follow-up question)

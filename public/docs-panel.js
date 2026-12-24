@@ -84,6 +84,55 @@
     });
     return t;
   }
+  // A mock-up in the enclosed page the server builds (artefacts.rs `run_page`): its scripts reach neither Nemos nor
+  // the network. One written from outside content (a page, a mail…) stays still until the user starts it.
+  function mockup(box, f, running = !f.untrusted) {
+    const frame = el("iframe", "dp-frame");
+    if (running) frame.setAttribute("sandbox", "allow-scripts");   // never allow-same-origin: it would reach Nemos
+    else frame.setAttribute("sandbox", "");
+    frame.title = T("Aperçu de la maquette");
+    frame.srcdoc = f.run;
+    const start = running ? [] : [btn("btn-ghost small dp-start", T("Lancer la maquette"), () => mockup(box, f, true))];
+    box.replaceChildren(...start, frame);
+  }
+
+  // ---- what an answer made, under it (app.js `addMsg`): the mock-ups themselves, a button for the other files ----
+  function made(names) {
+    const box = el("div", "dp-made");
+    for (const name of names) {
+      const slot = el("div", "dp-slot"); slot.dataset.doc = name;
+      box.append(slot);
+    }
+    return box;
+  }
+  async function fill() {
+    const asked = session, last = new Map();
+    for (const slot of document.querySelectorAll("#log .dp-slot")) {
+      const before = last.get(slot.dataset.doc);
+      if (before) { before.hidden = true; before.replaceChildren(); }   // written again since: only its last place shows it
+      slot.hidden = false;
+      last.set(slot.dataset.doc, slot);
+    }
+    await Promise.all([...last].map(async ([name, slot]) => {
+      if (slot.firstChild) return;
+      if (!/\.html$/i.test(name)) {
+        const chip = btn("dp-chip", null, () => openFile(name, false));
+        chip.append(el("span", "", T("Document :")), own("span", "", " " + name));
+        slot.append(chip);
+        return;
+      }
+      const f = await get(base() + "/doc?name=" + encodeURIComponent(name));
+      if (!f || asked !== session || slot.firstChild) return;
+      const head = el("div", "dp-head"), tools = el("div", "dp-tools"), msg = el("p", "dp-msg"), box = el("div", "dp-mock");
+      msg.setAttribute("role", "status");
+      tools.append(btn("btn-ghost small", T("Agrandir"), () => openFile(name, false)), btn("btn-ghost small", T("Garder en artefact"), () => pin(name, msg)));
+      head.append(own("strong", "dp-name", f.name.replace(/\.html$/i, "")), tools);
+      mockup(box, f);
+      slot.append(head, msg, box);
+      window.TurnUI.follow($("log"));
+    }));
+  }
+
   function preview(box, f) {
     if (f.imported) {
       if (/\.(png|jpe?g|gif|webp)$/i.test(f.name)) { const im = el("img", "dp-img"); im.src = fileUrl(f.name, true); im.alt = f.name; box.appendChild(im); return; }
@@ -95,11 +144,7 @@
       }
       box.appendChild(el("p", "muted", T("Pas d'aperçu : ouvre le fichier.")));
     } else if (f.kind === "html") {
-      const frame = el("iframe", "dp-frame");
-      frame.setAttribute("sandbox", "");   // before the content: nothing runs, no access to Nemos
-      frame.title = T("Aperçu de la maquette");
-      frame.srcdoc = f.preview.html;
-      box.appendChild(frame);
+      mockup(box, f);
     } else if (f.kind === "xlsx") {
       for (const s of f.preview.sheets) box.append(own("h4", "", s.name), table(s.rows));
     } else if (f.kind === "pptx") {
@@ -165,12 +210,18 @@
       save,
     );
     if (!f.imported) tools.appendChild(btn("btn-ghost small", T("Épingler"), () => pin(f.name, msg)));
-    if (f.versions) tools.appendChild(btn("btn-ghost small", T("Annuler la dernière modification"), async () => { if (await act("undo", target)) openFile(f.name, false); }));
+    if (f.versions) tools.appendChild(btn("btn-ghost small", T("Annuler la dernière modification"), async () => { if (await act("undo", target)) { openFile(f.name, false); redraw(f.name); } }));
     const box = el("div", "dp-body");
     preview(box, f);
     root.replaceChildren(resizer(), head, tools, msg, box);
   }
   const render = () => (shown ? view() : bar());
+
+  // the one shown in the conversation follows
+  function redraw(name) {
+    for (const slot of document.querySelectorAll("#log .dp-slot")) if (slot.dataset.doc === name) slot.replaceChildren();
+    fill();
+  }
 
   async function openFile(name, imported) {
     const turn = ++wanted, asked = session;
@@ -182,10 +233,12 @@
   }
 
   function setSession(id) {
-    if (!id || id === session) return;
+    if (!id) return;
+    if (id === session) { fill(); return; }   // the same conversation, drawn again
     session = id; shown = null; data = { docs: [], imports: [] };
     root.hidden = true;
     load();
+    fill();
   }
 
   document.addEventListener("nemos:session", (e) => setSession(e.detail));
@@ -195,16 +248,13 @@
     await load();
     for (const m of reply.documentErrors || []) window.addMsg("memo", m);
     const written = reply.documents || [];
-    for (const name of written) {
-      const chip = btn("dp-chip", null, () => openFile(name, false));
-      chip.append(el("span", "", T("Document :")), own("span", "", " " + name));
-      $("log").appendChild(chip);
-    }
-    if (written.length) openFile(written[written.length - 1], false);
+    // a mock-up is already in the conversation: the panel opens for the other files, or to follow the one it shows
+    const beside = written.filter((n) => !/\.html$/i.test(n) || (shown && shown.name === n));
+    if (beside.length) openFile(beside[beside.length - 1], false);
     if (window.TurnUI && written.length) window.TurnUI.follow($("log"));
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown && root.contains(document.activeElement)) { shown = null; render(); load(); } });
 
+  window.DocsPanel = { open: (name) => openFile(name, false), refresh: load, preview, made, fill };
   setSession(window.DialogView && window.DialogView.current());
-  window.DocsPanel = { open: (name) => openFile(name, false), refresh: load, preview };
 })();

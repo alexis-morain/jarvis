@@ -246,6 +246,25 @@ fn drop_old_defaults(data: &mut Value) {
     }
 }
 
+/// The web search was part of the computer control before #751: an agent that had it keeps both. Done once
+/// (`webSplit`), so that unticking it later lasts.
+pub fn split_web(data_dir: &Path) {
+    let dir = data_dir.to_path_buf();
+    let mut data = read_agents(&dir);
+    if !data.is_object() || data["webSplit"] == json!(true) {
+        return;
+    }
+    for a in data["agents"].as_array_mut().into_iter().flatten() {
+        if let Some(tools) = a["capabilities"]["tools"].as_array_mut() {
+            if tools.contains(&json!("pc")) && !tools.contains(&json!("web")) {
+                tools.push(json!("web"));
+            }
+        }
+    }
+    data["webSplit"] = json!(true);
+    write_agents(&dir, &data);
+}
+
 fn write_agents(data_dir: &PathBuf, data: &Value) {
     let mut store = AgentsStore::new(data_dir);
     store.data = Some(data.clone());
@@ -971,6 +990,7 @@ pub fn families(data_dir: &Path) -> Value {
         == Some(true);
     let mut out = vec![
         json!({ "id": "outils", "label": "Envoi de messages et d'e-mails", "allowed": true }),
+        json!({ "id": "web", "label": "Recherche web", "allowed": crate::studios::is_on(data_dir, crate::studios::WEB) }),
         json!({ "id": "pc", "label": "Contrôle de l'ordinateur", "allowed": pc_allowed }),
     ];
     for s in crate::mcp::list(data_dir) {
@@ -1238,7 +1258,7 @@ fn classify(data_dir: &Path, tool_id: &str) -> Option<String> {
         return Some("outils".to_owned());
     }
     if crate::local_tools::is_local(tool_id) {
-        return Some("pc".to_owned());
+        return Some(crate::local_tools::studio_of(tool_id).to_owned());
     }
     crate::mcp::find(data_dir, tool_id)
         .map(|(server, _)| format!("mcp:{}", string(server.get("id"))))
@@ -1256,6 +1276,10 @@ pub fn effective_tools(data_dir: &Path, a: &AgentData) -> Vec<String> {
 }
 
 fn allowed(data_dir: &Path, a: &AgentData, tool_id: &str) -> bool {
+    // only shows the card that turns a studio on: nothing changes before the user clicks it
+    if tool_id == crate::studios::TOOL {
+        return true;
+    }
     match classify(data_dir, tool_id) {
         Some(fam) => effective_tools(data_dir, a).contains(&fam),
         None => false,
@@ -1617,6 +1641,26 @@ pub fn delegation_result(name: &str, answer: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_agent_with_the_computer_keeps_the_web_search() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path().to_path_buf();
+        let tools = |v: &Value| v["agents"][0]["capabilities"]["tools"].clone();
+        let agent =
+            json!({ "id": "a1", "name": "A", "persona": "x", "capabilities": { "tools": ["pc"] } });
+        write_agents(&d, &json!({ "seeded": 2, "agents": [agent] }));
+        split_web(&d);
+        assert_eq!(tools(&read_agents(&d)), json!(["pc", "web"]));
+        // unticked later: it stays so at the next start
+        let mut data = read_agents(&d);
+        data["agents"][0]["capabilities"]["tools"] = json!(["pc"]);
+        write_agents(&d, &data);
+        split_web(&d);
+        assert_eq!(tools(&read_agents(&d)), json!(["pc"]));
+        assert_eq!(classify(&d, "pc-recherche").as_deref(), Some("web"));
+        assert_eq!(classify(&d, "pc-ouvrir").as_deref(), Some("pc"));
+    }
 
     #[test]
     fn the_old_default_agents_go_unless_the_user_changed_them() {

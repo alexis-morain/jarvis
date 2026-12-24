@@ -60,6 +60,7 @@ use nemos_core::skills_catalog;
 use nemos_core::skills_store;
 use nemos_core::stats::Stats;
 use nemos_core::status::status;
+use nemos_core::studios;
 use nemos_core::summary_templates;
 use nemos_core::tools;
 use nemos_core::turns;
@@ -150,6 +151,7 @@ fn build_state(paths: NemosPaths) -> AppState {
     let stats = Stats::new(&paths.data_dir);
     // The legacy tools of outils.json become connectors once, like tools.js at startup (#545).
     tools::migrate(&paths.data_dir);
+    nemos_core::agents::split_web(&paths.data_dir);
     // A focus session left running comes back (focus.js at startup).
     focus::restore(&paths.data_dir);
     AppState {
@@ -5058,6 +5060,22 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             };
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
+    }
+
+    if path == "/api/studios" {
+        if method == Method::PUT {
+            if !from_page(port, &headers) {
+                return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+            }
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            let (id, on) = (string(b.get("id")), b.get("on") == Some(&json!(true)));
+            if let Err(e) = studios::set(&paths.data_dir, &id, on) {
+                return json_status(StatusCode::BAD_REQUEST, &json!({ "error": e }));
+            }
+        }
+        return json_response(&studios::state(&paths.data_dir));
     }
 
     if path == "/api/charte" || path == "/api/artefacts" || path.starts_with("/api/artefacts/") {

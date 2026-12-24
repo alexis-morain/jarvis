@@ -38,10 +38,8 @@
   document.head.append(css);
 
   // ---- settings section, added to the settings window ----
-  const ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m9 10 2 2 4-4"/></svg>';
   const FAMS = [
     ["open", "Ouvrir une appli, un dossier, un fichier ou un site"],
-    ["web", "Chercher sur le web et lire des pages"],
     ["download", "Télécharger des documents"],
     ["print", "Imprimer un document"],
     ["screen", "Lire la fenêtre active et le presse-papiers"],
@@ -64,19 +62,12 @@
   let sec = null;
 
   function addSection() {
-    const nav = $("set-nav"), body = document.querySelector(".set-body");
-    if (!nav || !body || nav.querySelector('[data-sec="pc"]')) return;
-    const b = document.createElement("button");
-    b.type = "button"; b.dataset.sec = "pc";
-    b.innerHTML = ICON + "<span></span>";
-    b.querySelector("span").textContent = "Contrôle de l'ordinateur";
-    const before = nav.querySelector('[data-sec="agenda"]');
-    nav.insertBefore(b, before || null);
+    const body = document.querySelector(".set-body");
+    if (!body) return;
     sec = document.createElement("section");
     sec.className = "set-sec"; sec.dataset.sec = "pc"; sec.hidden = true;
-    const general = body.querySelector('.set-sec[data-sec="agenda"]');
-    body.insertBefore(sec, general || null);
-    b.addEventListener("click", load);
+    body.insertBefore(sec, body.querySelector('.set-sec[data-sec="agenda"]'));
+    window.loadComputerControl = load;   // each time it is opened (app.js), from Settings > Studios
   }
 
   async function load() {
@@ -92,6 +83,7 @@
     state = r;
     showFull(state.enabled && state.approval === "full");
     render();
+    if ("enabled" in patch && window.Studios) window.Studios.load();
     const m = sec && sec.querySelector(".pc-saved");
     if (m) { m.textContent = "✓ Enregistré"; setTimeout(() => { if (m.isConnected) m.textContent = ""; }, 2500); }
   }
@@ -120,7 +112,9 @@
     if (!sec || !state) return;
     sec.innerHTML = "";
     out = sec;
-    out.append(el("h3", "", "Contrôle de l'ordinateur"));
+    const back = el("button", "link-btn", "← Studios"); back.type = "button";
+    back.addEventListener("click", () => window.openSetup("", "studios"));
+    out.append(back, el("h3", "", "Contrôle de l'ordinateur"));
     out.append(el("p", "muted", "Nemos peut ouvrir, chercher, télécharger ou ranger à ta place sur cet ordinateur."), moreOf("Nemos peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
     out.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Nemos les traite comme du simple texte et ne les suit jamais. Hors des modes « Autonome » et « Accès complet », il te redemande toujours de confirmer. N'y autorise que les applis et les dossiers dont tu as besoin."));
     const on = el("label", "check-row");
@@ -145,7 +139,7 @@
       row.append(r, txt);
       modes.append(row);
     }
-    out.append(modes);
+    out.append(modes, el("p", "muted small", "Il lit sans te demander la fenêtre active, le presse-papiers et les dossiers autorisés quand ta demande en a besoin. Ce qu'il lit part à l'IA que tu utilises."));
     if (state.approval === "auto") out.append(el("p", "warn small", "Mode autonome : Nemos et les agents peuvent lancer des commandes et agir sans te demander. Garde la liste « Jamais » à jour."));
     if (state.approval === "full") out.append(el("p", "warn small", "Accès complet activé : plus aucune confirmation, sauf pour une commande destructrice. Le bouton « Arrêter » et le journal d'activité restent là."));
 
@@ -174,16 +168,6 @@
     adv.firstChild.addEventListener("click", () => { advOpen = !adv.open; });
     sec.append(adv);
     out = adv;
-
-    if (state.families.web) {
-      out.append(el("h3", "", "Moteur de recherche"));
-      const sel = el("select");
-      for (const [v, l] of [["google", "Google (par Gemini)"], ["duckduckgo", "DuckDuckGo"], ["brave", "Brave Search (clé BRAVE_API_KEY)"]]) { const o = el("option", "", l); o.value = v; sel.append(o); }
-      sel.value = state.engine;
-      sel.addEventListener("change", () => save({ engine: sel.value }));
-      out.append(inRow(sel));
-      if (state.engine === "brave" && !state.hasBrave) out.append(el("p", "warn small", "Ajoute la ligne BRAVE_API_KEY=… dans MES_CLES.txt pour utiliser Brave Search."));
-    }
 
     // allowed folders
     out.append(el("h3", "", "Dossiers autorisés"));
@@ -395,7 +379,7 @@
     const card = el("div", "msg tool-card");
     const mine = p.kind === "main";   // the piloted browser is the user's for a moment (#508)
     const access = p.kind === "acces";
-    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : access ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur"));
+    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.studio ? "Studio désactivé" : access ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur"));
     // one line per element, so each sentence is translated on its own (i18n.js rules)
     if (p.summary) {
       const s = el("div", "pc-summary");
@@ -433,7 +417,7 @@
     if (p.sensitive) card.insertBefore(el("p", "pc-hint", "Action sensible : pour confirmer à la voix, dis « je confirme »."), actions);
     if (mine) card.insertBefore(el("p", "muted small", "Nemos est en pause : il ne lit rien dans le navigateur piloté tant que tu n'as pas fini."), actions);
     const no = el("button", "link-btn", mine ? "Abandonner" : "Annuler"); no.type = "button";
-    const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : access ? "Autoriser" : "Confirmer"); ok.type = "button";
+    const ok = el("button", "pill-btn primary", mine ? "C'est fait, continue" : p.kind === "guide" ? "Commencer" : p.studio ? "Activer" : access ? "Autoriser" : "Confirmer"); ok.type = "button";
     actions.append(no, ok);
 
     // A card left alone expires (the server refuses it too): a confirmation long after the request is not a confirmation (#224).
@@ -447,6 +431,7 @@
       card.classList.add(r.error ? "failed" : "done");
       setStatus(status, r.error ? "✗" : "✓", r.error || r.message || "C'est fait.");
       if (r.undo) undoLink(card);
+      if (p.studio && window.Studios) window.Studios.load();
       // a command's output goes back to Nemos, even a failed one (#478); so does the page the user was busy with
       if ((p.kind === "commande" || (mine && !r.error) || r.again) && window.followToolResult) window.followToolResult(p);
     };

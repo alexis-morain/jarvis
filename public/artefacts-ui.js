@@ -45,7 +45,7 @@
     const save = el("a", "btn-ghost small", T("Télécharger"));
     save.href = url(id, "file"); save.download = a.name + "." + a.kind;
     tools.append(
-      btn("btn-primary small", T("Remixer"), () => remix(a, msg)),
+      ...(!window.Studios || window.Studios.on(window.Studios.ofKind(a.kind)) ? [btn("btn-primary small", T("Remixer"), () => remix(a, msg))] : []),
       btn("btn-ghost small", T(a.app ? "Retirer des apps" : "Installer comme app"), async () => { if (await act("app", { app: !a.app })) view(id, !a.app); }),
       save,
       btn("btn-ghost small", T("Supprimer"), async () => { if (confirm(T("Supprimer cet artefact ?")) && await act("delete", {})) viewer.close(); }),
@@ -150,7 +150,7 @@
       b.append(who); box.append(b);
     }
     if (!all && items.length > FEW) box.append(btn("link-btn lp-more", `Tout afficher (${items.length})`, () => { all = true; window.LeftPanel.refresh(); }));
-    if (!items.length) box.append(btn("link-btn lp-more", "Créer un artefact", () => window.startSession("dialog", "nemos")));
+    if (!items.length && (!window.Studios || window.Studios.files())) box.append(btn("link-btn lp-more", "Créer un artefact", () => window.startSession("dialog", "nemos")));
     box.append(btn("link-btn lp-more lp-import", "Importer un artefact", () => { leave(); importForm(); }));
     return box;
   }
@@ -162,6 +162,7 @@
   }
 
   window.Artefacts = { call, windowOf, chooseFile, section };   // design-ui.js uses the first three
+  document.addEventListener("nemos:studios", () => window.LeftPanel.refresh());
   document.addEventListener("nemos:artefacts", load);   // one was pinned (docs-panel.js)
   load();
 })();

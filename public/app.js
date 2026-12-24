@@ -235,6 +235,7 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
   }
   container.appendChild(div);
   if (m) nodeOf.set(m, div);
+  if (m && m.docs && window.DocsPanel && container === logEl) container.append(window.DocsPanel.made(m.docs));
   if (container === logEl) window.TurnUI.follow(logEl, role === "user"); else container.scrollTop = container.scrollHeight;
   return div;
 }
@@ -270,6 +271,7 @@ function dropExchange(q) {
   if (node && node.isConnected) {
     while (node.nextSibling) { if (node.nextSibling.querySelector && node.nextSibling.matches(".tool-card.done, .learn-done")) did = true; node.nextSibling.remove(); }
     node.remove();
+    if (window.DocsPanel) window.DocsPanel.fill();   // a file it had written again shows where it was before
   }
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
@@ -369,7 +371,7 @@ function pushMsg(role, text, via, agent, extra) {
   const m = { role, text, at: new Date().toISOString() };
   if (via) m.via = via;
   if (agent) m.agent = agent;
-  if (extra) { if (extra.did) m.did = true; if (extra.sent) sentOf.set(m, extra.sent); if (extra.cites) m.cites = extra.cites; }
+  if (extra) { if (extra.did) m.did = true; if (extra.sent) sentOf.set(m, extra.sent); if (extra.cites) m.cites = extra.cites; if ((extra.docs || []).length) m.docs = extra.docs; }
   session.messages.push(m);
   persist();
   addMsg(role, text, logEl, via, agent, m);
@@ -1347,7 +1349,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       const did = (reply.reads || []).some((r) => r.kind === "commande") || (reply.proposals || []).some((p) => p.autoResult && !p.autoResult.error)
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
-      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites });
+      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites, docs: reply.documents });
       document.dispatchEvent(new CustomEvent("nemos:reply", { detail: reply }));
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {
@@ -2045,10 +2047,12 @@ function showSetupSection(name) {
   const secs = [...document.querySelectorAll(".set-sec")];
   if (!secs.some((s) => s.dataset.sec === name)) name = "general";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
-  for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === name);
+  for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === (name === "pc" ? "studios" : name));
   localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
+  if (name === "studios" && window.Studios) window.Studios.load();
+  if (name === "pc" && window.loadComputerControl) window.loadComputerControl();
   if (name === "apps" && window.AppSettings) window.AppSettings.show();
   if (part && at) at.scrollIntoView();
 }

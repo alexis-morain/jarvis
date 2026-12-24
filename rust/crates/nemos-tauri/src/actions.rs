@@ -358,7 +358,7 @@ impl Hands {
             proc = allowed.unwrap_or(&names[0]).clone();
             if allowed.is_none() {
                 return Err(self.l(
-                    &format!("« {proc} » n'est pas une appli autorisée : ajoute-la dans Réglages > Contrôle de l'ordinateur."),
+                    &format!("« {proc} » n'est pas une appli autorisée : ajoute-la dans Réglages > Studios > Contrôle de l'ordinateur."),
                     &format!("“{proc}” isn't an allowed app: add it in Settings > Computer control."),
                 ));
             }

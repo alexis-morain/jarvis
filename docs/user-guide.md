@@ -32,7 +32,7 @@ Open **Nemos**: a Nemos window opens with a short guide in up to nine steps (wit
 4. **Transcription** then **Text to speech**: the models that transcribe your voice and your meetings, then those that talk to you. On Windows and macOS, the **Dictate with the Windows/macOS tool** switch sends dictation, Dialogue and the Assistant through the system's speech recognition: free and offline. It is greyed out when the language isn't installed (a link opens the settings) and missing on Linux.
 5. **Live**: the model that writes while people talk, without waiting for the end, for your meetings and the Assistant. Without an online service, **Whisper (install locally)** works too: the text is read again about every second, and nothing leaves your computer.
 6. **Calendar**: link your calendar (Google, Outlook, Yahoo, iCloud, Nextcloud or another) to see your appointments when Nemos opens. **Continue without a calendar** skips the step: you can link it later from Meetings.
-7. **Permissions**: turn on the **Microphone**; speak, the bar moves and Nemos says it hears you. If access is denied, the guide says where to turn it back on. **Computer access** is optional and off at first: turn it on so Nemos can open your apps and files, search the web or fill in a field, then choose what it may do without asking you ("Ask every time" at first).
+7. **Permissions**: turn on the **Microphone**; speak, the bar moves and Nemos says it hears you. If access is denied, the guide says where to turn it back on. **Computer access** is on at first: Nemos can open your apps and files or fill in a field. Turn it off if you don't want it, or choose what it may do without asking you ("Ask every time" at first).
 8. **Shortcuts**: the four keyboard shortcuts, each with what it does, an example and a key test. **Change the keys** picks other ones.
 
 In each list, Nemos tries the models in order: if the first one is down or has hit its limit, it moves on to the next by itself. **+ Add another model** adds one, **Add an AI** opens the list of providers. **Later** skips a step with no model: you'll find it in **Settings > Usage des modèles** (Model use).
@@ -108,6 +108,8 @@ This information is saved on your PC (`%APPDATA%\Nemos`), but it is sent to the 
 - The **sessions of the open app** (meetings, dialogues, code or focus), grouped by agent, latest first. In Code, they are also grouped by folder.
 
 **Design** (left-hand bar, Agents tab, at the bottom): the style Nemos follows in its documents and mockups. At first, only your **colours** (named, with a colour picker) and your **text styles** (Title, Heading 1 to 5, Subtitle, Text…). **+ Add an element** offers the rest: logo (500 KB at most), tone, rounded corners, shadow, border, button, navigation, section, badge, card, highlight block, banner, table, form, or an HTML component to import. Each change is saved at once.
+
+**Mock-ups**: ask the Dialogue for the mock-up of a screen or a small tool. It shows under the answer and you can click in it. **Enlarge** opens it in the right panel, **Keep as an artifact** files it under the agents. If Nemos read outside content (a web page, an e-mail…) before writing it, it stays still until you click **Start the mock-up**.
 
 **Context of a code session** (the **Contexte** button above the terminal): a panel on the right shows what the session's coding tool follows, and what it produced.
 - **Instructions**: the `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`… files the tool reads for this folder. Click for the full text (files imported with `@` are not followed).
@@ -193,8 +195,11 @@ The **Dictionary** button (the book, at the bottom of the right-hand panel opene
 
 Both are saved in `%APPDATA%\Nemos\dictionnaire.json`, on your computer.
 
+## Studios
+**Settings > Studios**: a switch for each thing Nemos can do (web search, mock-ups, documents, spreadsheets, presentations, computer control). Everything is on at first. A studio that is off is no longer offered; if a conversation needs it, Nemos shows a card to **turn it on**. Your files and settings are kept. **Set up** opens the choice of search engine, or the Computer control page.
+
 ## Computer control
-Nemos can **act on your computer**, but only once you turn it on: **Settings > Computer control** (off by default).
+Nemos can **act on your computer**, once you agree: **Settings > Studios > Computer control** (on by default, one switch turns it off). Without asking you, it reads the active window, the clipboard and the allowed folders when your request needs it; what it reads goes to the AI you use.
 - **Open** an app from your list ("open the spreadsheet"), a folder or a file from your allowed folders, or a website.
 - **Search the web** ("find the manual of washing machine X"): Google by default (the search goes through your Gemini key), or DuckDuckGo, or Brave Search (`BRAVE_API_KEY` in `MES_CLES.txt`). Nemos reads the results and answers with the links; it can also read a page.
 - **Download** a document (PDF, Word, Excel, images… never a program) into `Documents\Nemos\Téléchargements`, 50 MB at most; Windows marks it as coming from the Internet.
@@ -209,7 +214,7 @@ Nemos can **act on your computer**, but only once you turn it on: **Settings > C
 
 **Nothing happens without you**: each action shows in the conversation ("Nemos wants to act on the computer") with **Confirm** / **Cancel**; you can also say "oui". Sensitive actions (keyboard, forms, or anything proposed after reading a web page) need "je confirme".
 **Always allow**: on a proposal to open or download, tick the box to stop confirming that kind of action on that target (that app, site or folder). The list is in the settings, where you can remove everything. Never for the keyboard, printing, sequences or anything coming from a web page.
-**Safeguards**: only your allowed apps and folders are reachable; never a free command (command prompt, PowerShell), installation, password or payment; Nemos refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
+**Safeguards**: only your allowed apps and folders are reachable; a terminal command waits for your go-ahead; never an installation, password or payment; Nemos refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
 **Emergency stop**: **Ctrl + Alt + Esc**, the **Stop** button of the orange banner shown during an action, or saying "stop Nemos".
 **Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Nemos\actions.log`; **Show the log** in the settings.
 **Activity**: **Settings > Data and backup > See the activity** shows what Nemos and the agents did in the last 90 days (computer, files, commands, web, MCP tools, sends), who did it, on what, and whether you had approved it. The content of messages and the keys are never there.

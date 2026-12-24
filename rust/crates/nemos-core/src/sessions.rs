@@ -179,6 +179,19 @@ fn clean_messages(messages: &[Value]) -> Vec<Value> {
             if !cites.is_empty() {
                 obj.insert("cites".to_owned(), Value::Array(cites));
             }
+            // the files this answer made, shown again under it (docs-panel.js)
+            let docs: Vec<Value> = m
+                .get("docs")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|d| crate::documents::safe_name(d.as_str()?))
+                .take(20)
+                .map(Value::String)
+                .collect();
+            if role == "assistant" && !docs.is_empty() {
+                obj.insert("docs".to_owned(), Value::Array(docs));
+            }
             if m.get("did") == Some(&Value::Bool(true)) {
                 obj.insert("did".to_owned(), Value::Bool(true));
             }
@@ -304,4 +317,25 @@ pub fn log_assistant_turn(
 
 pub fn sessions_dir(data_dir: &Path) -> std::path::PathBuf {
     data_dir.join("sessions")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_the_files_an_answer_made() {
+        let docs = json!(["a.html", "../b.md", 3, "c.exe"]);
+        let m = clean_messages(&[
+            json!({ "role": "user", "text": "x", "docs": docs }),
+            json!({ "role": "assistant", "text": "y", "docs": docs }),
+        ]);
+        assert!(m[0].get("docs").is_none());
+        let kept = m[1]["docs"].as_array().unwrap();
+        assert_eq!(kept[0], "a.html");
+        assert!(kept
+            .iter()
+            .all(|d| !d.as_str().unwrap().contains(['/', '\\'])));
+        assert!(!kept.contains(&json!("c.exe")));
+    }
 }

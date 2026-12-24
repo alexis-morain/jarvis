@@ -404,6 +404,10 @@ pub fn read_settings(data_dir: &Path) -> Value {
     );
     // #523: the sphere's colour follows the mood the AI picks in its answer (off by default).
     out.insert(
+        "studios".to_owned(),
+        crate::studios::normalize(s.get("studios")),
+    );
+    out.insert(
         "sphereMood".to_owned(),
         Value::Bool(s.get("sphereMood") == Some(&Value::Bool(true))),
     );
@@ -682,6 +686,10 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
     clean.insert(
         "learnCleanup".to_owned(),
         Value::Bool(merged.get("learnCleanup") != Some(&Value::Bool(false))),
+    );
+    clean.insert(
+        "studios".to_owned(),
+        crate::studios::normalize(merged.get("studios")),
     );
     clean.insert(
         "sphereMood".to_owned(),

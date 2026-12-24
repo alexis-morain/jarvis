@@ -36,7 +36,7 @@ Depuis la version 1.61, l'application est écrite en Rust et n'a plus besoin de 
 | App | Ce qu'elle fait | À la place de |
 |---|---|---|
 | **Réunion** | Écoute ta visio depuis ton ordinateur (ou la table, en présentiel), sépare ta voix de celle des autres et complète tes notes à la fin. Aucun bot ne rejoint l'appel. | Granola, Otter, Fireflies |
-| **Assistant** | Regarde la fenêtre où tu travailles pour t'aider à répondre ou à rédiger. Si tu actives le contrôle de l'ordinateur, Nemos ouvre aussi tes applis, remplit des champs et clique sur les boutons. | Skydive, Duet |
+| **Assistant** | Regarde la fenêtre où tu travailles pour t'aider à répondre ou à rédiger. Avec ton accord, Nemos ouvre aussi tes applis, remplit des champs et clique sur les boutons. | Skydive, Duet |
 | **Dictée** | Maintiens un raccourci (Ctrl + Windows sous Windows) dans n'importe quelle appli et parle ; le texte arrive nettoyé de ses « euh ». | Wispr Flow |
 | **Dialogue** | Le chat, à l'écrit ou à la voix. Il peut consulter tes réunions, ton agenda et les outils que tu as branchés. | ChatGPT, Claude |
 | **Code** | Pilote Claude Code, Codex, OpenCode, Vibe ou Antigravity dans tes dossiers, avec un vrai terminal. | Jongler entre trois fenêtres |
@@ -80,7 +80,7 @@ Garde les verbatims anonymes, et demande l'accord avant de citer quelqu'un.
 
 ## Un assistant qui demande avant d'agir
 
-Le contrôle de l'ordinateur est coupé tant que tu ne l'actives pas, et au départ Nemos te demande ton accord pour chaque action. Il ne touche qu'aux applis et aux dossiers que tu as autorisés, jamais aux mots de passe, aux paiements ni aux installations. **Ctrl + Alt + Échap** arrête tout.
+Le contrôle de l'ordinateur est activé, et au départ Nemos te demande ton accord pour chaque action. Un interrupteur l'éteint dans Réglages > Studios. Il ne touche qu'aux applis et aux dossiers que tu as autorisés, jamais aux mots de passe, aux paiements ni aux installations. **Ctrl + Alt + Échap** arrête tout.
 
 Tu peux ensuite lui lâcher la bride, action par action. L'écran Activité garde 90 jours de ce qu'il a fait.
 
