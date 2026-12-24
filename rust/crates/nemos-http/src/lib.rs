@@ -2222,16 +2222,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 patch: Some(patch_session.clone()),
             };
             let sid = string(s.get("id"));
-            let r = code_terminal::open(
-                &sid,
-                &spec.cmd,
-                &spec.args,
-                &folder_path,
-                &env,
-                size,
-                &prep.driver,
-                watch,
-            );
+            let r = code_terminal::open(&sid, &spec, &folder_path, &env, size, &prep.driver, watch);
             if r.get("error").is_none() {
                 if prep.driver == "opencode" && prep.port > 0 {
                     code_sessions::spawn_opencode_follow(
