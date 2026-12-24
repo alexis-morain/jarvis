@@ -113,10 +113,14 @@ jobs:
         run: |
           set -euo pipefail
           # the only build of the release: release.yml publishes the installers built and tested here (#487, #620)
+          newest() { gh run list --workflow ci.yml --branch dev --event workflow_dispatch --commit "$DEV_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty'; }
+          # a new attempt has the same commit: the failed run of the last one must not be taken for its own
+          before=$(newest)
           gh workflow run ci.yml --ref dev -f macos=true
           for _ in {1..30}; do
-            run_id=$(gh run list --workflow ci.yml --branch dev --event workflow_dispatch --commit "$DEV_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')
-            [[ -n "$run_id" ]] && break
+            run_id=$(newest)
+            [[ -n "$run_id" && "$run_id" != "$before" ]] && break
+            run_id=
             sleep 3
           done
           [[ -n "${run_id:-}" ]] || { echo "Could not find CI run for dev at $DEV_SHA"; exit 1; }
