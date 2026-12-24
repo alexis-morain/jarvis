@@ -540,31 +540,7 @@ async function say(text, record = true, via, agent, extra) {
 // What the model sees of the history: a message cut off by the user says so.
 const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
 
-// Hands-free: saying only "stop" (or an equivalent, whole utterance) closes the listening without sending anything.
-// Exact match on purpose: "stop the container" must go through as a normal request.
-const STOP_PHRASES = {
-  fr: ["stop", "stoppe", "arrete", "arrete toi", "c est tout", "ca suffit", "ca suffit merci"],
-  en: ["stop", "stop listening", "that s all", "that is all", "enough", "that will be all"],
-  es: ["para", "basta", "detente", "eso es todo", "ya esta"],
-  de: ["stopp", "stop", "halt", "das ist alles", "das war s", "das wars", "genug", "es reicht"],
-  it: ["stop", "basta", "fermati", "e tutto", "ferma", "puo bastare"],
-  pt: ["pare", "para", "chega", "e tudo", "isso e tudo", "ja chega"],
-  ru: ["стоп", "хватит", "это все", "достаточно", "все"],
-  zh: ["停", "停止", "够了", "就这样", "就这些", "好了"],
-  ja: ["ストップ", "止まって", "以上", "もういい", "終わり", "やめて"],
-  hi: ["रुको", "बस", "स्टॉप", "बंद करो", "बस इतना ही"],
-  bn: ["থামো", "থামুন", "স্টপ", "যথেষ্ট", "এটুকুই"],
-  ar: ["توقف", "قف", "كفى", "ستوب", "هذا كل شيء"],
-};
-// Unicode-aware (normalize() above keeps a-z only): lower case, no Latin accents, no punctuation.
-function stopNorm(t) {
-  return String(t || "").toLowerCase().replace(/ё/g, "е").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
-}
-function isStopPhrase(text) {
-  const n = stopNorm(text);
-  return !!n && (n === "stop" || (STOP_PHRASES[LANG] || []).some((p) => stopNorm(p) === n));
-}
-
+const isStopPhrase = (text) => window.VoiceWords.isStop(text);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function stopRecognition() {
@@ -1102,13 +1078,15 @@ function listenHandsFree() {
 
 const WAKE_RE = /\b(?:hey |ok |dis )?(?:nemos+e?|nemo|nemoz|nimos)\b(.*)$/;
 function wakeOn() { return !!SR && localStorage.getItem("nemos.wake") === "1"; }
+// the small sphere is talking with the user (voice.js): this page leaves the microphone to it
+let sphereTalks = false;
 function setWakeBadge(on) {
   const b = $("wake-badge");
   if (b) b.hidden = !on;
 }
 function startWake() {
   if (window.isMeetingRecording && window.isMeetingRecording()) { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); return; }
-  if (!wakeOn() || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
+  if (!wakeOn() || sphereTalks || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
   const r = new SR();
   r._wake = true;
   r.lang = SPEECH_LOCALE;
@@ -1292,7 +1270,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
   let turn = null;
   try {
     if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Nemos" (actions.js)
-    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|nemos?|confirme))*$/.test(normalize(text))
+    if (window.pendingToolConfirm && window.VoiceWords.isYes(text)
       || (window.pendingToolConfirm && window.pendingToolConfirm.handover && /^(c est (fait|fini|bon)|j ai fini|continue|reprends)( (continue|tu peux continuer|nemos?|merci))*$/.test(normalize(text)))) {
       addMsg("user", text);
       await window.pendingToolConfirm(text);
@@ -1526,6 +1504,19 @@ function connectHotkeys() {
       case "handsfree-on":
         if (window.showView) window.showView("dialog");
         if (listenMode !== "handsfree") toggleHandsFree();
+        break;
+      case "voice-start":
+        if (listenMode === "handsfree") toggleHandsFree();
+        sphereTalks = true;
+        stopSpeaking();
+        stopRecognition();
+        break;
+      case "voice-end":
+        sphereTalks = false;
+        setTimeout(startWake, 400);
+        break;
+      case "nemos-actions":   // timers asked aloud to the sphere
+        for (const a of msg.actions || []) if (window.handleNemosAction) window.handleNemosAction(a);
         break;
       case "handsfree-toggle":
         toggleHandsFree();

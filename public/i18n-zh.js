@@ -3619,6 +3619,16 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "在 Focus 中写“任务：步骤 1，步骤 2”或列一个清单：Nemos 会原样保留你的步骤。",
 });
 
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.zh.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "我在听…（按 Ctrl + 空格停止）",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "麦克风被拒绝：请在系统的隐私设置中允许。",
+  "Ouvrir Nemos pour brancher ce service": "打开 Nemos 连接此服务",
+  "le lien": "链接",
+  "Brouillon": "草稿",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "当只剩小球时，按住 Ctrl + 空格：Nemos 在屏幕顶部聆听并回答，不打开任何窗口，并能看到你所在的窗口。",
+});
+
 // App Code: conversation view and issues timeline
 Object.assign(I18N_PACKS.zh.strings, {
   "Affichage de la session": "会话视图",

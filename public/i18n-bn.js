@@ -3619,6 +3619,16 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "Focus-এ «কাজ: ধাপ ১, ধাপ ২» বা একটি তালিকা লেখো: Nemos তোমার ধাপগুলো হুবহু রাখে।",
 });
 
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.bn.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "আমি শুনছি… (থামাতে Ctrl + Space)",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "মাইক প্রত্যাখ্যাত: সিস্টেমের গোপনীয়তা সেটিংসে অনুমতি দাও।",
+  "Ouvrir Nemos pour brancher ce service": "এই পরিষেবা যুক্ত করতে Nemos খোলো",
+  "le lien": "লিংক",
+  "Brouillon": "খসড়া",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "শুধু ছোট গোলকটি থাকলে Ctrl + Space ধরে রাখো: Nemos কোনো উইন্ডো না খুলে স্ক্রিনের ওপরে শোনে ও উত্তর দেয়, আর তুমি যে উইন্ডোতে আছ তা দেখে।",
+});
+
 // App Code: conversation view and issues timeline
 Object.assign(I18N_PACKS.bn.strings, {
   "Affichage de la session": "সেশনের দৃশ্য",

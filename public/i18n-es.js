@@ -3619,6 +3619,16 @@ Object.assign(I18N_PACKS.es.strings, {
   "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "En Focus, escribe «tarea: paso 1, paso 2» o una lista: Nemos conserva tus pasos tal cual.",
 });
 
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.es.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "Te escucho… (Ctrl + Espacio para parar)",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "Micrófono denegado: permítelo en los ajustes de privacidad de tu sistema.",
+  "Ouvrir Nemos pour brancher ce service": "Abrir Nemos para conectar este servicio",
+  "le lien": "el enlace",
+  "Brouillon": "Borrador",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "Cuando solo queda la pequeña esfera, mantén Ctrl + Espacio: Nemos escucha y responde en la parte superior de la pantalla, sin abrir ventanas, viendo en la que estás.",
+});
+
 // App Code: conversation view and issues timeline
 Object.assign(I18N_PACKS.es.strings, {
   "Affichage de la session": "Vista de la sesión",

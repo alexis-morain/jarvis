@@ -3619,6 +3619,16 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "Focus では「タスク：手順1、手順2」またはリストで書くと、Nemos は手順をそのまま使います。",
 });
 
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.ja.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "聞いています…（Ctrl + スペースで停止）",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "マイクが拒否されました。システムのプライバシー設定で許可してください。",
+  "Ouvrir Nemos pour brancher ce service": "Nemos を開いてこのサービスを接続",
+  "le lien": "リンク",
+  "Brouillon": "下書き",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "小さな球だけが残っているときは Ctrl + スペースを長押し。Nemos はウィンドウを開かずに画面上部で聞いて答え、今のウィンドウも見ます。",
+});
+
 // App Code: conversation view and issues timeline
 Object.assign(I18N_PACKS.ja.strings, {
   "Affichage de la session": "セッションの表示",

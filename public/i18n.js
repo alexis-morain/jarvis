@@ -2828,6 +2828,13 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Dans les champs écrits à l'IA, « - » commence une liste, « # » un titre, Ctrl + B met en gras et Ctrl + U souligne ; Maj + Entrée va à la ligne.": "In the boxes sent to the AI, “-” starts a list, “#” a heading, Ctrl + B makes bold and Ctrl + U underlines; Shift + Enter starts a new line.",
     "L'étoile à côté du champ réécrit ta demande plus clairement avant de l'envoyer ; un second clic remet ton texte.": "The star next to the box rewrites your request more clearly before you send it; a second click brings your text back.",
     "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "In Focus, write “task: step 1, step 2” or a list: Nemos keeps your steps as they are.",
+    // the small sphere listening and answering
+    "Je t'écoute… (Ctrl + Espace pour arrêter)": "I'm listening… (Ctrl + Space to stop)",
+    "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "Microphone refused: allow it in your system's privacy settings.",
+    "Ouvrir Nemos pour brancher ce service": "Open Nemos to connect this service",
+    "le lien": "the link",
+    "Brouillon": "Draft",
+    "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "When only the small sphere is left, hold Ctrl + Space: Nemos listens and answers at the top of the screen, without opening a window, and sees the one you are in.",
     // App Code: conversation view and issues timeline
     "Affichage de la session": "Session view",
     "Terminal": "Terminal",

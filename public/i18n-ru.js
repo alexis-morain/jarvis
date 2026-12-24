@@ -3619,6 +3619,16 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Dans Focus, écris « tâche : étape 1, étape 2 » ou une liste : Nemos garde tes étapes telles quelles.": "В Focus напиши «задача: шаг 1, шаг 2» или список: Nemos оставит твои шаги как есть.",
 });
 
+// the small sphere listening and answering
+Object.assign(I18N_PACKS.ru.strings, {
+  "Je t'écoute… (Ctrl + Espace pour arrêter)": "Слушаю… (Ctrl + Пробел — стоп)",
+  "Micro refusé : autorise-le dans les réglages de confidentialité de ton système.": "Нет доступа к микрофону: разреши его в настройках конфиденциальности системы.",
+  "Ouvrir Nemos pour brancher ce service": "Открыть Nemos, чтобы подключить сервис",
+  "le lien": "ссылка",
+  "Brouillon": "Черновик",
+  "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es.": "Когда остаётся только маленькая сфера, удерживай Ctrl + Пробел: Nemos слушает и отвечает вверху экрана, не открывая окон, и видит окно, в котором ты работаешь.",
+});
+
 // App Code: conversation view and issues timeline
 Object.assign(I18N_PACKS.ru.strings, {
   "Affichage de la session": "Вид сессии",

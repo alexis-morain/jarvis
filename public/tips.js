@@ -21,6 +21,7 @@
     { id: "pause-button", text: "Le bouton pause de la barre de texte arrête Nemos quand il parle ou réfléchit." },
     { id: "wake-word", text: "Dans Réglages > Voix, coche « Appeler Nemos par son nom » pour lui parler sans rien toucher : « Nemos, … »." },
     { id: "floating-sphere", text: "Quand tu fermes la fenêtre, une petite sphère reste en bas à droite : clique dessus pour rouvrir Nemos, glisse-la pour la déplacer." },
+    { id: "sphere-voice", text: "Quand seule la petite sphère reste, maintiens Ctrl + Espace : Nemos écoute et répond en haut de l'écran, sans ouvrir de fenêtre, en voyant celle où tu es." },
     { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
     { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Nemos regarde la dernière fenêtre que tu utilisais et te répond." },
