@@ -805,7 +805,8 @@ fn used_by(item: &Value) -> Value {
 }
 
 /// The transcription of a chunk, walking the transcription list (stt.js `transcribeChunk`).
-/// Returns `{ segments, used, via }`, or `{ retry: true, error, code }` when no model could do it.
+/// `chosen`: the model picked for this meeting, tried first. Returns
+/// `{ segments, used, via, item, fallback }` (`fallback`: the first model did not do it), or `{ retry: true, error, code }` when no model could do it.
 #[allow(clippy::too_many_arguments)]
 pub async fn transcribe_chunk(
     data_dir: &Path,
@@ -814,6 +815,7 @@ pub async fn transcribe_chunk(
     language: &str,
     attendees: &[Value],
     duration: f64,
+    chosen: Option<&Value>,
 ) -> Value {
     if mic.is_none() && pc.is_none() {
         return json!({ "segments": [] });
@@ -827,13 +829,14 @@ pub async fn transcribe_chunk(
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
+    let list = crate::chain::chosen_first(list, chosen);
     if list.is_empty() {
         return json!({ "retry": true, "error": msg("noModel"), "code": "noModel" });
     }
     let states = crate::chain::states_for(data_dir);
     let mut first: Option<Value> = None;
     let mut all_paused = true;
-    for item in &list {
+    for (rank, item) in list.iter().enumerate() {
         let key_print = crate::chain::fingerprint(&crate::chain::key_for(
             "transcription",
             item,
@@ -864,6 +867,8 @@ pub async fn transcribe_chunk(
                 "segments": r.get("segments").cloned().unwrap_or_else(|| json!([])),
                 "used": used_by(item),
                 "via": crate::chain::label_of(item),
+                "item": item,
+                "fallback": rank > 0,
                 "language": r.get("language").cloned().unwrap_or_else(|| json!(""))
             });
         }

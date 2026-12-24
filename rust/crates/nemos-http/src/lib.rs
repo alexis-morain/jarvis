@@ -3885,6 +3885,23 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         nemos_core::recorder::set_live(mode == "live", "");
         return json_response(&json!({ "ok": true, "mode": mode }));
     }
+    // The model tried first for this meeting only (#758): null goes back to the order of the settings.
+    if method == Method::POST && path == "/api/meeting/transcription-model" {
+        let b = read_body(body, MAX_BODY)
+            .await
+            .unwrap_or_else(|_| json!({}));
+        let Some(mut m) = nemos_core::meetings::read(&paths.data_dir, &string(b.get("id"))) else {
+            return json_status(
+                StatusCode::NOT_FOUND,
+                &json!({ "error": "Réunion introuvable." }),
+            );
+        };
+        m["transcriptionModel"] =
+            nemos_core::chain::normalize_item("transcription", &b["item"]).unwrap_or(Value::Null);
+        m["transcriptionFallback"] = json!(false);
+        nemos_core::meetings::write(&paths.data_dir, &m);
+        return json_response(&json!({ "ok": true, "item": m["transcriptionModel"] }));
+    }
     if method == Method::POST && path == "/api/meeting/retry-transcription" {
         let b = read_body(body, MAX_BODY)
             .await

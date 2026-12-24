@@ -393,6 +393,8 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
     };
     let mut segments: Vec<Value> = Vec::new();
     let mut used = Value::Null;
+    let mut by = Value::Null;
+    let mut fallback = false;
     let mut detected = String::new();
     let mut ms = 0i64;
     if mic.is_some() || pc.is_some() {
@@ -411,6 +413,7 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
             &language,
             &attendees,
             duration,
+            m.get("transcriptionModel"),
         )
         .await;
         ms = now() - t0;
@@ -423,6 +426,8 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
             .cloned()
             .unwrap_or_default();
         used = r.get("used").cloned().unwrap_or(Value::Null);
+        by = r.get("item").cloned().unwrap_or(Value::Null);
+        fallback = r["fallback"] == json!(true);
         detected = string(r.get("language"));
     }
     // the user or another chunk may have changed the note during the call
@@ -553,6 +558,11 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         engines.push(json!(engine));
     }
     fresh["engines"] = json!(engines);
+    // the model that did the last chunk (#758); a silent one asked nobody
+    if !by.is_null() {
+        fresh["transcribedBy"] = by;
+        fresh["transcriptionFallback"] = json!(fallback);
+    }
     let host = used
         .get("host")
         .map(|h| string(Some(h)))
@@ -589,6 +599,16 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         "error": "",
         "errorCode": ""
     });
+    for key in [
+        "transcribedBy",
+        "transcriptionFallback",
+        "engines",
+        "engineHosts",
+    ] {
+        if let Some(v) = fresh.get(key) {
+            payload[key] = v.clone();
+        }
+    }
     if !lv.is_null() {
         payload["live"] = lv;
     }
