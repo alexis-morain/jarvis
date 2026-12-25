@@ -302,6 +302,8 @@
   const lastPart = (p) => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
   function renderFolder() {
     const p = $("ag-folder");
+    // the name of a folder is the user's: never translated nor renamed (a folder called "Ce PC"); marked before it is shown
+    if (folder) p.dataset.noi18n = ""; else delete p.dataset.noi18n;
     p.textContent = folder ? lastPart(folder) : T("Aucun dossier");
     p.title = folder;
     p.classList.toggle("muted", !folder);
