@@ -9,15 +9,26 @@
   // ---- the thread follows the new messages only when it was at its end ----
   const NEAR = 90;
   const atEnd = (box) => box.scrollHeight - box.scrollTop - box.clientHeight < NEAR;
+  // NEAR is for new messages. Whether the thread is really at its end, and what it measured then, is kept apart:
+  // it tells a thread to hold at its end from a reader a few lines above it, or reading what was unfolded below.
+  const note = (box, end) => { const f = box._follow; f.end = end; f.sh = box.scrollHeight; f.cw = box.clientWidth; };
   // box: the thread, after something was added to it. force: the user's own message.
   function follow(box, force = false) {
     if (!box._follow) {
       box._follow = { on: true, pill: null };
       // content added below never fires "scroll": the last event says where the user really is
-      box.addEventListener("scroll", () => { box._follow.on = atEnd(box); if (box._follow.on) drop(box); }, { passive: true });
+      // (the "scroll" of a move made here says nothing of the reader, and may arrive once the page has changed under it)
+      box.addEventListener("scroll", () => {
+        const f = box._follow;
+        if (box.scrollTop === f.at) return;
+        f.at = -1; f.on = atEnd(box); note(box, box.scrollHeight - box.scrollTop - box.clientHeight < 2);
+        if (f.on) drop(box);
+      }, { passive: true });
+      // the thread gets its size after it was filled (drawn while another view was shown, or before the page made room for it)
+      if (window.ResizeObserver) new window.ResizeObserver(() => resized(box)).observe(box);
     }
     const f = box._follow;
-    if (force || f.on) { f.on = true; drop(box); box.scrollTop = box.scrollHeight; return; }
+    if (force || f.on) { f.on = true; drop(box); toEnd(box); return; }
     if (!f.pill) {
       f.pill = el("button", "pill-btn new-msg", T("↓ Nouveau message"));
       f.pill.type = "button"; f.pill.dataset.noi18n = "";
@@ -26,6 +37,18 @@
     box.append(f.pill);   // sticky at the bottom of the thread, so always its last child
   }
   function drop(box) { const f = box._follow; if (f && f.pill) { f.pill.remove(); f.pill = null; } }
+  // The page changed what is shown without a new message (the actions under the last question):
+  // a thread that was at its end stays there, and nothing is announced.
+  function keep(box) { const f = box._follow; if (f && f.end) toEnd(box); }
+  // The thread changed size (it appears, the question being typed grows, the window is resized): same rule.
+  // Same width and another content height: no one here changed it, the reader unfolded something and is reading it.
+  function resized(box) {
+    const f = box._follow;
+    if (!f.end) return;
+    if (box.clientWidth === f.cw && box.scrollHeight !== f.sh) { f.end = false; return; }
+    toEnd(box);
+  }
+  function toEnd(box) { box.scrollTop = box.scrollHeight; box._follow.at = box.scrollTop; note(box, true); }
 
   // ---- the steps of the question being answered ----
   // onStep(text) is called as each one starts. -> { id, model, close() }: id goes with the question, model names the AI asked.
@@ -89,5 +112,5 @@
     });
   }
 
-  window.TurnUI = { follow, listen, noAnswer, stepsBox, sentLink, linkBtn };
+  window.TurnUI = { follow, keep, listen, noAnswer, stepsBox, sentLink, linkBtn };
 })();

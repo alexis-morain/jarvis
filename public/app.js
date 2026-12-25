@@ -248,6 +248,11 @@ const opening = (m) => (lastAsk && lastAsk.m === m ? lastAsk : { opts: {}, atts:
 const spokenText = (m) => opening(m).text || m.text;   // without the mention of the attached files
 
 function markLast() {
+  placeLastActs();
+  // the row placed under the last question comes after the thread went to its end: it stays there
+  window.TurnUI.keep(logEl);
+}
+function placeLastActs() {
   closeCompare();
   logEl.querySelectorAll(".turn-act, .turn-acts").forEach((n) => n.remove());
   const q = lastQuestion(), node = q && nodeOf.get(q);
