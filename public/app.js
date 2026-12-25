@@ -333,7 +333,7 @@ function dropExchange(q) {
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
-  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
+  if (session.messages.length) persist(); else { clearTimeout(saveTimer); unsaved = null; fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
   stopEdit();
   return did;
 }
@@ -367,6 +367,8 @@ function startEdit(q) {
   box.focus();
 }
 function stopEdit() { editing = null; $("edit-hint").hidden = true; }
+// Another conversation opens: the question being edited stays behind, as with "Ne pas modifier".
+function leaveEdit() { if (editing) { clearDraft(); stopEdit(); } }
 
 // ---- the text being typed survives a reload (#519) ----
 const DRAFT = "nemos.draft";
@@ -413,16 +415,26 @@ if (window.Identity) {
 }
 
 let saveTimer = null;
+// The conversation whose last change is not written yet. It is the one written when the delay ends, never
+// "the current one": another conversation may have opened in between.
+let unsaved = null;
+function writeNow() {
+  clearTimeout(saveTimer);
+  const s = unsaved;
+  unsaved = null;
+  if (!s) return;
+  fetch("/api/sessions/" + encodeURIComponent(s.id), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: s.messages }),
+  }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
+}
 function persist() {
   localStorage.setItem("nemos.currentId", session.id);
+  if (unsaved && unsaved !== session) writeNow();
+  unsaved = session;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    fetch("/api/sessions/" + encodeURIComponent(session.id), {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: session.messages }),
-    }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
-  }, 300);
+  saveTimer = setTimeout(writeNow, 300);
 }
 
 function pushMsg(role, text, via, agent, extra) {
@@ -443,9 +455,16 @@ async function loadCurrentSession() {
   if (!id) return renderSession();
   try {
     const r = await fetch("/api/sessions/" + encodeURIComponent(id));
-    if (r.ok) {
-      const s = await r.json();
+    const s = r.ok ? await r.json() : null;
+    // another conversation was asked for meanwhile: its own answer shows it, this one is too late
+    if (localStorage.getItem("nemos.currentId") !== id) return;
+    if (s) {
+      // the question being edited belongs to the conversation that is left: it ends now that the other one is there,
+      // not before (one that does not open leaves the page, and the edit, where they were)
+      if (s.id !== session.id) leaveEdit();
       session = { id: s.id, messages: s.messages };
+      // a change of this same conversation was still to be written: what has just been read replaces it, as before
+      if (unsaved && unsaved.id === session.id) unsaved = session;
     }
   } catch (_) {}
   renderSession();
@@ -1296,7 +1315,8 @@ function isNewSessionCommand(text) {
 }
 
 async function newSession({ announce = true } = {}) {
-  persist();
+  leaveEdit();
+  writeNow();
   // the session that ends gets its review, if turned on (learning-ui.js, #221)
   if (session.messages.length && window.reviewSession) window.reviewSession(session.id);
   session = { id: newId(), messages: [] };
@@ -1686,6 +1706,7 @@ function leaveDialog() {
   if (document.documentElement.dataset.view !== "dialog" || !session.messages.length || busy || handedOver === shrunk()) return;
   handedOver = shrunk();
   clearTimeout(saveTimer);
+  unsaved = null;
   // the conversation is written now rather than after persist()'s delay (#442)
   fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }), keepalive: JSON.stringify(session.messages).length < 60000 }).catch(() => {});
   try { localStorage.setItem("nemos.assistantHandoff", session.id); } catch (_) {}
@@ -1697,7 +1718,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) leave
 // What the left panel does with the Dialogue
 async function openDialog(id) {
   if (busy || id === session.id) return;
-  persist();
+  // what the conversation that is left still has to write goes now
+  writeNow();
   localStorage.setItem("nemos.currentId", id);
   await loadCurrentSession();
   handedOver = shrunk();
@@ -1998,7 +2020,8 @@ scrim.addEventListener("click", () => { closeDrawer(); });
 $("detail-back").addEventListener("click", showList);
 $("detail-resume").addEventListener("click", () => {
   if (!viewing || busy) return;
-  persist();
+  leaveEdit();
+  writeNow();
   session = { id: viewing.id, messages: viewing.messages };
   localStorage.setItem("nemos.currentId", session.id);
   renderSession();
@@ -2009,7 +2032,9 @@ $("detail-delete").addEventListener("click", async () => {
   if (!viewing || !confirm(tr("Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?"))) return;
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
   if (window.LeftPanel) window.LeftPanel.refresh();
+  if (unsaved && unsaved.id === viewing.id) { clearTimeout(saveTimer); unsaved = null; }
   if (viewing.id === session.id) {
+    leaveEdit();
     session = { id: newId(), messages: [] };
     localStorage.setItem("nemos.currentId", session.id);
     renderSession();
