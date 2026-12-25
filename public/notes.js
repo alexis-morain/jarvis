@@ -434,6 +434,8 @@ async function saveNow(keepalive = false) {
   const body = { title: $("note-title").value.trim(), notes: htmlToMd(editor) };
   openNote.title = body.title;
   openNote.notes = body.notes;
+  // "Améliorer mes notes" is offered as soon as there is a text, not only once the note is opened again
+  updateSynthPill();
   try {
     const r = await fetch("/api/meeting/" + openNote.id, {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive,
