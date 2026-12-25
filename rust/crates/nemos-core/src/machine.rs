@@ -202,15 +202,57 @@ fn engine_stats(pid: u64) -> Value {
     })
 }
 
+/// The memory in use on a Mac as Activity Monitor counts it: app memory (anonymous pages, less the
+/// purgeable ones), wired and compressed. Read from `vm_stat`; None when a figure is missing.
+fn mac_used_bytes(vm_stat: &str) -> Option<u64> {
+    let page: u64 = vm_stat
+        .lines()
+        .next()?
+        .split("page size of ")
+        .nth(1)?
+        .split_whitespace()
+        .next()?
+        .parse()
+        .ok()?;
+    let pages = |label: &str| -> Option<u64> {
+        let line = vm_stat.lines().find(|l| l.starts_with(label))?;
+        line[label.len()..]
+            .trim()
+            .trim_end_matches('.')
+            .parse()
+            .ok()
+    };
+    let used = pages("Anonymous pages:")?
+        .saturating_sub(pages("Pages purgeable:")?)
+        .saturating_add(pages("Pages wired down:")?)
+        .saturating_add(pages("Pages occupied by compressor:")?);
+    Some(used.saturating_mul(page))
+}
+
+/// The memory still free for the gauge. On macOS sysinfo's "available" takes the compressed pages
+/// away from the free ones: on a Mac that swaps it falls to 0 and the gauge showed a full memory.
+/// There, what Activity Monitor does not count as used is free (`mac_used`).
+fn available_bytes(total: u64, available: u64, mac_used: Option<u64>) -> u64 {
+    mac_used.map_or(available, |used| total.saturating_sub(used))
+}
+
 /// What the setup screens show (machine.js `info`). `engine_pid`: the whisper engine's, 0 when it does not run.
 pub async fn info(data_dir: &Path, engine_pid: u64) -> Value {
     let (free, total, used) = disk_info(data_dir);
+    let mac_used = if cfg!(target_os = "macos") {
+        mac_used_bytes(&run("vm_stat", &[]))
+    } else {
+        None
+    };
     let (ram_gb, ram_available_gb, cpus) = {
         let mut sys = system().lock().unwrap_or_else(|e| e.into_inner());
         sys.refresh_memory();
         (
             (sys.total_memory() as f64 / 1e9).round() as u64,
-            (sys.available_memory() as f64 / 1e9 * 10.0).round() / 10.0,
+            {
+                let free = available_bytes(sys.total_memory(), sys.available_memory(), mac_used);
+                (free as f64 / 1e9 * 10.0).round() / 10.0
+            },
             sys.cpus().len(),
         )
     };
@@ -230,4 +272,59 @@ pub async fn info(data_dir: &Path, engine_pid: u64) -> Value {
         "engine": engine,
         "ollama": ollama,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // vm_stat on a 24 GB Mac under load (Apple Silicon, 16 KB pages)
+    const VM_STAT: &str = "Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   153120.
+Pages active:                                 450074.
+Pages inactive:                               441091.
+Pages speculative:                              8329.
+Pages throttled:                                   0.
+Pages wired down:                             212906.
+Pages purgeable:                                8150.
+\"Translation faults\":                     4879028809.
+File-backed pages:                            345812.
+Anonymous pages:                              553682.
+Pages stored in compressor:                   510699.
+Pages occupied by compressor:                 254970.
+Pageins:                                   178300904.
+";
+
+    #[test]
+    fn a_mac_counts_its_used_memory_as_activity_monitor_does() {
+        // app memory (anonymous, less purgeable) + wired + compressed
+        let used = (553_682 - 8_150 + 212_906 + 254_970) * 16_384;
+        assert_eq!(mac_used_bytes(VM_STAT), Some(used));
+        // an Intel Mac has 4 KB pages
+        let intel = VM_STAT.replace("16384 bytes", "4096 bytes");
+        assert_eq!(mac_used_bytes(&intel), Some(used / 4));
+        // a line missing or an empty answer: no figure rather than a wrong one
+        assert_eq!(
+            mac_used_bytes(&VM_STAT.replace("Anonymous pages", "Other pages")),
+            None
+        );
+        assert_eq!(mac_used_bytes(""), None);
+    }
+
+    #[test]
+    fn a_mac_that_swaps_still_has_free_memory() {
+        // there sysinfo answers 0 available (free + inactive + purgeable - compressed) with 9 GB really left
+        let total = 25_769_803_776;
+        let used = mac_used_bytes(VM_STAT);
+        assert_eq!(available_bytes(total, 0, used), total - used.unwrap());
+        assert_eq!(available_bytes(total, 0, Some(total + 1)), 0);
+    }
+
+    #[test]
+    fn elsewhere_the_system_says_what_is_available() {
+        assert_eq!(
+            available_bytes(16_000_000_000, 6_000_000_000, None),
+            6_000_000_000
+        );
+    }
 }
