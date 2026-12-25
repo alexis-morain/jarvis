@@ -1952,7 +1952,6 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
     if path == "/api/notes-folder" {
-        let conf = paths.data_dir.join("dossier-notes.json");
         if method == Method::GET {
             return json_response(&meetings::folder_info(&paths.data_dir));
         }
@@ -1960,33 +1959,18 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let Ok(b) = read_body(body, MAX_BODY).await else {
                 return internal_error();
             };
-            let target: String = b
-                .get("dir")
-                .and_then(Value::as_str)
-                .map(|s| s.trim().to_owned())
-                .unwrap_or_default();
-            if target.is_empty() {
-                let _ = std::fs::remove_file(&conf);
+            // a recording writes its chunks in the note's folder: it must not move under it
+            let rec = nemos_core::recorder::public_state();
+            let r = if rec["recording"] == json!(true) || rec["stopping"] == json!(true) {
+                json!({ "error": "Arrête d'abord l'enregistrement." })
             } else {
-                let p = std::path::PathBuf::from(&target);
-                if !p.is_absolute() {
-                    return json_status(
-                        StatusCode::BAD_REQUEST,
-                        &json!({ "error": "Indique le chemin complet du dossier." }),
-                    );
-                }
-                if std::fs::create_dir_all(&target).is_err() {
-                    return json_status(
-                        StatusCode::BAD_REQUEST,
-                        &json!({ "error": "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre." }),
-                    );
-                }
-                let _ = std::fs::write(
-                    &conf,
-                    serde_json::to_string(&json!({ "dir": target })).unwrap(),
-                );
+                let dir = b.get("dir").and_then(Value::as_str).unwrap_or_default();
+                meetings::set_folder(&paths.data_dir, dir, b["move"] == json!(true))
+            };
+            if r.get("error").is_some() {
+                return json_status(StatusCode::BAD_REQUEST, &r);
             }
-            return json_response(&json!({ "ok": true }));
+            return json_response(&r);
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
@@ -5644,6 +5628,42 @@ mod tests {
         let (status, _, body) = send(app(&f), req).await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert!(body.is_empty());
+    }
+
+    #[tokio::test]
+    async fn the_notes_folder_moves_the_notes_but_not_under_a_recording() {
+        let f = fixture();
+        let put = |dir: &Path| {
+            let body = json!({ "dir": dir.to_string_lossy(), "move": true }).to_string();
+            let mut req = page_post("/api/notes-folder", &body);
+            *req.method_mut() = Method::PUT;
+            req
+        };
+        let answer = |body: Vec<u8>| serde_json::from_slice::<Value>(&body).unwrap();
+        let (_, _, body) = send(app(&f), page_post("/api/meeting/new", r#"{"title":"A"}"#)).await;
+        let id = answer(body)["id"].as_str().unwrap().to_owned();
+
+        let first = f.data.join("ailleurs");
+        let (status, _, body) = send(app(&f), put(&first)).await;
+        assert_eq!(status, StatusCode::OK);
+        let r = answer(body);
+        assert_eq!(
+            (r["moved"].clone(), r["skipped"].clone()),
+            (json!(1), json!(0))
+        );
+        assert!(first.join(&id).join("reunion.json").is_file());
+
+        // a recording writes its sound in the folder of its note: the notes stay where they are
+        let _recorder = nemos_core::recorder::subscribe();
+        let started = nemos_core::recorder::start(&f.data, &json!({ "id": id }));
+        assert_eq!(started["ok"], true, "{started}");
+        let second = f.data.join("encore");
+        let (status, _, body) = send(app(&f), put(&second)).await;
+        nemos_core::recorder::status(&f.data, &json!({ "id": id, "recording": false }));
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(answer(body)["error"], "Arrête d'abord l'enregistrement.");
+        assert!(first.join(&id).join("reunion.json").is_file());
+        assert!(!second.join(&id).exists());
     }
 
     #[tokio::test]

@@ -61,6 +61,105 @@ pub fn folder_info(data_dir: &Path) -> Value {
     })
 }
 
+fn same_dir(a: &Path, b: &Path) -> bool {
+    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    real(a) == real(b)
+}
+
+fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)? {
+        let e = e?;
+        let dest = to.join(e.file_name());
+        if e.file_type()?.is_dir() {
+            copy_dir(&e.path(), &dest)?;
+        } else {
+            std::fs::copy(e.path(), &dest)?;
+        }
+    }
+    Ok(())
+}
+
+/// One note to another folder. On another drive it is copied, then deleted: a copy that fails
+/// leaves the note whole where it was.
+fn move_note(from: &Path, to: &Path) -> std::io::Result<()> {
+    if std::fs::rename(from, to).is_ok() {
+        return Ok(());
+    }
+    if let Err(e) = copy_dir(from, to) {
+        let _ = std::fs::remove_dir_all(to);
+        return Err(e);
+    }
+    std::fs::remove_dir_all(from)
+}
+
+/// Chooses the notes folder ("" = back to the default one) and, when asked, brings the existing
+/// notes along (meetings.js `setFolder`). The answer is the folder as the page shows it, with what
+/// moved and what stayed (a note of the same name was already there, or could not be moved).
+pub fn set_folder(data_dir: &Path, dir: &str, move_notes: bool) -> Value {
+    let default = data_dir.join("reunions");
+    let target = dir.trim();
+    // a path pasted from the file manager comes in quotes
+    let target = target
+        .strip_prefix('"')
+        .and_then(|t| t.strip_suffix('"'))
+        .unwrap_or(target);
+    if !target.is_empty() && !Path::new(target).is_absolute() {
+        return json!({ "error": "Indique le chemin complet du dossier." });
+    }
+    let dest = if target.is_empty() {
+        default.clone()
+    } else {
+        PathBuf::from(target)
+    };
+    // a folder that exists is not enough: the notes must be writable there
+    let probe = dest.join(format!(".nemos-test-{}", std::process::id()));
+    if std::fs::create_dir_all(&dest).is_err() || std::fs::write(&probe, "ok").is_err() {
+        return json!({ "error": "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre." });
+    }
+    let _ = std::fs::remove_file(&probe);
+
+    let (from, _) = folder(data_dir);
+    // the choice is kept first: notes moved to a folder Nemos does not look at would vanish from the list
+    let conf = data_dir.join("dossier-notes.json");
+    let saved = if target.is_empty() || same_dir(&dest, &default) {
+        std::fs::remove_file(&conf).is_ok() || !conf.exists()
+    } else {
+        std::fs::write(&conf, json!({ "dir": target }).to_string()).is_ok()
+    };
+    if !saved {
+        return json!({ "error": "Impossible d'enregistrer ce réglage." });
+    }
+    let (mut moved, mut skipped) = (0u64, 0u64);
+    if move_notes && !same_dir(&from, &dest) {
+        let ids: Vec<String> = std::fs::read_dir(&from)
+            .map(|entries| {
+                entries
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().to_string())
+                    .filter(|id| {
+                        id_re().is_match(id) && from.join(id).join("reunion.json").exists()
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        for id in ids {
+            let to = dest.join(&id);
+            if !to.exists() && move_note(&from.join(&id), &to).is_ok() {
+                moved += 1;
+            } else {
+                skipped += 1;
+            }
+        }
+    }
+
+    let mut out = folder_info(data_dir);
+    out["ok"] = json!(true);
+    out["moved"] = json!(moved);
+    out["skipped"] = json!(skipped);
+    out
+}
+
 /// One note, or nothing when the id or the file is bad.
 pub fn read(data_dir: &Path, id: &str) -> Option<Value> {
     if !id_re().is_match(id) {
@@ -456,6 +555,120 @@ mod tests {
         assert_eq!(g["attendees"][0]["name"], "Alex");
         assert_eq!(g["attendees"][0]["email"], "");
         assert!(get(&d, "note-zzzzz").is_null());
+    }
+
+    #[test]
+    fn choosing_a_folder_brings_the_notes_along() {
+        let d = dir("move");
+        seed(&d, "note-aaaaa", "2026-01-01T10:00:00.000Z");
+        seed(&d, "note-bbbbb", "2026-02-01T10:00:00.000Z");
+        std::fs::write(d.join("reunions/note-aaaaa/audio-0.wav"), b"son").unwrap();
+        // not a note: it stays where it is
+        std::fs::create_dir_all(d.join("reunions/autre")).unwrap();
+        let to = d.join("ailleurs");
+
+        let r = set_folder(&d, to.to_str().unwrap(), true);
+        assert_eq!(r["ok"], true);
+        assert_eq!(r["moved"], 2);
+        assert_eq!(r["skipped"], 0);
+        assert_eq!(r["dir"], to.to_string_lossy().as_ref());
+        assert_eq!(r["count"], 2);
+        assert_eq!(r["isDefault"], false);
+        assert_eq!(
+            std::fs::read(to.join("note-aaaaa/audio-0.wav")).unwrap(),
+            b"son"
+        );
+        assert!(!d.join("reunions/note-aaaaa").exists());
+        assert!(d.join("reunions/autre").is_dir());
+        assert_eq!(list(&d).as_array().unwrap().len(), 2);
+
+        // back to the default folder: "" is enough, and the file of the setting says so
+        let r = set_folder(&d, "", true);
+        assert_eq!(r["moved"], 2);
+        assert_eq!(r["isDefault"], true);
+        assert_eq!(r["custom"], "");
+        assert!(d.join("reunions/note-bbbbb/reunion.json").is_file());
+        assert!(!to.join("note-bbbbb").exists());
+    }
+
+    #[test]
+    fn a_note_already_there_is_left_behind_and_counted() {
+        let d = dir("skip");
+        seed(&d, "note-aaaaa", "2026-01-01T10:00:00.000Z");
+        seed(&d, "note-bbbbb", "2026-02-01T10:00:00.000Z");
+        let to = d.join("ailleurs");
+        std::fs::create_dir_all(to.join("note-aaaaa")).unwrap();
+        std::fs::write(to.join("note-aaaaa/reunion.json"), "{}").unwrap();
+
+        let r = set_folder(&d, to.to_str().unwrap(), true);
+        assert_eq!(r["moved"], 1);
+        assert_eq!(r["skipped"], 1);
+        assert_eq!(
+            std::fs::read_to_string(to.join("note-aaaaa/reunion.json")).unwrap(),
+            "{}"
+        );
+        assert!(d.join("reunions/note-aaaaa/reunion.json").is_file());
+    }
+
+    #[test]
+    fn the_notes_stay_when_asked() {
+        let d = dir("stay");
+        seed(&d, "note-aaaaa", "2026-01-01T10:00:00.000Z");
+        let to = d.join("ailleurs");
+        let r = set_folder(&d, &format!("\"{}\"", to.display()), false);
+        assert_eq!(r["ok"], true);
+        assert_eq!(r["moved"], 0);
+        assert_eq!(r["count"], 0);
+        assert_eq!(r["dir"], to.to_string_lossy().as_ref());
+        assert!(d.join("reunions/note-aaaaa/reunion.json").is_file());
+        // the default folder given in full is the default folder
+        let r = set_folder(&d, d.join("reunions").to_str().unwrap(), false);
+        assert_eq!(r["custom"], "");
+        assert_eq!(r["count"], 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_notes_stay_when_the_choice_cannot_be_kept() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = dir("setting");
+        seed(&d, "note-aaaaa", "2026-01-01T10:00:00.000Z");
+        let to = std::env::temp_dir().join(format!("nemos-meet-{}-setting-to", std::process::id()));
+        let _ = std::fs::remove_dir_all(&to);
+        // the data folder refuses the file of the setting; the notes themselves could still leave
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let r = set_folder(&d, to.to_str().unwrap(), true);
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(r["error"], "Impossible d'enregistrer ce réglage.");
+        // notes moved to a folder Nemos does not look at would vanish from the list
+        assert!(d.join("reunions/note-aaaaa/reunion.json").is_file());
+        assert!(!to.join("note-aaaaa").exists());
+        assert_eq!(list(&d).as_array().unwrap().len(), 1);
+        let _ = std::fs::remove_dir_all(&to);
+    }
+
+    #[test]
+    fn refuses_a_folder_it_cannot_use() {
+        let d = dir("refuse");
+        seed(&d, "note-aaaaa", "2026-01-01T10:00:00.000Z");
+        let r = set_folder(&d, "notes/ici", true);
+        assert_eq!(r["error"], "Indique le chemin complet du dossier.");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let locked = d.join("lecture-seule");
+            std::fs::create_dir_all(&locked).unwrap();
+            std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+            let r = set_folder(&d, locked.to_str().unwrap(), true);
+            std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert_eq!(
+                r["error"],
+                "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre."
+            );
+        }
+        // nothing changed
+        assert_eq!(custom_dir(&d), "");
+        assert!(d.join("reunions/note-aaaaa/reunion.json").is_file());
     }
 
     #[test]
