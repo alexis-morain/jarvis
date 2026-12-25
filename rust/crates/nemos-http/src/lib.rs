@@ -14,7 +14,7 @@ use nemos_core::agenda::Agenda;
 use nemos_core::ai_settings;
 use nemos_core::app_code;
 use nemos_core::attachments;
-use nemos_core::backup::{Backup, Places};
+use nemos_core::backup::Backup;
 use nemos_core::casquettes;
 use nemos_core::chain;
 use nemos_core::code_chat;
@@ -86,21 +86,6 @@ struct AppState {
     feedback: Arc<Mutex<feedback::Feedback>>,
 }
 
-fn notes_dir(data_dir: &Path) -> PathBuf {
-    let default = data_dir.join("reunions");
-    let text = std::fs::read_to_string(data_dir.join("dossier-notes.json")).unwrap_or_default();
-    let custom = serde_json::from_str::<Value>(&text)
-        .ok()
-        .and_then(|v| v.get("dir").and_then(Value::as_str).map(str::to_owned))
-        .unwrap_or_default();
-    let path = PathBuf::from(&custom);
-    if !custom.is_empty() && path.is_absolute() && path.is_dir() {
-        path
-    } else {
-        default
-    }
-}
-
 fn agent_roster(data_dir: &Path) -> Vec<Agent> {
     // reading them first drops the agents Nemos no longer comes with
     nemos_core::agents::all(data_dir);
@@ -147,7 +132,6 @@ fn agent_roster(data_dir: &Path) -> Vec<Agent> {
 }
 
 fn build_state(paths: NemosPaths) -> AppState {
-    let places = Places::new(paths.data_dir.clone(), notes_dir(&paths.data_dir));
     let memory = Memory::new(&paths.data_dir).with_agents(agent_roster(&paths.data_dir));
     let stats = Stats::new(&paths.data_dir);
     // The legacy tools of outils.json become connectors once, like tools.js at startup (#545).
@@ -160,7 +144,7 @@ fn build_state(paths: NemosPaths) -> AppState {
         agenda: nemos_core::agenda_shared::get(&paths.data_dir),
         memory: Arc::new(Mutex::new(memory)),
         stats: Arc::new(Mutex::new(stats)),
-        backup: Arc::new(Backup::new(places, version())),
+        backup: Arc::new(Backup::for_data(paths.data_dir.clone(), version())),
         feedback: Arc::new(Mutex::new(feedback::Feedback::new())),
         paths,
     }

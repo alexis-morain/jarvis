@@ -1206,6 +1206,8 @@ struct Upload {
 /// State of the /api/backup routes: single-use download links, the uploaded file, one restore at a time.
 pub struct Backup {
     places: Places,
+    // the notes folder is read from the settings at each use, not kept from the start
+    follow: bool,
     version: String,
     boot: String,
     downloads: Mutex<HashMap<String, Pending>>,
@@ -1217,6 +1219,7 @@ impl Backup {
     pub fn new(places: Places, version: impl Into<String>) -> Self {
         Self {
             places,
+            follow: false,
             version: version.into(),
             boot: random_hex(6),
             downloads: Mutex::new(HashMap::new()),
@@ -1225,13 +1228,31 @@ impl Backup {
         }
     }
 
+    /// The backup of the app: the notes folder is the one chosen in the settings. It can change
+    /// while Nemos runs (Settings > Data), so it is read at each backup and each restore.
+    pub fn for_data(data: impl Into<PathBuf>, version: impl Into<String>) -> Self {
+        let data = data.into();
+        let notes = crate::meetings::folder(&data).0;
+        let mut backup = Self::new(Places::new(data, notes), version);
+        backup.follow = true;
+        backup
+    }
+
     /// Token that changes at every start, so the page knows the engine restarted.
     pub fn boot(&self) -> &str {
         &self.boot
     }
 
-    pub fn places(&self) -> &Places {
-        &self.places
+    /// The data folder and the notes folder as they are now.
+    pub fn places(&self) -> Places {
+        if self.follow {
+            Places::new(
+                self.places.data.clone(),
+                crate::meetings::folder(&self.places.data).0,
+            )
+        } else {
+            self.places.clone()
+        }
     }
 
     pub fn version(&self) -> &str {
@@ -1342,7 +1363,7 @@ impl Backup {
         }
         let result = restore(
             &file,
-            &self.places,
+            &self.places(),
             &self.version,
             before_swap,
             Local::now(),
@@ -1353,7 +1374,7 @@ impl Backup {
 
     /// Writes a backup of the current state to `path` (used by the download route).
     pub fn create_to(&self, path: &Path, keys: bool) -> Result<u64, BackupError> {
-        create_file(path, &self.places, keys, &self.version, Local::now())
+        create_file(path, &self.places(), keys, &self.version, Local::now())
     }
 
     pub fn download_name(&self) -> String {
@@ -1670,6 +1691,46 @@ mod tests {
             .collect();
         assert_eq!(autos.len(), KEEP_AUTO);
         assert!(Path::new(&result.saved).exists());
+    }
+
+    #[test]
+    fn the_app_backup_follows_the_notes_folder_chosen_meanwhile() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("data");
+        write(&data.join("reglages.json"), "{}");
+        write(
+            &data.join("reunions/note-aaaaa/reunion.json"),
+            r#"{"id":"note-aaaaa"}"#,
+        );
+        let backup = Backup::for_data(&data, "1.71.0");
+
+        // Settings > Data: another folder, while Nemos runs
+        let other = dir.path().join("ailleurs");
+        write(
+            &other.join("note-bbbbb/reunion.json"),
+            r#"{"id":"note-bbbbb"}"#,
+        );
+        write(
+            &other.join("note-ccccc/reunion.json"),
+            r#"{"id":"note-ccccc"}"#,
+        );
+        write(
+            &data.join("dossier-notes.json"),
+            &serde_json::json!({ "dir": other }).to_string(),
+        );
+        let zip = dir.path().join("sauvegarde.zip");
+        backup.create_to(&zip, false).unwrap();
+        let info = inspect_bytes(&fs::read(&zip).unwrap(), "1.71.0").unwrap();
+        assert_eq!(info.counts.meetings, 2);
+
+        // and a restore puts the notes back in that folder, not in the one of the start
+        fs::remove_dir_all(other.join("note-bbbbb")).unwrap();
+        let (id, _) = backup
+            .receive(Cursor::new(fs::read(&zip).unwrap()))
+            .unwrap();
+        backup.restore_upload(&id, || Ok(())).unwrap();
+        assert!(other.join("note-bbbbb/reunion.json").is_file());
+        assert!(!data.join("reunions/note-bbbbb").exists());
     }
 
     #[test]
