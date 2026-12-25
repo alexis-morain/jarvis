@@ -1631,18 +1631,30 @@ async function loadComposerPrefs() {
     sel.value = s.model || "auto";
   } catch (_) {}
 }
-$("composer-tune").addEventListener("click", () => {
-  const p = $("composer-panel"), open = p.hidden;
-  p.hidden = !open;
+function setComposerPanel(open) {
+  $("composer-panel").hidden = !open;
   $("composer-tune").setAttribute("aria-expanded", String(open));
   $("composer-tune").classList.toggle("on", open);
   if (open) loadComposerPrefs();
-});
+}
+$("composer-tune").addEventListener("click", () => setComposerPanel($("composer-panel").hidden));
 document.addEventListener("click", (e) => {
-  if ($("composer-panel").hidden || e.target.closest("#composer-panel, #composer-tune")) return;
-  $("composer-panel").hidden = true;
-  $("composer-tune").setAttribute("aria-expanded", "false");
-  $("composer-tune").classList.remove("on");
+  if (!$("composer-panel").hidden && !e.target.closest("#composer-panel, #composer-tune")) setComposerPanel(false);
+});
+// Escape closes it like the other panels. A window open above closes first: it is noted before anyone acts on the key,
+// some windows close themselves before the key gets here (modals.js does the same).
+let windowAbove = false;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") windowAbove = !!document.querySelector(".modal:not([hidden])"); }, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.isComposing || e.defaultPrevented || $("composer-panel").hidden || windowAbove) return;
+  // the settings panel closes on its own Escape when the key is pressed inside: one Escape closes one thing.
+  // Where the key was pressed, not where the focus is now: the settings have already given it back to their button.
+  const at = e.target;
+  if (at && at.closest && at.closest("#side-panel")) return;
+  const inside = $("composer-panel").contains(at);
+  setComposerPanel(false);
+  // the focus cannot stay in what is now hidden; a question being typed keeps it
+  if (inside) $("composer-tune").focus();
 });
 document.querySelectorAll('input[name="clength"]').forEach((r) =>
   r.addEventListener("change", () => putSettings({ length: r.value }).catch(() => { $("cp-msg").textContent = "Impossible d'enregistrer."; })));
