@@ -430,6 +430,11 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         fallback = r["fallback"] == json!(true);
         detected = string(r.get("language"));
     }
+    // A silence was sent to nobody. The note keeps the place of the first model of the list for it, as the old server
+    // did: "gemini" written here made a meeting kept on the computer say "Traitée chez Google".
+    if used.is_null() {
+        used = crate::stt::first_place(data_dir, m.get("transcriptionModel"));
+    }
     // the user or another chunk may have changed the note during the call
     let Some(mut fresh) = meetings::read(data_dir, &job.id) else {
         return json!({ "ok": true });
@@ -1244,6 +1249,67 @@ async fn fix_meeting_pass(data_dir: &Path, id: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A note with one chunk where nobody spoke, transcribed with the list `chain`: what the note keeps of it.
+    fn after_a_silence(chain: Value, chosen: Option<Value>) -> Value {
+        let dir = tempfile::tempdir().unwrap();
+        crate::settings::save_settings(
+            dir.path(),
+            &json!({ "chains": { "transcription": chain } }),
+        );
+        let id = "2026-12-25-1000-silence";
+        let mut m = json!({
+            "id": id, "title": "Silence", "createdAt": "2026-12-25T10:00:00.000Z", "status": "en cours",
+            "chunks": [{ "rec": 1, "index": 0, "offset": 0, "duration": 30, "micPeak": 0, "sysPeak": 0, "audio": true }],
+            "transcript": []
+        });
+        if let Some(c) = chosen {
+            m["transcriptionModel"] = c;
+        }
+        meetings::write(dir.path(), &m);
+        let job = Job {
+            id: id.to_owned(),
+            rec: 1,
+            index: 0,
+        };
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(handle(dir.path(), &job));
+        meetings::read(dir.path(), id).unwrap()
+    }
+
+    // The privacy badge shows the worst place of `engines`. A silence is sent to nobody: it takes the place of the
+    // first model of the list, as the old server did, and never "gemini" for a meeting kept on the computer.
+    #[test]
+    fn a_silence_is_not_said_to_be_googles() {
+        let m = after_a_silence(json!([{ "provider": "local", "model": "small" }]), None);
+        assert_eq!(m["chunks"][0]["silent"], true);
+        assert_eq!(m["chunks"][0]["engine"], "local");
+        assert_eq!(m["engines"], json!(["local"]));
+        assert!(m.get("engineHosts").is_none());
+    }
+
+    #[test]
+    fn a_silence_takes_the_place_of_the_service_of_the_list() {
+        let scaleway = json!({ "provider": "custom", "model": "whisper-large-v3", "baseUrl": "https://api.scaleway.ai/v1" });
+        let m = after_a_silence(json!([scaleway]), None);
+        assert_eq!(m["engines"], json!(["openai"]));
+        assert_eq!(m["engineHosts"], json!(["api.scaleway.ai"]));
+        // the model picked for this meeting comes first (#758)
+        let m = after_a_silence(
+            json!([{ "provider": "gemini", "model": "gemini-2.5-flash" }, { "provider": "local", "model": "small" }]),
+            Some(json!({ "provider": "local", "model": "small" })),
+        );
+        assert_eq!(m["engines"], json!(["local"]));
+        // nothing chosen yet: Gemini, the default of a new install
+        let m = after_a_silence(
+            json!([{ "provider": "gemini", "model": "gemini-2.5-flash" }]),
+            None,
+        );
+        assert_eq!(m["engines"], json!(["gemini"]));
+    }
 
     #[test]
     fn stitches_consecutive_segments() {
