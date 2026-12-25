@@ -361,7 +361,7 @@ pub fn parse_ics(text: &str) -> Vec<RawEvent> {
 pub fn owner_emails(text: &str, url: &str) -> Vec<String> {
     static MAIL: OnceLock<Regex> = OnceLock::new();
     let is_mail = |s: &str| -> bool {
-        regex(&MAIL, "^[^s@/]+@[^s@/]+.[^s@/]+$").is_some_and(|re| re.is_match(s))
+        regex(&MAIL, r"^[^\s@/]+@[^\s@/]+\.[^\s@/]+$").is_some_and(|re| re.is_match(s))
     };
     let mut out: Vec<String> = Vec::new();
     let mut push = |value: String| {
@@ -1517,6 +1517,31 @@ mod tests {
         let url = "https://calendar.google.com/calendar/ical/moi.meme%40example.com/private-abc123/basic.ics";
         assert_eq!(owner_emails(&renamed, url), vec!["moi.meme@example.com"]);
         assert!(owner_emails(&renamed, "https://example.com/cal.ics").is_empty());
+    }
+
+    #[test]
+    fn owner_emails_reads_an_address_with_any_letter() {
+        // the letter "s" was once refused in an address: most owners stayed among their own guests
+        let ics = OWNER_ICS.replace("Moi.Meme@example.com", "Alexis.Dupuis@societes.example");
+        assert_eq!(
+            owner_emails(&ics, "https://example.com/cal.ics"),
+            vec!["alexis.dupuis@societes.example"]
+        );
+        let url = "https://calendar.google.com/calendar/ical/alexis.dupuis%40societes.example/private-abc123/basic.ics";
+        let renamed =
+            OWNER_ICS.replace("X-WR-CALNAME:Moi.Meme@example.com", "X-WR-CALNAME:Travail");
+        assert_eq!(
+            owner_emails(&renamed, url),
+            vec!["alexis.dupuis@societes.example"]
+        );
+        // a calendar's name that only looks like an address is not one
+        for name in ["Equipe@maison", "Point du lundi @ bureau.fr", "a@b.c d"] {
+            let named = OWNER_ICS.replace("Moi.Meme@example.com", name);
+            assert!(
+                owner_emails(&named, "https://example.com/cal.ics").is_empty(),
+                "{name}"
+            );
+        }
     }
 
     #[test]
