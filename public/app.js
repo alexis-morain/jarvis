@@ -2556,6 +2556,20 @@ loadFocusSettings();
 // ---- a new version of Nemos is out (issue #20) ----
 // The server asks GitHub (at startup, then every 12 hours) and caches the answer; the page only reads it.
 let updateInfo = null;
+// GitHub's notes as plain text, for this card and for the bubble shown once after the update (tips.js, #118).
+function cleanNotes(md) {
+  // GitHub's generated notes: keep only the user-facing PR titles
+  return String(md || "").replace(/\r/g, "").split("\n")
+    .filter((l) => !/^\s*(#+\s*What's Changed|\*\*Full Changelog\*\*|#+\s*New Contributors)/i.test(l))
+    .filter((l) => !/^\s*[-*+]\s+(chore: release|Release \d+\.\d+\.\d+)/i.test(l))
+    .map((l) => l.replace(/ by @[\w-]+ in https:\/\/\S+$/, "").replace(/^(\s*[-*+]\s+)\w+(\([^)]*\))?!?:\s*/, "$1"))
+    .join("\n")
+    .replace(/^\s{0,3}#{1,6}\s*(.*?)\s*#*\s*$/gm, "$1")   // headings -> plain line
+    .replace(/^(\s*)[-*+]\s+/gm, "$1• ")                      // bullets
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")             // links -> their text
+    .replace(/(\*\*|__|`)/g, "")
+    .replace(/\n{3,}/g, "\n\n").trim();
+}
 // The Settings > Updates button follows availability only; the discreet "Mises à jour" chip (issue #65)
 // also honours "Skip this version" and the on/off check. Clicking it opens the card as a popover.
 function showUpdateCard(u) {
@@ -2571,7 +2585,7 @@ function showUpdateCard(u) {
   $("update-chip").hidden = hide;
   if (!avail) return;
   $("update-version").textContent = u.latest.version;
-  const notes = String(u.latest.notes || "").replace(/\r/g, "").trim();
+  const notes = cleanNotes(u.latest.notes);
   $("update-notes").textContent = notes;
   $("update-notes").hidden = true;
   $("update-notes-toggle").hidden = !notes;

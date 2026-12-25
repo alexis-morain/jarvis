@@ -194,21 +194,9 @@
   function hide() { box.hidden = true; box.classList.remove("whatsnew"); }
 
   // Release notes shown once after an update, in place of a tip (issue #118). Rendered as text only, never as HTML.
+  // cleanNotes(): app.js, shared with the update card.
   const SEEN_VERSION_KEY = "nemos.seenVersion";
   let noteVersion = "";
-  function cleanNotes(md) {
-    // GitHub's generated notes: keep only the user-facing PR titles
-    return String(md || "").replace(/\r/g, "").split("\n")
-      .filter((l) => !/^\s*(#+\s*What's Changed|\*\*Full Changelog\*\*|#+\s*New Contributors)/i.test(l))
-      .filter((l) => !/^\s*[-*+]\s+(chore: release|Release \d+\.\d+\.\d+)/i.test(l))
-      .map((l) => l.replace(/ by @[\w-]+ in https:\/\/\S+$/, "").replace(/^(\s*[-*+]\s+)\w+(\([^)]*\))?!?:\s*/, "$1"))
-      .join("\n")
-      .replace(/^\s{0,3}#{1,6}\s*(.*?)\s*#*\s*$/gm, "$1")   // headings -> plain line
-      .replace(/^(\s*)[-*+]\s+/gm, "$1• ")                      // bullets
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")             // links -> their text
-      .replace(/(\*\*|__|`)/g, "")
-      .replace(/\n{3,}/g, "\n\n").trim();
-  }
   async function showWhatsNew() {
     const done = localStorage.getItem("nemos.welcome") === "done";
     let info = null;
