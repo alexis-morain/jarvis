@@ -916,7 +916,21 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
     if !base_raw.is_empty() && !url_re().is_match(&base_raw) {
         return json!({ "error": "Cette adresse n'est pas valide." });
     }
-    let base = clean_url(&base_raw);
+    // "custom" and "ollama" live at an address of the user's, asked for each time: a second service
+    // never reuses the first one's (#284)
+    let with_url = INSTANCE_IDS.contains(&id.as_str());
+    let base = match id.as_str() {
+        "custom" => clean_url(&base_raw),
+        // LM Studio, llama.cpp, Jan… answer under /v1 (#279)
+        "ollama" if !clean_url(&base_raw).is_empty() => {
+            providers::normalize_local_url(&clean_url(&base_raw))
+        }
+        "ollama" => p.base.to_owned(),
+        _ => String::new(),
+    };
+    if id == "custom" && base.is_empty() {
+        return json!({ "error": "Indique l'adresse du service (elle commence par http:// ou https://, souvent terminée par /v1)." });
+    }
     // #625: a new key for account n >= 2
     let own_account = body
         .get("account")
@@ -978,8 +992,23 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         out["account"] = json!(account);
         return out;
     }
+    let keys = if id == "custom" {
+        migrate_custom_key(data_dir, &st);
+        read_keys(data_dir)
+    } else {
+        keys
+    };
+    // each compatible service has its own key, named after its address
+    let key_name = if id == "custom" {
+        chain::custom_key_name(&base)
+    } else {
+        p.key_name.to_owned()
+    };
     let use_key = if !key.is_empty() {
         key.clone()
+    } else if id == "custom" {
+        let item = json!({ "provider": "custom", "model": "", "baseUrl": base });
+        chain::key_for("chat", &item, &keys, &st)
     } else {
         keys.get(p.key_name).cloned().unwrap_or_default()
     };
@@ -990,10 +1019,58 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         return json!({ "error": e });
     }
     if !key.is_empty() {
-        crate::keys::save_key(data_dir, p.key_name, &key);
+        crate::keys::save_key(data_dir, &key_name, &key);
+    }
+    if with_url {
+        // without its address the service has no card and none of its models can be picked
+        let mut list = urls_of(&st, &id);
+        list.retain(|u| u != &base);
+        list.push(base.clone());
+        let mut endpoints = object_of(&st, "endpoints");
+        endpoints.insert(id.clone(), json!(list));
+        let mut urls = object_of(&st, "providerUrls");
+        urls.insert(id.clone(), json!(base));
+        crate::settings::save_settings(
+            data_dir,
+            &json!({ "endpoints": endpoints, "providerUrls": urls }),
+        );
     }
     states.clear_provider(&id);
     add_defaults(data_dir, &st, &id, 1).await
+}
+
+/// The saved addresses of "custom" or "ollama".
+fn urls_of(st: &Value, id: &str) -> Vec<String> {
+    st.get("endpoints")
+        .and_then(|e| e.get(id))
+        .and_then(Value::as_array)
+        .map(|a| a.iter().map(|u| string(Some(u))).collect())
+        .unwrap_or_default()
+}
+
+fn object_of(st: &Value, name: &str) -> Map<String, Value> {
+    st.get(name)
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// The single CUSTOM_API_KEY of older versions belongs to the address saved with it: it moves under
+/// that address' own name (server.js `migrateCustomKey`).
+fn migrate_custom_key(data_dir: &Path, st: &Value) {
+    let keys = read_keys(data_dir);
+    let url = string(st.get("providerUrls").and_then(|u| u.get("custom")));
+    let Some(old) = keys.get("CUSTOM_API_KEY").filter(|k| !k.is_empty()) else {
+        return;
+    };
+    if url.is_empty() {
+        return;
+    }
+    let name = chain::custom_key_name(&url);
+    if keys.get(&name).is_none_or(|k| k.is_empty()) {
+        crate::keys::save_key(data_dir, &name, old);
+    }
+    crate::keys::remove_key(data_dir, "CUSTOM_API_KEY");
 }
 
 /// Tries a paid model of a service with the user's key (server.js `checkPaidPlan`).
@@ -1086,17 +1163,19 @@ pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str, account:
     let base = clean_url(base_url);
     if !base.is_empty() && INSTANCE_IDS.contains(&id) {
         if id == "custom" {
+            migrate_custom_key(data_dir, &st);
             crate::keys::remove_key(data_dir, &chain::custom_key_name(&base));
         }
-        let left: Vec<Value> = st
-            .get("endpoints")
-            .and_then(|e| e.get(id))
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|u| string(Some(u)) != base)
-            .collect();
+        let mut left = urls_of(&st, id);
+        left.retain(|u| u != &base);
+        // the address in use follows: left there, it would bring the removed service back
+        let mut urls = object_of(&st, "providerUrls");
+        if string(urls.get(id)) == base {
+            urls.insert(
+                id.to_owned(),
+                json!(left.last().cloned().unwrap_or_default()),
+            );
+        }
         let chains = st.get("chains").cloned().unwrap_or_else(|| json!({}));
         let ollama_base = providers::get("ollama").map(|o| o.base).unwrap_or("");
         let without = chain::without_instance(
@@ -1105,28 +1184,18 @@ pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str, account:
             &base,
             if id == "ollama" { ollama_base } else { "" },
         );
-        let mut endpoints = st
-            .get("endpoints")
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
+        let mut endpoints = object_of(&st, "endpoints");
         endpoints.insert(id.to_owned(), json!(left));
         crate::settings::save_settings(
             data_dir,
-            &json!({ "chains": without, "endpoints": endpoints }),
+            &json!({ "chains": without, "endpoints": endpoints, "providerUrls": urls }),
         );
         chain::states_for(data_dir).clear_provider(id);
         return with_ai(data_dir, json!({ "ok": true })).await;
     }
     if id == "custom" {
-        for u in st
-            .get("endpoints")
-            .and_then(|e| e.get("custom"))
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default()
-        {
-            crate::keys::remove_key(data_dir, &chain::custom_key_name(&string(Some(&u))));
+        for u in urls_of(&st, "custom") {
+            crate::keys::remove_key(data_dir, &chain::custom_key_name(&u));
         }
     }
     if let Some(p) = p {
@@ -1140,8 +1209,17 @@ pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str, account:
         }
     }
     let chains = st.get("chains").cloned().unwrap_or_else(|| json!({}));
-    let without = chain::without_provider(&chains, id);
-    crate::settings::save_settings(data_dir, &json!({ "chains": without }));
+    let mut patch = json!({ "chains": chain::without_provider(&chains, id) });
+    if INSTANCE_IDS.contains(&id) {
+        // its addresses go with it
+        let mut endpoints = object_of(&st, "endpoints");
+        endpoints.insert(id.to_owned(), json!([]));
+        let mut urls = object_of(&st, "providerUrls");
+        urls.insert(id.to_owned(), json!(""));
+        patch["endpoints"] = Value::Object(endpoints);
+        patch["providerUrls"] = Value::Object(urls);
+    }
+    crate::settings::save_settings(data_dir, &patch);
     chain::states_for(data_dir).clear_provider(id);
     with_ai(data_dir, json!({ "ok": true })).await
 }
@@ -1177,6 +1255,188 @@ mod tests {
         let apps = apps_state("");
         assert_eq!(apps["apps"].as_array().unwrap().len(), 4);
         assert!(apps["apps"][0].get("models").is_none());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// A service that only lists its models (GET …/models), as an OpenAI-compatible one does.
+    fn models_server() -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut s) = stream else { continue };
+                let mut buf = [0u8; 2048];
+                let _ = s.read(&mut buf);
+                let body = r#"{"object":"list","data":[{"id":"modele-essai","object":"model"}]}"#;
+                let _ = write!(
+                    s,
+                    "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                );
+            }
+        });
+        format!("http://127.0.0.1:{port}")
+    }
+
+    fn fresh_dir(name: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("nemos-ai-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn provider<'a>(ai: &'a Value, id: &str) -> &'a Value {
+        ai["providers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == id)
+            .unwrap()
+    }
+
+    #[test]
+    fn a_compatible_service_keeps_its_address_and_its_own_key() {
+        let d = fresh_dir("custom");
+        let base = format!("{}/v1", models_server());
+        let body =
+            json!({ "id": "custom", "key": "cle-essai-0123456789", "baseUrl": format!("{base}/") });
+        let r = futures_lite_block(add_provider(&d, &body));
+        assert_eq!(r["ok"], true, "{r}");
+        let instances = provider(&r, "custom")["instances"].as_array().unwrap();
+        assert_eq!(instances.len(), 1, "the service is listed: {instances:?}");
+        assert_eq!(instances[0]["baseUrl"], base);
+        assert_eq!(instances[0]["keyState"], "ok");
+        // its models can be picked in the lists
+        assert!(r["compatible"]["chat"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|m| m["provider"] == "custom"
+                && m["model"] == "modele-essai"
+                && m["baseUrl"] == base));
+        // the key belongs to this address: a second service has its own (#284)
+        let keys = read_keys(&d);
+        assert_eq!(
+            keys.get(&chain::custom_key_name(&base)).map(String::as_str),
+            Some("cle-essai-0123456789")
+        );
+        assert!(!keys.contains_key("CUSTOM_API_KEY"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_second_compatible_service_does_not_replace_the_first() {
+        let d = fresh_dir("custom2");
+        let (a, b) = (
+            format!("{}/v1", models_server()),
+            format!("{}/v1", models_server()),
+        );
+        for base in [&a, &b] {
+            let r = futures_lite_block(add_provider(
+                &d,
+                &json!({ "id": "custom", "baseUrl": base }),
+            ));
+            assert_eq!(r["ok"], true, "{r}");
+        }
+        let st = read_settings(&d);
+        assert_eq!(st["endpoints"]["custom"], json!([a, b]));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_compatible_service_without_address_is_refused() {
+        let d = fresh_dir("custom-no-url");
+        let r = futures_lite_block(add_provider(
+            &d,
+            &json!({ "id": "custom", "key": "cle-essai-0123456789" }),
+        ));
+        assert!(
+            string(r.get("error")).starts_with("Indique l'adresse du service"),
+            "{r}"
+        );
+        assert!(read_keys(&d).is_empty(), "nothing is saved");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_local_server_at_its_own_address_is_kept() {
+        let d = fresh_dir("local-url");
+        // LM Studio, llama.cpp, Jan… answer under /v1 (#279)
+        let root = models_server();
+        let r = futures_lite_block(add_provider(
+            &d,
+            &json!({ "id": "ollama", "baseUrl": root }),
+        ));
+        assert_eq!(r["ok"], true, "{r}");
+        let base = format!("{root}/v1");
+        assert!(provider(&r, "ollama")["instances"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["baseUrl"] == base));
+        assert!(r["compatible"]["chat"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|m| m["provider"] == "ollama"
+                && m["model"] == "modele-essai"
+                && m["baseUrl"] == base));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_removed_compatible_service_is_gone_with_its_key() {
+        let d = fresh_dir("custom-remove");
+        let (a, b) = (
+            format!("{}/v1", models_server()),
+            format!("{}/v1", models_server()),
+        );
+        for base in [&a, &b] {
+            let body = json!({ "id": "custom", "key": "cle-essai-0123456789", "baseUrl": base });
+            assert_eq!(futures_lite_block(add_provider(&d, &body))["ok"], true);
+        }
+        // the last one added goes: the other stays, with its key
+        let r = futures_lite_block(remove_provider(&d, "custom", &b, 0));
+        let left: Vec<String> = provider(&r, "custom")["instances"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|i| string(i.get("baseUrl")))
+            .collect();
+        assert_eq!(left, vec![a.clone()]);
+        let keys = read_keys(&d);
+        assert!(keys.contains_key(&chain::custom_key_name(&a)));
+        assert!(!keys.contains_key(&chain::custom_key_name(&b)));
+        // then the whole provider
+        let r = futures_lite_block(remove_provider(&d, "custom", "", 0));
+        assert_eq!(provider(&r, "custom")["instances"], json!([]));
+        assert!(read_keys(&d).is_empty());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_old_single_key_follows_its_address() {
+        let d = fresh_dir("custom-migrate");
+        let (a, b) = (
+            format!("{}/v1", models_server()),
+            format!("{}/v1", models_server()),
+        );
+        crate::keys::save_key(&d, "CUSTOM_API_KEY", "ancienne-cle-0123456789");
+        crate::settings::save_settings(&d, &json!({ "providerUrls": { "custom": a } }));
+        let body = json!({ "id": "custom", "key": "cle-essai-0123456789", "baseUrl": b });
+        assert_eq!(futures_lite_block(add_provider(&d, &body))["ok"], true);
+        let keys = read_keys(&d);
+        assert_eq!(
+            keys.get(&chain::custom_key_name(&a)).map(String::as_str),
+            Some("ancienne-cle-0123456789")
+        );
+        assert_eq!(
+            keys.get(&chain::custom_key_name(&b)).map(String::as_str),
+            Some("cle-essai-0123456789")
+        );
+        assert!(!keys.contains_key("CUSTOM_API_KEY"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
