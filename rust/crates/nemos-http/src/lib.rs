@@ -4198,15 +4198,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     .await
                     .unwrap_or_else(|_| json!({}));
                 let r = meetings::save(&paths.data_dir, id, &b);
-                let is_err = r.get("error").is_some();
-                return json_status(
-                    if is_err {
-                        StatusCode::NOT_FOUND
-                    } else {
-                        StatusCode::OK
-                    },
-                    &r,
-                );
+                // the note is there but it could not be written: not a 404, and never "saved"
+                let status = match r.get("error").and_then(Value::as_str) {
+                    None => StatusCode::OK,
+                    Some(meetings::CANNOT_WRITE) => StatusCode::INTERNAL_SERVER_ERROR,
+                    Some(_) => StatusCode::NOT_FOUND,
+                };
+                return json_status(status, &r);
             }
             if method == Method::DELETE {
                 let r = meetings::remove(&paths.data_dir, id);
@@ -4473,7 +4471,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_owned();
-        return json_response(&meetings::get(&paths.data_dir, &id));
+        // nothing on the disk: the page must say so instead of opening a note that does not exist
+        let note = meetings::get(&paths.data_dir, &id);
+        if note.is_null() {
+            return json_status(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &json!({ "error": meetings::CANNOT_WRITE }),
+            );
+        }
+        return json_response(&note);
     }
     // No recording can run in this server (the recorder belongs to the desktop host, #607): both
     // answer the same "nothing is recording" as Node does when idle.
@@ -5515,6 +5521,59 @@ mod tests {
         req.headers_mut()
             .insert("x-nemos", HeaderValue::from_static("1"));
         req
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_note_that_cannot_be_written_is_not_announced_saved() {
+        use std::os::unix::fs::PermissionsExt;
+        let lock = |p: &Path, mode: u32| {
+            fs::set_permissions(p, fs::Permissions::from_mode(mode)).unwrap();
+        };
+        let put = |id: &str, body: &str| {
+            let mut req = page_post(&format!("/api/meeting/{id}"), body);
+            *req.method_mut() = Method::PUT;
+            req
+        };
+        let f = fixture();
+        let (status, _, body) = send(
+            app(&f),
+            page_post("/api/meeting/new", r#"{"title":"Point"}"#),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let note: Value = serde_json::from_slice(&body).unwrap();
+        let id = note["id"].as_str().unwrap().to_owned();
+        let (status, _, _) = send(app(&f), put(&id, r#"{"notes":"un"}"#)).await;
+        assert_eq!(status, StatusCode::OK);
+
+        // the folder of the note stops taking writes (full disk, drive gone read-only…)
+        let dir = f.data.join("reunions").join(&id);
+        lock(&dir, 0o555);
+        let (status, _, body) = send(app(&f), put(&id, r#"{"notes":"deux"}"#)).await;
+        lock(&dir, 0o755);
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert!(v["error"].as_str().unwrap().contains("ne peut pas écrire"));
+        assert!(v.get("ok").is_none());
+        let kept = nemos_core::meetings::read(&f.data, &id).unwrap();
+        assert_eq!(kept["notes"], "un");
+
+        // a note that does not exist is still a 404
+        let (status, _, _) = send(app(&f), put("2026-01-01-1000-abcd", r#"{"notes":"x"}"#)).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        // and a new note that could not be created is an error, not an empty answer
+        lock(&f.data.join("reunions"), 0o555);
+        let (status, _, body) = send(
+            app(&f),
+            page_post("/api/meeting/new", r#"{"title":"Autre"}"#),
+        )
+        .await;
+        lock(&f.data.join("reunions"), 0o755);
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert!(v["error"].as_str().unwrap().contains("ne peut pas écrire"));
     }
 
     /// Switches the HTTP transport on as the page does, and returns the token.

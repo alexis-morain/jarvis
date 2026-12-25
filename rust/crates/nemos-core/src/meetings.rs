@@ -193,21 +193,27 @@ fn new_id() -> String {
 
 /// Writes a note back to disk (reunion.json), like meetings.js's `write`.
 pub fn write(data_dir: &Path, m: &Value) {
-    write_note(data_dir, m);
+    let _ = write_note(data_dir, m);
 }
 
-fn write_note(data_dir: &Path, m: &Value) {
+/// What the page is told when the note did not reach the disk.
+pub const CANNOT_WRITE: &str = "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre.";
+
+/// Writes the note, and says when it did not reach the disk (read-only folder, full disk, drive
+/// unplugged): what the user typed must not be announced saved.
+pub(crate) fn write_note(data_dir: &Path, m: &Value) -> std::io::Result<()> {
     let (dir, _) = folder(data_dir);
     let d = dir.join(string(m.get("id")));
-    let _ = std::fs::create_dir_all(&d);
+    std::fs::create_dir_all(&d)?;
     let file = d.join("reunion.json");
     let tmp = d.join("reunion.json.tmp");
-    if let Ok(text) = serde_json::to_string_pretty(m) {
-        if std::fs::write(&tmp, text).is_ok() {
-            let _ = std::fs::rename(&tmp, &file);
-        }
+    let text = serde_json::to_string_pretty(m)?;
+    if let Err(e) = std::fs::write(&tmp, text).and_then(|_| std::fs::rename(&tmp, &file)) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
     }
     crate::notes_markdown::export(data_dir, &d, m);
+    Ok(())
 }
 
 /// Chunks whose audio is kept but not transcribed yet.
@@ -289,7 +295,7 @@ pub fn create(data_dir: &Path, b: &Value) -> Value {
         "transcript": [],
         "notes": "",
     });
-    write_note(data_dir, &m);
+    let _ = write_note(data_dir, &m);
     m
 }
 
@@ -324,7 +330,9 @@ pub fn save(data_dir: &Path, id: &str, b: &Value) -> Value {
         m["notes"] = json!(n.chars().take(500000).collect::<String>());
     }
     m["updatedAt"] = json!(now_iso());
-    write_note(data_dir, &m);
+    if write_note(data_dir, &m).is_err() {
+        return json!({ "error": CANNOT_WRITE });
+    }
     json!({ "ok": true, "updatedAt": m["updatedAt"] })
 }
 
@@ -354,7 +362,9 @@ pub fn remove_segment(data_dir: &Path, id: &str, index: i64, at: &str) -> Value 
         list.remove(i);
     }
     m["transcript"] = Value::Array(list.clone());
-    write_note(data_dir, &m);
+    if write_note(data_dir, &m).is_err() {
+        return json!({ "error": CANNOT_WRITE });
+    }
     json!({ "ok": true, "transcript": list })
 }
 

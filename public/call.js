@@ -21,6 +21,12 @@
   // left alone, the offer goes away; the recording, if any, goes on
   setTimeout(() => host("call-close"), 60000);
 
+  // The note just created: without it (the notes folder refuses writes…) nothing is recorded, the reason is shown.
+  const created = (r) => {
+    if (!r || r.error || !r.id) throw new Error((r && r.error) || "Impossible d'enregistrer.");
+    return r.id;
+  };
+
   // The calendar event under way names the note and links it, as « Démarrer » does in Réunions.
   async function noteForNow() {
     let ev = null;
@@ -34,9 +40,9 @@
         const known = ((await (await fetch("/api/meetings")).json()) || []).find((n) => n.eventId === ev.id);
         if (known) return known.id;
       } catch (_) {}
-      return (await post("/api/meeting/new", { title: ev.title, eventId: ev.id, attendees: ev.attendees, eventStart: ev.start, eventEnd: ev.end, meetLink: ev.link || "" })).id;
+      return created(await post("/api/meeting/new", { title: ev.title, eventId: ev.id, attendees: ev.attendees, eventStart: ev.start, eventEnd: ev.end, meetLink: ev.link || "" }));
     }
-    return (await post("/api/meeting/new", { title: eventId ? app : T("Appel") + " " + app })).id;
+    return created(await post("/api/meeting/new", { title: eventId ? app : T("Appel") + " " + app }));
   }
 
   $("yes").addEventListener("click", async () => {
