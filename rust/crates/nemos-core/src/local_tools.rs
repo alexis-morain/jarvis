@@ -22,7 +22,7 @@ use crate::quick_orders;
 use crate::studios;
 
 const IS_WIN: bool = cfg!(windows);
-const OFF: &str = "Le contrôle de l'ordinateur est désactivé : active-le dans Réglages > Studios > Contrôle de l'ordinateur.";
+const OFF: &str = "Le contrôle de l'ordinateur est désactivé : active-le dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur.";
 const FAMILIES: [&str; 10] = [
     "open", "web", "download", "print", "screen", "input", "sequence", "browser", "files", "shell",
 ];
@@ -877,7 +877,7 @@ pub(crate) fn never_app(app: &Value, s: &Value) -> bool {
 
 pub(crate) fn never(what: &str) -> String {
     format!(
-        "Refusé : « {} » est dans ta liste « Jamais » (Réglages > Studios > Contrôle de l'ordinateur).",
+        "Refusé : « {} » est dans ta liste « Jamais » (Réglages > Créateurs et plugins > Contrôle de l'ordinateur).",
         clip(what, 80)
     )
 }
@@ -1225,7 +1225,7 @@ fn plan_raw(data_dir: &Path, tool: &str, args: &Value) -> Value {
         json!({})
     };
     if tool == studios::TOOL {
-        return json!({ "error": "Ce studio est déjà activé." });
+        return json!({ "error": "C'est déjà activé." });
     }
     let Some(t) = tool_of(tool) else {
         return json!({ "error": "Action inconnue." });
@@ -1241,7 +1241,7 @@ fn plan_raw(data_dir: &Path, tool: &str, args: &Value) -> Value {
             .and_then(Value::as_bool)
             != Some(true)
         {
-            return json!({ "error": "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Studios > Contrôle de l'ordinateur." });
+            return json!({ "error": "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur." });
         }
         return pc::plan(tool, &args, &s);
     }
@@ -1254,7 +1254,7 @@ fn plan_raw(data_dir: &Path, tool: &str, args: &Value) -> Value {
         .and_then(Value::as_bool)
         != Some(true)
     {
-        return json!({ "error": format!("Ce type d'action (« {} ») est désactivé dans Réglages > Studios > Contrôle de l'ordinateur.", t.4) });
+        return json!({ "error": format!("Ce type d'action (« {} ») est désactivé dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur.", t.4) });
     }
     match tool {
         "pc-commande" => plan_command(data_dir, &args, &s),
@@ -1374,7 +1374,7 @@ fn plan_open(data_dir: &Path, args: &Value, s: &Value) -> Value {
         })
         .unwrap_or_default();
     let Some(p) = resolve_path(&target, &folders) else {
-        return json!({ "error": format!("« {} » n'est ni une appli ni un dossier autorisés : ajoute-les dans Réglages > Studios > Contrôle de l'ordinateur.", clip(&target, 80)) });
+        return json!({ "error": format!("« {} » n'est ni une appli ni un dossier autorisés : ajoute-les dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur.", clip(&target, 80)) });
     };
     let path = Path::new(&p);
     if !path.exists() {
@@ -1417,7 +1417,7 @@ fn plan_command(data_dir: &Path, args: &Value, s: &Value) -> Value {
         roots.first().cloned()
     };
     let Some(cwd) = cwd else {
-        return json!({ "error": format!("« {} » n'est pas un dossier autorisé : ajoute-le dans Réglages > Studios > Contrôle de l'ordinateur.", clip(&wanted, 80)) });
+        return json!({ "error": format!("« {} » n'est pas un dossier autorisé : ajoute-le dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur.", clip(&wanted, 80)) });
     };
     if s.get("never")
         .and_then(Value::as_array)
@@ -1637,7 +1637,7 @@ fn plan_files(data_dir: &Path, tool: &str, args: &Value, s: &Value) -> Value {
         })
         .unwrap_or_default();
     if roots.is_empty() {
-        return json!({ "error": "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Studios > Contrôle de l'ordinateur." });
+        return json!({ "error": "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur." });
     }
     match tool {
         "pc-fichiers-lister" => {
@@ -2294,7 +2294,7 @@ fn apply_grant(data_dir: &Path, grant: &Value, by: &str) -> Value {
             return json!({ "error": e });
         }
         log(data_dir, "pc-acces", id, "ok", by, "", "");
-        return json!({ "ok": true, "message": "Studio activé.", "again": true });
+        return json!({ "ok": true, "message": "Activé.", "again": true });
     }
     let (patch, target) = if let Some(f) = grant.get("family").and_then(Value::as_str) {
         let mut families = serde_json::Map::new();
@@ -3461,7 +3461,7 @@ async fn search(data_dir: &Path, q: &str) -> Value {
     }
     // google: Gemini answers with Google Search grounding.
     let Some(key) = keys.get("GEMINI_API_KEY") else {
-        return json!({ "error": "La recherche Google passe par Gemini : ajoute une clé Gemini, ou choisis un autre moteur dans Réglages > Studios > Recherche web." });
+        return json!({ "error": "La recherche Google passe par Gemini : ajoute une clé Gemini, ou choisis un autre moteur dans Réglages > Créateurs et plugins > Recherche web." });
     };
     let body = json!({
         "contents": [{ "role": "user", "parts": [{ "text": format!("Fais une recherche Google sur : {q}\nRésume les 3 à 5 résultats les plus utiles en quelques phrases factuelles, avec le nom des sites.") }] }],

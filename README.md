@@ -80,7 +80,7 @@ Keep the quotes anonymous, and ask before quoting anyone.
 
 ## An assistant that asks before it acts
 
-Computer control is on, and at first Nemos asks for your go-ahead on every action. A switch turns it off in Settings > Studios. It only touches the apps and folders you allowed, never passwords, payments or installs. **Ctrl + Alt + Esc** stops everything.
+Computer control is on, and at first Nemos asks for your go-ahead on every action. A switch turns it off in Settings > Creators and plugins. It only touches the apps and folders you allowed, never passwords, payments or installs. **Ctrl + Alt + Esc** stops everything.
 
 You can then loosen the leash, one action at a time. The Activity screen keeps 90 days of what it did.
 

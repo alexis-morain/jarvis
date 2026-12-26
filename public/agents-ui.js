@@ -286,7 +286,7 @@
       if (!editingBuiltin && !ceiling.has(f.id)) l.append(el("span", "muted small ag-tool-off", "désactivé dans les Réglages"));
       tools.append(l);
     }
-    tools.append(el("p", "muted small", editingBuiltin ? "Nemos a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Studios > Contrôle de l'ordinateur > Autorisations."));
+    tools.append(el("p", "muted small", editingBuiltin ? "Nemos a les autorisations choisies dans les Réglages." : "Ses actions sur l'ordinateur suivent le mode choisi dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur > Autorisations."));
     loadAgentSkills(a && a.id);
     const sel = $("ag-model");
     sel.innerHTML = "";

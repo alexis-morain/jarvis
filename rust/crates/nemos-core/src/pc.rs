@@ -17,7 +17,7 @@ use crate::local_tools::{
 };
 use crate::recorder;
 
-const NOT_ALLOWED: &str = "Indique une appli autorisée (Réglages > Studios > Contrôle de l'ordinateur) : Nemos n'agit que dans celles-là.";
+const NOT_ALLOWED: &str = "Indique une appli autorisée (Réglages > Créateurs et plugins > Contrôle de l'ordinateur) : Nemos n'agit que dans celles-là.";
 const OLD_NUMBER: &str =
     "Ce numéro ne correspond plus à un bouton : redemande la liste des boutons.";
 /// How long the numbers of a list of buttons stay usable.
@@ -325,7 +325,7 @@ fn plan_input(args: &Value, s: &Value) -> Value {
             .into_iter()
             .find(|a| proc_name(field(a, "exe")) == *app);
         if found.is_none() {
-            return error(format!("« {app} » n'est pas une appli autorisée : ajoute-la dans Réglages > Studios > Contrôle de l'ordinateur."));
+            return error(format!("« {app} » n'est pas une appli autorisée : ajoute-la dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur."));
         }
         found
     } else {

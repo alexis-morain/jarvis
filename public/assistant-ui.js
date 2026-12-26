@@ -120,7 +120,7 @@
     scroll();
   }
 
-  // A refusal that points at Réglages > Studios > Contrôle de l'ordinateur gets a button that opens that section (#263).
+  // A refusal that points at Réglages > Créateurs et plugins > Contrôle de l'ordinateur gets a button that opens that section (#263).
   function sayError(msg) {
     const d = say("error", T(msg));
     if (!/Contrôle de l'ordinateur/.test(msg) || !window.openSetup) return d;

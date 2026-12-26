@@ -6,7 +6,7 @@
   const H = { "Content-Type": "application/json", "X-Nemos": "1" };
   const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
 
-  // A refusal that points at Réglages > Studios > Contrôle de l'ordinateur gets a warning line above the buttons.
+  // A refusal that points at Réglages > Créateurs et plugins > Contrôle de l'ordinateur gets a warning line above the buttons.
   function warnLine(source) {
     const w = document.createElement("p");
     w.className = "pc-warn";
@@ -35,7 +35,7 @@
     actions.className = "tool-actions";
     actions.append(status);
     if (p.local) {
-      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.studio ? "Studio désactivé" : p.kind === "acces" ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur");
+      head.textContent = T(p.kind === "main" ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.studio ? "Désactivé dans tes réglages" : p.kind === "acces" ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur");
       card.append(head);
       if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) { const d = document.createElement("div"); d.className = "pc-summary"; d.textContent = line; if (p.kind === "commande") d.dataset.noi18n = ""; card.append(d); }
       // a command classified risky (#478): why it asks even in the smart mode

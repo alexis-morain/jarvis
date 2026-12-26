@@ -1,4 +1,4 @@
-// The studios (#751): what Nemos may do, each with a switch in Settings > Studios, all on at first. The server
+// The studios (#751): what Nemos may do, each with a switch in Settings > Créateurs et plugins, all on at first. The server
 // (studios.rs) is what holds a studio back; here the page only stops showing what is off.
 (() => {
   const T = (s) => (window.tr ? window.tr(s) : s);
@@ -11,6 +11,7 @@
     ["presentations", "Présentations", "Diapos PowerPoint", '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>'],
     ["pc", "Contrôle de l'ordinateur", "Applis, fichiers, écran, clavier et terminal", '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>'],
   ];
+  const MAKERS = ["maquettes", "documents", "tableurs", "presentations"];
   const ENGINES = [["google", "Google (par Gemini)"], ["duckduckgo", "DuckDuckGo"], ["brave", "Brave Search (clé BRAVE_API_KEY)"]];
   const host = document.getElementById("studios"), msg = document.getElementById("studios-msg");
   let state = {}, webOpen = false;
@@ -59,7 +60,7 @@
   }
 
   function render() {
-    host.replaceChildren(...LIST.map(([id, name, about, paths]) => {
+    const rows = LIST.map(([id, name, about, paths]) => {
       const row = el("div", "ai-perm"), body = el("div", "ai-perm-body"), act = el("div", "ai-perm-act studio-act");
       row.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`);
       body.append(el("strong", "", name), el("p", "muted small", about));
@@ -82,12 +83,15 @@
       act.append(sw);
       row.append(body, act);
       return row;
-    }));
+    });
+    // the makers of files first, then what reaches out of Nemos (#785)
+    const group = (title, makers) => [el("h4", "", title), ...rows.filter((_, i) => MAKERS.includes(LIST[i][0]) === makers)];
+    host.replaceChildren(...group("Créateurs", true), ...group("Plugins", false));
   }
 
   // the one that makes this kind of file (studios.rs `of_kind`)
   const ofKind = (kind) => ({ html: "maquettes", xlsx: "tableurs", pptx: "presentations" })[kind] || "documents";
-  window.Studios = { on, ofKind, load, files: () => ["maquettes", "documents", "tableurs", "presentations"].some(on) };
+  window.Studios = { on, ofKind, load, files: () => MAKERS.some(on) };
   render();
   load();
 })();
