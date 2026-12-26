@@ -555,7 +555,7 @@ pub fn check_input(
     if old.is_none() || data.get("persona").is_some() {
         let persona = text("persona").trim().to_owned();
         if persona.is_empty() {
-            return Err("Écris la consigne de l'agent : qui il est et ce qu'il fait.".to_string());
+            return Err("Écris l'âme de l'agent : qui il est et ce qu'il fait.".to_string());
         }
         if persona.chars().count() > PERSONA_MAX {
             return Err(format!(

@@ -5,7 +5,9 @@
   <title>Nemos</title>
   <!-- The small floating sphere, shown by the desktop host while the main window is closed (rust/crates/nemos-tauri/src/ui.rs) -->
   <link rel="stylesheet" href="/style.css" />
+  <script src="/theme.js"></script>
   <style>
+    html { color-scheme: normal !important; }   /* a dark scheme would paint a background behind the sphere */
     html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
     #sphere { display: block; width: 100vw; height: 100vh; cursor: pointer; border-radius: 50%; touch-action: none; }
     body.dictating #sphere { box-shadow: inset 0 0 0 3px #26c6a0; }
