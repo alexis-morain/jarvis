@@ -61,10 +61,10 @@ var micStarts = 0
 
 /// The microphone's channels averaged into one. While an app uses voice processing (a call, or a web page
 /// asking for echo cancellation) a MacBook shows its three microphones as three channels, which
-/// AVAudioConverter turns into silence when asked for one.
+/// AVAudioConverter turns into silence when asked for one. One or two channels are left to the converter.
 func mono(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer {
     let channels = Int(buffer.format.channelCount)
-    guard channels > 1, !buffer.format.isInterleaved, let source = buffer.floatChannelData,
+    guard channels > 2, !buffer.format.isInterleaved, let source = buffer.floatChannelData,
           let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: buffer.format.sampleRate, channels: 1, interleaved: false),
           let mixed = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: buffer.frameLength),
           let target = mixed.floatChannelData else { return buffer }
@@ -75,6 +75,29 @@ func mono(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer {
     }
     mixed.frameLength = buffer.frameLength
     return mixed
+}
+
+/// When the last block came, and whether the microphone was restarted since.
+var micLast: UInt64 = 0
+var micRestarted = false
+
+/// One block of the microphone. The time lost to a restart is written as silence first, so the track
+/// stays in step with the computer's sound.
+func micBlock(_ buffer: AVAudioPCMBuffer) {
+    let now = DispatchTime.now().uptimeNanoseconds
+    if micRestarted, micLast > 0 {
+        micRestarted = false
+        let lost = Double(now - micLast) / 1e9 - Double(buffer.frameLength) / buffer.format.sampleRate
+        let frames = AVAudioFrameCount(max(0, min(lost, 10)) * rate)
+        if frames > 0, let silence = AVAudioPCMBuffer(pcmFormat: outFormat, frameCapacity: frames),
+           let samples = silence.int16ChannelData {
+            memset(samples[0], 0, Int(frames) * 2)
+            silence.frameLength = frames
+            emit(silence)
+        }
+    }
+    micLast = now
+    micResampler.push(mono(buffer))
 }
 
 /// Starts the microphone, again after each change of its shape: macOS stops the engine whenever the input
@@ -88,6 +111,7 @@ func startMic(retries: Int = 0) {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         engine = AVAudioEngine()
+        micRestarted = true
     }
     let input = engine.inputNode
     let format = input.outputFormat(forBus: 0)
@@ -95,7 +119,7 @@ func startMic(retries: Int = 0) {
     if format.sampleRate == 0 || format.channelCount == 0 {
         problem = ("no-microphone", "")
     } else {
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in micResampler.push(mono(buffer)) }
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in micBlock(buffer) }
         do { try engine.start() } catch { problem = ("microphone", error.localizedDescription) }
     }
     guard let problem = problem else { return }
@@ -107,9 +131,13 @@ func startMic(retries: Int = 0) {
 }
 
 func watchMic() {
-    NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { note in
-        // an engine already replaced may still report
-        if (note.object as AnyObject?) === engine { startMic(retries: 10) }
+    NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: nil) { note in
+        // macOS tells it from a queue of its own, where taking the engine down can block for good:
+        // it is done from the main queue, a moment later
+        DispatchQueue.main.async {
+            // an engine already replaced may still report
+            if (note.object as AnyObject?) === engine { startMic(retries: 10) }
+        }
     }
 }
 
