@@ -114,10 +114,11 @@ jobs:
       # reads, fills, types and clicks in the window of another app, on a real X11 session
       - name: Control a real window
         run: |
-          sudo apt-get install -y yad openbox at-spi2-core dbus-x11
+          sudo apt-get install -y yad openbox at-spi2-core dbus-x11 x11-utils
           cat > /tmp/session.sh <<'EOF'
           openbox &
-          sleep 1
+          # a window opened while Openbox starts can stay out of its list: wait until it is ready
+          timeout 20 sh -c 'until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id"; do sleep 0.2; done'
           yad --entry --title "Essai Nemos" --text "Nom" &
           cargo test --release --locked --manifest-path rust/crates/nemos-tauri/Cargo.toml -- --ignored a_real_window
           EOF
