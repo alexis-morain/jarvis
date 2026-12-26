@@ -13,6 +13,7 @@ let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
 let pttClip = false;
+let pttReleased = false; // the key went up (or the second click came) while the system engine was still listening
 // Continuous dictation: started by Ctrl + Windows + Windows (in Nemos too since #347), stopped by the next Ctrl + Windows press.
 // dictTarget says where dictated text goes: "app" = the window the user was in (typed by the launcher), "note" = the open note,
 // "field" = a text field of this page (#347: Focus, the Dialogue's box…), kept in dictField; "none" = nowhere to write.
@@ -920,7 +921,7 @@ function pttStatus(dictate) {
 function startNativePTT(dictate) {
   const T = window.tr || ((x) => x);
   stopSpeaking(); stopRecognition(); nativeSpeechStop();
-  pttDictate = dictate; pttClip = false; listenMode = "ptt"; pttBuffer = pttInterim = "";
+  pttDictate = dictate; pttClip = false; pttReleased = false; listenMode = "ptt"; pttBuffer = pttInterim = "";
   setMode("listening", pttStatus(dictate));
   nativeSpeechStart("dictation", (event) => {
     if (!nativeSession || event.id !== nativeSession || listenMode !== "ptt") return;
@@ -936,7 +937,8 @@ function startNativePTT(dictate) {
     if (event.type === "error") {
       const error = T(window.NemosSpeech.message(event.code));
       nativeSpeechStop(); listenMode = null; addMsg("error", error);
-      if (SR) { sttEngine = "chrome"; startPTT(dictate); }
+      // The key is already up: starting the browser's engine now would leave it listening with nothing to stop it.
+      if (SR && !pttReleased) { sttEngine = "chrome"; startPTT(dictate); }
       else finishPTT("", "mic");
     }
     if (event.type === "stopped" && listenMode === "ptt") { listenMode = null; nativeSpeechFinish(); finishPTT(); }
@@ -1007,7 +1009,7 @@ function startPTT(dictate = false) {
 
 function stopPTT() {
   if (listenMode !== "ptt") return;
-  if (nativeSession) { window.NemosSpeech.stop(nativeSession); return; }
+  if (nativeSession) { pttReleased = true; window.NemosSpeech.stop(nativeSession); return; }
   listenMode = null;
   if (pttClip) return void stopClipPTT();
   if (rec && rec._started) {
