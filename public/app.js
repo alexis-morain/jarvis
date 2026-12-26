@@ -918,6 +918,7 @@ function pttStatus(dictate) {
 }
 
 function startNativePTT(dictate) {
+  const T = window.tr || ((x) => x);
   stopSpeaking(); stopRecognition(); nativeSpeechStop();
   pttDictate = dictate; pttClip = false; listenMode = "ptt"; pttBuffer = pttInterim = "";
   setMode("listening", pttStatus(dictate));
@@ -1071,6 +1072,7 @@ function toggleHandsFree() {
 }
 
 function listenHandsFree() {
+  const T = window.tr || ((x) => x);
   if (listenMode !== "handsfree" || busy) return;
   stopRecognition();
   if (["windows", "apple"].includes(sttEngine)) {
