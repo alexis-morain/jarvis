@@ -363,6 +363,7 @@ pub fn remove(data_dir: &Path, id: &str) -> Value {
     if read(data_dir, id).is_none() {
         return json!({ "error": "Note introuvable." });
     }
+    crate::recorder::discard(id);
     let (dir, _) = folder(data_dir);
     let _ = std::fs::remove_dir_all(dir.join(id));
     json!({ "ok": true })

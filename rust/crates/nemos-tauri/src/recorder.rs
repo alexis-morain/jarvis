@@ -158,6 +158,7 @@ async fn handle(app: &tauri::AppHandle, client: &reqwest::Client, port: u16, msg
             start(client, port, id, dir, live, stream);
         }
         "stop" => stop(client, port).await,
+        "discard" => discard(msg.get("id").and_then(Value::as_str).unwrap_or("")),
         "chunking" => {
             if let Some(s) = lock().as_mut() {
                 s.live = msg.get("live").and_then(Value::as_bool) == Some(true);
@@ -177,12 +178,7 @@ fn start(client: &reqwest::Client, port: u16, id: String, dir: String, live: boo
     {
         let mut g = lock();
         if let Some(old) = g.take() {
-            if let Some(m) = &old.mic {
-                m.stop();
-            }
-            if let Some(s) = &old.sys {
-                s.stop();
-            }
+            close(&old);
         }
     }
     if id.is_empty() || dir.is_empty() {
@@ -255,6 +251,22 @@ fn start(client: &reqwest::Client, port: u16, id: String, dir: String, live: boo
     });
 }
 
+/// The note was deleted (#771): the microphone is closed, and nothing more is written or sent.
+fn discard(id: &str) {
+    let mut g = lock();
+    if g.as_ref().is_some_and(|s| s.id == id) {
+        if let Some(s) = g.take() {
+            close(&s);
+        }
+    }
+}
+
+fn close(s: &Session) {
+    for track in [&s.mic, &s.sys].into_iter().flatten() {
+        track.stop();
+    }
+}
+
 async fn stop(client: &reqwest::Client, port: u16) {
     {
         let mut g = lock();
@@ -265,12 +277,7 @@ async fn stop(client: &reqwest::Client, port: u16) {
             return;
         }
         s.stopping = true;
-        if let Some(m) = &s.mic {
-            m.stop();
-        }
-        if let Some(y) = &s.sys {
-            y.stop();
-        }
+        close(s);
     }
     // let the recorders hand over what they still hold before writing the last chunk
     tokio::time::sleep(Duration::from_millis(300)).await;

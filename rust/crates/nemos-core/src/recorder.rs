@@ -239,6 +239,21 @@ pub fn stop() -> Value {
     json!({ "ok": true })
 }
 
+/// The note being recorded was deleted (#771): nobody could stop the recording any more. The state is
+/// freed at once, and the recorder closes the microphone without writing what it still holds.
+pub fn discard(id: &str) {
+    {
+        let mut st = lock();
+        if !st.current.as_ref().is_some_and(|c| c.id == id) {
+            return;
+        }
+        st.current = None;
+    }
+    crate::stt_live::stop();
+    send_recorder(&json!({ "cmd": "discard", "id": id }));
+    notify_page();
+}
+
 /// "En direct" on or off (meetings.js `setLive`): a stream when one can run, short chunks otherwise.
 pub fn set_live(on: bool, reason: &str) -> bool {
     let mut st = lock();
@@ -546,8 +561,15 @@ pub fn unavailable_message() -> String {
 mod tests {
     use super::*;
 
+    /// The state is shared by the whole process: one of these tests at a time.
+    fn alone() -> std::sync::MutexGuard<'static, ()> {
+        static ONE: Mutex<()> = Mutex::new(());
+        ONE.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     #[test]
     fn refuses_to_start_without_a_recorder() {
+        let _one = alone();
         let dir = tempfile::tempdir().unwrap();
         let r = start(dir.path(), &json!({}));
         assert!(r.get("error").is_some());
@@ -556,6 +578,31 @@ mod tests {
 
     #[test]
     fn refuses_to_stop_without_a_recording() {
+        let _one = alone();
         assert!(stop().get("error").is_some());
+    }
+
+    #[test]
+    fn deleting_the_recorded_note_frees_the_recorder() {
+        let _one = alone();
+        let dir = tempfile::tempdir().unwrap();
+        let mut commands = subscribe();
+        let first = string(start(dir.path(), &json!({})).get("id"));
+        let other = string(meetings::create(dir.path(), &json!({})).get("id"));
+
+        meetings::remove(dir.path(), &other);
+        assert_eq!(public_state()["recording"], true);
+
+        meetings::remove(dir.path(), &first);
+        assert_eq!(public_state()["active"], false);
+        let sent: Vec<String> = std::iter::from_fn(|| commands.try_recv().ok()).collect();
+        assert!(sent.last().unwrap().contains(r#""cmd":"discard""#));
+
+        // a late status of the deleted recording changes nothing, and another meeting can start
+        status(dir.path(), &json!({ "id": first, "recording": true }));
+        assert_eq!(public_state()["active"], false);
+        let second = start(dir.path(), &json!({}));
+        assert_eq!(second["ok"], true);
+        discard(&string(second.get("id")));
     }
 }
