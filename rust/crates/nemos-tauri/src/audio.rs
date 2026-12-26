@@ -222,12 +222,19 @@ fn start_command(
     true
 }
 
-/// Passes on what a recorder writes. True when the recorder ended, false when nobody listens.
+/// How long a stopped recorder gets to hand over the block it was filling. The recording waits
+/// 300 ms before it writes its last chunk (recorder.rs): this has to stay under it.
+#[cfg(not(windows))]
+const LAST_BLOCK: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// Passes on what a recorder writes, and counts the blocks in `passed`. True when the recorder
+/// ended, false when nobody listens.
 #[cfg(not(windows))]
 fn read_samples(
     mut stdout: std::process::ChildStdout,
     tx: &Sender<Vec<i16>>,
     level: &Arc<AtomicU32>,
+    passed: &AtomicU32,
 ) -> bool {
     use std::io::Read;
     let mut buf = vec![0u8; 8192];
@@ -254,6 +261,7 @@ fn read_samples(
                 if tx.send(samples).is_err() {
                     return false;
                 }
+                passed.fetch_add(1, Ordering::Relaxed);
             }
         }
     }
@@ -294,9 +302,21 @@ fn run_command(
         // The reading waits as long as the recorder says nothing, so it has its own thread: this
         // one keeps watching for the stop. A silent recorder used to outlive its recording.
         let heard = level.clone();
-        let reading = std::thread::spawn(move || read_samples(stdout, &tx, &heard));
+        let passed = Arc::new(AtomicU32::new(0));
+        let count = passed.clone();
+        let reading = std::thread::spawn(move || read_samples(stdout, &tx, &heard, &count));
         let ended = loop {
             if stop.load(Ordering::Relaxed) {
+                // It is stopped between two blocks: the one it is filling is the end of what was
+                // said. It gets a moment to hand it over, a silent recorder gets no more than that.
+                let before = passed.load(Ordering::Relaxed);
+                let until = std::time::Instant::now() + LAST_BLOCK;
+                while passed.load(Ordering::Relaxed) == before
+                    && !reading.is_finished()
+                    && std::time::Instant::now() < until
+                {
+                    std::thread::sleep(std::time::Duration::from_millis(5));
+                }
                 break false;
             }
             if reading.is_finished() {
@@ -419,13 +439,14 @@ mod tests {
             stop,
         };
         let mut said = Vec::new();
-        for _ in 0..200 {
+        for _ in 0..1000 {
             said.extend(capture.take().into_iter().flat_map(i16::to_le_bytes));
             if said.len() >= 8 {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
+        assert!(said.len() >= 8, "the recorder never said its number");
         let pid = String::from_utf8_lossy(&said[..8])
             .trim_start_matches('0')
             .to_owned();
@@ -469,9 +490,28 @@ mod tests {
     #[test]
     fn a_recorder_nobody_listens_to_is_ended() {
         // stopped while it said nothing, then let go: its sound arrives when nobody takes it any more
-        let (capture, pid) = recorder("sleep 0.3; exec yes");
+        // it ignores the closed pipe: only being ended stops it
+        let (capture, pid) = recorder("sleep 0.3; trap '' PIPE; while :; do echo aaaaaaa; done");
         assert!(running(&pid));
         drop(capture);
+        assert!(ends_soon(&pid));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn a_stopped_recorder_hands_over_the_block_it_was_filling() {
+        // a recorder writes by blocks: stopped between two, the next one is the end of what was said
+        let (capture, pid) = recorder("sleep 0.4; printf abcdefgh; exec sleep 30");
+        std::thread::sleep(std::time::Duration::from_millis(350));
+        capture.stop();
+        // what the recording waits before it writes its last chunk
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let last: Vec<u8> = capture
+            .take()
+            .into_iter()
+            .flat_map(i16::to_le_bytes)
+            .collect();
+        assert_eq!(last, b"abcdefgh");
         assert!(ends_soon(&pid));
     }
 }
