@@ -217,6 +217,7 @@ jobs:
           APP="/tmp/nemos-dmg/Nemos Desktop.app"
           codesign --verify --deep --strict --verbose=2 "$APP"
           plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist"
+          plutil -extract NSCameraUsageDescription raw "$APP/Contents/Info.plist"
           lipo "$APP/Contents/MacOS/nemos-audio" -verify_arch arm64 x86_64
           [ "$NEMOS_MAC_NATIVE" = true ] || lipo "$APP/Contents/MacOS/Nemos" -verify_arch arm64 x86_64
           "$APP/Contents/MacOS/Nemos" --tray &
