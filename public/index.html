@@ -8,6 +8,7 @@
   <title>Nemos</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/style.css" />
+  <script src="/theme.js"></script>
 </head>
 <body>
   <div class="grid-bg" aria-hidden="true"></div>
@@ -242,7 +243,7 @@
           <button type="button" data-v="enh" id="note-tab-enh" role="tab" aria-controls="note-summary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Améliorées</span></button>
         </div>
         <section id="note-summary" class="summary-card" role="tabpanel" aria-labelledby="note-tab-enh" hidden>
-          <div class="summary-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Notes améliorées</span><span id="summary-tpl-name" class="summary-tpl"></span><span class="summary-legend"><b>foncé</b> = tes notes · <i>gris</i> = ajouté depuis la transcription</span></div>
+          <div class="summary-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Notes améliorées</span><span id="summary-tpl-name" class="summary-tpl"></span><span class="summary-legend"><b>marqué</b> = tes notes · <i>gris</i> = ajouté depuis la transcription</span></div>
           <div id="summary-body" class="summary-body md-view"></div>
           <p id="summary-msg" class="summary-msg"></p>
         </section>
@@ -411,7 +412,7 @@
       <div id="agents-examples-view" hidden>
         <button type="button" class="link-btn page-back" data-agents-back>← Retour</button>
         <h2>Ajouter un agent-projet</h2>
-        <p class="muted">Un agent dirige un projet : il a sa consigne, son dossier et ses sessions. Pars d'un exemple ou d'une page blanche.</p>
+        <p class="muted">Un agent dirige un projet : il a son âme, son dossier et ses sessions. Pars d'un exemple ou d'une page blanche.</p>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
         <div id="agents-examples" class="ex-grid"></div>
         <!-- import from Claude (#353): where the files are, and the steps of the claude.ai export -->
@@ -461,8 +462,8 @@
         <div class="ag-grid">
           <div class="ag-main">
             <section class="ag-card ag-card-persona">
-              <div class="ag-card-head"><label class="field-label" for="ag-persona">Consigne</label><span id="ag-persona-count" class="muted small" data-noi18n></span></div>
-              <p class="muted small">Son rôle, sa façon de travailler, ce qu'il ne fait jamais.</p>
+              <div class="ag-card-head"><label class="field-label" for="ag-persona">Âme</label><span id="ag-persona-count" class="muted small" data-noi18n></span></div>
+              <p class="muted small">Son caractère, son rôle, sa façon de travailler, ce qu'il ne fait jamais.</p>
               <textarea id="ag-persona" rows="10" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea>
             </section>
             <section class="ag-card" id="ag-sessions-card"><span class="field-label">Ses dernières sessions</span><p class="muted small">Toutes les apps ensemble.</p><div id="ag-sessions" class="ag-sessions"></div></section>
@@ -1012,6 +1013,7 @@
       <h3>Studios</h3>
       <p class="muted">Ce que Nemos peut faire pour toi. Éteins ce qui ne te sert pas : il ne le proposera plus.</p>
       <div id="studios"></div>
+      <p class="muted small">Tu peux aussi créer ton propre outil : demande une maquette à Nemos, puis « Garder en artefact ». Elle reste dans la barre de gauche et peut s'installer comme app.</p>
       <p id="studios-msg" class="muted small" role="status"></p>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
@@ -1163,6 +1165,19 @@
       </div>
       <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
       <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
+
+      <h3>Apparence</h3>
+      <p class="muted">Le thème de toutes les fenêtres de Nemos. Le style de tes documents se règle à part, dans Design.</p>
+      <div class="seg" id="theme-mode" role="radiogroup" aria-label="Apparence">
+        <label><input type="radio" name="theme-mode" value="light"><span>Clair</span></label>
+        <label><input type="radio" name="theme-mode" value="dark"><span>Sombre</span></label>
+        <label><input type="radio" name="theme-mode" value="auto"><span>Comme l'ordinateur</span></label>
+      </div>
+      <div class="theme-accents" id="theme-accents" role="group" aria-label="Couleur principale">
+        <span>Couleur principale</span>
+        <label class="theme-own"><input type="color" id="theme-own"><span>Autre couleur</span></label>
+        <button type="button" id="theme-reset" class="link-btn">Couleurs d'origine</button>
+      </div>
 
       <h3>Appels</h3>
       <label class="check-row"><input type="checkbox" id="call-detect" checked /> <span>Proposer de prendre des notes quand un appel commence (Zoom, Teams, Meet…)</span></label>
