@@ -59,7 +59,17 @@ pub fn screenshot(app: &AppHandle, id: &str, target: Option<Win>) -> Value {
         Some(b) => {
             json!({ "id": id, "image": encode(&b, 1600, 80), "title": win::title(h), "app": win::process(h) })
         }
-        None => fail("La capture d'écran a échoué.", "The screenshot failed."),
+        None => {
+            // macOS asks once, then every capture fails without a word: say what is missing
+            #[cfg(target_os = "macos")]
+            if !win::capture_allowed() {
+                return fail(
+                    "Capture impossible : autorise l'enregistrement de l'écran pour Nemos dans Réglages Système > Confidentialité et sécurité.",
+                    "Capture impossible: allow Screen Recording for Nemos in System Settings > Privacy & Security.",
+                );
+            }
+            fail("La capture d'écran a échoué.", "The screenshot failed.")
+        }
     }
 }
 
