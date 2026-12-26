@@ -55,25 +55,76 @@ final class Resampler {
 
 // MARK: microphone
 
-let engine = AVAudioEngine()
+var engine = AVAudioEngine()
 let micResampler = Resampler()
+var micStarts = 0
 
-func startMic() {
+/// The microphone's channels averaged into one. While an app uses voice processing (a call, or a web page
+/// asking for echo cancellation) a MacBook shows its three microphones as three channels, which
+/// AVAudioConverter turns into silence when asked for one.
+func mono(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer {
+    let channels = Int(buffer.format.channelCount)
+    guard channels > 1, !buffer.format.isInterleaved, let source = buffer.floatChannelData,
+          let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: buffer.format.sampleRate, channels: 1, interleaved: false),
+          let mixed = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: buffer.frameLength),
+          let target = mixed.floatChannelData else { return buffer }
+    for i in 0..<Int(buffer.frameLength) {
+        var sum: Float = 0
+        for c in 0..<channels { sum += source[c][i] }
+        target[0][i] = sum / Float(channels)
+    }
+    mixed.frameLength = buffer.frameLength
+    return mixed
+}
+
+/// Starts the microphone, again after each change of its shape: macOS stops the engine whenever the input
+/// changes (voice processing turned on or off by any app, a headset plugged in) and leaves it stopped.
+/// `retries`: the new input may take a moment to settle; the first start has none and fails at once.
+func startMic(retries: Int = 0) {
+    micStarts += 1
+    let turn = micStarts
+    if turn > 1 {
+        // a stopped engine keeps the shape of the old input: a new one reads the current shape
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        engine = AVAudioEngine()
+    }
     let input = engine.inputNode
     let format = input.outputFormat(forBus: 0)
-    if format.sampleRate == 0 || format.channelCount == 0 { fail("no-microphone") }
-    input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in micResampler.push(buffer) }
-    do { try engine.start() } catch { fail("microphone", error.localizedDescription) }
+    var problem: (code: String, detail: String)?
+    if format.sampleRate == 0 || format.channelCount == 0 {
+        problem = ("no-microphone", "")
+    } else {
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in micResampler.push(mono(buffer)) }
+        do { try engine.start() } catch { problem = ("microphone", error.localizedDescription) }
+    }
+    guard let problem = problem else { return }
+    if retries == 0 { fail(problem.code, problem.detail) }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        // a newer change has already restarted it
+        if turn == micStarts { startMic(retries: retries - 1) }
+    }
+}
+
+func watchMic() {
+    NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { note in
+        // an engine already replaced may still report
+        if (note.object as AnyObject?) === engine { startMic(retries: 10) }
+    }
 }
 
 func recordMic() {
     switch AVCaptureDevice.authorizationStatus(for: .audio) {
     case .authorized:
+        watchMic()
         startMic()
     case .notDetermined:
         AVCaptureDevice.requestAccess(for: .audio) { granted in
             if !granted { fail("permission-microphone") }
-            DispatchQueue.main.async { startMic() }
+            DispatchQueue.main.async {
+                watchMic()
+                startMic()
+            }
         }
     default:
         fail("permission-microphone")
