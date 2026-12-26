@@ -450,17 +450,13 @@ pub fn chunk(data_dir: &Path, c: &Value) -> Value {
     });
     m["chunks"] = json!(chunks);
     meetings::write(data_dir, &m);
-    if let Some(cur) = lock().current.as_ref() {
-        if cur.id == id && cur.recording && !cur.stopping {
-            idle(&entry);
-        }
-    }
+    idle(&id, &entry);
     crate::transcribe::enqueue(&id, &entry);
     json!({ "ok": true })
 }
 
-/// Counts the silence of the current recording (meetings.js `idle`). Returns "stop" when it stopped it.
-fn idle(entry: &Value) -> Option<&'static str> {
+/// Counts the silence of a chunk of the recording in progress (meetings.js `idle`). Returns "stop" when it stopped it.
+fn idle(id: &str, entry: &Value) -> Option<&'static str> {
     let peak = crate::js::number(entry.get("micPeak")).max(crate::js::number(entry.get("sysPeak")));
     let quiet = peak < IDLE_PEAK;
     let duration = crate::js::number(entry.get("duration"));
@@ -470,6 +466,10 @@ fn idle(entry: &Value) -> Option<&'static str> {
     {
         let mut st = lock();
         let c = st.current.as_mut()?;
+        // one lock for the check and the count: a caller that held it while calling here hung the server
+        if c.id != id || !c.recording || c.stopping {
+            return None;
+        }
         let before = c.idle_seconds;
         c.idle_seconds = if quiet {
             before + (duration - overlap).max(0.0)
@@ -604,5 +604,32 @@ mod tests {
         let second = start(dir.path(), &json!({}));
         assert_eq!(second["ok"], true);
         discard(&string(second.get("id")));
+    }
+
+    #[test]
+    fn a_chunk_of_the_running_recording_counts_its_silence() {
+        let _one = alone();
+        let dir = tempfile::tempdir().unwrap();
+        let _commands = subscribe();
+        let id = string(start(dir.path(), &json!({})).get("id"));
+        let quiet = json!({ "duration": 60.0, "overlap": 1.0, "micPeak": 0.0, "sysPeak": 0.0 });
+
+        // on its own thread: a lock taken twice hangs for good, and must fail the test instead
+        let (done, wait) = std::sync::mpsc::channel();
+        let (chunk_id, chunk) = (id.clone(), quiet.clone());
+        std::thread::spawn(move || {
+            idle(&chunk_id, &chunk);
+            let _ = done.send(());
+        });
+        assert!(
+            wait.recv_timeout(std::time::Duration::from_secs(5)).is_ok(),
+            "the first chunk of a recording never returns: the recorder's lock is taken twice"
+        );
+        assert_eq!(public_state()["idleSeconds"], 59.0);
+
+        // a late chunk of another note is not this recording's silence
+        idle("another-note", &quiet);
+        assert_eq!(public_state()["idleSeconds"], 59.0);
+        discard(&id);
     }
 }
