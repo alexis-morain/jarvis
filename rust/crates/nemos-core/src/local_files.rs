@@ -403,7 +403,7 @@ pub fn check_blocked(
     let roots = live_roots(roots, data_dir);
     if roots.is_empty() {
         return Err(
-            "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Studios > Contrôle de l'ordinateur."
+            "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur."
                 .to_owned(),
         );
     }
@@ -1130,7 +1130,7 @@ pub fn search(
             .collect()
     };
     if starts.is_empty() {
-        return json!({ "error": "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Studios > Contrôle de l'ordinateur." });
+        return json!({ "error": "Aucun dossier de fichiers autorisé : coche-en dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur." });
     }
     let re = if name.contains('*') {
         let pattern = name

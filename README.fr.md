@@ -80,7 +80,7 @@ Garde les verbatims anonymes, et demande l'accord avant de citer quelqu'un.
 
 ## Un assistant qui demande avant d'agir
 
-Le contrôle de l'ordinateur est activé, et au départ Nemos te demande ton accord pour chaque action. Un interrupteur l'éteint dans Réglages > Studios. Il ne touche qu'aux applis et aux dossiers que tu as autorisés, jamais aux mots de passe, aux paiements ni aux installations. **Ctrl + Alt + Échap** arrête tout.
+Le contrôle de l'ordinateur est activé, et au départ Nemos te demande ton accord pour chaque action. Un interrupteur l'éteint dans Réglages > Créateurs et plugins. Il ne touche qu'aux applis et aux dossiers que tu as autorisés, jamais aux mots de passe, aux paiements ni aux installations. **Ctrl + Alt + Échap** arrête tout.
 
 Tu peux ensuite lui lâcher la bride, action par action. L'écran Activité garde 90 jours de ce qu'il a fait.
 

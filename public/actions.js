@@ -67,7 +67,7 @@
     sec = document.createElement("section");
     sec.className = "set-sec"; sec.dataset.sec = "pc"; sec.hidden = true;
     body.insertBefore(sec, body.querySelector('.set-sec[data-sec="agenda"]'));
-    window.loadComputerControl = load;   // each time it is opened (app.js), from Settings > Studios
+    window.loadComputerControl = load;   // each time it is opened (app.js), from Settings > Créateurs et plugins
   }
 
   async function load() {
@@ -112,7 +112,7 @@
     if (!sec || !state) return;
     sec.innerHTML = "";
     out = sec;
-    const back = el("button", "link-btn", "← Studios"); back.type = "button";
+    const back = el("button", "link-btn", "← Créateurs et plugins"); back.type = "button";
     back.addEventListener("click", () => window.openSetup("", "studios"));
     out.append(back, el("h3", "", "Contrôle de l'ordinateur"));
     out.append(el("p", "muted", "Nemos peut ouvrir, chercher, télécharger ou ranger à ta place sur cet ordinateur."), moreOf("Nemos peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
@@ -379,7 +379,7 @@
     const card = el("div", "msg tool-card");
     const mine = p.kind === "main";   // the piloted browser is the user's for a moment (#508)
     const access = p.kind === "acces";
-    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.studio ? "Studio désactivé" : access ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur"));
+    card.append(el("div", "tool-head", mine ? "À toi de jouer" : p.kind === "guide" ? "Nemos te montre où cliquer" : p.studio ? "Désactivé dans tes réglages" : access ? "Nemos demande un accès" : "Nemos veut agir sur l'ordinateur"));
     // one line per element, so each sentence is translated on its own (i18n.js rules)
     if (p.summary) {
       const s = el("div", "pc-summary");

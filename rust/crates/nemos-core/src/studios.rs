@@ -1,4 +1,4 @@
-// The studios (#751): what Nemos may do for the user, each turned on or off in Settings > Studios. All on by default.
+// The studios (#751): what Nemos may do for the user, each turned on or off in Settings > Créateurs et plugins. All on by default.
 // The documents ones are kept in reglages.json; the web search and the computer control in actions.json, where
 // local_tools.rs already reads them.
 
@@ -73,7 +73,7 @@ pub fn set(data_dir: &Path, id: &str, on: bool) -> Result<(), String> {
             all[id] = json!(on);
             save_settings(data_dir, &json!({ "studios": all }))
         }
-        _ => return Err("Studio inconnu.".to_owned()),
+        _ => return Err("Réglage inconnu.".to_owned()),
     };
     if is_on(data_dir, id) == on {
         Ok(())
@@ -93,7 +93,7 @@ pub fn state(data_dir: &Path) -> Value {
 
 /// Shown when a studio that is off is asked for.
 pub fn off_message(id: &str) -> String {
-    format!("Le studio « {} » est désactivé.", label(id))
+    format!("« {} » est désactivé.", label(id))
 }
 
 /// Tells the model what is off, so that it offers to turn it on instead of doing without.
@@ -107,7 +107,7 @@ pub fn prompt_section(data_dir: &Path) -> String {
         return String::new();
     }
     format!(
-        "\n\nSTUDIOS DÉSACTIVÉS PAR L'UTILISATEUR : {}. N'en propose jamais l'usage de toi-même. S'il te demande clairement une chose qui en a besoin, dis en une phrase que ce studio est désactivé et finis par la balise [[OUTIL: {TOOL} | {{\"id\": \"identifiant entre parenthèses\"}}]] : Nemos affiche un bouton pour l'activer. Ne fais rien d'autre à la place.",
+        "\n\nFONCTIONS DÉSACTIVÉES PAR L'UTILISATEUR : {}. N'en propose jamais l'usage de toi-même. S'il te demande clairement une chose qui en a besoin, dis en une phrase que cette fonction est désactivée et finis par la balise [[OUTIL: {TOOL} | {{\"id\": \"identifiant entre parenthèses\"}}]] : Nemos affiche un bouton pour l'activer. Ne fais rien d'autre à la place.",
         off.join(", ")
     )
 }
