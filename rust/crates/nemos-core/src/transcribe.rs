@@ -430,7 +430,9 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         fallback = r["fallback"] == json!(true);
         detected = string(r.get("language"));
     }
-    // the user or another chunk may have changed the note during the call
+    // the user or another chunk may have changed the note during the call; and the end of the
+    // recording writes the same note from another thread: one of them at a time, from here to the write
+    let editing = meetings::editing();
     let Some(mut fresh) = meetings::read(data_dir, &job.id) else {
         return json!({ "ok": true });
     };
@@ -588,6 +590,7 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         }
     }
     meetings::write(data_dir, &fresh);
+    drop(editing);
     if lock().health.remove(&job.id).is_some() {
         notify_health();
     }
@@ -617,6 +620,17 @@ async fn handle(data_dir: &Path, job: &Job) -> Value {
         fix_meeting_pass(data_dir, &job.id).await;
     }
     json!({ "ok": true })
+}
+
+/// A chunk's turn in the queue, for the tests of the recorder that end a recording at the same time.
+#[cfg(test)]
+pub(crate) async fn handle_chunk(data_dir: &Path, id: &str, entry: &Value) {
+    let job = Job {
+        id: id.to_owned(),
+        rec: entry.get("rec").and_then(Value::as_i64).unwrap_or(1),
+        index: entry.get("index").and_then(Value::as_i64).unwrap_or(0),
+    };
+    handle(data_dir, &job).await;
 }
 
 /// The name of a voice heard on the PC track; an imported file has a single track, nobody is "the others" (#647).

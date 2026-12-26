@@ -581,6 +581,9 @@ mod tests {
         ONE.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// Enough ends of a recording for two threads to meet in the same note.
+    const TURNS: usize = 40;
+
     #[test]
     fn refuses_to_start_without_a_recorder() {
         let _one = alone();
@@ -603,7 +606,7 @@ mod tests {
         let _commands = subscribe();
         // the app posts the last chunk and "recording: false" without waiting for the first answer:
         // two threads of the server edit the same note
-        for _ in 0..40 {
+        for _ in 0..TURNS {
             let id = string(start(dir.path(), &json!({})).get("id"));
             stop();
             let gate = std::sync::Arc::new(std::sync::Barrier::new(2));
@@ -628,6 +631,45 @@ mod tests {
             assert_eq!(m["status"], "enregistrée");
             assert!(!string(m.get("endedAt")).is_empty());
             assert_eq!(m["chunks"].as_array().map(Vec::len), Some(1));
+            // the state stays eight seconds after an end: the next test must not find it
+            discard(&id);
+        }
+    }
+
+    #[test]
+    fn a_chunk_transcribed_while_the_recording_ends_keeps_the_end() {
+        let _one = alone();
+        let dir = tempfile::tempdir().unwrap();
+        let _commands = subscribe();
+        // a silent chunk needs no service: its turn in the queue only rewrites the note, from the
+        // thread of the queue, while a thread of the server writes the end of the recording
+        for _ in 0..TURNS {
+            let id = string(start(dir.path(), &json!({})).get("id"));
+            let silent = json!({ "index": 1, "duration": 1.0, "micPeak": 0.0, "sysPeak": 0.0 });
+            let entry = add_chunk(dir.path(), &id, &silent).unwrap();
+            stop();
+            let gate = std::sync::Arc::new(std::sync::Barrier::new(2));
+            let (path, note, go) = (dir.path().to_owned(), id.clone(), gate.clone());
+            let queue = std::thread::spawn(move || {
+                let runtime = tokio::runtime::Builder::new_current_thread()
+                    .build()
+                    .unwrap();
+                go.wait();
+                runtime.block_on(crate::transcribe::handle_chunk(&path, &note, &entry));
+            });
+            let (path, note, go) = (dir.path().to_owned(), id.clone(), gate);
+            let end = std::thread::spawn(move || {
+                go.wait();
+                status(&path, &json!({ "id": note, "recording": false }));
+            });
+            queue.join().unwrap();
+            end.join().unwrap();
+
+            let m = meetings::read(dir.path(), &id).expect("the note can still be read");
+            assert_eq!(m["status"], "enregistrée");
+            assert!(!string(m.get("endedAt")).is_empty());
+            assert_eq!(m["chunks"][0]["transcribed"], true);
+            discard(&id);
         }
     }
 
