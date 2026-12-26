@@ -616,9 +616,16 @@ mod tests {
 
         // on its own thread: a lock taken twice hangs for good, and must fail the test instead
         let (done, wait) = std::sync::mpsc::channel();
-        let (chunk_id, chunk) = (id.clone(), quiet.clone());
+        let path = dir.path().to_owned();
+        let mut posted = quiet.clone();
+        posted["id"] = json!(id);
+        posted["index"] = json!(1);
         std::thread::spawn(move || {
-            idle(&chunk_id, &chunk);
+            // the way the app posts it; the transcription it queues needs a runtime
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .build()
+                .unwrap();
+            runtime.block_on(async { chunk(&path, &posted) });
             let _ = done.send(());
         });
         assert!(
