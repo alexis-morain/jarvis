@@ -156,7 +156,7 @@ function htmlToMd(root) {
   return out.join("\n").replace(/\s+$/, "");
 }
 
-// Live formatting of `editor` (contenteditable). onChange() after each input. -> { refreshPlaceholder }
+// Live formatting of `editor` (contenteditable). onChange() after each input. -> { refreshPlaceholder, caretBlock, textBeforeCaret }
 function wireMarkdown(editor, onChange) {
   document.execCommand("defaultParagraphSeparator", false, "p");
   function caretBlock() {
@@ -259,5 +259,6 @@ function wireMarkdown(editor, onChange) {
     if (/\n/.test(t) || /^(#{1,3} |[-*] |\d+\. |> )/.test(t)) document.execCommand("insertHTML", false, mdToHtml(t));
     else document.execCommand("insertText", false, t);
   });
-  return { refreshPlaceholder };
+  // caretBlock and textBeforeCaret: for who inserts a text at the caret from outside (a dictation into the note)
+  return { refreshPlaceholder, caretBlock, textBeforeCaret };
 }

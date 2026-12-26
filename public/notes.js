@@ -1,7 +1,7 @@
 // Relies on globals from app.js: $, agendaData, agendaDay, tFmt, bannerEvent, listenMode, toggleHandsFree.
 
 const editor = $("note-editor");
-const { refreshPlaceholder } = wireMarkdown(editor, () => scheduleSave());
+const { refreshPlaceholder, caretBlock, textBeforeCaret } = wireMarkdown(editor, () => scheduleSave());
 
 let openNote = null;
 let notesCache = [];
