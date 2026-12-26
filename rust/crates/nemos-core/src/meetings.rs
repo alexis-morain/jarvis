@@ -207,17 +207,20 @@ pub fn editing() -> std::sync::MutexGuard<'static, ()> {
 fn write_note(data_dir: &Path, m: &Value) {
     // one write at a time: two threads filling the same reunion.json.tmp left a note nobody could read
     static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let _writing = WRITING.lock().unwrap_or_else(|e| e.into_inner());
     let (dir, _) = folder(data_dir);
     let d = dir.join(string(m.get("id")));
-    let _ = std::fs::create_dir_all(&d);
-    let file = d.join("reunion.json");
-    let tmp = d.join("reunion.json.tmp");
-    if let Ok(text) = serde_json::to_string_pretty(m) {
-        if std::fs::write(&tmp, text).is_ok() {
-            let _ = std::fs::rename(&tmp, &file);
+    {
+        let _writing = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        let _ = std::fs::create_dir_all(&d);
+        let file = d.join("reunion.json");
+        let tmp = d.join("reunion.json.tmp");
+        if let Ok(text) = serde_json::to_string_pretty(m) {
+            if std::fs::write(&tmp, text).is_ok() {
+                let _ = std::fs::rename(&tmp, &file);
+            }
         }
     }
+    // the Markdown copy has its own lock: a slow export folder must not hold every note's writing
     crate::notes_markdown::export(data_dir, &d, m);
 }
 
