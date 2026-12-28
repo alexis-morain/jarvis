@@ -429,8 +429,14 @@ fn wall_from_value(v: &str) -> Option<Wall> {
     })
 }
 
+/// The zone a calendar names: an IANA name, or the name Windows gives it (Outlook and Exchange
+/// write "Pacific Standard Time"). Anything else is read as Paris time.
 fn valid_tz(name: &str) -> Tz {
-    Tz::from_str(name.trim()).unwrap_or(DEFAULT_TZ)
+    let name = name.trim().trim_matches('"');
+    Tz::from_str(name)
+        .ok()
+        .or_else(|| crate::windows_zones::iana(name).and_then(|iana| Tz::from_str(iana).ok()))
+        .unwrap_or(DEFAULT_TZ)
 }
 
 fn tz_offset_ms(ms: i64, tz: Tz) -> i64 {
@@ -453,11 +459,12 @@ fn prop_to_ms(prop: &Line, fallback: Tz) -> Option<(i64, bool)> {
     if w.utc {
         return Some((w.wall.and_utc().timestamp_millis(), false));
     }
-    let tz = prop
-        .params
-        .get("TZID")
-        .map(|s| valid_tz(s))
-        .unwrap_or(fallback);
+    // A date without time has no zone: it is that day for whoever reads it, whatever TZID the
+    // calendar adds (read in that zone, the day would start the evening before, or the next morning).
+    let tz = match prop.params.get("TZID") {
+        Some(name) if !w.all_day => valid_tz(name),
+        _ => fallback,
+    };
     Some((wall_to_ms(w.wall, tz), w.all_day))
 }
 
@@ -1536,6 +1543,67 @@ mod tests {
         assert_eq!(events[0].attendees[0].name, "Alice Martin");
         let all = build_events(&raw, from, to, &[]);
         assert_eq!(all[0].attendees.len(), 3);
+    }
+
+    #[test]
+    fn reads_the_windows_names_of_outlook_time_zones() {
+        // Outlook and Exchange name the zones as Windows does, not as the IANA database does
+        let start = |tz: &str| {
+            let ics = format!(
+                "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:o1\r\nSUMMARY:Point\r\nDTSTART;TZID={tz}:20260115T090000\r\nDTEND;TZID={tz}:20260115T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+            );
+            build_events(&parse_ics(&ics), 0, 4_000_000_000_000, &[])[0].start_ms
+        };
+        let nine_utc = start("Etc/UTC");
+        let hour = 3_600_000;
+        assert_eq!(start("Pacific Standard Time"), nine_utc + 8 * hour);
+        assert_eq!(start("Eastern Standard Time"), nine_utc + 5 * hour);
+        assert_eq!(start("GMT Standard Time"), nine_utc);
+        assert_eq!(start("Romance Standard Time"), nine_utc - hour);
+        assert_eq!(start("India Standard Time"), nine_utc - 5 * hour - hour / 2);
+        // quoted, or in another case: the same zone
+        assert_eq!(start("\"Pacific Standard Time\""), nine_utc + 8 * hour);
+        assert_eq!(start("pacific standard time"), nine_utc + 8 * hour);
+        // the IANA names are read as before, and an unknown name is still Paris
+        assert_eq!(start("America/Los_Angeles"), nine_utc + 8 * hour);
+        assert_eq!(start("Nulle Part"), nine_utc - hour);
+    }
+
+    #[test]
+    fn a_whole_day_is_that_date_whatever_zone_the_calendar_adds() {
+        // some calendars write a TZID on a date without time: the day must not slide to the evening before
+        let day = |params: &str| {
+            let ics = format!(
+                "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:d1\r\nSUMMARY:Salon\r\nDTSTART;VALUE=DATE{params}:20260115\r\nDTEND;VALUE=DATE{params}:20260116\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+            );
+            let e = build_events(&parse_ics(&ics), 0, 4_000_000_000_000, &[]).remove(0);
+            (e.start_ms, e.end_ms, e.all_day)
+        };
+        let plain = day("");
+        assert!(plain.2);
+        assert_eq!(day(";TZID=Tokyo Standard Time"), plain);
+        assert_eq!(day(";TZID=Pacific Standard Time"), plain);
+        assert_eq!(day(";TZID=Asia/Tokyo"), plain);
+        assert_eq!(day(";TZID=America/Los_Angeles"), plain);
+
+        // repeated every week, one day taken out: the date taken out carries the same TZID
+        let ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:d2\r\nSUMMARY:Astreinte\r\nDTSTART;VALUE=DATE;TZID=Tokyo Standard Time:20260115\r\nDTEND;VALUE=DATE;TZID=Tokyo Standard Time:20260116\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nEXDATE;VALUE=DATE;TZID=Tokyo Standard Time:20260122\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        let events = build_events(&parse_ics(ics), 0, 4_000_000_000_000, &[]);
+        let week = 7 * DAY;
+        assert_eq!(
+            events.iter().map(|e| e.start_ms).collect::<Vec<_>>(),
+            vec![plain.0, plain.0 + 2 * week]
+        );
+    }
+
+    #[test]
+    fn a_repeated_outlook_event_follows_the_summer_time_of_its_zone() {
+        // every week at 9:00 in New York: 14:00 UTC in winter, 13:00 UTC in summer
+        let ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:o2\r\nSUMMARY:Hebdo\r\nDTSTART;TZID=Eastern Standard Time:20260105T090000\r\nDTEND;TZID=Eastern Standard Time:20260105T093000\r\nRRULE:FREQ=WEEKLY;COUNT=30\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        let events = build_events(&parse_ics(ics), 0, 4_000_000_000_000, &[]);
+        let hour_utc = |e: &Event| (e.start_ms / 3_600_000) % 24;
+        assert_eq!(hour_utc(&events[0]), 14);
+        assert_eq!(hour_utc(events.last().unwrap()), 13);
     }
 
     #[test]
