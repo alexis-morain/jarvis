@@ -32,8 +32,8 @@ cask "nemos-desktop" do
         "~/Library/WebKit/com.nemos-suite.desktop",
       ],
       rmdir: [
-        "~/Library/Application Support/Nemos/data",
         "~/Library/Application Support/Nemos",
+        "~/Library/Application Support/Nemos/data",
       ]
 
   caveats <<~EOS
