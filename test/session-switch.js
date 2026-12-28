@@ -16,6 +16,7 @@ const puts = [];
 const timers = [];
 const ctx = {
   session: { id: "a", messages: [{ role: "user", text: "one" }] },
+  aside: null,
   localStorage: { setItem() {} },
   window: {},
   encodeURIComponent,
@@ -85,6 +86,7 @@ assert.ok(!/async function openDialog\(id\) \{[^}]*leaveEdit\(\);/.test(app), "o
     const written = [], later = [];
     const page = {
       session: { id: "a", messages: [{ role: "user", text: "typed here" }] },
+      aside: null,
       localStorage: { setItem() {}, getItem: () => "a" },
       window: {},
       encodeURIComponent,

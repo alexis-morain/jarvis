@@ -242,7 +242,7 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
 }
 
 // ---- the last exchange (#514): redo the answer, change or cancel the question ----
-let editing = null;            // the question being changed: it leaves the conversation when the new one is sent
+let editing = null;            // the question being changed: it leaves the conversation when the new one is answered (#797)
 let lastAsk = null;            // { m, opts, atts }: how the last question was asked, files included (in memory only)
 const lastQuestion = () => { for (let i = session.messages.length - 1; i >= 0; i--) if (session.messages[i].role === "user") return session.messages[i]; return null; };
 const opening = (m) => (lastAsk && lastAsk.m === m ? lastAsk : { opts: {}, atts: [] });
@@ -325,18 +325,48 @@ async function compare(a, model) {
   window.TurnUI.follow(logEl);
 }
 const DROPPED_DID = "— Échange annulé. Ce que Nemos a déjà fait (action, souvenir…) n'est pas annulé —";
-// Takes the question, its answer and all that followed out of the conversation. -> true when something had been done.
-function dropExchange(q) {
-  const i = session.messages.indexOf(q);
-  if (i === -1) return false;
+// Takes the question, its answer and all that followed out of the thread, without writing it.
+function takeOut(q) {
+  const i = session.messages.indexOf(q), node = nodeOf.get(q), nodes = [];
   let did = session.messages.slice(i).some((m) => m.did);
-  const node = nodeOf.get(q);
   if (node && node.isConnected) {
-    while (node.nextSibling) { if (node.nextSibling.querySelector && node.nextSibling.matches(".tool-card.done, .learn-done")) did = true; node.nextSibling.remove(); }
+    while (node.nextSibling) { const n = node.nextSibling; if (n.matches && n.matches(".tool-card.done, .learn-done")) did = true; nodes.push(n); n.remove(); }
+    nodes.unshift(node);
     node.remove();
     if (window.DocsPanel) window.DocsPanel.fill();   // a file it had written again shows where it was before
   }
-  session.messages.splice(i);
+  return { from: i, did, nodes, messages: session.messages.splice(i) };
+}
+// ---- the exchange a new answer replaces (#797): out of the thread, still on the disk until that answer is there ----
+let aside = null;              // { from, did, nodes, messages, session, ask, before }
+function putAside(q) {
+  writeNow();   // what waits is written with the exchange still in it
+  const node = nodeOf.get(q), before = node && node.isConnected ? node.previousSibling : null, ask = lastAsk;
+  aside = { ...takeOut(q), session, ask, before };
+  aside.nodes = aside.nodes.filter((n) => !(n.matches && n.matches(".msg.error")));   // the failure of an earlier try is over
+  return aside;
+}
+// No answer came: the exchange is back as it was.
+function giveBack() {
+  const { from, nodes, messages, session: home, ask, before } = aside;
+  aside = null;
+  if (home !== session) return;   // another conversation is there: the file still has it
+  // what the failed answer had already done stays done: say so, its cards leave with it
+  const asked = session.messages[from], { did } = asked ? takeOut(asked) : { did: false };
+  session.messages.push(...messages);
+  lastAsk = ask;
+  if (nodes.length && (!before || before.isConnected)) {
+    while (before ? before.nextSibling : logEl.firstChild) (before ? before.nextSibling : logEl.firstChild).remove();
+    logEl.append(...nodes);
+    if (window.DocsPanel) window.DocsPanel.fill();
+    setTitle(session.messages.find((m) => m.role === "user").text);
+  } else renderSession();   // the thread was drawn again meanwhile
+  if (did) addMsg("system", DROPPED_DID);
+}
+// Takes the exchange out of the conversation for good. -> true when something had been done.
+function dropExchange(q) {
+  if (!session.messages.includes(q)) return false;
+  const { did } = takeOut(q);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
   if (session.messages.length) persist(); else { clearTimeout(saveTimer); unsaved = null; fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
@@ -346,9 +376,7 @@ function dropExchange(q) {
 function redo(q, model) {
   if (busy) return;
   const { opts, atts } = opening(q), text = spokenText(q);
-  const did = dropExchange(q);
-  if (did) addMsg("system", DROPPED_DID);
-  handleUserText(text, { ...opts, atts, model });
+  handleUserText(text, { ...opts, atts, model, replace: q });
 }
 // except: the name of a model left out of the list
 async function chooseModel(b, label, on, except = "") {
@@ -372,6 +400,15 @@ function startEdit(q) {
   $("edit-hint").hidden = false;
   box.focus();
 }
+// The new version of a question got no answer: it is back in the box, still in place of the old one.
+function editAgain(q, text) {
+  if ($("text-input").value.trim()) return;   // something else was typed meanwhile
+  setDraft(text);
+  // another conversation is there, or the next words spoken are a new question: plain text in the box
+  if (q !== lastQuestion() || listenMode === "handsfree") return;
+  editing = q;
+  $("edit-hint").hidden = false;
+}
 function stopEdit() { editing = null; $("edit-hint").hidden = true; }
 // Another conversation opens: the question being edited stays behind, as with "Ne pas modifier".
 function leaveEdit() { if (editing) { clearDraft(); stopEdit(); } }
@@ -383,9 +420,10 @@ function setDraft(text) { const box = $("text-input"); if (!box.value.trim()) { 
 function clearDraft() { $("text-input").value = ""; saveDraft(); }
 
 // A question without an answer (#519) stays in the conversation, with a button to ask it again.
-function retryBtn(q, node) {
+function retryBtn(q, node, again = null) {
   const b = window.TurnUI.linkBtn("Réessayer", () => {
     if (busy) return;
+    if (again) return again();
     if (session.messages.includes(q)) return redo(q);
     node.remove();
     handleUserText(spokenText(q), opening(q).opts);
@@ -437,6 +475,7 @@ function writeNow() {
 }
 function persist() {
   localStorage.setItem("nemos.currentId", session.id);
+  if (aside && aside.session === session) return;   // the file keeps the exchange being replaced (#797)
   if (unsaved && unsaved !== session) writeNow();
   unsaved = session;
   clearTimeout(saveTimer);
@@ -1342,10 +1381,13 @@ function pauseNemos() {
   return false;
 }
 
-// atts: the files of a question asked again; model: the one chosen for this answer (#514).
-async function handleUserText(text, { screen = false, fromShortcut = false, agentId = "", atts: again = null, model = null } = {}) {
+// atts: the files of a question asked again; model: the one chosen for this answer (#514); replace: the question it takes the place of; typed: with a new text, found back in the box if no answer comes (#797).
+async function handleUserText(text, { screen = false, fromShortcut = false, agentId = "", atts: again = null, model = null, replace = null, typed = false } = {}) {
   if (busy) return;
-  if (editing && session.messages.includes(editing)) { again = again || opening(editing).atts; const did = dropExchange(editing); if (did) addMsg("system", DROPPED_DID); }
+  const edited = typed || (!replace && !!editing);
+  // only the last exchange can be replaced: an old "Réessayer" never takes away what was asked since
+  replace = [replace || editing].find((q) => q && q === lastQuestion()) || null;
+  if (edited && replace) again = again || opening(replace).atts;
   stopEdit();
   // an agent called by its name (#247): this turn goes to it, whatever its triggers
   const byName = agentId || namedAgent;
@@ -1370,6 +1412,14 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       addMsg("user", text);
       await newSession();
       return;
+    }
+    if (replace) {
+      // an exchange with an answer comes back if the new one fails; a question without an answer has nothing to lose
+      const answered = session.messages.slice(session.messages.indexOf(replace)).some((m) => m.role === "assistant");
+      const did = answered ? putAside(replace).did : dropExchange(replace);
+      if (did) addMsg("system", DROPPED_DID);
+      // the page may close before the answer: the new question is then found in the box
+      if (aside && edited) try { if (!$("text-input").value.trim()) localStorage.setItem(DRAFT, text); } catch (_) {}
     }
     // one unanswered question at most: the next one takes its place
     if (session.messages.length && session.messages[session.messages.length - 1].role === "user") session.messages.pop();
@@ -1403,21 +1453,30 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     if ((cancelled || reply.cancelled || reply.error) && window.putBackAttachments) window.putBackAttachments();
     if (cancelled || reply.cancelled) {
       cancelled = false;
-      dropExchange(asked);
-      setDraft(text);   // nothing typed is lost: it comes back in the box
+      if (aside) { giveBack(); if (edited) editAgain(replace, text); }
+      else {
+        dropExchange(asked);
+        setDraft(text);   // nothing typed is lost: it comes back in the box
+      }
       addMsg("system", "— Question annulée —");
       return;
     }
 
     if (reply.error) {
-      asked.failed = true;
-      persist();
+      const back = !!aside;
+      if (back) giveBack(); else { asked.failed = true; persist(); }
       const shown = addMsg("error", reply.error);
-      retryBtn(asked, shown);
+      retryBtn(asked, shown, back ? () => {
+        if ($("text-input").value.trim() === text.trim()) clearDraft();
+        shown.remove();
+        handleUserText(text, { screen, agentId: byName, atts, model, replace, typed: edited });
+      } : null);
+      if (back && edited) editAgain(replace, text);
       if (reply.errorCode === "outOfLimits") addAiSettingsLink(shown);   // every model out of its limits (#304)
       setMode("speaking", "");
       await speak(reply.error);
     } else {
+      if (aside) { aside = null; saveDraft(); persist(); }   // the new answer is there: it takes the place of the old one
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
       if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
       if (reply.openApp && window.AppLaunch) window.AppLaunch.handle(reply.openApp);   // Nemos opened an app (#313)
@@ -1456,6 +1515,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       await spoken;
     }
   } finally {
+    if (aside) { giveBack(); if (edited) editAgain(replace, text); }
     busy = false;
     if (turn) turn.close();
     markLast();
