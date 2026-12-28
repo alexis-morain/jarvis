@@ -298,19 +298,33 @@ pub fn write(data_dir: &Path, m: &Value) {
 /// What the page is told when the note did not reach the disk.
 pub const CANNOT_WRITE: &str = "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre.";
 
+/// Held from the reading of a note to its writing, by those that edit it from two threads at once:
+/// the last chunk of a recording and its end arrive together, and each wrote back what it had read,
+/// undoing the other. Never taken while the recorder's own lock is held.
+pub fn editing() -> std::sync::MutexGuard<'static, ()> {
+    static EDITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    EDITING.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 /// Writes the note, and says when it did not reach the disk (read-only folder, full disk, drive
 /// unplugged): what the user typed must not be announced saved.
 pub(crate) fn write_note(data_dir: &Path, m: &Value) -> std::io::Result<()> {
+    // one write at a time: two threads filling the same reunion.json.tmp left a note nobody could read
+    static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let (dir, _) = folder(data_dir);
     let d = dir.join(string(m.get("id")));
-    std::fs::create_dir_all(&d)?;
-    let file = d.join("reunion.json");
-    let tmp = d.join("reunion.json.tmp");
-    let text = serde_json::to_string_pretty(m)?;
-    if let Err(e) = std::fs::write(&tmp, text).and_then(|_| std::fs::rename(&tmp, &file)) {
-        let _ = std::fs::remove_file(&tmp);
-        return Err(e);
+    {
+        let _writing = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        std::fs::create_dir_all(&d)?;
+        let file = d.join("reunion.json");
+        let tmp = d.join("reunion.json.tmp");
+        let text = serde_json::to_string_pretty(m)?;
+        if let Err(e) = std::fs::write(&tmp, text).and_then(|_| std::fs::rename(&tmp, &file)) {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e);
+        }
     }
+    // the Markdown copy has its own lock: a slow export folder must not hold every note's writing
     crate::notes_markdown::export(data_dir, &d, m);
     Ok(())
 }
@@ -702,5 +716,29 @@ mod tests {
         assert_eq!(i["isDefault"], true);
         assert_eq!(i["missing"], true);
         assert_eq!(i["custom"], absent.to_string_lossy().as_ref());
+    }
+
+    #[test]
+    fn a_note_written_by_several_threads_at_once_stays_readable() {
+        let d = dir("together");
+        seed(&d, "2026-01-01-0900-aaaa", "2026-01-01T09:00:00.000Z");
+        let m = read(&d, "2026-01-01-0900-aaaa").unwrap();
+        for _ in 0..200 {
+            let writers: Vec<_> = (0..8)
+                .map(|n| {
+                    let (d, mut m) = (d.clone(), m.clone());
+                    std::thread::spawn(move || {
+                        // notes of different lengths: a short one written over a long one shows
+                        m["notes"] = json!("x".repeat(n * 3000));
+                        write(&d, &m);
+                    })
+                })
+                .collect();
+            for w in writers {
+                w.join().unwrap();
+            }
+            assert!(read(&d, "2026-01-01-0900-aaaa").is_some());
+        }
+        let _ = std::fs::remove_dir_all(&d);
     }
 }
