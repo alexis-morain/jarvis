@@ -1,7 +1,7 @@
 // Relies on globals from app.js: $, agendaData, agendaDay, tFmt, bannerEvent, listenMode, toggleHandsFree.
 
 const editor = $("note-editor");
-const { refreshPlaceholder } = wireMarkdown(editor, () => scheduleSave());
+const { refreshPlaceholder, caretBlock, textBeforeCaret } = wireMarkdown(editor, () => scheduleSave());
 
 let openNote = null;
 let notesCache = [];
@@ -193,6 +193,8 @@ async function newNote(info, record) {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(info),
     })).json();
   } catch (_) { return alert("Impossible de joindre le moteur de Nemos."); }
+  // nothing was created (the notes folder refuses writes…): say it, there is no note to open
+  if (!note || note.error || !note.id) return alert((note && note.error) || "Impossible d'enregistrer.");
   showNote(note);
   if (record) startRecording();
   (note.title ? editor : $("note-title")).focus();
@@ -234,6 +236,9 @@ function meetingPickerEl() {
 }
 
 function showNote(note) {
+  // the page now shows what was read from the disk: a text the disk refused is not written into the note that opens,
+  // and the same note opened again is not written back for nothing
+  dirty = false;
   openNote = note;
   askHistory = [];
   const mp = meetingPickerEl();
@@ -419,7 +424,7 @@ function insertIntoMeetingNote(text) {
   };
 })();
 
-let noteSaveTimer = null, dirty = false;
+let noteSaveTimer = null, dirty = false, saveTurn = 0;
 function scheduleSave() {
   if (!openNote) return;
   dirty = true;
@@ -430,16 +435,25 @@ function scheduleSave() {
 async function saveNow(keepalive = false) {
   clearTimeout(noteSaveTimer);
   if (!openNote || !dirty) return;
+  // the answer is about what was sent: once another note is open (or this one read again from the disk), or once a
+  // later write of it has left, it says nothing of what is on the screen
+  const sent = openNote, turn = ++saveTurn, still = () => openNote === sent && turn === saveTurn;
   dirty = false;
   const body = { title: $("note-title").value.trim(), notes: htmlToMd(editor) };
   openNote.title = body.title;
   openNote.notes = body.notes;
+  // "Améliorer mes notes" is offered as soon as there is a text, not only once the note is opened again
+  updateSynthPill();
   try {
     const r = await fetch("/api/meeting/" + openNote.id, {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive,
     });
+    if (!still()) return;
     $("note-saved").textContent = r.ok ? "Enregistré" : "Non enregistré";
+    // the note exists but the disk refused it: what is typed is still to be saved, the next try may pass
+    if (r.status >= 500) dirty = true;
   } catch (_) {
+    if (!still()) return;
     dirty = true;
     $("note-saved").textContent = "Non enregistré (moteur injoignable)";
   }
@@ -1078,7 +1092,8 @@ function renderSummary() {
   const tpl = openNote.summaryTemplate && summaryTemplates.find((t) => t.id === openNote.summaryTemplate);
   if (tpl) $("summary-template").value = tpl.id;
   else if (!$("summary-template").value && summaryTemplates.length) $("summary-template").value = summaryTemplates[0].id;
-  $("summary-tpl-name").textContent = tpl && has && !gen ? "· " + tr(tpl.name) : "";
+  // a template the user made keeps the name they gave it; the app's own are translated
+  $("summary-tpl-name").textContent = tpl && has && !gen ? "· " + (tpl.builtin === false ? tpl.name : tr(tpl.name)) : "";
   card.classList.toggle("busy", gen);
   const body = $("summary-body");
   if (gen) {

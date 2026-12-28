@@ -106,3 +106,4 @@ pub mod usage;
 pub mod version;
 pub mod wake_log;
 pub mod window_context;
+pub mod windows_zones;

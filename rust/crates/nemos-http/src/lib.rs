@@ -14,7 +14,7 @@ use nemos_core::agenda::Agenda;
 use nemos_core::ai_settings;
 use nemos_core::app_code;
 use nemos_core::attachments;
-use nemos_core::backup::{Backup, Places};
+use nemos_core::backup::Backup;
 use nemos_core::casquettes;
 use nemos_core::chain;
 use nemos_core::code_chat;
@@ -86,21 +86,6 @@ struct AppState {
     feedback: Arc<Mutex<feedback::Feedback>>,
 }
 
-fn notes_dir(data_dir: &Path) -> PathBuf {
-    let default = data_dir.join("reunions");
-    let text = std::fs::read_to_string(data_dir.join("dossier-notes.json")).unwrap_or_default();
-    let custom = serde_json::from_str::<Value>(&text)
-        .ok()
-        .and_then(|v| v.get("dir").and_then(Value::as_str).map(str::to_owned))
-        .unwrap_or_default();
-    let path = PathBuf::from(&custom);
-    if !custom.is_empty() && path.is_absolute() && path.is_dir() {
-        path
-    } else {
-        default
-    }
-}
-
 fn agent_roster(data_dir: &Path) -> Vec<Agent> {
     // reading them first drops the agents Nemos no longer comes with
     nemos_core::agents::all(data_dir);
@@ -147,7 +132,6 @@ fn agent_roster(data_dir: &Path) -> Vec<Agent> {
 }
 
 fn build_state(paths: NemosPaths) -> AppState {
-    let places = Places::new(paths.data_dir.clone(), notes_dir(&paths.data_dir));
     let memory = Memory::new(&paths.data_dir).with_agents(agent_roster(&paths.data_dir));
     let stats = Stats::new(&paths.data_dir);
     // The legacy tools of outils.json become connectors once, like tools.js at startup (#545).
@@ -160,7 +144,7 @@ fn build_state(paths: NemosPaths) -> AppState {
         agenda: nemos_core::agenda_shared::get(&paths.data_dir),
         memory: Arc::new(Mutex::new(memory)),
         stats: Arc::new(Mutex::new(stats)),
-        backup: Arc::new(Backup::new(places, version())),
+        backup: Arc::new(Backup::for_data(paths.data_dir.clone(), version())),
         feedback: Arc::new(Mutex::new(feedback::Feedback::new())),
         paths,
     }
@@ -1953,7 +1937,6 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
 
     // Notes folder (Settings > Meetings): GET returns the chosen folder, PUT changes it.
     if path == "/api/notes-folder" {
-        let conf = paths.data_dir.join("dossier-notes.json");
         if method == Method::GET {
             return json_response(&meetings::folder_info(&paths.data_dir));
         }
@@ -1961,33 +1944,18 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let Ok(b) = read_body(body, MAX_BODY).await else {
                 return internal_error();
             };
-            let target: String = b
-                .get("dir")
-                .and_then(Value::as_str)
-                .map(|s| s.trim().to_owned())
-                .unwrap_or_default();
-            if target.is_empty() {
-                let _ = std::fs::remove_file(&conf);
+            // a recording writes its chunks in the note's folder: it must not move under it
+            let rec = nemos_core::recorder::public_state();
+            let r = if rec["recording"] == json!(true) || rec["stopping"] == json!(true) {
+                json!({ "error": "Arrête d'abord l'enregistrement." })
             } else {
-                let p = std::path::PathBuf::from(&target);
-                if !p.is_absolute() {
-                    return json_status(
-                        StatusCode::BAD_REQUEST,
-                        &json!({ "error": "Indique le chemin complet du dossier." }),
-                    );
-                }
-                if std::fs::create_dir_all(&target).is_err() {
-                    return json_status(
-                        StatusCode::BAD_REQUEST,
-                        &json!({ "error": "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre." }),
-                    );
-                }
-                let _ = std::fs::write(
-                    &conf,
-                    serde_json::to_string(&json!({ "dir": target })).unwrap(),
-                );
+                let dir = b.get("dir").and_then(Value::as_str).unwrap_or_default();
+                meetings::set_folder(&paths.data_dir, dir, b["move"] == json!(true))
+            };
+            if r.get("error").is_some() {
+                return json_status(StatusCode::BAD_REQUEST, &r);
             }
-            return json_response(&json!({ "ok": true }));
+            return json_response(&r);
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
@@ -4199,15 +4167,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     .await
                     .unwrap_or_else(|_| json!({}));
                 let r = meetings::save(&paths.data_dir, id, &b);
-                let is_err = r.get("error").is_some();
-                return json_status(
-                    if is_err {
-                        StatusCode::NOT_FOUND
-                    } else {
-                        StatusCode::OK
-                    },
-                    &r,
-                );
+                // the note is there but it could not be written: not a 404, and never "saved"
+                let status = match r.get("error").and_then(Value::as_str) {
+                    None => StatusCode::OK,
+                    Some(meetings::CANNOT_WRITE) => StatusCode::INTERNAL_SERVER_ERROR,
+                    Some(_) => StatusCode::NOT_FOUND,
+                };
+                return json_status(status, &r);
             }
             if method == Method::DELETE {
                 let r = meetings::remove(&paths.data_dir, id);
@@ -4474,7 +4440,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_owned();
-        return json_response(&meetings::get(&paths.data_dir, &id));
+        // nothing on the disk: the page must say so instead of opening a note that does not exist
+        let note = meetings::get(&paths.data_dir, &id);
+        if note.is_null() {
+            return json_status(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &json!({ "error": meetings::CANNOT_WRITE }),
+            );
+        }
+        return json_response(&note);
     }
     // No recording can run in this server (the recorder belongs to the desktop host, #607): both
     // answer the same "nothing is recording" as Node does when idle.
@@ -5567,6 +5541,59 @@ mod tests {
         req
     }
 
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_note_that_cannot_be_written_is_not_announced_saved() {
+        use std::os::unix::fs::PermissionsExt;
+        let lock = |p: &Path, mode: u32| {
+            fs::set_permissions(p, fs::Permissions::from_mode(mode)).unwrap();
+        };
+        let put = |id: &str, body: &str| {
+            let mut req = page_post(&format!("/api/meeting/{id}"), body);
+            *req.method_mut() = Method::PUT;
+            req
+        };
+        let f = fixture();
+        let (status, _, body) = send(
+            app(&f),
+            page_post("/api/meeting/new", r#"{"title":"Point"}"#),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let note: Value = serde_json::from_slice(&body).unwrap();
+        let id = note["id"].as_str().unwrap().to_owned();
+        let (status, _, _) = send(app(&f), put(&id, r#"{"notes":"un"}"#)).await;
+        assert_eq!(status, StatusCode::OK);
+
+        // the folder of the note stops taking writes (full disk, drive gone read-only…)
+        let dir = f.data.join("reunions").join(&id);
+        lock(&dir, 0o555);
+        let (status, _, body) = send(app(&f), put(&id, r#"{"notes":"deux"}"#)).await;
+        lock(&dir, 0o755);
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert!(v["error"].as_str().unwrap().contains("ne peut pas écrire"));
+        assert!(v.get("ok").is_none());
+        let kept = nemos_core::meetings::read(&f.data, &id).unwrap();
+        assert_eq!(kept["notes"], "un");
+
+        // a note that does not exist is still a 404
+        let (status, _, _) = send(app(&f), put("2026-01-01-1000-abcd", r#"{"notes":"x"}"#)).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        // and a new note that could not be created is an error, not an empty answer
+        lock(&f.data.join("reunions"), 0o555);
+        let (status, _, body) = send(
+            app(&f),
+            page_post("/api/meeting/new", r#"{"title":"Autre"}"#),
+        )
+        .await;
+        lock(&f.data.join("reunions"), 0o755);
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        assert!(v["error"].as_str().unwrap().contains("ne peut pas écrire"));
+    }
+
     /// Switches the HTTP transport on as the page does, and returns the token.
     async fn mcp_on(f: &Fixture) -> String {
         let (status, _, _) = send(app(f), page_post("/api/mcp/http", r#"{"enabled":true}"#)).await;
@@ -5694,6 +5721,42 @@ mod tests {
         let (status, _, body) = send(app(&f), req).await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert!(body.is_empty());
+    }
+
+    #[tokio::test]
+    async fn the_notes_folder_moves_the_notes_but_not_under_a_recording() {
+        let f = fixture();
+        let put = |dir: &Path| {
+            let body = json!({ "dir": dir.to_string_lossy(), "move": true }).to_string();
+            let mut req = page_post("/api/notes-folder", &body);
+            *req.method_mut() = Method::PUT;
+            req
+        };
+        let answer = |body: Vec<u8>| serde_json::from_slice::<Value>(&body).unwrap();
+        let (_, _, body) = send(app(&f), page_post("/api/meeting/new", r#"{"title":"A"}"#)).await;
+        let id = answer(body)["id"].as_str().unwrap().to_owned();
+
+        let first = f.data.join("ailleurs");
+        let (status, _, body) = send(app(&f), put(&first)).await;
+        assert_eq!(status, StatusCode::OK);
+        let r = answer(body);
+        assert_eq!(
+            (r["moved"].clone(), r["skipped"].clone()),
+            (json!(1), json!(0))
+        );
+        assert!(first.join(&id).join("reunion.json").is_file());
+
+        // a recording writes its sound in the folder of its note: the notes stay where they are
+        let _recorder = nemos_core::recorder::subscribe();
+        let started = nemos_core::recorder::start(&f.data, &json!({ "id": id }));
+        assert_eq!(started["ok"], true, "{started}");
+        let second = f.data.join("encore");
+        let (status, _, body) = send(app(&f), put(&second)).await;
+        nemos_core::recorder::status(&f.data, &json!({ "id": id, "recording": false }));
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(answer(body)["error"], "Arrête d'abord l'enregistrement.");
+        assert!(first.join(&id).join("reunion.json").is_file());
+        assert!(!second.join(&id).exists());
     }
 
     #[tokio::test]

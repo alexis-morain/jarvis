@@ -13,6 +13,7 @@ let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
 let pttClip = false;
+let pttReleased = false; // the key went up (or the second click came) while the system engine was still listening
 // Continuous dictation: started by Ctrl + Windows + Windows (in Nemos too since #347), stopped by the next Ctrl + Windows press.
 // dictTarget says where dictated text goes: "app" = the window the user was in (typed by the launcher), "note" = the open note,
 // "field" = a text field of this page (#347: Focus, the Dialogue's box…), kept in dictField; "none" = nowhere to write.
@@ -248,6 +249,11 @@ const opening = (m) => (lastAsk && lastAsk.m === m ? lastAsk : { opts: {}, atts:
 const spokenText = (m) => opening(m).text || m.text;   // without the mention of the attached files
 
 function markLast() {
+  placeLastActs();
+  // the row placed under the last question comes after the thread went to its end: it stays there
+  window.TurnUI.keep(logEl);
+}
+function placeLastActs() {
   closeCompare();
   logEl.querySelectorAll(".turn-act, .turn-acts").forEach((n) => n.remove());
   const q = lastQuestion(), node = q && nodeOf.get(q);
@@ -333,7 +339,7 @@ function dropExchange(q) {
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
-  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
+  if (session.messages.length) persist(); else { clearTimeout(saveTimer); unsaved = null; fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
   stopEdit();
   return did;
 }
@@ -367,6 +373,8 @@ function startEdit(q) {
   box.focus();
 }
 function stopEdit() { editing = null; $("edit-hint").hidden = true; }
+// Another conversation opens: the question being edited stays behind, as with "Ne pas modifier".
+function leaveEdit() { if (editing) { clearDraft(); stopEdit(); } }
 
 // ---- the text being typed survives a reload (#519) ----
 const DRAFT = "nemos.draft";
@@ -413,16 +421,26 @@ if (window.Identity) {
 }
 
 let saveTimer = null;
+// The conversation whose last change is not written yet. It is the one written when the delay ends, never
+// "the current one": another conversation may have opened in between.
+let unsaved = null;
+function writeNow() {
+  clearTimeout(saveTimer);
+  const s = unsaved;
+  unsaved = null;
+  if (!s) return;
+  fetch("/api/sessions/" + encodeURIComponent(s.id), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: s.messages }),
+  }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
+}
 function persist() {
   localStorage.setItem("nemos.currentId", session.id);
+  if (unsaved && unsaved !== session) writeNow();
+  unsaved = session;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    fetch("/api/sessions/" + encodeURIComponent(session.id), {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: session.messages }),
-    }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
-  }, 300);
+  saveTimer = setTimeout(writeNow, 300);
 }
 
 function pushMsg(role, text, via, agent, extra) {
@@ -443,9 +461,16 @@ async function loadCurrentSession() {
   if (!id) return renderSession();
   try {
     const r = await fetch("/api/sessions/" + encodeURIComponent(id));
-    if (r.ok) {
-      const s = await r.json();
+    const s = r.ok ? await r.json() : null;
+    // another conversation was asked for meanwhile: its own answer shows it, this one is too late
+    if (localStorage.getItem("nemos.currentId") !== id) return;
+    if (s) {
+      // the question being edited belongs to the conversation that is left: it ends now that the other one is there,
+      // not before (one that does not open leaves the page, and the edit, where they were)
+      if (s.id !== session.id) leaveEdit();
       session = { id: s.id, messages: s.messages };
+      // a change of this same conversation was still to be written: what has just been read replaces it, as before
+      if (unsaved && unsaved.id === session.id) unsaved = session;
     }
   } catch (_) {}
   renderSession();
@@ -918,8 +943,9 @@ function pttStatus(dictate) {
 }
 
 function startNativePTT(dictate) {
+  const T = window.tr || ((x) => x);
   stopSpeaking(); stopRecognition(); nativeSpeechStop();
-  pttDictate = dictate; pttClip = false; listenMode = "ptt"; pttBuffer = pttInterim = "";
+  pttDictate = dictate; pttClip = false; pttReleased = false; listenMode = "ptt"; pttBuffer = pttInterim = "";
   setMode("listening", pttStatus(dictate));
   nativeSpeechStart("dictation", (event) => {
     if (!nativeSession || event.id !== nativeSession || listenMode !== "ptt") return;
@@ -935,7 +961,8 @@ function startNativePTT(dictate) {
     if (event.type === "error") {
       const error = T(window.NemosSpeech.message(event.code));
       nativeSpeechStop(); listenMode = null; addMsg("error", error);
-      if (SR) { sttEngine = "chrome"; startPTT(dictate); }
+      // The key is already up: starting the browser's engine now would leave it listening with nothing to stop it.
+      if (SR && !pttReleased) { sttEngine = "chrome"; startPTT(dictate); }
       else finishPTT("", "mic");
     }
     if (event.type === "stopped" && listenMode === "ptt") { listenMode = null; nativeSpeechFinish(); finishPTT(); }
@@ -1006,7 +1033,7 @@ function startPTT(dictate = false) {
 
 function stopPTT() {
   if (listenMode !== "ptt") return;
-  if (nativeSession) { window.NemosSpeech.stop(nativeSession); return; }
+  if (nativeSession) { pttReleased = true; window.NemosSpeech.stop(nativeSession); return; }
   listenMode = null;
   if (pttClip) return void stopClipPTT();
   if (rec && rec._started) {
@@ -1071,6 +1098,7 @@ function toggleHandsFree() {
 }
 
 function listenHandsFree() {
+  const T = window.tr || ((x) => x);
   if (listenMode !== "handsfree" || busy) return;
   stopRecognition();
   if (["windows", "apple"].includes(sttEngine)) {
@@ -1296,7 +1324,8 @@ function isNewSessionCommand(text) {
 }
 
 async function newSession({ announce = true } = {}) {
-  persist();
+  leaveEdit();
+  writeNow();
   // the session that ends gets its review, if turned on (learning-ui.js, #221)
   if (session.messages.length && window.reviewSession) window.reviewSession(session.id);
   session = { id: newId(), messages: [] };
@@ -1631,18 +1660,30 @@ async function loadComposerPrefs() {
     sel.value = s.model || "auto";
   } catch (_) {}
 }
-$("composer-tune").addEventListener("click", () => {
-  const p = $("composer-panel"), open = p.hidden;
-  p.hidden = !open;
+function setComposerPanel(open) {
+  $("composer-panel").hidden = !open;
   $("composer-tune").setAttribute("aria-expanded", String(open));
   $("composer-tune").classList.toggle("on", open);
   if (open) loadComposerPrefs();
-});
+}
+$("composer-tune").addEventListener("click", () => setComposerPanel($("composer-panel").hidden));
 document.addEventListener("click", (e) => {
-  if ($("composer-panel").hidden || e.target.closest("#composer-panel, #composer-tune")) return;
-  $("composer-panel").hidden = true;
-  $("composer-tune").setAttribute("aria-expanded", "false");
-  $("composer-tune").classList.remove("on");
+  if (!$("composer-panel").hidden && !e.target.closest("#composer-panel, #composer-tune")) setComposerPanel(false);
+});
+// Escape closes it like the other panels. A window open above closes first: it is noted before anyone acts on the key,
+// some windows close themselves before the key gets here (modals.js does the same).
+let windowAbove = false;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") windowAbove = !!document.querySelector(".modal:not([hidden])"); }, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.isComposing || e.defaultPrevented || $("composer-panel").hidden || windowAbove) return;
+  // the settings panel closes on its own Escape when the key is pressed inside: one Escape closes one thing.
+  // Where the key was pressed, not where the focus is now: the settings have already given it back to their button.
+  const at = e.target;
+  if (at && at.closest && at.closest("#side-panel")) return;
+  const inside = $("composer-panel").contains(at);
+  setComposerPanel(false);
+  // the focus cannot stay in what is now hidden; a question being typed keeps it
+  if (inside) $("composer-tune").focus();
 });
 document.querySelectorAll('input[name="clength"]').forEach((r) =>
   r.addEventListener("change", () => putSettings({ length: r.value }).catch(() => { $("cp-msg").textContent = "Impossible d'enregistrer."; })));
@@ -1686,6 +1727,7 @@ function leaveDialog() {
   if (document.documentElement.dataset.view !== "dialog" || !session.messages.length || busy || handedOver === shrunk()) return;
   handedOver = shrunk();
   clearTimeout(saveTimer);
+  unsaved = null;
   // the conversation is written now rather than after persist()'s delay (#442)
   fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: session.messages }), keepalive: JSON.stringify(session.messages).length < 60000 }).catch(() => {});
   try { localStorage.setItem("nemos.assistantHandoff", session.id); } catch (_) {}
@@ -1697,7 +1739,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) leave
 // What the left panel does with the Dialogue
 async function openDialog(id) {
   if (busy || id === session.id) return;
-  persist();
+  // what the conversation that is left still has to write goes now
+  writeNow();
   localStorage.setItem("nemos.currentId", id);
   await loadCurrentSession();
   handedOver = shrunk();
@@ -1998,7 +2041,8 @@ scrim.addEventListener("click", () => { closeDrawer(); });
 $("detail-back").addEventListener("click", showList);
 $("detail-resume").addEventListener("click", () => {
   if (!viewing || busy) return;
-  persist();
+  leaveEdit();
+  writeNow();
   session = { id: viewing.id, messages: viewing.messages };
   localStorage.setItem("nemos.currentId", session.id);
   renderSession();
@@ -2009,7 +2053,9 @@ $("detail-delete").addEventListener("click", async () => {
   if (!viewing || !confirm(tr("Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?"))) return;
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
   if (window.LeftPanel) window.LeftPanel.refresh();
+  if (unsaved && unsaved.id === viewing.id) { clearTimeout(saveTimer); unsaved = null; }
   if (viewing.id === session.id) {
+    leaveEdit();
     session = { id: newId(), messages: [] };
     localStorage.setItem("nemos.currentId", session.id);
     renderSession();
@@ -2556,6 +2602,20 @@ loadFocusSettings();
 // ---- a new version of Nemos is out (issue #20) ----
 // The server asks GitHub (at startup, then every 12 hours) and caches the answer; the page only reads it.
 let updateInfo = null;
+// GitHub's notes as plain text, for this card and for the bubble shown once after the update (tips.js, #118).
+function cleanNotes(md) {
+  // GitHub's generated notes: keep only the user-facing PR titles
+  return String(md || "").replace(/\r/g, "").split("\n")
+    .filter((l) => !/^\s*(#+\s*What's Changed|\*\*Full Changelog\*\*|#+\s*New Contributors)/i.test(l))
+    .filter((l) => !/^\s*[-*+]\s+(chore: release|Release \d+\.\d+\.\d+)/i.test(l))
+    .map((l) => l.replace(/ by @[\w-]+ in https:\/\/\S+$/, "").replace(/^(\s*[-*+]\s+)\w+(\([^)]*\))?!?:\s*/, "$1"))
+    .join("\n")
+    .replace(/^\s{0,3}#{1,6}\s*(.*?)\s*#*\s*$/gm, "$1")   // headings -> plain line
+    .replace(/^(\s*)[-*+]\s+/gm, "$1• ")                      // bullets
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")             // links -> their text
+    .replace(/(\*\*|__|`)/g, "")
+    .replace(/\n{3,}/g, "\n\n").trim();
+}
 // The Settings > Updates button follows availability only; the discreet "Mises à jour" chip (issue #65)
 // also honours "Skip this version" and the on/off check. Clicking it opens the card as a popover.
 function showUpdateCard(u) {
@@ -2571,7 +2631,7 @@ function showUpdateCard(u) {
   $("update-chip").hidden = hide;
   if (!avail) return;
   $("update-version").textContent = u.latest.version;
-  const notes = String(u.latest.notes || "").replace(/\r/g, "").trim();
+  const notes = cleanNotes(u.latest.notes);
   $("update-notes").textContent = notes;
   $("update-notes").hidden = true;
   $("update-notes-toggle").hidden = !notes;

@@ -804,6 +804,27 @@ fn used_by(item: &Value) -> Value {
     }
 }
 
+/// The transcription list, the model picked for the meeting first.
+fn transcription_list(settings: &Value, chosen: Option<&Value>) -> Vec<Value> {
+    let list: Vec<Value> = settings
+        .get("chains")
+        .and_then(|c| c.get("transcription"))
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    crate::chain::chosen_first(list, chosen)
+}
+
+/// The engine and host a chunk sent to nobody keeps for the privacy badge: those of the first model of the list
+/// (stt.js `currentEngine` and `transcriptionHost`), Gemini when the list is empty.
+pub fn first_place(data_dir: &Path, chosen: Option<&Value>) -> Value {
+    let settings = crate::settings::read_settings(data_dir);
+    transcription_list(&settings, chosen)
+        .first()
+        .map(used_by)
+        .unwrap_or_else(|| json!({ "engine": "gemini", "host": "" }))
+}
+
 /// The transcription of a chunk, walking the transcription list (stt.js `transcribeChunk`).
 /// `chosen`: the model picked for this meeting, tried first. Returns
 /// `{ segments, used, via, item, fallback }` (`fallback`: the first model did not do it), or `{ retry: true, error, code }` when no model could do it.
@@ -823,13 +844,7 @@ pub async fn transcribe_chunk(
     let settings = crate::settings::read_settings(data_dir);
     let keys = crate::keys::read_keys(data_dir);
     let words_hint = crate::dictionary::Dictionary::read(data_dir).words_hint();
-    let list: Vec<Value> = settings
-        .get("chains")
-        .and_then(|c| c.get("transcription"))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    let list = crate::chain::chosen_first(list, chosen);
+    let list = transcription_list(&settings, chosen);
     if list.is_empty() {
         return json!({ "retry": true, "error": msg("noModel"), "code": "noModel" });
     }

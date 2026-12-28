@@ -182,7 +182,10 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
     }
     m["status"] = json!("enregistrement");
     m["transcriptFinal"] = json!(false);
-    meetings::write(data_dir, &m);
+    // nowhere to keep the note (read-only folder, full disk): the meeting would be recorded for nothing
+    if meetings::write_note(data_dir, &m).is_err() {
+        return json!({ "error": meetings::CANNOT_WRITE });
+    }
     let title = string(m.get("title"));
     let audio_dir = meetings::folder(data_dir)
         .0
@@ -328,6 +331,7 @@ fn finish(data_dir: &Path) {
             None => return,
         }
     };
+    let editing = meetings::editing();
     if let Some(mut m) = meetings::read(data_dir, &id) {
         let now = meetings::now_iso();
         if let Some(a) = m.get_mut("recordings").and_then(Value::as_array_mut) {
@@ -345,6 +349,7 @@ fn finish(data_dir: &Path) {
         m["status"] = json!("enregistrée");
         meetings::write(data_dir, &m);
     }
+    drop(editing);
     {
         let mut st = lock();
         if let Some(c) = st.current.as_mut() {
@@ -355,7 +360,11 @@ fn finish(data_dir: &Path) {
     }
     crate::stt_live::stop();
     notify_page();
-    crate::transcribe::on_recording_ended(&id);
+    {
+        // it edits the note too, and the last chunk may still be on its way
+        let _editing = meetings::editing();
+        crate::transcribe::on_recording_ended(&id);
+    }
     // the state stays a few seconds, so the page can show "terminé"
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(8000));
@@ -373,10 +382,20 @@ fn finish(data_dir: &Path) {
 /// A chunk the recorder wrote to disk (meetings.js `chunk`). Stored as-is; transcription keeps it waiting.
 pub fn chunk(data_dir: &Path, c: &Value) -> Value {
     let id = string(c.get("id"));
-    let Some(mut m) = meetings::read(data_dir, &id) else {
+    let Some(entry) = add_chunk(data_dir, &id, c) else {
         return json!({ "error": "Réunion inconnue." });
     };
-    let audio_root = meetings::folder(data_dir).0.join(&id).join("audio");
+    idle(&id, &entry);
+    crate::transcribe::enqueue(&id, &entry);
+    json!({ "ok": true })
+}
+
+/// Writes a chunk into its note, and returns the note's entry for it.
+fn add_chunk(data_dir: &Path, id: &str, c: &Value) -> Option<Value> {
+    // the last chunk and the end of the recording arrive together: one of them at a time in the note
+    let _editing = meetings::editing();
+    let mut m = meetings::read(data_dir, id)?;
+    let audio_root = meetings::folder(data_dir).0.join(id).join("audio");
     let inside = |f: &str| -> bool {
         if f.is_empty() {
             return false;
@@ -450,17 +469,11 @@ pub fn chunk(data_dir: &Path, c: &Value) -> Value {
     });
     m["chunks"] = json!(chunks);
     meetings::write(data_dir, &m);
-    if let Some(cur) = lock().current.as_ref() {
-        if cur.id == id && cur.recording && !cur.stopping {
-            idle(&entry);
-        }
-    }
-    crate::transcribe::enqueue(&id, &entry);
-    json!({ "ok": true })
+    Some(entry)
 }
 
-/// Counts the silence of the current recording (meetings.js `idle`). Returns "stop" when it stopped it.
-fn idle(entry: &Value) -> Option<&'static str> {
+/// Counts the silence of a chunk of the recording in progress (meetings.js `idle`). Returns "stop" when it stopped it.
+fn idle(id: &str, entry: &Value) -> Option<&'static str> {
     let peak = crate::js::number(entry.get("micPeak")).max(crate::js::number(entry.get("sysPeak")));
     let quiet = peak < IDLE_PEAK;
     let duration = crate::js::number(entry.get("duration"));
@@ -470,6 +483,10 @@ fn idle(entry: &Value) -> Option<&'static str> {
     {
         let mut st = lock();
         let c = st.current.as_mut()?;
+        // one lock for the check and the count: a caller that held it while calling here hung the server
+        if c.id != id || !c.recording || c.stopping {
+            return None;
+        }
         let before = c.idle_seconds;
         c.idle_seconds = if quiet {
             before + (duration - overlap).max(0.0)
@@ -567,6 +584,30 @@ mod tests {
         ONE.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn refuses_to_start_when_the_note_cannot_be_written() {
+        use std::os::unix::fs::PermissionsExt;
+        let _one = alone();
+        let mut recorder = subscribe();
+        let dir = tempfile::tempdir().unwrap();
+        let notes = meetings::folder(dir.path()).0;
+        std::fs::create_dir_all(&notes).unwrap();
+        std::fs::set_permissions(&notes, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let r = start(dir.path(), &json!({}));
+        std::fs::set_permissions(&notes, std::fs::Permissions::from_mode(0o755)).unwrap();
+        // a meeting recorded with nowhere to keep it would be lost: nothing starts
+        assert_eq!(r["error"], meetings::CANNOT_WRITE);
+        assert!(!public_state()["active"].as_bool().unwrap());
+        assert!(
+            recorder.try_recv().is_err(),
+            "le micro a reçu l'ordre de démarrer"
+        );
+    }
+
+    /// Enough ends of a recording for two threads to meet in the same note.
+    const TURNS: usize = 40;
+
     #[test]
     fn refuses_to_start_without_a_recorder() {
         let _one = alone();
@@ -580,6 +621,80 @@ mod tests {
     fn refuses_to_stop_without_a_recording() {
         let _one = alone();
         assert!(stop().get("error").is_some());
+    }
+
+    #[test]
+    fn the_last_chunk_and_the_end_of_a_recording_both_reach_the_note() {
+        let _one = alone();
+        let dir = tempfile::tempdir().unwrap();
+        let _commands = subscribe();
+        // the app posts the last chunk and "recording: false" without waiting for the first answer:
+        // two threads of the server edit the same note
+        for _ in 0..TURNS {
+            let id = string(start(dir.path(), &json!({})).get("id"));
+            stop();
+            let gate = std::sync::Arc::new(std::sync::Barrier::new(2));
+            let (path, note, go) = (dir.path().to_owned(), id.clone(), gate.clone());
+            let last_chunk = std::thread::spawn(move || {
+                go.wait();
+                add_chunk(
+                    &path,
+                    &note,
+                    &json!({ "index": 1, "duration": 1.0, "micPeak": 0.2 }),
+                );
+            });
+            let (path, note, go) = (dir.path().to_owned(), id.clone(), gate);
+            let end = std::thread::spawn(move || {
+                go.wait();
+                status(&path, &json!({ "id": note, "recording": false }));
+            });
+            last_chunk.join().unwrap();
+            end.join().unwrap();
+
+            let m = meetings::read(dir.path(), &id).expect("the note can still be read");
+            assert_eq!(m["status"], "enregistrée");
+            assert!(!string(m.get("endedAt")).is_empty());
+            assert_eq!(m["chunks"].as_array().map(Vec::len), Some(1));
+            // the state stays eight seconds after an end: the next test must not find it
+            discard(&id);
+        }
+    }
+
+    #[test]
+    fn a_chunk_transcribed_while_the_recording_ends_keeps_the_end() {
+        let _one = alone();
+        let dir = tempfile::tempdir().unwrap();
+        let _commands = subscribe();
+        // a silent chunk needs no service: its turn in the queue only rewrites the note, from the
+        // thread of the queue, while a thread of the server writes the end of the recording
+        for _ in 0..TURNS {
+            let id = string(start(dir.path(), &json!({})).get("id"));
+            let silent = json!({ "index": 1, "duration": 1.0, "micPeak": 0.0, "sysPeak": 0.0 });
+            let entry = add_chunk(dir.path(), &id, &silent).unwrap();
+            stop();
+            let gate = std::sync::Arc::new(std::sync::Barrier::new(2));
+            let (path, note, go) = (dir.path().to_owned(), id.clone(), gate.clone());
+            let queue = std::thread::spawn(move || {
+                let runtime = tokio::runtime::Builder::new_current_thread()
+                    .build()
+                    .unwrap();
+                go.wait();
+                runtime.block_on(crate::transcribe::handle_chunk(&path, &note, &entry));
+            });
+            let (path, note, go) = (dir.path().to_owned(), id.clone(), gate);
+            let end = std::thread::spawn(move || {
+                go.wait();
+                status(&path, &json!({ "id": note, "recording": false }));
+            });
+            queue.join().unwrap();
+            end.join().unwrap();
+
+            let m = meetings::read(dir.path(), &id).expect("the note can still be read");
+            assert_eq!(m["status"], "enregistrée");
+            assert!(!string(m.get("endedAt")).is_empty());
+            assert_eq!(m["chunks"][0]["transcribed"], true);
+            discard(&id);
+        }
     }
 
     #[test]
@@ -604,5 +719,39 @@ mod tests {
         let second = start(dir.path(), &json!({}));
         assert_eq!(second["ok"], true);
         discard(&string(second.get("id")));
+    }
+
+    #[test]
+    fn a_chunk_of_the_running_recording_counts_its_silence() {
+        let _one = alone();
+        let dir = tempfile::tempdir().unwrap();
+        let _commands = subscribe();
+        let id = string(start(dir.path(), &json!({})).get("id"));
+        let quiet = json!({ "duration": 60.0, "overlap": 1.0, "micPeak": 0.0, "sysPeak": 0.0 });
+
+        // on its own thread: a lock taken twice hangs for good, and must fail the test instead
+        let (done, wait) = std::sync::mpsc::channel();
+        let path = dir.path().to_owned();
+        let mut posted = quiet.clone();
+        posted["id"] = json!(id);
+        posted["index"] = json!(1);
+        std::thread::spawn(move || {
+            // the way the app posts it; the transcription it queues needs a runtime
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .build()
+                .unwrap();
+            runtime.block_on(async { chunk(&path, &posted) });
+            let _ = done.send(());
+        });
+        assert!(
+            wait.recv_timeout(std::time::Duration::from_secs(5)).is_ok(),
+            "the first chunk of a recording never returns: the recorder's lock is taken twice"
+        );
+        assert_eq!(public_state()["idleSeconds"], 59.0);
+
+        // a late chunk of another note is not this recording's silence
+        idle("another-note", &quiet);
+        assert_eq!(public_state()["idleSeconds"], 59.0);
+        discard(&id);
     }
 }

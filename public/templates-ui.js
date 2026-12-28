@@ -8,6 +8,8 @@
     if (t.id === openId) d.open = true;
     const sum = document.createElement("summary");
     const name = document.createElement("span");
+    // the user's own template keeps the name they gave it (i18n.js and platform.js leave .tpl-name alone); Nemos's are translated
+    if (!t.builtin) name.className = "tpl-name";
     name.textContent = t.name;
     const tag = document.createElement("span");
     tag.className = "tpl-tag";

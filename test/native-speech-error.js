@@ -1,0 +1,100 @@
+// An error of the system's speech engine (microphone or speech recognition refused, no engine) must be said, and the
+// voice mode must end. startNativePTT() and listenHandsFree() (public/app.js) called a T() that does not exist there:
+// "Can't find variable: T", nothing said, hands-free left on with nobody listening.
+// Run: node test/native-speech-error.js
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const app = fs.readFileSync(path.join(__dirname, "..", "public", "app.js"), "utf8");
+const fn = (name) => {
+  const a = app.indexOf("\nfunction " + name + "(");
+  assert.ok(a >= 0, name + " not found in app.js");
+  return app.slice(a, app.indexOf("\n}\n", a) + 3);
+};
+
+// The functions as the page has them, with only what they touch around them. `SR` is the browser's own recognition:
+// absent by default here, present in the last cases (a WKWebView on Mac has webkitSpeechRecognition).
+const tick = () => new Promise((r) => setImmediate(r));
+const page = (started = "s1", SR) => {
+  const seen = { said: [], modes: [], finished: [], restarted: [], stopped: [] };
+  let onEvent = null;
+  const ctx = {
+    window: { tr: (s) => "tr(" + s + ")", NemosSpeech: { message: (code) => "moteur:" + code, stop: (id) => seen.stopped.push(id) } },
+    SR, sttEngine: "apple", nativeSession: "", listenMode: null, busy: false,
+    continuousDictation: false, pttBuffer: "", pttInterim: "", pttDictate: false, pttClip: false, pttReleased: false,
+    interimEl: { textContent: "" }, sphere: { kick() {} },
+    stopSpeaking() {}, stopRecognition() {}, nativeSpeechFinish() {}, relayLevel() {},
+    startPTT: (...a) => seen.restarted.push([ctx.sttEngine, ...a]),
+    nativeSpeechStop() { ctx.nativeSession = ""; },
+    dictatingToApp: () => false, pttStatus: () => "",
+    setMode: (mode, text) => seen.modes.push([mode, text]),
+    addMsg: (kind, text) => seen.said.push([kind, text]),
+    finishPTT: (...a) => seen.finished.push(a),
+    // like the page's: the session is known once the engine has answered
+    nativeSpeechStart: (mode, f) => { onEvent = f; return Promise.resolve(started).then((id) => { ctx.nativeSession = id || ""; return id; }); },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fn("startNativePTT") + fn("stopPTT") + fn("listenHandsFree"), ctx);
+  return { ctx, seen, fire: (e) => onEvent(e) };
+};
+
+(async () => {
+  // push-to-talk or dictation: the refusal is written in the thread, the turn ends
+  let p = page();
+  p.ctx.startNativePTT(true);
+  await tick();
+  p.fire({ type: "error", id: "s1", code: "microphonePermission" });
+  assert.deepStrictEqual(p.seen.said, [["error", "tr(moteur:microphonePermission)"]]);
+  assert.deepStrictEqual(p.seen.finished, [["", "mic"]]);
+  assert.strictEqual(p.ctx.listenMode, null);
+
+  // hands-free: the mode goes off and says why
+  p = page();
+  p.ctx.listenMode = "handsfree";
+  p.ctx.listenHandsFree();
+  await tick();
+  p.fire({ type: "error", id: "s1", code: "speech-permission" });
+  assert.strictEqual(p.ctx.listenMode, null);
+  assert.deepStrictEqual(p.seen.modes[p.seen.modes.length - 1], ["off", "tr(moteur:speech-permission)"]);
+
+  // hands-free, the engine does not start at all
+  p = page(null);
+  p.ctx.listenMode = "handsfree";
+  p.ctx.listenHandsFree();
+  await tick();
+  assert.strictEqual(p.ctx.listenMode, null);
+  assert.deepStrictEqual(p.seen.modes[p.seen.modes.length - 1], ["off", "tr(moteur:nativeSpeechUnavailable)"]);
+
+  // with the browser's recognition at hand and the key still down, the turn goes on with it
+  p = page("s1", function SR() {});
+  p.ctx.startNativePTT(false);
+  await tick();
+  p.fire({ type: "error", id: "s1", code: "microphonePermission" });
+  assert.deepStrictEqual(p.seen.said, [["error", "tr(moteur:microphonePermission)"]]);
+  assert.deepStrictEqual(p.seen.restarted, [["chrome", false]]);
+  assert.deepStrictEqual(p.seen.finished, []);
+
+  // same, but the key went up before the refusal came (the system's prompt was on screen): nothing is started again,
+  // or the browser's recognition would listen with no key to stop it
+  p = page("s1", function SR() {});
+  p.ctx.startNativePTT(false);
+  await tick();
+  p.ctx.stopPTT();
+  assert.deepStrictEqual(p.seen.stopped, ["s1"]);
+  p.fire({ type: "error", id: "s1", code: "microphonePermission" });
+  assert.deepStrictEqual(p.seen.said, [["error", "tr(moteur:microphonePermission)"]]);
+  assert.deepStrictEqual(p.seen.restarted, []);
+  assert.deepStrictEqual(p.seen.finished, [["", "mic"]]);
+  assert.strictEqual(p.ctx.listenMode, null);
+
+  // and the next turn starts clean
+  p.ctx.sttEngine = "apple";
+  p.ctx.startNativePTT(false);
+  await tick();
+  p.fire({ type: "error", id: "s1", code: "microphonePermission" });
+  assert.deepStrictEqual(p.seen.restarted, [["chrome", false]]);
+
+  console.log("native-speech-error: ok");
+})().catch((e) => { console.error(e); process.exit(1); });
