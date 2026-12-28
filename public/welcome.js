@@ -305,7 +305,7 @@
     if (!ul || !SU()) return;
     const st = SU().state(), rec = SU().recording();
     const focus = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.key || "" : "";
-    $("wel-keys-lead").textContent = t(st.available === false ? "Essaie-les ici : maintiens les touches, parle, relâche. Sous Wayland, ils ne marchent que dans la fenêtre de Nemos." : "Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.");
+    $("wel-keys-lead").textContent = t(st.available === false && window.NEMOS_OS !== "linux" ? "Essaie-les ici : maintiens les touches, parle, relâche. Dans un navigateur, ils ne marchent que quand cette page est au premier plan." : st.available === false ? "Essaie-les ici : maintiens les touches, parle, relâche. Sous Wayland, ils ne marchent que dans la fenêtre de Nemos." : "Essaie-les ici : maintiens les touches, parle, relâche. Ils marchent depuis n'importe quelle application.");
     ul.replaceChildren();
     SU().ROWS.filter((r) => DESC[r.field]).forEach((r, i) => {
       const li = document.createElement("li");

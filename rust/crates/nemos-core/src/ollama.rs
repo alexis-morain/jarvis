@@ -457,7 +457,7 @@ async fn started(wait: Duration) {
     set_setup(
         "",
         0,
-        "Ollama ne répond pas encore. Ouvre-le depuis le menu Démarrer.",
+        "Ollama ne répond pas encore. Ouvre-le, puis réessaie.",
     );
 }
 

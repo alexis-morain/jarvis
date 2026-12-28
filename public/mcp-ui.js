@@ -95,7 +95,7 @@
     f.append(lab("Type", type));
     const stdio = el("div"), web = el("div");
     const cmd = el("input"); cmd.type = "text"; cmd.placeholder = "npx"; cmd.value = s ? s.command : ""; data(cmd);
-    const args = el("input"); args.type = "text"; args.placeholder = "-y @modelcontextprotocol/server-filesystem C:\\Users\\moi\\Documents"; data(args);
+    const args = el("input"); args.type = "text"; args.placeholder = "-y @modelcontextprotocol/server-filesystem " + ({ mac: "/Users/moi/Documents", linux: "/home/moi/Documents" }[window.NEMOS_OS] || "C:\\Users\\moi\\Documents"); data(args);
     args.value = s ? s.args.map((a) => quoteArg(a)).join(" ") : "";
     stdio.append(lab("Commande", cmd), lab("Arguments", args));
     stdio.append(el("span", "field-label", "Variables d'environnement (gardées dans MES_CLES.txt)"));

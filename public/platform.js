@@ -60,6 +60,8 @@
         const v = el.getAttribute(a);
         if (!v) continue;
         let t = swap(v);
+        // the one example of a path in the page's texts; never in swap(), which also sees what an approval card quotes
+        if (el.id === "profile-file") t = t.replace(/C:\\Users\\([^\\\s]+)\\/, (OS === "mac" ? "/Users/" : "/home/") + "$1/");
         // looked at only when a word would change: rare, and the search inside the element is not free
         if (t !== v && ownName(el, v)) t = keys(v);
         if (t !== v) el.setAttribute(a, t);

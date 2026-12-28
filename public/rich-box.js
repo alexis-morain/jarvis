@@ -72,7 +72,7 @@
       b.classList.add("busy");
       let r;
       try { r = await (await fetch("/api/prompt/improve", { method: "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(40000) })).json(); }
-      catch (_) { r = { error: "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
+      catch (_) { r = { error: "Nemos ne répond pas : relance-le." }; }
       b.disabled = false;
       b.classList.remove("busy");
       if (box.value !== text) return;   // sent or changed meanwhile

@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const H = { "Content-Type": "application/json", "X-Nemos": "1" };
-  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Nemos ne répond pas : relance-le depuis le menu Démarrer." }));
+  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Nemos ne répond pas : relance-le." }));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   const card = $("voice"), heard = $("voice-heard"), state = $("voice-state"), log = $("voice-log");

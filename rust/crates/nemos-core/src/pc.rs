@@ -30,7 +30,7 @@ static WAITS: LazyLock<Mutex<HashMap<String, oneshot::Sender<Value>>>> =
 
 async fn call(cmd: &str, order: &Value, timeout: Duration) -> Value {
     if !recorder::recorder_ready() {
-        return json!({ "error": "Nemos.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Nemos depuis le menu Démarrer." });
+        return json!({ "error": "L'application Nemos doit être ouverte pour cette action. Relance-la, puis réessaie." });
     }
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let id = NEXT.fetch_add(1, Ordering::Relaxed).to_string();
@@ -44,7 +44,7 @@ async fn call(cmd: &str, order: &Value, timeout: Duration) -> Value {
         Ok(Ok(r)) => r,
         _ => {
             WAITS.lock().unwrap().remove(&id);
-            json!({ "error": "Nemos.exe ne répond pas : l'action n'a pas pu se faire." })
+            json!({ "error": "L'application Nemos ne répond pas : l'action n'a pas pu se faire." })
         }
     }
 }

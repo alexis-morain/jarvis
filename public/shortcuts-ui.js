@@ -81,6 +81,8 @@
     try {
       state = await (await fetch("/api/shortcuts")).json();
       $("shortcuts-na").hidden = state.available !== false;
+      // elsewhere than on Linux, only a plain browser has no keys of its own
+      if (window.NEMOS_OS !== "linux") $("shortcuts-na").querySelector("p").textContent = t("Dans un navigateur, ces raccourcis ne marchent que quand cette page est au premier plan. Pour les avoir depuis toutes les applis, ouvre l'application Nemos.");
       render();
     } catch (_) {}
   }

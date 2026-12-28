@@ -36,6 +36,10 @@ same("Commander un PC portable");
 same("Choisir PC ou Mac");
 same("PC ou Mac ?");
 same("Support PC");
+// a path quoted by a card to approve is shown as it will be used, whatever the system
+const quoted = "Écrire dans « Mail » : « C:\\Users\\Paul\\Documents\\devis.pdf »";
+same(quoted);
+assert.strictEqual(load("Linux x86_64").pageText(quoted), quoted);
 // only the word itself
 same("Son en PCM 16 bits");
 same("Sur ton ordinateur");

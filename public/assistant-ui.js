@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const H = { "Content-Type": "application/json", "X-Nemos": "1" };
-  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Nemos ne répond pas : relance-le depuis le menu Démarrer." }));
+  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Nemos ne répond pas : relance-le." }));
   const log = $("asst-log");
   let history = [], session = newSession(), at = 0, busy = false, state = { ready: false }, pendingCard = null;
 
@@ -209,7 +209,7 @@
     // a mission (#529) may take up to 2 minutes of actions plus the model's answers: wait longer than the Dialogue
     const stop = AbortSignal.timeout(20 * 60000);
     try { r = await (await fetch("/api/assistant/chat", { method: "POST", headers: H, signal: stop, body: JSON.stringify({ history, session, turn: turn.id, agentId: agentPicker ? agentPicker.value : "" }) })).json(); }
-    catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
+    catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Nemos ne répond pas : relance-le." }; }
     turn.close();
     wait.remove();
     busy = false;

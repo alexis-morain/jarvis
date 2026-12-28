@@ -166,7 +166,7 @@ fn error_message(track: &str, said: &str) -> &'static str {
     if code("permission-microphone") {
         "Nemos n'a pas le droit d'utiliser le micro. Ouvre Réglages Système > Confidentialité et sécurité > Micro, active Nemos, puis relance l'enregistrement."
     } else if code("permission-screen") {
-        "Pour entendre les autres, autorise Nemos dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran, puis relance l'enregistrement. En attendant, seul ton micro est enregistré."
+        "Pour entendre les autres, autorise Nemos dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran et des sons du système, puis relance l'enregistrement. En attendant, seul ton micro est enregistré."
     } else if code("unsupported-system") {
         "Le son de l'ordinateur ne s'enregistre qu'à partir de macOS 13. Seul ton micro est enregistré."
     } else if code("no-microphone") {

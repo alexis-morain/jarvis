@@ -502,7 +502,7 @@ function renderMicWarn(st, mine) {
   const live = mine && st.recording && !st.stopping && !st.micError;
   if (!live || (st.mic || 0) >= MIC_LOW) micLowSince = 0;
   else if (!micLowSince) micLowSince = Date.now();
-  $("rec-warn").textContent = micLowSince && Date.now() - micLowSince >= MIC_LOW_MS ? "Micro très faible : vérifie le niveau d'entrée dans Windows." : "";
+  $("rec-warn").textContent = micLowSince && Date.now() - micLowSince >= MIC_LOW_MS ? "Micro très faible : vérifie le niveau d'entrée dans les réglages de son de l'ordinateur." : "";
 }
 
 // the last recording of the open note ended on its own, after a long silence (#477)

@@ -183,6 +183,7 @@
     const frow = el("div", "row");
     const fin = el("input"); fin.type = "text"; fin.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents"; fin.style.flex = "1"; fin.dataset.noi18n = "";
     const fadd = el("button", "pill-btn", "Ajouter"); fadd.type = "button";
+    if (state.platform === "darwin") fin.placeholder = "/Users/…/Documents";
     const fmsg = el("p", "warn small");
     fadd.addEventListener("click", () => { const v = fin.value.trim(); if (v) save({ folders: [...state.folders, v] }, fmsg); });
     frow.append(fin, fadd);
@@ -322,6 +323,7 @@
     const row = el("div", "row");
     const inp = el("input"); inp.type = "text"; inp.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents/Factures"; inp.style.flex = "1"; inp.dataset.noi18n = "";
     const add = el("button", "pill-btn", "Ajouter"); add.type = "button";
+    if (state.platform === "darwin") inp.placeholder = "/Users/…/Documents/Factures";
     add.addEventListener("click", () => { const v = inp.value.trim(); if (v) setList([...chosen, v]); });
     row.append(inp, add);
     if (state.windows) {

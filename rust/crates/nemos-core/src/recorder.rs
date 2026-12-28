@@ -143,7 +143,7 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
     if recorder_ready() {
         // a recorder is listening: the real start is the recorder's job, driven below
     } else {
-        return json!({ "error": "L'enregistrement passe par l'application Nemos (icône près de l'horloge). Lance Nemos depuis le Bureau, puis réessaie." });
+        return json!({ "error": "L'enregistrement passe par l'application Nemos. Relance-la, puis réessaie." });
     }
     let mut st = lock();
     if let Some(c) = &st.current {
