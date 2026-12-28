@@ -251,6 +251,9 @@ fn main() {
     if std::env::args().any(|a| a == "--mcp") {
         return serve_mcp();
     }
+    // opened from the Dock, the app does not get the shell's PATH: `claude` or `npx` would look missing
+    #[cfg(target_os = "macos")]
+    nemos_core::mac_path::complete();
     let tray_only = std::env::args().any(|a| a == "--tray");
     let port = std::env::var("NEMOS_PORT")
         .ok()

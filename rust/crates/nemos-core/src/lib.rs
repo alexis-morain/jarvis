@@ -52,6 +52,7 @@ pub mod local_files;
 pub mod local_shell;
 pub mod local_tools;
 pub mod loose_formats;
+pub mod mac_path;
 pub mod mac_update;
 pub mod machine;
 pub mod mailer;
