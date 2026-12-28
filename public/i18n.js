@@ -255,6 +255,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "No camera was found on this computer.",
     "La caméra ne démarre pas pour le moment.": "The camera can't start right now.",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "The attached files are too large (4 MB at most in total).",
+    "Ce fichier texte est trop long (200 Ko au plus).": "This text file is too long (200 KB at most).",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "This type of file can't be read (images, PDF and text files only).",
     "Joins 4 fichiers au plus à la fois.": "Attach 4 files at most at a time.",
     "Ce fichier n'a pas pu être lu.": "This file could not be read.",

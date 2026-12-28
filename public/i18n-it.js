@@ -210,6 +210,7 @@ I18N_PACKS.it = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "Nessuna fotocamera trovata su questo computer.",
     "La caméra ne démarre pas pour le moment.": "La fotocamera non si avvia per il momento.",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "I file allegati sono troppo pesanti (4 MB al massimo in tutto).",
+    "Ce fichier texte est trop long (200 Ko au plus).": "Questo file di testo è troppo lungo (200 KB al massimo).",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "Questo tipo di file non viene letto (solo immagini, PDF e file di testo).",
     "Joins 4 fichiers au plus à la fois.": "Allega al massimo 4 file alla volta.",
     "Ce fichier n'a pas pu être lu.": "Impossibile leggere questo file.",

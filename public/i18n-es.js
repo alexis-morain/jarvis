@@ -223,6 +223,7 @@ I18N_PACKS.es = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "No se encontró ninguna cámara en este ordenador.",
     "La caméra ne démarre pas pour le moment.": "La cámara no se inicia por ahora.",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "Los archivos adjuntos son demasiado grandes (4 MB como máximo en total).",
+    "Ce fichier texte est trop long (200 Ko au plus).": "Este archivo de texto es demasiado largo (200 KB como máximo).",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "Este tipo de archivo no se lee (solo imágenes, PDF y archivos de texto).",
     "Joins 4 fichiers au plus à la fois.": "Adjunta 4 archivos como máximo a la vez.",
     "Ce fichier n'a pas pu être lu.": "No se pudo leer este archivo.",

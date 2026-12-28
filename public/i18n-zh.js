@@ -223,6 +223,7 @@ I18N_PACKS.zh = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "在这台电脑上没有找到摄像头。",
     "La caméra ne démarre pas pour le moment.": "摄像头暂时无法启动。",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "附加的文件太大（总共最多 4 MB）。",
+    "Ce fichier texte est trop long (200 Ko au plus).": "该文本文件过长（最多 200 KB）。",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "无法读取此类型的文件（仅支持图片、PDF 和文本文件）。",
     "Joins 4 fichiers au plus à la fois.": "一次最多附加 4 个文件。",
     "Ce fichier n'a pas pu être lu.": "无法读取此文件。",

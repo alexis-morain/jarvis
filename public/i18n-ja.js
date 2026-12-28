@@ -223,6 +223,7 @@ I18N_PACKS.ja = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "このパソコンにカメラが見つかりません。",
     "La caméra ne démarre pas pour le moment.": "今はカメラを起動できません。",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "添付ファイルが大きすぎます（合計4MBまで）。",
+    "Ce fichier texte est trop long (200 Ko au plus).": "このテキストファイルは長すぎます（200KBまで）。",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "この種類のファイルは読み取れません（画像、PDF、テキストファイルのみ）。",
     "Joins 4 fichiers au plus à la fois.": "一度に添付できるのは4ファイルまでです。",
     "Ce fichier n'a pas pu être lu.": "このファイルを読み取れませんでした。",

@@ -223,6 +223,7 @@ I18N_PACKS.ar = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "لم يتم العثور على كاميرا في هذا الحاسوب.",
     "La caméra ne démarre pas pour le moment.": "لا تعمل الكاميرا حاليًا.",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "الملفات المرفقة كبيرة جدًا (4 ميغابايت كحد أقصى في المجموع).",
+    "Ce fichier texte est trop long (200 Ko au plus).": "هذا الملف النصي طويل جدًا (200 كيلوبايت كحد أقصى).",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "هذا النوع من الملفات غير مدعوم (الصور وملفات PDF والنصوص فقط).",
     "Joins 4 fichiers au plus à la fois.": "أرفق 4 ملفات كحد أقصى في المرة الواحدة.",
     "Ce fichier n'a pas pu être lu.": "تعذّرت قراءة هذا الملف.",

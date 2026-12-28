@@ -210,6 +210,7 @@ I18N_PACKS.de = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "Auf diesem Computer wurde keine Kamera gefunden.",
     "La caméra ne démarre pas pour le moment.": "Die Kamera startet im Moment nicht.",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "Die angehängten Dateien sind zu groß (insgesamt höchstens 4 MB).",
+    "Ce fichier texte est trop long (200 Ko au plus).": "Diese Textdatei ist zu lang (höchstens 200 KB).",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "Dieser Dateityp wird nicht gelesen (nur Bilder, PDF- und Textdateien).",
     "Joins 4 fichiers au plus à la fois.": "Hänge höchstens 4 Dateien auf einmal an.",
     "Ce fichier n'a pas pu être lu.": "Diese Datei konnte nicht gelesen werden.",

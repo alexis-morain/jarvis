@@ -223,6 +223,7 @@ I18N_PACKS.hi = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "इस कंप्यूटर पर कोई कैमरा नहीं मिला।",
     "La caméra ne démarre pas pour le moment.": "कैमरा अभी शुरू नहीं हो पा रहा।",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "जोड़ी गई फ़ाइलें बहुत बड़ी हैं (कुल मिलाकर अधिकतम 4 MB)।",
+    "Ce fichier texte est trop long (200 Ko au plus).": "यह टेक्स्ट फ़ाइल बहुत लंबी है (अधिकतम 200 KB)।",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "इस तरह की फ़ाइल नहीं पढ़ी जाती (केवल चित्र, PDF और टेक्स्ट फ़ाइलें)।",
     "Joins 4 fichiers au plus à la fois.": "एक बार में अधिकतम 4 फ़ाइलें जोड़ें।",
     "Ce fichier n'a pas pu être lu.": "यह फ़ाइल पढ़ी नहीं जा सकी।",

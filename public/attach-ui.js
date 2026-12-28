@@ -99,7 +99,8 @@
         const data = b64(await readAs(file, "url"));
         items.push({ name: file.name, mime: "application/pdf", data, size: file.size });
       } else if (mime.startsWith("text/") || TEXT_EXT.test(file.name) || mime === "application/json") {
-        if (file.size > MAX_TEXT_FILE) return flash("Les fichiers joints sont trop lourds (4 Mo au plus en tout).");
+        if (file.size > MAX_TEXT_FILE) return flash("Ce fichier texte est trop long (200 Ko au plus).");
+        if (total() + file.size > MAX_TOTAL) return flash("Les fichiers joints sont trop lourds (4 Mo au plus en tout).");
         items.push({ name: file.name, mime: "text/plain", text: await readAs(file, "text"), size: file.size });
       } else return flash("Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).");
     } catch (_) { return flash("Ce fichier n'a pas pu être lu."); }

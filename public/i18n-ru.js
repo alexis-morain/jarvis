@@ -223,6 +223,7 @@ I18N_PACKS.ru = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "На этом компьютере не найдена камера.",
     "La caméra ne démarre pas pour le moment.": "Камера пока не запускается.",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "Вложенные файлы слишком большие (всего не более 4 МБ).",
+    "Ce fichier texte est trop long (200 Ko au plus).": "Этот текстовый файл слишком длинный (не более 200 КБ).",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "Этот тип файла не читается (только изображения, PDF и текстовые файлы).",
     "Joins 4 fichiers au plus à la fois.": "Прикрепляйте не более 4 файлов за раз.",
     "Ce fichier n'a pas pu être lu.": "Не удалось прочитать этот файл.",

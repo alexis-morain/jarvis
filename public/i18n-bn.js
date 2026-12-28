@@ -223,6 +223,7 @@ I18N_PACKS.bn = {
     "Aucune caméra n'a été trouvée sur cet ordinateur.": "এই কম্পিউটারে কোনো ক্যামেরা পাওয়া যায়নি।",
     "La caméra ne démarre pas pour le moment.": "ক্যামেরা এখন চালু হচ্ছে না।",
     "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "যুক্ত করা ফাইলগুলো খুব বড় (মোট সর্বোচ্চ 4 MB)।",
+    "Ce fichier texte est trop long (200 Ko au plus).": "এই টেক্সট ফাইলটি খুব বড় (সর্বোচ্চ 200 KB)।",
     "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "এই ধরনের ফাইল পড়া হয় না (শুধু ছবি, PDF ও টেক্সট ফাইল)।",
     "Joins 4 fichiers au plus à la fois.": "একবারে সর্বোচ্চ 4টি ফাইল যুক্ত করুন।",
     "Ce fichier n'a pas pu être lu.": "এই ফাইলটি পড়া যায়নি।",
