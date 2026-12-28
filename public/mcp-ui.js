@@ -38,6 +38,9 @@
 `;
   document.head.append(css);
 
+  // what a form says under its button ("Enregistrement…", what the engine refuses)
+  const msg = (id, text, warn) => { const m = $(id); if (m) { m.className = warn ? "warn" : "ok-msg"; m.textContent = text || ""; } };
+
   // ---- what each tool may do (#759): four levels, the same for a group of tools and for one ----
   const LEVELS = [
     ["allow", "Toujours autoriser", '<circle cx="12" cy="12" r="9"/><path d="m8.500 12.200 2.400 2.400 4.600-5"/>'],
