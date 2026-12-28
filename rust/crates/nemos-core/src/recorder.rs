@@ -145,6 +145,8 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
     } else {
         return json!({ "error": "L'enregistrement passe par l'application Nemos (icône près de l'horloge). Lance Nemos depuis le Bureau, puis réessaie." });
     }
+    // before the recorder's lock, as everywhere
+    let editing = meetings::editing();
     let mut st = lock();
     if let Some(c) = &st.current {
         if c.recording || c.stopping {
@@ -216,6 +218,8 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
         last_beat: crate::code_sessions::now_ms(),
     });
     drop(st);
+    // after the recorder's lock: a slow Markdown copy must not hold the page's state
+    drop(editing);
     if stream {
         crate::stt_live::start(&mid, rec);
     }
@@ -695,6 +699,19 @@ mod tests {
             assert_eq!(m["chunks"][0]["transcribed"], true);
             discard(&id);
         }
+    }
+
+    #[test]
+    fn a_recording_that_starts_waits_for_the_other_edits() {
+        let _one = alone();
+        let dir = tempfile::tempdir().unwrap();
+        let _commands = subscribe();
+        let id = string(meetings::create(dir.path(), &json!({})).get("id"));
+        let m = meetings::tests::waits_its_turn(dir.path(), &id, || {
+            start(dir.path(), &json!({ "id": id }));
+        });
+        assert_eq!(m.unwrap()["status"], "enregistrement");
+        discard(&id);
     }
 
     #[test]

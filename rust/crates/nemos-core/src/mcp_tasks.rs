@@ -349,6 +349,7 @@ fn key(title: &str) -> String {
 
 /// Notes in the meeting that a server received a task; `sure` is false when it never answered.
 fn remember(data_dir: &Path, meeting: &str, server: &str, title: &str, sure: bool) {
+    let _editing = meetings::editing();
     let Some(mut m) = meetings::read(data_dir, meeting) else {
         return;
     };
@@ -452,6 +453,17 @@ mod tests {
 
     fn tool(name: &str, params: Value, required: Value) -> Value {
         json!({ "name": name, "params": params, "required": required, "readOnly": false })
+    }
+
+    #[test]
+    fn a_task_sent_waits_for_the_other_edits() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-23-1000-wait";
+        meetings::write(dir.path(), &json!({ "id": id, "title": "Point" }));
+        let m = meetings::tests::waits_its_turn(dir.path(), id, || {
+            remember(dir.path(), id, "aaaaaa222222", "Un", true);
+        });
+        assert_eq!(m.unwrap()["mcpSent"]["aaaaaa222222"][0]["title"], "Un");
     }
 
     #[test]

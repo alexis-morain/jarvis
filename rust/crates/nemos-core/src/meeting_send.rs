@@ -83,7 +83,11 @@ async fn export(data_dir: &Path, id: &str, c: &Value, m: &Value, b: &Value) -> S
     sent_out(data_dir, c, r.is_err(), "");
     let r = r.map_err(bad)?;
     // read again: the meeting may have changed while Notion was writing
-    let mut fresh = meetings::read(data_dir, id).unwrap_or_else(|| m.clone());
+    let _editing = meetings::editing();
+    let kept = meetings::read(data_dir, id);
+    // deleted meanwhile: the page exists in Notion, the note does not come back
+    let deleted = kept.is_none();
+    let mut fresh = kept.unwrap_or_else(|| m.clone());
     // values picked for one connector mean nothing to another one's bases
     let mut values = if fresh["exported"]["connector"] == c["id"] {
         fresh["exported"]["values"]
@@ -101,7 +105,9 @@ async fn export(data_dir: &Path, id: &str, c: &Value, m: &Value, b: &Value) -> S
     fresh["exported"] = json!({
         "url": r["url"], "at": meetings::now_iso(), "updated": r["updated"], "connector": c["id"], "values": values,
     });
-    meetings::write(data_dir, &fresh);
+    if !deleted {
+        meetings::write(data_dir, &fresh);
+    }
     Ok(
         json!({ "ok": true, "url": r["url"], "updated": r["updated"], "exported": fresh["exported"] }),
     )
@@ -169,6 +175,7 @@ async fn tasks(data_dir: &Path, m: &Value, b: &Value) -> Sent {
 
 /// The meeting's tasks, last found or sent, kept in its note for the webhook.
 fn keep_tasks(data_dir: &Path, id: &str, tasks: &Value) {
+    let _editing = meetings::editing();
     let Some(mut fresh) = meetings::read(data_dir, id) else {
         return;
     };
@@ -376,6 +383,20 @@ mod tests {
         assert_eq!(
             hook["meeting"]["transcript"],
             "Moi : Bonjour\nClaire : Salut"
+        );
+    }
+
+    #[test]
+    fn the_tasks_wait_for_the_other_edits() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = "2026-12-22-1000-wait";
+        meetings::write(dir.path(), &json!({ "id": id, "title": "Point" }));
+        let m = meetings::tests::waits_its_turn(dir.path(), id, || {
+            keep_tasks(dir.path(), id, &json!([{ "title": "Appeler Léa" }]));
+        });
+        assert_eq!(
+            event(&m.unwrap())["meeting"]["tasks"][0]["title"],
+            "Appeler Léa"
         );
     }
 

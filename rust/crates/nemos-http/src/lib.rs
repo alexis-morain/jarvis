@@ -3859,6 +3859,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let b = read_body(body, MAX_BODY)
             .await
             .unwrap_or_else(|_| json!({}));
+        let _editing = nemos_core::meetings::editing();
         let Some(mut m) = nemos_core::meetings::read(&paths.data_dir, &string(b.get("id"))) else {
             return json_status(
                 StatusCode::NOT_FOUND,

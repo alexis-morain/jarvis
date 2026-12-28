@@ -46,6 +46,7 @@ fn clean(names: &Value) -> Map<String, Value> {
 
 /// Merges `{ speakerNames: { label: name } }` into the note; an empty name removes that label's name.
 pub fn rename(data_dir: &Path, id: &str, b: &Value) -> Value {
+    let _editing = meetings::editing();
     let Some(mut m) = meetings::read(data_dir, id) else {
         return json!({ "error": "Note introuvable." });
     };
@@ -102,6 +103,20 @@ mod tests {
         assert_eq!(m["transcript"][1]["speaker"], "Les autres");
         let plain = json!({ "transcript": [{ "speaker": "Moi" }] });
         assert_eq!(named(&plain), plain);
+    }
+
+    #[test]
+    fn a_name_waits_for_the_other_edits() {
+        let dir = tempfile::tempdir().unwrap();
+        let id = string(note(dir.path()).get("id"));
+        let m = meetings::tests::waits_its_turn(dir.path(), &id, || {
+            rename(
+                dir.path(),
+                &id,
+                &json!({ "speakerNames": { "Moi": "Claire" } }),
+            );
+        });
+        assert_eq!(m.unwrap()["speakerNames"]["Moi"], "Claire");
     }
 
     #[test]

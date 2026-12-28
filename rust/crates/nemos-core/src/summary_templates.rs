@@ -384,6 +384,7 @@ fn strip_code_fence(text: &str) -> String {
 
 /// Who answers and writes for a meeting: the agent just chosen, kept in the note, else the note's, else Nemos.
 pub fn meeting_agent(data_dir: &Path, id: &str, chosen: &str) -> String {
+    let _editing = crate::meetings::editing();
     let m = crate::meetings::read(data_dir, id);
     let kept = m
         .as_ref()
@@ -454,7 +455,11 @@ pub async fn generate(data_dir: &Path, id: &str, template_id: &str, agent_id: &s
     if text.is_empty() {
         return json!({ "error": "Réponse vide de l'IA." });
     }
-    let mut fresh = crate::meetings::read(data_dir, id).unwrap_or_else(|| json!({}));
+    let _editing = crate::meetings::editing();
+    // deleted meanwhile: it does not come back
+    let Some(mut fresh) = crate::meetings::read(data_dir, id) else {
+        return json!({ "error": "Note introuvable." });
+    };
     fresh["summary"] = json!(text);
     fresh["summaryTemplate"] = json!(tpl_id);
     fresh["summaryAt"] = json!(crate::meetings::now_iso());
@@ -478,6 +483,16 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn the_agent_chosen_waits_for_the_other_edits() {
+        let d = dir("agent-lock");
+        let id = string(crate::meetings::create(&d, &json!({})).get("id"));
+        let m = crate::meetings::tests::waits_its_turn(&d, &id, || {
+            meeting_agent(&d, &id, crate::agents::NEMOS);
+        });
+        assert_eq!(m.unwrap()["agentId"], crate::agents::NEMOS);
     }
 
     #[test]

@@ -21,6 +21,11 @@ const UNTITLED: &str = "Sans titre";
 
 static WRITING: Mutex<()> = Mutex::new(());
 
+/// Held while a copy is written. Taken before `meetings::editing()`, never while it is held.
+pub(crate) fn writing() -> std::sync::MutexGuard<'static, ()> {
+    WRITING.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 pub fn chosen_dir(data_dir: &Path) -> String {
     std::fs::read_to_string(data_dir.join(CONFIG))
         .ok()
@@ -356,19 +361,30 @@ fn write_atomic(path: &Path, text: &str) -> bool {
 /// Writes the note's Markdown copy when the copy is on and the text changed. Called on every save
 /// of reunion.json: a chunk transcribed or a few keystrokes rewrite the file only if its text moved.
 /// Never deletes, never reads the folder's files, never overwrites a file it did not write.
-pub fn export(data_dir: &Path, note_dir: &Path, m: &Value) {
+/// The note is read when its turn comes: written again, moved or deleted while a slow folder kept this copy
+/// waiting, its last text is copied, or nothing.
+pub fn export(data_dir: &Path, id: &str) {
     let dir = chosen_dir(data_dir);
     let out = PathBuf::from(&dir);
     // a vault on an unplugged disk: wait for it rather than recreate it elsewhere
     if dir.is_empty() || !out.is_absolute() || !out.is_dir() {
         return;
     }
-    let _guard = WRITING.lock().unwrap_or_else(|e| e.into_inner());
-    let side = note_dir.join(SIDECAR);
-    let prev: Value = std::fs::read_to_string(&side)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(Value::Null);
+    let _guard = writing();
+    let side = || crate::meetings::folder(data_dir).0.join(id).join(SIDECAR);
+    let (m, prev) = {
+        // not between the files of a note being deleted
+        let _editing = crate::meetings::editing();
+        let Some(m) = crate::meetings::read(data_dir, id) else {
+            return;
+        };
+        let prev: Value = std::fs::read_to_string(side())
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or(Value::Null);
+        (m, prev)
+    };
+    let m = &m;
     let previous = if string(prev.get("dir")) == dir {
         string(prev.get("file"))
     } else {
@@ -401,8 +417,10 @@ pub fn export(data_dir: &Path, note_dir: &Path, m: &Value) {
     if !write_atomic(&out.join(&name), &text) {
         return;
     }
+    // deleted meanwhile, its folder does not come back
+    let _editing = crate::meetings::editing();
     let _ = std::fs::write(
-        &side,
+        side(),
         json!({ "dir": dir, "file": name, "hash": hash }).to_string(),
     );
 }
@@ -430,6 +448,11 @@ mod tests {
             .with_timezone(&chrono::Local)
             .format(fmt)
             .to_string()
+    }
+
+    fn export(data: &Path, note_dir: &Path, m: &Value) {
+        std::fs::write(note_dir.join("reunion.json"), m.to_string()).unwrap();
+        super::export(data, &string(m.get("id")));
     }
 
     fn note() -> Value {

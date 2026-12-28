@@ -905,7 +905,7 @@ fn dominant_language(m: &Value) -> String {
     }
 }
 
-/// The recording ended (transcribe.js `onRecordingEnded`).
+/// The recording ended (transcribe.js `onRecordingEnded`). The caller holds `meetings::editing()`.
 pub fn on_recording_ended(id: &str) {
     let data_dir = lock().data_dir.clone();
     let Some(mut m) = meetings::read(&data_dir, id) else {
@@ -1231,7 +1231,11 @@ async fn fix_meeting_pass(data_dir: &Path, id: &str) {
             }
         }
     }
-    let mut fresh = meetings::read(data_dir, id).unwrap_or_else(|| m.clone());
+    let editing = meetings::editing();
+    // deleted meanwhile: it does not come back
+    let Some(mut fresh) = meetings::read(data_dir, id) else {
+        return;
+    };
     let mut transcript: Vec<Value> = fresh
         .get("transcript")
         .and_then(Value::as_array)
@@ -1243,6 +1247,7 @@ async fn fix_meeting_pass(data_dir: &Path, id: &str) {
     fresh["transcriptFixed"] = json!(true);
     fresh["transcriptFixedAt"] = json!(meetings::now_iso());
     meetings::write(data_dir, &fresh);
+    drop(editing);
     log(
         data_dir,
         "fix-done",

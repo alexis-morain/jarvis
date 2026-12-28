@@ -82,7 +82,7 @@ fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
 
 /// One note to another folder. On another drive it is copied, then deleted: a copy that fails
 /// leaves the note whole where it was.
-fn move_note(from: &Path, to: &Path) -> std::io::Result<()> {
+pub(crate) fn move_note(from: &Path, to: &Path) -> std::io::Result<()> {
     if std::fs::rename(from, to).is_ok() {
         return Ok(());
     }
@@ -119,6 +119,10 @@ pub fn set_folder(data_dir: &Path, dir: &str, move_notes: bool) -> Value {
     }
     let _ = std::fs::remove_file(&probe);
 
+    // a Markdown copy looks for the note in the chosen folder: none is made until every note is there
+    let _copying = crate::notes_markdown::writing();
+    // an edit begun in a folder ends there; then one note at a time, a copy to another drive is long
+    let editing_note = editing();
     let (from, _) = folder(data_dir);
     // the choice is kept first: notes moved to a folder Nemos does not look at would vanish from the list
     let conf = data_dir.join("dossier-notes.json");
@@ -127,6 +131,7 @@ pub fn set_folder(data_dir: &Path, dir: &str, move_notes: bool) -> Value {
     } else {
         std::fs::write(&conf, json!({ "dir": target }).to_string()).is_ok()
     };
+    drop(editing_note);
     if !saved {
         return json!({ "error": "Impossible d'enregistrer ce réglage." });
     }
@@ -144,6 +149,7 @@ pub fn set_folder(data_dir: &Path, dir: &str, move_notes: bool) -> Value {
             })
             .unwrap_or_default();
         for id in ids {
+            let _editing = editing();
             let to = dest.join(&id);
             if !to.exists() && move_note(&from.join(&id), &to).is_ok() {
                 moved += 1;
@@ -298,12 +304,40 @@ pub fn write(data_dir: &Path, m: &Value) {
 /// What the page is told when the note did not reach the disk.
 pub const CANNOT_WRITE: &str = "Nemos ne peut pas écrire dans ce dossier. Choisis-en un autre.";
 
-/// Held from the reading of a note to its writing, by those that edit it from two threads at once:
-/// the last chunk of a recording and its end arrive together, and each wrote back what it had read,
-/// undoing the other. Never taken while the recorder's own lock is held.
-pub fn editing() -> std::sync::MutexGuard<'static, ()> {
+/// Held from the reading of a note to its writing, by all that edit it: the last chunk of a recording,
+/// its end, the page saving what is typed… each wrote back what it had read, undoing the other.
+/// Not reentrant: never taken twice, nor while the recorder's own lock is held, nor across an `await`.
+/// The Markdown copies of what was written meanwhile are made once it is released: a slow export folder must
+/// not hold every note's writing.
+pub fn editing() -> Editing {
     static EDITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    EDITING.lock().unwrap_or_else(|e| e.into_inner())
+    let lock = EDITING.lock().unwrap_or_else(|e| e.into_inner());
+    COPIES.with(|c| *c.borrow_mut() = Some(Vec::new()));
+    Editing { lock: Some(lock) }
+}
+
+/// A Markdown copy to make: the data folder, the note.
+type Copy = (PathBuf, String);
+
+thread_local! {
+    /// The copies waiting for the end of the edit made by this thread; none without an edit.
+    static COPIES: std::cell::RefCell<Option<Vec<Copy>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// See `editing`. It stays on its thread, as the lock it holds.
+#[must_use]
+pub struct Editing {
+    lock: Option<std::sync::MutexGuard<'static, ()>>,
+}
+
+impl Drop for Editing {
+    fn drop(&mut self) {
+        let copies = COPIES.with(|c| c.borrow_mut().take());
+        self.lock = None;
+        for (data_dir, id) in copies.unwrap_or_default() {
+            crate::notes_markdown::export(&data_dir, &id);
+        }
+    }
 }
 
 /// Writes the note, and says when it did not reach the disk (read-only folder, full disk, drive
@@ -324,8 +358,17 @@ pub(crate) fn write_note(data_dir: &Path, m: &Value) -> std::io::Result<()> {
             return Err(e);
         }
     }
-    // the Markdown copy has its own lock: a slow export folder must not hold every note's writing
-    crate::notes_markdown::export(data_dir, &d, m);
+    let id = string(m.get("id"));
+    let later = COPIES.with(|c| match c.borrow_mut().as_mut() {
+        Some(copies) => {
+            copies.push((data_dir.to_path_buf(), id.clone()));
+            true
+        }
+        None => false,
+    });
+    if !later {
+        crate::notes_markdown::export(data_dir, &id);
+    }
     Ok(())
 }
 
@@ -433,6 +476,7 @@ pub fn get(data_dir: &Path, id: &str) -> Value {
 
 /// Saves the title and the notes of a note (meetings.js `save`).
 pub fn save(data_dir: &Path, id: &str, b: &Value) -> Value {
+    let _editing = editing();
     let Some(mut m) = read(data_dir, id) else {
         return json!({ "error": "Note introuvable." });
     };
@@ -452,6 +496,7 @@ pub fn save(data_dir: &Path, id: &str, b: &Value) -> Value {
 /// Removes one block of the transcript, matched on its position and its time (meetings.js
 /// `removeSegment`): a concurrent change cannot remove the wrong block.
 pub fn remove_segment(data_dir: &Path, id: &str, index: i64, at: &str) -> Value {
+    let _editing = editing();
     let Some(mut m) = read(data_dir, id) else {
         return json!({ "error": "Note introuvable." });
     };
@@ -487,6 +532,8 @@ pub fn remove(data_dir: &Path, id: &str) -> Value {
         return json!({ "error": "Note introuvable." });
     }
     crate::recorder::discard(id);
+    // an edit in progress would write the note back once it is deleted
+    let _editing = editing();
     let (dir, _) = folder(data_dir);
     let _ = std::fs::remove_dir_all(dir.join(id));
     json!({ "ok": true })
@@ -513,8 +560,155 @@ pub fn speech_time(iso: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// While another thread edits the note, `edit` waits for it: both changes are kept. -> the note
+    pub(crate) fn waits_its_turn(
+        data_dir: &Path,
+        id: &str,
+        edit: impl FnOnce() + Send,
+    ) -> Option<Value> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::scope(|s| {
+            let held = editing();
+            let mut m = read(data_dir, id).unwrap();
+            s.spawn(move || {
+                edit();
+                let _ = tx.send(());
+            });
+            // without the lock, `edit` ends here and what it wrote is undone just below
+            let _ = rx.recv_timeout(std::time::Duration::from_millis(300));
+            m["other"] = json!("kept");
+            write(data_dir, &m);
+            drop(held);
+        });
+        let m = read(data_dir, id)?;
+        assert_eq!(m["other"], "kept");
+        Some(m)
+    }
+
+    #[test]
+    fn the_markdown_copy_waits_for_the_end_of_the_edit() {
+        let dir = tempfile::tempdir().unwrap();
+        let (d, out) = (dir.path().join("data"), dir.path().join("vault"));
+        let id = string(create(&d, &json!({ "title": "Point" })).get("id"));
+        crate::notes_markdown::set_dir(&d, out.to_str().unwrap()).unwrap();
+        let copies = || std::fs::read_dir(&out).unwrap().count();
+        let edit = editing();
+        let mut m = read(&d, &id).unwrap();
+        m["notes"] = json!("un");
+        write(&d, &m);
+        m["notes"] = json!("deux");
+        write(&d, &m);
+        assert_eq!(copies(), 0);
+        drop(edit);
+        assert_eq!(copies(), 1);
+        let file = std::fs::read_dir(&out).unwrap().flatten().next().unwrap();
+        assert!(std::fs::read_to_string(file.path())
+            .unwrap()
+            .contains("deux"));
+        // without an edit, at once
+        write(
+            &d,
+            &json!({ "id": "2026-12-28-1000-seul", "title": "Seul", "notes": "x" }),
+        );
+        assert_eq!(copies(), 2);
+    }
+
+    #[test]
+    fn a_copy_that_waited_follows_the_note_moved_or_deleted() {
+        let dir = tempfile::tempdir().unwrap();
+        let (d, out) = (dir.path().join("data"), dir.path().join("vault"));
+        let id = string(create(&d, &json!({ "title": "Point" })).get("id"));
+        crate::notes_markdown::set_dir(&d, out.to_str().unwrap()).unwrap();
+        save(&d, &id, &json!({ "notes": "un" }));
+        let copies = || std::fs::read_dir(&out).unwrap().count();
+        assert_eq!(copies(), 1);
+        let edit = editing();
+        let mut m = read(&d, &id).unwrap();
+        m["notes"] = json!("deux");
+        write(&d, &m);
+        let to = dir.path().join("ailleurs");
+        std::fs::create_dir_all(&to).unwrap();
+        move_note(&d.join("reunions").join(&id), &to.join(&id)).unwrap();
+        std::fs::write(
+            d.join("dossier-notes.json"),
+            json!({ "dir": to }).to_string(),
+        )
+        .unwrap();
+        drop(edit);
+        let file = std::fs::read_dir(&out).unwrap().flatten().next().unwrap();
+        let text = std::fs::read_to_string(file.path()).unwrap();
+        assert!(copies() == 1 && text.contains("deux"), "{text}");
+        let edit = editing();
+        m["notes"] = json!("trois");
+        write(&d, &m);
+        std::fs::remove_dir_all(to.join(&id)).unwrap();
+        drop(edit);
+        assert_eq!(copies(), 1);
+        assert!(!to.join(&id).exists());
+    }
+
+    #[test]
+    fn a_change_of_folder_waits_for_the_copy_being_written() {
+        let dir = tempfile::tempdir().unwrap();
+        let (d, to) = (dir.path().join("data"), dir.path().join("ailleurs"));
+        let id = string(create(&d, &json!({ "title": "Point" })).get("id"));
+        std::thread::scope(|s| {
+            let copying = crate::notes_markdown::writing();
+            let moving = s.spawn(|| set_folder(&d, to.to_str().unwrap(), true));
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            // nothing has moved yet, and the note is still found
+            assert!(!to.join(&id).exists() && folder(&d).0 != to);
+            assert!(read(&d, &id).is_some());
+            drop(copying);
+            assert_eq!(moving.join().unwrap()["moved"], 1);
+        });
+        assert!(read(&d, &id).is_some());
+    }
+
+    #[test]
+    fn a_change_of_folder_waits_for_the_other_edits() {
+        let dir = tempfile::tempdir().unwrap();
+        let (d, to) = (dir.path().join("data"), dir.path().join("ailleurs"));
+        let id = string(create(&d, &json!({ "title": "Point" })).get("id"));
+        std::thread::scope(|s| {
+            let edit = editing();
+            let m = read(&d, &id).unwrap();
+            let moving = s.spawn(|| set_folder(&d, to.to_str().unwrap(), true));
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            // written in the new folder, it would keep its audio in the old one
+            assert!(d.join("reunions").join(&id).exists());
+            assert_eq!(folder(&d).0, d.join("reunions"));
+            write(&d, &m);
+            drop(edit);
+            assert_eq!(moving.join().unwrap()["moved"], 1);
+        });
+        assert!(!d.join("reunions").join(&id).exists());
+    }
+
+    #[test]
+    fn the_page_does_not_undo_another_edit_nor_the_other_way_round() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        let id = string(create(d, &json!({ "title": "Point" })).get("id"));
+        let m = waits_its_turn(d, &id, || {
+            save(d, &id, &json!({ "notes": "tapé" }));
+        });
+        assert_eq!(m.unwrap()["notes"], "tapé");
+        let mut m = read(d, &id).unwrap();
+        m["transcript"] = json!([{ "at": "a", "text": "un" }, { "at": "b", "text": "deux" }]);
+        write(d, &m);
+        let m = waits_its_turn(d, &id, || {
+            remove_segment(d, &id, 0, "a");
+        });
+        assert_eq!(m.unwrap()["transcript"].as_array().unwrap().len(), 1);
+        let gone = waits_its_turn(d, &id, || {
+            remove(d, &id);
+        });
+        assert!(gone.is_none(), "a deleted note does not come back");
+    }
 
     fn dir(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("nemos-meet-{}-{name}", std::process::id()));

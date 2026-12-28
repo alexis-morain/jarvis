@@ -290,9 +290,11 @@ fn title_of(name: &str) -> String {
 /// Imports the uploaded `file` (deleted at the end, whatever happens). Answers `{ ok, id, chunks }` or `{ error }`.
 pub fn import_file(data_dir: &Path, file: &Path, name: &str, modified_ms: &str) -> Value {
     let converted = file.with_extension("wav.tmp");
-    let r = import_inner(data_dir, file, &converted, name, modified_ms);
+    let staging = file.with_extension("audio");
+    let r = import_inner(data_dir, file, &converted, &staging, name, modified_ms);
     let _ = std::fs::remove_file(file);
     let _ = std::fs::remove_file(&converted);
+    let _ = std::fs::remove_dir_all(&staging);
     r
 }
 
@@ -300,10 +302,12 @@ fn import_inner(
     data_dir: &Path,
     file: &Path,
     converted: &Path,
+    staging: &Path,
     name: &str,
     modified_ms: &str,
 ) -> Value {
     let unreadable = || json!({ "error": "Fichier audio vide ou illisible." });
+    let no_room = || json!({ "error": "L'audio n'a pas pu être enregistré sur le disque." });
     let Ok(buf) = std::fs::read(file) else {
         return unreadable();
     };
@@ -327,8 +331,6 @@ fn import_inner(
         return unreadable();
     }
     let seconds = len as f64 / RATE as f64;
-    let mut m = meetings::create(data_dir, &json!({ "title": title_of(name) }));
-    let id = string(m.get("id"));
     let start = started_at(modified_ms, seconds);
     let end = chrono::DateTime::parse_from_rfc3339(&start)
         .map(|d| {
@@ -337,20 +339,20 @@ fn import_inner(
                 .to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
         })
         .unwrap_or_else(|_| start.clone());
-    let dir = meetings::folder(data_dir)
-        .0
-        .join(&id)
-        .join("audio")
-        .join("r1");
-    let _ = std::fs::create_dir_all(&dir);
+    // the note is made once its audio is ready: seen before, it could be edited, moved or deleted meanwhile
+    let _ = std::fs::create_dir_all(staging);
     let mut chunks: Vec<Value> = Vec::new();
     for (k, (from, to, overlap)) in spans(len).into_iter().enumerate() {
         let index = k as i64 + 1;
         let samples = pcm.range(from, to);
         let rel = format!("r1/sys-{index:04}.wav");
-        if std::fs::write(dir.join(format!("sys-{index:04}.wav")), wav_bytes(&samples)).is_err() {
-            let _ = meetings::remove(data_dir, &id);
-            return json!({ "error": "L'audio n'a pas pu être enregistré sur le disque." });
+        if std::fs::write(
+            staging.join(format!("sys-{index:04}.wav")),
+            wav_bytes(&samples),
+        )
+        .is_err()
+        {
+            return no_room();
         }
         // a single track: it goes in the place of the PC sound, whose voices the engine tells apart
         chunks.push(json!({
@@ -367,6 +369,32 @@ fn import_inner(
             "transcribed": false,
         }));
     }
+    let Some(id) = keep(data_dir, staging, &title_of(name), &start, &end, &chunks) else {
+        return no_room();
+    };
+    // the queue needs the server's runtime; without it, the next start picks the chunks up
+    if tokio::runtime::Handle::try_current().is_ok() {
+        for c in &chunks {
+            crate::transcribe::enqueue(&id, c);
+        }
+    }
+    json!({ "ok": true, "id": id, "chunks": chunks.len(), "duration": round2(seconds) })
+}
+
+/// Makes the note, with the audio waiting in `staging`. -> its id, or nothing when the disk refuses it.
+fn keep(
+    data_dir: &Path,
+    staging: &Path,
+    title: &str,
+    start: &str,
+    end: &str,
+    chunks: &[Value],
+) -> Option<String> {
+    let _editing = meetings::editing();
+    let mut m = meetings::create(data_dir, &json!({ "title": title }));
+    let id = string(m.get("id"));
+    let dir = meetings::folder(data_dir).0.join(&id);
+    let audio = dir.join("audio");
     m["source"] = json!("import");
     m["createdAt"] = json!(start);
     m["startedAt"] = json!(start);
@@ -375,14 +403,14 @@ fn import_inner(
     m["transcriptFinal"] = json!(false);
     m["recordings"] = json!([{ "rec": 1, "startedAt": start, "endedAt": end, "imported": true }]);
     m["chunks"] = json!(chunks);
-    meetings::write(data_dir, &m);
-    // the queue needs the server's runtime; without it, the next start picks the chunks up
-    if tokio::runtime::Handle::try_current().is_ok() {
-        for c in &chunks {
-            crate::transcribe::enqueue(&id, c);
-        }
+    let kept = std::fs::create_dir_all(&audio)
+        .and_then(|_| meetings::move_note(staging, &audio.join("r1")))
+        .and_then(|_| meetings::write_note(data_dir, &m));
+    if kept.is_err() {
+        let _ = std::fs::remove_dir_all(&dir);
+        return None;
     }
-    json!({ "ok": true, "id": id, "chunks": chunks.len(), "duration": round2(seconds) })
+    Some(id)
 }
 
 #[cfg(test)]
@@ -458,6 +486,7 @@ mod tests {
         assert_eq!(r["ok"], true, "{r}");
         assert_eq!(r["chunks"], 3);
         assert!(!upload.exists(), "the uploaded file is deleted once cut");
+        assert!(!upload.with_extension("audio").exists());
         let id = string(r.get("id"));
         let m = meetings::read(data, &id).unwrap();
         assert_eq!(m["title"], "Mémo vocal 12");
