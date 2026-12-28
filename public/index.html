@@ -158,7 +158,7 @@
         <header class="note-header">
           <img class="note-avatar" src="/icon-192.png" alt="" />
           <div class="note-header-text">
-            <textarea id="note-title" class="note-title" rows="1" placeholder="Nouvelle note" maxlength="200" autocomplete="off" spellcheck="false"></textarea>
+            <textarea id="note-title" aria-label="Titre de la note" class="note-title" rows="1" placeholder="Nouvelle note" maxlength="200" autocomplete="off" spellcheck="false"></textarea>
             <div class="note-meta">
               <div class="note-chips">
                 <span id="chip-date" class="chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span></span></span>
@@ -259,7 +259,7 @@
         <div class="tr-head">
           <label class="tr-search">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="tr-q" type="search" placeholder="Rechercher dans la transcription" autocomplete="off" />
+            <input id="tr-q" aria-label="Rechercher dans la transcription" type="search" placeholder="Rechercher dans la transcription" autocomplete="off" />
             <span id="tr-count" class="tr-count"></span>
           </label>
           <button type="button" id="tr-prev" class="tr-btn" title="Résultat précédent" aria-label="Résultat précédent" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
@@ -376,9 +376,9 @@
           <label class="f-custom"><input id="focus-min" type="number" min="5" max="240" step="5" value="45" aria-label="Durée en minutes" /> min</label>
         </div>
         <details class="f-more">
-          <summary>Sites et applis qui me distraient</summary>
+          <summary id="focus-distractions-h">Sites et applis qui me distraient</summary>
           <p class="muted small">Si l'un d'eux passe au premier plan pendant la session, un rappel s'affiche en grand par-dessus ton écran. Sépare-les par des virgules.</p>
-          <textarea id="focus-distractions" rows="2" maxlength="1000"></textarea>
+          <textarea id="focus-distractions" aria-labelledby="focus-distractions-h" rows="2" maxlength="1000"></textarea>
         </details>
         <span class="f-label">Agent</span>
         <span id="focus-agent" class="focus-agent"></span>
@@ -476,10 +476,10 @@
             </section>
             <section class="ag-card" id="agent-triggers"><span class="field-label">Comment l'appeler</span>
               <label class="check-row"><input type="checkbox" data-trig="manual" /> <span>Bouton dans le Dialogue</span></label>
-              <label class="check-row"><input type="checkbox" data-trig="voice" /> <span>Mot-clé en début de phrase</span></label>
-              <div class="row ag-sub" data-for="voice"><input id="ag-keyword" type="text" maxlength="40" placeholder="mode compta" /></div>
-              <label class="check-row"><input type="checkbox" data-trig="shortcut" /> <span>Raccourci clavier (fenêtre de Nemos au premier plan)</span></label>
-              <div class="row ag-sub" data-for="shortcut"><input id="ag-keys" type="text" maxlength="30" readonly placeholder="Appuie sur les touches (ex. : Ctrl+Alt+K)" /></div>
+              <label class="check-row"><input type="checkbox" data-trig="voice" /> <span id="ag-keyword-h">Mot-clé en début de phrase</span></label>
+              <div class="row ag-sub" data-for="voice"><input id="ag-keyword" aria-labelledby="ag-keyword-h" type="text" maxlength="40" placeholder="mode compta" /></div>
+              <label class="check-row"><input type="checkbox" data-trig="shortcut" /> <span id="ag-keys-h">Raccourci clavier (fenêtre de Nemos au premier plan)</span></label>
+              <div class="row ag-sub" data-for="shortcut"><input id="ag-keys" aria-labelledby="ag-keys-h" type="text" maxlength="30" readonly placeholder="Appuie sur les touches (ex. : Ctrl+Alt+K)" /></div>
             </section>
             <section class="ag-card"><span class="field-label">Autorisations</span><div id="ag-tools"></div></section>
             <section class="ag-card"><span class="field-label">Voix et modèle</span><div id="ag-voice"></div><label class="ag-sub-label small" for="ag-model">Modèle</label><select id="ag-model"></select>
@@ -656,9 +656,9 @@
     <div class="modal-box dict-box" role="dialog" aria-modal="true" aria-labelledby="dict-title">
       <button type="button" id="dict-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="dict-title">Dictionnaire</h2>
-      <h3>Mots à reconnaître</h3>
+      <h3 id="dict-words-h">Mots à reconnaître</h3>
       <p class="muted small">Noms, outils, acronymes que Nemos doit toujours bien écrire en dictée et en réunion. Un mot par ligne.</p>
-      <textarea id="dict-words" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Nemos, Notion, RGPD"></textarea>
+      <textarea id="dict-words" aria-labelledby="dict-words-h" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Nemos, Notion, RGPD"></textarea>
       <h3>Raccourcis texte</h3>
       <p class="muted small">Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Nemos le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.</p>
       <div id="dict-snippets" class="dict-snippets"></div>
@@ -682,9 +682,9 @@
         <span class="muted">minutes</span>
         <button type="button" id="set-focus-add-btn" class="pill-btn">Ajouter</button>
       </div>
-      <h3>Ce qui te distrait</h3>
+      <h3 id="set-focus-distract-h">Ce qui te distrait</h3>
       <p class="muted">Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.</p>
-      <textarea id="set-focus-distract" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
+      <textarea id="set-focus-distract" aria-labelledby="set-focus-distract-h" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
       <div class="row save-row">
         <span id="set-focus-msg" class="ok-msg" role="status"></span>
       </div>
@@ -701,10 +701,10 @@
       </div>
       <div id="app-code"></div>
       <div id="app-harnais" class="app-part" hidden>
-      <h3>Dossier des skills et agents des outils de code</h3>
+      <h3 id="harnais-dir-h">Dossier des skills et agents des outils de code</h3>
       <p class="muted">Les apps de code (Claude Code, OpenCode, Vibe, Antigravity…) rangent leurs skills, leurs agents et leur mémoire dans leur propre dossier. Nemos peut les rassembler dans un dossier commun de ton ordinateur : chaque outil continue de tout voir, où qu'il soit lancé.</p>
       <div class="row field-row">
-        <input id="harnais-dir" type="text" spellcheck="false" placeholder="Exemple : D:\Nemos\outils" />
+        <input id="harnais-dir" aria-labelledby="harnais-dir-h" type="text" spellcheck="false" placeholder="Exemple : D:\Nemos\outils" />
         <button type="button" id="harnais-pick" class="pill-btn">Choisir…</button>
       </div>
       <div class="row field-row">
@@ -905,28 +905,28 @@
       </nav>
       <div class="set-body">
       <section class="set-sec" data-sec="profil" hidden>
-      <h3>Ton profil</h3>
+      <h3 id="profile-h">Ton profil</h3>
       <p class="muted">Qui tu es : prénom, âge, ville, métier, projets, proches, habitudes… Nemos s'en sert pour personnaliser ses réponses.</p>
-      <textarea id="profile-input" rows="5" placeholder="Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end."></textarea>
+      <textarea id="profile-input" aria-labelledby="profile-h" rows="5" placeholder="Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end."></textarea>
 
-      <h4 class="profile-src-title">Source du profil</h4>
+      <h4 id="profile-source-h" class="profile-src-title">Source du profil</h4>
       <p class="muted small">Garde ton profil à jour automatiquement depuis un fichier ou une page web. Le texte ci-dessus reste utilisé en plus.</p>
-      <select id="profile-source">
+      <select id="profile-source" aria-labelledby="profile-source-h">
         <option value="text">Texte ici</option>
         <option value="file">Fichier sur mon ordinateur</option>
         <option value="url">Adresse web</option>
       </select>
-      <input type="text" id="profile-file" placeholder="Chemin d'un fichier .md ou .txt (ex. C:\Users\moi\profil.md)" spellcheck="false" hidden>
-      <input type="url" id="profile-url" placeholder="https://… (fichier brut GitHub, Gist, page publique)" spellcheck="false" hidden>
+      <input type="text" id="profile-file" aria-label="Fichier sur mon ordinateur" placeholder="Chemin d'un fichier .md ou .txt (ex. C:\Users\moi\profil.md)" spellcheck="false" hidden>
+      <input type="url" id="profile-url" aria-label="Adresse web" placeholder="https://… (fichier brut GitHub, Gist, page publique)" spellcheck="false" hidden>
       <div class="row" id="profile-test-row" hidden>
         <button type="button" id="profile-test" class="pill-btn">Tester / Actualiser</button>
         <span id="profile-status" class="muted small"></span>
       </div>
       <pre id="profile-preview" class="muted small" hidden></pre>
 
-      <h3>Tes préférences</h3>
+      <h3 id="prefs-h">Tes préférences</h3>
       <p class="muted">Comment Nemos doit te répondre.</p>
-      <textarea id="prefs-input" rows="3" placeholder="Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon."></textarea>
+      <textarea id="prefs-input" aria-labelledby="prefs-h" rows="3" placeholder="Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon."></textarea>
 
       <div class="row save-row">
         <span id="settings-msg" class="ok-msg" role="status"></span>
@@ -965,9 +965,9 @@
       <details class="more"><summary>En savoir plus</summary><p class="muted">Des procédures que Nemos suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p></details>
       <ul id="skill-list" class="memory-list skill-list"></ul>
       <div id="skill-form" class="skill-form" hidden>
-        <input type="text" id="skill-name" maxlength="60" placeholder="Nom (ex. Note de frais)" />
-        <input type="text" id="skill-desc" maxlength="120" placeholder="En une ligne : quand s'en servir" />
-        <textarea id="skill-body" rows="6" placeholder="Les étapes, une par ligne. Tu peux aussi coller un fichier SKILL.md."></textarea>
+        <input type="text" id="skill-name" aria-label="Nom" maxlength="60" placeholder="Nom (ex. Note de frais)" />
+        <input type="text" id="skill-desc" aria-label="En une ligne : quand s'en servir" maxlength="120" placeholder="En une ligne : quand s'en servir" />
+        <textarea id="skill-body" aria-label="Les étapes, une par ligne. Tu peux aussi coller un fichier SKILL.md." rows="6" placeholder="Les étapes, une par ligne. Tu peux aussi coller un fichier SKILL.md."></textarea>
         <div class="row save-row">
           <span id="skill-msg" class="small"></span>
           <button type="button" id="skill-cancel" class="link-btn">Annuler</button>
@@ -978,11 +978,11 @@
 
       </section>
       <section class="set-sec" data-sec="voix" hidden>
-      <h3>Voix de Nemos</h3>
+      <h3 id="voice-h">Voix de Nemos</h3>
       <label class="check-row"><input type="checkbox" id="speak-toggle" checked /> <span>Nemos parle à voix haute</span></label>
       <p class="muted">Décoché, Nemos répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.</p>
       <div class="row">
-        <select id="voice-select"></select>
+        <select id="voice-select" aria-labelledby="voice-h"></select>
         <button type="button" id="voice-test" class="pill-btn">Écouter</button>
       </div>
 
@@ -1043,11 +1043,11 @@
           <form id="casq-form" hidden autocomplete="off">
         <h3>Skill</h3>
         <div class="row field-row"><input id="cq-icon" type="text" maxlength="4" class="ag-icon" placeholder="🎩" aria-label="Icône" /><input id="cq-name" type="text" maxlength="40" placeholder="Nom du skill (ex. : Expert SEO)" aria-label="Nom" /></div>
-        <div class="field"><span class="field-label">En une ligne : quand la prendre</span>
-          <div class="row"><input id="cq-about" type="text" maxlength="120" placeholder="Référencement d'un site, mots-clés, titres et descriptions" /></div></div>
-        <div class="field"><span class="field-label">Consigne : son expertise et sa façon de travailler</span>
-          <textarea id="cq-consigne" rows="6" maxlength="12000" placeholder="Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…"></textarea></div>
-        <div class="field"><span class="field-label">Modèle</span><select id="cq-model"></select></div>
+        <div class="field"><span class="field-label" id="cq-about-h">En une ligne : quand la prendre</span>
+          <div class="row"><input id="cq-about" aria-labelledby="cq-about-h" type="text" maxlength="120" placeholder="Référencement d'un site, mots-clés, titres et descriptions" /></div></div>
+        <div class="field"><span class="field-label" id="cq-consigne-h">Consigne : son expertise et sa façon de travailler</span>
+          <textarea id="cq-consigne" aria-labelledby="cq-consigne-h" rows="6" maxlength="12000" placeholder="Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…"></textarea></div>
+        <div class="field"><span class="field-label" id="cq-model-h">Modèle</span><select id="cq-model" aria-labelledby="cq-model-h"></select></div>
         <div class="field"><span class="field-label">Qui peut la porter</span>
           <p class="muted small">Rien de coché : tous les agents.</p>
           <div id="cq-agents" class="casq-agents"></div></div>
@@ -1110,10 +1110,10 @@
       <p class="muted">Tout reste sur ton PC, sauf ce que Nemos envoie à l'IA choisie pour te répondre.</p>
       <details class="more"><summary>En savoir plus</summary><p class="muted small">Ton profil (y compris le contenu du fichier ou de l'adresse web que tu as choisi), tes préférences, les souvenirs de Nemos, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p></details>
 
-      <h3>Dossier de tes notes</h3>
+      <h3 id="notes-dir-h">Dossier de tes notes</h3>
       <p class="muted">Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.</p>
       <div class="row">
-        <input type="text" id="notes-dir" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
+        <input type="text" id="notes-dir" aria-labelledby="notes-dir-h" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
         <button type="button" id="notes-dir-pick" class="pill-btn">Parcourir…</button>
       </div>
       <label class="check-row"><input type="checkbox" id="notes-dir-move" checked /> <span>Déplacer mes notes existantes dans le nouveau dossier</span></label>
@@ -1126,9 +1126,9 @@
 
       <h3>Notes en Markdown</h3>
       <p class="muted">Nemos peut aussi écrire chaque note dans un fichier .md, par exemple dans un coffre Obsidian ou un dossier synchronisé. Ce fichier n'est qu'une copie : si tu le modifies à la main (dans Obsidian ou ailleurs), tes changements sont écrasés au prochain enregistrement de la note dans Nemos. Nemos ne relit jamais ce dossier, et supprimer une note dans Nemos ne supprime pas son fichier .md.</p>
-      <label class="check-row"><input type="checkbox" id="md-dir-on" /> <span>Écrire aussi mes notes en Markdown dans…</span></label>
+      <label class="check-row"><input type="checkbox" id="md-dir-on" /> <span id="md-dir-h">Écrire aussi mes notes en Markdown dans…</span></label>
       <div class="row" id="md-dir-row" hidden>
-        <input type="text" id="md-dir" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
+        <input type="text" id="md-dir" aria-labelledby="md-dir-h" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
         <button type="button" id="md-dir-pick" class="pill-btn">Parcourir…</button>
         <button type="button" id="md-dir-save" class="pill-btn primary">Utiliser ce dossier</button>
       </div>
@@ -1146,10 +1146,10 @@
       <div id="set-backup"></div>
       </section>
       <section class="set-sec" data-sec="general" hidden>
-      <h3>Langue</h3>
+      <h3 id="set-language-h">Langue</h3>
       <p class="muted">La langue de l'interface, de la voix de Nemos, de ses réponses et de tes notes améliorées.</p>
       <div class="row">
-        <select id="set-language" data-noi18n>
+        <select id="set-language" aria-labelledby="set-language-h" data-noi18n>
           <option value="fr">Français</option>
           <option value="en">English</option>
           <option value="es">Español</option>
@@ -1221,9 +1221,9 @@
       <p class="muted">Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au topic ci-dessous : Nemos t'envoie alors un message court. Rien de privé n'est envoyé (ni titre, ni contenu). Tout est désactivé au départ.</p>
       <p class="small"><a href="https://ntfy.sh" target="_blank" rel="noopener">Site de ntfy ↗</a></p>
       <p id="ntfy-state" class="muted small"></p>
-      <div class="field"><span class="field-label">Serveur</span><div class="row"><input id="ntfy-server" type="text" data-noi18n spellcheck="false" autocomplete="off" placeholder="https://ntfy.sh" /></div></div>
-      <div class="field"><span class="field-label">Topic</span><div class="row"><input id="ntfy-topic" type="password" spellcheck="false" autocomplete="off" placeholder="nemos-…" /><button type="button" id="ntfy-gen" class="pill-btn">Générer</button></div></div>
-      <div class="field"><span class="field-label">Jeton d'accès (facultatif)</span><div class="row"><input id="ntfy-token" type="password" autocomplete="off" placeholder="tk_…" /></div></div>
+      <div class="field"><span class="field-label" id="ntfy-server-h">Serveur</span><div class="row"><input id="ntfy-server" aria-labelledby="ntfy-server-h" type="text" data-noi18n spellcheck="false" autocomplete="off" placeholder="https://ntfy.sh" /></div></div>
+      <div class="field"><span class="field-label" id="ntfy-topic-h">Topic</span><div class="row"><input id="ntfy-topic" aria-labelledby="ntfy-topic-h" type="password" spellcheck="false" autocomplete="off" placeholder="nemos-…" /><button type="button" id="ntfy-gen" class="pill-btn">Générer</button></div></div>
+      <div class="field"><span class="field-label" id="ntfy-token-h">Jeton d'accès (facultatif)</span><div class="row"><input id="ntfy-token" aria-labelledby="ntfy-token-h" type="password" autocomplete="off" placeholder="tk_…" /></div></div>
       <h3>Quand m'envoyer une notification</h3>
       <label class="check-row"><input type="checkbox" id="ntfy-ev-summary" /> <span>Quand un compte rendu de réunion est prêt</span></label>
       <label class="check-row"><input type="checkbox" id="ntfy-ev-command" /> <span>Quand une tâche sur l'ordinateur est terminée</span></label>

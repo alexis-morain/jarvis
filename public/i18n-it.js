@@ -1048,6 +1048,7 @@ I18N_PACKS.it = {
     "Destinataires": "Destinatari",
     "Copie à": "Copia a",
     "Mise en forme": "Formattazione",
+    "Titre de la note": "Titolo della nota",
     "Gras (Ctrl+B)": "Grassetto (Ctrl+B)",
     "Italique (Ctrl+I)": "Corsivo (Ctrl+I)",
     "Souligné (Ctrl+U)": "Sottolineato (Ctrl+U)",

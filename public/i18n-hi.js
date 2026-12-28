@@ -1056,6 +1056,7 @@ I18N_PACKS.hi = {
     "Destinataires": "प्राप्तकर्ता",
     "Copie à": "प्रतिलिपि",
     "Mise en forme": "फ़ॉर्मैटिंग",
+    "Titre de la note": "नोट का शीर्षक",
     "Gras (Ctrl+B)": "बोल्ड (Ctrl+B)",
     "Italique (Ctrl+I)": "इटैलिक (Ctrl+I)",
     "Souligné (Ctrl+U)": "रेखांकित (Ctrl+U)",

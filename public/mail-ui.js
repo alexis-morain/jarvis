@@ -24,7 +24,7 @@
       <div class="mailer-row" id="mailer-from-row" hidden><span class="mailer-lab">De</span><select id="mailer-from" class="mailer-from" aria-label="Envoyer depuis" data-noi18n data-native></select></div>
       <div class="mailer-row"><span class="mailer-lab">À</span><div class="rcpt" id="mailer-to"><input type="text" aria-label="Destinataires" placeholder="adresse@exemple.fr" /></div><button type="button" class="mailer-cc-btn" id="mailer-cc-btn">Cc</button></div>
       <div class="mailer-row" id="mailer-cc-row" hidden><span class="mailer-lab">Cc</span><div class="rcpt" id="mailer-cc"><input type="text" aria-label="Copie à" /></div></div>
-      <div class="mailer-row"><span class="mailer-lab">Objet</span><input type="text" id="mailer-subject" class="mailer-subject" maxlength="250" /></div>
+      <div class="mailer-row"><span class="mailer-lab" id="mailer-subject-h">Objet</span><input type="text" id="mailer-subject" aria-labelledby="mailer-subject-h" class="mailer-subject" maxlength="250" /></div>
       <div class="mailer-tools" role="toolbar" aria-label="Mise en forme">
         <button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>${LANG === "fr" ? "G" : "B"}</b></button>
         <button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button>

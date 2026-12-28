@@ -1056,6 +1056,7 @@ I18N_PACKS.ja = {
     "Destinataires": "宛先",
     "Copie à": "Cc",
     "Mise en forme": "書式",
+    "Titre de la note": "ノートのタイトル",
     "Gras (Ctrl+B)": "太字（Ctrl+B）",
     "Italique (Ctrl+I)": "斜体（Ctrl+I）",
     "Souligné (Ctrl+U)": "下線（Ctrl+U）",

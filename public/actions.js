@@ -6,6 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const heading = (id, text) => { const h = el("h3", "", text); h.id = id; return h; };   // names the field below it (aria-labelledby)
   const inRow = (child) => { const r = el("div", "row"); r.append(child); return r; };
   const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 
@@ -169,7 +170,7 @@
     out = adv;
 
     // allowed folders
-    out.append(el("h3", "", "Dossiers autorisés"));
+    out.append(heading("pc-folders-h", "Dossiers autorisés"));
     out.append(el("p", "muted small", "Nemos n'ouvre et n'imprime que les fichiers de ces dossiers. Les téléchargements vont toujours dans :"));
     const dl = el("p", "small", state.downloadsDir); dl.dataset.noi18n = ""; out.append(dl);
     const fl = el("ul", "pc-list");
@@ -181,7 +182,7 @@
     }
     out.append(fl);
     const frow = el("div", "row");
-    const fin = el("input"); fin.type = "text"; fin.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents"; fin.style.flex = "1"; fin.dataset.noi18n = "";
+    const fin = el("input"); fin.type = "text"; fin.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents"; fin.setAttribute("aria-labelledby", "pc-folders-h"); fin.style.flex = "1"; fin.dataset.noi18n = "";
     const fadd = el("button", "pill-btn", "Ajouter"); fadd.type = "button";
     const fmsg = el("p", "warn small");
     fadd.addEventListener("click", () => { const v = fin.value.trim(); if (v) save({ folders: [...state.folders, v] }, fmsg); });
@@ -208,8 +209,8 @@
       }
       out.append(al);
       const arow = el("div", "row");
-      const an = el("input"); an.type = "text"; an.placeholder = "Nom (ex. : Tableur)"; an.style.flex = "1";
-      const ae = el("input"); ae.type = "text"; ae.placeholder = state.windows ? "Programme (ex. : excel.exe)" : "Programme (ex. : libreoffice)"; ae.style.flex = "1"; ae.dataset.noi18n = "";
+      const an = el("input"); an.type = "text"; an.placeholder = "Nom (ex. : Tableur)"; an.setAttribute("aria-label", an.placeholder); an.style.flex = "1";
+      const ae = el("input"); ae.type = "text"; ae.placeholder = state.windows ? "Programme (ex. : excel.exe)" : "Programme (ex. : libreoffice)"; ae.setAttribute("aria-label", ae.placeholder); ae.style.flex = "1"; ae.dataset.noi18n = "";
       const aadd = el("button", "pill-btn", "Ajouter"); aadd.type = "button";
       const amsg = el("p", "warn small");
       aadd.addEventListener("click", () => {
@@ -223,9 +224,9 @@
 
     // allowed sites
     const domains = (key, title) => {
-      out.append(el("h3", "", title));
+      out.append(heading("pc-" + key + "-h", title));
       out.append(el("p", "muted small", "Un site par ligne ou séparés par des virgules (ex. : service-public.fr). Vide : tous les sites publics, toujours avec confirmation."));
-      const ta = el("textarea"); ta.rows = 2; ta.value = state[key].join(", "); ta.dataset.noi18n = "";
+      const ta = el("textarea"); ta.rows = 2; ta.value = state[key].join(", "); ta.setAttribute("aria-labelledby", "pc-" + key + "-h"); ta.dataset.noi18n = "";
       ta.addEventListener("change", () => save({ [key]: ta.value }));
       out.append(ta);
     };
@@ -233,9 +234,9 @@
     if (state.families.browser) domains("browserDomains", "Sites autorisés pour le navigateur piloté");
 
     // "never" list (#224): wins over "always allow"
-    out.append(el("h3", "", "Jamais autorisé"));
+    out.append(heading("pc-never-h", "Jamais autorisé"));
     out.append(el("p", "muted small", "Sites, applis ou dossiers que Nemos ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier)."));
-    const nta = el("textarea"); nta.rows = 2; nta.value = (state.never || []).join(", "); nta.dataset.noi18n = "";
+    const nta = el("textarea"); nta.rows = 2; nta.value = (state.never || []).join(", "); nta.setAttribute("aria-labelledby", "pc-never-h"); nta.dataset.noi18n = "";
     nta.addEventListener("change", () => save({ never: nta.value }));
     out.append(nta);
 
@@ -288,7 +289,7 @@
 
   // Folders of the file tools: the known ones of this system offered unticked, plus any other one.
   function filesBlock() {
-    out.append(el("h3", "", "Dossiers où Nemos gère les fichiers"));
+    out.append(heading("pc-file-folders-h", "Dossiers où Nemos gère les fichiers"));
     out.append(moreOf("Nemos peut y lister, chercher, lire un petit fichier texte, renommer et déplacer. Il ne supprime jamais rien (« à supprimer » va dans un dossier « _A trier ») et n'écrase jamais un fichier. Les fichiers cachés, les dossiers du système et ses propres données restent hors de portée."));
     const chosen = state.fileFolders || [];
     const same = (a, b) => (state.windows || state.platform === "darwin" ? a.toLowerCase() === b.toLowerCase() : a === b);
@@ -320,7 +321,7 @@
       out.append(ul);
     }
     const row = el("div", "row");
-    const inp = el("input"); inp.type = "text"; inp.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents/Factures"; inp.style.flex = "1"; inp.dataset.noi18n = "";
+    const inp = el("input"); inp.type = "text"; inp.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents/Factures"; inp.setAttribute("aria-labelledby", "pc-file-folders-h"); inp.style.flex = "1"; inp.dataset.noi18n = "";
     const add = el("button", "pill-btn", "Ajouter"); add.type = "button";
     add.addEventListener("click", () => { const v = inp.value.trim(); if (v) setList([...chosen, v]); });
     row.append(inp, add);

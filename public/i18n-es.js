@@ -1056,6 +1056,7 @@ I18N_PACKS.es = {
     "Destinataires": "Destinatarios",
     "Copie à": "Copia a",
     "Mise en forme": "Formato",
+    "Titre de la note": "Título de la nota",
     "Gras (Ctrl+B)": "Negrita (Ctrl+B)",
     "Italique (Ctrl+I)": "Cursiva (Ctrl+I)",
     "Souligné (Ctrl+U)": "Subrayado (Ctrl+U)",

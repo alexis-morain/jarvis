@@ -115,14 +115,17 @@
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", id + "-list");
     const aria = select.getAttribute("aria-label") || labelOf(select);
-    if (aria) btn.setAttribute("aria-label", aria);
+    const by = select.getAttribute("aria-labelledby");
+    if (by) btn.setAttribute("aria-labelledby", by + " " + btn.id);   // the text on the page, then the chosen value
+    else if (aria) btn.setAttribute("aria-label", aria);
 
     const list = el("div", "rich-select-dropdown");
     list.id = id + "-list";
     list.setAttribute("role", "listbox");
     list.tabIndex = -1;
     list.hidden = true;
-    if (btn.getAttribute("aria-label")) list.setAttribute("aria-label", btn.getAttribute("aria-label"));
+    if (by) list.setAttribute("aria-labelledby", by);
+    else if (btn.getAttribute("aria-label")) list.setAttribute("aria-label", btn.getAttribute("aria-label"));
     // Button first so a click on a wrapping <label> reaches it (the select is hidden).
     box.append(btn, list, select);
     if (select.hasAttribute("data-noi18n")) list.setAttribute("data-noi18n", "");

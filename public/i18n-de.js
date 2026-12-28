@@ -1048,6 +1048,7 @@ I18N_PACKS.de = {
     "Destinataires": "Empfänger",
     "Copie à": "Kopie an",
     "Mise en forme": "Formatierung",
+    "Titre de la note": "Titel der Notiz",
     "Gras (Ctrl+B)": "Fett (Ctrl+B)",
     "Italique (Ctrl+I)": "Kursiv (Ctrl+I)",
     "Souligné (Ctrl+U)": "Unterstrichen (Ctrl+U)",

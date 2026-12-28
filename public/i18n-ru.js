@@ -1056,6 +1056,7 @@ I18N_PACKS.ru = {
     "Destinataires": "Получатели",
     "Copie à": "Копия",
     "Mise en forme": "Форматирование",
+    "Titre de la note": "Название заметки",
     "Gras (Ctrl+B)": "Жирный (Ctrl+B)",
     "Italique (Ctrl+I)": "Курсив (Ctrl+I)",
     "Souligné (Ctrl+U)": "Подчёркнутый (Ctrl+U)",

@@ -1056,6 +1056,7 @@ I18N_PACKS.bn = {
     "Destinataires": "প্রাপক",
     "Copie à": "অনুলিপি",
     "Mise en forme": "ফরম্যাটিং",
+    "Titre de la note": "নোটের শিরোনাম",
     "Gras (Ctrl+B)": "বোল্ড (Ctrl+B)",
     "Italique (Ctrl+I)": "ইটালিক (Ctrl+I)",
     "Souligné (Ctrl+U)": "আন্ডারলাইন (Ctrl+U)",

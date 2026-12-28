@@ -1006,6 +1006,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Envoyer par e-mail": "Send by e-mail", "Fermer (le brouillon est gardé)": "Close (the draft is kept)", "Fermer": "Close",
     "Pour envoyer des e-mails, indique d'abord le serveur d'envoi de ta messagerie (Gmail, Outlook, OVH…).": "To send e-mails, first enter your mailbox's outgoing server (Gmail, Outlook, OVH…).",
     "Configurer l'envoi": "Set up sending", "À": "To", "Cc": "Cc", "Destinataires": "Recipients", "Copie à": "Copy to", "Mise en forme": "Formatting",
+    "Titre de la note": "Note title",
     "Gras (Ctrl+B)": "Bold (Ctrl+B)", "Italique (Ctrl+I)": "Italic (Ctrl+I)", "Souligné (Ctrl+U)": "Underline (Ctrl+U)", "Titre": "Heading", "Liste à puces": "Bulleted list",
     "Liste numérotée": "Numbered list", "Lien": "Link", "Effacer la mise en forme": "Clear formatting", "Contenu de l'e-mail": "E-mail content", "Les deux": "Both",
     "Adresse du lien :": "Link address:", "Ajoute au moins un destinataire.": "Add at least one recipient.", "Envoi…": "Sending…", "Adresse invalide": "Invalid address", "adresse@exemple.fr": "address@example.com",

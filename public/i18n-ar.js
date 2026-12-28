@@ -1056,6 +1056,7 @@ I18N_PACKS.ar = {
     "Destinataires": "المستلمون",
     "Copie à": "نسخة إلى",
     "Mise en forme": "التنسيق",
+    "Titre de la note": "عنوان الملاحظة",
     "Gras (Ctrl+B)": "غامق (Ctrl+B)",
     "Italique (Ctrl+I)": "مائل (Ctrl+I)",
     "Souligné (Ctrl+U)": "تسطير (Ctrl+U)",

@@ -1056,6 +1056,7 @@ I18N_PACKS.zh = {
     "Destinataires": "收件人",
     "Copie à": "抄送给",
     "Mise en forme": "格式",
+    "Titre de la note": "笔记标题",
     "Gras (Ctrl+B)": "粗体（Ctrl+B）",
     "Italique (Ctrl+I)": "斜体（Ctrl+I）",
     "Souligné (Ctrl+U)": "下划线（Ctrl+U）",
