@@ -1437,6 +1437,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
       const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites, docs: reply.documents });
+      if (reply.partial) addMsg("memo", "Fichier long : Nemos a lu le début, la fin et une partie du reste.");   // a long text file is not sent whole
       document.dispatchEvent(new CustomEvent("nemos:reply", { detail: reply }));
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {

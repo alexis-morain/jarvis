@@ -733,45 +733,61 @@ fn cut_passages(out: &mut Vec<Value>, kind: &str, lines: &[(String, Option<f64>)
     }
 }
 
-/// The transcript joined to a question asked in the note, one line per speech. Past `max` characters: its start,
-/// its end and, between them, the passages closest to the question, then others. Passages worth the same are taken
-/// all along the meeting, not from its beginning (#802). -> the text, and whether something was left out.
+/// The transcript joined to a question asked in the note, one line per speech (#802).
 pub fn asked_transcript(lines: &[String], question: &str, max: usize) -> (String, bool) {
-    let len = |s: &str| s.chars().count() + 1;
-    if lines.iter().map(|l| len(l)).sum::<usize>() <= max + 1 {
-        return (lines.join("\n"), false);
+    asked_text(&lines.join("\n"), question, max)
+}
+
+/// A text joined to a question. Past `max` characters: its start, its end and, between them, the passages closest
+/// to the question, then others. Passages worth the same are taken all along the text, not from its beginning.
+/// What is kept is unchanged: the indentation of a program counts. -> the text, and whether something was left out.
+pub fn asked_text(text: &str, question: &str, max: usize) -> (String, bool) {
+    let len = |s: &str| s.chars().count();
+    if len(text) <= max {
+        return (text.to_owned(), false);
     }
-    // a file transcribed in one block is a single line: cut too, or it would be left out whole
-    let lines: Vec<(String, Option<f64>)> = lines
-        .iter()
+    // each line with its end; a text in one block is a single line: cut too, or it would be left out whole
+    let lines: Vec<String> = text
+        .split_inclusive('\n')
         .flat_map(|l| {
             let chars: Vec<char> = l.chars().collect();
+            // even pieces: no crumb left at the end (its line break alone), that would be kept or left out by itself
+            let whole = PASSAGE * 2;
+            let pieces = ((chars.len() + whole / 2) / whole).max(1);
             chars
-                .chunks(PASSAGE * 2)
-                .map(|c| (c.iter().collect(), None))
-                .collect::<Vec<_>>()
+                .chunks(chars.len().div_ceil(pieces))
+                .map(|c| c.iter().collect())
+                .collect::<Vec<String>>()
         })
         .collect();
     // how many of these lines fit in `room`
-    let fit = |it: &mut dyn Iterator<Item = &(String, Option<f64>)>, room: usize| {
+    let fit = |it: &mut dyn Iterator<Item = &String>, room: usize| {
         let mut size = 0;
-        it.take_while(|(l, _)| {
+        it.take_while(|l| {
             size += len(l);
             size <= room
         })
         .count()
     };
+    const HOLE: &str = "\n(…)\n";
     let start = fit(&mut lines.iter(), max / 5);
-    let end = lines.len() - fit(&mut lines[start..].iter().rev(), max / 2);
-    let mut between = Vec::new();
-    cut_passages(
-        &mut between,
-        "transcription",
-        &lines[start..end],
-        usize::MAX,
-    );
+    let end = lines.len() - fit(&mut lines[start..].iter().rev(), max / 2 - len(HOLE));
     let room = max - max / 5 - max / 2;
-    let between: Vec<String> = between.iter().map(|p| string(p.get("text"))).collect();
+    let mut between: Vec<String> = Vec::new();
+    let mut size = 0;
+    for l in &lines[start..end] {
+        let n = len(l);
+        match between.last_mut() {
+            Some(cur) if size + n <= PASSAGE => {
+                cur.push_str(l);
+                size += n;
+            }
+            _ => {
+                between.push(l.clone());
+                size = n;
+            }
+        }
+    }
     let ts = history_search::terms(question);
     let mut df = [0usize; 32];
     let masks: Vec<u32> = between.iter().map(|p| found_in(p, &ts)).collect();
@@ -789,7 +805,7 @@ pub fn asked_transcript(lines: &[String], question: &str, max: usize) -> (String
         let mut spread: Vec<usize> = (0..same.len()).collect();
         spread.sort_by_key(|rank| rank.reverse_bits());
         for i in spread.into_iter().map(|rank| same[rank].1) {
-            let n = len(&between[i]) + 6;
+            let n = len(&between[i]) + len(HOLE);
             if size + n <= room {
                 size += n;
                 kept.push(i);
@@ -797,27 +813,25 @@ pub fn asked_transcript(lines: &[String], question: &str, max: usize) -> (String
         }
     }
     kept.sort_unstable();
-    let join = |l: &[(String, Option<f64>)]| {
-        l.iter()
-            .map(|(l, _)| l.as_str())
-            .collect::<Vec<_>>()
-            .join("\n")
-    };
-    // « (…) » only where something is missing
-    let mut text = join(&lines[..start]);
+    // « (…) » only where something is missing, on its own line
+    let mut out = lines[..start].concat();
     let mut next = 0;
     let mut add = |part: &str, hole: bool| {
-        if !text.is_empty() && !part.is_empty() {
-            text.push_str(if hole { "\n(…)\n" } else { "\n" });
+        if hole {
+            out.push_str(if out.is_empty() || out.ends_with('\n') {
+                &HOLE[1..]
+            } else {
+                HOLE
+            });
         }
-        text.push_str(part);
+        out.push_str(part);
     };
     for i in kept {
         add(&between[i], i != next);
         next = i + 1;
     }
-    add(&join(&lines[end..]), next != between.len());
-    (text, true)
+    add(&lines[end..].concat(), next != between.len());
+    (out, true)
 }
 
 /// One meeting cut into passages: paragraphs of the summary and the notes, lines of the transcript
@@ -1227,6 +1241,37 @@ mod tests {
             asked_transcript(&lines[..3], "x", 80_000),
             (lines[..3].join("\n"), false)
         );
+    }
+
+    #[test]
+    fn what_is_kept_of_a_long_text_is_unchanged() {
+        // a program: its indentation and its empty lines stay
+        let code: String = (0..4000)
+            .map(|i| format!("def f{i}():\n    if x:\n        return {i}\n\n"))
+            .collect();
+        let (text, cut) = asked_text(&code, "Que rend f2000 ?", 60_000);
+        assert!(cut && (55_000..=60_000).contains(&text.chars().count()));
+        assert!(text.contains("def f2000():\n    if x:\n        return 2000\n"));
+        assert!(text.split("(…)\n").all(|part| code.contains(part)));
+        // a single line: nothing is added to it but the marks
+        let line: String = (0..40_000).map(|i| format!("{i},")).collect();
+        let (text, cut) = asked_text(&line, "x", 60_000);
+        assert!(cut && text.chars().count() <= 60_000);
+        assert!(text.split("\n(…)\n").all(|part| line.contains(part)));
+        // whatever the length of the lines, a mark stands for a real gap: not for a line break left alone
+        for (n, br) in [
+            (998, "\n"),
+            (999, "\r\n"),
+            (1000, "\n"),
+            (1003, "\n"),
+            (2000, "\n"),
+        ] {
+            let long = format!("{}{br}", "a".repeat(n)).repeat(200);
+            let (text, _) = asked_text(&long, "x", 60_000);
+            let parts: Vec<&str> = text.split("(…)").collect();
+            assert!(parts.len() < 40, "{n}: {} marks", parts.len() - 1);
+            assert!(parts.iter().all(|p| p.trim().len() > 100), "{n}: empty");
+        }
     }
 
     #[test]

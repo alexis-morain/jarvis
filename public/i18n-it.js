@@ -1436,6 +1436,7 @@ I18N_PACKS.it = {
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "Questa chiave non assomiglia a una chiave API (copiala per intero, senza spazi).",
     "Cette réunion n'a pas encore de notes ni de transcription.": "Questa riunione non ha ancora né note né trascrizione.",
     "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "Riunione lunga: Nemos ha letto l'inizio, la fine e una parte del resto.",
+    "Fichier long : Nemos a lu le début, la fin et une partie du reste.": "File lungo: Nemos ha letto l'inizio, la fine e una parte del resto.",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "Scegli il tuo database di riunioni in Impostazioni > Connettori e strumenti.",
     "Choisis ta base de réunions dans les réglages.": "Scegli il tuo database di riunioni nelle impostazioni.",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "Scegli il tuo database di attività in Impostazioni > Connettori e strumenti.",

@@ -1404,6 +1404,7 @@ I18N_PACKS.ru = {
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "Это не похоже на ключ API (скопируйте его целиком, без пробелов).",
     "Cette réunion n'a pas encore de notes ni de transcription.": "У этой встречи ещё нет ни заметок, ни расшифровки.",
     "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "Долгая встреча: Nemos прочитал начало, конец и часть остального.",
+    "Fichier long : Nemos a lu le début, la fin et une partie du reste.": "Длинный файл: Nemos прочитал начало, конец и часть остального.",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "Выберите базу встреч в Настройки > Коннекторы и инструменты.",
     "Choisis ta base de réunions dans les réglages.": "Выберите базу встреч в настройках.",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "Выберите базу задач в Настройки > Коннекторы и инструменты.",

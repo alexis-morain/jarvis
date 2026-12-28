@@ -885,7 +885,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             );
         }
         let history = history.unwrap_or_default();
-        let att = attachments::prepare(b.get("attachments").unwrap_or(&Value::Null));
+        let att = attachments::prepare(
+            b.get("attachments").unwrap_or(&Value::Null),
+            &attachments::asked(&history),
+        );
         if let Some(e) = att.get("error").and_then(Value::as_str) {
             return json_response(&json!({ "error": e }));
         }
@@ -937,12 +940,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             ..Default::default()
         };
         let prepared = attachments::attach(&history, &att);
-        let r = turns::run(
+        let mut r = turns::run(
             &turn_id,
             dialogue::answer(&paths.data_dir, &prepared, &turn),
         )
         .await;
         if r.get("error").is_none() {
+            if att.get("partial") == Some(&Value::Bool(true)) {
+                r["partial"] = json!(true); // the page says it under the answer
+            }
             Stats::new(&paths.data_dir).add_dialogue();
         }
         return json_response(&r);

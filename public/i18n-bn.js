@@ -1404,6 +1404,7 @@ I18N_PACKS.bn = {
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "এটি API কী বলে মনে হচ্ছে না (পুরোটা কপি করুন, কোনো স্পেস ছাড়া)।",
     "Cette réunion n'a pas encore de notes ni de transcription.": "এই মিটিংয়ে এখনও কোনো নোট বা ট্রান্সক্রিপ্ট নেই।",
     "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "দীর্ঘ মিটিং: Nemos শুরু, শেষ ও বাকি অংশের কিছুটা পড়েছে।",
+    "Fichier long : Nemos a lu le début, la fin et une partie du reste.": "দীর্ঘ ফাইল: Nemos শুরু, শেষ ও বাকি অংশের কিছুটা পড়েছে।",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "সেটিংস > কানেক্টর ও টুল-এ আপনার মিটিং ডেটাবেস বেছে নিন।",
     "Choisis ta base de réunions dans les réglages.": "সেটিংসে আপনার মিটিং ডেটাবেস বেছে নিন।",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "সেটিংস > কানেক্টর ও টুল-এ আপনার কাজের ডেটাবেস বেছে নিন।",
