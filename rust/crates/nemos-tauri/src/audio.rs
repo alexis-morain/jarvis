@@ -218,7 +218,66 @@ fn start_command(
     let Some((cmd, args)) = command_for(track) else {
         return false;
     };
-    let track = track.to_owned();
+    run_command(cmd, args, track.to_owned(), tx, level, error, stop);
+    true
+}
+
+/// How long a stopped recorder gets to hand over the block it was filling. The recording waits
+/// 300 ms before it writes its last chunk (recorder.rs): this has to stay under it.
+#[cfg(not(windows))]
+const LAST_BLOCK: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// Passes on what a recorder writes, and counts the blocks in `passed`. True when the recorder
+/// ended, false when nobody listens.
+#[cfg(not(windows))]
+fn read_samples(
+    mut stdout: std::process::ChildStdout,
+    tx: &Sender<Vec<i16>>,
+    level: &Arc<AtomicU32>,
+    passed: &AtomicU32,
+) -> bool {
+    use std::io::Read;
+    let mut buf = vec![0u8; 8192];
+    let mut odd: Option<u8> = None;
+    loop {
+        match stdout.read(&mut buf) {
+            Ok(0) | Err(_) => return true,
+            Ok(n) => {
+                let mut bytes = buf[..n].to_vec();
+                if let Some(b) = odd.take() {
+                    bytes.insert(0, b);
+                }
+                if bytes.len() % 2 == 1 {
+                    odd = bytes.pop();
+                }
+                let samples: Vec<i16> = bytes
+                    .chunks_exact(2)
+                    .map(|c| i16::from_le_bytes([c[0], c[1]]))
+                    .collect();
+                if samples.is_empty() {
+                    continue;
+                }
+                update_level(level, &samples);
+                if tx.send(samples).is_err() {
+                    return false;
+                }
+                passed.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    }
+}
+
+/// Runs one command-line recorder and reads what it captures, until it is stopped or ends.
+#[cfg(not(windows))]
+fn run_command(
+    cmd: String,
+    args: Vec<String>,
+    track: String,
+    tx: Sender<Vec<i16>>,
+    level: Arc<AtomicU32>,
+    error: Arc<Mutex<String>>,
+    stop: Arc<AtomicBool>,
+) {
     std::thread::spawn(move || {
         use std::io::Read;
         let fail = |said: &str| {
@@ -236,43 +295,36 @@ fn start_command(
             Ok(c) => c,
             Err(_) => return fail(""),
         };
-        let mut stdout = match child.stdout.take() {
+        let stdout = match child.stdout.take() {
             Some(s) => s,
             None => return,
         };
-        let mut buf = vec![0u8; 8192];
-        let mut odd: Option<u8> = None;
-        loop {
+        // The reading waits as long as the recorder says nothing, so it has its own thread: this
+        // one keeps watching for the stop. A silent recorder used to outlive its recording.
+        let heard = level.clone();
+        let passed = Arc::new(AtomicU32::new(0));
+        let count = passed.clone();
+        let reading = std::thread::spawn(move || read_samples(stdout, &tx, &heard, &count));
+        let ended = loop {
             if stop.load(Ordering::Relaxed) {
-                let _ = child.kill();
-                break;
-            }
-            match stdout.read(&mut buf) {
-                Ok(0) => break,
-                Ok(n) => {
-                    let mut bytes = buf[..n].to_vec();
-                    if let Some(b) = odd.take() {
-                        bytes.insert(0, b);
-                    }
-                    if bytes.len() % 2 == 1 {
-                        odd = bytes.pop();
-                    }
-                    let samples: Vec<i16> = bytes
-                        .chunks_exact(2)
-                        .map(|c| i16::from_le_bytes([c[0], c[1]]))
-                        .collect();
-                    if samples.is_empty() {
-                        continue;
-                    }
-                    update_level(&level, &samples);
-                    if tx.send(samples).is_err() {
-                        break;
-                    }
+                // It is stopped between two blocks: the one it is filling is the end of what was
+                // said. It gets a moment to hand it over, a silent recorder gets no more than that.
+                let before = passed.load(Ordering::Relaxed);
+                let until = std::time::Instant::now() + LAST_BLOCK;
+                while passed.load(Ordering::Relaxed) == before
+                    && !reading.is_finished()
+                    && std::time::Instant::now() < until
+                {
+                    std::thread::sleep(std::time::Duration::from_millis(5));
                 }
-                Err(_) => break,
+                break false;
             }
-        }
-        if !stop.load(Ordering::Relaxed) {
+            if reading.is_finished() {
+                break reading.join().unwrap_or(false);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        };
+        if ended && !stop.load(Ordering::Relaxed) {
             level.store(0, Ordering::Relaxed);
             let mut said = String::new();
             if let Some(mut e) = child.stderr.take() {
@@ -280,9 +332,10 @@ fn start_command(
             }
             fail(&said);
         }
+        // stopped, or nobody takes its sound any more: it would fill its pipe and wait there for good
+        let _ = child.kill();
         let _ = child.wait();
     });
-    true
 }
 
 #[cfg(windows)]
@@ -361,5 +414,104 @@ mod tests {
         assert!(error_message("mic", "permission-microphone\n").contains("> Micro"));
         assert!(error_message("sys", "permission-screen: declined\n").contains("de l'écran"));
         assert!(error_message("mic", "Connection refused").contains("utiliser le micro"));
+    }
+
+    #[cfg(not(windows))]
+    /// A recorder that prints its process number, then does what the script says.
+    fn recorder(then: &str) -> (Capture, String) {
+        let (tx, rx) = channel::<Vec<i16>>();
+        let level = Arc::new(AtomicU32::new(0));
+        let error = Arc::new(Mutex::new(String::new()));
+        let stop = Arc::new(AtomicBool::new(false));
+        run_command(
+            "/bin/sh".into(),
+            vec!["-c".into(), format!("printf '%08d' $$; {then}")],
+            "mic".into(),
+            tx,
+            level.clone(),
+            error.clone(),
+            stop.clone(),
+        );
+        let capture = Capture {
+            rx,
+            level,
+            error,
+            stop,
+        };
+        let mut said = Vec::new();
+        for _ in 0..1000 {
+            said.extend(capture.take().into_iter().flat_map(i16::to_le_bytes));
+            if said.len() >= 8 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(said.len() >= 8, "the recorder never said its number");
+        let pid = String::from_utf8_lossy(&said[..8])
+            .trim_start_matches('0')
+            .to_owned();
+        (capture, pid)
+    }
+
+    #[cfg(not(windows))]
+    fn running(pid: &str) -> bool {
+        std::process::Command::new("/bin/kill")
+            .args(["-0", pid])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    }
+
+    #[cfg(not(windows))]
+    fn ends_soon(pid: &str) -> bool {
+        for _ in 0..300 {
+            if !running(pid) {
+                return true;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let _ = std::process::Command::new("/bin/kill")
+            .args(["-9", pid])
+            .status();
+        false
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn stopping_ends_a_recorder_that_says_nothing() {
+        // a microphone that gives nothing writes nothing: the reading waits for sound that never comes
+        let (capture, pid) = recorder("exec sleep 30");
+        assert!(running(&pid));
+        capture.stop();
+        assert!(ends_soon(&pid));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn a_recorder_nobody_listens_to_is_ended() {
+        // stopped while it said nothing, then let go: its sound arrives when nobody takes it any more
+        // it ignores the closed pipe: only being ended stops it
+        let (capture, pid) = recorder("sleep 0.3; trap '' PIPE; while :; do echo aaaaaaa; done");
+        assert!(running(&pid));
+        drop(capture);
+        assert!(ends_soon(&pid));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn a_stopped_recorder_hands_over_the_block_it_was_filling() {
+        // a recorder writes by blocks: stopped between two, the next one is the end of what was said
+        let (capture, pid) = recorder("sleep 0.4; printf abcdefgh; exec sleep 30");
+        std::thread::sleep(std::time::Duration::from_millis(350));
+        capture.stop();
+        // what the recording waits before it writes its last chunk
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let last: Vec<u8> = capture
+            .take()
+            .into_iter()
+            .flat_map(i16::to_le_bytes)
+            .collect();
+        assert_eq!(last, b"abcdefgh");
+        assert!(ends_soon(&pid));
     }
 }
