@@ -1,7 +1,8 @@
 // The transcription on this computer (stt.js `local`): whisper.cpp's whisper-server, downloaded on first use
 // and run on 127.0.0.1 only. Its folder is whisper/ in the data folder: one for the program, one for the models.
+// A model another app already put on this computer is used where it is: never copied, changed or deleted.
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Mutex;
@@ -111,6 +112,50 @@ fn model_path(data_dir: &Path, m: &Model) -> PathBuf {
     root(data_dir).join("models").join(m.file)
 }
 
+/// Where other apps keep whisper.cpp models: OpenWhispr, then the shared cache of the command line tools.
+fn shared_dirs() -> Vec<PathBuf> {
+    // the tests must not depend on what the computer running them holds
+    if cfg!(test) {
+        return Vec::new();
+    }
+    let Some(home) = crate::local_files::home_dir() else {
+        return Vec::new();
+    };
+    ["openwhispr/whisper-models", "whisper"]
+        .iter()
+        .map(|d| home.join(".cache").join(d))
+        .collect()
+}
+
+/// A file whisper.cpp can load starts with "ggml", written as a little-endian number.
+fn is_ggml(path: &Path) -> bool {
+    let mut magic = [0; 4];
+    std::fs::File::open(path).is_ok_and(|mut f| f.read_exact(&mut magic).is_ok())
+        && magic == *b"lmgg"
+}
+
+/// The same model in one of `dirs`, whatever its precision: the full one or a lighter version of it.
+fn find_shared(dirs: &[PathBuf], m: &Model) -> Option<PathBuf> {
+    dirs.iter()
+        .flat_map(|d| {
+            ["", "-q8_0", "-q5_1", "-q5_0"].map(|q| d.join(format!("ggml-{}{q}.bin", m.id)))
+        })
+        .find(|p| is_ggml(p))
+}
+
+/// The file of a model on this computer: Nemos's own first, else the one of another app.
+fn model_file(data_dir: &Path, m: &Model) -> Option<PathBuf> {
+    let own = model_path(data_dir, m);
+    if own.exists() {
+        return Some(own);
+    }
+    find_shared(&shared_dirs(), m)
+}
+
+fn file_mb(path: &Path) -> Option<u64> {
+    std::fs::metadata(path).ok().map(|f| f.len() / 1_000_000)
+}
+
 fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
     let entries: Vec<PathBuf> = std::fs::read_dir(dir)
         .ok()?
@@ -142,13 +187,16 @@ fn server(data_dir: &Path) -> Option<PathBuf> {
 }
 
 /// The model chosen in the settings, or the best of those installed.
-fn chosen(data_dir: &Path) -> Option<&'static Model> {
-    let here: Vec<&Model> = MODELS
+fn chosen(data_dir: &Path) -> Option<(&'static Model, PathBuf)> {
+    let mut here: Vec<(&Model, PathBuf)> = MODELS
         .iter()
-        .filter(|m| model_path(data_dir, m).exists())
+        .filter_map(|m| Some((m, model_file(data_dir, m)?)))
         .collect();
     let want = string(crate::settings::read_settings(data_dir).get("localModel"));
-    here.iter().find(|m| m.id == want).or(here.last()).copied()
+    match here.iter().position(|(m, _)| m.id == want) {
+        Some(i) => Some(here.swap_remove(i)),
+        None => here.pop(),
+    }
 }
 
 fn recommended() -> &'static str {
@@ -176,16 +224,24 @@ pub fn status(data_dir: &Path) -> Value {
     json!({
         "installed": m.is_some() && server(data_dir).is_some(),
         "running": pid() != 0,
-        "model": m.map_or("", |m| m.id),
-        "sizeMb": m.map_or(0, |m| m.size_mb),
+        "model": m.as_ref().map_or("", |(m, _)| m.id),
+        "sizeMb": m.as_ref().map_or(0, |(m, file)| file_mb(file).unwrap_or(m.size_mb)),
         "progress": *PROGRESS.lock().unwrap(),
         "error": *ERROR.lock().unwrap(),
         "supported": build().is_some() || cfg!(target_os = "macos"),
         "recommended": recommended(),
-        "models": MODELS.iter().map(|m| json!({
-            "id": m.id, "name": m.name, "sizeMb": m.size_mb, "minRamGb": m.min_ram_gb,
-            "installed": model_path(data_dir, m).exists(),
-        })).collect::<Vec<_>>(),
+        "models": MODELS.iter().map(|m| {
+            let own = model_path(data_dir, m).exists();
+            let file = model_file(data_dir, m);
+            // the file of another app may be a heavier version of the same model
+            let shared = file.as_deref().filter(|_| !own);
+            json!({
+                "id": m.id, "name": m.name, "minRamGb": m.min_ram_gb,
+                "sizeMb": shared.and_then(file_mb).unwrap_or(m.size_mb),
+                "installed": file.is_some(),
+                "shared": shared.is_some(),
+            })
+        }).collect::<Vec<_>>(),
     })
 }
 
@@ -314,8 +370,8 @@ pub fn install(data_dir: &Path, model: &str) -> Value {
     tokio::spawn(async move {
         let done = async {
             install_program(&data_dir, m.id).await?;
-            let dest = model_path(&data_dir, m);
-            if !dest.exists() {
+            if model_file(&data_dir, m).is_none() {
+                let dest = model_path(&data_dir, m);
                 let url = format!("{MODELS_URL}{}", m.file);
                 download(&url, &dest, Some(m.sha256), |got, total| {
                     report("model", m.id, got, total)
@@ -375,7 +431,7 @@ fn base_url(port: u16) -> String {
 fn already(data_dir: &Path) -> Option<String> {
     let mut g = RUNNING.lock().unwrap();
     let r = g.as_mut()?;
-    let same = chosen(data_dir).is_some_and(|m| m.id == r.model);
+    let same = chosen(data_dir).is_some_and(|(m, _)| m.id == r.model);
     if !same || !matches!(r.child.try_wait(), Ok(None)) {
         let _ = r.child.start_kill();
         *g = None;
@@ -392,7 +448,7 @@ pub async fn ensure_running(data_dir: &Path) -> Result<String, &'static str> {
     if let Some(url) = already(data_dir) {
         return Ok(url);
     }
-    let (Some(m), Some(exe)) = (chosen(data_dir), server(data_dir)) else {
+    let (Some((m, file)), Some(exe)) = (chosen(data_dir), server(data_dir)) else {
         return Err("localMissing");
     };
     let port = std::net::TcpListener::bind(("127.0.0.1", 0))
@@ -402,7 +458,7 @@ pub async fn ensure_running(data_dir: &Path) -> Result<String, &'static str> {
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
     let mut child = quiet(&exe)
         .arg("-m")
-        .arg(model_path(data_dir, m))
+        .arg(file)
         .args(["--host", "127.0.0.1", "--port", &port.to_string()])
         .args(["--inference-path", "/v1/audio/transcriptions"])
         .args(["-t", &threads.saturating_sub(1).clamp(1, 8).to_string()])
@@ -473,6 +529,32 @@ mod tests {
         assert_eq!(status(&d)["model"], "base");
         std::fs::write(model_path(&d, &MODELS[1]), "x").unwrap();
         assert_eq!(status(&d)["model"], "small");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn finds_the_models_of_other_apps() {
+        let d = std::env::temp_dir().join(format!("nemos-shared-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let dirs = [d.join("first"), d.join("second")];
+        for x in &dirs {
+            std::fs::create_dir_all(x).unwrap();
+        }
+        let [base, small, turbo] = &MODELS;
+        assert_eq!(find_shared(&dirs, turbo), None);
+        // the full model, not only the lighter version Nemos downloads
+        let full = dirs[1].join("ggml-large-v3-turbo.bin");
+        std::fs::write(&full, b"lmgg and the rest").unwrap();
+        assert_eq!(find_shared(&dirs, turbo), Some(full));
+        let light = dirs[0].join("ggml-large-v3-turbo-q5_0.bin");
+        std::fs::write(&light, b"lmgg").unwrap();
+        assert_eq!(find_shared(&dirs, turbo), Some(light));
+        // English only, or not a model: left alone
+        std::fs::write(dirs[0].join("ggml-small.en.bin"), b"lmgg").unwrap();
+        std::fs::write(dirs[0].join("ggml-small.bin"), b"<html>").unwrap();
+        std::fs::write(dirs[0].join("ggml-base.bin"), b"").unwrap();
+        assert_eq!(find_shared(&dirs, small), None);
+        assert_eq!(find_shared(&dirs, base), None);
         let _ = std::fs::remove_dir_all(&d);
     }
 

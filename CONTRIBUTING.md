@@ -137,7 +137,7 @@ The installed app keeps everything in `%APPDATA%\Nemos` (Windows), `~/Library/Ap
 | `frise-issues.json` | The issues timeline of each repository: card positions and the blockers added by hand (issue numbers only) |
 
 These names are in French because existing installs rely on them.
-The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.
+The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder. It also uses, in place, the same models already downloaded by OpenWhispr (`~/.cache/openwhispr/whisper-models`) or kept in `~/.cache/whisper`; Nemos never deletes those.
 
 ### Model lists
 

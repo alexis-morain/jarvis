@@ -484,7 +484,10 @@
       const ol = el("ol", { className: "ai-rows" });
       list.forEach((e, i) => ol.append(renderRow(use, e, i)));
       if (list.length) wrap.append(ol);
-      const left = ai.compatible[use].filter((c) => !c.paid && !list.some((e) => sameEntry(e, c)));
+      const unused = ai.compatible[use].filter((c) => !c.paid && !list.some((e) => sameEntry(e, c)));
+      const here = welcome && use === "transcription" ? unused.find((c) => c.provider === "local") : null;
+      if (here) wrap.append(foundCard(use, list, here));
+      const left = unused.filter((c) => c !== here);
       const links = el("div", { className: "ai-links" });
       if (list.length) links.append(el("p", { className: "ai-help", textContent: "Si le premier modèle est en panne ou a atteint sa limite, Nemos passe tout seul au suivant." }));
       if (left.length) {
@@ -808,6 +811,16 @@
     }
 
     // ---------- whisper.cpp on this PC ----------
+    // The guide says that a model is already on this computer; it joins the list, as the last resort, on a click only
+    function foundCard(use, list, item) {
+      const m = (ai.local.models || []).find((x) => x.id === ai.local.model) || {};
+      const add = el("button", { type: "button", className: "pill-btn primary", textContent: "Ajouter", dataset: { focus: "found-" + use } });
+      add.addEventListener("click", () => saveChain(use, [...list, item]));
+      return el("div", { className: "ai-cards" }, el("div", { className: "ai-card" }, logo("local"),
+        el("div", { className: "ai-card-text" }, el("strong", { textContent: "Ce PC (whisper.cpp)" }),
+          m.name ? el("span", { className: "ai-card-state muted" }, el("span", { textContent: m.name }), " · ", el("span", { textContent: gb(m.sizeMb) })) : null,
+          el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC" })), add));
+    }
     let localSt = null, machine = null, localTimer = 0, wantModel = "";
     const gb = (mb) => (mb >= 1000 ? (Math.round(mb / 100) / 10).toLocaleString(LOCALE) + " Go" : Math.round(mb) + " Mo");
     const pct = (p) => (typeof p === "number" ? p : p && typeof p === "object" ? (p.percent ?? (p.total ? (p.done / p.total) * 100 : 0)) : 0);

@@ -45,8 +45,9 @@
     const cards = el("div", "ai-cards");
     for (const m of w.models) {
       const busy = w.progress && w.progress.model === m.id;
-      const c = row(m.name, subOf(size(m.sizeMb), m.installed ? "Installé" : m.id === w.recommended ? "Conseillé pour ton ordinateur" : ""),
-        m.installed ? button("Supprimer", "link-btn", () => { if (confirm(T("Supprimer ce modèle de ton ordinateur ?"))) act("remove", { name: m.id, engine: "whisper" }); }, m.name)
+      const c = row(m.name, subOf(size(m.sizeMb), m.shared ? "Reconnu sur ce PC" : m.installed ? "Installé" : m.id === w.recommended ? "Conseillé pour ton ordinateur" : ""),
+        // the file of another app: not ours to delete
+        m.shared ? null : m.installed ? button("Supprimer", "link-btn", () => { if (confirm(T("Supprimer ce modèle de ton ordinateur ?"))) act("remove", { name: m.id, engine: "whisper" }); }, m.name)
           : busy ? null : button("Télécharger", "pill-btn", async () => {
             say("");
             const r = await api("POST", "/api/local-engine/install", { model: m.id });
@@ -120,7 +121,7 @@
     if (!st) return;
     // typing a name goes on while the progress bars move
     const focused = box.contains(document.activeElement) && document.activeElement.tagName === "INPUT" ? document.activeElement.selectionStart : -1;
-    const used = [...st.whisper.models.filter((m) => m.installed), ...st.ollama.models].reduce((n, m) => n + m.sizeMb, 0);
+    const used = [...st.whisper.models.filter((m) => m.installed && !m.shared), ...st.ollama.models].reduce((n, m) => n + m.sizeMb, 0);
     const facts = el("p", "muted small");
     facts.append(el("span", "", "Mémoire :"), " ", own("b", "", T(st.ramGb + " Go")), " · ", el("span", "", "Espace libre :"), " ", own("b", "", st.freeDiskGb == null ? "?" : T(st.freeDiskGb + " Go")), " · ", el("span", "", "Utilisé par les modèles :"), " ", own("b", "", gb(used)));
     const sec = el("section", "ai-step");
