@@ -4,8 +4,8 @@
 (() => {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
   const ALL_TIPS = [
-    { id: "import-chats", text: "Tu viens de ChatGPT ou de Claude ? Dans l'Historique, importe tes conversations depuis le ZIP de ton export, sans rien envoyer." },
-    { id: "temporary-chat", text: "Le bouton curseurs sous la barre de texte ouvre une conversation temporaire : elle n'est pas enregistrée et Nemos n'en retient rien." },
+    { id: "import-chats", text: "Tu viens de ChatGPT ou de Claude ? Dans l'Historique, en bas de la barre de gauche, importe tes conversations depuis le ZIP de ton export, sans rien envoyer." },
+    { id: "temporary-chat", text: "Le bouton curseurs de la barre de texte propose une conversation temporaire : elle n'est pas enregistrée et Nemos n'en retient rien." },
     { id: "slash-skills", text: "Tape « / » dans le Dialogue pour choisir une de tes skills, puis ajoute ta demande." },
     { id: "import-assistants", text: "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs." },
     { id: "skills-inspiration", text: "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer." },

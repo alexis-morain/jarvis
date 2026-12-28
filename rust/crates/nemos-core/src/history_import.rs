@@ -231,10 +231,16 @@ fn from_claude(c: &Value) -> Option<Conversation> {
         path.reverse();
         // every branch starts under the same root: one that hangs from anything else lost the messages above it,
         // and all that was written before it is kept
-        let start = path[0];
-        if parent_of(start) != parent_of(&all[0]) {
-            let before = all.iter().take_while(|m| !std::ptr::eq(*m, start));
-            path = before.chain(path.iter().copied()).collect();
+        if let Some(&start) = path.first() {
+            if parent_of(start) != parent_of(&all[0]) {
+                let mut whole: Vec<&Value> = all
+                    .iter()
+                    .take_while(|m| !std::ptr::eq(*m, start))
+                    .filter(|m| !seen.contains(&id_of(m)))
+                    .collect();
+                whole.append(&mut path);
+                path = whole;
+            }
         }
         list = path;
     }
@@ -737,6 +743,17 @@ mod tests {
         assert_eq!(m.len(), 4);
         assert!(m[0]["text"].as_str().unwrap().starts_with("Première"));
         assert_eq!(m[3]["text"], "Bonne réponse");
+    }
+
+    #[test]
+    fn an_empty_conversation_does_not_stop_the_import() {
+        let d = tempfile::tempdir().unwrap();
+        let mut empty = claude();
+        empty["uuid"] = json!("u-0");
+        empty["chat_messages"] = json!([]);
+        let r = import_json(d.path(), json!([empty, claude()]));
+        assert_eq!((&r["added"], &r["empty"]), (&json!(1), &json!(1)));
+        assert_eq!(r["whole"], true);
     }
 
     #[test]

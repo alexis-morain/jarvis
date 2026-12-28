@@ -219,7 +219,10 @@
     if (app) $("lp-tab-sessions").replaceChildren(appIcon(app, 16), el("span", "", APPS[app].label));
     for (const t of ["agents", "sessions"]) $("lp-tab-" + t).setAttribute("aria-pressed", String(now === t));
     $("lp-search-box").hidden = now !== "sessions" || ((all[app] || []).length < 6 && !query);
-    $("lp-tags").hidden = now !== "sessions" || app !== "dialog" || !(all.dialog || []).length;
+    // no conversation yet: the same button leads to the import of those of ChatGPT and Claude
+    $("lp-tags").hidden = now !== "sessions" || app !== "dialog" || !all.dialog;
+    const label = (all.dialog || []).length ? "Chercher dans le texte, trier par tag" : "Importer de ChatGPT ou de Claude";
+    if ($("lp-tags").dataset.label !== label) { $("lp-tags").dataset.label = label; $("lp-tags").textContent = T(label); }
     const top = body.scrollTop;
     body.replaceChildren();
     if (now === "agents") renderAgents(); else renderSessions();

@@ -375,12 +375,16 @@ function startEdit(q) {
 }
 function stopEdit() { editing = null; $("edit-hint").hidden = true; }
 // Another conversation opens: the question being edited stays behind, as with "Ne pas modifier".
-function leaveEdit() { if (editing) { clearDraft(); stopEdit(); } }
+// What was typed in a temporary conversation stays behind too: the text kept before it comes back.
+function leaveEdit(stay) {
+  if (editing) { clearDraft(); stopEdit(); }
+  if (session.temp && !stay) { try { $("text-input").value = localStorage.getItem(DRAFT) || ""; } catch (_) { $("text-input").value = ""; } }
+}
 
 // ---- the text being typed survives a reload (#519) ----
 const DRAFT = "nemos.draft";
-// (a temporary conversation leaves nothing behind, not even that)
-function saveDraft() { try { const v = $("text-input").value; if (v.trim() && !session.temp) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); } catch (_) {} }
+// (not in a temporary conversation: what is typed there is never written, what was kept before stays until it is sent)
+function saveDraft() { try { const v = $("text-input").value; if (!v.trim()) localStorage.removeItem(DRAFT); else if (!session.temp) localStorage.setItem(DRAFT, v); } catch (_) {} }
 function setDraft(text) { const box = $("text-input"); if (!box.value.trim()) { box.value = text; saveDraft(); } }
 function clearDraft() { $("text-input").value = ""; saveDraft(); }
 
@@ -1333,7 +1337,6 @@ async function newSession({ announce = true, temp = false } = {}) {
   // the session that ends gets its review, if turned on (learning-ui.js, #221)
   if (session.messages.length && !session.temp && window.reviewSession) window.reviewSession(session.id);
   session = { id: newId(), messages: [], temp };
-  saveDraft();
   if (!temp) localStorage.setItem("nemos.currentId", session.id);   // the page opens again on the last conversation kept
   renderSession();
   if (!temp) addMsg("system", "— Nouvelle session —");
@@ -1727,6 +1730,7 @@ $("temp-start").addEventListener("click", () => { $("composer-tune").click(); st
 $("temp-keep").addEventListener("click", () => {
   session.temp = false;
   $("temp-hint").hidden = true;
+  saveDraft();
   if (session.messages.length) persist();
 });
 
@@ -1772,7 +1776,7 @@ function startDialog(agent, temp = false) {
 function branchDialog(messages, from) {
   if (busy || !messages.length) return;
   const temp = !!session.temp && session.messages.includes(from);
-  leaveEdit();
+  leaveEdit(temp);
   writeNow();
   session = { id: newId(), messages, temp };
   persist();
