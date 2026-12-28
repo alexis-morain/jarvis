@@ -733,6 +733,93 @@ fn cut_passages(out: &mut Vec<Value>, kind: &str, lines: &[(String, Option<f64>)
     }
 }
 
+/// The transcript joined to a question asked in the note, one line per speech. Past `max` characters: its start,
+/// its end and, between them, the passages closest to the question, then others. Passages worth the same are taken
+/// all along the meeting, not from its beginning (#802). -> the text, and whether something was left out.
+pub fn asked_transcript(lines: &[String], question: &str, max: usize) -> (String, bool) {
+    let len = |s: &str| s.chars().count() + 1;
+    if lines.iter().map(|l| len(l)).sum::<usize>() <= max + 1 {
+        return (lines.join("\n"), false);
+    }
+    // a file transcribed in one block is a single line: cut too, or it would be left out whole
+    let lines: Vec<(String, Option<f64>)> = lines
+        .iter()
+        .flat_map(|l| {
+            let chars: Vec<char> = l.chars().collect();
+            chars
+                .chunks(PASSAGE * 2)
+                .map(|c| (c.iter().collect(), None))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    // how many of these lines fit in `room`
+    let fit = |it: &mut dyn Iterator<Item = &(String, Option<f64>)>, room: usize| {
+        let mut size = 0;
+        it.take_while(|(l, _)| {
+            size += len(l);
+            size <= room
+        })
+        .count()
+    };
+    let start = fit(&mut lines.iter(), max / 5);
+    let end = lines.len() - fit(&mut lines[start..].iter().rev(), max / 2);
+    let mut between = Vec::new();
+    cut_passages(
+        &mut between,
+        "transcription",
+        &lines[start..end],
+        usize::MAX,
+    );
+    let room = max - max / 5 - max / 2;
+    let between: Vec<String> = between.iter().map(|p| string(p.get("text"))).collect();
+    let ts = history_search::terms(question);
+    let mut df = [0usize; 32];
+    let masks: Vec<u32> = between.iter().map(|p| found_in(p, &ts)).collect();
+    masks.iter().for_each(|m| count(*m, &mut df));
+    let mut order: Vec<(f64, usize)> = masks
+        .iter()
+        .enumerate()
+        .map(|(i, m)| (weight(*m, &df, between.len()), i))
+        .collect();
+    order.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    let mut kept: Vec<usize> = Vec::new();
+    let mut size = 0;
+    for same in order.chunk_by(|a, b| a.0 == b.0) {
+        // the first, the middle one, the quarters, the eighths…: any beginning of this order covers them all
+        let mut spread: Vec<usize> = (0..same.len()).collect();
+        spread.sort_by_key(|rank| rank.reverse_bits());
+        for i in spread.into_iter().map(|rank| same[rank].1) {
+            let n = len(&between[i]) + 6;
+            if size + n <= room {
+                size += n;
+                kept.push(i);
+            }
+        }
+    }
+    kept.sort_unstable();
+    let join = |l: &[(String, Option<f64>)]| {
+        l.iter()
+            .map(|(l, _)| l.as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    // « (…) » only where something is missing
+    let mut text = join(&lines[..start]);
+    let mut next = 0;
+    let mut add = |part: &str, hole: bool| {
+        if !text.is_empty() && !part.is_empty() {
+            text.push_str(if hole { "\n(…)\n" } else { "\n" });
+        }
+        text.push_str(part);
+    };
+    for i in kept {
+        add(&between[i], i != next);
+        next = i + 1;
+    }
+    add(&join(&lines[end..]), next != between.len());
+    (text, true)
+}
+
 /// One meeting cut into passages: paragraphs of the summary and the notes, lines of the transcript
 /// (those alone have a time, `t`).
 pub fn passages(full: &Value) -> Vec<Value> {
@@ -1091,6 +1178,55 @@ mod tests {
         );
         assert_eq!(detect("point budget", &list)["reason"], "titre");
         assert_eq!(detect("et Alex Martin ?", &list)["reason"], "participant");
+    }
+
+    #[test]
+    fn a_question_about_a_long_meeting_reads_its_start_and_what_it_is_about() {
+        let lines: Vec<String> = (0..6000)
+            .map(|i| match i {
+                3 => "[09:00] Moi : on ouvre avec le tour de table".to_owned(),
+                1500 => "[10:00] Zoé : le devis du carrelage est à 4 200 euros".to_owned(),
+                5998 => "[13:00] Moi : on se revoit jeudi".to_owned(),
+                _ => format!("[11:00] Autre : phrase ordinaire numéro {i}"),
+            })
+            .collect();
+        let (text, cut) = asked_transcript(&lines, "Combien coûte le carrelage ?", 80_000);
+        assert!(cut);
+        assert!(text.chars().count() <= 80_000);
+        let at = |s: &str| text.find(s).unwrap_or_else(|| panic!("missing: {s}"));
+        assert!(at("tour de table") < at("4 200 euros") && at("4 200 euros") < at("jeudi"));
+        // no word to look for, a word said everywhere, someone who speaks half the time: all along the meeting, in order
+        let talk: Vec<String> = (0..6000)
+            .map(|i| format!("[11:00] {} : phrase numéro {i}.", ["Zoé", "Marc"][i % 2]))
+            .collect();
+        for question in ["Et ?", "Quelle phrase ?", "Qu'a dit Zoé ?"] {
+            let (text, cut) = asked_transcript(&talk, question, 80_000);
+            assert!(cut && (75_000..=80_000).contains(&text.chars().count()));
+            let seen: Vec<usize> = text
+                .lines()
+                .filter(|l| *l != "(…)")
+                .map(|l| talk.iter().position(|t| t == l).unwrap())
+                .collect();
+            assert!(seen.windows(2).all(|w| w[0] < w[1]), "out of order");
+            let holes: Vec<usize> = seen
+                .windows(2)
+                .map(|w| w[1] - w[0])
+                .filter(|n| *n > 1)
+                .collect();
+            assert!(
+                holes.iter().all(|n| *n < 400),
+                "a large hole: {question} {holes:?}"
+            );
+            assert_eq!(text.matches("(…)").count(), holes.len());
+        }
+        // one block without speeches
+        let (text, cut) = asked_transcript(&["mot ".repeat(50_000)], "mot", 80_000);
+        assert!(cut && (60_000..=80_000).contains(&text.chars().count()));
+        // short enough: sent whole, as it is
+        assert_eq!(
+            asked_transcript(&lines[..3], "x", 80_000),
+            (lines[..3].join("\n"), false)
+        );
     }
 
     #[test]

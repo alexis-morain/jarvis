@@ -4349,6 +4349,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     .collect()
             })
             .unwrap_or_default();
+        let mut partial = false;
         let mut ctx = format!("[Contexte : je suis dans ma note de réunion « {title} »");
         if let Some(start) = m
             .get("eventStart")
@@ -4388,17 +4389,24 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     )
                 })
                 .collect();
-            let joined = lines.join("\n");
-            let tail: String = joined
-                .chars()
+            // the last questions: "et ensuite ?" alone says nothing of its subject
+            let asked: Vec<String> = history
+                .iter()
                 .rev()
-                .take(80000)
-                .collect::<Vec<_>>()
-                .into_iter()
-                .rev()
+                .filter(|x| x.get("role").and_then(Value::as_str) != Some("assistant"))
+                .take(2)
+                .map(|x| string(x.get("text")))
                 .collect();
+            let (text, cut) =
+                nemos_core::meeting_context::asked_transcript(&lines, &asked.join(" "), 80000);
+            partial = cut;
+            let note = if cut {
+                ". Elle est trop longue pour être jointe en entier : tu as son début, sa fin et des passages entre les deux, « (…) » marque ce qui manque. Si la réponse peut se trouver dans ce qui manque, dis-le"
+            } else {
+                ""
+            };
             ctx += &format!(
-                "\nEt la transcription de la réunion (« Moi » = moi) :\n\"\"\"\n{tail}\n\"\"\""
+                "\nEt la transcription de la réunion (« Moi » = moi){note} :\n\"\"\"\n{text}\n\"\"\""
             );
         }
         ctx += "]\n\n";
@@ -4428,7 +4436,11 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             learn_from: format!("réunion « {title} »"),
             ..Default::default()
         };
-        return json_response(&dialogue::answer(&paths.data_dir, &h, &turn).await);
+        let mut out = dialogue::answer(&paths.data_dir, &h, &turn).await;
+        if partial && out.get("error").is_none() {
+            out["partial"] = json!(true); // the page says it under the answer
+        }
+        return json_response(&out);
     }
     if method == Method::POST && path == "/api/meeting/new" {
         let b = read_body(body, MAX_BODY)

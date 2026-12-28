@@ -1403,6 +1403,7 @@ I18N_PACKS.hi = {
     "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_).": "यह Notion कुंजी जैसी नहीं लगती (यह ntn_ या secret_ से शुरू होती है)।",
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "यह API कुंजी जैसी नहीं लगती (पूरी कॉपी करें, बिना स्पेस के)।",
     "Cette réunion n'a pas encore de notes ni de transcription.": "इस मीटिंग में अभी कोई नोट या ट्रांसक्रिप्ट नहीं है।",
+    "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "लंबी मीटिंग: Nemos ने शुरुआत, अंत और बाकी का कुछ हिस्सा पढ़ा है।",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "सेटिंग्स > कनेक्टर और टूल में अपना मीटिंग डेटाबेस चुनें।",
     "Choisis ta base de réunions dans les réglages.": "सेटिंग्स में अपना मीटिंग डेटाबेस चुनें।",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "सेटिंग्स > कनेक्टर और टूल में अपना कार्य डेटाबेस चुनें।",

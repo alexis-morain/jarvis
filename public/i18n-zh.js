@@ -1403,6 +1403,7 @@ I18N_PACKS.zh = {
     "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_).": "这看起来不像 Notion 密钥（应以 ntn_ 或 secret_ 开头）。",
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "这看起来不像 API 密钥（请完整复制，不要有空格）。",
     "Cette réunion n'a pas encore de notes ni de transcription.": "此会议还没有笔记或转录。",
+    "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "会议较长：Nemos 阅读了开头、结尾和其余的一部分。",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "请在 设置 > 连接器与工具 中选择你的会议数据库。",
     "Choisis ta base de réunions dans les réglages.": "请在设置中选择你的会议数据库。",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "请在 设置 > 连接器与工具 中选择你的任务数据库。",

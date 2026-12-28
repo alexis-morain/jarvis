@@ -1403,6 +1403,7 @@ I18N_PACKS.es = {
     "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_).": "Esto no parece una clave de Notion (empieza por ntn_ o secret_).",
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "Esto no parece una clave API (cópiala entera, sin espacios).",
     "Cette réunion n'a pas encore de notes ni de transcription.": "Esta reunión aún no tiene notas ni transcripción.",
+    "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "Reunión larga: Nemos ha leído el principio, el final y una parte del resto.",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "Elige tu base de datos de reuniones en Ajustes > Conectores y herramientas.",
     "Choisis ta base de réunions dans les réglages.": "Elige tu base de datos de reuniones en los ajustes.",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "Elige tu base de datos de tareas en Ajustes > Conectores y herramientas.",

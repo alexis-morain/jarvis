@@ -1222,6 +1222,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_).": "This doesn't look like a Notion key (it starts with ntn_ or secret_).",
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "This doesn't look like an API key (copy all of it, with no spaces).",
     "Cette réunion n'a pas encore de notes ni de transcription.": "This meeting has no notes or transcript yet.",
+    "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "Long meeting: Nemos read the start, the end and part of the rest.",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "Choose your meetings database in Settings > Connectors & tools.", "Choisis ta base de réunions dans les réglages.": "Choose your meetings database in the settings.",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "Choose your tasks database in Settings > Connectors & tools.", "Choisis une durée entre 5 minutes et 4 heures.": "Choose a duration between 5 minutes and 4 hours.",
     "Choix invalide.": "Invalid choice.", "Colle l'adresse complète, elle commence par https://": "Paste the full address, it starts with https://",

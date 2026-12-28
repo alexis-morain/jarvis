@@ -1403,6 +1403,7 @@ I18N_PACKS.ja = {
     "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_).": "Notion キーではないようです（先頭は ntn_ または secret_ です）。",
     "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace).": "API キーではないようです（空白を入れずに全体をコピーしてください）。",
     "Cette réunion n'a pas encore de notes ni de transcription.": "この会議にはまだノートも文字起こしもありません。",
+    "Réunion longue : Nemos a lu le début, la fin et une partie du reste.": "長い会議のため、Nemos は冒頭と終わり、それ以外の一部を読みました。",
     "Choisis ta base de réunions dans Réglages > Connecteurs et outils.": "設定 > コネクターとツール で会議データベースを選んでください。",
     "Choisis ta base de réunions dans les réglages.": "設定で会議データベースを選んでください。",
     "Choisis ta base de tâches dans Réglages > Connecteurs et outils.": "設定 > コネクターとツール でタスクデータベースを選んでください。",
