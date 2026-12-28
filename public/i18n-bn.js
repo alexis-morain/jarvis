@@ -1631,6 +1631,7 @@ I18N_PACKS.bn = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "সার্ভারে ডিক্টেশনের জন্য কোনো AI বেছে নেওয়া হয়নি: সেটিংসে একটি যোগ করো।",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "ডিক্টেশন উত্তর দিতে খুব বেশি সময় নিয়েছে। একটু পরে আবার চেষ্টা করো।",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "তোমার সব AI এখন বিরতিতে (সীমা শেষ বা সেবা ব্যস্ত)। একটু পরে চেষ্টা করো, অথবা সেটিংস (কৃত্রিম বুদ্ধিমত্তা)-এ একটি AI যোগ করো।",
+    "Ton IA ne répond pas : son service est en panne ou la connexion est coupée. Réessaie dans quelques minutes, ou ajoute une autre IA dans les réglages.": "তোমার AI সাড়া দিচ্ছে না: এর সেবা বন্ধ আছে বা সংযোগ বিচ্ছিন্ন। কয়েক মিনিট পরে আবার চেষ্টা করো, অথবা সেটিংসে আরেকটি AI যোগ করো।",
     "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "মডেল সীমার বাইরে। আপনার কোটা বাড়ান বা নতুন মডেল যোগ করুন।",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "কথোপকথনের জন্য কোনো AI বেছে নেওয়া হয়নি: সেটিংস (কৃত্রিম বুদ্ধিমত্তা)-এ একটি যোগ করো।",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google এই কী প্রত্যাখ্যান করছে। দেখো এটি Google AI Studio থেকে এসেছে কি না।",

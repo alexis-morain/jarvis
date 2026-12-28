@@ -36,6 +36,8 @@ pub const CHAIN_BUDGET_MS: u64 = 85_000;
 pub const NO_CHAT_MODEL: &str = "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).";
 pub const OUT_OF_LIMITS: &str =
     "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.";
+/// Every model is down or out of reach: their quotas have nothing to do with it (#798).
+pub const SERVICE_DOWN: &str = "Ton IA ne répond pas : son service est en panne ou la connexion est coupée. Réessaie dans quelques minutes, ou ajoute une autre IA dans les réglages.";
 const TOO_LONG: &str = "Question trop longue pour tes modèles : raccourcis-la, commence une nouvelle conversation ou ajoute un modèle qui accepte plus de texte.";
 // LM Studio, llama.cpp… only their own settings can give the model more room (#515)
 const TOO_LONG_LOCAL: &str = "Question trop longue pour le modèle de ton ordinateur : augmente sa taille de contexte dans le logiciel qui le fait tourner (LM Studio, llama.cpp, Jan…), puis recharge-le.";
@@ -533,6 +535,13 @@ async fn run_chain(
     let (mut first, mut first_missing): (Option<Value>, Option<Value>) = (None, None);
     // limited: every model was out of its limits, tried or paused
     let (mut limited, mut long, mut long_local) = (true, false, true);
+    // down: none of them answered at all, now or when it was paused. A subscription is never counted as down:
+    // Claude Code and Codex report a limit reached or a missing login the same way as a failure
+    let mut down = true;
+    let subscription = |item: &Value| {
+        let id = string(item.get("provider"));
+        chat::CLI_NAMED.iter().any(|(cli, _)| *cli == id)
+    };
     let states = crate::chain::states_for(data_dir);
     for item in list {
         if now_ms() > deadline - 4000 {
@@ -540,8 +549,10 @@ async fn run_chain(
         }
         let key_print =
             crate::chain::fingerprint(&crate::chain::key_for("chat", item, keys, settings));
-        let state = string(states.get(item, &key_print).get("state"));
+        let known = states.get(item, &key_print);
+        let state = string(known.get("state"));
         if state != "ok" {
+            down = down && string(known.get("reason")) == "overload" && !subscription(item);
             // blocked: a refused key or an unknown model; paused: a limit, waited for
             limited = limited && state == "paused";
             continue;
@@ -572,6 +583,7 @@ async fn run_chain(
                 && r.get("tooLong") != Some(&json!(true));
         }
         limited = limited && crate::chain::limits_only(kind);
+        down = down && kind == "overload" && !subscription(item);
         let slot = if kind == "missing" {
             &mut first_missing
         } else {
@@ -586,6 +598,13 @@ async fn run_chain(
         return json!({ "error": if long_local { TOO_LONG_LOCAL } else { TOO_LONG } });
     }
     match first.or(first_missing) {
+        _ if down => {
+            crate::wake_log::wake_log(
+                data_dir,
+                "IA : aucun modèle de la liste n'a répondu (service en panne ou injoignable)",
+            );
+            json!({ "error": SERVICE_DOWN })
+        }
         Some(_) if limited => {
             crate::wake_log::wake_log(
                 data_dir,
@@ -2107,6 +2126,79 @@ mod tests {
         );
         let code = "if [[ -f a.txt ]]; then echo [1]; fi";
         assert_eq!(without_tags(code), code);
+    }
+
+    #[tokio::test]
+    async fn an_outage_is_not_a_quota() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        // a compatible service that always answers with the same code
+        async fn service(code: u16) -> Value {
+            let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let port = l.local_addr().unwrap().port();
+            tokio::spawn(async move {
+                while let Ok((mut s, _)) = l.accept().await {
+                    let mut b = vec![0u8; 65536];
+                    let _ = s.read(&mut b).await;
+                    let _ = s
+                        .write_all(
+                            format!("HTTP/1.1 {code} X\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}")
+                                .as_bytes(),
+                        )
+                        .await;
+                }
+            });
+            json!({ "provider": "custom", "baseUrl": format!("http://127.0.0.1:{port}/v1"), "model": format!("m{code}") })
+        }
+        async fn ask(d: &Path, list: &[Value]) -> Value {
+            let history = [json!({ "role": "user", "text": "Bonjour" })];
+            let (settings, keys, opts) = (
+                json!({}),
+                HashMap::new(),
+                chat::ChatOpts {
+                    strict: true,
+                    ..Default::default()
+                },
+            );
+            run_chain(
+                d,
+                &settings,
+                &keys,
+                list,
+                &json!("x"),
+                &history,
+                &opts,
+                20_000,
+            )
+            .await
+        }
+        let d = tempfile::tempdir().unwrap();
+        let (broken, full) = (service(500).await, service(429).await);
+        let one = std::slice::from_ref(&broken);
+        assert_eq!(ask(d.path(), one).await["error"], SERVICE_DOWN);
+        // asked again at once: the model is paused, for the same reason
+        assert_eq!(ask(d.path(), one).await["error"], SERVICE_DOWN);
+        // one of them did reach its limit: that is what the user can change
+        let d = tempfile::tempdir().unwrap();
+        for _ in 0..2 {
+            let r = ask(d.path(), &[broken.clone(), full.clone()]).await;
+            assert_eq!(r["error"], OUT_OF_LIMITS);
+            assert_eq!(r["errorCode"], "outOfLimits");
+        }
+        // a subscription out of its limits, paused like an outage: still a limit
+        let d = tempfile::tempdir().unwrap();
+        let sub = json!({ "provider": "openai-sub", "model": "" });
+        let print = crate::chain::fingerprint(&crate::chain::key_for(
+            "chat",
+            &sub,
+            &HashMap::new(),
+            &json!({}),
+        ));
+        let failed = json!({ "status": 0, "error": chat::cli_error("openai-sub", "", "usage limit reached") });
+        assert_eq!(
+            crate::chain::settle(d.path(), &sub, &failed, &print),
+            "overload"
+        );
+        assert_eq!(ask(d.path(), &[sub]).await["errorCode"], "outOfLimits");
     }
 
     #[tokio::test]

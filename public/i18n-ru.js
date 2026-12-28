@@ -1631,6 +1631,7 @@ I18N_PACKS.ru = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "Для диктовки на сервере не выбран ИИ: добавь его в настройках.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "Диктовка отвечала слишком долго. Попробуй ещё раз чуть позже.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "Все твои ИИ сейчас на паузе (лимит исчерпан или сервис перегружен). Попробуй чуть позже или добавь ИИ в настройках (Искусственный интеллект).",
+    "Ton IA ne répond pas : son service est en panne ou la connexion est coupée. Réessaie dans quelques minutes, ou ajoute une autre IA dans les réglages.": "Твой ИИ не отвечает: его сервис не работает или нет соединения. Попробуй ещё раз через несколько минут или добавь другой ИИ в настройках.",
     "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "Модель вне лимита. Увеличьте квоты или добавьте новую модель.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "Для разговора не выбран ИИ: добавь его в настройках (Искусственный интеллект).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google отклоняет этот ключ. Проверь, что он из Google AI Studio.",

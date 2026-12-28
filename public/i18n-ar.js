@@ -1631,6 +1631,7 @@ I18N_PACKS.ar = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "لم يُختر أي ذكاء اصطناعي للإملاء على الخادم: أضف واحدًا في الإعدادات.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "استغرق الإملاء وقتًا طويلًا للرد. أعد المحاولة بعد لحظة.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "كل أنظمة الذكاء الاصطناعي لديك متوقفة مؤقتًا (بلوغ الحد أو ازدحام الخدمة). أعد المحاولة لاحقًا، أو أضف ذكاءً اصطناعيًا في الإعدادات (الذكاء الاصطناعي).",
+    "Ton IA ne répond pas : son service est en panne ou la connexion est coupée. Réessaie dans quelques minutes, ou ajoute une autre IA dans les réglages.": "الذكاء الاصطناعي لديك لا يجيب: خدمته معطلة أو الاتصال مقطوع. أعد المحاولة بعد بضع دقائق، أو أضف ذكاءً اصطناعيًا آخر في الإعدادات.",
     "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "النموذج تجاوز الحد. ارفع حصصك أو أضف نموذجًا جديدًا.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "لم يُختر أي ذكاء اصطناعي للمحادثة: أضف واحدًا في الإعدادات (الذكاء الاصطناعي).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "يرفض Google هذا المفتاح. تحقّق من أنه من Google AI Studio.",

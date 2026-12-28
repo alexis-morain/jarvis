@@ -1631,6 +1631,7 @@ I18N_PACKS.es = {
     "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.": "No hay ninguna IA elegida para el dictado en el servidor: añade una en los ajustes.",
     "La dictée a mis trop de temps à répondre. Réessaie dans un instant.": "El dictado tardó demasiado en responder. Inténtalo de nuevo en un momento.",
     "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).": "Todas tus IA están en pausa por ahora (límite alcanzado o servicio saturado). Inténtalo un poco más tarde, o añade una IA en los ajustes (Inteligencia artificial).",
+    "Ton IA ne répond pas : son service est en panne ou la connexion est coupée. Réessaie dans quelques minutes, ou ajoute une autre IA dans les réglages.": "Tu IA no responde: su servicio está caído o se ha perdido la conexión. Inténtalo de nuevo en unos minutos, o añade otra IA en los ajustes.",
     "Modèle hors limite. Augmentez vos quotas ou ajoutez un nouveau modèle.": "Modelo fuera de límite. Aumenta tus cuotas o añade un nuevo modelo.",
     "Aucune IA n'est choisie pour la conversation : ajoute-en une dans les réglages (Intelligence artificielle).": "No hay ninguna IA elegida para la conversación: añade una en los ajustes (Inteligencia artificial).",
     "Google refuse cette clé. Vérifie qu'elle vient bien de Google AI Studio.": "Google rechaza esta clave. Comprueba que viene de Google AI Studio.",
