@@ -397,7 +397,7 @@
           }
         }
       });
-      const result = await window.NemosSpeech.start("assistant");
+      const result = await window.NemosSpeech.start("assistant").catch(() => ({ error: "nativeSpeechUnavailable", code: "nativeSpeechUnavailable" }));
       if (result.error) {
         if (nativeUnsubscribe) nativeUnsubscribe();
         nativeUnsubscribe = null; button.classList.remove("on");
@@ -410,6 +410,13 @@
     }
     if (!SR) return;
     if (rec) { rec.stop(); return; }
+    // on a Mac the voice may have to stay there, even when the list could not be read (#846)
+    const place = window.NemosSpeech ? await window.NemosSpeech.place() : "free";
+    if (rec) return;
+    if (place !== "free") {
+      $("asst-meta").textContent = T(place === "here" ? window.NemosSpeech.message("nativeSpeechUnavailable") : "Le serveur de Nemos ne répond pas.");
+      return;
+    }
     rec = new SR();
     rec.lang = window.SPEECH_LOCALE || "fr-FR";
     rec.interimResults = true;

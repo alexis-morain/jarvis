@@ -130,11 +130,13 @@
   // Asked beforehand: the user talks as soon as the keys are down, and the first words were lost meanwhile (#726).
   // Asked again behind each question, for the next one.
   let known = null;
-  const systemSpeech = () => window.NemosSpeech ? Promise.resolve() : new Promise((ok, ko) => {
+  // Loaded once: a second copy, asked at the same moment, would forget the session of the first (#846).
+  let speechLoad = null;
+  const systemSpeech = () => window.NemosSpeech ? Promise.resolve() : speechLoad || (speechLoad = new Promise((ok, ko) => {
     const s = el("script");
-    s.src = "/native-speech.js"; s.onload = ok; s.onerror = ko;
+    s.src = "/native-speech.js"; s.onload = ok; s.onerror = (e) => { speechLoad = null; ko(e); };
     document.head.append(s);
-  });
+  }));
 
   async function open(io, hold) {
     const asked = choice().catch(() => known || { live: false, engine: "chrome" });
@@ -142,6 +144,14 @@
     if (!io.alive()) return;
     if (live && await openLive(io, hold)) return;
     if (engine === "windows" || engine === "apple") return openSystem(io, hold);
+    // on a Mac, what this page knew may be old: nothing else opens before the server has said the voice may leave (#846)
+    if (/Mac/i.test(navigator.platform)) {
+      const here = await fetch("/api/native-speech/here?language=" + encodeURIComponent(window.SPEECH_LOCALE || "fr-FR"), { signal: AbortSignal.timeout(3000) })
+        .then((r) => r.json()).then((r) => r.here).catch(() => null);
+      if (!io.alive()) return;
+      if (here === true) return openSystem(io, hold);
+      if (here !== false) return io.fail("Le serveur de Nemos ne répond pas.");
+    }
     if (engine === "chrome" && SR) return openBrowser(io, hold);
     return openClip(io, hold);
   }

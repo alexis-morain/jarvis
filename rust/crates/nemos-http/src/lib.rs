@@ -4087,9 +4087,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let wanted = head == "windows" || head == "apple";
             let language = string(b.get("language"));
             // the voice stays on this Mac when that is asked and the language allows it (#846)
-            let here = (head == "apple" && st["dictationOnDevice"] == true)
-                .then(|| native_speech::on_device_language(&language))
-                .flatten();
+            let here = native_speech::stays_here(&st, &language);
             let id = wanted
                 .then(|| {
                     native_speech::start(
@@ -4113,6 +4111,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     }),
                 ),
             };
+        }
+        // Asked by a page on a Mac right before it opens the browser's own recognition (#846).
+        if method == Method::GET && path == "/api/native-speech/here" {
+            let st = read_settings(&paths.data_dir);
+            let here = native_speech::stays_here(&st, &query_param(&query, "language")).is_some();
+            return json_response(&json!({ "here": here }));
         }
         if method == Method::POST && path == "/api/native-speech/stop" {
             if !from_page {

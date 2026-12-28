@@ -718,6 +718,21 @@ function nativeSpeechStart(mode, onEvent) {
 }
 // The browser's recognition can take over, unless the voice had to stay on this Mac (#846).
 const browserMayListen = () => !(window.NemosSpeech && window.NemosSpeech.staysHere && window.NemosSpeech.staysHere());
+// Starts the browser's recognition. On a Mac the server is asked first, whatever this page knew: the setting may
+// have changed since. again() listens with macOS instead, off(message) says that nothing listens.
+function startBrowserSpeech(r, mode, again, off) {
+  const mine = () => rec === r && listenMode === mode;
+  const begin = () => { if (mine()) try { r.start(); r._started = true; } catch (_) {} };
+  if (window.NEMOS_OS !== "mac" || !window.NemosSpeech) return begin();
+  window.NemosSpeech.place().then((place) => {
+    if (!mine()) return;
+    if (place === "free") return begin();
+    rec = null;
+    if (place === "here") { sttEngine = "apple"; return again(); }
+    listenMode = null;
+    off("Le serveur de Nemos ne répond pas.");
+  });
+}
 function nativeSpeechStop() {
   const id = nativeSession;
   nativeSession = "";
@@ -1034,8 +1049,7 @@ function startPTT(dictate = false) {
   rec = r;
   setMode("listening", pttStatus(dictate));
   whenVisible(() => {
-    if (rec !== r || listenMode !== "ptt") return;
-    try { r.start(); r._started = true; } catch (_) {}
+    startBrowserSpeech(r, "ptt", () => startPTT(dictate), (error) => { addMsg("error", error); finishPTT("", "mic"); });
   });
 }
 
@@ -1167,8 +1181,7 @@ function listenHandsFree() {
   };
   rec = r;
   whenVisible(() => {
-    if (rec !== r || listenMode !== "handsfree") return;
-    try { r.start(); } catch (_) {}
+    startBrowserSpeech(r, "handsfree", listenHandsFree, (error) => setMode("off", error));
   });
   setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Espace pour arrêter)");
 }

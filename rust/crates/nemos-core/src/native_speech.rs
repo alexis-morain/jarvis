@@ -133,16 +133,25 @@ fn speech_locale(language: &str) -> &str {
     }
 }
 
+/// The voice must stay on this Mac (#846): asked, macOS first in the dictation list, and `language` (as the
+/// page names it, "fr-FR") is one it can recognize there. Gives the language to ask for. The one rule
+/// for the pages, the start of a session and the clips.
+pub fn stays_here(settings: &Value, language: &str) -> Option<String> {
+    let asked = settings.get("dictationOnDevice").and_then(Value::as_bool) == Some(true)
+        && settings["chains"]["dictation"][0]["provider"] == "apple";
+    asked.then(|| on_device_language(language)).flatten()
+}
+
+/// The same, for the language of the settings: a clip does not say its own.
+pub fn clips_stay_here(settings: &Value) -> bool {
+    let language = settings["language"].as_str().unwrap_or("");
+    stays_here(settings, speech_locale(language)).is_some()
+}
+
 /// The dictation list as the page must follow it. When the voice has to stay on this Mac (#846), macOS is
 /// alone in it and always counts as ready: not ready yet, the page would take the next model, online.
 pub fn kept_on_device(settings: &Value, mut list: Vec<Value>) -> Vec<Value> {
-    let asked = settings.get("dictationOnDevice").and_then(Value::as_bool) == Some(true)
-        && list.first().is_some_and(|x| x["provider"] == "apple");
-    let language = settings
-        .get("language")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    if asked && on_device_language(speech_locale(language)).is_some() {
+    if clips_stay_here(settings) && list.first().is_some_and(|x| x["provider"] == "apple") {
         list.truncate(1);
         list[0]["ready"] = json!(true);
     }
@@ -273,8 +282,16 @@ mod tests {
             ]
         };
         let kept = |on: bool, l: &str| {
-            kept_on_device(&json!({ "dictationOnDevice": on, "language": l }), list())
+            let chains = json!({ "dictation": list() });
+            kept_on_device(
+                &json!({ "dictationOnDevice": on, "language": l, "chains": chains }),
+                list(),
+            )
         };
+        // macOS switched off: the list of models is what the user chose
+        let off = json!({ "dictationOnDevice": true, "language": "fr", "chains": { "dictation": [{ "provider": "mistral" }] } });
+        assert_eq!(stays_here(&off, "fr-FR"), None);
+        assert!(!clips_stay_here(&off));
         assert_eq!(
             kept(true, "fr"),
             [json!({ "provider": "apple", "ready": true })]

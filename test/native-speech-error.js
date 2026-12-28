@@ -118,5 +118,58 @@ const page = (started = "s1", SR, staysHere = false) => {
     assert.deepStrictEqual(p.seen.modes[p.seen.modes.length - 1], ["off", "tr(moteur:nativeSpeechUnavailable)"]);
   }
 
+  // The browser's recognition opens on a Mac only once the server has said the voice may leave (#846), even when
+  // the page believed so: its list may be old, or never read.
+  const start = async (os, answer) => {
+    const seen = { started: 0, again: 0, off: [] }, r = { start: () => { seen.started++; } };
+    const ctx = { rec: r, listenMode: "ptt", sttEngine: "chrome", window: { NEMOS_OS: os, NemosSpeech: { place: async () => answer } } };
+    vm.createContext(ctx);
+    vm.runInContext(fn("startBrowserSpeech"), ctx);
+    ctx.startBrowserSpeech(r, "ptt", () => { seen.again++; }, (e) => seen.off.push(e));
+    const atOnce = seen.started;
+    await tick();
+    return { ...seen, atOnce, engine: ctx.sttEngine, mode: ctx.listenMode };
+  };
+  let s = await start("mac", "here");
+  assert.deepStrictEqual([s.started, s.again, s.engine], [0, 1, "apple"]);
+  s = await start("mac", "unknown");
+  assert.deepStrictEqual([s.started, s.again, s.off, s.mode], [0, 0, ["Le serveur de Nemos ne répond pas."], null]);
+  s = await start("mac", "free");
+  assert.deepStrictEqual([s.atOnce, s.started], [0, 1]);
+  s = await start("win", "here");   // elsewhere nothing is asked, it starts at once
+  assert.deepStrictEqual([s.atOnce, s.started], [1, 1]);
+
+  // every place that opens it for the dictation asks first: the Dialogue, the Assistant, the small sphere
+  const src = (f) => fs.readFileSync(path.join(__dirname, "..", "public", f), "utf8");
+  for (const f of ["startPTT", "listenHandsFree"]) assert.ok(fn(f).includes("startBrowserSpeech(r, "), f);
+  const before = (text, a, b) => { const i = text.indexOf(a), j = text.indexOf(b); assert.ok(i >= 0 && j > i, a + " before " + b); };
+  before(src("assistant-ui.js"), "window.NemosSpeech.place()", "rec = new SR()");
+  before(src("voice.js"), "/api/native-speech/here", "return openBrowser(io, hold)");
+
+  // native-speech.js itself: what the server says, and no answer at all
+  const speech = (platform, reply) => {
+    const ctx = {
+      navigator: { platform }, AbortSignal, setTimeout() {}, EventSource: function () {},
+      window: { addEventListener() {}, SPEECH_LOCALE: "fr-FR" },
+      fetch: async () => { if (!reply) throw new Error("no server"); return { ok: reply[0] === 200, json: async () => reply[1] }; },
+    };
+    vm.createContext(ctx);
+    vm.runInContext(src("native-speech.js"), ctx);
+    return ctx.window.NemosSpeech;
+  };
+  assert.strictEqual(await speech("MacIntel", [200, { here: true }]).place(), "here");
+  assert.strictEqual(await speech("MacIntel", [200, { here: false }]).place(), "free");
+  assert.strictEqual(await speech("MacIntel", [404, {}]).place(), "unknown");
+  assert.strictEqual(await speech("MacIntel", null).place(), "unknown");
+  assert.strictEqual(await speech("Win32", null).place(), "free");
+  for (const [platform, reply, stays] of [
+    ["MacIntel", null, true], ["Win32", null, false], ["MacIntel", [503, { onDevice: false }], false],
+    ["MacIntel", [503, { onDevice: true }], true], ["MacIntel", [403, {}], true], ["MacIntel", [200, { id: "a", onDevice: false }], false],
+  ]) {
+    const n = speech(platform, reply);
+    await n.start("dictation").catch(() => {});
+    assert.strictEqual(n.staysHere(), stays, platform + " " + JSON.stringify(reply));
+  }
+
   console.log("native-speech-error: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -30,6 +30,7 @@ pub(crate) fn msg(code: &str) -> &'static str {
         "localStart" => "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages.",
         "noKey" => "Il manque la clé du service de transcription : ajoute-la dans les réglages.",
         "noModel" => "Aucune IA n'est choisie pour la transcription : ajoute-en une dans les réglages.",
+        "keptOnDevice" => "La reconnaissance vocale du système n'a pas marché. Vérifie le micro et réessaie.",
         "noClipEngine" => "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.",
         "tooSlow" => "La dictée a mis trop de temps à répondre. Réessaie dans un instant.",
         _ => "La transcription a échoué. Réessaie dans un instant.",
@@ -906,6 +907,10 @@ pub async fn transcribe_clip(data_dir: &Path, buf: &[u8], mime: &str) -> Value {
         return json!({ "text": "" });
     }
     let settings = crate::settings::read_settings(data_dir);
+    // whatever the page believed: this voice goes to no model (#846)
+    if crate::native_speech::clips_stay_here(&settings) {
+        return json!({ "error": msg("keptOnDevice"), "code": "keptOnDevice" });
+    }
     let keys = crate::keys::read_keys(data_dir);
     let language = string(settings.get("meetingLanguage"));
     let language = if language.is_empty() {
@@ -1088,6 +1093,29 @@ mod tests {
         assert!(is_hallucination("merci. merci. merci."));
         assert!(is_hallucination("..."));
         assert!(!is_hallucination("Bonjour tout le monde."));
+    }
+
+    /// The voice kept on this Mac (#846) reaches no model, even if a page sends its clip.
+    #[cfg(target_os = "macos")]
+    #[tokio::test]
+    async fn a_clip_stays_on_the_mac() {
+        let dir = std::env::temp_dir().join(format!("nemos-clip-here-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let code = |on: bool| {
+            crate::settings::save_settings(
+                &dir,
+                &json!({ "language": "fr", "dictationSystem": on, "dictationOnDevice": on, "chains": { "transcription": [] } }),
+            );
+            let dir = dir.clone();
+            async move { string(transcribe_clip(&dir, b"x", "").await.get("code")) }
+        };
+        let kept = code(true).await;
+        let free = code(false).await;
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(
+            (kept.as_str(), free.as_str()),
+            ("keptOnDevice", "noClipEngine")
+        );
     }
 
     #[test]
