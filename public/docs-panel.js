@@ -33,6 +33,62 @@
     root.style.width = solo() ? "" : Math.round(Math.max(MIN_FILE, Math.min(share * all, all - MIN_CHAT))) + "px";
   }
 
+  // ---- the piloted browser, seen live (#787): a picture asked for every second while it is on screen ----
+  const LIVE = { browser: true };
+  let browsing = false, livePart = null;
+  async function browser(take) {
+    try {
+      const r = await fetch("/api/browser" + (take === undefined ? "" : "/hand"), {
+        method: take === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", "X-Nemos": "1" },
+        body: take === undefined ? undefined : JSON.stringify({ take }), signal: AbortSignal.timeout(15000),
+      });
+      return r.ok ? await r.json() : null;
+    } catch (_) { return null; }
+  }
+  // after an action or an answer: was the browser opened, or closed?
+  async function checkBrowser() {
+    const b = await browser();
+    if (!b || b.open === browsing) return;
+    browsing = b.open;
+    if (browsing && !shown && !solo()) { shown = LIVE; render(); }
+    else if (!shown) render();
+  }
+  function liveView() {
+    root.hidden = false;
+    root.className = "docs-panel dp-open";
+    const head = el("div", "dp-head"), tools = el("div", "dp-tools"), msg = el("p", "dp-msg"), box = el("div", "dp-body");
+    msg.setAttribute("role", "status");
+    const leave = () => { shown = null; render(); load(); };
+    const close = btn("dp-toggle", "×", leave);
+    close.title = T("Fermer"); close.setAttribute("aria-label", close.title);
+    const address = own("p", "dp-msg dp-url", ""), image = el("img", "dp-img");
+    image.alt = T("Page ouverte dans le navigateur piloté"); image.hidden = true;
+    let paused = false;
+    const hand = btn("btn-ghost small", T("Prendre la main"), async () => { hand.disabled = true; draw(await browser(!paused)); hand.disabled = false; });
+    const part = livePart = {};
+    function draw(b) {
+      if (livePart !== part || !b) return;
+      if (!b.open) { browsing = false; leave(); return; }
+      paused = !!b.paused;
+      hand.textContent = T(paused ? "C'est fait, continue" : "Prendre la main");
+      const say = T(paused ? "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page." : "Nemos a la main.");
+      if (msg.textContent !== say) msg.textContent = say;
+      address.textContent = b.url || "";
+      if (b.image) image.src = "data:image/jpeg;base64," + b.image;
+      image.hidden = paused || !image.src;
+    }
+    (async () => {
+      while (livePart === part && shown === LIVE) {
+        if (!document.hidden && root.offsetWidth) draw(await browser());
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    })();
+    head.append(el("strong", "dp-name", T("Navigateur")), close);
+    tools.append(hand);
+    box.append(image);
+    root.replaceChildren(resizer(), btn("link-btn dp-back", "‹ " + T("Conversation"), leave), head, tools, msg, address, box);
+  }
+
   let session = "", data = { docs: [], imports: [] }, services = [], shown = null, wanted = 0;
   const collapsed = () => (localStorage.getItem(COLLAPSED) === null ? NARROW.matches : localStorage.getItem(COLLAPSED) === "1");
   const base = () => "/api/docs/" + encodeURIComponent(session);
@@ -75,7 +131,7 @@
   }
   function bar() {
     const names = data.docs.map((d) => d.name);
-    root.hidden = !names.length && !data.imports.length && !services.length;
+    root.hidden = !names.length && !data.imports.length && !services.length && !browsing;
     root.className = "docs-panel dp-bar" + (collapsed() ? " dp-collapsed" : "");
     root.style.width = "";
     const toggle = btn("dp-toggle", collapsed() ? "‹" : "›", () => { localStorage.setItem(COLLAPSED, collapsed() ? "0" : "1"); render(); });
@@ -85,6 +141,7 @@
     root.replaceChildren(toggle);
     if (collapsed()) return;
     const parts = [
+      section("Navigateur", browsing ? [T("Voir la page")] : [], () => { shown = LIVE; render(); }),
       section("Documents", names, (n) => openFile(n, false)),
       section("Fichiers importés", data.imports, (n) => openFile(n, true)),
       section("Connecteurs", services, () => window.openSetup("", "connecteurs")),
@@ -244,7 +301,8 @@
     root.replaceChildren(resizer(), back, head, tools, msg, box);
   }
   function render() {
-    if (shown) view(); else bar();
+    livePart = null;
+    if (shown === LIVE) liveView(); else if (shown) view(); else bar();
     fit();
   }
 
@@ -267,8 +325,8 @@
   function setSession(id) {
     if (!id) return;
     if (id === session) { fill(); return; }   // the same conversation, drawn again
-    session = id; shown = null; data = { docs: [], imports: [] };
-    root.hidden = true;
+    session = id; data = { docs: [], imports: [] };
+    if (shown !== LIVE) { shown = null; root.hidden = true; }   // the browser is the same in every conversation
     load();
     fill();
   }
@@ -278,6 +336,7 @@
     const reply = e.detail || {};
     setSession(window.DialogView && window.DialogView.current());
     await load();
+    checkBrowser();
     for (const m of reply.documentErrors || []) window.addMsg("memo", m);
     const written = reply.documents || [];
     // a mock-up is already in the conversation: the panel opens for the other files, or to follow the one it shows
@@ -286,6 +345,7 @@
     if (beside.length && (shown || !solo())) openFile(beside[beside.length - 1], false);
     if (window.TurnUI && written.length) window.TurnUI.follow($("log"));
   });
+  document.addEventListener("nemos:pc", checkBrowser);   // actions.js: an action started or ended
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown && root.contains(document.activeElement)) { shown = null; render(); load(); } });
 
   // the window, the left and right panels, the plan: all of them change one of the two
@@ -294,4 +354,5 @@
 
   window.DocsPanel = { open: (name) => openFile(name, false), refresh: load, preview, made, fill };
   setSession(window.DialogView && window.DialogView.current());
+  checkBrowser();   // the page was loaded again while it was open
 })();

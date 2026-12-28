@@ -4015,3 +4015,15 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Réglages > Général > Apparence : passe Nemos en sombre et choisis sa couleur principale.": "সেটিংস > সাধারণ > চেহারা: Nemos-কে গাঢ় করো আর তার প্রধান রং বেছে নাও।",
   "Âme": "আত্মা",
 });
+// the browser in the right panel (#787)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Navigateur": "ব্রাউজার",
+  "Un Chrome à part que Nemos pilote, visible à droite du Dialogue": "একটি আলাদা Chrome যা Nemos চালায়, সংলাপের ডান পাশে দেখা যায়",
+  "Active d'abord « Contrôle de l'ordinateur ».": "আগে «কম্পিউটার নিয়ন্ত্রণ» চালু করো।",
+  "Page ouverte dans le navigateur piloté": "নিয়ন্ত্রিত ব্রাউজারে খোলা পাতা",
+  "Prendre la main": "নিয়ন্ত্রণ নাও",
+  "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page.": "এবার তোমার পালা, Chrome-এর উইন্ডোতে: Nemos আর পাতাটি দেখছে না।",
+  "Nemos a la main.": "নিয়ন্ত্রণ Nemos-এর হাতে।",
+  "Voir la page": "পাতা দেখো",
+  "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Nemos-কে কোনো সাইট খুলতে বলো: পাতাটি সংলাপের ডান পাশে দেখা যায়, আর «নিয়ন্ত্রণ নাও» দিয়ে তুমি Chrome-এ চালিয়ে যেতে পারো।",
+});

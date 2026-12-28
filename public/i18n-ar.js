@@ -4015,3 +4015,15 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Réglages > Général > Apparence : passe Nemos en sombre et choisis sa couleur principale.": "الإعدادات > عام > المظهر: اجعل Nemos داكنًا واختر لونه الرئيسي.",
   "Âme": "الروح",
 });
+// the browser in the right panel (#787)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Navigateur": "المتصفح",
+  "Un Chrome à part que Nemos pilote, visible à droite du Dialogue": "متصفح Chrome منفصل يقوده Nemos، يظهر على جانب الحوار",
+  "Active d'abord « Contrôle de l'ordinateur ».": "فعّل أولًا «التحكم في الحاسوب».",
+  "Page ouverte dans le navigateur piloté": "الصفحة المفتوحة في المتصفح الموجَّه",
+  "Prendre la main": "تولَّ التحكم",
+  "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page.": "دورك الآن في نافذة Chrome: لم يعد Nemos يرى الصفحة.",
+  "Nemos a la main.": "التحكم لدى Nemos.",
+  "Voir la page": "عرض الصفحة",
+  "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "اطلب من Nemos فتح موقع: تظهر الصفحة بجانب الحوار، ويتيح لك «تولَّ التحكم» المتابعة في Chrome.",
+});

@@ -11,10 +11,13 @@ use crate::settings::{read_raw_settings, save_settings};
 
 pub const WEB: &str = "web";
 pub const PC: &str = "pc";
+/// The piloted browser (#787): a family of the computer control, so it is off whenever that one is.
+pub const BROWSER: &str = "navigateur";
 
 /// id, name shown (public/studios-ui.js has the rest).
-pub const ALL: [(&str, &str); 6] = [
+pub const ALL: [(&str, &str); 7] = [
     (WEB, "Recherche web"),
+    (BROWSER, "Navigateur"),
     ("maquettes", "Maquettes"),
     ("documents", "Documents"),
     ("tableurs", "Tableurs"),
@@ -47,7 +50,7 @@ pub fn of_kind(kind: &str) -> &'static str {
 pub fn normalize(raw: Option<&Value>) -> Value {
     let out: Map<String, Value> = ALL
         .iter()
-        .filter(|s| ![WEB, PC].contains(&s.0))
+        .filter(|s| ![WEB, PC, BROWSER].contains(&s.0))
         .map(|(id, _)| {
             let off = raw.and_then(|r| r.get(id)) == Some(&json!(false));
             ((*id).to_owned(), json!(!off))
@@ -60,6 +63,10 @@ pub fn is_on(data_dir: &Path, id: &str) -> bool {
     match id {
         WEB => local_tools::read(data_dir)["families"]["web"] == json!(true),
         PC => local_tools::read(data_dir)["enabled"] == json!(true),
+        BROWSER => {
+            let s = local_tools::read(data_dir);
+            s["enabled"] == json!(true) && s["families"]["browser"] == json!(true)
+        }
         _ => normalize(read_raw_settings(data_dir).get("studios"))[id] == json!(true),
     }
 }
@@ -68,6 +75,11 @@ pub fn set(data_dir: &Path, id: &str, on: bool) -> Result<(), String> {
     match id {
         WEB => local_tools::save(data_dir, &json!({ "families": { "web": on } })),
         PC => local_tools::save(data_dir, &json!({ "enabled": on })),
+        // never turns the whole computer control on by itself
+        BROWSER if on && !is_on(data_dir, PC) => {
+            return Err("Active d'abord « Contrôle de l'ordinateur ».".to_owned());
+        }
+        BROWSER => local_tools::save(data_dir, &json!({ "families": { "browser": on } })),
         _ if known(id).is_some() => {
             let mut all = normalize(read_raw_settings(data_dir).get("studios"));
             all[id] = json!(on);
@@ -128,8 +140,13 @@ mod tests {
             assert_eq!(state(d)[id], json!(false), "{id}");
             // one at a time: the others stay as they are
             let on = ALL.iter().filter(|(x, _)| is_on(d, x)).count();
-            assert_eq!(on, ALL.len() - 1, "{id}");
+            // the browser goes with the computer control
+            let off = if id == PC { 2 } else { 1 };
+            assert_eq!(on, ALL.len() - off, "{id}");
             assert!(prompt_section(d).contains(&format!("{name} ({id})")));
+            if id == PC {
+                assert!(set(d, BROWSER, true).is_err());
+            }
             set(d, id, true).unwrap();
         }
         assert!(set(d, "autre", false).is_err());

@@ -4015,3 +4015,15 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Réglages > Général > Apparence : passe Nemos en sombre et choisis sa couleur principale.": "設定 > 一般 > 外観：Nemos をダークにして、メインカラーを選べます。",
   "Âme": "魂",
 });
+// the browser in the right panel (#787)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Navigateur": "ブラウザー",
+  "Un Chrome à part que Nemos pilote, visible à droite du Dialogue": "Nemos が操作する専用の Chrome。ダイアログの右側に表示されます",
+  "Active d'abord « Contrôle de l'ordinateur ».": "先に「パソコンの操作」をオンにしてください。",
+  "Page ouverte dans le navigateur piloté": "操作中のブラウザーで開いているページ",
+  "Prendre la main": "操作を引き継ぐ",
+  "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page.": "あなたの番です。Chrome のウィンドウで操作してください。Nemos からページは見えません。",
+  "Nemos a la main.": "Nemos が操作中です。",
+  "Voir la page": "ページを見る",
+  "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Nemos にサイトを開くよう頼むと、ダイアログの右側にページが表示されます。「操作を引き継ぐ」を押すと Chrome で続けられます。",
+});

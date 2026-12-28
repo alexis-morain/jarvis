@@ -3203,6 +3203,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Un studio, c'est une mini-app à toi : demande une maquette à Nemos, puis « Garder en artefact ». Elle reste dans la barre de gauche et peut s'installer comme app.": "A studio is a mini-app of your own: ask Nemos for a mock-up, then “Keep as an artifact”. It stays in the left-hand bar and can be installed as an app.",
     "Réglages > Général > Apparence : passe Nemos en sombre et choisis sa couleur principale.": "Settings > General > Appearance: switch Nemos to dark and choose its main colour.",
     "Âme": "Soul",
+    "Navigateur": "Browser",
+    "Un Chrome à part que Nemos pilote, visible à droite du Dialogue": "A separate Chrome that Nemos drives, shown on the right of the Dialogue",
+    "Active d'abord « Contrôle de l'ordinateur ».": "Turn on “Computer control” first.",
+    "Page ouverte dans le navigateur piloté": "Page open in the driven browser",
+    "Prendre la main": "Take over",
+    "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page.": "Your turn, in the Chrome window: Nemos no longer sees the page.",
+    "Nemos a la main.": "Nemos is in control.",
+    "Voir la page": "See the page",
+    "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Ask Nemos to open a site: the page shows on the right of the Dialogue, and “Take over” lets you carry on in Chrome.",
   };
   // sentences with a variable part
   const RULES = [

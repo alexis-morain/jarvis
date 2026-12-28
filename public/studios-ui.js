@@ -5,6 +5,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const LIST = [
     ["web", "Recherche web", "Chercher en ligne et lire des pages", '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.500 14.500 0 0 0 0 20 14.500 14.500 0 0 0 0-20"/><path d="M2 12h20"/>'],
+    ["navigateur", "Navigateur", "Un Chrome à part que Nemos pilote, visible à droite du Dialogue", '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>'],
     ["maquettes", "Maquettes", "Pages et écrans à voir et à essayer", '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>'],
     ["documents", "Documents", "Word et Markdown", '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/>'],
     ["tableurs", "Tableurs", "Excel, avec des formules", '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M12 3v18"/>'],
@@ -64,10 +65,10 @@
       const row = el("div", "ai-perm"), body = el("div", "ai-perm-body"), act = el("div", "ai-perm-act studio-act");
       row.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`);
       body.append(el("strong", "", name), el("p", "muted small", about));
-      if (on(id) && (id === "web" || id === "pc")) {
+      if (on(id) && ["web", "pc", "navigateur"].includes(id)) {
         const set = el("button", "btn-ghost small", "Régler"); set.type = "button";
         set.setAttribute("aria-label", T("Régler") + " : " + T(name));
-        if (id === "pc") set.addEventListener("click", () => window.openSetup("", "pc"));
+        if (id !== "web") set.addEventListener("click", () => window.openSetup("", "pc"));
         else {
           const box = el("div", "wel-sound"); box.hidden = !webOpen;
           set.setAttribute("aria-expanded", String(webOpen));

@@ -45,7 +45,6 @@
     ["screen", "Lire la fenêtre active et le presse-papiers"],
     ["input", "Clavier et clics dans les applis autorisées"],
     ["sequence", "Séquences d'actions validées en une fois"],
-    ["browser", "Navigateur piloté (profil Chrome séparé)"],
     ["files", "Gérer les fichiers : lister, chercher, renommer, ranger"],
     ["shell", "Lancer des commandes en arrière-plan (convertir, compresser…), sans fenêtre"],
   ];
@@ -487,6 +486,7 @@
   window.onActionsState = (s) => {
     if (!s) return;
     if (s.full !== undefined) { showFull(s.full); return; }
+    document.dispatchEvent(new CustomEvent("nemos:pc"));   // docs-panel.js: the browser may have opened or closed
     if (s.busy) { bannerLabel.textContent = s.label || ""; banner.hidden = false; }
     else banner.hidden = true;
     if (s.stopped && typeof addMsg === "function") addMsg("system", "Arrêt d'urgence : les actions sur l'ordinateur sont annulées.");

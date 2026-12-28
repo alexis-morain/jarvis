@@ -5309,6 +5309,28 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&studios::state(&paths.data_dir));
     }
 
+    // The piloted browser, seen in the right panel (#787).
+    if path == "/api/browser" && method == Method::GET {
+        if headers.get("x-nemos").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        return json_response(&nemos_core::browser_pilot::view().await);
+    }
+    if path == "/api/browser/hand" && method == Method::POST {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        if b.get("take") == Some(&json!(true)) {
+            nemos_core::browser_pilot::pause(0).await;
+        } else {
+            nemos_core::browser_pilot::resume().await;
+        }
+        return json_response(&nemos_core::browser_pilot::view().await);
+    }
+
     if path == "/api/charte" || path == "/api/artefacts" || path.starts_with("/api/artefacts/") {
         return artefacts_api::route(&paths.data_dir, port, &method, &path, &headers, body).await;
     }
