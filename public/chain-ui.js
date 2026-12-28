@@ -31,6 +31,7 @@
       // the engine of #625: one list per use, written through PUT /api/ai/chains
       current: typeof r.dictationSystem === "boolean",
       dictationSystem: r.dictationSystem,
+      dictationOnDevice: r.dictationOnDevice,
       systemDictation: r.systemDictation || null,
       liveFor: r.liveFor && typeof r.liveFor === "object" ? { meetings: !!r.liveFor.meetings, assistant: !!r.liveFor.assistant } : null,
       has: { tts: Array.isArray(chains.tts), live: Array.isArray(chains.live) },
@@ -654,26 +655,40 @@
     };
     // Whether the dictation uses the system's tool; an older engine keeps the meeting list apart from the dictation
     const systemOn = () => (typeof ai.dictationSystem === "boolean" ? ai.dictationSystem && sysInfo().usable : true);
+    // macOS can keep the voice on this Mac, for the languages it has there (#846). Same rule as native_speech.rs:
+    // not known yet, it can be asked, and the dictation says so if it cannot.
+    const onDevice = () => {
+      const list = (ai.systemDictation || {}).onDeviceLanguages, wanted = window.SPEECH_LOCALE || "fr-FR";
+      const can = !Array.isArray(list) || (list.includes(wanted) || (wanted.startsWith("en-") && list.includes("en-US")));
+      return { can, on: can && ai.dictationOnDevice === true };
+    };
     function renderDictation() {
       if (typeof ai.dictationSystem !== "boolean") return null;
-      const s = sysInfo(), on = systemOn();
+      const s = sysInfo(), on = systemOn(), here = onDevice();
       const title = s.os === "macos" ? "Dicter avec l'outil de macOS" : s.os === "linux" ? "Dicter avec l'outil de l'ordinateur" : "Dicter avec l'outil de Windows";
       const text = s.os === "linux" ? "Linux n'a pas d'outil de dictée intégré. La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste."
         : s.languageMissing ? (s.os === "macos" ? "La reconnaissance vocale de macOS ne connaît pas cette langue." : "La reconnaissance vocale de Windows n'est pas installée pour cette langue.")
-        : on ? (s.os === "macos" ? "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste."
+        : on ? (s.os === "macos" ? (here.on ? "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, sans internet, et le texte s'écrit pendant que tu parles."
+          : "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de macOS : gratuite, et le texte s'écrit pendant que tu parles. Apple peut traiter ta voix sur ses serveurs. Si elle ne répond pas, Nemos passe aux modèles de cette liste.")
           : "La dictée, le Dialogue et l'Assistant utilisent la reconnaissance vocale de Windows : gratuite, sans internet, et le texte s'écrit pendant que tu parles. Si elle ne répond pas, Nemos passe aux modèles de cette liste.")
         : "La dictée, le Dialogue et l'Assistant utilisent les modèles de cette liste, comme les réunions.";
       const more = [];
       if (s.languageMissing && s.os === "windows") more.push(el("p", { className: "ai-warnbox" }, el("span", { textContent: "Ajoute-la dans Paramètres Windows › Heure et langue › Langue et région, puis dans les options de la langue." }), " ",
         el("a", { href: "ms-settings:regionlanguage", textContent: "Ouvrir les paramètres" })));
-      const sw = switchEl(on, title, !s.usable, async (v) => {
-        const r = await api("PUT", "/api/ai/chains", { dictationSystem: v });
+      const save = (name) => async (v) => {
+        const r = await api("PUT", "/api/ai/chains", { [name]: v });
         if (r.error || !r.providers) return say(r.error || NO_SERVER);
         ai = normalize(r);
         render();
         changed();
-      });
-      return el("div", { className: "ai-sys" }, switchRow(title, text, sw, ...more));
+      };
+      const rows = [switchRow(title, text, switchEl(on, title, !s.usable, save("dictationSystem")), ...more)];
+      if (on && s.os === "macos" && typeof ai.dictationOnDevice === "boolean") {
+        const name = "Garder la dictée sur ce Mac";
+        rows.push(switchRow(name, here.can ? "macOS reconnaît ta voix sans l'envoyer aux serveurs d'Apple. Le texte peut être un peu moins juste. Si la dictée échoue, Nemos te le dit et n'envoie ta voix nulle part. Le Live de l'Assistant et l'écoute du mot « Nemos » ne sont pas concernés." : "Ce Mac ne sait pas reconnaître cette langue sans les serveurs d'Apple.",
+          switchEl(here.on, name, !here.can, save("dictationOnDevice"))));
+      }
+      return el("div", { className: "ai-sys" }, ...rows);
     }
 
     // ---------- installing a provider ----------

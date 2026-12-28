@@ -360,6 +360,8 @@ fn main() {
             std::thread::spawn(|| {
                 nemos_core::native_speech::set_languages(speech::languages());
                 nemos_core::native_speech::set_ready(speech::available());
+                #[cfg(target_os = "macos")]
+                nemos_core::native_speech::set_on_device_languages(speech::on_device_languages());
             });
 
             let l = |fr, en| ui::l(&handle, fr, en);

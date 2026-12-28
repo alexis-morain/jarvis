@@ -236,6 +236,10 @@ fn ai_settings(s: &Value, has_gemini: bool) -> Map<String, Value> {
         "dictationSystem".to_owned(),
         Value::Bool(chain::dictation_system(s)),
     );
+    out.insert(
+        "dictationOnDevice".to_owned(),
+        Value::Bool(s.get("dictationOnDevice").and_then(Value::as_bool) == Some(true)),
+    );
     out.insert("liveFor".to_owned(), live_for(s));
     out.insert("assistantModel".to_owned(), assistant_model(s));
     out.insert(
@@ -655,6 +659,16 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
             },
         ),
     );
+    clean.insert(
+        "dictationOnDevice".to_owned(),
+        Value::Bool(
+            patch
+                .get("dictationOnDevice")
+                .or_else(|| prev.get("dictationOnDevice"))
+                .and_then(Value::as_bool)
+                == Some(true),
+        ),
+    );
     let assistant = if patch.get("assistantModel").is_some() {
         assistant_model(patch)
     } else {
@@ -868,6 +882,11 @@ mod tests {
             read_raw_settings(&d)["chains"]["dictation"],
             old["chains"]["dictation"]
         );
+        // keeping the voice on the Mac is off until it is asked for, and other saves leave it alone
+        assert_eq!(st["dictationOnDevice"], false);
+        save_settings(&d, &json!({ "dictationOnDevice": true }));
+        save_settings(&d, &json!({ "preferences": "y" }));
+        assert_eq!(read_settings(&d)["dictationOnDevice"], true);
         // turned off: the dictation uses the transcription list
         save_settings(&d, &json!({ "dictationSystem": false }));
         let st = read_settings(&d);

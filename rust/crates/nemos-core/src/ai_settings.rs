@@ -495,7 +495,11 @@ pub async fn ai_state(data_dir: &Path) -> Value {
     };
     let mut chains = Map::new();
     for u in chain::USAGES {
-        chains.insert(u.to_owned(), Value::Array(view(u)));
+        let mut list = view(u);
+        if u == "dictation" {
+            list = crate::native_speech::kept_on_device(&st, list);
+        }
+        chains.insert(u.to_owned(), Value::Array(list));
     }
 
     // The models that can be added: the defaults of every configured service.
@@ -622,14 +626,16 @@ pub async fn ai_state(data_dir: &Path) -> Value {
         "chains": Value::Object(chains),
         "compatible": Value::Object(compatible),
         "dictationSystem": st.get("dictationSystem").and_then(Value::as_bool) == Some(true),
+        "dictationOnDevice": st.get("dictationOnDevice").and_then(Value::as_bool) == Some(true),
         "systemDictation": system_dictation(&st),
         "liveFor": st.get("liveFor").cloned().unwrap_or_else(|| json!({ "meetings": false, "assistant": false })),
         "local": local,
     })
 }
 
-/// The system's dictation tool (#625): `{ available, os, languageMissing }`. Under Windows,
-/// `languageMissing`: no recognizer for the language of Nemos.
+/// The system's dictation tool (#625): `{ available, os, languageMissing, onDeviceLanguages }`. Under
+/// Windows, `languageMissing`: no recognizer for the language of Nemos. Under macOS, `onDeviceLanguages`:
+/// those this Mac recognizes without Apple's servers (#846), null while it has not said.
 fn system_dictation(st: &Value) -> Value {
     let os = match chain::system_dictation() {
         Some("windows") => "windows",
@@ -639,7 +645,10 @@ fn system_dictation(st: &Value) -> Value {
     let available = chain::system_dictation().is_some_and(crate::native_speech::ready);
     let language_missing =
         os == "windows" && !crate::native_speech::has_language(&string(st.get("language")));
-    json!({ "available": available, "os": os, "languageMissing": language_missing })
+    json!({
+        "available": available, "os": os, "languageMissing": language_missing,
+        "onDeviceLanguages": crate::native_speech::on_device_languages(),
+    })
 }
 
 /// The apps (#309): `{ app }` or `{ apps }`. They have no model list of their own anymore (#625):
@@ -677,6 +686,9 @@ pub async fn save_chains(data_dir: &Path, body: &Value) -> Value {
     let mut patch = json!({ "chains": Value::Object(chains) });
     if let Some(on) = body.get("dictationSystem").and_then(Value::as_bool) {
         patch["dictationSystem"] = json!(on);
+    }
+    if let Some(on) = body.get("dictationOnDevice").and_then(Value::as_bool) {
+        patch["dictationOnDevice"] = json!(on);
     }
     if let Some(live) = body.get("liveFor").filter(|l| l.is_object()) {
         patch["liveFor"] = live.clone();

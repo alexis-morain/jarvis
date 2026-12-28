@@ -17,11 +17,12 @@ const fn = (name) => {
 // The functions as the page has them, with only what they touch around them. `SR` is the browser's own recognition:
 // absent by default here, present in the last cases (a WKWebView on Mac has webkitSpeechRecognition).
 const tick = () => new Promise((r) => setImmediate(r));
-const page = (started = "s1", SR) => {
+const mayListen = app.match(/\nconst browserMayListen = .*\n/)[0];
+const page = (started = "s1", SR, staysHere = false) => {
   const seen = { said: [], modes: [], finished: [], restarted: [], stopped: [] };
   let onEvent = null;
   const ctx = {
-    window: { tr: (s) => "tr(" + s + ")", NemosSpeech: { message: (code) => "moteur:" + code, stop: (id) => seen.stopped.push(id) } },
+    window: { tr: (s) => "tr(" + s + ")", NemosSpeech: { message: (code) => "moteur:" + code, stop: (id) => seen.stopped.push(id), staysHere: () => staysHere } },
     SR, sttEngine: "apple", nativeSession: "", listenMode: null, busy: false,
     continuousDictation: false, pttBuffer: "", pttInterim: "", pttDictate: false, pttClip: false, pttReleased: false,
     interimEl: { textContent: "" }, sphere: { kick() {} },
@@ -36,7 +37,7 @@ const page = (started = "s1", SR) => {
     nativeSpeechStart: (mode, f) => { onEvent = f; return Promise.resolve(started).then((id) => { ctx.nativeSession = id || ""; return id; }); },
   };
   vm.createContext(ctx);
-  vm.runInContext(fn("startNativePTT") + fn("stopPTT") + fn("listenHandsFree"), ctx);
+  vm.runInContext(mayListen + fn("startNativePTT") + fn("stopPTT") + fn("listenHandsFree"), ctx);
   return { ctx, seen, fire: (e) => onEvent(e) };
 };
 
@@ -95,6 +96,27 @@ const page = (started = "s1", SR) => {
   await tick();
   p.fire({ type: "error", id: "s1", code: "microphonePermission" });
   assert.deepStrictEqual(p.seen.restarted, [["chrome", false]]);
+
+  // the voice had to stay on this Mac (#846): the browser's recognition, which may send it out, never takes over
+  for (const started of ["s1", null]) {
+    p = page(started, function SR() {}, true);
+    p.ctx.startNativePTT(false);
+    await tick();
+    if (started) p.fire({ type: "error", id: "s1", code: "nativeSpeechUnavailable" });
+    assert.deepStrictEqual(p.seen.said, [["error", "tr(moteur:nativeSpeechUnavailable)"]]);
+    assert.deepStrictEqual(p.seen.restarted, []);
+    assert.deepStrictEqual(p.seen.finished, [["", "mic"]]);
+    assert.strictEqual(p.ctx.sttEngine, "apple");
+
+    p = page(started, function SR() { throw new Error("the browser listens"); }, true);
+    p.ctx.listenMode = "handsfree";
+    p.ctx.listenHandsFree();
+    await tick();
+    if (started) p.fire({ type: "error", id: "s1", code: "nativeSpeechUnavailable" });
+    assert.strictEqual(p.ctx.listenMode, null);
+    assert.strictEqual(p.ctx.sttEngine, "apple");
+    assert.deepStrictEqual(p.seen.modes[p.seen.modes.length - 1], ["off", "tr(moteur:nativeSpeechUnavailable)"]);
+  }
 
   console.log("native-speech-error: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

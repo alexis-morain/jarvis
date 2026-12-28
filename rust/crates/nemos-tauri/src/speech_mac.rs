@@ -20,6 +20,29 @@ pub fn languages() -> Option<Vec<String>> {
     None
 }
 
+/// The languages this Mac recognizes without Apple's servers (#846). None when the helper does not say.
+pub fn on_device_languages() -> Option<Vec<String>> {
+    let out = Command::new(crate::audio::mac_helper()?)
+        .arg("speech-languages")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    on_device(&out.stdout)
+}
+
+fn on_device(said: &[u8]) -> Option<Vec<String>> {
+    let v: Value = serde_json::from_slice(said).ok()?;
+    let list = v.get("onDevice")?.as_array()?;
+    // Apple writes "fr-FR" or "fr_FR"
+    Some(
+        list.iter()
+            .filter_map(Value::as_str)
+            .map(|l| l.replace('_', "-"))
+            .collect(),
+    )
+}
+
 pub fn command(cmd: &str, msg: &Value) {
     // a newer session, or a stop, ends the one before
     if let Some(mut i) = STOP.lock().unwrap().take() {
@@ -31,9 +54,12 @@ pub fn command(cmd: &str, msg: &Value) {
     let text = |k: &str| msg.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
     let (id, language) = (text("id"), text("language"));
     let child = crate::audio::mac_helper().and_then(|h| {
-        Command::new(h)
-            .args(["speech", &language])
-            .stdin(Stdio::piped())
+        let mut c = Command::new(h);
+        c.args(["speech", &language]);
+        if msg.get("onDevice").and_then(Value::as_bool) == Some(true) {
+            c.arg("--on-device");
+        }
+        c.stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
@@ -103,5 +129,8 @@ mod tests {
         let (.., code) = heard(r#"{"type":"error","code":"speech-unavailable"}"#).unwrap();
         assert_eq!(code, "nativeSpeechUnavailable");
         assert!(heard("bruit").is_none());
+        let list = on_device(br#"{"onDevice":["fr_FR","en-US"]}"#).unwrap();
+        assert_eq!(list, ["fr-FR", "en-US"]);
+        assert!(on_device(b"").is_none());
     }
 }

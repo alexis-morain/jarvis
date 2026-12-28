@@ -4085,18 +4085,32 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let st = read_settings(&paths.data_dir);
             let head = string(st["chains"]["dictation"][0].get("provider"));
             let wanted = head == "windows" || head == "apple";
+            let language = string(b.get("language"));
+            // the voice stays on this Mac when that is asked and the language allows it (#846)
+            let here = (head == "apple" && st["dictationOnDevice"] == true)
+                .then(|| native_speech::on_device_language(&language))
+                .flatten();
             let id = wanted
-                .then(|| native_speech::start(&string(b.get("mode")), &string(b.get("language"))))
+                .then(|| {
+                    native_speech::start(
+                        &string(b.get("mode")),
+                        here.as_deref().unwrap_or(&language),
+                        here.is_some(),
+                    )
+                })
                 .flatten();
             return match id {
-                Some(id) => json_response(&json!({ "id": id })),
+                Some(id) => json_response(&json!({ "id": id, "onDevice": here.is_some() })),
                 None => json_status(
                     if wanted {
                         StatusCode::SERVICE_UNAVAILABLE
                     } else {
                         StatusCode::CONFLICT
                     },
-                    &json!({ "error": "nativeSpeechUnavailable", "code": "nativeSpeechUnavailable" }),
+                    &json!({
+                        "error": "nativeSpeechUnavailable", "code": "nativeSpeechUnavailable",
+                        "onDevice": here.is_some(),
+                    }),
                 ),
             };
         }

@@ -262,7 +262,11 @@
       if (e.type === "error") io.fail(window.NemosSpeech.message(e.code));
     });
     const r = await window.NemosSpeech.start(hold ? "dictation" : "handsfree");
-    if (r.error) { off(); return openClip(io, hold); }
+    if (r.error) {
+      off();
+      // the voice had to stay on this Mac (#846): say it, and send nothing to the models of the list
+      return window.NemosSpeech.staysHere() ? io.fail(window.NemosSpeech.message(r.code)) : openClip(io, hold);
+    }
     id = r.id;
     io.on(() => { window.NemosSpeech.stop(id); setTimeout(() => io.done(all()), 2000); }, () => { off(); window.NemosSpeech.stop(id); });
   }

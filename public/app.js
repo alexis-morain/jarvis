@@ -716,6 +716,8 @@ function nativeSpeechStart(mode, onEvent) {
     return result.id;
   }).catch(() => { if (nativeUnsubscribe) nativeUnsubscribe(); nativeUnsubscribe = null; return null; });
 }
+// The browser's recognition can take over, unless the voice had to stay on this Mac (#846).
+const browserMayListen = () => !(window.NemosSpeech && window.NemosSpeech.staysHere && window.NemosSpeech.staysHere());
 function nativeSpeechStop() {
   const id = nativeSession;
   nativeSession = "";
@@ -962,11 +964,17 @@ function startNativePTT(dictate) {
       const error = T(window.NemosSpeech.message(event.code));
       nativeSpeechStop(); listenMode = null; addMsg("error", error);
       // The key is already up: starting the browser's engine now would leave it listening with nothing to stop it.
-      if (SR && !pttReleased) { sttEngine = "chrome"; startPTT(dictate); }
+      if (SR && !pttReleased && browserMayListen()) { sttEngine = "chrome"; startPTT(dictate); }
       else finishPTT("", "mic");
     }
     if (event.type === "stopped" && listenMode === "ptt") { listenMode = null; nativeSpeechFinish(); finishPTT(); }
-  }).then((id) => { if (!id && listenMode === "ptt") { listenMode = null; sttEngine = "chrome"; startPTT(dictate); } });
+  }).then((id) => {
+    if (id || listenMode !== "ptt") return;
+    listenMode = null;
+    if (browserMayListen()) { sttEngine = "chrome"; startPTT(dictate); return; }
+    addMsg("error", T(window.NemosSpeech.message("nativeSpeechUnavailable")));
+    finishPTT("", "mic");
+  });
 }
 
 function startPTT(dictate = false) {
@@ -1117,11 +1125,11 @@ function listenHandsFree() {
       if (event.type === "error") {
         const error = T(window.NemosSpeech.message(event.code));
         nativeSpeechStop();
-        if (SR) { addMsg("error", error); sttEngine = "chrome"; listenHandsFree(); }
+        if (SR && browserMayListen()) { addMsg("error", error); sttEngine = "chrome"; listenHandsFree(); }
         else { listenMode = null; setMode("off", error); }
       }
       if (event.type === "stopped" && listenMode === "handsfree" && !busy) { nativeSpeechFinish(); setTimeout(listenHandsFree, 250); }
-    }).then((id) => { if (!id && listenMode === "handsfree") { sttEngine = "chrome"; if (SR) listenHandsFree(); else { listenMode = null; setMode("off", T(window.NemosSpeech.message("nativeSpeechUnavailable"))); } } });
+    }).then((id) => { if (!id && listenMode === "handsfree") { if (SR && browserMayListen()) { sttEngine = "chrome"; listenHandsFree(); } else { listenMode = null; setMode("off", T(window.NemosSpeech.message("nativeSpeechUnavailable"))); } } });
     setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Espace pour arrêter)");
     return;
   }

@@ -392,7 +392,7 @@
           nativeUnsubscribe = null; nativeId = ""; input.value = "";
           button.classList.remove("on");
           if (event.type === "error") {
-            if (SR) { forceChrome = true; button.click(); }
+            if (SR && !window.NemosSpeech.staysHere()) { forceChrome = true; button.click(); }
             else $("asst-meta").textContent = T(window.NemosSpeech.message(event.code));
           }
         }
@@ -401,7 +401,7 @@
       if (result.error) {
         if (nativeUnsubscribe) nativeUnsubscribe();
         nativeUnsubscribe = null; button.classList.remove("on");
-        if (SR) return $("asst-mic").click();
+        if (SR && !window.NemosSpeech.staysHere()) return $("asst-mic").click();
         $("asst-meta").textContent = T(window.NemosSpeech.message(result.code));
         return;
       }

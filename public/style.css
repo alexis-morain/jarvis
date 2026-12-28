@@ -2151,6 +2151,7 @@ button.svc-card:hover { background: var(--fond-lavande); }
 .ai-perm-act { flex: none; }
 .ai-sys { margin-top: var(--espace-24); border-top: var(--trait-1) solid var(--line); padding-top: var(--espace-16); }
 .ai-sys .ai-perm { margin: 0; }
+.ai-sys .ai-perm + .ai-perm { margin-top: var(--espace-8); }
 .ai-warnbox { margin-top: var(--espace-8); padding: var(--espace-8) var(--espace-12); border-radius: var(--arrondi-10); background: var(--etat-avertissement-fond); color: var(--etat-avertissement); font-size: var(--taille-14); }
 .ai-field { margin-top: var(--espace-16); }
 .ai-field label { display: block; font-size: var(--taille-14); font-weight: var(--graisse-semi-gras); margin-bottom: var(--espace-6); }

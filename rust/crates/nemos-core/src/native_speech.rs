@@ -82,6 +82,73 @@ pub fn has_language(language: &str) -> bool {
     }
 }
 
+/// The languages macOS recognizes without its servers (#846); None while the host has not said.
+static ON_DEVICE: Mutex<Option<Vec<String>>> = Mutex::new(None);
+
+pub fn set_on_device_languages(list: Option<Vec<String>>) {
+    *ON_DEVICE.lock().unwrap() = list;
+}
+
+pub fn on_device_languages() -> Option<Vec<String>> {
+    ON_DEVICE.lock().unwrap().clone()
+}
+
+/// The language to ask for so that the voice stays on this Mac. None: this Mac cannot, Apple may use its
+/// servers. English is "en-GB" in Nemos while a Mac often has "en-US" only: it is the one taken then.
+/// Not known yet: the language as is, and nemos-audio refuses rather than send the voice out.
+pub fn on_device_language(language: &str) -> Option<String> {
+    let wanted = if language.is_empty() {
+        "fr-FR"
+    } else {
+        language
+    };
+    let Some(list) = on_device_languages() else {
+        return Some(wanted.to_owned());
+    };
+    let find = |l: &str| list.iter().find(|x| x.eq_ignore_ascii_case(l)).cloned();
+    find(wanted).or_else(|| {
+        wanted
+            .to_ascii_lowercase()
+            .starts_with("en-")
+            .then(|| find("en-US"))
+            .flatten()
+    })
+}
+
+/// The language the page asks the system's engine for (public/i18n.js, SPEECH_LOCALE).
+fn speech_locale(language: &str) -> &str {
+    match language {
+        "en" => "en-GB",
+        "es" => "es-ES",
+        "de" => "de-DE",
+        "it" => "it-IT",
+        "pt" => "pt-BR",
+        "ru" => "ru-RU",
+        "zh" => "zh-CN",
+        "ja" => "ja-JP",
+        "hi" => "hi-IN",
+        "bn" => "bn-IN",
+        "ar" => "ar-SA",
+        _ => "fr-FR",
+    }
+}
+
+/// The dictation list as the page must follow it. When the voice has to stay on this Mac (#846), macOS is
+/// alone in it and always counts as ready: not ready yet, the page would take the next model, online.
+pub fn kept_on_device(settings: &Value, mut list: Vec<Value>) -> Vec<Value> {
+    let asked = settings.get("dictationOnDevice").and_then(Value::as_bool) == Some(true)
+        && list.first().is_some_and(|x| x["provider"] == "apple");
+    let language = settings
+        .get("language")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    if asked && on_device_language(speech_locale(language)).is_some() {
+        list.truncate(1);
+        list[0]["ready"] = json!(true);
+    }
+    list
+}
+
 /// The name of the system's engine in the settings; Linux has none.
 pub const PROVIDER: &str = if cfg!(target_os = "macos") {
     "apple"
@@ -95,7 +162,8 @@ pub fn ready(provider: &str) -> bool {
 }
 
 /// Starts listening, in place of the session in progress. None when no engine can.
-pub fn start(mode: &str, language: &str) -> Option<String> {
+/// `on_device`: the voice must not leave the computer (macOS only).
+pub fn start(mode: &str, language: &str, on_device: bool) -> Option<String> {
     if !ready(PROVIDER) {
         return None;
     }
@@ -117,6 +185,7 @@ pub fn start(mode: &str, language: &str) -> Option<String> {
     let sent = send_recorder(&json!({
         "cmd": "speech-start", "id": id, "mode": mode,
         "language": if language.is_empty() { "fr-FR" } else { &language },
+        "onDevice": on_device,
     }));
     if sent == 0 {
         *ACTIVE.lock().unwrap() = None;
@@ -155,12 +224,12 @@ mod tests {
     #[test]
     fn one_session_at_a_time() {
         let _host = crate::recorder::subscribe();
-        assert!(start("dictation", "fr-FR").is_none());
+        assert!(start("dictation", "fr-FR", false).is_none());
         set_ready(true);
         let (mut page, now) = listen();
         assert_eq!(now, "");
-        let first = start("dictation", "fr-FR").unwrap();
-        let second = start("handsfree", "").unwrap();
+        let first = start("dictation", "fr-FR", false).unwrap();
+        let second = start("handsfree", "", false).unwrap();
         event(&first, "final", "trop tard", "");
         event(&second, "final", "bonjour", "");
         event(&second, "stopped", "", "");
@@ -185,6 +254,37 @@ mod tests {
             ]
         );
         set_ready(false);
+    }
+
+    #[test]
+    fn the_language_that_stays_on_the_mac() {
+        // not known yet: asked as is, the helper refuses it if it cannot
+        assert_eq!(on_device_language("de-DE").as_deref(), Some("de-DE"));
+        set_on_device_languages(Some(vec!["en-US".to_owned(), "fr-FR".to_owned()]));
+        assert_eq!(on_device_language("fr-FR").as_deref(), Some("fr-FR"));
+        assert_eq!(on_device_language("").as_deref(), Some("fr-FR"));
+        assert_eq!(on_device_language("en-GB").as_deref(), Some("en-US"));
+        assert_eq!(on_device_language("de-DE"), None);
+        // the page must not take the next model of the list, even while macOS is not ready
+        let list = || {
+            vec![
+                json!({ "provider": "apple", "ready": false }),
+                json!({ "provider": "mistral", "ready": true }),
+            ]
+        };
+        let kept = |on: bool, l: &str| {
+            kept_on_device(&json!({ "dictationOnDevice": on, "language": l }), list())
+        };
+        assert_eq!(
+            kept(true, "fr"),
+            [json!({ "provider": "apple", "ready": true })]
+        );
+        assert_eq!(kept(true, "en").len(), 1);
+        assert_eq!(kept(true, "de"), list());
+        assert_eq!(kept(false, "fr"), list());
+        set_on_device_languages(Some(Vec::new()));
+        assert_eq!(on_device_language("fr-FR"), None);
+        set_on_device_languages(None);
     }
 
     #[test]

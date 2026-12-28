@@ -215,6 +215,9 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
     transcription: [/* … */], chat: [/* … */],
   },
   local: { installed, running, model, supported, recommended, models: [/* … */] },  // whisper.cpp, as in /api/engines
+  dictationSystem: true,        // the system's dictation comes first (#625)
+  dictationOnDevice: false,     // macOS: never through Apple's servers, for the languages below (#846)
+  systemDictation: { available, os, languageMissing, onDeviceLanguages: ["fr-FR"] },   // null while macOS has not said
 }
 ```
 

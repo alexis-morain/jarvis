@@ -2,6 +2,7 @@
   const listeners = new Set();
   let source = null;
   let activeId = "";
+  let stays = false;   // the last session had to keep the voice on this Mac (#846)
 
   function connect() {
     if (source) return;
@@ -32,6 +33,7 @@
       body: JSON.stringify({ mode, language: window.SPEECH_LOCALE || "fr-FR" }),
     });
     const result = await r.json().catch(() => ({}));
+    stays = !!result.onDevice;
     if (r.ok) activeId = result.id;
     return r.ok ? result : { error: result.error || "nativeSpeechUnavailable", code: result.code || "nativeSpeechUnavailable" };
   }
@@ -56,6 +58,8 @@
     start,
     stop,
     message,
+    // The browser's own recognition may send the voice to a server: no fallback on it then.
+    staysHere: () => stays,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();

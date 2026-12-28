@@ -359,9 +359,13 @@ final class LiveSpeech: NSObject {
     private var hasSpeech = false
     private var ended = false
     private var stopInput = ""
+    private var onDevice = false
 
-    func start(locale: String) {
+    /// `onDevice`: the voice must not leave this Mac. Refused rather than sent to Apple when the language is not here.
+    func start(locale: String, onDevice: Bool) {
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable else { fail("speech-unavailable") }
+        if onDevice && !recognizer.supportsOnDeviceRecognition { fail("speech-unavailable", "not on this Mac: \(locale)") }
+        self.onDevice = onDevice
         SFSpeechRecognizer.requestAuthorization { status in
             guard status == .authorized else { fail(status == .denied ? "speech-permission" : "speech-unavailable") }
             AVCaptureDevice.requestAccess(for: .audio) { allowed in
@@ -398,6 +402,7 @@ final class LiveSpeech: NSObject {
         let next = SFSpeechAudioBufferRecognitionRequest()
         next.shouldReportPartialResults = true
         next.taskHint = .dictation
+        next.requiresOnDeviceRecognition = onDevice
         request = next
         guard let recognizer = recognizer else { return }
         let task = recognizer.recognitionTask(with: next) { [weak self] result, error in
@@ -471,10 +476,20 @@ final class LiveSpeech: NSObject {
 
 var liveSpeech: LiveSpeech?
 
-func startSpeech(_ locale: String) {
+/// The languages recognized without Apple's servers, for the settings. Asks for no permission.
+func listOnDeviceLanguages() {
+    // macOS answers in under a second; never keep the caller waiting for long
+    DispatchQueue.global().asyncAfter(deadline: .now() + 10) { fail("speech-unavailable", "no answer") }
+    let here = SFSpeechRecognizer.supportedLocales().filter { SFSpeechRecognizer(locale: $0)?.supportsOnDeviceRecognition == true }
+    let line = try! JSONSerialization.data(withJSONObject: ["onDevice": here.map { $0.identifier }.sorted()])
+    FileHandle.standardOutput.write(line + Data([10]))
+    exit(0)
+}
+
+func startSpeech(_ locale: String, onDevice: Bool) {
     let speech = LiveSpeech()
     liveSpeech = speech
-    speech.start(locale: locale)
+    speech.start(locale: locale, onDevice: onDevice)
 }
 
 // MARK: main
@@ -490,7 +505,8 @@ watchParent.resume()
 switch CommandLine.arguments.dropFirst().first ?? "" {
 case "mic": recordMic()
 case "system": recordSystem()
-case "speech": startSpeech(CommandLine.arguments.dropFirst(2).first ?? "fr-FR")
-default: fail("usage", "nemos-audio mic | system | speech [locale]")
+case "speech": startSpeech(CommandLine.arguments.dropFirst(2).first ?? "fr-FR", onDevice: CommandLine.arguments.contains("--on-device"))
+case "speech-languages": listOnDeviceLanguages()
+default: fail("usage", "nemos-audio mic | system | speech [locale] [--on-device] | speech-languages")
 }
 dispatchMain()
