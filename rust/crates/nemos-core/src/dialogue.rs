@@ -760,6 +760,8 @@ pub struct Turn {
     pub agent_id: String,
     /// The user called the agent by its name.
     pub by_name: bool,
+    /// The passages of a note already in the question, that the answer can cite.
+    pub refs: meeting_context::Refs,
     pub extra: String,
     /// false, true or "pdf".
     pub images: Value,
@@ -1190,7 +1192,7 @@ async fn answer_loop(
     let mut last_words = turn.user_text.clone();
     let mut done: HashSet<String> = HashSet::new();
     // the transcript passages sent this turn, so the answer can cite them (#645)
-    let mut refs = meeting_context::Refs::default();
+    let mut refs = turn.refs.clone();
     let mut delegated_cites: Vec<Value> = Vec::new();
     if app == "dialogue" && !turn.delegated {
         let d = meeting_context::detect(&turn.user_text, &meetings);

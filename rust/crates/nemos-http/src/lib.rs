@@ -4378,23 +4378,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         };
         ctx += &notes.chars().take(30000).collect::<String>();
         ctx += "\n\"\"\"";
-        let transcript = m
-            .get("transcript")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        if !transcript.is_empty() {
-            let lines: Vec<String> = transcript
-                .iter()
-                .map(|s| {
-                    format!(
-                        "[{}] {} : {}",
-                        meetings::speech_time(&string(s.get("at"))),
-                        string(s.get("speaker")),
-                        string(s.get("text"))
-                    )
-                })
-                .collect();
+        // before the marks: the title and the notes cannot forge one either
+        ctx = nemos_core::meeting_context::unmark(&ctx);
+        let mut refs = nemos_core::meeting_context::Refs::default();
+        if m["transcript"].as_array().is_some_and(|t| !t.is_empty()) {
             // the last questions: "et ensuite ?" alone says nothing of its subject
             let asked: Vec<String> = history
                 .iter()
@@ -4404,7 +4391,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 .map(|x| string(x.get("text")))
                 .collect();
             let (text, cut) =
-                nemos_core::meeting_context::asked_transcript(&lines, &asked.join(" "), 80000);
+                nemos_core::meeting_context::asked_note(&m, &asked.join(" "), 80000, &mut refs);
             partial = cut;
             let note = if cut {
                 ". Elle est trop longue pour être jointe en entier : tu as son début, sa fin et des passages entre les deux, « (…) » marque ce qui manque. Si la réponse peut se trouver dans ce qui manque, dis-le"
@@ -4412,7 +4399,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 ""
             };
             ctx += &format!(
-                "\nEt la transcription de la réunion (« Moi » = moi){note} :\n\"\"\"\n{text}\n\"\"\""
+                "\nEt la transcription de la réunion (« Moi » = moi){note}.{} Transcription :\n\"\"\"\n{text}\n\"\"\"",
+                nemos_core::meeting_context::CITE_NOTE
             );
         }
         ctx += "]\n\n";
@@ -4439,6 +4427,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             app: "reunion".to_owned(),
             agent_id: summary_templates::meeting_agent(&paths.data_dir, &id, &agent),
             user_text: said,
+            refs,
             learn_from: format!("réunion « {title} »"),
             ..Default::default()
         };

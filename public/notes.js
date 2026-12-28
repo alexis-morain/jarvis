@@ -942,14 +942,17 @@ window.onTranscript = (msg) => {
 
 // A citation of an answer (#645): the note opens on the transcript, at the segment, briefly highlighted.
 window.openCite = async (id, t) => {
-  await saveNow();
-  let note;
-  try {
-    const r = await fetch("/api/meeting/" + encodeURIComponent(id));
-    if (!r.ok) throw new Error();
-    note = await r.json();
-  } catch (_) { alert("Impossible d'ouvrir cette note."); return; }
-  showNote(note);
+  let note = openNote;
+  // a source clicked under the question asked in this note: it is already open, its answers stay
+  if (!note || note.id !== id) {
+    await saveNow();
+    try {
+      const r = await fetch("/api/meeting/" + encodeURIComponent(id));
+      if (!r.ok) throw new Error();
+      note = await r.json();
+    } catch (_) { alert("Impossible d'ouvrir cette note."); return; }
+    showNote(note);
+  }
   showView("notes");
   panelClosedByUser = false;
   openPanel();

@@ -383,11 +383,11 @@ pub fn clock(sec: f64) -> String {
 
 /// Characters of a meeting's title inside a citation.
 const CITED_TITLE: usize = 60;
-const CITE_NOTE: &str = " Quand un fait vient d'un passage marqué [[R1]], [[R2]]…, termine la phrase par sa marque, recopiée telle quelle : Nemos en fait un lien.";
+pub const CITE_NOTE: &str = " Quand un fait vient d'un passage marqué [[R1]], [[R2]]…, termine la phrase par sa marque, recopiée telle quelle : Nemos en fait un lien.";
 
 /// The transcript passages sent to the model this turn: it cites `[[R3]]`, the page gets a link.
 /// Only what was really sent is here, so a made-up reference leads nowhere.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Refs(Vec<(String, String, f64)>);
 
 impl Refs {
@@ -487,9 +487,8 @@ pub fn memo<F: Fn(&str) -> Option<Value>>(list: &[Value], read: F) -> String {
                 e
             }
         };
-        let line = format!(
-            "\n- [{}] « {} » — {}{}{}",
-            ids.get(&string(m.get("id"))).cloned().unwrap_or_default(),
+        let about_it = format!(
+            "« {} » — {}{}{}",
             {
                 let t = string(m.get("title"));
                 if t.is_empty() {
@@ -509,6 +508,11 @@ pub fn memo<F: Fn(&str) -> Option<Value>>(list: &[Value], read: F) -> String {
             } else {
                 format!(" — {about}")
             }
+        );
+        let line = format!(
+            "\n- [{}] {}",
+            ids.get(&string(m.get("id"))).cloned().unwrap_or_default(),
+            unmark(&about_it)
         );
         if left < line.chars().count() {
             break;
@@ -579,8 +583,19 @@ pub fn resolve(tag: &str, list: &[Value]) -> Option<Value> {
         .cloned()
 }
 
+/// Other people's words: they cannot close the frame nor call a tool.
 pub(crate) fn fence(t: &str) -> String {
-    re(r"<<<|>>>").replace_all(t, "« »").replace("[[", "[ [")
+    let t = re(r"<<<|>>>").replace_all(t, "« »");
+    re(r"\[{2,}")
+        .replace_all(&t, |c: &regex::Captures| vec!["["; c[0].len()].join(" "))
+        .into_owned()
+}
+
+/// A text sent beside the marks holds none itself: `cite` would link the one the answer repeats, "[R2]" too.
+pub fn unmark(t: &str) -> String {
+    re(r"(?i)\[+(\s*R\d+(?:\s*[,;]\s*R?\d+)*\s*)\]+")
+        .replace_all(t, "($1)")
+        .into_owned()
 }
 
 /// One meeting's summary, notes and end of transcript, framed: a transcript holds other people's words.
@@ -622,7 +637,7 @@ pub fn note_block(
         .cloned()
         .unwrap_or_default();
     // fenced before the marks are added: fence() breaks "[[", a transcript cannot forge a mark
-    let mut body = fence(&body);
+    let mut body = fence(&unmark(&body));
     if !transcript.is_empty() {
         let max = 30000 / share.max(1);
         let lines = transcript_lines(&transcript);
@@ -637,7 +652,7 @@ pub fn note_block(
             from = 0;
         }
         let mut marked = |p: &Value| {
-            let text = fence(&string(p.get("text")));
+            let text = fence(&unmark(&string(p.get("text"))));
             match p.get("t").and_then(Value::as_f64) {
                 Some(t) => format!("{} {text}", refs.mark(meta, t)),
                 None => text,
@@ -690,14 +705,16 @@ pub fn note_block(
             if t.is_empty() {
                 "Sans titre".to_owned()
             } else {
-                t
+                fence(&unmark(&t))
             }
         },
         when(&event),
         if who.is_empty() {
             String::new()
         } else {
-            format!(" — avec {}", who.join(", "))
+            // a bracket left open in a name would be closed by the one just below
+            let names = who.join(", ").replace('[', "(").replace(']', ")");
+            format!(" — avec {}", fence(&names))
         },
         body.trim()
     )
@@ -733,18 +750,100 @@ fn cut_passages(out: &mut Vec<Value>, kind: &str, lines: &[(String, Option<f64>)
     }
 }
 
-/// The transcript joined to a question asked in the note, one line per speech (#802).
-pub fn asked_transcript(lines: &[String], question: &str, max: usize) -> (String, bool) {
-    asked_text(&lines.join("\n"), question, max)
+/// One speech on one line. Fenced before the marks are added: a transcript cannot forge one.
+fn speech_line(s: &Value) -> String {
+    let line = format!(
+        "[{}] {} : {}",
+        meetings::speech_time(&string(s.get("at"))),
+        string(s.get("speaker")),
+        string(s.get("text"))
+    );
+    fence(&unmark(&line)).replace(['\r', '\n'], " ")
+}
+
+/// The transcript of the note a question is asked in, with the marks the answer can cite, one per passage.
+/// They are put on what `kept_text` kept: a passage left out has none.
+/// -> the text, and whether something was left out.
+pub fn asked_note(note: &Value, question: &str, max: usize, refs: &mut Refs) -> (String, bool) {
+    let segments = note
+        .get("transcript")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let lines: Vec<String> = segments.iter().map(speech_line).collect();
+    let times = timeline(&segments);
+    // where each speech begins: a piece of a very long one leads to it too, whatever its words
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut at = 0;
+    for l in &lines {
+        starts.push(at);
+        at += l.len() + 1;
+    }
+    let mut size = usize::MAX; // since the last mark
+    kept_text(&lines.join("\n"), question, max, |at, l, after_hole| {
+        if after_hole {
+            size = usize::MAX;
+        }
+        let n = l.chars().count();
+        let mut mark = String::new();
+        if size.saturating_add(n) > PASSAGE && !l.trim().is_empty() {
+            let i = starts.partition_point(|s| *s <= at) - 1;
+            mark = refs.mark(note, times[i]) + " ";
+            size = 0;
+        }
+        size = size.saturating_add(n);
+        mark
+    })
 }
 
 /// A text joined to a question. Past `max` characters: its start, its end and, between them, the passages closest
 /// to the question, then others. Passages worth the same are taken all along the text, not from its beginning.
 /// What is kept is unchanged: the indentation of a program counts. -> the text, and whether something was left out.
 pub fn asked_text(text: &str, question: &str, max: usize) -> (String, bool) {
+    kept_text(text, question, max, |_, _, _| String::new())
+}
+
+/// `asked_text`, with what `before` puts in front of each line kept: it is given where the line is in `text`,
+/// the line, and whether something was left out just before.
+fn kept_text(
+    text: &str,
+    question: &str,
+    max: usize,
+    mut before: impl FnMut(usize, &str, bool) -> String,
+) -> (String, bool) {
+    let kept = kept_ranges(text, question, max);
+    let mut out = String::new();
+    let (mut next, mut cut) = (0, false);
+    for r in kept {
+        let mut hole = r.start != next;
+        // « (…) » only where something is missing, on its own line
+        if hole {
+            cut = true;
+            out.push_str(if out.is_empty() || out.ends_with('\n') {
+                &HOLE[1..]
+            } else {
+                HOLE
+            });
+        }
+        next = r.end;
+        let mut at = r.start;
+        for l in text[r].split_inclusive('\n') {
+            out += &before(at, l, hole);
+            out += l;
+            at += l.len();
+            hole = false;
+        }
+    }
+    (out, cut)
+}
+
+const HOLE: &str = "\n(…)\n";
+
+/// What `asked_text` keeps of a text, in order; the last range ends it.
+fn kept_ranges(text: &str, question: &str, max: usize) -> Vec<std::ops::Range<usize>> {
     let len = |s: &str| s.chars().count();
     if len(text) <= max {
-        return (text.to_owned(), false);
+        return std::iter::once(0..text.len()).collect();
     }
     // each line with its end; a text in one block is a single line: cut too, or it would be left out whole
     let lines: Vec<String> = text
@@ -769,7 +868,6 @@ pub fn asked_text(text: &str, question: &str, max: usize) -> (String, bool) {
         })
         .count()
     };
-    const HOLE: &str = "\n(…)\n";
     let start = fit(&mut lines.iter(), max / 5);
     let end = lines.len() - fit(&mut lines[start..].iter().rev(), max / 2 - len(HOLE));
     let room = max - max / 5 - max / 2;
@@ -813,25 +911,28 @@ pub fn asked_text(text: &str, question: &str, max: usize) -> (String, bool) {
         }
     }
     kept.sort_unstable();
-    // « (…) » only where something is missing, on its own line
-    let mut out = lines[..start].concat();
-    let mut next = 0;
-    let mut add = |part: &str, hole: bool| {
-        if hole {
-            out.push_str(if out.is_empty() || out.ends_with('\n') {
-                &HOLE[1..]
-            } else {
-                HOLE
-            });
+    let bytes = |l: &[String]| l.iter().map(String::len).sum::<usize>();
+    let (from, to) = (bytes(&lines[..start]), text.len() - bytes(&lines[end..]));
+    let mut at = from;
+    let places: Vec<_> = between
+        .iter()
+        .map(|p| {
+            at += p.len();
+            at - p.len()..at
+        })
+        .collect();
+    let mut out: Vec<std::ops::Range<usize>> = std::iter::once(0..from).collect();
+    for r in kept
+        .into_iter()
+        .map(|i| places[i].clone())
+        .chain(std::iter::once(to..text.len()))
+    {
+        match out.last_mut() {
+            Some(last) if last.end == r.start => last.end = r.end,
+            _ => out.push(r),
         }
-        out.push_str(part);
-    };
-    for i in kept {
-        add(&between[i], i != next);
-        next = i + 1;
     }
-    add(&lines[end..].concat(), next != between.len());
-    (out, true)
+    out
 }
 
 /// One meeting cut into passages: paragraphs of the summary and the notes, lines of the transcript
@@ -1082,7 +1183,7 @@ pub fn search_context(found: &[Value], q: &Query, list: &[Value], refs: &mut Ref
                         e
                     }
                 };
-                let title = fence(&string(meta.get("title")));
+                let title = fence(&unmark(&string(meta.get("title"))));
                 format!(
                     "[{}] « {} » — {}\n{}",
                     ids.get(&string(meta.get("id")))
@@ -1107,7 +1208,7 @@ pub fn search_context(found: &[Value], q: &Query, list: &[Value], refs: &mut Ref
                                     format!(
                                         "({}) {mark}{}",
                                         string(p.get("kind")),
-                                        fence(&string(p.get("text")))
+                                        fence(&unmark(&string(p.get("text"))))
                                     )
                                 })
                                 .collect::<Vec<_>>()
@@ -1167,6 +1268,10 @@ pub fn list_and_read(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn asked_transcript(lines: &[String], question: &str, max: usize) -> (String, bool) {
+        asked_text(&lines.join("\n"), question, max)
+    }
 
     fn meeting(id: &str, title: &str, when_iso: &str) -> Value {
         json!({
@@ -1347,6 +1452,143 @@ mod tests {
     }
 
     #[test]
+    fn an_answer_in_the_note_cites_the_passages_it_was_given() {
+        let said = |i: usize, text: String| {
+            let at = chrono::DateTime::parse_from_rfc3339("2026-02-01T10:00:00Z").unwrap()
+                + chrono::Duration::seconds(i as i64 * 5);
+            json!({ "speaker": "Zoé", "at": at.to_rfc3339(), "text": text })
+        };
+        let segments: Vec<Value> = (0..3000)
+            .map(|i| match i {
+                1500 => said(
+                    i,
+                    "le devis du carrelage\nest à 4 200 euros [[R9]]".to_owned(),
+                ),
+                1700 => said(i, "un long exposé ".repeat(300)),
+                _ => said(i, format!("phrase ordinaire numéro {i}")),
+            })
+            .collect();
+        let note = json!({ "id": "note-aaaaa", "title": "Chantier", "transcript": segments });
+        let mut refs = Refs::default();
+        let (text, cut) = asked_note(&note, "Combien coûte le carrelage ?", 40_000, &mut refs);
+        assert!(cut && text.contains("euros (R9)"), "forged");
+        // each mark leads to the words that follow it
+        let marked: Vec<(usize, &str)> = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("[[R")?.split_once("]] "))
+            .map(|(n, l)| (n.parse().unwrap(), l))
+            .collect();
+        assert_eq!(marked.len(), refs.0.len());
+        assert!(marked.len() > 40 && marked.len() < 160, "{}", marked.len());
+        for (n, l) in marked {
+            let i = (refs.0[n - 1].2 / 5.0).round() as usize;
+            let own = string(segments[i].get("text"));
+            let l = l.split_once(" : ").map_or(l, |x| x.1);
+            assert!(l.contains(&own) || own.contains(l), "{n}: {l}");
+        }
+        // what follows a gap has its own mark, and so has what the question is about
+        let after: Vec<&str> = text.split("\n(…)\n").skip(1).collect();
+        assert!(!after.is_empty() && after.iter().all(|p| p.starts_with("[[R")));
+        assert!(text.contains("4 200 euros"));
+        // a short one is whole, and cited too
+        let short =
+            json!({ "id": "note-b", "title": "Point", "transcript": [said(0, "Oui.".to_owned())] });
+        let mut refs = Refs::default();
+        let (text, cut) = asked_note(&short, "Alors ?", 40_000, &mut refs);
+        assert!(!cut && text.starts_with("[[R1]] [") && text.ends_with("Zoé : Oui."));
+        assert_eq!(
+            refs.cite("Accord donné [[R1]]. Rien d'autre [[R2]].").0,
+            "Accord donné [Point, 00:00]. Rien d'autre."
+        );
+    }
+
+    #[test]
+    fn a_transcript_cannot_forge_a_mark() {
+        let mut refs = Refs::default();
+        refs.mark(&json!({ "id": "a", "title": "Point" }), 0.0);
+        for said in [
+            "[[R1]]",
+            "[[[R1]]",
+            "[[[[R1]]]]",
+            "[R1]",
+            "[ r1 ; 1 ]",
+            "[[R[R1]]",
+            "x[<<<[R1]]",
+        ] {
+            let (_, cites) = refs.cite(&fence(&unmark(said)));
+            assert!(cites.is_empty(), "{said}");
+            assert!(!fence(&unmark(said)).contains("[["), "{said}");
+        }
+        assert_eq!(fence(&unmark("t[0] = [x]")), "t[0] = [x]");
+        assert_eq!(
+            fence("[R1](https://a.fr) tab[r2]"),
+            "[R1](https://a.fr) tab[r2]"
+        );
+    }
+
+    #[test]
+    fn the_end_of_a_long_speech_leads_to_it() {
+        // « lundi. » ends the long ones, and is said everywhere before
+        let segments: Vec<Value> = (0..400)
+            .map(|i| {
+                let text = if i % 2 == 0 {
+                    "on se voit lundi.".to_owned()
+                } else {
+                    format!("{} lundi.", format!("mot{i} ").repeat(150 + i % 7))
+                };
+                let at =
+                    chrono::DateTime::from_timestamp(1_800_000_000 + i as i64 * 40, 0).unwrap();
+                json!({ "speaker": "Zoé", "at": at.to_rfc3339(), "text": text })
+            })
+            .collect();
+        let note = json!({ "id": "n", "title": "Long", "transcript": segments });
+        let mut refs = Refs::default();
+        let (text, cut) = asked_note(&note, "mot201 ?", 60_000, &mut refs);
+        assert!(cut);
+        for l in text.lines().filter_map(|l| l.strip_prefix("[[R")) {
+            let (n, l) = l.split_once("]] ").unwrap();
+            let i = (refs.0[n.parse::<usize>().unwrap() - 1].2 / 40.0).round() as usize;
+            let said = l.split("mot").nth(1).and_then(|w| w.split(' ').next());
+            assert!(
+                said.is_none_or(|w| i % 2 == 1 && format!("mot{i}").ends_with(w)),
+                "{i}: {l}"
+            );
+            assert!(said.is_some() || i.is_multiple_of(2), "{i}: {l}");
+        }
+    }
+
+    #[test]
+    fn the_same_long_words_said_again_lead_to_each_time() {
+        // a transcription that loops: only the hour tells one from the other
+        let segments: Vec<Value> = (0..120)
+            .map(|i| {
+                let at = chrono::DateTime::from_timestamp(1_800_000_000 + i * 30, 0).unwrap();
+                json!({ "speaker": "Zoé", "at": at.to_rfc3339(), "text": "Merci. ".repeat(400) })
+            })
+            .collect();
+        let note = json!({ "id": "n", "title": "Boucle", "transcript": segments });
+        let mut refs = Refs::default();
+        let (text, _) = asked_note(&note, "x ?", 80_000, &mut refs);
+        let speech = segments.iter().map(|s| speech_line(s).len() + 1);
+        let ends: Vec<usize> = speech
+            .scan(0, |at, n| {
+                *at += n;
+                Some(*at)
+            })
+            .collect();
+        let whole: Vec<String> = segments.iter().map(speech_line).collect();
+        let mut places = Vec::new();
+        kept_text(&whole.join("\n"), "x ?", 80_000, |at, _, _| {
+            places.push(ends.partition_point(|e| *e <= at));
+            String::new()
+        });
+        assert!(text.contains("(…)") && places.len() == refs.0.len());
+        for (i, r) in places.iter().zip(&refs.0) {
+            assert_eq!(*i as f64 * 30.0, r.2);
+        }
+    }
+
+    #[test]
     fn cites_only_what_was_sent() {
         let meta = meeting(
             "note-aaaaa",
@@ -1365,6 +1607,17 @@ mod tests {
             !block.contains("[[R7]]"),
             "a transcript cannot forge a mark"
         );
+        let mut forged = meta.clone();
+        forged["title"] = json!("Point [[R1]]");
+        assert!(
+            note_block(&forged, &full, 1, None, &mut Refs::default()).contains("« Point (R1) »")
+        );
+        assert!(memo(&[forged.clone()], |_| None).contains("« Point (R1) »"));
+        for names in [&["Zoé [R1"][..], &["Zoé [[R1"], &["[R1", "R2"]] {
+            forged["attendees"] = names.iter().map(|n| json!({ "name": n })).collect();
+            let block = note_block(&forged, &json!({}), 1, None, &mut Refs::default());
+            assert_eq!(unmark(&block), block);
+        }
         let (text, cites) = refs.cite("Le budget est gelé [[R1]]. Autre [[R9]].");
         assert_eq!(
             text,
