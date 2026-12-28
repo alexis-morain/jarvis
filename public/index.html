@@ -313,7 +313,7 @@
     <div id="code-start" class="code-start">
       <h3>Sur quoi on travaille ?</h3>
       <div class="code-composer">
-        <textarea id="code-start-input" rows="3" data-rich data-improve="link-btn" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou laisse vide pour arriver directement dans le terminal"></textarea>
+        <textarea id="code-start-input" rows="3" data-rich data-improve="link-btn" aria-label="Sur quoi on travaille ?" placeholder="Décris ce que tu veux faire, ou laisse vide pour ouvrir la session sans message"></textarea>
         <div class="code-choices">
           <div class="code-choice"><span>Dossier</span><select id="code-folder" aria-label="Dossier"></select></div>
           <div class="code-choice"><span>Outil de code</span><select id="code-harness" aria-label="Outil de code"></select></div>
@@ -324,6 +324,7 @@
       </div>
       <label class="check-row"><input type="checkbox" id="code-worktree" /> <span>Travailler dans une copie séparée (worktree git)</span></label>
       <p id="code-worktree-hint" class="muted small" hidden>La session part du dernier commit, sur une nouvelle branche, dans un dossier à côté du dépôt. Tes changements non commités n'y sont pas.</p>
+      <div id="code-start-look" class="code-start-look"></div>
       <p id="code-start-state" class="code-load-error small" role="status" hidden></p>
       <p class="left-hint">Tes sessions de code sont dans la barre de gauche : clique sur l'une d'elles pour la reprendre. <button type="button" class="link-btn" data-open-left>Les voir</button></p>
     </div>
@@ -744,6 +745,10 @@
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="code-settings-title">
       <button type="button" class="icon-btn modal-x" id="code-settings-x" aria-label="Fermer">×</button>
       <h2 id="code-settings-title">Réglages de l'app Code</h2>
+      <h3 class="code-look-title">Interface</h3>
+      <p class="muted small">Comment tes sessions s'affichent. Le changement est immédiat, et la session continue.</p>
+      <div id="code-look-settings"></div>
+      <h3 class="code-look-title">Outils de code</h3>
       <p class="muted small">Les outils de code (Claude Code, OpenCode, Antigravity, Vibe CLI…) s'installent à part ; ajoute ici ceux que tu veux utiliser dans Nemos.</p>
       <p id="code-settings-error" class="code-load-error small" hidden></p>
       <div id="code-harness-list" class="code-harness-list"></div>
@@ -1296,6 +1301,8 @@
   <script src="/meeting-consent.js"></script>
   <script src="/app-settings.js"></script>
   <script src="/code-side.js"></script>
+  <script src="/code-interface.js"></script>
+  <script src="/code-menu-screen.js"></script>
   <script src="/code-chat.js"></script>
   <script src="/code.js"></script>
   <script src="/code-timeline.js"></script>

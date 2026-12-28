@@ -488,7 +488,7 @@
     const show = (v) => { $("code-dictate").setAttribute("aria-pressed", String(v)); $("code-dictate").textContent = T(v ? "Arrêter la dictée" : "Dicter"); };
     show(on);
     if (!on) return;
-    flash("code-state", T("Parle : le texte s'écrit dans le terminal quand tu arrêtes la dictée."));
+    flash("code-state", T(window.CodeChat.field() ? "Parle : le texte s'écrit dans ton message quand tu arrêtes la dictée." : "Parle : le texte s'écrit dans le terminal quand tu arrêtes la dictée."));
     const past = Date.now();
     dictating = setInterval(() => {
       if (window.isDictating()) return;
@@ -598,7 +598,7 @@
   $("code-dictate").addEventListener("click", dictate);
   $("code-attach").addEventListener("click", attachFile);
   // Escape is how the known harnesses stop their turn; any other program gets Ctrl + C
-  $("code-interrupt").addEventListener("click", () => { const s = sessionOf(chosen), h = s && harnessOf(s.harnessId); send(h && h.follows ? "\x1b" : "\x03"); term.focus(); });
+  $("code-interrupt").addEventListener("click", () => { const s = sessionOf(chosen), h = s && harnessOf(s.harnessId); send(h && h.follows ? "\x1b" : "\x03"); focusSession(); });
   document.addEventListener("click", (e) => { if (!$("code-more").contains(e.target)) $("code-more").open = false; });
   $("code-more").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("code-more").open = false; $("code-more").firstElementChild.focus(); } });
   // another view: the harnesses go on, the display is read again on the way back
@@ -612,6 +612,13 @@
   // coming back to the view shows the same session again; a stopped one is not started by that
   window.CodeView = {
     type, current: () => chosen, open: openSession, focus: () => { if (term) term.focus(); },
+    // the last lines on the terminal's screen, and a key pressed in it: the conversation shows the harness's menus
+    screen: () => {
+      if (!term || !stream || mute) return [];
+      const b = term.buffer.active, end = b.baseY + term.rows;
+      return Array.from({ length: Math.min(end, 80) }, (_, i) => b.getLine(end - Math.min(end, 80) + i)).map((l) => (l ? l.translateToString(true) : ""));
+    },
+    press: send,
     // from an agent: it is chosen, and so is the folder of its project
     start: (id, dir) => { if (dir) folder = dir; if (agent && id) agent.set(id); openStart(); },
     refresh: async () => { await refresh(); if (chosen && term && !stream && !$("code").hidden) { measure(); attach(chosen); focusSession(); window.CodeChat.refresh(); } },

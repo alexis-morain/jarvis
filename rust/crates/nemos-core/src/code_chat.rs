@@ -15,6 +15,8 @@ use crate::{code_terminal, frontmatter};
 const TAIL: u64 = 6 * 1024 * 1024;
 const MAX_ITEMS: usize = 200;
 const MAX_TEXT: usize = 60_000;
+/// What a tool received or answered, once unfolded: 200 of them are sent together.
+const MAX_DETAIL: usize = 4_000;
 const UNREADABLE: &str =
     "La conversation n'existe que pour Claude Code et Codex : Nemos ne sait pas lire les fichiers de cet outil.";
 const CHOICE: &str = "L'outil de code attend un choix dans son terminal.";
@@ -124,6 +126,44 @@ fn cut(text: &str, max: usize) -> String {
     out
 }
 
+/// The text of a tool's answer: plain, in blocks, or Codex's `{"output": …}`.
+fn output_of(content: Option<&Value>) -> String {
+    match content {
+        Some(Value::String(s)) => serde_json::from_str::<Value>(s)
+            .ok()
+            .and_then(|v| v.get("output").and_then(Value::as_str).map(str::to_owned))
+            .unwrap_or_else(|| s.clone()),
+        Some(Value::Array(blocks)) => blocks
+            .iter()
+            .filter_map(|b| b.get("text").and_then(Value::as_str))
+            .collect::<Vec<_>>()
+            .join("\n"),
+        _ => String::new(),
+    }
+}
+
+/// What a tool changes in a file: the text removed and the text added.
+fn change_of(input: &Value) -> Option<Value> {
+    let edits = match input.get("edits").and_then(Value::as_array) {
+        Some(edits) => edits.iter().collect(),
+        None => vec![input],
+    };
+    let join = |key: &str| {
+        edits
+            .iter()
+            .filter_map(|e| e.get(key).and_then(Value::as_str))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    let (old, mut new) = (join("old_string"), join("new_string"));
+    // a whole file written
+    if old.is_empty() && new.is_empty() && input.get("file_path").is_some() {
+        new = string(input.get("content"));
+    }
+    (!old.is_empty() || !new.is_empty())
+        .then(|| json!({ "old": cut(&old, MAX_DETAIL), "new": cut(&new, MAX_DETAIL) }))
+}
+
 /// The items of a discussion, and where each tool call is, to mark it when its result comes.
 #[derive(Default)]
 struct Talk {
@@ -166,8 +206,16 @@ impl Talk {
         })
         .unwrap_or_else(|| input.as_str().unwrap_or("").to_owned());
         let mut item = json!({
-            "kind": "tool", "name": name, "detail": cut(detail.lines().next().unwrap_or(""), 200), "status": "run",
+            "kind": "tool", "id": id, "name": name, "detail": cut(detail.lines().next().unwrap_or(""), 200), "status": "run",
         });
+        if let Some(change) = change_of(input) {
+            item["change"] = change;
+        }
+        // the whole command, when its line above does not say it all
+        let whole = detail.trim();
+        if whole.lines().nth(1).is_some() || whole.chars().count() > 200 {
+            item["input"] = json!(cut(whole, MAX_DETAIL));
+        }
         // a plan or a question is something to read, not a line of log
         let plan = string(input.get("plan"));
         if !plan.is_empty() {
@@ -192,8 +240,12 @@ impl Talk {
         self.items.push(item);
     }
 
-    fn result(&mut self, id: &str, failed: bool) {
+    fn result(&mut self, id: &str, failed: bool, content: Option<&Value>) {
         if let Some(item) = self.tools.get(id).and_then(|i| self.items.get_mut(*i)) {
+            let output = output_of(content);
+            if !output.trim().is_empty() {
+                item["output"] = json!(cut(output.trim_end(), MAX_DETAIL));
+            }
             item["status"] = json!(if failed { "error" } else { "ok" });
         }
     }
@@ -262,6 +314,7 @@ impl Talk {
                         "tool_result" => self.result(
                             &string(b.get("tool_use_id")),
                             b.get("is_error") == Some(&Value::Bool(true)),
+                            b.get("content"),
                         ),
                         _ => {}
                     }
@@ -307,7 +360,9 @@ impl Talk {
             "local_shell_call" => {
                 self.tool(&call, "shell", p.get("action").unwrap_or(&Value::Null))
             }
-            "function_call_output" | "custom_tool_call_output" => self.result(&call, false),
+            "function_call_output" | "custom_tool_call_output" => {
+                self.result(&call, false, p.get("output"))
+            }
             _ => {}
         }
     }
@@ -618,6 +673,22 @@ mod tests {
         assert_eq!(items.len(), 2);
         assert_eq!(items[1]["detail"], "cargo test");
         assert_eq!(items[1]["status"], "run");
+    }
+
+    #[test]
+    fn keeps_what_a_tool_did() {
+        let lines = [
+            r#"{"type":"assistant","message":{"content":[{"type":"tool_use","id":"a","name":"Bash","input":{"command":"ls\npwd"}},{"type":"tool_use","id":"b","name":"Edit","input":{"file_path":"/x/a.txt","old_string":"un","new_string":"deux"}},{"type":"tool_use","id":"c","name":"Write","input":{"file_path":"/x/b.txt","content":"neuf"}}]}}"#,
+            r#"{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a","content":[{"type":"text","text":"a.txt\n"}]}]}}"#,
+        ]
+        .join("\n");
+        let items = parse("claude", &lines);
+        assert_eq!(items[0]["input"], "ls\npwd");
+        assert_eq!(items[0]["output"], "a.txt");
+        assert_eq!(items[1]["change"], json!({ "old": "un", "new": "deux" }));
+        assert_eq!(items[1].get("input"), None);
+        assert_eq!(items[2]["change"], json!({ "old": "", "new": "neuf" }));
+        assert_eq!(output_of(Some(&json!(r#"{"output":"ok"}"#))), "ok");
     }
 
     #[test]
