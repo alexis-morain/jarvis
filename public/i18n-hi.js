@@ -933,6 +933,7 @@ I18N_PACKS.hi = {
     "Historique": "इतिहास",
     "← Toutes les sessions": "← सभी सत्र",
     "Reprendre cette session": "यह सत्र फिर से शुरू करें",
+    "Demande une image dans le Dialogue (« dessine un chat astronaute ») : avec ta clé OpenAI ou Gemini, Nemos te demande ton accord, puis la range dans les documents de la conversation.": "बातचीत में चित्र माँगो (“एक अंतरिक्ष यात्री बिल्ली बनाओ”): तुम्हारी OpenAI या Gemini कुंजी से, Nemos पहले तुम्हारी सहमति लेता है, फिर उसे बातचीत के दस्तावेज़ों में रखता है।",
     "Annulé. Si le dessin avait commencé, le service peut le facturer.": "रद्द किया गया। अगर चित्र बनना शुरू हो चुका था, तो सेवा उसका शुल्क ले सकती है।",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "अभी कोई सत्र नहीं। Nemos से बात करें, आपकी बातचीत यहाँ दिखेगी।",
     "Supprimer définitivement cette session ?": "यह सत्र हमेशा के लिए हटाएँ?",

@@ -4,6 +4,7 @@
 (() => {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
   const ALL_TIPS = [
+    { id: "create-image", text: "Demande une image dans le Dialogue (« dessine un chat astronaute ») : avec ta clé OpenAI ou Gemini, Nemos te demande ton accord, puis la range dans les documents de la conversation." },
     { id: "import-assistants", text: "Tu utilises Hermes Agent ou OpenClaw ? Dans Réglages > Réglages d'app > Code, reprends leurs connexions d'IA, agents, skills et connecteurs." },
     { id: "skills-inspiration", text: "Réglages > Skills > Inspiration propose des skills populaires sur GitHub : lis-les avant de les installer." },
     { id: "full-access", studio: "pc", text: "Fatigué de confirmer ? Dans Réglages > Créateurs et plugins > Contrôle de l'ordinateur, « Accès complet » laisse Nemos agir sans rien demander : à activer en connaissance de cause." },

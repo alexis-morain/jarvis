@@ -933,6 +933,7 @@ I18N_PACKS.ar = {
     "Historique": "السجل",
     "← Toutes les sessions": "← كل الجلسات",
     "Reprendre cette session": "استئناف هذه الجلسة",
+    "Demande une image dans le Dialogue (« dessine un chat astronaute ») : avec ta clé OpenAI ou Gemini, Nemos te demande ton accord, puis la range dans les documents de la conversation.": "اطلب صورة في المحادثة («ارسم قطًا رائد فضاء»): باستخدام مفتاح OpenAI أو Gemini الخاص بك، يطلب Nemos موافقتك ثم يضعها في مستندات المحادثة.",
     "Annulé. Si le dessin avait commencé, le service peut le facturer.": "تم الإلغاء. إذا كان الرسم قد بدأ، فقد تحتسب الخدمة تكلفته.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "لا توجد جلسات بعد. تحدّث إلى Nemos وستظهر محادثاتك هنا.",
     "Supprimer définitivement cette session ?": "حذف هذه الجلسة نهائيًا؟",

@@ -933,6 +933,7 @@ I18N_PACKS.zh = {
     "Historique": "历史",
     "← Toutes les sessions": "← 所有会话",
     "Reprendre cette session": "继续此会话",
+    "Demande une image dans le Dialogue (« dessine un chat astronaute ») : avec ta clé OpenAI ou Gemini, Nemos te demande ton accord, puis la range dans les documents de la conversation.": "在对话中请求一张图片（“画一只宇航员猫”）：使用你的 OpenAI 或 Gemini 密钥，Nemos 会先征求你的同意，然后把图片放入对话的文档中。",
     "Annulé. Si le dessin avait commencé, le service peut le facturer.": "已取消。如果已开始绘制，服务商仍可能收费。",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "还没有会话。和 Nemos 聊聊，你的对话会显示在这里。",
     "Supprimer définitivement cette session ?": "永久删除此会话？",

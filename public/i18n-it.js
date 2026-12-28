@@ -926,6 +926,7 @@ I18N_PACKS.it = {
     "Historique": "Cronologia",
     "← Toutes les sessions": "← Tutte le sessioni",
     "Reprendre cette session": "Riprendi questa sessione",
+    "Demande une image dans le Dialogue (« dessine un chat astronaute ») : avec ta clé OpenAI ou Gemini, Nemos te demande ton accord, puis la range dans les documents de la conversation.": "Chiedi un'immagine nel Dialogo («disegna un gatto astronauta»): con la tua chiave OpenAI o Gemini, Nemos ti chiede il consenso, poi la mette nei documenti della conversazione.",
     "Annulé. Si le dessin avait commencé, le service peut le facturer.": "Annullato. Se il disegno era iniziato, il servizio può addebitarlo.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "Nessuna sessione per ora. Parla a Nemos, le tue conversazioni appariranno qui.",
     "Supprimer définitivement cette session ?": "Eliminare definitivamente questa sessione?",

@@ -933,6 +933,7 @@ I18N_PACKS.ru = {
     "Historique": "История",
     "← Toutes les sessions": "← Все сеансы",
     "Reprendre cette session": "Продолжить этот сеанс",
+    "Demande une image dans le Dialogue (« dessine un chat astronaute ») : avec ta clé OpenAI ou Gemini, Nemos te demande ton accord, puis la range dans les documents de la conversation.": "Попроси изображение в Чате («нарисуй кота-космонавта»): с твоим ключом OpenAI или Gemini Nemos спросит разрешение, а затем положит его в документы разговора.",
     "Annulé. Si le dessin avait commencé, le service peut le facturer.": "Отменено. Если рисование уже началось, сервис может взять за него плату.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "Сеансов пока нет. Поговорите с Nemos, и ваши беседы появятся здесь.",
     "Supprimer définitivement cette session ?": "Удалить этот сеанс навсегда?",
