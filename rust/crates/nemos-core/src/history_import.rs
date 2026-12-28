@@ -11,6 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde::de::{DeserializeSeed, SeqAccess, Visitor};
+use serde_json::value::RawValue;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -228,6 +229,13 @@ fn from_claude(c: &Value) -> Option<Conversation> {
             at = all.iter().find(|x| id_of(x) == up);
         }
         path.reverse();
+        // every branch starts under the same root: one that hangs from anything else lost the messages above it,
+        // and all that was written before it is kept
+        let start = path[0];
+        if parent_of(start) != parent_of(&all[0]) {
+            let before = all.iter().take_while(|m| !std::ptr::eq(*m, start));
+            path = before.chain(path.iter().copied()).collect();
+        }
         list = path;
     }
     let messages = list
@@ -382,32 +390,66 @@ fn store(data_dir: &Path, c: Conversation, report: &mut Report) {
 }
 
 /// The conversations one after the other: the whole list of a long-time user does not fit in memory.
+/// As text first: one that can't be read must not stop those after it.
 struct Each<F>(F);
 
-impl<'de, F: FnMut(Value)> DeserializeSeed<'de> for Each<F> {
+impl<'de, F: FnMut(&str)> DeserializeSeed<'de> for Each<F> {
     type Value = ();
     fn deserialize<D: serde::Deserializer<'de>>(self, d: D) -> Result<(), D::Error> {
         d.deserialize_seq(self)
     }
 }
 
-impl<'de, F: FnMut(Value)> Visitor<'de> for Each<F> {
+impl<'de, F: FnMut(&str)> Visitor<'de> for Each<F> {
     type Value = ();
     fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         f.write_str("a list of conversations")
     }
     fn visit_seq<A: SeqAccess<'de>>(mut self, mut seq: A) -> Result<(), A::Error> {
-        while let Some(v) = seq.next_element::<Value>()? {
-            (self.0)(v);
+        while let Some(v) = seq.next_element::<Box<RawValue>>()? {
+            (self.0)(v.get());
         }
         Ok(())
     }
 }
 
+/// Half an emoji (`\ud83d` alone), left by a text cut in its middle, is not valid JSON: it becomes `\ufffd`.
+fn whole_characters(json: &str) -> String {
+    let unit = |at: usize| {
+        let hex = json.get(at..at + 6)?.strip_prefix("\\u")?;
+        u16::from_str_radix(hex, 16).ok()
+    };
+    let mut out = String::with_capacity(json.len());
+    let (mut at, mut from) = (0, 0);
+    while let Some(found) = json[at..].find('\\') {
+        at += found;
+        at += match unit(at) {
+            Some(0xd800..=0xdbff) if matches!(unit(at + 6), Some(0xdc00..=0xdfff)) => 12,
+            Some(0xd800..=0xdfff) => {
+                out.push_str(&json[from..at]);
+                out.push_str("\\ufffd");
+                from = at + 6;
+                6
+            }
+            Some(_) => 6,
+            // `\\`, `\"`, `\n`…
+            None => 2,
+        };
+    }
+    out.push_str(&json[from..]);
+    out
+}
+
 /// -> false when the text ended or broke before the end of the list, or was not a list.
 fn read_list(reader: impl Read, data_dir: &Path, report: &mut Report, known: &mut usize) -> bool {
     let mut de = serde_json::Deserializer::from_reader(BufReader::new(reader.take(MAX_JSON)));
-    Each(|v: Value| {
+    Each(|text: &str| {
+        let read = serde_json::from_str::<Value>(text)
+            .or_else(|_| serde_json::from_str(&whole_characters(text)));
+        let Ok(v) = read else {
+            report.failed += 1;
+            return;
+        };
         if let Some(c) = from_chatgpt(&v).or_else(|| from_claude(&v)) {
             *known += 1;
             store(data_dir, c, report);
@@ -656,6 +698,45 @@ mod tests {
         let t = s["messages"][1]["text"].as_str().unwrap();
         assert_eq!(t.chars().count(), sessions::MESSAGE_MAX);
         assert!(t.ends_with(CUT));
+    }
+
+    #[test]
+    fn half_an_emoji_does_not_stop_the_import() {
+        let d = tempfile::tempdir().unwrap();
+        let with = |id: &str, text: &str| {
+            let mut c = claude();
+            c["uuid"] = json!(id);
+            c.to_string().replace("Bonne réponse", text)
+        };
+        let list = [
+            with("u-1", "un"),
+            with("u-2", r"A\\ud83d \ud83d\ude00 \ud83d é\ude00\n\ud83d"),
+            with("u-3", r"non \ud83dx \x"),
+            with("u-4", "quatre"),
+        ];
+        let r = import(d.path(), format!("[{}]", list.join(",")).as_bytes());
+        // the third one holds an escape that does not exist: the file itself is broken there
+        assert_eq!((&r["added"], &r["whole"]), (&json!(2), &json!(false)));
+        let r = import(d.path(), format!("[{},{}]", list[1], list[3]).as_bytes());
+        assert_eq!((&r["added"], &r["whole"]), (&json!(1), &json!(true)));
+        let s = sessions::read_session(d.path(), &session_id("Claude.ai", "u-2")).unwrap();
+        assert_eq!(
+            s["messages"][1]["text"],
+            "A\\ud83d 😀 \u{fffd} é\u{fffd}\n\u{fffd}"
+        );
+    }
+
+    #[test]
+    fn a_missing_message_does_not_take_the_start_of_the_conversation() {
+        let d = tempfile::tempdir().unwrap();
+        let mut c = claude();
+        c["chat_messages"][2]["parent_message_uuid"] = json!("lost");
+        import_json(d.path(), json!([c]));
+        let s = only(d.path());
+        let m = s["messages"].as_array().unwrap();
+        assert_eq!(m.len(), 4);
+        assert!(m[0]["text"].as_str().unwrap().starts_with("Première"));
+        assert_eq!(m[3]["text"], "Bonne réponse");
     }
 
     #[test]

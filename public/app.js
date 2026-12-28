@@ -379,7 +379,8 @@ function leaveEdit() { if (editing) { clearDraft(); stopEdit(); } }
 
 // ---- the text being typed survives a reload (#519) ----
 const DRAFT = "nemos.draft";
-function saveDraft() { try { const v = $("text-input").value; if (v.trim()) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); } catch (_) {} }
+// (a temporary conversation leaves nothing behind, not even that)
+function saveDraft() { try { const v = $("text-input").value; if (v.trim() && !session.temp) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); } catch (_) {} }
 function setDraft(text) { const box = $("text-input"); if (!box.value.trim()) { box.value = text; saveDraft(); } }
 function clearDraft() { $("text-input").value = ""; saveDraft(); }
 
@@ -1332,6 +1333,7 @@ async function newSession({ announce = true, temp = false } = {}) {
   // the session that ends gets its review, if turned on (learning-ui.js, #221)
   if (session.messages.length && !session.temp && window.reviewSession) window.reviewSession(session.id);
   session = { id: newId(), messages: [], temp };
+  saveDraft();
   if (!temp) localStorage.setItem("nemos.currentId", session.id);   // the page opens again on the last conversation kept
   renderSession();
   if (!temp) addMsg("system", "— Nouvelle session —");

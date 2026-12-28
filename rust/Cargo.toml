@@ -23,7 +23,7 @@ portable-pty = "0.8"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 # the order of the fields is the one of the files and of the services, as in JavaScript
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
 sha1 = "0.10"
 sysinfo = "0.33"
 sha2 = "0.10"
