@@ -6,6 +6,7 @@ use serde_json::{json, Map, Value};
 use crate::history_summary;
 use crate::js::{string, truncate_chars};
 use crate::regex_once::optional_regex;
+use crate::safe_file;
 
 pub fn valid_id(id: &str) -> bool {
     optional_regex(r"^[0-9A-Za-z-]{5,40}$").is_some_and(|re| re.is_match(id))
@@ -13,6 +14,17 @@ pub fn valid_id(id: &str) -> bool {
 
 pub fn session_file(data_dir: &Path, id: &str) -> std::path::PathBuf {
     data_dir.join("sessions").join(format!("{id}.json"))
+}
+
+fn is_session(v: &Value) -> bool {
+    v.get("messages").is_some_and(Value::is_array)
+}
+
+/// A damaged conversation is put aside, one that can't be read is left as it is.
+fn save(data_dir: &Path, id: &str, s: &Value) -> bool {
+    safe_file::write_json(&session_file(data_dir, id), s, is_session)
+        .inspect_err(|e| eprintln!("[Nemos] conversation {id} non enregistrée : {e}"))
+        .is_ok()
 }
 
 pub fn clean_tags(list: Option<&Value>) -> Vec<String> {
@@ -63,7 +75,8 @@ pub fn list_sessions(data_dir: &Path) -> Value {
     for entry in read_dir.flatten() {
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if !name.ends_with(".json") {
+        // a damaged conversation put aside is not a conversation of the list
+        if !name.strip_suffix(".json").is_some_and(valid_id) {
             continue;
         }
         let Ok(text) = fs::read_to_string(entry.path()) else {
@@ -214,7 +227,6 @@ pub fn write_session(data_dir: &Path, id: &str, messages: &Value) -> bool {
     if clean.is_empty() {
         return true;
     }
-    let _ = fs::create_dir_all(data_dir.join("sessions"));
     let old = read_session(data_dir, id);
     let now = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
     let mut s = Map::new();
@@ -238,8 +250,7 @@ pub fn write_session(data_dir: &Path, id: &str, messages: &Value) -> bool {
             Value::Array(tags.into_iter().map(Value::String).collect()),
         );
     }
-    let text = serde_json::to_string_pretty(&Value::Object(s)).unwrap_or_else(|_| "{}".to_owned());
-    fs::write(session_file(data_dir, id), text).is_ok()
+    save(data_dir, id, &Value::Object(s))
 }
 
 pub fn write_tags(data_dir: &Path, id: &str, tags: Option<&Value>) -> Option<Vec<String>> {
@@ -255,9 +266,7 @@ pub fn write_tags(data_dir: &Path, id: &str, tags: Option<&Value>) -> Option<Vec
             );
         }
     }
-    let text = serde_json::to_string_pretty(&s).ok()?;
-    fs::write(session_file(data_dir, id), text).ok()?;
-    Some(clean)
+    save(data_dir, id, &s).then_some(clean)
 }
 
 pub fn delete_session(data_dir: &Path, id: &str) {
@@ -282,10 +291,7 @@ pub fn store_summary(data_dir: &Path, id: &str, data: &Value) -> bool {
             target.insert(k.clone(), v.clone());
         }
     }
-    let Ok(out) = serde_json::to_string_pretty(&s) else {
-        return false;
-    };
-    fs::write(path, out).is_ok()
+    save(data_dir, id, &s)
 }
 
 pub fn log_assistant_turn(
@@ -322,6 +328,38 @@ pub fn sessions_dir(data_dir: &Path) -> std::path::PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_damaged_conversation_is_kept_aside() {
+        let d = tempfile::tempdir().unwrap();
+        let (dir, id) = (d.path(), "2026-12-28-abcde");
+        let file = session_file(dir, id);
+        let turn = |q| log_assistant_turn(dir, id, q, "r", "", "", &Value::Null);
+        turn("une");
+        let whole = fs::read_to_string(&file).unwrap();
+        let cut = &whole[..whole.len() - 20];
+        fs::write(&file, cut).unwrap();
+        assert!(write_tags(dir, id, Some(&json!(["a"]))).is_none());
+        assert!(!store_summary(dir, id, &json!({ "summary": "x" })));
+        assert_eq!(fs::read_to_string(&file).unwrap(), cut);
+        turn("deux");
+        turn("trois");
+        assert_eq!(safe_file::testing::asides(&dir.join("sessions"), id), [cut]);
+        let now = read_session(dir, id).unwrap();
+        assert_eq!(now["messages"].as_array().unwrap().len(), 4);
+        assert_eq!(list_sessions(dir).as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_conversation_that_cannot_be_read_is_not_replaced() {
+        let d = tempfile::tempdir().unwrap();
+        let id = "2026-12-28-abcde";
+        // a folder in its place: there, and unreadable on every system
+        fs::create_dir_all(session_file(d.path(), id)).unwrap();
+        let m = json!([{ "role": "user", "text": "x" }]);
+        assert!(!write_session(d.path(), id, &m));
+        assert!(session_file(d.path(), id).is_dir());
+    }
 
     #[test]
     fn keeps_the_files_an_answer_made() {

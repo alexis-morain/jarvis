@@ -42,8 +42,9 @@ pub fn read(data_dir: &Path) -> Vec<Map<String, Value>> {
 fn write(data_dir: &Path, servers: &[Map<String, Value>]) {
     let path = data_dir.join("mcp.json");
     let doc = json!({ "servers": servers });
-    if let Ok(text) = serde_json::to_string_pretty(&doc) {
-        let _ = std::fs::write(&path, text);
+    let shape = |v: &Value| v.get("servers").is_some_and(Value::is_array);
+    if let Err(e) = crate::safe_file::write_json(&path, &doc, shape) {
+        eprintln!("[Nemos] mcp.json non enregistré : {e}");
     }
 }
 
