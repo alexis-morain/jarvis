@@ -419,7 +419,10 @@ kbd { font-family: inherit; font-size: var(--taille-12); padding: 1px var(--espa
 .detail-meta { color: var(--muted); font-size: var(--taille-14); margin: 10px 0; }
 .detail-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-8); padding-right: var(--espace-4); }
 .detail-log .msg { max-width: 92%; font-size: var(--taille-14); box-shadow: none; }
-.detail-actions { display: flex; gap: var(--espace-8); padding-top: var(--espace-12); }
+.detail-actions { display: flex; flex-wrap: wrap; gap: var(--espace-8); padding-top: var(--espace-12); }
+.history-import { padding-top: var(--espace-12); border-top: 1px solid var(--line); }
+.drawer-detail:not([hidden]) + .history-import { display: none; }
+.history-import p { margin: var(--espace-4) 0 0; }
 .scrim { position: fixed; inset: 0; z-index: 9; background: rgba(42, 33, 64, 0.15); }
 .scrim[hidden] { display: none; }
 

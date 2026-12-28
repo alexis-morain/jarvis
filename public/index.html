@@ -585,8 +585,16 @@
       <div id="detail-log" class="detail-log"></div>
       <div class="detail-actions">
         <button id="detail-resume" class="pill-btn primary">Reprendre cette session</button>
+        <button id="detail-export" type="button" class="pill-btn">Télécharger en Markdown</button>
         <button id="detail-delete" class="pill-btn danger">Supprimer</button>
       </div>
+    </div>
+    <!-- conversations of ChatGPT and Claude.ai (history-tools.js) -->
+    <div class="history-import">
+      <button id="history-import" type="button" class="link-btn">Importer de ChatGPT ou de Claude</button>
+      <input id="history-import-file" type="file" accept=".zip,.json,application/zip,application/json" multiple hidden />
+      <p class="muted small">Demande l'export de tes données dans les réglages de ChatGPT ou de Claude, puis choisis ici le ZIP reçu par mail. L'import se fait sur ton ordinateur, rien n'est envoyé.</p>
+      <div id="history-import-state" class="small" role="status" data-noi18n></div>
     </div>
   </aside>
   <div id="scrim" class="scrim" hidden></div>
@@ -1285,6 +1293,7 @@
   <script src="/voice-words.js"></script>
   <script src="/md-editor.js"></script>
   <script src="/rich-box.js"></script>
+  <script src="/history-tools.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
   <script src="/docs-panel.js"></script>

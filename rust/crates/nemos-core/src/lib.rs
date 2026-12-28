@@ -40,6 +40,7 @@ pub mod gesture;
 pub mod github;
 pub mod harnais;
 pub mod harness_import;
+pub mod history_import;
 pub mod history_search;
 pub mod history_summary;
 pub mod js;

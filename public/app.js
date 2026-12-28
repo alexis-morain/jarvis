@@ -230,6 +230,7 @@ function addMsg(role, text, container = logEl, via, agent, m = null) {
     sk.textContent = T("→ Skill");
     sk.addEventListener("click", () => { if (window.openSkillFromConversation) window.openSkillFromConversation({ question: question.trim(), answer: window.Cites.unspoken(text, cites) }); });
     acts.append(sk);
+    if (m && window.HistoryTools) acts.append(window.HistoryTools.fromHere(m, () => session.messages));
     if (div.querySelector(".msg-via")) acts.append(div.querySelector(".msg-via"));
     if (m && sentOf.get(m)) acts.append(window.TurnUI.sentLink(sentOf.get(m)));
     div.appendChild(acts);
@@ -1757,6 +1758,18 @@ function startDialog(agent) {
     if (window.LeftPanel) window.LeftPanel.refresh();
   });
 }
+// A new conversation that starts with these messages (history-tools.js): the one they come from stays as it is.
+function branchDialog(messages) {
+  if (busy || !messages.length) return;
+  leaveEdit();
+  writeNow();
+  session = { id: newId(), messages };
+  persist();
+  renderSession();
+  addMsg("system", "— Nouvelle conversation : l'originale reste dans l'historique —");
+  closeDrawer();
+  $("text-input").focus();
+}
 // choose() says whether the picker changed
 function chooseAgent(id) {
   if (!agentPicker || agentPicker.value === id) return false;
@@ -1764,7 +1777,7 @@ function chooseAgent(id) {
   localStorage.setItem("nemos.agent.dialogue", id);
   return true;
 }
-window.DialogView = { current: () => session.id, messages: () => session.messages, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
+window.DialogView = { current: () => session.id, messages: () => session.messages, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), branch: branchDialog, viewing: () => viewing, reload: () => { if (!$("drawer-list").hidden) showList(); }, agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;
@@ -2026,7 +2039,10 @@ async function showDetail(id) {
   $("detail-tags").replaceChildren(tagEditor(s.id));
   const box = $("detail-log");
   box.innerHTML = "";
-  for (const m of s.messages) addMsg(m.role, m.text, box, m.via, m.agent);
+  for (const m of s.messages) {
+    const acts = addMsg(m.role, m.text, box, m.via, m.agent).querySelector(".msg-acts");
+    if (acts && window.HistoryTools) acts.append(window.HistoryTools.fromHere(m, () => s.messages));
+  }
   box.scrollTop = 0;
   $("detail-resume").hidden = s.id === session.id;
 }

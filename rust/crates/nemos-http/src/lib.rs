@@ -5352,19 +5352,66 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
 
     // Dialogue history (sessions).
     if method == Method::GET && path == "/api/sessions" {
-        return json_response(&sessions::list_sessions(&paths.data_dir));
+        let dir = paths.data_dir.clone();
+        let list = tokio::task::spawn_blocking(move || sessions::list_sessions(&dir)).await;
+        return json_response(&list.unwrap_or_else(|_| json!([])));
+    }
+    // the export of ChatGPT or Claude.ai, sent as is
+    if method == Method::POST && path == "/api/sessions-import" {
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        static BUSY: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        let Ok(_one) = BUSY.try_lock() else {
+            return json_status(
+                StatusCode::CONFLICT,
+                &json!({ "error": "Un import de conversations est déjà en cours." }),
+            );
+        };
+        let dir = sessions::sessions_dir(&paths.data_dir);
+        let _ = std::fs::create_dir_all(&dir);
+        // one import at a time: a file left by a stop in the middle is written over
+        let file = dir.join("import.part");
+        match save_upload(body, &file, nemos_core::history_import::MAX_BYTES).await {
+            Ok(()) => {}
+            Err(true) => {
+                return json_status(
+                    StatusCode::PAYLOAD_TOO_LARGE,
+                    &json!({ "error": "Fichier trop gros (2 Go au plus) : choisis le fichier conversations.json qu'il contient." }),
+                )
+            }
+            Err(false) => return internal_error(),
+        }
+        let data_dir = paths.data_dir.clone();
+        let r = tokio::task::spawn_blocking(move || {
+            nemos_core::history_import::import_file(&data_dir, &file)
+        })
+        .await
+        .unwrap_or_else(|_| json!({ "error": "Erreur interne de Nemos." }));
+        return json_status(
+            if r.get("error").is_some() {
+                StatusCode::UNPROCESSABLE_ENTITY
+            } else {
+                StatusCode::OK
+            },
+            &r,
+        );
     }
     if method == Method::GET && path == "/api/sessions-search" {
         let q: String = query_param(&query, "q").chars().take(200).collect();
         let dir = paths.data_dir.join("sessions");
-        let found = history_search::search(
-            &dir,
-            &q,
-            &history_search::SearchOpts {
-                limit: 30,
-                ..Default::default()
-            },
-        );
+        let found = tokio::task::spawn_blocking(move || {
+            history_search::search(
+                &dir,
+                &q,
+                &history_search::SearchOpts {
+                    limit: 30,
+                    ..Default::default()
+                },
+            )
+        })
+        .await
+        .unwrap_or_default();
         return json_response(&Value::Array(found));
     }
     if let Some(rest) = path.strip_prefix("/api/sessions/") {
@@ -6383,6 +6430,53 @@ mod tests {
             .filter(|e| e.path().is_file())
             .collect();
         assert!(left.is_empty());
+    }
+
+    #[tokio::test]
+    async fn imports_the_conversations_of_another_assistant() {
+        let f = fixture();
+        let export = json!([{
+            "uuid": "u-1", "name": "Voyage", "created_at": "2025-03-01T10:00:00Z", "updated_at": "2025-03-01T10:05:00Z",
+            "chat_messages": [
+                { "uuid": "1", "sender": "human", "text": "Quand partir à Lisbonne ?", "created_at": "2025-03-01T10:00:00Z" },
+                { "uuid": "2", "sender": "assistant", "text": "En mai.", "created_at": "2025-03-01T10:00:05Z" },
+            ]
+        }])
+        .to_string();
+        let post = |body: &str, from_page: bool| {
+            let mut req = request(
+                "POST",
+                "/api/sessions-import",
+                "localhost:47821",
+                Some(body),
+            );
+            if from_page {
+                req.headers_mut().insert(
+                    header::ORIGIN,
+                    HeaderValue::from_static("http://localhost:47821"),
+                );
+                req.headers_mut()
+                    .insert("x-nemos", HeaderValue::from_static("1"));
+            }
+            req
+        };
+        let (status, _, _) = send(app(&f), post(&export, false)).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, _, body) = send(app(&f), post(&export, true)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(serde_json::from_slice::<Value>(&body).unwrap()["added"], 1);
+        for uri in ["/api/sessions", "/api/sessions-search?q=lisbonne"] {
+            let (_, _, body) = send(app(&f), request("GET", uri, "localhost:47821", None)).await;
+            let list: Value = serde_json::from_slice(&body).unwrap();
+            assert_eq!(list.as_array().unwrap().len(), 1, "{uri}");
+            assert_eq!(list[0]["title"], "Voyage", "{uri}");
+        }
+
+        let (status, _, body) = send(app(&f), post("{}", true)).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(serde_json::from_slice::<Value>(&body).unwrap()["error"].is_string());
+        assert!(!f.data.join("sessions").join("import.part").exists());
     }
 
     #[tokio::test]
