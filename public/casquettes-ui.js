@@ -72,6 +72,8 @@
       });
       menu.append(dots, list);
       menu.addEventListener("toggle", () => { if (menu.open) for (const o of ul.querySelectorAll("details.menu[open]")) if (o !== menu) o.open = false; });
+      // WebKit does not focus a button pressed with the mouse: the focus would go to the settings box, and the menu would close before the click
+      list.addEventListener("mousedown", (e) => e.preventDefault());
       menu.addEventListener("focusout", (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false; });
       menu.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { e.preventDefault(); e.stopPropagation(); menu.open = false; dots.focus(); } });
       li.append(info, menu);
