@@ -1078,7 +1078,8 @@ function renderSummary() {
   const tpl = openNote.summaryTemplate && summaryTemplates.find((t) => t.id === openNote.summaryTemplate);
   if (tpl) $("summary-template").value = tpl.id;
   else if (!$("summary-template").value && summaryTemplates.length) $("summary-template").value = summaryTemplates[0].id;
-  $("summary-tpl-name").textContent = tpl && has && !gen ? "· " + tr(tpl.name) : "";
+  // a template the user made keeps the name they gave it; the app's own are translated
+  $("summary-tpl-name").textContent = tpl && has && !gen ? "· " + (tpl.builtin === false ? tpl.name : tr(tpl.name)) : "";
   card.classList.toggle("busy", gen);
   const body = $("summary-body");
   if (gen) {
