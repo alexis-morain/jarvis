@@ -172,6 +172,7 @@ pub fn router(paths: NemosPaths) -> Router {
     if let Ok(rt) = tokio::runtime::Handle::try_current() {
         let dir = paths.data_dir.clone();
         rt.spawn(async move { nemos_core::connectors::relink(&dir).await });
+        nemos_core::telegram::start(&paths.data_dir);
     }
     let state = build_state(paths);
     Router::new().fallback(handle).with_state(state)
@@ -5307,6 +5308,33 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             }
         }
         return json_response(&studios::state(&paths.data_dir));
+    }
+
+    // The Telegram bot of the user (#774).
+    if path == "/api/telegram" {
+        if method == Method::GET {
+            return json_response(&nemos_core::telegram::view(&paths.data_dir));
+        }
+        if !from_page(port, &headers) {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let r = if method == Method::PUT {
+            let Ok(b) = read_body(body, MAX_BODY).await else {
+                return internal_error();
+            };
+            nemos_core::telegram::connect(&paths.data_dir, &string(b.get("token"))).await
+        } else if method == Method::POST {
+            Ok(nemos_core::telegram::new_code(&paths.data_dir))
+        } else if method == Method::DELETE {
+            nemos_core::telegram::forget(&paths.data_dir);
+            Ok(nemos_core::telegram::view(&paths.data_dir))
+        } else {
+            return empty(StatusCode::METHOD_NOT_ALLOWED);
+        };
+        return match r {
+            Ok(v) => json_response(&v),
+            Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+        };
     }
 
     // The piloted browser, seen in the right panel (#787).

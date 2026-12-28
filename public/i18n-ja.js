@@ -4027,3 +4027,23 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Voir la page": "ページを見る",
   "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Nemos にサイトを開くよう頼むと、ダイアログの右側にページが表示されます。「操作を引き継ぐ」を押すと Chrome で続けられます。",
 });
+// the Telegram bot (#774)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Jeton du bot": "ボットのトークン",
+  "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "Telegram で @BotFather に /newbot と送り、受け取ったトークンをここに貼り付けてください。",
+  "Relié à": "連携先",
+  "Bot connecté :": "接続中のボット：",
+  "Ouvrir dans Telegram": "Telegram で開く",
+  "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "スマートフォンからこのコードをボットに送ってください。1 回だけ、10 分間有効です：",
+  "Relier un autre téléphone": "別のスマートフォンを連携",
+  "Nouveau code": "新しいコード",
+  "Déconnecter": "接続を解除",
+  "Parler à Nemos par Telegram": "Telegram で Nemos と話す",
+  "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "パソコンの電源が入っていて Nemos が開いていれば、スマートフォンから質問したり、会議を探したり、アイデアを残したりできます。Telegram では Nemos は読んで答えるだけで、パソコンを操作することはありません。",
+  "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "質問と回答（会議の抜粋を含む）は Telegram のサーバーを通り、Telegram が読むことができます。",
+  "Ce jeton n'a pas la forme de ceux de @BotFather.": "このトークンは @BotFather のものとは形式が違います。",
+  "Telegram ne répond pas. Vérifie ta connexion.": "Telegram が応答しません。接続を確認してください。",
+  "Telegram refuse ce jeton.": "Telegram がこのトークンを拒否しました。",
+  "Ce bot est déjà utilisé ailleurs.": "このボットはすでに別の場所で使われています。",
+  "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "設定 > コネクタ > Telegram：パソコンがついていれば、スマートフォンから Nemos に質問できます。",
+});

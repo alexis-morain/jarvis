@@ -4027,3 +4027,23 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Voir la page": "Ver a página",
   "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Peça ao Nemos para abrir um site: a página aparece à direita do Diálogo, e «Assumir o controle» permite continuar no Chrome.",
 });
+// the Telegram bot (#774)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Jeton du bot": "Token do bot",
+  "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "No Telegram, escreva /newbot para @BotFather e cole aqui o token que ele lhe der.",
+  "Relié à": "Ligado a",
+  "Bot connecté :": "Bot conectado:",
+  "Ouvrir dans Telegram": "Abrir no Telegram",
+  "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "Envie este código ao seu bot pelo telemóvel. Funciona uma vez, durante 10 minutos:",
+  "Relier un autre téléphone": "Ligar outro telemóvel",
+  "Nouveau code": "Novo código",
+  "Déconnecter": "Desconectar",
+  "Parler à Nemos par Telegram": "Falar com o Nemos pelo Telegram",
+  "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "Faça uma pergunta, encontre uma reunião ou guarde uma ideia pelo telemóvel, com o computador ligado e o Nemos aberto. Pelo Telegram, o Nemos só lê e responde: nunca age no seu computador.",
+  "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "As suas perguntas e as respostas, incluindo excertos de reuniões, passam pelos servidores do Telegram, que pode lê-las.",
+  "Ce jeton n'a pas la forme de ceux de @BotFather.": "Este token não tem o formato dos de @BotFather.",
+  "Telegram ne répond pas. Vérifie ta connexion.": "O Telegram não responde. Verifique a sua ligação.",
+  "Telegram refuse ce jeton.": "O Telegram recusa este token.",
+  "Ce bot est déjà utilisé ailleurs.": "Este bot já é usado noutro lugar.",
+  "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "Configurações > Conectores > Telegram: faça as suas perguntas ao Nemos pelo telemóvel, com o computador ligado.",
+});

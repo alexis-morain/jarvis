@@ -52,7 +52,7 @@
   function screen() {
     view++;
     root.innerHTML = "";
-    $("mcp-share").hidden = true;   // under the first page only (home)
+    $("mcp-share").hidden = $("telegram").hidden = true;   // under the first page only (home)
     const body = root.closest(".set-body");
     if (body) body.scrollTop = 0;
     return view;
@@ -73,7 +73,7 @@
   // ---- the page ----
   function home() {
     screen();
-    $("mcp-share").hidden = false;
+    $("mcp-share").hidden = $("telegram").hidden = false;
     const top = el("div", "svc-head"), left = el("div"), q = el("input", "svc-search"), a = el("div"), b = el("div");
     left.append(el("h3", "", "Services"), el("p", "muted", "Connecte un service une fois : toutes les apps de Nemos peuvent s'en servir."));
     q.type = "search"; q.placeholder = t("Rechercher…"); q.value = query; q.setAttribute("aria-label", t("Rechercher un service"));

@@ -789,6 +789,20 @@ pub struct Turn {
     pub plan: bool,
     /// An agent on a task from Nemos (#479): it may not hand it on, nor keep anything.
     pub delegated: bool,
+    /// Asked from a phone (telegram.rs, #774): it reads and answers, nothing else. No card can be confirmed there, so
+    /// nothing acts, whatever the approval mode; what it reads on the computer stops at Nemos's own notes.
+    pub remote: bool,
+}
+
+/// The only tools of a remote turn: the web search, and what only reads in a connected service.
+fn remote_may(data_dir: &Path, p: &Value) -> bool {
+    let tool = tool_name(p);
+    if is(p, "local") {
+        crate::local_tools::is_read(&tool, &args_of(p))
+            && crate::local_tools::studio_of(&tool) == crate::studios::WEB
+    } else {
+        crate::mcp::find(data_dir, &tool).is_some() && !crate::mcp::writes(data_dir, &tool)
+    }
 }
 
 /// What the model asks to read or to do, once its tags are out of the text.
@@ -1088,7 +1102,7 @@ async fn answer_loop(
         |tool: &str, label: String| json!({ "tool": tool, "label": label, "outside": true });
 
     // the user just gave the piloted browser back (#508): start from the page as it is now
-    if !turn.delegated {
+    if !turn.delegated && !turn.remote {
         if let Some(back) = local_tools::take_handed_back(data_dir).await {
             turns::step("Je lis la page du navigateur…");
             let one = std::slice::from_ref(&back);
@@ -1158,7 +1172,7 @@ async fn answer_loop(
     let mut desk = crate::dialogue_plan::Desk::new(
         data_dir,
         &turn.session_id,
-        app == "dialogue" && !turn.delegated,
+        app == "dialogue" && !turn.delegated && !turn.remote,
         turn.plan,
     );
     overlay += &desk.orders();
@@ -1225,13 +1239,17 @@ async fn answer_loop(
     }
     // full access: nothing waits for a card; "auto" and "full" act step by step inside the turn
     // plan mode never acts, whatever the access
-    let full = !turn.plan && local_tools::full_access(data_dir);
-    let agentic = !turn.plan && (turn.mission || full || local_tools::mode(data_dir) == "auto");
+    let full = !turn.plan && !turn.remote && local_tools::full_access(data_dir);
+    let agentic = !turn.plan
+        && !turn.remote
+        && (turn.mission || full || local_tools::mode(data_dir) == "auto");
     // a few rounds of reading; many more once a task acts (find, copy, check, go on…)
     let mut rounds = 6;
     let mut working: Option<local_tools::Working> = None;
     let mut round = 0;
     let mut replay: Option<Replay> = None;
+    // a remote turn asked for something it may not do
+    let mut held_back = false;
     // what the calls of this question used, all rounds together (#574)
     let mut tokens = Value::Null;
     loop {
@@ -1272,7 +1290,7 @@ async fn answer_loop(
             &secrets,
             &tokens,
         );
-        if app == "dialogue" && !turn.delegated {
+        if app == "dialogue" && !turn.delegated && !turn.remote {
             replay = Some(Replay {
                 sent: sent.clone(),
                 system: system.clone(),
@@ -1299,6 +1317,13 @@ async fn answer_loop(
             )
             .replace_all(&asked.text, "")
             .into_owned();
+        }
+        if turn.remote {
+            // forgetting and changing a skill are confirmed on the computer
+            asked.text =
+                re(r"(?i)\[\[\s*(OUBLIER|SAVOIR[_ -]?FAIRE|CORRIGER[_ -]?SKILL)\s*:[\s\S]*?\]\]")
+                    .replace_all(&asked.text, "")
+                    .into_owned();
         }
         let mut sources = vec![outside_source.clone(), learn_from.clone()];
         sources.extend(
@@ -1347,6 +1372,10 @@ async fn answer_loop(
         let mut needs_access = false;
         for p in t["proposals"].as_array().cloned().unwrap_or_default() {
             let (tool, local) = (tool_name(&p), is(&p, "local"));
+            if turn.remote && !remote_may(data_dir, &p) {
+                held_back = true;
+                continue;
+            }
             if local && !turn.plan {
                 local_tools::grant_now(data_dir, &tool, &args_of(&p));
                 if local_tools::access_of(data_dir, &tool, &args_of(&p)).is_some() {
@@ -1493,6 +1522,7 @@ async fn answer_loop(
                     untrusted: tainted,
                     source: outside_source.clone(),
                     delegated: true,
+                    remote: turn.remote,
                     ..Default::default()
                 };
                 answer(
@@ -1852,7 +1882,8 @@ async fn answer_loop(
     let mut waiting = false;
     cards.sort_by_key(|(_, flagged)| *flagged);
     // stopped by the user: nothing left over is proposed nor run
-    if mission_end == "stopped" {
+    if mission_end == "stopped" || turn.remote {
+        held_back |= turn.remote && !cards.is_empty();
         cards.clear();
     }
     for (mut p, flagged) in cards {
@@ -1956,6 +1987,7 @@ async fn answer_loop(
     });
     for (key, value, there) in [
         ("cut", json!(true), cut),
+        ("heldBack", json!(true), held_back),
         ("delegations", json!(delegations), !delegations.is_empty()),
         ("openApp", open_app.clone(), !open_app.is_null()),
         ("mood", json!(mood_out), !mood_out.is_empty()),
