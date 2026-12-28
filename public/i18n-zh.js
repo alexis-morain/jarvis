@@ -3619,6 +3619,17 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Cette conversation a déjà trop de documents.": "此对话中的文档已经太多。",
   "Conversation inconnue.": "未知对话。",
   "Je relis le document…": "正在重新阅读文档……",
+  "Je crée l'image…": "正在创建图片…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "要创建图片，请在设置 > 人工智能中添加 OpenAI 或 Gemini 密钥。",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "图片服务拒绝了该密钥。请在设置 > 人工智能中检查。",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "图片服务已达到上限，或你的额度已用完。创建图片通常需要付费账户。",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "图片服务拒绝了此请求。请换一种方式描述图片。",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "OpenAI 要求先验证你的组织才能创建图片：platform.openai.com, Settings > Organization。",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "图片服务没有响应。请稍后再试。",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "图片服务没有返回可用的图片。请重试，或换一种方式描述。",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "你的请求会发送到此服务，图片费用计入你的密钥。",
+  "Demande": "请求",
+  "Format": "格式",
 });
 Object.assign(I18N_PACKS.zh.rules, {
   "^C'est prêt : (.+)\\.$": "已完成：$1。",

@@ -4,7 +4,7 @@
 (function () {
   const T = (s) => (window.tr ? window.tr(s) : s);
   const H = { "Content-Type": "application/json", "X-Nemos": "1" };
-  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({}));
+  const post = (url, body, signal) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}), signal }).then((r) => r.json()).catch(() => ({}));
 
   // A refusal that points at Réglages > Créateurs et plugins > Contrôle de l'ordinateur gets a warning line above the buttons.
   function warnLine(source) {
@@ -20,7 +20,7 @@
   }
 
   // p: { tool, args, name, kind, local, summary, untrusted, source, error, autoResult, expiresIn }
-  // opts: { log, followUp, labels }
+  // opts: { log, followUp, labels, sessionId, onDocuments }
   window.showProposal = (p, opts = {}) => {
     p = p || {};
     const log = opts.log || document.getElementById("log");
@@ -50,6 +50,7 @@
         dl.append(dt, dd);
       }
       card.append(dl);
+      if (p.kind === "image") card.append(Object.assign(document.createElement("p"), { className: "muted small", textContent: T("Ta demande est envoyée à ce service, qui compte l'image sur ta clé.") }));
     }
     if (p.untrusted) card.append(warnLine(p.source));
     if (p.cls === "danger") card.append(Object.assign(document.createElement("p"), { className: "warn small", textContent: T("Commande destructrice : vérifie bien avant de confirmer.") }));
@@ -75,18 +76,26 @@
     // A card left alone expires (#224): the Assistant can ask for a shorter life (p.expiresIn).
     const finish = () => { clearTimeout(expiry); if (typeof opts.onFinish === "function") opts.onFinish(); };
     const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Nemos."); }, p.expiresIn || 5 * 60000);
+    // a picture takes up to three minutes (images.rs): it can be cancelled meanwhile
+    const image = p.kind === "image", abort = new AbortController();
     // by: "voix" when confirmed aloud (voice.js); a click passes its event
-    const run = (by) => (p.local ? post("/api/actions/confirm", { id: p.id, by: by === "voix" ? "voix" : "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args, agent: p.agent }));
-    const stop = () => { if (p.local) post("/api/actions/cancel", { id: p.id }); };
+    const run = (by) => (p.local ? post("/api/actions/confirm", { id: p.id, by: by === "voix" ? "voix" : "clic" }) : post("/api/tools/run", { tool: p.tool, args: p.args, agent: p.agent, ...(image ? { sessionId: opts.sessionId, untrusted: !!p.untrusted } : {}) }, abort.signal));
+    const stop = () => { abort.abort(); if (p.local) post("/api/actions/cancel", { id: p.id }); };
     // the caller may keep the confirmation for a later "oui" said by voice (app.js, pendingToolConfirm)
     const confirm = async (by) => {
-      ok.disabled = no.disabled = true;
+      if (ok.disabled) return;   // a second "oui" while it runs
+      clearTimeout(expiry);
+      ok.disabled = true; no.disabled = !image;
       status.textContent = T(p.kind === "guide" ? "Suis le cercle violet à l'écran : c'est toi qui cliques." : "En cours…");
-      const r = await run(by);
+      let r = await run(by);
+      if (abort.signal.aborted) return;
+      if (image && !r.error && !r.documents) r = { error: "Nemos ne répond pas. Réessaie." };
+      no.disabled = true;
       finish();
       if (p.studio && window.Studios) window.Studios.load();
       card.classList.add(r.error ? "failed" : "done");
       status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
+      if (r.documents && typeof opts.onDocuments === "function") opts.onDocuments(r.documents);
       // an MCP tool returns data: Nemos answers with it right away (the caller sends the follow-up question)
       // a command's output too (#478): Nemos checks it and goes on, even when it failed
       if (((p.kind === "mcp" && !r.error) || p.kind === "commande" || (p.kind === "main" && !r.error) || r.again) && typeof opts.followUp === "function") opts.followUp(p);

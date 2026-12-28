@@ -38,7 +38,7 @@ Depuis la version 1.61, l'application est écrite en Rust et n'a plus besoin de 
 | **Réunion** | Écoute ta visio depuis ton ordinateur (ou la table, en présentiel), sépare ta voix de celle des autres et complète tes notes à la fin. Aucun bot ne rejoint l'appel. | Granola, Otter, Fireflies |
 | **Assistant** | Regarde la fenêtre où tu travailles pour t'aider à répondre ou à rédiger. Avec ton accord, Nemos ouvre aussi tes applis, remplit des champs et clique sur les boutons. | Skydive, Duet |
 | **Dictée** | Maintiens un raccourci (Ctrl + Windows sous Windows) dans n'importe quelle appli et parle ; le texte arrive nettoyé de ses « euh ». | Wispr Flow |
-| **Dialogue** | Le chat, à l'écrit ou à la voix. Il peut consulter tes réunions, ton agenda et les outils que tu as branchés. | ChatGPT, Claude |
+| **Dialogue** | Le chat, à l'écrit ou à la voix. Il peut consulter tes réunions, ton agenda et les outils que tu as branchés, et créer une image avec ta clé OpenAI ou Gemini. | ChatGPT, Claude |
 | **Code** | Pilote Claude Code, Codex, OpenCode, Vibe ou Antigravity dans tes dossiers, avec un vrai terminal. | Jongler entre trois fenêtres |
 | **Focus** | Découpe ta tâche en petites étapes et lance le chrono. | Un minuteur et un post-it |
 

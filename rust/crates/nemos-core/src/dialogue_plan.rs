@@ -236,6 +236,7 @@ impl<'a> Desk<'a> {
                 out += &documents;
                 out += &crate::design::orders(self.data_dir);
             }
+            out += &crate::images::orders(self.data_dir);
         }
         out
     }
@@ -324,6 +325,19 @@ impl<'a> Desk<'a> {
             ));
         }
         (out, untrusted, labels)
+    }
+
+    /// The turn may make files: not in plan mode, nor for an agent on a task or a phone.
+    pub fn makes_files(&self) -> bool {
+        self.on && !self.planning
+    }
+
+    /// A picture made in the turn (images.rs), or why there is none.
+    pub fn add_image(&mut self, made: Result<String, String>) {
+        match made {
+            Ok(name) => self.written.push(name),
+            Err(e) => self.errors.push(e),
+        }
     }
 
     /// The answer when the model only wrote files.
@@ -416,7 +430,8 @@ mod tests {
         for id in ["maquettes", "tableurs"] {
             crate::studios::set(d, id, false).unwrap();
         }
-        assert_eq!(desk.orders(), "");
+        // only the pictures are left (images.rs)
+        assert_eq!(desk.orders(), crate::images::orders(d));
     }
 
     #[test]

@@ -367,9 +367,9 @@
     else box.append(el("span", "", msg));
   }
   const baseProposal = window.showToolProposal;
-  window.showToolProposal = (p) => {
+  window.showToolProposal = (p, answer) => {
     if (!p || !p.local) {
-      if (baseProposal) baseProposal(p);
+      if (baseProposal) baseProposal(p, answer);
       // a user tool (Slack, e-mail…) proposed after reading a web page: say so on its card
       if (p && p.untrusted && baseProposal) { const cards = document.querySelectorAll(".tool-card"); const c = cards[cards.length - 1]; if (c) c.insertBefore(warnLine(p.source), c.children[1] || null); }
       return;

@@ -3619,6 +3619,17 @@ Object.assign(I18N_PACKS.es.strings, {
   "Cette conversation a déjà trop de documents.": "Esta conversación ya tiene demasiados documentos.",
   "Conversation inconnue.": "Conversación desconocida.",
   "Je relis le document…": "Releo el documento…",
+  "Je crée l'image…": "Creo la imagen…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "Para crear una imagen, añade una clave de OpenAI o Gemini en Ajustes > Inteligencia artificial.",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "El servicio de imágenes rechaza la clave. Revísala en Ajustes > Inteligencia artificial.",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "El servicio de imágenes ha alcanzado su límite o tu crédito se ha agotado. Crear imágenes suele requerir una cuenta de pago.",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "El servicio de imágenes rechaza esta petición. Describe la imagen de otra manera.",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "OpenAI pide verificar tu organización antes de crear imágenes: platform.openai.com, Settings > Organization.",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "El servicio de imágenes no responde. Inténtalo de nuevo en un momento.",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "El servicio de imágenes no ha devuelto una imagen utilizable. Inténtalo de nuevo o descríbela de otra manera.",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "Tu petición se envía a este servicio, que carga la imagen a tu clave.",
+  "Demande": "Petición",
+  "Format": "Formato",
 });
 Object.assign(I18N_PACKS.es.rules, {
   "^C'est prêt : (.+)\\.$": "Listo: $1.",

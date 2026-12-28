@@ -42,6 +42,7 @@ pub mod harnais;
 pub mod harness_import;
 pub mod history_search;
 pub mod history_summary;
+pub mod images;
 pub mod js;
 pub mod keys;
 pub mod languages;

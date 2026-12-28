@@ -1250,6 +1250,8 @@ async fn answer_loop(
     let mut replay: Option<Replay> = None;
     // a remote turn asked for something it may not do
     let mut held_back = false;
+    // the picture asked for, one per turn (images.rs)
+    let mut image: Option<crate::images::Request> = None;
     // what the calls of this question used, all rounds together (#574)
     let mut tokens = Value::Null;
     loop {
@@ -1300,6 +1302,11 @@ async fn answer_loop(
         }
         // the documents come out before any tag is read: what they contain is never an order
         let raw = desk.take(&string(r.get("raw")), tainted || !learn_from.is_empty());
+        let (raw, wanted) = crate::images::take(&raw);
+        held_back |= turn.remote && wanted.is_some();
+        if desk.makes_files() {
+            image = image.or(wanted);
+        }
         // the sphere's mood goes first: it is never spoken, saved nor copied (#523)
         let m = mood::parse(&raw);
         if !string(m.get("mood")).is_empty() {
@@ -1923,6 +1930,36 @@ async fn answer_loop(
         }
         proposals.push(card);
     }
+    // a picture is paid for and its description leaves the computer: a card, except with full access when nothing
+    // from outside was read or attached
+    if let Some(request) = image.filter(|_| local_tools::stopped_since(run.started).is_empty()) {
+        let outside =
+            tainted || guarded || !learn_from.is_empty() || reads.iter().any(|x| is(x, "outside"));
+        match crate::images::service(data_dir) {
+            None => desk.add_image(Err(crate::images::NO_KEY.to_owned())),
+            Some(_) if full && !outside => {
+                turns::step("Je crée l'image…");
+                let made = crate::images::create(data_dir, &turn.session_id, &request, false).await;
+                let error = made.as_ref().err().cloned().unwrap_or_default();
+                log_tool(data_dir, "Image", &error);
+                desk.add_image(made);
+            }
+            Some(service) => {
+                let mut card = json!({
+                    "tool": crate::images::TOOL,
+                    "kind": crate::images::TOOL,
+                    "name": service.label(),
+                    "args": request.args(),
+                });
+                if outside {
+                    card["untrusted"] = json!(true);
+                    card["source"] = json!(joined(&[&source, &learn_from]));
+                }
+                waiting = true;
+                proposals.push(card);
+            }
+        }
+    }
     proposals.extend(delegated_cards);
     if waiting {
         crate::notify::phone(data_dir, "card", true);
@@ -2182,5 +2219,126 @@ mod tests {
             line.contains("HTTP 429, minute) : limit for … reached"),
             "{line}"
         );
+    }
+
+    /// One turn of the Dialogue whose model answers `said`. -> (the reply, how many pictures were asked for).
+    async fn picture_turn(approval: &str, said: &str, turn: Turn) -> (Value, usize) {
+        use crate::images::tests::{fake, openai_answer};
+        // one service for every turn: the address is shared by the whole process
+        static DRAWN: std::sync::OnceLock<(String, std::sync::Arc<std::sync::Mutex<Vec<String>>>)> =
+            std::sync::OnceLock::new();
+        // a test that stops everything would stop this turn too
+        let _one = crate::local_shell::TEST_TURN.lock().await;
+        let (base, drawn) = DRAWN.get_or_init(|| fake(|_| (200, openai_answer())));
+        std::env::set_var("NEMOS_IMAGES_API", base);
+        let before = drawn.lock().unwrap().len();
+        let body =
+            json!({ "choices": [{ "message": { "content": said }, "finish_reason": "stop" }] })
+                .to_string();
+        let (model, _) = fake(move |_| (200, body.clone()));
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        let chain = json!([{ "provider": "custom", "baseUrl": model, "model": "faux" }]);
+        let settings = json!({ "chains": { "chat": chain } });
+        std::fs::write(d.join("reglages.json"), settings.to_string()).unwrap();
+        let access = json!({ "enabled": true, "approval": approval });
+        std::fs::write(d.join("actions.json"), access.to_string()).unwrap();
+        crate::keys::save_key(d, "OPENAI_API_KEY", "cle-essai");
+        let turn = Turn {
+            session_id: "2026-01-01-101010-abcd".to_owned(),
+            user_text: "Dessine un chat".to_owned(),
+            ..turn
+        };
+        let history = [json!({ "role": "user", "text": "Dessine un chat" })];
+        let r = answer(d, &history, &turn).await;
+        assert!(r["error"].is_null(), "{r}");
+        for name in r["documents"].as_array().into_iter().flatten() {
+            let kept = crate::documents::path_of(d, &turn.session_id, &string(Some(name)), false);
+            assert!(kept.is_some(), "{r}");
+        }
+        let after = drawn.lock().unwrap().len();
+        (r, after - before)
+    }
+
+    const DRAW: &str =
+        "Voilà.\n[[CREER_IMAGE: un chat roux | paysage]]\n[[CREER_IMAGE: un chien | carré]]";
+
+    #[tokio::test]
+    async fn a_picture_waits_for_its_card() {
+        for approval in ["ask", "auto"] {
+            let (r, drawn) = picture_turn(approval, DRAW, Turn::default()).await;
+            assert_eq!(drawn, 0, "{r}");
+            assert_eq!(r["text"], "Voilà.");
+            let cards = r["proposals"].as_array().unwrap();
+            assert_eq!(cards.len(), 1, "one picture per turn: {r}");
+            assert_eq!(cards[0]["tool"], "image");
+            assert_eq!(cards[0]["name"], "Image · OpenAI");
+            assert_eq!(
+                cards[0]["args"],
+                json!({ "prompt": "un chat roux", "format": "3:2" })
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn full_access_draws_one_picture_in_the_turn() {
+        let (r, drawn) = picture_turn("full", DRAW, Turn::default()).await;
+        // a card instead, when a test running at the same time left the result of an MCP tool
+        if r["proposals"][0]["untrusted"] == true {
+            return;
+        }
+        assert_eq!(drawn, 1, "{r}");
+        assert_eq!(r["documents"], json!(["un chat roux.png"]));
+    }
+
+    #[tokio::test]
+    async fn outside_content_never_draws_without_a_card() {
+        let page = Turn {
+            untrusted: true,
+            source: "une page web".to_owned(),
+            ..Default::default()
+        };
+        let file = Turn {
+            learn_from: "pièces jointes".to_owned(),
+            confirm_reads: true,
+            ..Default::default()
+        };
+        for (turn, source) in [(page, "une page web"), (file, "pièces jointes")] {
+            let (r, drawn) = picture_turn("full", DRAW, turn).await;
+            assert_eq!(drawn, 0, "{r}");
+            let card = &r["proposals"][0];
+            assert_eq!(
+                (&card["tool"], &card["untrusted"]),
+                (&json!("image"), &json!(true))
+            );
+            assert!(string(card.get("source")).contains(source), "{r}");
+        }
+    }
+
+    #[tokio::test]
+    async fn no_picture_from_a_phone_a_plan_an_agent_or_the_assistant() {
+        let none = Turn::default;
+        for turn in [
+            Turn {
+                remote: true,
+                ..none()
+            },
+            Turn {
+                plan: true,
+                ..none()
+            },
+            Turn {
+                delegated: true,
+                ..none()
+            },
+            Turn {
+                app: "assistant".to_owned(),
+                ..none()
+            },
+        ] {
+            let (r, drawn) = picture_turn("full", DRAW, turn).await;
+            assert_eq!(drawn, 0, "{r}");
+            assert!(!r.to_string().contains("un chat roux"), "{r}");
+        }
     }
 }

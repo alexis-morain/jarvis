@@ -32,6 +32,7 @@ use nemos_core::focus;
 use nemos_core::github;
 use nemos_core::harness_import;
 use nemos_core::history_search;
+use nemos_core::images;
 use nemos_core::js::string;
 use nemos_core::keys::{read_keys, save_key};
 use nemos_core::learning;
@@ -4780,7 +4781,18 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         };
         let tool = b.get("tool").and_then(Value::as_str).unwrap_or("");
         let args = b.get("args").cloned().unwrap_or_else(|| json!({}));
-        let r = tools::run(&paths.data_dir, tool, &args).await;
+        let r = if tool == images::TOOL {
+            let untrusted = b.get("untrusted") == Some(&Value::Bool(true));
+            images::run(
+                &paths.data_dir,
+                &string(b.get("sessionId")),
+                &args,
+                untrusted,
+            )
+            .await
+        } else {
+            tools::run(&paths.data_dir, tool, &args).await
+        };
         let is_err = r.get("error").is_some();
         return json_status(
             if is_err {

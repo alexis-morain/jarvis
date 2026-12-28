@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
 
-  const LABELS = { to: "À", cc: "Cc", subject: "Objet", text: "Message", email: "E-mail", firstName: "Prénom", lastName: "Nom", listId: "Liste", title: "Tâche", due: "Échéance", description: "Détail" };
+  const LABELS = { to: "À", cc: "Cc", subject: "Objet", text: "Message", email: "E-mail", firstName: "Prénom", lastName: "Nom", listId: "Liste", title: "Tâche", due: "Échéance", description: "Détail", prompt: "Demande", format: "Format" };
   window.pendingToolConfirm = null;
 
   // the card itself lives in proposal-card.js, shared with the Assistant (#340)
@@ -15,12 +15,15 @@
     };
     ask(0);
   };
-  window.showToolProposal = (p) => {
+  // answer: { id, at }, the conversation and the answer that proposed it (app.js, keepDocs)
+  window.showToolProposal = (p, answer) => {
     const { confirm } = window.showProposal(p, {
       log: $("log"),
       labels: LABELS,
       onFinish: () => { if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null; },
       followUp: window.followToolResult,
+      sessionId: answer && answer.id,
+      onDocuments: (names) => window.keepDocs(answer, names),
     });
     window.pendingToolConfirm = confirm;
   };

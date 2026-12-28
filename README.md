@@ -38,7 +38,7 @@ Since version 1.61, the app is written in Rust and no longer needs Chrome to sho
 | **Meeting** | Listens to your call from your computer (or to the table, in person), tells your voice from the others and completes your notes at the end. No bot joins the call. | Granola, Otter, Fireflies |
 | **Assistant** | Looks at the window you're working in to help you reply or write. With your go-ahead, Nemos also opens your apps, fills in fields and clicks buttons. | Skydive, Duet |
 | **Dictation** | Hold a shortcut (Ctrl + Windows on Windows) in any app and talk; the text arrives without the "ums". | Wispr Flow |
-| **Chat** | Typed or spoken conversation. It can look things up in your meetings, your calendar and the tools you connected. | ChatGPT, Claude |
+| **Chat** | Typed or spoken conversation. It can look things up in your meetings, your calendar and the tools you connected, and create an image with your OpenAI or Gemini key. | ChatGPT, Claude |
 | **Code** | Runs Claude Code, Codex, OpenCode, Vibe or Antigravity in your folders, with a real terminal. | Juggling three windows |
 | **Focus** | Cuts your task into small steps and starts the timer. | A kitchen timer and a sticky note |
 

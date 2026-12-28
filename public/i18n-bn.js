@@ -3619,6 +3619,17 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Cette conversation a déjà trop de documents.": "এই কথোপকথনে ইতিমধ্যে অনেক বেশি নথি আছে।",
   "Conversation inconnue.": "অজানা কথোপকথন।",
   "Je relis le document…": "নথিটি আবার পড়ছি…",
+  "Je crée l'image…": "ছবি তৈরি করছি…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "ছবি তৈরি করতে সেটিংস > কৃত্রিম বুদ্ধিমত্তা-এ একটি OpenAI বা Gemini কী যোগ করো।",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "ছবির পরিষেবা কী গ্রহণ করছে না। সেটিংস > কৃত্রিম বুদ্ধিমত্তা-এ দেখে নাও।",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "ছবির পরিষেবার সীমা শেষ, অথবা তোমার ক্রেডিট ফুরিয়েছে। ছবি তৈরি করতে প্রায়ই পেইড অ্যাকাউন্ট লাগে।",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "ছবির পরিষেবা এই অনুরোধ গ্রহণ করছে না। ছবিটি অন্যভাবে বর্ণনা করো।",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "ছবি তৈরির আগে OpenAI তোমার সংস্থা যাচাই করতে বলছে: platform.openai.com, Settings > Organization।",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "ছবির পরিষেবা সাড়া দিচ্ছে না। একটু পরে আবার চেষ্টা করো।",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "ছবির পরিষেবা ব্যবহারযোগ্য ছবি দেয়নি। আবার চেষ্টা করো, বা অন্যভাবে বর্ণনা করো।",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "তোমার অনুরোধ এই পরিষেবায় পাঠানো হয়, যা ছবির খরচ তোমার কী-তে ধরে।",
+  "Demande": "অনুরোধ",
+  "Format": "ফরম্যাট",
 });
 Object.assign(I18N_PACKS.bn.rules, {
   "^C'est prêt : (.+)\\.$": "তৈরি: $1।",

@@ -3619,6 +3619,17 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Cette conversation a déjà trop de documents.": "この会話にはドキュメントが多すぎます。",
   "Conversation inconnue.": "不明な会話です。",
   "Je relis le document…": "ドキュメントを読み直しています…",
+  "Je crée l'image…": "画像を作成しています…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "画像を作成するには、設定 > 人工知能 で OpenAI または Gemini のキーを追加してください。",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "画像サービスがキーを受け付けません。設定 > 人工知能 で確認してください。",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "画像サービスの上限に達したか、クレジットがなくなりました。画像の作成には有料アカウントが必要なことが多いです。",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "画像サービスがこの依頼を拒否しました。別の言い方で画像を説明してください。",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "OpenAI で画像を作成する前に、組織の確認が必要です：platform.openai.com, Settings > Organization。",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "画像サービスが応答しません。しばらくしてからもう一度お試しください。",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "画像サービスから使える画像が返りませんでした。もう一度試すか、別の言い方で説明してください。",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "依頼はこのサービスに送信され、画像の料金はあなたのキーに請求されます。",
+  "Demande": "依頼",
+  "Format": "形式",
 });
 Object.assign(I18N_PACKS.ja.rules, {
   "^C'est prêt : (.+)\\.$": "できました：$1。",

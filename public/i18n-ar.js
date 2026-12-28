@@ -3619,6 +3619,17 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Cette conversation a déjà trop de documents.": "تحتوي هذه المحادثة على مستندات كثيرة بالفعل.",
   "Conversation inconnue.": "محادثة غير معروفة.",
   "Je relis le document…": "أعيد قراءة المستند…",
+  "Je crée l'image…": "أُنشئ الصورة…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "لإنشاء صورة، أضف مفتاح OpenAI أو Gemini في الإعدادات > الذكاء الاصطناعي.",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "ترفض خدمة الصور المفتاح. تحقّق منه في الإعدادات > الذكاء الاصطناعي.",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "بلغت خدمة الصور حدّها، أو نفد رصيدك. غالبًا ما يتطلب إنشاء الصور حسابًا مدفوعًا.",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "ترفض خدمة الصور هذا الطلب. صِف الصورة بطريقة أخرى.",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "تطلب OpenAI التحقق من مؤسستك قبل إنشاء الصور: platform.openai.com, Settings > Organization.",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "خدمة الصور لا تستجيب. أعد المحاولة بعد لحظات.",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "لم تُرجع خدمة الصور صورة صالحة. أعد المحاولة، أو صِفها بطريقة أخرى.",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "يُرسَل طلبك إلى هذه الخدمة، التي تحتسب الصورة على مفتاحك.",
+  "Demande": "الطلب",
+  "Format": "التنسيق",
 });
 Object.assign(I18N_PACKS.ar.rules, {
   "^C'est prêt : (.+)\\.$": "جاهز: $1.",

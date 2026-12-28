@@ -3619,6 +3619,17 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Cette conversation a déjà trop de documents.": "इस बातचीत में पहले से बहुत अधिक दस्तावेज़ हैं।",
   "Conversation inconnue.": "अज्ञात बातचीत।",
   "Je relis le document…": "दस्तावेज़ दोबारा पढ़ रहा हूँ…",
+  "Je crée l'image…": "छवि बना रहा हूँ…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "छवि बनाने के लिए सेटिंग्स > कृत्रिम बुद्धिमत्ता में OpenAI या Gemini कुंजी जोड़ें।",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "छवि सेवा कुंजी स्वीकार नहीं कर रही। इसे सेटिंग्स > कृत्रिम बुद्धिमत्ता में जाँचें।",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "छवि सेवा की सीमा पूरी हो गई है, या आपका क्रेडिट ख़त्म हो गया है। छवियाँ बनाने के लिए अक्सर सशुल्क खाता चाहिए।",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "छवि सेवा ने यह अनुरोध अस्वीकार कर दिया। छवि का वर्णन दूसरे तरीके से करें।",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "छवियाँ बनाने से पहले OpenAI आपके संगठन का सत्यापन माँगता है: platform.openai.com, Settings > Organization।",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "छवि सेवा जवाब नहीं दे रही। थोड़ी देर में फिर कोशिश करें।",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "छवि सेवा ने उपयोग योग्य छवि नहीं लौटाई। फिर कोशिश करें, या दूसरे तरीके से वर्णन करें।",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "आपका अनुरोध इस सेवा को भेजा जाता है, जो छवि का शुल्क आपकी कुंजी पर लगाती है।",
+  "Demande": "अनुरोध",
+  "Format": "फ़ॉर्मैट",
 });
 Object.assign(I18N_PACKS.hi.rules, {
   "^C'est prêt : (.+)\\.$": "तैयार है: $1।",

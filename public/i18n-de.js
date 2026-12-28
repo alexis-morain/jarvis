@@ -3493,6 +3493,17 @@ Object.assign(I18N_PACKS.de.strings, {
   "Cette conversation a déjà trop de documents.": "Diese Unterhaltung hat schon zu viele Dokumente.",
   "Conversation inconnue.": "Unbekannte Unterhaltung.",
   "Je relis le document…": "Ich lese das Dokument erneut…",
+  "Je crée l'image…": "Ich erstelle das Bild…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "Um ein Bild zu erstellen, füge unter Einstellungen > Künstliche Intelligenz einen OpenAI- oder Gemini-Schlüssel hinzu.",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "Der Bilddienst lehnt den Schlüssel ab. Prüfe ihn unter Einstellungen > Künstliche Intelligenz.",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "Der Bilddienst hat sein Limit erreicht, oder dein Guthaben ist aufgebraucht. Bilder zu erstellen erfordert oft ein kostenpflichtiges Konto.",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "Der Bilddienst lehnt diese Anfrage ab. Beschreibe das Bild anders.",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "OpenAI verlangt, dass du deine Organisation bestätigst, bevor du Bilder erstellst: platform.openai.com, Settings > Organization.",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "Der Bilddienst antwortet nicht. Versuche es gleich noch einmal.",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "Der Bilddienst hat kein brauchbares Bild geliefert. Versuche es erneut oder beschreibe es anders.",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "Deine Anfrage geht an diesen Dienst, der das Bild über deinen Schlüssel abrechnet.",
+  "Demande": "Anfrage",
+  "Format": "Format",
 });
 Object.assign(I18N_PACKS.de.rules, {
   "^C'est prêt : (.+)\\.$": "Fertig: $1.",

@@ -2404,6 +2404,7 @@ html[data-view="dialog"] .workmain:has(~ .dp-solo:not([hidden])) { visibility: h
 .dp-slot { display: flex; flex-direction: column; gap: var(--espace-6); }
 .dp-mock { display: flex; flex-direction: column; gap: var(--espace-6); height: 420px; max-height: 60vh; }
 .dp-mock .dp-frame { flex: 1; min-height: 0; height: auto; }
+.dp-slot .dp-img { align-self: flex-start; max-height: 60vh; border-radius: var(--arrondi-10); }
 .dp-start { align-self: flex-start; }
 .studio-act { display: flex; align-items: center; gap: var(--espace-12); }
 #studios .ai-perm { align-items: center; padding-block: var(--espace-12); }

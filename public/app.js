@@ -456,6 +456,23 @@ function pushMsg(role, text, via, agent, extra) {
   return m;
 }
 
+// a picture made from its card (tools-ui.js) joins the answer that proposed it, even in a conversation left meanwhile
+window.keepDocs = async ({ id, at }, names) => {
+  const add = (s) => { const m = s.messages.find((x) => x.role === "assistant" && x.at === at); if (m) m.docs = [...(m.docs || []), ...names]; return m; };
+  if (session.id !== id) {
+    const url = "/api/sessions/" + encodeURIComponent(id);
+    const s = await fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (s && add(s)) fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: s.messages }) }).catch(() => {});
+    return;
+  }
+  const m = add(session);
+  if (!m) return;   // the exchange was cancelled: the picture stays in the documents
+  persist();
+  nodeOf.get(m).after(window.DocsPanel.made(names));
+  window.DocsPanel.refresh();
+  window.DocsPanel.fill();
+};
+
 async function loadCurrentSession() {
   const id = localStorage.getItem("nemos.currentId");
   if (!id) return renderSession();
@@ -1424,7 +1441,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       for (const d of reply.delegations || []) if (d.error) addMsg("memo", "Agent indisponible : " + d.name);
       const steps = window.TurnUI.stepsBox(reply);   // the casquette, the agents (#479), what was read or run (#478)
       if (steps) logEl.appendChild(steps);
-      for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
+      const answer = { id: session.id };
+      for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr, answer);
       for (const a of reply.actions || []) if (window.handleNemosAction) window.handleNemosAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
@@ -1437,6 +1455,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
       const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites, docs: reply.documents });
+      answer.at = session.messages[session.messages.length - 1].at;
       document.dispatchEvent(new CustomEvent("nemos:reply", { detail: reply }));
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {

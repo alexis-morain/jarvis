@@ -185,7 +185,7 @@ fn clean_messages(messages: &[Value]) -> Vec<Value> {
                 .and_then(Value::as_array)
                 .into_iter()
                 .flatten()
-                .filter_map(|d| crate::documents::safe_name(d.as_str()?))
+                .filter_map(|d| crate::documents::made_name(d.as_str()?))
                 .take(20)
                 .map(Value::String)
                 .collect();

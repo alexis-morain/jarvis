@@ -3493,6 +3493,17 @@ Object.assign(I18N_PACKS.it.strings, {
   "Cette conversation a déjà trop de documents.": "Questa conversazione ha già troppi documenti.",
   "Conversation inconnue.": "Conversazione sconosciuta.",
   "Je relis le document…": "Rileggo il documento…",
+  "Je crée l'image…": "Creo l'immagine…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "Per creare un'immagine, aggiungi una chiave OpenAI o Gemini in Impostazioni > Intelligenza artificiale.",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "Il servizio di immagini rifiuta la chiave. Controllala in Impostazioni > Intelligenza artificiale.",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "Il servizio di immagini ha raggiunto il suo limite, oppure il tuo credito è esaurito. Creare immagini richiede spesso un account a pagamento.",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "Il servizio di immagini rifiuta questa richiesta. Descrivi l'immagine in un altro modo.",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "OpenAI chiede di verificare la tua organizzazione prima di creare immagini: platform.openai.com, Settings > Organization.",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "Il servizio di immagini non risponde. Riprova tra un attimo.",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "Il servizio di immagini non ha restituito un'immagine utilizzabile. Riprova, o descrivila in un altro modo.",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "La tua richiesta viene inviata a questo servizio, che addebita l'immagine sulla tua chiave.",
+  "Demande": "Richiesta",
+  "Format": "Formato",
 });
 Object.assign(I18N_PACKS.it.rules, {
   "^C'est prêt : (.+)\\.$": "È pronto: $1.",

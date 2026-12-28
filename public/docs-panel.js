@@ -180,6 +180,18 @@
     }
     return box;
   }
+  // a picture Nemos made (images.rs), or one attached by the user
+  const PICTURE = /\.(png|jpe?g|gif|webp)$/i;
+  function picture(f, imported) {
+    const im = el("img", "dp-img");
+    im.src = fileUrl(f.name, imported); im.alt = f.source || f.name;   // its source is what was asked for
+    return im;
+  }
+  function saveLink(name, imported) {
+    const a = el("a", "btn-ghost small", T("Télécharger"));
+    a.href = fileUrl(name, imported); a.download = name;
+    return a;
+  }
   async function fill() {
     const asked = session, last = new Map();
     for (const slot of document.querySelectorAll("#log .dp-slot")) {
@@ -190,7 +202,8 @@
     }
     await Promise.all([...last].map(async ([name, slot]) => {
       if (slot.firstChild) return;
-      if (!/\.html$/i.test(name)) {
+      const drawn = PICTURE.test(name);
+      if (!drawn && !/\.html$/i.test(name)) {
         const chip = btn("dp-chip", null, () => openFile(name, false));
         chip.append(el("span", "", T("Document :")), own("span", "", " " + name));
         slot.append(chip);
@@ -198,6 +211,14 @@
       }
       const f = await get(base() + "/doc?name=" + encodeURIComponent(name));
       if (!f || asked !== session || slot.firstChild) return;
+      if (drawn) {
+        const im = picture(f), foot = el("div", "dp-head"), acts = el("div", "dp-tools");
+        im.addEventListener("load", () => window.TurnUI.follow($("log")));
+        acts.append(btn("btn-ghost small", T("Agrandir"), () => openFile(name, false)), saveLink(name));
+        foot.append(own("span", "muted small", f.by || ""), acts);   // the service that drew it
+        slot.append(im, foot);
+        return;
+      }
       const head = el("div", "dp-head"), tools = el("div", "dp-tools"), msg = el("p", "dp-msg"), box = el("div", "dp-mock");
       msg.setAttribute("role", "status");
       tools.append(btn("btn-ghost small", T("Agrandir"), () => openFile(name, false)), btn("btn-ghost small", T("Garder en artefact"), () => pin(name, msg)));
@@ -209,8 +230,8 @@
   }
 
   function preview(box, f) {
+    if (PICTURE.test(f.name)) { box.appendChild(picture(f, f.imported)); return; }
     if (f.imported) {
-      if (/\.(png|jpe?g|gif|webp)$/i.test(f.name)) { const im = el("img", "dp-img"); im.src = fileUrl(f.name, true); im.alt = f.name; box.appendChild(im); return; }
       if (/\.(txt|md|csv|json|log|xml|ya?ml)$/i.test(f.name)) {
         const pre = own("pre", "dp-pre", "");
         box.appendChild(pre);
@@ -287,14 +308,12 @@
     head.append(own("strong", "dp-name", f.name), close);
     const act = async (action, body) => { const r = await post(action, body); msg.textContent = r.error ? T(r.error) : ""; return !r.error; };
     const target = { name: f.name, import: f.imported };
-    const save = el("a", "btn-ghost small", T("Télécharger"));
-    save.href = fileUrl(f.name, f.imported); save.download = f.name;
     tools.append(
       btn("btn-ghost small", T("Ouvrir"), () => act("open", target)),
       btn("btn-ghost small", T("Afficher dans le dossier"), () => act("reveal", target)),
-      save,
+      saveLink(f.name, f.imported),
     );
-    if (!f.imported) tools.appendChild(btn("btn-ghost small", T("Épingler"), () => pin(f.name, msg)));
+    if (!f.imported && !PICTURE.test(f.name)) tools.appendChild(btn("btn-ghost small", T("Épingler"), () => pin(f.name, msg)));
     if (f.versions) tools.appendChild(btn("btn-ghost small", T("Annuler la dernière modification"), async () => { if (await act("undo", target)) { openFile(f.name, false); redraw(f.name); } }));
     const box = el("div", "dp-body");
     preview(box, f);
@@ -339,8 +358,8 @@
     checkBrowser();
     for (const m of reply.documentErrors || []) window.addMsg("memo", m);
     const written = reply.documents || [];
-    // a mock-up is already in the conversation: the panel opens for the other files, or to follow the one it shows
-    const beside = written.filter((n) => !/\.html$/i.test(n) || (shown && shown.name === n));
+    // a mock-up or a picture is already in the conversation: the panel opens for the other files, or to follow the one it shows
+    const beside = written.filter((n) => !(PICTURE.test(n) || /\.html$/i.test(n)) || (shown && shown.name === n));
     // alone on the screen it would hide the answer: its button under the answer opens it
     if (beside.length && (shown || !solo())) openFile(beside[beside.length - 1], false);
     if (window.TurnUI && written.length) window.TurnUI.follow($("log"));

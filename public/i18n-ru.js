@@ -3619,6 +3619,17 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Cette conversation a déjà trop de documents.": "В этой беседе уже слишком много документов.",
   "Conversation inconnue.": "Неизвестная беседа.",
   "Je relis le document…": "Перечитываю документ…",
+  "Je crée l'image…": "Создаю изображение…",
+  "Pour créer une image, ajoute une clé OpenAI ou Gemini dans Réglages > Intelligence artificielle.": "Чтобы создать изображение, добавь ключ OpenAI или Gemini в Настройки > Искусственный интеллект.",
+  "Le service d'images refuse la clé. Vérifie-la dans Réglages > Intelligence artificielle.": "Сервис изображений не принимает ключ. Проверь его в Настройки > Искусственный интеллект.",
+  "Le service d'images a atteint sa limite, ou ton crédit est épuisé. Créer des images demande souvent un compte payant.": "Сервис изображений достиг лимита, или твой баланс исчерпан. Для создания изображений часто нужен платный аккаунт.",
+  "Le service d'images refuse cette demande. Décris l'image autrement.": "Сервис изображений отклонил этот запрос. Опиши изображение иначе.",
+  "OpenAI demande de vérifier ton organisation avant de créer des images : platform.openai.com, Settings > Organization.": "OpenAI просит подтвердить организацию перед созданием изображений: platform.openai.com, Settings > Organization.",
+  "Le service d'images ne répond pas. Réessaie dans un instant.": "Сервис изображений не отвечает. Попробуй ещё раз через минуту.",
+  "Le service d'images n'a pas renvoyé d'image utilisable. Réessaie, ou décris-la autrement.": "Сервис изображений не вернул пригодное изображение. Попробуй ещё раз или опиши его иначе.",
+  "Ta demande est envoyée à ce service, qui compte l'image sur ta clé.": "Твой запрос отправляется в этот сервис, который спишет оплату за изображение по твоему ключу.",
+  "Demande": "Запрос",
+  "Format": "Формат",
 });
 Object.assign(I18N_PACKS.ru.rules, {
   "^C'est prêt : (.+)\\.$": "Готово: $1.",

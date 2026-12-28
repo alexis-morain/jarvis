@@ -102,6 +102,21 @@ pub fn safe_name(raw: &str) -> Option<String> {
         .then(|| join_name(stem, &ext))
 }
 
+/// The pictures Nemos makes (images.rs).
+fn is_picture(ext: &str) -> bool {
+    ["png", "jpg", "webp"].contains(&ext)
+}
+
+/// The name of a file an answer made: a document, or a picture.
+pub fn made_name(raw: &str) -> Option<String> {
+    let name = clean_name(raw);
+    let (stem, ext) = split_ext(&name);
+    if is_picture(&ext) {
+        return Some(join_name(stem, &ext));
+    }
+    safe_name(raw)
+}
+
 fn import_name(raw: &str) -> String {
     let name = clean_name(raw);
     let (stem, ext) = split_ext(&name);
@@ -187,6 +202,12 @@ fn keep_user_edit(dir: &Path, name: &str, known: &str) {
     }
 }
 
+fn now_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
+}
+
 /// Builds the file and records it. `keep`: the source it replaces becomes a version.
 fn save(
     data_dir: &Path,
@@ -221,12 +242,9 @@ fn save(
     keep_user_edit(dir, name, &string(old.get("sha")));
     fs::write(source_file(dir, name), source).map_err(failed)?;
     fs::write(dir.join(name), &bytes).map_err(failed)?;
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis() as u64);
     docs.insert(
         0,
-        json!({ "name": name, "updated": now, "untrusted": untrusted, "sha": hash(&bytes) }),
+        json!({ "name": name, "updated": now_ms(), "untrusted": untrusted, "sha": hash(&bytes) }),
     );
     if write_index(dir, &docs) {
         Ok(())
@@ -261,6 +279,61 @@ pub fn write(
     Ok(name)
 }
 
+/// The folder of a conversation that can still take a document.
+pub fn room(data_dir: &Path, session: &str) -> Result<PathBuf, String> {
+    let dir = folder(data_dir, session).ok_or("Conversation inconnue.")?;
+    if read_index(&dir).len() >= MAX_DOCS {
+        return Err("Cette conversation a déjà trop de documents.".to_owned());
+    }
+    Ok(dir)
+}
+
+/// Keeps a picture made for the user (images.rs), always as a new file. Its source is what was asked for, `by` the
+/// service that drew it. -> its name.
+pub fn add_image(
+    data_dir: &Path,
+    session: &str,
+    prompt: &str,
+    (bytes, ext): (&[u8], &str),
+    by: &str,
+    untrusted: bool,
+) -> Result<String, String> {
+    let dir = room(data_dir, session)?;
+    let failed = |_: std::io::Error| "Le fichier n'a pas pu être enregistré.".to_owned();
+    fs::create_dir_all(dir.join("sources")).map_err(failed)?;
+    // a short name, cut between two words
+    let mut stem = String::new();
+    for word in clean_name(&prompt.replace(['/', '\\', '.'], " ")).split(' ') {
+        if !stem.is_empty() && stem.chars().count() + word.chars().count() > 40 {
+            break;
+        }
+        stem = format!("{stem} {word}").trim().to_owned();
+    }
+    let stem = stem.trim_end_matches(|c: char| !c.is_alphanumeric());
+    let name = (1..=2 * MAX_DOCS)
+        .map(|n| match n {
+            1 => join_name(stem, ext),
+            _ => join_name(
+                &format!("{} ({n})", stem.chars().take(60).collect::<String>()),
+                ext,
+            ),
+        })
+        .find(|n| entry(&dir, n).is_none() && !dir.join(n).exists())
+        .ok_or("Le fichier n'a pas pu être enregistré.")?;
+    fs::write(source_file(&dir, &name), prompt).map_err(failed)?;
+    fs::write(dir.join(&name), bytes).map_err(failed)?;
+    let mut docs = read_index(&dir);
+    docs.insert(
+        0,
+        json!({ "name": name, "updated": now_ms(), "untrusted": untrusted, "sha": hash(bytes), "by": by }),
+    );
+    if write_index(&dir, &docs) {
+        Ok(name)
+    } else {
+        Err("Le fichier n'a pas pu être enregistré.".to_owned())
+    }
+}
+
 /// Back to the version before.
 pub fn undo(data_dir: &Path, session: &str, name: &str) -> Result<(), String> {
     let dir = folder(data_dir, session).ok_or("Conversation inconnue.")?;
@@ -293,6 +366,7 @@ pub fn read(data_dir: &Path, session: &str, name: &str) -> Option<Value> {
         "untrusted": e.get("untrusted") == Some(&json!(true)),
         "name": name,
         "kind": kind,
+        "by": e.get("by"),
         "source": source,
         "preview": office::preview(&kind, &shown),
         "versions": versions(&dir, &name).len(),
@@ -542,6 +616,35 @@ mod tests {
     use super::*;
 
     const S: &str = "2026-01-01-101010-abcd";
+
+    #[test]
+    fn keeps_a_picture_with_the_conversation() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        let prompt = "../../Un chat roux qui dort sur un canapé vert, façon aquarelle.exe";
+        let add = || add_image(d, S, prompt, (b"octets", "png"), "OpenAI · m", true).unwrap();
+        let (one, two) = (add(), add());
+        assert_eq!(one, "Un chat roux qui dort sur un canapé vert.png");
+        assert_eq!(two, "Un chat roux qui dort sur un canapé vert (2).png");
+        let path = path_of(d, S, &one, false).unwrap();
+        assert_eq!(path.parent(), folder(d, S).as_deref());
+        assert_eq!(fs::read(path).unwrap(), b"octets");
+        let doc = read(d, S, &one).unwrap();
+        assert_eq!(
+            (&doc["source"], &doc["by"]),
+            (&json!(prompt), &json!("OpenAI · m"))
+        );
+        assert!(
+            read_context(d, S, &one).1,
+            "what comes from outside stays marked"
+        );
+        // the answer keeps it, and never another kind of file
+        assert_eq!(made_name(&two).as_deref(), Some(two.as_str()));
+        assert_eq!(made_name("../a.md").as_deref(), Some("a.md"));
+        assert_eq!(made_name("a.svg"), None);
+        // the model cannot write one itself
+        assert!(write(d, S, &one, "x", false).is_err());
+    }
 
     #[test]
     fn keeps_names_in_their_folder() {
