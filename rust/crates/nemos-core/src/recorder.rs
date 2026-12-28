@@ -182,7 +182,10 @@ pub fn start(data_dir: &Path, body: &Value) -> Value {
     }
     m["status"] = json!("enregistrement");
     m["transcriptFinal"] = json!(false);
-    meetings::write(data_dir, &m);
+    // nowhere to keep the note (read-only folder, full disk): the meeting would be recorded for nothing
+    if meetings::write_note(data_dir, &m).is_err() {
+        return json!({ "error": meetings::CANNOT_WRITE });
+    }
     let title = string(m.get("title"));
     let audio_dir = meetings::folder(data_dir)
         .0
@@ -565,6 +568,27 @@ mod tests {
     fn alone() -> std::sync::MutexGuard<'static, ()> {
         static ONE: Mutex<()> = Mutex::new(());
         ONE.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_to_start_when_the_note_cannot_be_written() {
+        use std::os::unix::fs::PermissionsExt;
+        let _one = alone();
+        let mut recorder = subscribe();
+        let dir = tempfile::tempdir().unwrap();
+        let notes = meetings::folder(dir.path()).0;
+        std::fs::create_dir_all(&notes).unwrap();
+        std::fs::set_permissions(&notes, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let r = start(dir.path(), &json!({}));
+        std::fs::set_permissions(&notes, std::fs::Permissions::from_mode(0o755)).unwrap();
+        // a meeting recorded with nowhere to keep it would be lost: nothing starts
+        assert_eq!(r["error"], meetings::CANNOT_WRITE);
+        assert!(!public_state()["active"].as_bool().unwrap());
+        assert!(
+            recorder.try_recv().is_err(),
+            "le micro a reçu l'ordre de démarrer"
+        );
     }
 
     #[test]
