@@ -261,6 +261,11 @@ pub fn rect(h: Win) -> Option<RECT> {
     info(h).map(|i| pixels(i.at))
 }
 
+/// Whether the Screen Recording permission is given: without it `capture` has nothing to return.
+pub fn capture_allowed() -> bool {
+    unsafe { CGPreflightScreenCaptureAccess() }
+}
+
 pub fn capture(h: Win) -> Option<RgbImage> {
     if !unsafe { CGPreflightScreenCaptureAccess() } {
         // the system's own question, which it shows once
