@@ -18,7 +18,7 @@ Paste the same URL in each place:
 1. **In the app**: the `DONATION_URL` constant in `public/app.js`. While it is empty, the "Soutenir Nemos" link in Settings (About) stays hidden.
 2. **GitHub**: `.github/FUNDING.yml`, uncomment the `custom:` line and replace the placeholder. GitHub then shows a Sponsor button on the repo.
 3. **README**: `README.md` and `README.fr.md`, "Support Nemos" / "Soutenir Nemos" sections. They link to this page; once the link exists, you can put the Stripe URL directly in the sentence.
-4. **Landing page**: the donation link in `site/`, same URL.
+4. **Website**: the donation link, in Webstudio, same URL.
 
 Translations of the in-app wording live in `public/i18n*.js` (keys: "Soutenir Nemos ♥" and the sentence next to it).
 
