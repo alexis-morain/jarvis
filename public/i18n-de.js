@@ -926,6 +926,7 @@ I18N_PACKS.de = {
     "Historique": "Verlauf",
     "← Toutes les sessions": "← Alle Sitzungen",
     "Reprendre cette session": "Diese Sitzung fortsetzen",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "Abgebrochen. Falls das Bild schon begonnen war, kann der Dienst es berechnen.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "Noch keine Sitzung. Sprich mit Nemos, deine Unterhaltungen erscheinen hier.",
     "Supprimer définitivement cette session ?": "Diese Sitzung endgültig löschen?",
     "Nouvelle note": "Neue Notiz",

@@ -933,6 +933,7 @@ I18N_PACKS.bn = {
     "Historique": "ইতিহাস",
     "← Toutes les sessions": "← সব সেশন",
     "Reprendre cette session": "এই সেশন আবার শুরু করুন",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "বাতিল হয়েছে। আঁকা শুরু হয়ে থাকলে পরিষেবা তার মূল্য নিতে পারে।",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "এখনও কোনো সেশন নেই। Nemos-এর সঙ্গে কথা বলুন, আপনার কথোপকথন এখানে দেখা যাবে।",
     "Supprimer définitivement cette session ?": "এই সেশন চিরতরে মুছবেন?",
     "Nouvelle note": "নতুন নোট",

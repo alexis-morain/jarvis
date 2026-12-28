@@ -101,7 +101,7 @@
       if (((p.kind === "mcp" && !r.error) || p.kind === "commande" || (p.kind === "main" && !r.error) || r.again) && typeof opts.followUp === "function") opts.followUp(p);
     };
     ok.addEventListener("click", confirm);
-    no.addEventListener("click", () => { finish(); stop(); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
+    no.addEventListener("click", () => { const drawing = image && ok.disabled; finish(); stop(); card.classList.add("cancelled"); status.textContent = T(drawing ? "Annulé. Si le dessin avait commencé, le service peut le facturer." : "Annulé."); });
     if (p.autoStart) confirm();   // a guide only shows (#526)
     return { confirm };
   };

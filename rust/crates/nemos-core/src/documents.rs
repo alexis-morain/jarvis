@@ -208,6 +208,13 @@ fn now_ms() -> u64 {
         .map_or(0, |d| d.as_millis() as u64)
 }
 
+/// One file recorded at a time: two pictures done together must not take the same name, nor lose a line of the list.
+fn one_at_a_time() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// Builds the file and records it. `keep`: the source it replaces becomes a version.
 fn save(
     data_dir: &Path,
@@ -223,6 +230,7 @@ fn save(
     let failed = |_: std::io::Error| "Le fichier n'a pas pu être enregistré.".to_owned();
     fs::create_dir_all(dir.join("sources")).map_err(failed)?;
     fs::create_dir_all(dir.join("versions")).map_err(failed)?;
+    let _lock = one_at_a_time();
     let mut docs = read_index(dir);
     let at = docs.iter().position(|d| string(d.get("name")) == name);
     if at.is_none() && docs.len() >= MAX_DOCS {
@@ -298,6 +306,7 @@ pub fn add_image(
     by: &str,
     untrusted: bool,
 ) -> Result<String, String> {
+    let _lock = one_at_a_time();
     let dir = room(data_dir, session)?;
     let failed = |_: std::io::Error| "Le fichier n'a pas pu être enregistré.".to_owned();
     fs::create_dir_all(dir.join("sources")).map_err(failed)?;
@@ -708,5 +717,22 @@ mod tests {
         assert_eq!(list(d, S)["imports"], json!(["a (2).txt", "a.txt"]));
         assert!(path_of(d, S, "a.txt", true).is_some());
         assert!(path_of(d, S, "../index.json", true).is_none());
+    }
+
+    #[test]
+    fn pictures_done_together_are_all_kept() {
+        let d = tempfile::tempdir().unwrap();
+        let add = |n: u8| add_image(d.path(), "s-12345", "un chat", (&[n], "png"), "x", false);
+        let mut names: Vec<String> = std::thread::scope(|s| {
+            let all: Vec<_> = (0..8).map(|n| s.spawn(move || add(n).unwrap())).collect();
+            all.into_iter().map(|t| t.join().unwrap()).collect()
+        });
+        names.sort();
+        names.dedup();
+        assert_eq!(names.len(), 8);
+        assert_eq!(
+            list(d.path(), "s-12345")["docs"].as_array().unwrap().len(),
+            8
+        );
     }
 }

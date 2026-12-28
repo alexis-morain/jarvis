@@ -960,6 +960,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Regarde mon écran : qu'est-ce que tu vois, et qu'est-ce qui pourrait m'être utile ?": "Look at my screen: what do you see, and what could be useful to me?",
     "Je te propose ceci, confirme à l'écran.": "Here's my suggestion, confirm on screen.", "Je n'ai pas de réponse à ça, désolé.": "I don't have an answer to that, sorry.",
     "Historique": "History", "← Toutes les sessions": "← All sessions", "Reprendre cette session": "Resume this session",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "Cancelled. If the drawing had started, the service may bill it.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "No sessions yet. Talk to Nemos and your conversations will appear here.",
     "Supprimer définitivement cette session ?": "Delete this session permanently?",
     "Nouvelle note": "New note", "Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.": "A note records your microphone (you) and your PC's sound (the others). Remember to tell the participants.",

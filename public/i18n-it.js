@@ -926,6 +926,7 @@ I18N_PACKS.it = {
     "Historique": "Cronologia",
     "← Toutes les sessions": "← Tutte le sessioni",
     "Reprendre cette session": "Riprendi questa sessione",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "Annullato. Se il disegno era iniziato, il servizio può addebitarlo.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "Nessuna sessione per ora. Parla a Nemos, le tue conversazioni appariranno qui.",
     "Supprimer définitivement cette session ?": "Eliminare definitivamente questa sessione?",
     "Nouvelle note": "Nuova nota",

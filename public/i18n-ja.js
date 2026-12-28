@@ -933,6 +933,7 @@ I18N_PACKS.ja = {
     "Historique": "履歴",
     "← Toutes les sessions": "← すべてのセッション",
     "Reprendre cette session": "このセッションを再開",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "キャンセルしました。描画が始まっていた場合、サービスから請求されることがあります。",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "まだセッションはありません。Nemos と話すと、会話がここに表示されます。",
     "Supprimer définitivement cette session ?": "このセッションを完全に削除しますか？",
     "Nouvelle note": "新しいノート",

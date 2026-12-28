@@ -933,6 +933,7 @@ I18N_PACKS.hi = {
     "Historique": "इतिहास",
     "← Toutes les sessions": "← सभी सत्र",
     "Reprendre cette session": "यह सत्र फिर से शुरू करें",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "रद्द किया गया। अगर चित्र बनना शुरू हो चुका था, तो सेवा उसका शुल्क ले सकती है।",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "अभी कोई सत्र नहीं। Nemos से बात करें, आपकी बातचीत यहाँ दिखेगी।",
     "Supprimer définitivement cette session ?": "यह सत्र हमेशा के लिए हटाएँ?",
     "Nouvelle note": "नया नोट",

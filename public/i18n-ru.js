@@ -933,6 +933,7 @@ I18N_PACKS.ru = {
     "Historique": "История",
     "← Toutes les sessions": "← Все сеансы",
     "Reprendre cette session": "Продолжить этот сеанс",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "Отменено. Если рисование уже началось, сервис может взять за него плату.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "Сеансов пока нет. Поговорите с Nemos, и ваши беседы появятся здесь.",
     "Supprimer définitivement cette session ?": "Удалить этот сеанс навсегда?",
     "Nouvelle note": "Новая заметка",

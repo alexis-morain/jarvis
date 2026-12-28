@@ -933,6 +933,7 @@ I18N_PACKS.zh = {
     "Historique": "历史",
     "← Toutes les sessions": "← 所有会话",
     "Reprendre cette session": "继续此会话",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "已取消。如果已开始绘制，服务商仍可能收费。",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "还没有会话。和 Nemos 聊聊，你的对话会显示在这里。",
     "Supprimer définitivement cette session ?": "永久删除此会话？",
     "Nouvelle note": "新笔记",

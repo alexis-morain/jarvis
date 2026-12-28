@@ -933,6 +933,7 @@ I18N_PACKS.pt = {
     "Historique": "Histórico",
     "← Toutes les sessions": "← Todas as sessões",
     "Reprendre cette session": "Retomar esta sessão",
+    "Annulé. Si le dessin avait commencé, le service peut le facturer.": "Cancelado. Se o desenho já tinha começado, o serviço pode cobrá-lo.",
     "Aucune session pour l'instant. Parlez à Nemos, vos conversations apparaîtront ici.": "Ainda não há sessões. Fale com o Nemos e suas conversas aparecerão aqui.",
     "Supprimer définitivement cette session ?": "Excluir esta sessão definitivamente?",
     "Nouvelle note": "Nova nota",
