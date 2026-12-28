@@ -672,6 +672,32 @@ pub async fn submit(data_dir: &Path, allowed: &(dyn Fn(&str) -> bool + Sync)) ->
     json!({ "ok": true, "message": "Formulaire envoyé." })
 }
 
+/// What the piloted browser shows, for the right panel of the Dialogue (#787). The picture goes from Chrome's memory
+/// to the page of Nemos and is kept nowhere. None while the user has the hand: they may be typing a password.
+pub async fn view() -> Value {
+    if !is_open() {
+        return json!({ "open": false });
+    }
+    let mut out = json!({ "open": true, "paused": is_paused() });
+    if is_paused() {
+        return out;
+    }
+    if let Ok(h) = send("Page.getNavigationHistory", json!({}), 3000).await {
+        let i = h["currentIndex"].as_u64().unwrap_or(0) as usize;
+        out["url"] = h["entries"][i]["url"].clone();
+        out["title"] = h["entries"][i]["title"].clone();
+    }
+    let shot = json!({ "format": "jpeg", "quality": 60, "optimizeForSpeed": true });
+    if let Ok(r) = send("Page.captureScreenshot", shot, 5000).await {
+        out["image"] = r["data"].clone();
+    }
+    // the user may have taken the hand while the picture was being made
+    if is_paused() {
+        return json!({ "open": true, "paused": true });
+    }
+    out
+}
+
 /// True when a piloted browser is running.
 pub fn open_now() -> bool {
     is_open()

@@ -4015,3 +4015,15 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Réglages > Général > Apparence : passe Nemos en sombre et choisis sa couleur principale.": "设置 > 常规 > 外观：把 Nemos 切换为深色，并选择它的主色。",
   "Âme": "灵魂",
 });
+// the browser in the right panel (#787)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Navigateur": "浏览器",
+  "Un Chrome à part que Nemos pilote, visible à droite du Dialogue": "由 Nemos 操控的独立 Chrome，显示在对话右侧",
+  "Active d'abord « Contrôle de l'ordinateur ».": "请先开启“电脑控制”。",
+  "Page ouverte dans le navigateur piloté": "受控浏览器中打开的页面",
+  "Prendre la main": "接管",
+  "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page.": "轮到你了，请在 Chrome 窗口中操作：Nemos 已看不到页面。",
+  "Nemos a la main.": "Nemos 正在操控。",
+  "Voir la page": "查看页面",
+  "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "让 Nemos 打开一个网站：页面会显示在对话右侧，点“接管”即可在 Chrome 中继续。",
+});

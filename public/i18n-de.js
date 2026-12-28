@@ -3889,3 +3889,15 @@ Object.assign(I18N_PACKS.de.strings, {
   "Réglages > Général > Apparence : passe Nemos en sombre et choisis sa couleur principale.": "Einstellungen > Allgemein > Erscheinungsbild: Stelle Nemos auf dunkel und wähle seine Hauptfarbe.",
   "Âme": "Seele",
 });
+// the browser in the right panel (#787)
+Object.assign(I18N_PACKS.de.strings, {
+  "Navigateur": "Browser",
+  "Un Chrome à part que Nemos pilote, visible à droite du Dialogue": "Ein separates Chrome, das Nemos steuert, rechts im Dialog sichtbar",
+  "Active d'abord « Contrôle de l'ordinateur ».": "Schalte zuerst „Computersteuerung“ ein.",
+  "Page ouverte dans le navigateur piloté": "Im gesteuerten Browser geöffnete Seite",
+  "Prendre la main": "Übernehmen",
+  "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page.": "Du bist dran, im Chrome-Fenster: Nemos sieht die Seite nicht mehr.",
+  "Nemos a la main.": "Nemos hat die Steuerung.",
+  "Voir la page": "Seite ansehen",
+  "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Bitte Nemos, eine Website zu öffnen: Die Seite erscheint rechts im Dialog, und mit „Übernehmen“ machst du in Chrome weiter.",
+});

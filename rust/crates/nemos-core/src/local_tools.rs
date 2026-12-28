@@ -146,6 +146,7 @@ pub fn is_local(id: &str) -> bool {
 pub fn studio_of(id: &str) -> &'static str {
     match tool_of(&id.to_lowercase()) {
         Some(t) if t.1 == "web" => studios::WEB,
+        Some(t) if t.1 == "browser" => studios::BROWSER,
         _ => studios::PC,
     }
 }
@@ -2218,6 +2219,12 @@ pub fn access_of(data_dir: &Path, tool: &str, args: &Value) -> Option<Value> {
     } else {
         studio_of(&tool).to_owned()
     };
+    // the browser needs the computer control first
+    let studio = if studio == studios::BROWSER && !studios::is_on(data_dir, studios::PC) {
+        studios::PC.to_owned()
+    } else {
+        studio
+    };
     if !studios::label(&studio).is_empty() && !studios::is_on(data_dir, &studio) {
         return Some(json!({ "studio": studio }));
     }
@@ -3742,7 +3749,7 @@ mod tests {
     async fn only_the_card_turns_a_studio_on() {
         let _turn = local_shell::TEST_TURN.lock().await;
         let d = dir("studio-card");
-        for id in ["pc", "web", "tableurs"] {
+        for id in ["pc", "web", "navigateur", "tableurs"] {
             studios::set(&d, id, false).unwrap();
             // full access never does it alone
             save(&d, &json!({ "approval": "full" }));
@@ -3756,6 +3763,13 @@ mod tests {
             assert_eq!(r["again"], true, "{r}");
             assert!(studios::is_on(&d, id), "{id}");
         }
+        // the browser with the computer control off: that one is asked for first
+        studios::set(&d, "pc", false).unwrap();
+        let args = json!({ "action": "ouvrir", "url": "https://example.com" });
+        assert_eq!(
+            access_of(&d, "pc-navigateur", &args).unwrap()["studio"],
+            "pc"
+        );
         assert!(
             propose(&d, studios::TOOL, &json!({ "id": "x" }), false, false, "")["error"]
                 .is_string()

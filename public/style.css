@@ -2415,6 +2415,7 @@ html[data-view="dialog"] .workmain:has(~ .dp-solo:not([hidden])) { visibility: h
 .dp-tools a { text-decoration: none; }
 .dp-msg { margin: 0; font-size: var(--taille-12); color: var(--muted); }
 .dp-msg:empty { display: none; }
+.dp-url { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: none; }
 .dp-body { flex: 1 1 auto; min-height: 0; overflow: auto; font-size: var(--taille-14); }
 .dp-grip { position: absolute; inset-block: 0; inset-inline-start: -3px; width: 7px; cursor: col-resize; touch-action: none; }
 .dp-resizing .dp-frame { pointer-events: none; }

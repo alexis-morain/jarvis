@@ -4015,3 +4015,15 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Réglages > Général > Apparence : passe Nemos en sombre et choisis sa couleur principale.": "Настройки > Общие > Внешний вид: включи тёмную тему Nemos и выбери основной цвет.",
   "Âme": "Душа",
 });
+// the browser in the right panel (#787)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Navigateur": "Браузер",
+  "Un Chrome à part que Nemos pilote, visible à droite du Dialogue": "Отдельный Chrome под управлением Nemos, виден справа от Диалога",
+  "Active d'abord « Contrôle de l'ordinateur ».": "Сначала включи «Управление компьютером».",
+  "Page ouverte dans le navigateur piloté": "Страница, открытая в управляемом браузере",
+  "Prendre la main": "Взять управление",
+  "À toi, dans la fenêtre de Chrome : Nemos ne voit plus la page.": "Твоя очередь, в окне Chrome: Nemos больше не видит страницу.",
+  "Nemos a la main.": "Управляет Nemos.",
+  "Voir la page": "Посмотреть страницу",
+  "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Попроси Nemos открыть сайт: страница появится справа от Диалога, а «Взять управление» позволит продолжить в Chrome.",
+});
