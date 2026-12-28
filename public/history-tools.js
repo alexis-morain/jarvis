@@ -46,7 +46,7 @@
     b.dataset.noi18n = "";
     b.textContent = T("Repartir d'ici");
     b.title = T("Ouvre une nouvelle conversation qui reprend celle-ci jusqu'à cette réponse");
-    b.addEventListener("click", () => window.DialogView.branch(upTo(messages(), m)));
+    b.addEventListener("click", () => window.DialogView.branch(upTo(messages(), m), m));
     return b;
   };
 

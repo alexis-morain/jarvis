@@ -1114,6 +1114,7 @@ body.focus-on .focus-dot { display: block; }
 .fh-del { border: none; background: none; color: var(--danger); font: inherit; font-size: var(--taille-14); cursor: pointer; padding: 0; }
 
 .composer-wrap { position: relative; }
+.slash-menu { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 16; box-shadow: 0 14px 40px rgba(31, 24, 53, 0.14); }
 .composer-panel { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); margin-top: 0; z-index: 15; box-shadow: 0 14px 40px rgba(31, 24, 53, 0.14); }
 
 .modal-box.set-box { max-width: 880px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(720px, 92vh); }

@@ -340,7 +340,7 @@ function dropExchange(q) {
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
-  if (session.messages.length) persist(); else { clearTimeout(saveTimer); unsaved = null; fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
+  if (session.messages.length || session.temp) persist(); else { clearTimeout(saveTimer); unsaved = null; fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
   stopEdit();
   return did;
 }
@@ -413,6 +413,7 @@ function renderSession() {
   markLast();
   const first = session.messages.find((m) => m.role === "user");
   setTitle(first ? first.text : "");
+  $("temp-hint").hidden = !session.temp;
   document.dispatchEvent(new CustomEvent("nemos:session", { detail: session.id }));   // docs-panel.js, plan-panel.js
 }
 // The identities arrive after the first paint: draw the bubbles again once, with the right avatars.
@@ -437,6 +438,7 @@ function writeNow() {
   }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
 }
 function persist() {
+  if (session.temp) return;   // a temporary conversation lives in this page only
   localStorage.setItem("nemos.currentId", session.id);
   if (unsaved && unsaved !== session) writeNow();
   unsaved = session;
@@ -1324,15 +1326,15 @@ function isNewSessionCommand(text) {
   return /\b(nouvelle|nouvel) (session|conversation|discussion)\b/.test(n) && n.split(" ").length <= 6;
 }
 
-async function newSession({ announce = true } = {}) {
+async function newSession({ announce = true, temp = false } = {}) {
   leaveEdit();
   writeNow();
   // the session that ends gets its review, if turned on (learning-ui.js, #221)
-  if (session.messages.length && window.reviewSession) window.reviewSession(session.id);
-  session = { id: newId(), messages: [] };
-  localStorage.setItem("nemos.currentId", session.id);
+  if (session.messages.length && !session.temp && window.reviewSession) window.reviewSession(session.id);
+  session = { id: newId(), messages: [], temp };
+  if (!temp) localStorage.setItem("nemos.currentId", session.id);   // the page opens again on the last conversation kept
   renderSession();
-  addMsg("system", "— Nouvelle session —");
+  if (!temp) addMsg("system", "— Nouvelle session —");
   if (announce) await say("Nouvelle session. Je t'écoute.", false);
 }
 
@@ -1391,7 +1393,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // agentId: the agent chosen in the Dialogue (agent-picker.js, #311)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(window.PlanPanel ? window.PlanPanel.body() : {}), ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.temp ? "" : session.id, temporary: !!session.temp, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(window.PlanPanel ? window.PlanPanel.body() : {}), ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
       });
       reply = await res.json();
     } catch (_) {
@@ -1432,7 +1434,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       for (const m of reply.memoryRefused || []) addMsg("memo", window.memoryRefusedText(m));
       if (reply.cut) addMsg("memo", "Conversation trop longue pour ce modèle : Nemos n'en a lu qu'une partie.");
       // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
-      if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
+      if (window.onLearning) window.onLearning(reply, withScreen || session.temp ? "" : session.id);
       // done for good, whatever happens to this exchange (#514)
       const did = (reply.reads || []).some((r) => r.kind === "commande") || (reply.proposals || []).some((p) => p.autoResult && !p.autoResult.error)
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
@@ -1719,13 +1721,19 @@ async function sendTyped(v) {
 $("text-input").addEventListener("input", saveDraft);
 try { setDraft(localStorage.getItem(DRAFT) || ""); } catch (_) {}
 $("edit-cancel").addEventListener("click", () => { clearDraft(); stopEdit(); });
+$("temp-start").addEventListener("click", () => { $("composer-tune").click(); startDialog("", true); });
+$("temp-keep").addEventListener("click", () => {
+  session.temp = false;
+  $("temp-hint").hidden = true;
+  if (session.messages.length) persist();
+});
 
 // The Dialogue shrinks by itself (#340): when it is left (another page, another window, Nemos closed), its conversation
 // goes to the Assistant, which shows it the next time it opens (Ctrl + click on the sphere).
 const shrunk = () => session.id + ":" + session.messages.length;
 let handedOver = "";
 function leaveDialog() {
-  if (document.documentElement.dataset.view !== "dialog" || !session.messages.length || busy || handedOver === shrunk()) return;
+  if (document.documentElement.dataset.view !== "dialog" || !session.messages.length || session.temp || busy || handedOver === shrunk()) return;
   handedOver = shrunk();
   clearTimeout(saveTimer);
   unsaved = null;
@@ -1747,11 +1755,11 @@ async function openDialog(id) {
   handedOver = shrunk();
   if (window.LeftPanel) window.LeftPanel.refresh();
 }
-function startDialog(agent) {
+function startDialog(agent, temp = false) {
   if (busy) return;
   if (agent) chooseAgent(agent);
   busy = true;
-  newSession({ announce: false }).finally(() => {
+  newSession({ announce: false, temp }).finally(() => {
     busy = false;
     if (listenMode === "handsfree") listenHandsFree(); else idle();
     $("text-input").focus();
@@ -1759,14 +1767,15 @@ function startDialog(agent) {
   });
 }
 // A new conversation that starts with these messages (history-tools.js): the one they come from stays as it is.
-function branchDialog(messages) {
+function branchDialog(messages, from) {
   if (busy || !messages.length) return;
+  const temp = !!session.temp && session.messages.includes(from);
   leaveEdit();
   writeNow();
-  session = { id: newId(), messages };
+  session = { id: newId(), messages, temp };
   persist();
   renderSession();
-  addMsg("system", "— Nouvelle conversation : l'originale reste dans l'historique —");
+  if (!temp) addMsg("system", "— Nouvelle conversation : l'originale reste dans l'historique —");
   closeDrawer();
   $("text-input").focus();
 }

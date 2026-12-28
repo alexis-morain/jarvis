@@ -789,10 +789,14 @@ pub struct Turn {
     pub plan: bool,
     /// An agent on a task from Nemos (#479): it may not hand it on, nor keep anything.
     pub delegated: bool,
+    /// A temporary conversation: nothing of it is remembered, and `session_id` is empty.
+    pub temporary: bool,
     /// Asked from a phone (telegram.rs, #774): it reads and answers, nothing else. No card can be confirmed there, so
     /// nothing acts, whatever the approval mode; what it reads on the computer stops at Nemos's own notes.
     pub remote: bool,
 }
+
+const TEMPORARY: &str = "\n\nCONVERSATION TEMPORAIRE : elle n'est pas enregistrée. Ne retiens rien et n'écris aucune balise de mémoire ni de savoir-faire. S'il te demande de retenir quelque chose, dis-lui de le faire dans une conversation normale.";
 
 /// The only tools of a remote turn: the web search, and what only reads in a connected service.
 fn remote_may(data_dir: &Path, p: &Value) -> bool {
@@ -1176,6 +1180,9 @@ async fn answer_loop(
         turn.plan,
     );
     overlay += &desk.orders();
+    if turn.temporary {
+        overlay += TEMPORARY;
+    }
     let (desk_context, plan_untrusted) = desk.context();
     extra += &desk_context;
     outside |= plan_untrusted;
@@ -1192,6 +1199,17 @@ async fn answer_loop(
     // the transcript passages sent this turn, so the answer can cite them (#645)
     let mut refs = meeting_context::Refs::default();
     let mut delegated_cites: Vec<Value> = Vec::new();
+    // "/compte-rendu …": the user opens the procedure, the model does not have to ask for it
+    if let Some(k) = skills_store::called(data_dir, &turn.user_text).filter(|_| !turn.delegated) {
+        let (id, name) = (string(k.get("id")), string(k.get("name")));
+        done.insert(format!("s:{id}"));
+        done.insert(format!("s:{}", name.to_lowercase()));
+        let label = format!("savoir-faire « {name} »");
+        turns::step(&format!("Je lis le {label}…"));
+        skill_used = Some(json!({ "kind": "skill", "id": id }));
+        reads.push(json!({ "tool": "savoir-faire", "label": label }));
+        extra += &skills_store::context(&[k], &[]);
+    }
     if app == "dialogue" && !turn.delegated {
         let d = meeting_context::detect(&turn.user_text, &meetings);
         if is(&d, "about") {
@@ -1311,7 +1329,7 @@ async fn answer_loop(
             open_app = asked.open_app.clone();
         }
         connect = std::mem::take(&mut asked.connect);
-        if turn.delegated {
+        if turn.delegated || turn.temporary {
             asked.text = re(
                 r"(?i)\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE|CORRIGER[_ -]?SKILL)\s*:[\s\S]*?\]\]",
             )
@@ -2171,6 +2189,75 @@ mod tests {
         let context = turn_context(dir.path());
         assert!(context.contains("SON AGENDA"), "{context}");
         assert!(context.contains("Déjeuner avec Alice"), "{context}");
+    }
+
+    /// An AI on 127.0.0.1 that always gives this answer; what it was sent is kept in the list.
+    fn serve_ai(answer: &'static str) -> (String, std::sync::Arc<Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let sent = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let log = sent.clone();
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let (mut got, mut buf) = (Vec::new(), [0u8; 8192]);
+                loop {
+                    let n = stream.read(&mut buf).unwrap_or(0);
+                    got.extend_from_slice(&buf[..n]);
+                    let text = String::from_utf8_lossy(&got).into_owned();
+                    let whole = text.split_once("\r\n\r\n").is_some_and(|(head, _)| {
+                        let size = head
+                            .lines()
+                            .filter_map(|l| l.split_once(':'))
+                            .find(|(k, _)| k.eq_ignore_ascii_case("content-length"))
+                            .and_then(|(_, v)| v.trim().parse::<usize>().ok())
+                            .unwrap_or(0);
+                        got.len() >= head.len() + 4 + size
+                    });
+                    if n == 0 || whole {
+                        log.lock().unwrap().push(text);
+                        break;
+                    }
+                }
+                let body = json!({ "choices": [{ "message": { "role": "assistant", "content": answer }, "finish_reason": "stop" }] }).to_string();
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        (format!("http://127.0.0.1:{port}/v1"), sent)
+    }
+
+    #[tokio::test]
+    async fn a_temporary_turn_keeps_nothing_and_a_called_skill_is_opened() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        let (url, sent) = serve_ai("Compris. [[MEMOIRE: Il habite à Brest. | type: identite]]");
+        let chain = json!({ "chains": { "chat": [{ "provider": "custom", "baseUrl": url, "model": "faux" }] } });
+        crate::settings::save_settings(d, &chain);
+        let skill = json!({ "name": "Compte rendu", "description": "", "body": "1. Commence par les DECISIONS." });
+        assert!(crate::skills_store::save(d, &skill, "")
+            .get("error")
+            .is_none());
+
+        let said = "/compte-rendu retiens que j'habite à Brest";
+        let history = [json!({ "role": "user", "text": said })];
+        let turn = Turn {
+            user_text: said.to_owned(),
+            temporary: true,
+            ..Default::default()
+        };
+        let r = answer(d, &history, &turn).await;
+        assert_eq!(r["text"], "Compris.", "{r}");
+        assert_eq!(r["reads"][0]["label"], "savoir-faire « Compte rendu »");
+        for k in ["memorized", "learn", "learned"] {
+            assert!(r[k].as_array().is_none_or(Vec::is_empty), "{k}: {r}");
+        }
+        let sent = sent.lock().unwrap().join("\n");
+        assert!(sent.contains("Commence par les DECISIONS"), "{sent}");
+        assert!(sent.contains("CONVERSATION TEMPORAIRE"), "{sent}");
     }
 
     #[test]

@@ -233,6 +233,21 @@ pub fn resolve(data_dir: &Path, tag: &str) -> Option<Value> {
         .cloned()
 }
 
+/// The procedure a message calls by its id, as its first word: "/compte-rendu la réunion d'hier".
+pub fn called(data_dir: &Path, text: &str) -> Option<Value> {
+    let id = text
+        .trim_start()
+        .strip_prefix('/')?
+        .split(char::is_whitespace)
+        .next()?;
+    get(data_dir, &id.to_lowercase()).filter(|s| {
+        s.get("blocked")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .is_empty()
+    })
+}
+
 /// Removes one procedure and its previous version.
 pub fn remove(data_dir: &Path, id: &str) {
     if !id_re().is_match(id) {
@@ -508,6 +523,29 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn a_message_calls_a_procedure_by_its_id() {
+        let dir = tempfile::tempdir().unwrap();
+        let input = json!({ "name": "Compte rendu", "description": "", "body": "1. Résume." });
+        assert!(save(dir.path(), &input, "").get("error").is_none());
+        let name = |t: &str| called(dir.path(), t).map(|s| s["name"].as_str().unwrap().to_owned());
+        assert_eq!(
+            name("/compte-rendu la réunion d'hier").as_deref(),
+            Some("Compte rendu")
+        );
+        assert_eq!(name(" /Compte-Rendu").as_deref(), Some("Compte rendu"));
+        for t in [
+            "compte-rendu",
+            "/",
+            "/ compte-rendu",
+            "/compte",
+            "/compte-rendu/x",
+            "le /compte-rendu",
+        ] {
+            assert_eq!(name(t), None, "{t}");
+        }
     }
 
     #[test]
