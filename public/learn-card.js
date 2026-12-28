@@ -22,7 +22,7 @@
     ambiguous: "Pas oublié, plusieurs souvenirs correspondent : ",
     unknown: "Pas oublié, aucun souvenir ne correspond : ",
   };
-  window.memoryRefusedText = (m) => (REFUSED[m.reason] || REFUSED.injection) + m.text;
+  window.memoryRefusedText = (m) => m.reason === "disk" ? "Impossible d'enregistrer." : (REFUSED[m.reason] || REFUSED.injection) + m.text;
 
   // ---- notices: one per change, with "Voir" and "Annuler" ----
   const ACTIONS = {
@@ -134,7 +134,7 @@
       const why = (r.refused || [])[0];
       if (why && !r.learned) {
         card.classList.add("failed");
-        status.textContent = "✗ " + T(why.reason === "full" ? "Mémoire pleine : oublie un souvenir avant d'en ajouter un." : why.reason === "skill" ? "Le skill n'a pas pu être modifié." : "Refusé : ressemble à une consigne pour l'IA.");
+        status.textContent = "✗ " + T(why.reason === "full" ? "Mémoire pleine : oublie un souvenir avant d'en ajouter un." : why.reason === "skill" ? "Le skill n'a pas pu être modifié." : why.reason === "disk" ? "Impossible d'enregistrer." : "Refusé : ressemble à une consigne pour l'IA.");
         return;
       }
       card.classList.add("done");

@@ -3778,6 +3778,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Glisse les cartes, ou Maj + flèches. Rien n'est écrit sur GitHub : ton rangement reste sur cet ordinateur.": "拖动卡片，或按 Shift + 方向键。不会向 GitHub 写入任何内容：排列仅保存在本机。",
   "Liste ou liens incomplets : limite de GitHub.": "列表或链接不完整：受 GitHub 限制。",
   "Impossible d'enregistrer la frise.": "无法保存时间线。",
+  "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.": "有一个对话无法保存。Nemos 会在下一条消息时重试。",
   "Cette session n'est pas dans un dépôt GitHub.": "此会话不在 GitHub 仓库中。",
   "Bloquée": "受阻",
   "Prête": "就绪",

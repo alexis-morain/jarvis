@@ -3778,6 +3778,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Glisse les cartes, ou Maj + flèches. Rien n'est écrit sur GitHub : ton rangement reste sur cet ordinateur.": "اسحب البطاقات أو استخدم Shift + الأسهم. لا يُكتب شيء على GitHub: يبقى ترتيبك على هذا الحاسوب.",
   "Liste ou liens incomplets : limite de GitHub.": "القائمة أو الروابط غير مكتملة: حدّ GitHub.",
   "Impossible d'enregistrer la frise.": "تعذّر حفظ الخط الزمني.",
+  "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.": "تعذّر حفظ إحدى المحادثات. سيحاول Nemos مجددًا مع الرسالة التالية.",
   "Cette session n'est pas dans un dépôt GitHub.": "هذه الجلسة ليست ضمن مستودع GitHub.",
   "Bloquée": "محجوبة",
   "Prête": "جاهزة",

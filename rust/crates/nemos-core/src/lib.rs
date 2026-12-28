@@ -82,6 +82,7 @@ pub mod providers;
 pub mod quick_orders;
 pub mod recorder;
 pub mod regex_once;
+pub mod safe_file;
 pub mod services;
 pub mod sessions;
 pub mod settings;

@@ -683,7 +683,9 @@ pub async fn save_chains(data_dir: &Path, body: &Value) -> Value {
     }
     let states = chain::states_for(data_dir);
     states.clear_models();
-    crate::settings::save_settings(data_dir, &patch);
+    if let Err(e) = crate::settings::try_save_settings(data_dir, &patch) {
+        return json!({ "error": e });
+    }
     let mut out = json!({ "ok": true });
     merge(&mut out, ai_state(data_dir).await);
     out
@@ -714,7 +716,12 @@ pub async fn save_limits(data_dir: &Path, body: &Value) -> Value {
     } else {
         ai_limits.insert(key, limits);
     }
-    crate::settings::save_settings(data_dir, &json!({ "aiLimits": Value::Object(ai_limits) }));
+    if let Err(e) = crate::settings::try_save_settings(
+        data_dir,
+        &json!({ "aiLimits": Value::Object(ai_limits) }),
+    ) {
+        return json!({ "error": e });
+    }
     let mut out = json!({ "ok": true });
     merge(&mut out, ai_state(data_dir).await);
     out
@@ -832,7 +839,9 @@ async fn add_defaults(data_dir: &Path, st: &Value, id: &str, account: u64) -> Va
             chains.insert("live".to_owned(), json!(live));
         }
     }
-    crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
+    if let Err(e) = crate::settings::try_save_settings(data_dir, &json!({ "chains": chains })) {
+        return json!({ "error": e });
+    }
     with_ai(data_dir, json!({ "ok": true })).await
 }
 
@@ -893,7 +902,9 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         if live {
             chains.insert("live".to_owned(), json!(items));
         }
-        crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
+        if let Err(e) = crate::settings::try_save_settings(data_dir, &json!({ "chains": chains })) {
+            return json!({ "error": e });
+        }
         return with_ai(data_dir, json!({ "ok": true })).await;
     }
     let Some(p) = providers::get(&id) else {
@@ -946,11 +957,13 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         if let Err(e) = try_key(p, &base, &key).await {
             return json!({ "error": e });
         }
-        crate::keys::save_key(
+        if let Err(e) = crate::keys::save_key(
             data_dir,
             &chain::account_key_name(p.key_name, account),
             &key,
-        );
+        ) {
+            return json!({ "error": e });
+        }
         states.clear_provider(&id);
         let mut out = with_ai(data_dir, json!({ "ok": true })).await;
         out["account"] = json!(account);
@@ -983,11 +996,13 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         if let Err(e) = try_key(p, &base, &key).await {
             return json!({ "error": e });
         }
-        crate::keys::save_key(
+        if let Err(e) = crate::keys::save_key(
             data_dir,
             &chain::account_key_name(p.key_name, account),
             &key,
-        );
+        ) {
+            return json!({ "error": e });
+        }
         let mut out = add_defaults(data_dir, &st, &id, account).await;
         out["account"] = json!(account);
         return out;
@@ -1019,7 +1034,9 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         return json!({ "error": e });
     }
     if !key.is_empty() {
-        crate::keys::save_key(data_dir, &key_name, &key);
+        if let Err(e) = crate::keys::save_key(data_dir, &key_name, &key) {
+            return json!({ "error": e });
+        }
     }
     if with_url {
         // without its address the service has no card and none of its models can be picked
@@ -1030,10 +1047,12 @@ pub async fn add_provider(data_dir: &Path, body: &Value) -> Value {
         endpoints.insert(id.clone(), json!(list));
         let mut urls = object_of(&st, "providerUrls");
         urls.insert(id.clone(), json!(base));
-        crate::settings::save_settings(
+        if let Err(e) = crate::settings::try_save_settings(
             data_dir,
             &json!({ "endpoints": endpoints, "providerUrls": urls }),
-        );
+        ) {
+            return json!({ "error": e });
+        }
     }
     states.clear_provider(&id);
     add_defaults(data_dir, &st, &id, 1).await
@@ -1068,9 +1087,12 @@ fn migrate_custom_key(data_dir: &Path, st: &Value) {
     }
     let name = chain::custom_key_name(&url);
     if keys.get(&name).is_none_or(|k| k.is_empty()) {
-        crate::keys::save_key(data_dir, &name, old);
+        // the old line goes only once the new one is written
+        if crate::keys::save_key(data_dir, &name, old).is_err() {
+            return;
+        }
     }
-    crate::keys::remove_key(data_dir, "CUSTOM_API_KEY");
+    let _ = crate::keys::remove_key(data_dir, "CUSTOM_API_KEY");
 }
 
 /// Tries a paid model of a service with the user's key (server.js `checkPaidPlan`).
@@ -1154,17 +1176,26 @@ pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str, account:
     }
     let st = read_settings(data_dir);
     if let Some(p) = p.filter(|_| account >= 1 && chain::has_accounts(id)) {
-        crate::keys::remove_key(data_dir, &chain::account_key_name(p.key_name, account));
+        if let Err(e) =
+            crate::keys::remove_key(data_dir, &chain::account_key_name(p.key_name, account))
+        {
+            return json!({ "error": e });
+        }
         let chains = st.get("chains").cloned().unwrap_or_else(|| json!({}));
         let without = chain::without_account(&chains, id, account);
-        crate::settings::save_settings(data_dir, &json!({ "chains": without }));
+        if let Err(e) = crate::settings::try_save_settings(data_dir, &json!({ "chains": without }))
+        {
+            return json!({ "error": e });
+        }
         return with_ai(data_dir, json!({ "ok": true })).await;
     }
     let base = clean_url(base_url);
     if !base.is_empty() && INSTANCE_IDS.contains(&id) {
         if id == "custom" {
             migrate_custom_key(data_dir, &st);
-            crate::keys::remove_key(data_dir, &chain::custom_key_name(&base));
+            if let Err(e) = crate::keys::remove_key(data_dir, &chain::custom_key_name(&base)) {
+                return json!({ "error": e });
+            }
         }
         let mut left = urls_of(&st, id);
         left.retain(|u| u != &base);
@@ -1186,25 +1217,33 @@ pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str, account:
         );
         let mut endpoints = object_of(&st, "endpoints");
         endpoints.insert(id.to_owned(), json!(left));
-        crate::settings::save_settings(
+        if let Err(e) = crate::settings::try_save_settings(
             data_dir,
             &json!({ "chains": without, "endpoints": endpoints, "providerUrls": urls }),
-        );
+        ) {
+            return json!({ "error": e });
+        }
         chain::states_for(data_dir).clear_provider(id);
         return with_ai(data_dir, json!({ "ok": true })).await;
     }
     if id == "custom" {
         for u in urls_of(&st, "custom") {
-            crate::keys::remove_key(data_dir, &chain::custom_key_name(&u));
+            if let Err(e) = crate::keys::remove_key(data_dir, &chain::custom_key_name(&u)) {
+                return json!({ "error": e });
+            }
         }
     }
     if let Some(p) = p {
-        crate::keys::remove_key(data_dir, p.key_name);
+        if let Err(e) = crate::keys::remove_key(data_dir, p.key_name) {
+            return json!({ "error": e });
+        }
         let keys = read_keys(data_dir);
         for n in 2..=chain::MAX_ACCOUNTS {
             let name = chain::account_key_name(p.key_name, n);
             if keys.contains_key(&name) {
-                crate::keys::remove_key(data_dir, &name);
+                if let Err(e) = crate::keys::remove_key(data_dir, &name) {
+                    return json!({ "error": e });
+                }
             }
         }
     }
@@ -1219,7 +1258,9 @@ pub async fn remove_provider(data_dir: &Path, id: &str, base_url: &str, account:
         patch["endpoints"] = Value::Object(endpoints);
         patch["providerUrls"] = Value::Object(urls);
     }
-    crate::settings::save_settings(data_dir, &patch);
+    if let Err(e) = crate::settings::try_save_settings(data_dir, &patch) {
+        return json!({ "error": e });
+    }
     chain::states_for(data_dir).clear_provider(id);
     with_ai(data_dir, json!({ "ok": true })).await
 }
@@ -1423,7 +1464,7 @@ mod tests {
             format!("{}/v1", models_server()),
             format!("{}/v1", models_server()),
         );
-        crate::keys::save_key(&d, "CUSTOM_API_KEY", "ancienne-cle-0123456789");
+        crate::keys::save_key(&d, "CUSTOM_API_KEY", "ancienne-cle-0123456789").unwrap();
         crate::settings::save_settings(&d, &json!({ "providerUrls": { "custom": a } }));
         let body = json!({ "id": "custom", "key": "cle-essai-0123456789", "baseUrl": b });
         assert_eq!(futures_lite_block(add_provider(&d, &body))["ok"], true);

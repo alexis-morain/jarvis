@@ -133,5 +133,51 @@ assert.ok(!/async function openDialog\(id\) \{[^}]*leaveEdit\(\);/.test(app), "o
     await page.loadCurrentSession();
     assert.strictEqual(page.ended, 0);
   }
+  // what the server does not keep (refused, too long, not answering) stays to be written, and is said once
+  for (const refused of [{ ok: false, status: 413 }, { ok: true, json: async () => ({ ok: false }) }, null]) {
+    const sent = [], later = [], said = [];
+    let answer = refused;
+    const page = {
+      session: { id: "a", messages: [{ role: "user", text: "one" }] },
+      aside: null,
+      localStorage: { setItem() {} },
+      window: {},
+      logEl: {},
+      addMsg: (role, text) => said.push(role + ": " + text),
+      encodeURIComponent,
+      JSON,
+      fetch: (url, o) => { sent.push(url.split("/").pop() + ":" + JSON.parse(o.body).messages.length); return answer ? Promise.resolve(answer) : Promise.reject(new Error("no answer")); },
+      setTimeout: (fn) => { later.push(fn); return later.length; },
+      clearTimeout: (n) => { if (n) later[n - 1] = null; },
+    };
+    vm.runInNewContext(src + "\nthis.persist = persist; this.writeNow = writeNow;", page);
+    const wait = async () => { for (const fn of later.splice(0)) if (fn) fn(); await new Promise((done) => setImmediate(done)); };
+    const a = page.session;
+    page.persist(); await wait();
+    a.messages.push({ role: "assistant", text: "two" });
+    page.persist(); await wait();
+    assert.deepStrictEqual(sent, ["a:1", "a:2"]);
+    assert.strictEqual(said.length, 1, "said once: " + said);
+    // the disk has room again: the next change, in another conversation, writes the first one too
+    answer = { ok: true, json: async () => ({ ok: true }) };
+    page.session = { id: "b", messages: [{ role: "user", text: "three" }] };
+    sent.length = 0;
+    page.persist(); await wait();
+    assert.deepStrictEqual(sent.sort(), ["a:2", "b:1"], "the conversation that was not kept is written again");
+    sent.length = 0;
+    page.persist(); await wait();
+    assert.deepStrictEqual(sent, ["b:1"], "and only until it is kept");
+  }
+  // opened again, a conversation the server could not write is the one of this page, not its older copy
+  {
+    const page = { busy: false, session: { id: "b", messages: [] }, aside: null, localStorage: { setItem() {}, getItem: () => "a" }, window: {}, encodeURIComponent, JSON,
+      addMsg() {}, leaveEdit() {}, renderSession() {}, shrunk: () => false, handedOver: false, setTimeout: () => 0, clearTimeout() {},
+      fetch: (url, o) => Promise.resolve(o ? { ok: false } : { ok: true, json: async () => ({ id: "a", messages: ["old"] }) }) };
+    vm.runInNewContext(src + load + cut("async function openDialog(id)", "\nfunction startDialog(") + "\nthis.write = write; this.openDialog = openDialog;", page);
+    page.write({ id: "a", messages: ["old", "new"] });
+    await new Promise((done) => setImmediate(done));
+    await page.openDialog("a");
+    assert.strictEqual(page.session.messages.length, 2);
+  }
   console.log("session-switch: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

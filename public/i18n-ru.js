@@ -3778,6 +3778,7 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Glisse les cartes, ou Maj + flèches. Rien n'est écrit sur GitHub : ton rangement reste sur cet ordinateur.": "Перетаскивай карточки или используй Shift + стрелки. В GitHub ничего не записывается: расстановка хранится на этом компьютере.",
   "Liste ou liens incomplets : limite de GitHub.": "Список или связи неполные: ограничение GitHub.",
   "Impossible d'enregistrer la frise.": "Не удалось сохранить ленту.",
+  "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.": "Не удалось сохранить разговор. Nemos попробует снова при следующем сообщении.",
   "Cette session n'est pas dans un dépôt GitHub.": "Эта сессия не в репозитории GitHub.",
   "Bloquée": "Заблокирована",
   "Prête": "Готова",

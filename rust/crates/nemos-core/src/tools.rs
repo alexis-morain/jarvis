@@ -113,7 +113,7 @@ pub fn migrate(data_dir: &Path) {
         }
         write(data_dir, &d);
         if url {
-            remove_key(
+            let _ = remove_key(
                 data_dir,
                 &key_name(t.get("id").and_then(Value::as_str).unwrap_or("")),
             );
@@ -296,7 +296,7 @@ pub fn set_brevo(data_dir: &Path, body: &Value) -> Result<Value, String> {
                         .to_owned(),
                 );
             }
-            save_key(data_dir, "BREVO_API_KEY", k);
+            save_key(data_dir, "BREVO_API_KEY", k)?;
         }
     }
     if !d.get("brevo").map(Value::is_object).unwrap_or(false) {
@@ -338,7 +338,9 @@ pub fn remove_brevo(data_dir: &Path) -> Value {
         }
     }
     write(data_dir, &d);
-    remove_key(data_dir, "BREVO_API_KEY");
+    if let Err(e) = remove_key(data_dir, "BREVO_API_KEY") {
+        return json!({ "error": e });
+    }
     json!({ "ok": true })
 }
 

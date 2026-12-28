@@ -1,5 +1,5 @@
-use std::fs;
 use std::path::Path;
+use std::sync::Mutex;
 
 use serde_json::{json, Map, Value};
 
@@ -10,6 +10,7 @@ use crate::js::{clean_url, number, string, truncate_chars};
 use crate::languages;
 use crate::memory;
 use crate::prompts;
+use crate::safe_file::{self, NOT_SAVED};
 use crate::usage;
 
 pub const LENGTHS: [(&str, &str); 3] = [
@@ -68,22 +69,31 @@ fn asked_at(value: Option<&Value>) -> i64 {
 
 /// Settings file as kept on disk: {} when missing, invalid or not an object.
 pub fn read_raw_settings(data_dir: &Path) -> Value {
-    let path = data_dir.join("reglages.json");
-    let Ok(text) = fs::read_to_string(path) else {
-        return json!({});
-    };
-    match serde_json::from_str::<Value>(&text) {
-        Ok(v) if v.is_object() => v,
-        _ => json!({}),
-    }
+    read_file(data_dir).unwrap_or_else(|_| json!({}))
 }
 
-/// Writes the settings file as-is (the agent identities go through here).
-pub fn write_raw_settings(data_dir: &Path, value: &Value) {
-    let _ = fs::create_dir_all(data_dir);
-    if let Ok(text) = serde_json::to_string_pretty(value) {
-        let _ = fs::write(data_dir.join("reglages.json"), text);
-    }
+fn read_file(data_dir: &Path) -> std::io::Result<Value> {
+    let found = safe_file::read_json(&data_dir.join("reglages.json"), Value::is_object)?;
+    Ok(found.value().unwrap_or_else(|| json!({})))
+}
+
+/// Changes the settings file as it is on disk, one change at a time. `edit` runs under the lock:
+/// it may read the settings, never save them.
+pub fn change_raw_settings(
+    data_dir: &Path,
+    edit: impl FnOnce(Value) -> Value,
+) -> Result<(), String> {
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+    read_file(data_dir)
+        .and_then(|raw| {
+            let next = edit(raw);
+            safe_file::write_json(&data_dir.join("reglages.json"), &next, Value::is_object)
+        })
+        .map_err(|e| {
+            eprintln!("[Nemos] Réglages : enregistrement impossible ({e})");
+            NOT_SAVED.to_owned()
+        })
 }
 
 fn profile_source_settings(s: &Value) -> Map<String, Value> {
@@ -509,10 +519,20 @@ fn chat_head_from(prev: &Value, patch: &Value, list: Vec<Value>) -> Vec<Value> {
     }
 }
 
+/// Saves a change and returns the settings; when it could not be written, the ones still in use.
 pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
-    let _ = fs::create_dir_all(data_dir);
-    let raw = read_raw_settings(data_dir);
-    let prev = read_settings(data_dir);
+    try_save_settings(data_dir, patch).unwrap_or_else(|_| read_settings(data_dir))
+}
+
+/// The same, for a caller that can say the change was not written.
+pub fn try_save_settings(data_dir: &Path, patch: &Value) -> Result<Value, String> {
+    change_raw_settings(data_dir, |raw| {
+        next_settings(&raw, &read_settings(data_dir), patch)
+    })?;
+    Ok(read_settings(data_dir))
+}
+
+fn next_settings(raw: &Value, prev: &Value, patch: &Value) -> Value {
     let mut s = prev.as_object().cloned().unwrap_or_default();
     if let Some(patch_obj) = patch.as_object() {
         for (k, v) in patch_obj {
@@ -555,7 +575,7 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();
-        let updated = chat_head_from(&prev, patch, current);
+        let updated = chat_head_from(prev, patch, current);
         chains.insert("chat".to_owned(), Value::Array(updated));
     }
 
@@ -621,7 +641,7 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
         }),
     );
     // liveFor.meetings and the older transcriptionMode say the same thing: the one patched wins.
-    let mut live = live_for(&prev);
+    let mut live = live_for(prev);
     for k in ["meetings", "assistant"] {
         if let Some(on) = patch
             .get("liveFor")
@@ -723,7 +743,7 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
             notify_events(Some(&Value::Object(notify))),
         );
     }
-    for (k, v) in app_code::save_part(&raw, patch) {
+    for (k, v) in app_code::save_part(raw, patch) {
         clean.insert(k, v);
     }
     clean.insert(
@@ -783,10 +803,7 @@ pub fn save_settings(data_dir: &Path, patch: &Value) -> Value {
             clean.insert("agentIdentities".to_owned(), v.clone());
         }
     }
-    let serialized =
-        serde_json::to_string_pretty(&Value::Object(clean)).unwrap_or_else(|_| "{}".to_owned());
-    let _ = fs::write(data_dir.join("reglages.json"), serialized);
-    read_settings(data_dir)
+    Value::Object(clean)
 }
 
 /// Languages and prompt helpers used by other domains.
@@ -799,6 +816,8 @@ pub fn lang_line(data_dir: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::safe_file::testing::*;
+    use std::fs;
 
     fn dir(name: &str) -> std::path::PathBuf {
         let d = std::env::temp_dir().join(format!("nemos-settings-{}-{name}", std::process::id()));
@@ -896,5 +915,59 @@ mod tests {
         assert_eq!(st["transcriptionMode"], "chunks");
         assert_eq!(st["liveFor"]["assistant"], true);
         let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_beside_the_new_one() {
+        let d = tempfile::tempdir().unwrap();
+        let cut = r#"{ "profile": "Je m'appelle Al"#;
+        fs::write(d.path().join("reglages.json"), cut).unwrap();
+        save_settings(d.path(), &json!({ "length": "court" }));
+        save_settings(d.path(), &json!({ "language": "en" }));
+        assert_eq!(read_settings(d.path())["length"], "court");
+        assert_eq!(asides(d.path(), "reglages"), [cut]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_that_cannot_be_read_is_not_replaced() {
+        let d = tempfile::tempdir().unwrap();
+        let old = r#"{"profile":"x"}"#;
+        let left = unreadable(&d.path().join("reglages.json"), old, || {
+            save_settings(d.path(), &json!({ "length": "court" }));
+        });
+        assert_eq!(left, old);
+    }
+
+    #[test]
+    fn two_changes_at_once_are_both_kept() {
+        let d = tempfile::tempdir().unwrap();
+        for i in 0..30 {
+            let n = format!("{i}");
+            std::thread::scope(|s| {
+                for key in ["profile", "preferences"] {
+                    let (dir, n) = (d.path(), &n);
+                    s.spawn(move || save_settings(dir, &json!({ key: n })));
+                }
+            });
+            let st = read_settings(d.path());
+            assert_eq!((&st["profile"], &st["preferences"]), (&json!(n), &json!(n)));
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_write_is_told() {
+        let d = tempfile::tempdir().unwrap();
+        save_settings(d.path(), &json!({ "length": "court" }));
+        let patch = json!({ "length": "detaille" });
+        locked(d.path(), || {
+            assert_eq!(
+                try_save_settings(d.path(), &patch),
+                Err(NOT_SAVED.to_owned())
+            );
+            // the older form gives back the settings still in use
+            assert_eq!(save_settings(d.path(), &patch)["length"], "court");
+        });
     }
 }

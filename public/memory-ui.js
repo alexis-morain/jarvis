@@ -26,6 +26,7 @@
   const ERRORS = {
     full: "Mémoire pleine : oublie un souvenir avant d'en remettre un.",
     agent: "L'agent de ce souvenir n'existe plus : choisis-en un autre, puis remets-le.",
+    disk: "Impossible d'enregistrer.",
   };
   async function act(method, id, body, tail = "") {
     const v = await request(method, "/api/memories/" + encodeURIComponent(id) + tail, body);

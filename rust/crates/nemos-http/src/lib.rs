@@ -55,7 +55,7 @@ use nemos_core::profile_source::ProfileSource;
 use nemos_core::prompts;
 use nemos_core::providers;
 use nemos_core::sessions;
-use nemos_core::settings::{read_raw_settings, read_settings, save_settings};
+use nemos_core::settings::{read_raw_settings, read_settings, save_settings, try_save_settings};
 use nemos_core::shortcuts;
 use nemos_core::skills_catalog;
 use nemos_core::skills_store;
@@ -344,6 +344,13 @@ fn query_param(query: &str, name: &str) -> String {
         }
     }
     String::new()
+}
+
+/// The list as it still is, with the error Settings > Memory shows.
+fn memory_not_saved(mem: &Memory) -> Response<Body> {
+    let mut view = mem.view();
+    view["error"] = json!("disk");
+    json_response(&view)
 }
 
 fn sync_memory_budget(state: &AppState) {
@@ -704,8 +711,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             let Ok(patch) = read_body(body, MAX_BODY).await else {
                 return internal_error();
             };
-            let saved = save_settings(&paths.data_dir, &patch);
-            return json_response(&saved);
+            return match try_save_settings(&paths.data_dir, &patch) {
+                Ok(saved) => json_response(&saved),
+                Err(e) => json_status(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e })),
+            };
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);
     }
@@ -1120,7 +1129,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     &json!({ "error": "Choisis un modèle de la liste." }),
                 );
             };
-            save_settings(&paths.data_dir, &json!({ "assistantModel": m }));
+            if let Err(e) = try_save_settings(&paths.data_dir, &json!({ "assistantModel": m })) {
+                return json_status(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e }));
+            }
             return json_response(&assistant_options(&paths.data_dir));
         }
         if path == "/api/assistant/type" {
@@ -1687,7 +1698,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         if method == Method::DELETE {
             if let Ok(mut mem) = state.memory.lock() {
-                mem.clear();
+                if mem.clear().is_err() {
+                    return memory_not_saved(&mem);
+                }
             }
             return json_response(&json!({ "ok": true }));
         }
@@ -1704,7 +1717,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             sync_memory_budget(&state);
             if method == Method::DELETE && !restore {
                 if let Ok(mem) = state.memory.lock() {
-                    mem.remove(id);
+                    if mem.remove(id).is_err() {
+                        return memory_not_saved(&mem);
+                    }
                 }
                 return json_response(&json!({ "ok": true }));
             }
@@ -3698,7 +3713,9 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 &json!({ "error": "Cette clé ne ressemble pas à une clé Gemini. Recopiez-la depuis Google AI Studio." }),
             );
         }
-        save_key(&paths.data_dir, "GEMINI_API_KEY", &clean);
+        if let Err(e) = save_key(&paths.data_dir, "GEMINI_API_KEY", &clean) {
+            return json_status(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e }));
+        }
         return json_response(&json!({ "ok": true }));
     }
 
@@ -5300,8 +5317,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         } else if method == Method::POST {
             Ok(nemos_core::telegram::new_code(&paths.data_dir))
         } else if method == Method::DELETE {
-            nemos_core::telegram::forget(&paths.data_dir);
-            Ok(nemos_core::telegram::view(&paths.data_dir))
+            nemos_core::telegram::forget(&paths.data_dir)
+                .map(|()| nemos_core::telegram::view(&paths.data_dir))
         } else {
             return empty(StatusCode::METHOD_NOT_ALLOWED);
         };

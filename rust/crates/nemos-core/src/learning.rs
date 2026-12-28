@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 
 use crate::js::string;
 use crate::memory::{self, AddOpts, FindOpts, Memory};
+use crate::safe_file::{self, NOT_SAVED};
 use crate::skills_store;
 
 const PENDING_MS: i64 = 24 * 3600 * 1000;
@@ -214,28 +215,18 @@ fn read_file(f: &Path) -> Option<String> {
     std::fs::read_to_string(f).ok()
 }
 
-fn put_file(f: &Path, content: Option<&String>) {
-    match content {
-        None => {
-            if let Some(dir) = f.parent() {
-                let _ = std::fs::remove_dir_all(dir);
-            }
-        }
-        Some(text) => {
-            if let Some(dir) = f.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
-            let _ = std::fs::write(f, text);
-        }
-    }
-}
-
 fn new_id() -> String {
     let mut buf = [0u8; 6];
     let _ = getrandom::getrandom(&mut buf);
     const ABC: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
     let suffix: String = buf.iter().map(|b| ABC[*b as usize % 36] as char).collect();
     format!("{:x}{suffix}", now_ms())
+}
+
+/// The memory as it is on disk, for "Annuler"; a damaged file is nothing to come back to.
+fn memory_text(data_dir: &Path) -> Option<String> {
+    read_file(&data_dir.join("memoire.json"))
+        .filter(|t| serde_json::from_str::<Vec<Value>>(t).is_ok())
 }
 
 // ---------- changes, with undo ----------
@@ -291,18 +282,17 @@ pub fn undo(token: &str) -> Value {
         return json!({ "ok": true });
     }
     let dir = PathBuf::from(string(s.get("dir")));
-    let memory_file = dir.join("memoire.json");
+    let _one = memory::hold();
     let before = s.get("memBefore").cloned().unwrap_or(Value::Null);
     let after = s.get("memAfter").cloned().unwrap_or(Value::Null);
     if before != after {
-        if read_file(&memory_file) != after.as_str().map(str::to_owned) {
+        if memory_text(&dir) != after.as_str().map(str::to_owned) {
             return json!({ "error": "La mémoire a changé depuis : modifie-la dans les réglages." });
         }
-        let text = match before {
-            Value::String(t) => Some(t),
-            _ => Some("[]".to_owned()),
-        };
-        put_file(&memory_file, text.as_ref());
+        let text = before.as_str().unwrap_or("[]");
+        if safe_file::replace(&dir.join("memoire.json"), text.as_bytes()).is_err() {
+            return json!({ "error": NOT_SAVED });
+        }
     }
     json!({ "ok": true })
 }
@@ -475,8 +465,9 @@ fn commit(data_dir: &Path, change: &Value) -> Value {
     let mut forgotten: Vec<Value> = Vec::new();
     let mut refused: Vec<Value> = Vec::new();
     let mut items: Vec<Value> = Vec::new();
-    let memory_file = data_dir.join("memoire.json");
-    let mem_before = read_file(&memory_file);
+    // "Annuler" puts the whole file back: nobody else changes it in between
+    let _one = memory::hold();
+    let mem_before = memory_text(data_dir);
 
     if let Some(fix) = change.get("fix").filter(|f| !f.is_null()) {
         let before = steps_of(data_dir, Some(fix));
@@ -540,10 +531,11 @@ fn commit(data_dir: &Path, change: &Value) -> Value {
             memory.note_refused(&string(a.get("text")));
         }
     } else {
-        for id in memory.put_aside(&forget, "forgotten") {
-            forgotten.push(json!(id));
+        match memory.put_aside(&forget, "forgotten") {
+            Ok(texts) => forgotten.extend(texts.into_iter().map(Value::from)),
+            Err(texts) => refused.push(json!({ "text": texts.join(" / "), "reason": "disk" })),
         }
-        for id in memory.put_aside(&archive, "full") {
+        for id in memory.put_aside(&archive, "full").unwrap_or_default() {
             items.push(json!({ "kind": "memory", "action": "archived", "text": id }));
         }
         for a in &add {
@@ -583,7 +575,7 @@ fn commit(data_dir: &Path, change: &Value) -> Value {
             }
         }
     }
-    let mem_after = read_file(&memory_file);
+    let mem_after = memory_text(data_dir);
     let learned = if mem_before != mem_after || skill_file.is_some() {
         let token = remember(json!({
             "memBefore": mem_before, "memAfter": mem_after,

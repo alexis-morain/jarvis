@@ -8,6 +8,8 @@ use std::sync::Mutex;
 use regex::Regex;
 use serde_json::{json, Value};
 
+use crate::safe_file::{self, NOT_SAVED};
+
 pub const DEFAULT_DISTRACTIONS: &str = "YouTube, Instagram, Facebook, TikTok, X, Twitter, Netflix, Reddit, Twitch, Prime Video, Disney+";
 
 const TASK_MAX: usize = 2000;
@@ -18,24 +20,36 @@ fn file(data_dir: &Path) -> PathBuf {
 }
 
 fn load(data_dir: &Path) -> Value {
-    std::fs::read_to_string(file(data_dir))
-        .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .unwrap_or_else(|| json!({ "distractions": DEFAULT_DISTRACTIONS, "history": [] }))
+    try_load(data_dir).unwrap_or_else(|_| defaults())
 }
 
-fn store(data_dir: &Path, patch: Value) -> Value {
-    let mut d = load(data_dir);
-    if let (Some(base), Some(p)) = (d.as_object_mut(), patch.as_object()) {
-        for (k, v) in p {
-            base.insert(k.clone(), v.clone());
-        }
-    }
-    let _ = std::fs::create_dir_all(data_dir);
-    if let Ok(text) = serde_json::to_string_pretty(&d) {
-        let _ = std::fs::write(file(data_dir), text);
-    }
-    d
+fn defaults() -> Value {
+    json!({ "distractions": DEFAULT_DISTRACTIONS, "history": [] })
+}
+
+fn try_load(data_dir: &Path) -> std::io::Result<Value> {
+    let found = safe_file::read_json(&file(data_dir), Value::is_object)?;
+    Ok(found.value().unwrap_or_else(defaults))
+}
+
+/// Changes focus.json, one change at a time.
+fn change(data_dir: &Path, edit: impl FnOnce(&mut Value)) -> Result<(), String> {
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+    try_load(data_dir)
+        .and_then(|mut d| {
+            edit(&mut d);
+            safe_file::write_json(&file(data_dir), &d, Value::is_object)
+        })
+        .map_err(|e| {
+            eprintln!("[Nemos] Focus : enregistrement impossible ({e})");
+            NOT_SAVED.to_owned()
+        })
+}
+
+/// The running session is also in memory: it goes on when the file can't be written.
+fn store_current(data_dir: &Path, current: Value) {
+    let _ = change(data_dir, |d| d["current"] = current);
 }
 
 fn session() -> &'static Mutex<Option<Value>> {
@@ -354,11 +368,9 @@ pub fn start(
     {
         return json!({ "error": "Une session de focus est déjà en cours." });
     }
-    if let Some(d) = distractions {
-        store(
-            data_dir,
-            json!({ "distractions": d.chars().take(1000).collect::<String>() }),
-        );
+    if let Some(list) = distractions {
+        let list: String = list.chars().take(1000).collect();
+        let _ = change(data_dir, |d| d["distractions"] = json!(list));
     }
     let mut steps: Vec<String> = match listed {
         Some((_, own)) => own,
@@ -392,7 +404,7 @@ pub fn start(
         "distractions": [],
     });
     *session().lock().unwrap() = Some(value.clone());
-    store(data_dir, json!({ "current": value }));
+    store_current(data_dir, value);
     arm(data_dir, false);
     push();
     json!({ "ok": true, "state": public_state() })
@@ -416,8 +428,9 @@ pub fn set_step(data_dir: &Path, index: i64, done: bool) -> Value {
     st["done"] = json!(done);
     st["at"] = if done { json!(now_ms()) } else { Value::Null };
     let snapshot = s.clone();
+    // before the session is let go: an older copy must not be written last
+    store_current(data_dir, snapshot);
     drop(guard);
-    store(data_dir, json!({ "current": snapshot }));
     push();
     let state = public_state();
     if state["current"] == json!(-1) {
@@ -439,8 +452,8 @@ pub fn distracted(data_dir: &Path, title: &str) -> Value {
         list.push(json!({ "at": now_ms(), "title": title.chars().take(120).collect::<String>() }));
     }
     let snapshot = s.clone();
+    store_current(data_dir, snapshot);
     drop(guard);
-    store(data_dir, json!({ "current": snapshot }));
     push();
     json!({ "ok": true })
 }
@@ -497,8 +510,8 @@ fn close(data_dir: &Path, reason: &str) -> Result<Value, Value> {
     s["reason"] = json!(reason);
     s["summaryPending"] = json!(true);
     let snapshot = s.clone();
+    store_current(data_dir, Value::Null);
     drop(guard);
-    store(data_dir, json!({ "current": Value::Null }));
     push();
     Ok(snapshot)
 }
@@ -553,16 +566,12 @@ fn conclude(data_dir: &Path, snapshot: Value, reason: &str, ai_summary: Option<S
         "sites": Value::Object(sites),
         "summary": summary,
     });
-    let mut history: Vec<Value> = vec![entry];
-    history.extend(
-        load(data_dir)
-            .get("history")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default(),
-    );
-    history.truncate(200);
-    store(data_dir, json!({ "history": history }));
+    let _ = change(data_dir, |d| {
+        let mut history: Vec<Value> = vec![entry];
+        history.extend(d["history"].as_array().cloned().unwrap_or_default());
+        history.truncate(200);
+        d["history"] = json!(history);
+    });
     {
         let mut g = session().lock().unwrap();
         // a new session may have started while the AI was writing
@@ -618,26 +627,28 @@ pub fn save_settings(
     } else {
         distractions.chars().take(1000).collect()
     };
-    store(
-        data_dir,
-        json!({ "defaultMinutes": m, "durations": list, "distractions": d }),
-    );
-    json!({ "ok": true })
+    let saved = change(data_dir, |file| {
+        file["defaultMinutes"] = json!(m);
+        file["durations"] = json!(list);
+        file["distractions"] = json!(d);
+    });
+    match saved {
+        Ok(()) => json!({ "ok": true }),
+        Err(e) => json!({ "error": e }),
+    }
 }
 
 /// Removes one past session.
 pub fn remove_entry(data_dir: &Path, id: &str) -> Value {
-    let d = load(data_dir);
-    let kept: Vec<Value> = d
-        .get("history")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|h| h.get("id").and_then(Value::as_str) != Some(id))
-        .collect();
-    store(data_dir, json!({ "history": kept }));
-    json!({ "ok": true })
+    let removed = change(data_dir, |d| {
+        if let Some(history) = d["history"].as_array_mut() {
+            history.retain(|h| h.get("id").and_then(Value::as_str) != Some(id));
+        }
+    });
+    match removed {
+        Ok(()) => json!({ "ok": true }),
+        Err(e) => json!({ "error": e }),
+    }
 }
 
 /// Restores the session saved in focus.json when it is still running.
@@ -660,6 +671,7 @@ pub fn restore(data_dir: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::safe_file::testing::*;
 
     fn dir(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("nemos-focus-{}-{name}", std::process::id()));
@@ -738,5 +750,40 @@ mod tests {
         assert!(p.contains(&"x.com".to_owned()));
         assert!(p.contains(&"twitter.com".to_owned()));
         assert!(p.contains(&"YouTube".to_owned()));
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_beside_the_new_one() {
+        let d = tempfile::tempdir().unwrap();
+        let cut = r#"{ "history": [{ "id": "2026-"#;
+        std::fs::write(file(d.path()), cut).unwrap();
+        save_settings(d.path(), 45.0, "YouTube", &json!([25]));
+        assert_eq!(info(d.path())["distractions"], "YouTube");
+        assert_eq!(asides(d.path(), "focus"), [cut]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_that_cannot_be_read_is_not_replaced() {
+        let d = tempfile::tempdir().unwrap();
+        let old = r#"{"history":[{"id":"un"}]}"#;
+        let left = unreadable(&file(d.path()), old, || {
+            save_settings(d.path(), 45.0, "YouTube", &json!([25]));
+            remove_entry(d.path(), "deux");
+        });
+        assert_eq!(left, old);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_write_is_told() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(file(d.path()), r#"{"history":[{"id":"un"}]}"#).unwrap();
+        locked(d.path(), || {
+            let told = json!({ "error": NOT_SAVED });
+            assert_eq!(save_settings(d.path(), 45.0, "", &json!([25])), told);
+            assert_eq!(remove_entry(d.path(), "un"), told);
+        });
+        assert_eq!(info(d.path())["history"].as_array().unwrap().len(), 1);
     }
 }

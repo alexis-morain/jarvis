@@ -15,6 +15,7 @@ use sha2::{Digest, Sha256};
 use crate::frontmatter;
 use crate::js::string;
 use crate::mcp_import::parse_toml;
+use crate::safe_file;
 
 const MAX_TEXT: u64 = 400_000;
 const MAX_CONFIG: u64 = 5_000_000;
@@ -258,28 +259,6 @@ fn keep_copy(backups: &Path, f: &Path, bytes: &[u8]) -> std::io::Result<()> {
         let _ = std::fs::remove_file(old);
     }
     Ok(())
-}
-
-/// Written beside, then renamed over: the harness never reads half a file. A linked file stays a link.
-fn replace(f: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    let real = std::fs::canonicalize(f)?;
-    let temp = real.with_file_name(format!(".nemos-{}.tmp", crate::app_code::new_id()));
-    let done = (|| -> std::io::Result<()> {
-        let mut out = std::fs::File::options()
-            .write(true)
-            .create_new(true)
-            .open(&temp)?;
-        out.write_all(bytes)?;
-        out.set_permissions(std::fs::metadata(&real)?.permissions())?;
-        out.sync_all()?;
-        drop(out);
-        std::fs::rename(&temp, &real)
-    })();
-    if done.is_err() {
-        let _ = std::fs::remove_file(&temp);
-    }
-    done
 }
 
 /// The bytes of `f`, only if it is still what the page read.
@@ -747,7 +726,7 @@ impl Ctx {
             return Err(Refusal::TooLong);
         }
         keep_copy(backups, &f, &old).map_err(|_| Refusal::Failed)?;
-        replace(&f, new.as_bytes()).map_err(|_| Refusal::Failed)?;
+        safe_file::replace(&f, new.as_bytes()).map_err(|_| Refusal::Failed)?;
         Ok(version_of(new.as_bytes()))
     }
 
@@ -782,7 +761,7 @@ impl Ctx {
             .collect();
         if kept != text && editable(&index, text.as_bytes()) {
             keep_copy(backups, &index, text.as_bytes()).map_err(|_| Refusal::Failed)?;
-            replace(&index, kept.as_bytes()).map_err(|_| Refusal::Failed)?;
+            safe_file::replace(&index, kept.as_bytes()).map_err(|_| Refusal::Failed)?;
         }
         Ok(())
     }

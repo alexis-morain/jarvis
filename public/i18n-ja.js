@@ -3778,6 +3778,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Glisse les cartes, ou Maj + flèches. Rien n'est écrit sur GitHub : ton rangement reste sur cet ordinateur.": "カードをドラッグするか Shift + 矢印キーを使います。GitHub には何も書き込まれず、並びはこのパソコンに保存されます。",
   "Liste ou liens incomplets : limite de GitHub.": "一覧またはリンクが不完全です（GitHub の制限）。",
   "Impossible d'enregistrer la frise.": "タイムラインを保存できませんでした。",
+  "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.": "会話を保存できませんでした。次のメッセージのときに Nemos がもう一度試します。",
   "Cette session n'est pas dans un dépôt GitHub.": "このセッションは GitHub リポジトリ内にありません。",
   "Bloquée": "ブロック中",
   "Prête": "着手可能",

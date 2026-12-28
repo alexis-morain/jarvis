@@ -339,7 +339,7 @@ function dropExchange(q) {
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
-  if (session.messages.length) persist(); else { clearTimeout(saveTimer); unsaved = null; fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
+  if (session.messages.length) persist(); else { clearTimeout(saveTimer); unsaved = null; unwritten.delete(session.id); fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
   stopEdit();
   return did;
 }
@@ -424,16 +424,38 @@ let saveTimer = null;
 // The conversation whose last change is not written yet. It is the one written when the delay ends, never
 // "the current one": another conversation may have opened in between.
 let unsaved = null;
+// The writes the server has not confirmed, by conversation: one that failed goes again with the next change.
+const unwritten = new Map();
+let toldUnwritten = false;
+function write(s) {
+  const w = { s, failed: false };
+  unwritten.set(s.id, w);
+  fetch("/api/sessions/" + encodeURIComponent(s.id), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: s.messages }),
+  }).then(async (r) => r.ok && (await r.json()).ok).catch(() => false).then((ok) => {
+    // written again since, or deleted: this answer no longer counts
+    if (unwritten.get(s.id) !== w) return;
+    if (ok) {
+      unwritten.delete(s.id);
+      if (!unwritten.size) toldUnwritten = false;
+      if (window.LeftPanel) window.LeftPanel.refresh();
+      return;
+    }
+    w.failed = true;
+    if (toldUnwritten) return;
+    toldUnwritten = true;
+    addMsg("error", "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.");
+  }).catch(() => {});
+}
 function writeNow() {
   clearTimeout(saveTimer);
   const s = unsaved;
   unsaved = null;
   if (!s) return;
-  fetch("/api/sessions/" + encodeURIComponent(s.id), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: s.messages }),
-  }).then(() => { if (window.LeftPanel) window.LeftPanel.refresh(); }).catch(() => {});
+  for (const w of [...unwritten.values()]) if (w.failed && w.s.id !== s.id) write(w.s);
+  write(s);
 }
 function persist() {
   localStorage.setItem("nemos.currentId", session.id);
@@ -1742,7 +1764,9 @@ async function openDialog(id) {
   // what the conversation that is left still has to write goes now
   writeNow();
   localStorage.setItem("nemos.currentId", id);
-  await loadCurrentSession();
+  // the server has an older copy of a conversation it could not write
+  const kept = unwritten.get(id);
+  if (!kept) { await loadCurrentSession(); } else { leaveEdit(); session = kept.s; renderSession(); }
   handedOver = shrunk();
   if (window.LeftPanel) window.LeftPanel.refresh();
 }
@@ -2043,7 +2067,7 @@ $("detail-resume").addEventListener("click", () => {
   if (!viewing || busy) return;
   leaveEdit();
   writeNow();
-  session = { id: viewing.id, messages: viewing.messages };
+  session = unwritten.has(viewing.id) ? unwritten.get(viewing.id).s : { id: viewing.id, messages: viewing.messages };
   localStorage.setItem("nemos.currentId", session.id);
   renderSession();
   addMsg("system", "— Session reprise —");
@@ -2051,6 +2075,7 @@ $("detail-resume").addEventListener("click", () => {
 });
 $("detail-delete").addEventListener("click", async () => {
   if (!viewing || !confirm(tr("Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?"))) return;
+  unwritten.delete(viewing.id);
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
   if (window.LeftPanel) window.LeftPanel.refresh();
   if (unsaved && unsaved.id === viewing.id) { clearTimeout(saveTimer); unsaved = null; }

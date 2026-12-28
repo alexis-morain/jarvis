@@ -3652,6 +3652,7 @@ Object.assign(I18N_PACKS.de.strings, {
   "Glisse les cartes, ou Maj + flèches. Rien n'est écrit sur GitHub : ton rangement reste sur cet ordinateur.": "Zieh die Karten oder nutze Umschalt + Pfeile. Auf GitHub wird nichts geschrieben: deine Anordnung bleibt auf diesem Computer.",
   "Liste ou liens incomplets : limite de GitHub.": "Liste oder Verknüpfungen unvollständig: GitHub-Limit.",
   "Impossible d'enregistrer la frise.": "Die Zeitleiste konnte nicht gespeichert werden.",
+  "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.": "Eine Unterhaltung konnte nicht gespeichert werden. Nemos versucht es bei der nächsten Nachricht erneut.",
   "Cette session n'est pas dans un dépôt GitHub.": "Diese Sitzung liegt in keinem GitHub-Repository.",
   "Bloquée": "Blockiert",
   "Prête": "Bereit",

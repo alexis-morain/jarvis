@@ -355,7 +355,7 @@ pub async fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<Strin
         }
     }
     if !secret.is_empty() {
-        crate::keys::save_key(data_dir, &key_name(id, &kind), &secret);
+        crate::keys::save_key(data_dir, &key_name(id, &kind), &secret)?;
     }
     let snapshot = c.clone();
     write(data_dir, &list);
@@ -460,8 +460,8 @@ pub fn remove(data_dir: &Path, id: &str) -> Result<Map<String, Value>, String> {
         return Err("Connecteur introuvable.".to_owned());
     };
     let gone = list.remove(at);
+    crate::keys::remove_key(data_dir, &key_name(id, &string(gone.get("type"))))?;
     write(data_dir, &list);
-    crate::keys::remove_key(data_dir, &key_name(id, &string(gone.get("type"))));
     crate::notion::clear_cache();
     Ok(json!({ "ok": true }).as_object().unwrap().clone())
 }
@@ -496,7 +496,7 @@ pub fn adopt(
         );
     }
     let id = c.get("id").and_then(Value::as_str).unwrap_or("").to_owned();
-    crate::keys::save_key(data_dir, &key_name(&id, kind), url);
+    let _ = crate::keys::save_key(data_dir, &key_name(&id, kind), url);
     if read_keys(data_dir)
         .get(&key_name(&id, kind))
         .map(String::as_str)
@@ -563,7 +563,7 @@ pub async fn link_notion(data_dir: &Path, server_id: &str) {
         c.insert("mcp".to_owned(), json!(server_id));
         write(data_dir, &list);
         // the same bases are read without it: "Débrancher" must leave nothing behind
-        crate::keys::remove_key(data_dir, &key_name(&linked.unwrap_or_default(), "notion"));
+        let _ = crate::keys::remove_key(data_dir, &key_name(&linked.unwrap_or_default(), "notion"));
         return;
     }
     let c = json!({

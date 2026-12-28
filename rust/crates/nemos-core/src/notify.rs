@@ -155,15 +155,25 @@ pub fn save(data_dir: &std::path::Path, b: &Value) -> Value {
         return json!({ "error": "Jeton invalide." });
     }
     if server == DEFAULT_SERVER {
-        remove_key(data_dir, "NTFY_SERVER");
+        if let Err(e) = remove_key(data_dir, "NTFY_SERVER") {
+            return json!({ "error": e });
+        }
     } else {
-        save_key(data_dir, "NTFY_SERVER", &server);
+        if let Err(e) = save_key(data_dir, "NTFY_SERVER", &server) {
+            return json!({ "error": e });
+        }
     }
-    save_key(data_dir, "NTFY_TOPIC", &topic);
+    if let Err(e) = save_key(data_dir, "NTFY_TOPIC", &topic) {
+        return json!({ "error": e });
+    }
     if token == "-" {
-        remove_key(data_dir, "NTFY_TOKEN");
+        if let Err(e) = remove_key(data_dir, "NTFY_TOKEN") {
+            return json!({ "error": e });
+        }
     } else if !token.is_empty() {
-        save_key(data_dir, "NTFY_TOKEN", &token);
+        if let Err(e) = save_key(data_dir, "NTFY_TOKEN", &token) {
+            return json!({ "error": e });
+        }
     }
     json!({ "ok": true, "ntfy": view(data_dir) })
 }
@@ -171,7 +181,9 @@ pub fn save(data_dir: &std::path::Path, b: &Value) -> Value {
 /// Forgets the server, the topic and the token.
 pub fn clear(data_dir: &std::path::Path) -> Value {
     for k in ["NTFY_SERVER", "NTFY_TOPIC", "NTFY_TOKEN"] {
-        remove_key(data_dir, k);
+        if let Err(e) = remove_key(data_dir, k) {
+            return json!({ "error": e });
+        }
     }
     json!({ "ok": true, "ntfy": view(data_dir) })
 }

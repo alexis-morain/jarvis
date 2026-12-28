@@ -461,19 +461,18 @@ pub(crate) fn harnais_of(data_dir: &Path) -> Value {
         .unwrap_or_else(|| json!({}))
 }
 
-fn save_harnais(data_dir: &Path, harnais: &Value) {
+fn save_harnais(data_dir: &Path, harnais: &Value) -> Result<(), String> {
     // a dated copy of the settings before Nemos touches the harness folders (#372)
     let _ = backup_file(data_dir, &data_dir.join("reglages.json"));
-    let mut patch = crate::settings::read_raw_settings(data_dir);
-    let mut next = harnais.clone();
-    // the moves only know the folders: the choice to read the skills is kept
-    if next.get("readSkills").is_none() {
-        next["readSkills"] = json!(reads_skills(&harnais_of(data_dir)));
-    }
-    if let Some(o) = patch.as_object_mut() {
-        o.insert("harnais".to_owned(), next);
-    }
-    crate::settings::write_raw_settings(data_dir, &patch);
+    crate::settings::change_raw_settings(data_dir, |mut raw| {
+        let mut next = harnais.clone();
+        // the moves only know the folders: the choice to read the skills is kept
+        if next.get("readSkills").is_none() {
+            next["readSkills"] = json!(reads_skills(&raw["harnais"]));
+        }
+        raw["harnais"] = next;
+        raw
+    })
 }
 
 /// Whether Nemos also uses the skills kept by the other tools, where they are (#731).
@@ -484,7 +483,9 @@ pub fn reads_skills(harnais: &Value) -> bool {
 pub fn set_read_skills(data_dir: &Path, on: bool) -> Value {
     let mut next = clean_settings(Some(&harnais_of(data_dir)));
     next["readSkills"] = json!(on);
-    save_harnais(data_dir, &next);
+    if let Err(e) = save_harnais(data_dir, &next) {
+        return json!({ "error": e });
+    }
     json!({ "ok": true, "readSkills": on })
 }
 
@@ -564,10 +565,12 @@ pub fn set_dir(data_dir: &Path, env: &HashMap<String, String>, dir: &str) -> Val
     }
     let d = dir.trim().to_owned();
     let prev = clean_settings(Some(&harnais));
-    save_harnais(
+    if let Err(e) = save_harnais(
         data_dir,
         &json!({ "dir": d, "harnesses": prev.get("harnesses").cloned().unwrap_or_else(|| json!({})) }),
-    );
+    ) {
+        return json!({ "error": e });
+    }
     json!({ "ok": true, "dir": d })
 }
 
@@ -630,7 +633,9 @@ pub fn redirect(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Val
             hid.to_owned(),
             json!({ "redirected": true, "source": link_path, "envVar": env_var.unwrap_or(""), "envValue": target.to_string_lossy(), "archive": r.as_ref().map(|r| string(r.get("archive"))).unwrap_or_default(), "at": at }),
         );
-        save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses }));
+        if let Err(e) = save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses })) {
+            return json!({ "error": e });
+        }
         return json!({ "ok": true, "copied": false, "target": target.to_string_lossy() });
     }
     if !repoint && !Path::new(&from).is_dir() {
@@ -646,7 +651,9 @@ pub fn redirect(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Val
                 hid.to_owned(),
                 json!({ "redirected": true, "source": link_path, "envVar": ev, "envValue": target.to_string_lossy(), "archive": "", "at": at }),
             );
-            save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses }));
+            if let Err(e) = save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses })) {
+                return json!({ "error": e });
+            }
             return json!({ "ok": true, "copied": false, "target": target.to_string_lossy() });
         }
         return json!({ "error": format!("Dossier introuvable : {link_path}") });
@@ -692,7 +699,9 @@ pub fn redirect(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Val
         hid.to_owned(),
         json!({ "redirected": true, "source": link_path, "envVar": env_var.unwrap_or(""), "envValue": target.to_string_lossy(), "archive": archive.to_string_lossy(), "at": at }),
     );
-    save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses }));
+    if let Err(e) = save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses })) {
+        return json!({ "error": e });
+    }
     json!({
         "ok": true, "copied": true, "files": copied.0,
         "target": target.to_string_lossy(), "archive": archive.to_string_lossy()
@@ -767,7 +776,9 @@ pub fn restore(data_dir: &Path, env: &HashMap<String, String>, id: &str) -> Valu
         .unwrap_or_default();
     harnesses.remove(hid);
     let dir = string(clean_settings(Some(&settings)).get("dir"));
-    save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses }));
+    if let Err(e) = save_harnais(data_dir, &json!({ "dir": dir, "harnesses": harnesses })) {
+        return json!({ "error": e });
+    }
     let _ = env;
     json!({ "ok": true, "files": files, "source": source, "archive": moved.map(|a| a.to_string_lossy().to_string()).unwrap_or_default() })
 }
@@ -853,7 +864,9 @@ fn adopt_one(
         "redirected": true, "adopted": true, "source": link_path, "envVar": env_var.unwrap_or(""),
         "envValue": target.to_string_lossy(), "archive": archive, "at": at
     });
-    save_harnais(data_dir, &next);
+    if let Err(e) = save_harnais(data_dir, &next) {
+        return json!({ "error": e });
+    }
     json!({ "ok": true, "target": target.to_string_lossy(), "archive": archive })
 }
 
@@ -884,7 +897,9 @@ fn leave(
     if let Some(h) = next["harnesses"].as_object_mut() {
         h.remove(hid);
     }
-    save_harnais(data_dir, &next);
+    if let Err(e) = save_harnais(data_dir, &next) {
+        return json!({ "error": e });
+    }
     json!({ "ok": true, "files": 0, "source": source, "archive": "" })
 }
 

@@ -1261,17 +1261,17 @@ fn undo(data_dir: &Path, payload: &Payload, record: &Value) -> Result<(), String
             ..
         } => {
             if !key.is_empty() {
-                keys::remove_key(data_dir, &key_name(provider, base));
+                keys::remove_key(data_dir, &key_name(provider, base))?;
             }
             let made = record["items"].as_array().cloned().unwrap_or_default();
             let list: Vec<Value> = chat_list(data_dir)
                 .into_iter()
                 .filter(|i| !made.contains(i))
                 .collect();
-            crate::settings::save_settings(data_dir, &json!({ "chains": { "chat": list } }));
-            Ok(())
+            crate::settings::try_save_settings(data_dir, &json!({ "chains": { "chat": list } }))
+                .map(|_| ())
         }
-        Payload::Agent { .. } => agents::remove_agent(id, &data_dir.to_path_buf()).map(|_| ()),
+        Payload::Agent { .. } => agents::remove_agent(id, data_dir).map(|_| ()),
         Payload::Skill { .. } => match casquettes::remove(data_dir, id)["error"].as_str() {
             Some(e) => Err(e.to_owned()),
             None => Ok(()),
@@ -1317,9 +1317,15 @@ fn wanted(ids: &Value) -> Vec<&str> {
 // ---- import ----
 
 /// Saves the key and puts the model at the end of the conversation list: nothing moves before it.
-fn import_ai(data_dir: &Path, provider: &str, key: &str, base: &str, model: &str) -> Value {
+fn import_ai(
+    data_dir: &Path,
+    provider: &str,
+    key: &str,
+    base: &str,
+    model: &str,
+) -> Result<Value, String> {
     if !key.is_empty() {
-        keys::save_key(data_dir, &key_name(provider, base), key);
+        keys::save_key(data_dir, &key_name(provider, base), key)?;
         chain::states_for(data_dir).clear_provider(provider);
     }
     let mut models: Vec<&str> = if model.is_empty() {
@@ -1345,15 +1351,15 @@ fn import_ai(data_dir: &Path, provider: &str, key: &str, base: &str, model: &str
     if !items.is_empty() {
         let before = chat_list(data_dir);
         let list = chain::with_items(&before, &items);
-        crate::settings::save_settings(data_dir, &json!({ "chains": { "chat": list } }));
+        crate::settings::try_save_settings(data_dir, &json!({ "chains": { "chat": list } }))?;
         // read back: the settings may have written them in another way
         let made: Vec<Value> = chat_list(data_dir)
             .into_iter()
             .filter(|i| !before.contains(i))
             .collect();
-        return json!({ "items": made });
+        return Ok(json!({ "items": made }));
     }
-    json!({ "items": [] })
+    Ok(json!({ "items": [] }))
 }
 
 fn pairs(v: &Value) -> Vec<Value> {
@@ -1371,12 +1377,12 @@ fn import_one(data_dir: &Path, harness: &str, payload: &Payload) -> Result<Value
             base,
             model,
         } => {
-            return Ok(import_ai(data_dir, provider, key, base, model));
+            return import_ai(data_dir, provider, key, base, model);
         }
         // no tool and no shortcut: an imported agent does nothing until the user gives it more
         Payload::Agent { name, persona } => agents::create_agent(
             &json!({ "name": name, "persona": persona.chars().take(PERSONA_MAX).collect::<String>() }),
-            &data_dir.to_path_buf(),
+            data_dir,
         )
         .map(|r| text(&r["agent"], "id").to_owned()),
         Payload::Skill { name, about, body } => {
@@ -1533,7 +1539,7 @@ mod tests {
     fn imports_what_is_ticked_and_overwrites_nothing() {
         let home = hermes_home();
         let data = tempfile::tempdir().unwrap();
-        keys::save_key(data.path(), "OPENROUTER_API_KEY", "mine-stays-here"); // ci-secret-ignore
+        keys::save_key(data.path(), "OPENROUTER_API_KEY", "mine-stays-here").unwrap(); // ci-secret-ignore
         let r = roots(home.path());
         let v = view(data.path(), &r);
         let ids: Vec<Value> = v["harnesses"][0]["items"]

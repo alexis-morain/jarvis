@@ -1,12 +1,15 @@
 // Agent model
 // Port of agents.js: a named persona with triggers, limits and a daily cap, kept in agents.json.
 
-use std::path::{Path, PathBuf};
+use std::io;
+use std::path::Path;
+use std::sync::Mutex;
 
 use serde_json::{json, Map, Value};
 
 use crate::js::string;
 use crate::regex_once::optional_regex;
+use crate::safe_file::{self, NOT_SAVED};
 
 const MAX_AGENTS: usize = 20;
 const PERSONA_MAX: usize = 2000;
@@ -134,83 +137,73 @@ impl Default for Limits {
     }
 }
 
-struct AgentsStore {
-    data_dir: PathBuf,
-    data: Option<Value>,
+fn agents_shape(v: &Value) -> bool {
+    v.is_object() && v.get("agents").is_none_or(Value::is_array)
 }
 
-impl AgentsStore {
-    fn new(data_dir: impl Into<PathBuf>) -> Self {
-        Self {
-            data_dir: data_dir.into(),
-            data: None,
-        }
-    }
-
-    fn read(&mut self) -> &Value {
-        if self.data.is_none() {
-            let path = self.data_dir.join("agents.json");
-            let mut data = std::fs::read_to_string(&path)
-                .ok()
-                .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-                .unwrap_or_else(|| json!({}));
-            // an agent must have an id and a name; the triggers that ran alone are dropped (#341)
-            let agents: Vec<Value> = data
-                .get("agents")
+fn agents_file(data_dir: &Path) -> io::Result<Value> {
+    let found = safe_file::read_json(&data_dir.join("agents.json"), agents_shape)?;
+    // a new file has nothing to split (`split_web`)
+    let mut data = found.value().unwrap_or_else(|| json!({ "webSplit": true }));
+    // an agent must have an id and a name; the triggers that ran alone are dropped (#341)
+    let agents: Vec<Value> = data
+        .get("agents")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|a| !string(a.get("id")).is_empty() && !string(a.get("name")).is_empty())
+        .map(|mut a| {
+            let t: Vec<Value> = a
+                .get("triggers")
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default()
                 .into_iter()
-                .filter(|a| !string(a.get("id")).is_empty() && !string(a.get("name")).is_empty())
-                .map(|mut a| {
-                    let t: Vec<Value> = a
-                        .get("triggers")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                        .into_iter()
-                        .filter(|x| TRIGGERS.contains(&string(x.get("type")).as_str()))
-                        .collect();
-                    a["triggers"] = json!(if t.is_empty() {
-                        vec![json!({ "type": "manual" })]
-                    } else {
-                        t
-                    });
-                    if let Some(o) = a.as_object_mut() {
-                        o.remove("delivery");
-                    }
-                    a
-                })
+                .filter(|x| TRIGGERS.contains(&string(x.get("type")).as_str()))
                 .collect();
-            data["agents"] = json!(agents);
-            if let Some(o) = data.as_object_mut() {
-                o.remove("seen");
-            }
-            let seeded = data.get("seeded").and_then(Value::as_u64).unwrap_or(0);
-            if seeded < 2 {
-                data["seeded"] = json!(2);
-                drop_old_defaults(&mut data);
-                self.data = Some(data);
-                self.write();
+            a["triggers"] = json!(if t.is_empty() {
+                vec![json!({ "type": "manual" })]
             } else {
-                self.data = Some(data);
+                t
+            });
+            if let Some(o) = a.as_object_mut() {
+                o.remove("delivery");
             }
-        }
-        self.data.as_ref().unwrap()
+            a
+        })
+        .collect();
+    data["agents"] = json!(agents);
+    if let Some(o) = data.as_object_mut() {
+        o.remove("seen");
     }
-
-    fn write(&self) {
-        if let Some(data) = &self.data {
-            if let Ok(text) = serde_json::to_string_pretty(data) {
-                let _ = std::fs::write(self.data_dir.join("agents.json"), text);
-            }
-        }
+    if data.get("seeded").and_then(Value::as_u64).unwrap_or(0) < 2 {
+        data["seeded"] = json!(2);
+        drop_old_defaults(&mut data);
     }
+    Ok(data)
 }
 
-fn read_agents(data_dir: &PathBuf) -> Value {
-    let mut store = AgentsStore::new(data_dir);
-    store.read().clone()
+/// Reading never writes: what an older version left is brought up to date on the next change.
+fn read_agents(data_dir: &Path) -> Value {
+    agents_file(data_dir).unwrap_or_else(|_| json!({ "agents": [] }))
+}
+
+/// Changes agents.json, one change at a time. Nothing is written when `edit` fails or changes nothing.
+fn change_agents<T>(
+    data_dir: &Path,
+    edit: impl FnOnce(&mut Value) -> Result<T, String>,
+) -> Result<T, String> {
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+    let old = agents_file(data_dir).map_err(|_| NOT_SAVED.to_owned())?;
+    let mut data = old.clone();
+    let out = edit(&mut data)?;
+    if data != old {
+        safe_file::write_json(&data_dir.join("agents.json"), &data, agents_shape)
+            .map_err(|_| NOT_SAVED.to_owned())?;
+    }
+    Ok(out)
 }
 
 /// The three agents Nemos used to be set up with (#478). It now comes alone (#733): the ones left as they were go
@@ -249,26 +242,20 @@ fn drop_old_defaults(data: &mut Value) {
 /// The web search was part of the computer control before #751: an agent that had it keeps both. Done once
 /// (`webSplit`), so that unticking it later lasts.
 pub fn split_web(data_dir: &Path) {
-    let dir = data_dir.to_path_buf();
-    let mut data = read_agents(&dir);
-    if !data.is_object() || data["webSplit"] == json!(true) {
-        return;
-    }
-    for a in data["agents"].as_array_mut().into_iter().flatten() {
-        if let Some(tools) = a["capabilities"]["tools"].as_array_mut() {
-            if tools.contains(&json!("pc")) && !tools.contains(&json!("web")) {
-                tools.push(json!("web"));
+    let _ = change_agents(data_dir, |data| {
+        if data["webSplit"] == json!(true) {
+            return Ok(());
+        }
+        for a in data["agents"].as_array_mut().into_iter().flatten() {
+            if let Some(tools) = a["capabilities"]["tools"].as_array_mut() {
+                if tools.contains(&json!("pc")) && !tools.contains(&json!("web")) {
+                    tools.push(json!("web"));
+                }
             }
         }
-    }
-    data["webSplit"] = json!(true);
-    write_agents(&dir, &data);
-}
-
-fn write_agents(data_dir: &PathBuf, data: &Value) {
-    let mut store = AgentsStore::new(data_dir);
-    store.data = Some(data.clone());
-    store.write();
+        data["webSplit"] = json!(true);
+        Ok(())
+    });
 }
 
 // --------------------------------------------------------------------------
@@ -479,7 +466,7 @@ pub fn roster(agents_json: &Value) -> Vec<Map<String, Value>> {
 
 /// Nemos and the user's agents.
 pub fn all(data_dir: &Path) -> Vec<Map<String, Value>> {
-    roster(&read_agents(&data_dir.to_path_buf()))
+    roster(&read_agents(data_dir))
 }
 
 // --------------------------------------------------------------------------
@@ -491,7 +478,7 @@ pub fn all(data_dir: &Path) -> Vec<Map<String, Value>> {
 pub fn check_input(
     data: &Value,
     old: Option<&AgentData>,
-    data_dir: &PathBuf,
+    data_dir: &Path,
 ) -> Result<AgentData, String> {
     let text = |key: &str| data.get(key).and_then(Value::as_str).unwrap_or("");
     let store = read_agents(data_dir);
@@ -760,7 +747,7 @@ fn scan_prompt(text: &str) -> String {
 
 /// The stored agent with this id, if any (agents.js `find`).
 pub fn find_agent(data_dir: &Path, id: &str) -> Option<AgentData> {
-    read_agents(&data_dir.to_path_buf())
+    read_agents(data_dir)
         .get("agents")
         .and_then(Value::as_array)
         .and_then(|a| {
@@ -779,18 +766,18 @@ fn new_agent_id() -> String {
     format!("a{hex}")
 }
 
-pub fn create_agent(data: &Value, data_dir: &PathBuf) -> Result<Map<String, Value>, String> {
-    let mut agent_data = check_input(data, None, data_dir)?;
-    let mut data = read_agents(data_dir);
-    agent_data.id = new_agent_id();
-    if let Some(arr) = data.get_mut("agents").and_then(|v| v.as_array_mut()) {
-        if arr.len() >= MAX_AGENTS {
-            return Err(format!("Pas plus de {} agents.", MAX_AGENTS));
+pub fn create_agent(data: &Value, data_dir: &Path) -> Result<Map<String, Value>, String> {
+    let agent = change_agents(data_dir, |stored| {
+        let mut agent = check_input(data, None, data_dir)?;
+        agent.id = new_agent_id();
+        if let Some(arr) = stored["agents"].as_array_mut() {
+            if arr.len() >= MAX_AGENTS {
+                return Err(format!("Pas plus de {} agents.", MAX_AGENTS));
+            }
+            arr.push(json!(agent));
         }
-        arr.push(json!(agent_data));
-    }
-    write_agents(data_dir, &data);
-    let agent = agent_data;
+        Ok(agent)
+    })?;
     Ok(json!({ "ok": true, "agent": pub_agent(&agent) })
         .as_object()
         .unwrap()
@@ -800,65 +787,45 @@ pub fn create_agent(data: &Value, data_dir: &PathBuf) -> Result<Map<String, Valu
 pub fn edit_agent(
     data: &Value,
     old_agent: &AgentData,
-    data_dir: &PathBuf,
+    data_dir: &Path,
 ) -> Result<Map<String, Value>, String> {
-    let agent_data = check_input(data, Some(old_agent), data_dir)?;
-    let mut data = read_agents(data_dir);
-    let agents = data
-        .get("agents")
-        .and_then(|v| v.as_array())
-        .cloned()
-        .unwrap_or_default();
-    let pos = agents.iter().position(|a| {
-        a.get("id")
-            .and_then(|v| v.as_str())
-            .map(|s| s == old_agent.id)
-            .unwrap_or(false)
-    });
-    match pos {
-        Some(p) => {
-            if let Some(arr) = data.get_mut("agents").and_then(|v| v.as_array_mut()) {
-                arr[p] = json!(agent_data);
-            }
-            write_agents(data_dir, &data);
-            Ok(json!({ "ok": true, "agent": pub_agent(&agent_data) })
-                .as_object()
-                .unwrap()
-                .clone())
-        }
-        None => Err("Agent introuvable.".to_string()),
-    }
+    let agent = change_agents(data_dir, |stored| {
+        let slot = stored["agents"]
+            .as_array_mut()
+            .into_iter()
+            .flatten()
+            .find(|a| string(a.get("id")) == old_agent.id)
+            .ok_or("Agent introuvable.")?;
+        // as it is now: a call may have been counted since it was read
+        let now = serde_json::from_value::<AgentData>(slot.clone()).ok();
+        let agent = check_input(data, now.as_ref().or(Some(old_agent)), data_dir)?;
+        *slot = json!(agent);
+        Ok(agent)
+    })?;
+    Ok(json!({ "ok": true, "agent": pub_agent(&agent) })
+        .as_object()
+        .unwrap()
+        .clone())
 }
 
-pub fn remove_agent(id: &str, data_dir: &PathBuf) -> Result<Map<String, Value>, String> {
-    let data = read_agents(data_dir);
+pub fn remove_agent(id: &str, data_dir: &Path) -> Result<Map<String, Value>, String> {
     if id == NEMOS {
         return Err(
             "Nemos est l'agent fourni avec l'application : il ne peut pas être supprimé."
                 .to_string(),
         );
     }
-    let agents = data
-        .get("agents")
-        .and_then(|v| v.as_array())
-        .cloned()
-        .unwrap_or_default();
-    if !agents
-        .iter()
-        .any(|a| a.get("id").and_then(|v| v.as_str()) == Some(id))
-    {
-        return Err("Agent introuvable.".to_string());
-    }
-    let new_agents: Vec<Value> = agents
-        .iter()
-        .filter(|a| a.get("id").and_then(|v| v.as_str()) != Some(id))
-        .cloned()
-        .collect();
-    let mut data = data;
-    if let Some(arr) = data.get_mut("agents").and_then(|v| v.as_array_mut()) {
-        *arr = new_agents;
-    }
-    write_agents(data_dir, &data);
+    change_agents(data_dir, |stored| {
+        let Some(arr) = stored["agents"].as_array_mut() else {
+            return Err("Agent introuvable.".to_string());
+        };
+        let n = arr.len();
+        arr.retain(|a| string(a.get("id")) != id);
+        if arr.len() == n {
+            return Err("Agent introuvable.".to_string());
+        }
+        Ok(())
+    })?;
     Ok(json!({ "ok": true }).as_object().unwrap().clone())
 }
 
@@ -1078,7 +1045,7 @@ fn nemos_view(data_dir: &Path) -> Value {
 }
 
 /// What the Agents screen shows (agents.js `state`).
-pub fn state(data_dir: &PathBuf) -> Value {
+pub fn state(data_dir: &Path) -> Value {
     let store = read_agents(data_dir);
     let agents: Vec<Value> = store
         .get("agents")
@@ -1114,11 +1081,7 @@ pub fn state(data_dir: &PathBuf) -> Value {
 }
 
 /// Nemos's identity and pinned model (agents.js `setIdentity`).
-pub fn set_identity(
-    data_dir: &PathBuf,
-    id: &str,
-    body: &Value,
-) -> Result<Map<String, Value>, String> {
+pub fn set_identity(data_dir: &Path, id: &str, body: &Value) -> Result<Map<String, Value>, String> {
     if id != NEMOS {
         return Err("Agent introuvable.".to_string());
     }
@@ -1178,20 +1141,19 @@ pub fn set_identity(
     }
     clean_in.insert(NEMOS.to_owned(), Value::Object(inner));
     let clean = normalize_identities(&Value::Object(clean_in));
-    let mut patch = crate::settings::read_raw_settings(data_dir);
     let identities = if clean.is_empty() {
         Value::Null
     } else {
         json!({ NEMOS: clean })
     };
-    if let Some(o) = patch.as_object_mut() {
-        o.insert("agentIdentities".to_owned(), identities);
-    }
-    crate::settings::write_raw_settings(data_dir, &patch);
+    crate::settings::change_raw_settings(data_dir, |mut raw| {
+        raw["agentIdentities"] = identities;
+        raw
+    })?;
     Ok(json!({ "ok": true }).as_object().unwrap().clone())
 }
 
-fn name_taken(name: &str, data_dir: &PathBuf) -> bool {
+fn name_taken(name: &str, data_dir: &Path) -> bool {
     let k = plain(name);
     if crate::chain::APPS
         .iter()
@@ -1291,9 +1253,9 @@ fn badge_of(a: &AgentData) -> Value {
 }
 
 fn set_state(data_dir: &Path, id: &str, patch: Value) {
-    let mut data = read_agents(&data_dir.to_path_buf());
-    if let Some(arr) = data.get_mut("agents").and_then(Value::as_array_mut) {
-        if let Some(x) = arr.iter_mut().find(|x| string(x.get("id")) == id) {
+    let _ = change_agents(data_dir, |data| {
+        let agents = data["agents"].as_array_mut().into_iter().flatten();
+        for x in agents.filter(|x| string(x.get("id")) == id) {
             if let (Some(st), Some(p)) = (
                 x.get_mut("state").and_then(Value::as_object_mut),
                 patch.as_object(),
@@ -1303,8 +1265,8 @@ fn set_state(data_dir: &Path, id: &str, patch: Value) {
                 }
             }
         }
-    }
-    write_agents(&data_dir.to_path_buf(), &data);
+        Ok(())
+    });
 }
 
 /// Counts one call today, false when the cap is reached (agents.js `take`).
@@ -1513,7 +1475,7 @@ pub fn for_chat(data_dir: &Path, agent_id: &str, last_text: &str, by_name: bool)
         return Value::Null;
     }
     let t = plain(last_text);
-    let found = read_agents(&data_dir.to_path_buf())
+    let found = read_agents(data_dir)
         .get("agents")
         .and_then(Value::as_array)
         .cloned()
@@ -1552,7 +1514,7 @@ fn first_sentence(t: &str) -> String {
 
 /// The agents Nemos may hand a task to (#479).
 pub fn delegation_section(data_dir: &Path) -> String {
-    let list: Vec<AgentData> = read_agents(&data_dir.to_path_buf())
+    let list: Vec<AgentData> = read_agents(data_dir)
         .get("agents")
         .and_then(Value::as_array)
         .cloned()
@@ -1605,7 +1567,7 @@ pub fn parse_delegate(data_dir: &Path, raw: &str) -> (String, Value) {
                 if !task.is_empty() {
                     let who = c[1].trim().to_owned();
                     let k = plain(&who);
-                    let found = read_agents(&data_dir.to_path_buf())
+                    let found = read_agents(data_dir)
                         .get("agents")
                         .and_then(Value::as_array)
                         .cloned()
@@ -1641,6 +1603,7 @@ pub fn delegation_result(name: &str, answer: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::safe_file::testing::*;
 
     #[test]
     fn an_agent_with_the_computer_keeps_the_web_search() {
@@ -1649,13 +1612,14 @@ mod tests {
         let tools = |v: &Value| v["agents"][0]["capabilities"]["tools"].clone();
         let agent =
             json!({ "id": "a1", "name": "A", "persona": "x", "capabilities": { "tools": ["pc"] } });
-        write_agents(&d, &json!({ "seeded": 2, "agents": [agent] }));
+        let write = |v: &Value| std::fs::write(d.join("agents.json"), v.to_string()).unwrap();
+        write(&json!({ "seeded": 2, "agents": [agent] }));
         split_web(&d);
         assert_eq!(tools(&read_agents(&d)), json!(["pc", "web"]));
         // unticked later: it stays so at the next start
         let mut data = read_agents(&d);
         data["agents"][0]["capabilities"]["tools"] = json!(["pc"]);
-        write_agents(&d, &data);
+        write(&data);
         split_web(&d);
         assert_eq!(tools(&read_agents(&d)), json!(["pc"]));
         assert_eq!(classify(&d, "pc-recherche").as_deref(), Some("web"));
@@ -1746,5 +1710,63 @@ mod tests {
         let (text, none) = parse_delegate(d.path(), "Rien à déléguer.");
         assert_eq!(text, "Rien à déléguer.");
         assert!(none.is_null());
+    }
+
+    #[test]
+    fn a_damaged_file_survives_a_read_and_is_kept_beside_the_new_one() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_path_buf();
+        let file = dir.join("agents.json");
+        let cut = r#"{ "seeded": 2, "agents": [{ "id": "a1", "na"#;
+        std::fs::write(&file, cut).unwrap();
+        all(&dir);
+        split_web(&dir);
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), cut);
+        create_agent(&json!({ "name": "Site", "persona": "x" }), &dir).unwrap();
+        assert_eq!(all(&dir).len(), 2);
+        assert_eq!(asides(&dir, "agents"), [cut]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_that_cannot_be_read_is_not_replaced() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_path_buf();
+        let old = r#"{"seeded":2,"webSplit":true,"agents":[]}"#;
+        let left = unreadable(&dir.join("agents.json"), old, || {
+            all(&dir);
+            let _ = create_agent(&json!({ "name": "Site", "persona": "x" }), &dir);
+        });
+        assert_eq!(left, old);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_write_is_told() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_path_buf();
+        let made = create_agent(&json!({ "name": "Site", "persona": "x" }), &dir).unwrap();
+        let old = find_agent(&dir, &string(made["agent"].get("id"))).unwrap();
+        let told = Err(NOT_SAVED.to_owned());
+        locked(&dir, || {
+            let new = json!({ "name": "Mail", "persona": "x" });
+            assert_eq!(create_agent(&new, &dir), told);
+            assert_eq!(edit_agent(&json!({ "enabled": false }), &old, &dir), told);
+            assert_eq!(remove_agent(&old.id, &dir), told);
+        });
+        assert!(find_agent(&dir, &old.id).unwrap().enabled);
+    }
+
+    #[test]
+    fn an_edit_and_a_counted_call_are_both_kept() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_path_buf();
+        let made = create_agent(&json!({ "name": "Site", "persona": "x" }), &dir).unwrap();
+        let old = find_agent(&dir, &string(made["agent"].get("id"))).unwrap();
+        assert!(take(&dir, &old));
+        edit_agent(&json!({ "enabled": false }), &old, &dir).unwrap();
+        let now = find_agent(&dir, &old.id).unwrap();
+        assert!(!now.enabled);
+        assert_eq!(now.state["runs"]["n"], 1);
     }
 }

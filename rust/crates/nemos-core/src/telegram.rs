@@ -123,7 +123,7 @@ pub async fn connect(data_dir: &Path, raw: &str) -> Result<Value, String> {
     if !write(data_dir, &json!({ "bot": string(me.get("username")) })) {
         return Err("Impossible d'enregistrer.".to_owned());
     }
-    save_key(data_dir, KEY, t);
+    save_key(data_dir, KEY, t)?;
     let v = new_code(data_dir);
     start(data_dir);
     Ok(v)
@@ -148,13 +148,14 @@ pub fn new_code(data_dir: &Path) -> Value {
 }
 
 /// Forgets the bot, its token and the phone.
-pub fn forget(data_dir: &Path) {
+pub fn forget(data_dir: &Path) -> Result<(), String> {
+    remove_key(data_dir, KEY)?;
     TURN.fetch_add(1, Ordering::SeqCst);
-    remove_key(data_dir, KEY);
     let _ = std::fs::remove_file(file(data_dir));
     let mut s = STATE.lock().unwrap();
     s.code.clear();
     s.error = "";
+    Ok(())
 }
 
 /// Listens to the bot, if there is one. Called when Nemos starts and when a bot is connected.
@@ -460,7 +461,7 @@ mod tests {
     fn the_page_never_gets_the_token() {
         let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
         let d = tempfile::tempdir().unwrap();
-        save_key(d.path(), KEY, "12345:secret");
+        save_key(d.path(), KEY, "12345:secret").unwrap();
         let v = view(d.path());
         assert_eq!(v["connected"], true);
         assert_eq!(v["paired"], false);

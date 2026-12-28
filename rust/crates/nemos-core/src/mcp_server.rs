@@ -208,7 +208,7 @@ pub fn set_http(data_dir: &Path, on: bool) -> Result<(), String> {
         renew_token(data_dir)?;
     }
     let value = if on { "1" } else { "0" };
-    save_key(data_dir, HTTP_ON, value);
+    let _ = save_key(data_dir, HTTP_ON, value);
     (http_enabled(data_dir) == on)
         .then_some(())
         .ok_or_else(|| "Nemos ne peut pas enregistrer ce réglage.".to_owned())
@@ -220,7 +220,7 @@ pub fn skills_enabled(data_dir: &Path) -> bool {
 
 /// Lends the skills to the other apps, or stops. They see the change at their next start.
 pub fn set_skills(data_dir: &Path, on: bool) -> Result<(), String> {
-    save_key(data_dir, SKILLS_ON, if on { "1" } else { "0" });
+    let _ = save_key(data_dir, SKILLS_ON, if on { "1" } else { "0" });
     (skills_enabled(data_dir) == on)
         .then_some(())
         .ok_or_else(|| "Nemos ne peut pas enregistrer ce réglage.".to_owned())
@@ -236,7 +236,7 @@ pub fn renew_token(data_dir: &Path) -> Result<(), String> {
     let mut bytes = [0u8; 32];
     getrandom::getrandom(&mut bytes).map_err(|_| failed())?;
     let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-    save_key(data_dir, HTTP_TOKEN, &token);
+    let _ = save_key(data_dir, HTTP_TOKEN, &token);
     (http_token(data_dir).as_deref() == Some(token.as_str()))
         .then_some(())
         .ok_or_else(failed)

@@ -3778,6 +3778,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Glisse les cartes, ou Maj + flèches. Rien n'est écrit sur GitHub : ton rangement reste sur cet ordinateur.": "কার্ড টেনে নাও, অথবা Shift + তীর চাপো। GitHub-এ কিছু লেখা হয় না: তোমার সাজানো এই কম্পিউটারেই থাকে।",
   "Liste ou liens incomplets : limite de GitHub.": "তালিকা বা লিংক অসম্পূর্ণ: GitHub-এর সীমা।",
   "Impossible d'enregistrer la frise.": "টাইমলাইন সংরক্ষণ করা যায়নি।",
+  "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.": "একটি কথোপকথন সংরক্ষণ করা যায়নি। পরের বার্তায় Nemos আবার চেষ্টা করবে।",
   "Cette session n'est pas dans un dépôt GitHub.": "এই সেশনটি কোনো GitHub রিপোজিটরিতে নেই।",
   "Bloquée": "আটকে আছে",
   "Prête": "প্রস্তুত",

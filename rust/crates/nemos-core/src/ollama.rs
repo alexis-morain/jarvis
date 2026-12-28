@@ -387,7 +387,9 @@ pub fn add_model(data_dir: &Path, name: &str, first: bool) -> Value {
     }
     endpoints.insert("ollama".to_owned(), json!(urls));
     let patch = json!({ "chains": chains, "endpoints": endpoints });
-    crate::settings::save_settings(data_dir, &patch);
+    if let Err(e) = crate::settings::try_save_settings(data_dir, &patch) {
+        return json!({ "error": e });
+    }
     json!({ "ok": true })
 }
 
@@ -415,7 +417,9 @@ pub async fn remove_model(data_dir: &Path, name: &str) -> Value {
         });
         chains.insert(list.to_owned(), json!(items));
     }
-    crate::settings::save_settings(data_dir, &json!({ "chains": chains }));
+    if let Err(e) = crate::settings::try_save_settings(data_dir, &json!({ "chains": chains })) {
+        return json!({ "error": e });
+    }
     json!({ "ok": true })
 }
 

@@ -3,12 +3,13 @@
 // Entries: { id, text, at, archived?, why?, cat?, pin?, until?, agent? }. Archived entries stay
 // on disk and in Settings but are never sent to the model.
 
+use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use chrono::{DateTime, Datelike, Duration, NaiveDate, NaiveTime, Utc};
@@ -16,6 +17,8 @@ use regex::Regex;
 use serde_json::{json, Map, Value};
 use unicode_general_category::{get_general_category, GeneralCategory};
 use unicode_normalization::UnicodeNormalization;
+
+use crate::safe_file::{self, NOT_SAVED};
 
 pub const DEFAULT_BUDGET: usize = 3000;
 pub const BUDGETS: [usize; 4] = [1500, 3000, 5000, 8000];
@@ -193,6 +196,28 @@ pub struct Memory {
     refused: Option<Refused>,
 }
 
+thread_local! { static HELD: Cell<usize> = const { Cell::new(0) }; }
+
+/// memoire.json, for one thread at a time: the Settings, the learning and the Dialogue each have
+/// their own `Memory`. The thread that holds it may ask again, so several changes can be made as one.
+pub struct Hold {
+    _first: Option<MutexGuard<'static, ()>>,
+}
+
+pub fn hold() -> Hold {
+    static FILE: Mutex<()> = Mutex::new(());
+    let first = HELD.get() == 0;
+    let _first = first.then(|| FILE.lock().unwrap_or_else(|e| e.into_inner()));
+    HELD.set(HELD.get() + 1);
+    Hold { _first }
+}
+
+impl Drop for Hold {
+    fn drop(&mut self) {
+        HELD.set(HELD.get() - 1);
+    }
+}
+
 impl Memory {
     pub fn new(data_dir: impl Into<PathBuf>) -> Self {
         Self {
@@ -258,46 +283,29 @@ impl Memory {
         }
     }
 
-    fn read_raw(&self) -> Vec<Value> {
-        let Ok(text) = fs::read_to_string(self.file()) else {
-            return Vec::new();
+    fn read_raw(&self) -> io::Result<Vec<Value>> {
+        let found = safe_file::read_json(&self.file(), Value::is_array)?;
+        let Some(Value::Array(items)) = found.value() else {
+            return Ok(Vec::new());
         };
-        let Ok(value) = serde_json::from_str::<Value>(&text) else {
-            return Vec::new();
-        };
-        match value {
-            Value::Array(items) => items
-                .into_iter()
-                .filter(|x| {
-                    x.as_object()
-                        .is_some_and(|o| o.get("text").is_some_and(Value::is_string))
-                })
-                .collect(),
-            _ => Vec::new(),
-        }
+        Ok(items
+            .into_iter()
+            .filter(|x| {
+                x.as_object()
+                    .is_some_and(|o| o.get("text").is_some_and(Value::is_string))
+            })
+            .collect())
     }
 
-    fn save_list(&self, list: &[Value]) {
-        let file = self.file();
-        let result = (|| -> io::Result<()> {
-            if let Some(parent) = file.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            let text = serde_json::to_string_pretty(&Value::Array(list.to_vec()))
-                .map_err(io::Error::other)?;
-            let tmp = PathBuf::from(format!("{}.tmp", file.display()));
-            fs::write(&tmp, text)?;
-            fs::rename(&tmp, &file)
-        })();
-        if let Err(err) = result {
-            self.log(&format!(
-                "[Nemos] Mémoire : enregistrement impossible ({err})"
-            ));
-        }
+    fn write(&self, list: &[Value]) -> io::Result<()> {
+        safe_file::write_json(&self.file(), &Value::Array(list.to_vec()), Value::is_array)
+            .inspect_err(|e| self.not_saved(e))
     }
 
-    fn write(&self, list: &[Value]) {
-        self.save_list(list);
+    fn not_saved(&self, err: &io::Error) {
+        self.log(&format!(
+            "[Nemos] Mémoire : enregistrement impossible ({err})"
+        ));
     }
 
     fn archive_entry(&self, m: &Value, why: &str) -> Value {
@@ -350,7 +358,9 @@ impl Memory {
                 }
             })
             .collect();
-        self.write(&out);
+        if self.write(&out).is_err() {
+            return out;
+        }
         self.log(&format!(
             "[Nemos] Mémoire : {n} souvenir(s) arrivé(s) à leur date de fin, archivé(s)"
         ));
@@ -405,7 +415,9 @@ impl Memory {
         if archived == 0 {
             return out;
         }
-        self.write(&out);
+        if self.write(&out).is_err() {
+            return out;
+        }
         self.log(&format!(
             "[Nemos] Mémoire : {archived} souvenir(s) archivé(s) pour tenir dans {max} caractères (rien n'est effacé ; copie : {BACKUP_NAME})"
         ));
@@ -414,12 +426,19 @@ impl Memory {
 
     /// Reads the file, expires ended entries, and archives the least useful until it fits.
     pub fn load(&self) -> Vec<Value> {
-        let list = self.expire(self.read_raw());
-        self.fit(list)
+        self.try_load().unwrap_or_default()
+    }
+
+    /// The same, for a change: a file that can't be read must not be taken for an empty one.
+    fn try_load(&self) -> io::Result<Vec<Value>> {
+        let _one = hold();
+        let list = self.expire(self.read_raw()?);
+        Ok(self.fit(list))
     }
 
     /// Adds a fact. Same words for the same agent replace the entry; `replace` archives others.
-    /// Returns null for empty text, or { ok, id, text, again?, replaced? } / { ok:false, text, reason }.
+    /// Returns null for empty text, or { ok, id, text, again?, replaced? } / { ok:false, text, reason };
+    /// the reason is "disk" when it could not be written.
     pub fn add(&mut self, text: &str, opts: AddOpts) -> Value {
         let t = clean(text);
         if t.is_empty() {
@@ -435,7 +454,11 @@ impl Memory {
             .as_deref()
             .filter(|a| is_agent_id(a))
             .unwrap_or("");
-        let list = self.load();
+        let disk = json!({ "ok": false, "text": t, "reason": "disk" });
+        let _one = hold();
+        let Ok(list) = self.try_load() else {
+            return disk;
+        };
         let twin_idx = list.iter().position(|m| {
             str_or_empty(m.get("agent")) == owner && same(&str_or_empty(m.get("text")), &t)
         });
@@ -520,7 +543,9 @@ impl Memory {
         if twin_idx.is_none() {
             out.push(entry_value);
         }
-        self.write(&out);
+        if self.write(&out).is_err() {
+            return disk;
+        }
         if let Some(refused) = &self.refused {
             if same(&refused.text, &t) {
                 self.refused = None;
@@ -653,14 +678,17 @@ impl Memory {
             .unwrap_or_default()
     }
 
-    /// Archives entries by id (default why "forgotten" in Node). Returns their texts.
-    pub fn put_aside(&self, ids: &[String], why: &str) -> Vec<String> {
-        let list = self.load();
+    /// Archives entries by id (default why "forgotten" in Node). Returns their texts,
+    /// as an error when they could not be archived.
+    pub fn put_aside(&self, ids: &[String], why: &str) -> Result<Vec<String>, Vec<String>> {
+        let _one = hold();
+        let list = self.try_load().map_err(|_| Vec::new())?;
         let gone: Vec<Value> = list
             .iter()
             .filter(|m| is_active(m) && ids.iter().any(|id| id == &str_or_empty(m.get("id"))))
             .cloned()
             .collect();
+        let texts = gone.iter().map(|m| str_or_empty(m.get("text"))).collect();
         if !gone.is_empty() {
             let out: Vec<Value> = list
                 .into_iter()
@@ -677,31 +705,40 @@ impl Memory {
                     }
                 })
                 .collect();
-            self.write(&out);
+            if self.write(&out).is_err() {
+                return Err(texts);
+            }
         }
-        gone.iter().map(|m| str_or_empty(m.get("text"))).collect()
+        Ok(texts)
     }
 
     /// Removes an entry by id from the raw file (no expiry/fit pass first).
-    pub fn remove(&self, id: &str) {
-        let raw: Vec<Value> = self
-            .read_raw()
-            .into_iter()
-            .filter(|m| str_or_empty(m.get("id")) != id)
-            .collect();
-        self.write(&raw);
+    pub fn remove(&self, id: &str) -> Result<(), String> {
+        let _one = hold();
+        let mut list = self.read_raw().map_err(|_| NOT_SAVED.to_owned())?;
+        let n = list.len();
+        list.retain(|m| str_or_empty(m.get("id")) != id);
+        if list.len() < n {
+            self.write(&list).map_err(|_| NOT_SAVED.to_owned())?;
+        }
+        Ok(())
     }
 
     /// Empties the file and forgets any refused fact.
-    pub fn clear(&mut self) {
-        self.write(&[]);
+    pub fn clear(&mut self) -> Result<(), String> {
+        let _one = hold();
+        self.write(&[]).map_err(|_| NOT_SAVED.to_owned())?;
         self.refused = None;
+        Ok(())
     }
 
     /// Puts an archived entry back when there is room and its agent still exists.
-    /// Returns { ok:true } or { error:"full" | "agent" }.
+    /// Returns { ok:true } or { error:"full" | "agent" | "disk" }.
     pub fn restore(&self, id: &str) -> Value {
-        let mut list = self.load();
+        let _one = hold();
+        let Ok(mut list) = self.try_load() else {
+            return json!({ "error": "disk" });
+        };
         let Some(index) = list.iter().position(|m| str_or_empty(m.get("id")) == id) else {
             return json!({ "ok": true });
         };
@@ -725,14 +762,19 @@ impl Memory {
             }
             obj.insert("at".to_owned(), Value::String(now_iso()));
         }
-        self.write(&list);
-        json!({ "ok": true })
+        match self.write(&list) {
+            Ok(()) => json!({ "ok": true }),
+            Err(_) => json!({ "error": "disk" }),
+        }
     }
 
     /// Edits category, pin, agent, end date or archived state from Settings.
-    /// Returns { ok:true } or { error:"missing" | "agent" }.
+    /// Returns { ok:true } or { error:"missing" | "agent" | "disk" }.
     pub fn edit(&self, id: &str, opts: EditOpts) -> Value {
-        let mut list = self.load();
+        let _one = hold();
+        let Ok(mut list) = self.try_load() else {
+            return json!({ "error": "disk" });
+        };
         let Some(index) = list.iter().position(|m| str_or_empty(m.get("id")) == id) else {
             return json!({ "error": "missing" });
         };
@@ -786,13 +828,18 @@ impl Memory {
                 obj.remove("pin");
             }
         }
-        self.write(&list);
-        json!({ "ok": true })
+        match self.write(&list) {
+            Ok(()) => json!({ "ok": true }),
+            Err(_) => json!({ "error": "disk" }),
+        }
     }
 
     /// When an agent is removed, archives the active memories only it knew. Returns the count.
     pub fn archive_agent(&self, agent: &str) -> usize {
-        let list = self.read_raw();
+        let _one = hold();
+        let Ok(list) = self.read_raw() else {
+            return 0;
+        };
         let n = list
             .iter()
             .filter(|m| m.get("agent").and_then(Value::as_str) == Some(agent) && !is_archived(m))
@@ -812,7 +859,9 @@ impl Memory {
                     }
                 })
                 .collect();
-            self.write(&out);
+            if self.write(&out).is_err() {
+                return 0;
+            }
         }
         n
     }
@@ -1606,6 +1655,7 @@ fn new_id() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::safe_file::testing::*;
     use std::path::Path;
     use std::sync::{Arc, Mutex};
 
@@ -1692,7 +1742,7 @@ mod tests {
         let list = read_json(&file);
         assert_eq!(list[0]["why"], "replaced");
         assert_eq!(list[1]["text"], "Il s'appelle Alex Martin.");
-        mem.remove(alex["id"].as_str().unwrap());
+        mem.remove(alex["id"].as_str().unwrap()).unwrap();
 
         let p = mem.prompt_block(NEMOS);
         assert!(p.starts_with(
@@ -1739,7 +1789,7 @@ mod tests {
 
         let first = mem.find(&format!("Fait a {}", big('a')), FindOpts::default());
         let first_id = first["entry"]["id"].as_str().unwrap().to_owned();
-        assert_eq!(mem.put_aside(&[first_id], "forgotten").len(), 1);
+        assert_eq!(mem.put_aside(&[first_id], "forgotten").unwrap().len(), 1);
         assert_eq!(
             mem.add(
                 "Il aime les randonnées en montagne le dimanche matin.",
@@ -1906,8 +1956,9 @@ mod tests {
         assert_eq!(mem.room(1400, &[]), Value::Null);
         assert_eq!(mem.room(400, std::slice::from_ref(&taste)), json!([]));
 
-        mem.put_aside(std::slice::from_ref(&misc), "full");
-        mem.put_aside(std::slice::from_ref(&taste), "forgotten");
+        mem.put_aside(std::slice::from_ref(&misc), "full").unwrap();
+        mem.put_aside(std::slice::from_ref(&taste), "forgotten")
+            .unwrap();
         let found = mem.search_archived("divers", SearchOpts::default());
         assert_eq!(found.len(), 1);
         assert_eq!(found[0]["why"], "full");
@@ -1928,7 +1979,7 @@ mod tests {
             )["error"],
             "missing"
         );
-        mem.remove(&who);
+        mem.remove(&who).unwrap();
 
         // End date: archived when over even if pinned; restore clears the expired date.
         let leave = add(
@@ -2085,5 +2136,67 @@ mod tests {
         assert!(!p.contains("Souvenir 0 "));
         assert_eq!(budget_of(&json!("5000")), 5000);
         assert_eq!(budget_of(&json!(42)), 3000);
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_beside_the_new_one() {
+        let d = tempfile::tempdir().unwrap();
+        let mut mem = Memory::new(d.path());
+        let cut = r#"[{ "id": "abcd1", "text": "Il s'appelle Al"#;
+        fs::write(mem.file(), cut).unwrap();
+        mem.view();
+        assert_eq!(fs::read_to_string(mem.file()).unwrap(), cut);
+        assert_eq!(mem.add("Il aime le thé.", AddOpts::default())["ok"], true);
+        assert_eq!(mem.load().len(), 1);
+        assert_eq!(asides(d.path(), "memoire"), [cut]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_that_cannot_be_read_is_not_replaced() {
+        let d = tempfile::tempdir().unwrap();
+        let old = r#"[{"id":"abcd1","text":"Il aime le thé."}]"#;
+        let left = unreadable(&d.path().join("memoire.json"), old, || {
+            Memory::new(d.path()).add("Il a un chat.", AddOpts::default());
+            let _ = Memory::new(d.path()).remove("zzzz");
+        });
+        assert_eq!(left, old);
+    }
+
+    #[test]
+    fn two_instances_at_once_keep_every_memory() {
+        let d = tempfile::tempdir().unwrap();
+        std::thread::scope(|s| {
+            for t in 0..4 {
+                let dir = d.path();
+                s.spawn(move || {
+                    for i in 0..10 {
+                        Memory::new(dir).add(&format!("Fait {t} {i}"), AddOpts::default());
+                    }
+                });
+            }
+        });
+        assert_eq!(Memory::new(d.path()).load().len(), 40);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_write_is_told() {
+        let d = tempfile::tempdir().unwrap();
+        let mut mem = Memory::new(d.path());
+        let id = str_or_empty(mem.add("Il habite Lyon", AddOpts::default()).get("id"));
+        locked(d.path(), || {
+            let r = mem.add("Il a un chat", AddOpts::default());
+            assert_eq!(r["reason"], "disk");
+            let ids = [id.clone()];
+            assert_eq!(
+                mem.put_aside(&ids, "forgotten"),
+                Err(vec!["Il habite Lyon".to_owned()])
+            );
+            assert_eq!(mem.edit(&id, EditOpts::default())["error"], "disk");
+            assert_eq!(mem.remove(&id), Err(NOT_SAVED.to_owned()));
+            assert_eq!(mem.clear(), Err(NOT_SAVED.to_owned()));
+        });
+        assert_eq!(mem.load().len(), 1);
     }
 }

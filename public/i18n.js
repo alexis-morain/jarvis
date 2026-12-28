@@ -3001,6 +3001,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Glisse les cartes, ou Maj + flèches. Rien n'est écrit sur GitHub : ton rangement reste sur cet ordinateur.": "Drag the cards, or use Shift + arrows. Nothing is written to GitHub: your arrangement stays on this computer.",
     "Liste ou liens incomplets : limite de GitHub.": "List or links incomplete: GitHub limit.",
     "Impossible d'enregistrer la frise.": "Couldn't save the timeline.",
+    "Une conversation n'a pas pu être enregistrée. Nemos réessaiera au prochain message.": "A conversation couldn't be saved. Nemos will try again with the next message.",
     "Cette session n'est pas dans un dépôt GitHub.": "This session isn't in a GitHub repository.",
     "Bloquée": "Blocked",
     "Prête": "Ready",

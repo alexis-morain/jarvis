@@ -996,7 +996,9 @@ fn save_keys(data_dir: &std::path::Path, keys: Option<&Value>) -> Option<Value> 
         }
     }
     for (name, key) in to_save {
-        crate::keys::save_key(data_dir, &name, &key);
+        if let Err(e) = crate::keys::save_key(data_dir, &name, &key) {
+            return Some(json!({ "error": e }));
+        }
     }
     None
 }
@@ -1025,7 +1027,11 @@ pub fn save(data_dir: &std::path::Path, body: &Value) -> Value {
     if let Some(err) = save_keys(data_dir, body.get("keys")) {
         return err;
     }
-    crate::settings::save_settings(data_dir, &json!({ "chains": Value::Object(chains) }));
+    if let Err(e) =
+        crate::settings::try_save_settings(data_dir, &json!({ "chains": Value::Object(chains) }))
+    {
+        return json!({ "error": e });
+    }
     let st = crate::settings::read_settings(data_dir);
     let keys = crate::keys::read_keys(data_dir);
     let mut out = Map::new();

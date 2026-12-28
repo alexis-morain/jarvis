@@ -363,13 +363,14 @@ fn apply_secrets(
 }
 
 impl Secrets {
-    fn apply(self, data_dir: &Path) {
+    fn apply(self, data_dir: &Path) -> Result<(), String> {
         for (name, value) in self.to_save {
-            save_key(data_dir, &name, &value);
+            save_key(data_dir, &name, &value)?;
         }
         for name in self.to_remove {
-            remove_key(data_dir, &name);
+            remove_key(data_dir, &name)?;
         }
+        Ok(())
     }
 }
 
@@ -479,8 +480,8 @@ pub fn create(data_dir: &Path, body: &Value) -> Result<Map<String, Value>, Strin
         "headers".into(),
         Value::Array(hd.kept.iter().map(|m| Value::Object(m.clone())).collect()),
     );
-    env.apply(data_dir);
-    hd.apply(data_dir);
+    env.apply(data_dir)?;
+    hd.apply(data_dir)?;
     servers.push(s);
     write(data_dir, &servers);
     let out = view(&servers[servers.len() - 1], &read_keys(data_dir));
@@ -625,7 +626,7 @@ pub fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<String, Val
         s.insert("levels".into(), Value::Object(levels));
     }
     for a in applied {
-        a.apply(data_dir);
+        a.apply(data_dir)?;
     }
     write(data_dir, &servers);
     let out = view(
@@ -657,7 +658,7 @@ pub fn remove(data_dir: &Path, id: &str) -> Result<Map<String, Value>, String> {
         if let Some(rows) = s.get(field).and_then(Value::as_array) {
             for e in rows.iter().filter_map(Value::as_object) {
                 let key = e.get("key").and_then(Value::as_str).unwrap_or("");
-                remove_key(data_dir, &secret_name(id, kind, key));
+                remove_key(data_dir, &secret_name(id, kind, key))?;
             }
         }
     }
@@ -2074,14 +2075,15 @@ fn b64_long(v: &str) -> String {
     )
 }
 
-fn save_tokens(data_dir: &Path, id: &str, t: &Value) {
+fn save_tokens(data_dir: &Path, id: &str, t: &Value) -> Result<(), String> {
     let access = t.get("access").and_then(Value::as_str).unwrap_or("");
-    save_key(data_dir, &token_key(id, "ACCESS"), &b64_long(access));
+    save_key(data_dir, &token_key(id, "ACCESS"), &b64_long(access))?;
     if let Some(r) = t.get("refresh").and_then(Value::as_str) {
         if !r.is_empty() {
-            save_key(data_dir, &token_key(id, "REFRESH"), &b64_long(r));
+            save_key(data_dir, &token_key(id, "REFRESH"), &b64_long(r))?;
         }
     }
+    Ok(())
 }
 
 fn set_oauth_field(data_dir: &Path, id: &str, key: &str, value: Value) {
@@ -2232,13 +2234,17 @@ pub async fn save_connection(
     s.insert("oauth".into(), o);
     s.insert("error".into(), json!(""));
     let id = s.get("id").and_then(Value::as_str).unwrap_or("").to_owned();
-    if !secret.is_empty() {
-        save_key(data_dir, &token_key(&id, "SECRET"), &b64_long(secret));
+    let name = token_key(&id, "SECRET");
+    let saved = if !secret.is_empty() {
+        save_key(data_dir, &name, &b64_long(secret))
     } else {
-        remove_key(data_dir, &token_key(&id, "SECRET"));
+        remove_key(data_dir, &name)
     }
-    remove_key(data_dir, &token_key(&id, "REFRESH"));
-    save_tokens(data_dir, &id, tokens);
+    .and_then(|()| remove_key(data_dir, &token_key(&id, "REFRESH")))
+    .and_then(|()| save_tokens(data_dir, &id, tokens));
+    if let Err(e) = saved {
+        return json!({ "error": e });
+    }
     if let Some(x) = d
         .iter_mut()
         .find(|x| x.get("id").and_then(Value::as_str) == Some(id.as_str()))
@@ -2312,7 +2318,8 @@ pub async fn access_token(data_dir: &Path, id: &str, renew: bool) -> Result<Stri
     );
     match crate::mcp_oauth::refresh(&oauth, &secret, &refresh_token).await {
         Ok(t) => {
-            save_tokens(data_dir, id, &t);
+            // not written, it still serves this call
+            let _ = save_tokens(data_dir, id, &t);
             if let Some(exp) = t.get("expiresAt") {
                 set_oauth_field(data_dir, id, "expiresAt", exp.clone());
             }
