@@ -3901,3 +3901,23 @@ Object.assign(I18N_PACKS.de.strings, {
   "Voir la page": "Seite ansehen",
   "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Bitte Nemos, eine Website zu öffnen: Die Seite erscheint rechts im Dialog, und mit „Übernehmen“ machst du in Chrome weiter.",
 });
+// the Telegram bot (#774)
+Object.assign(I18N_PACKS.de.strings, {
+  "Jeton du bot": "Bot-Token",
+  "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "Schreibe in Telegram /newbot an @BotFather und füge hier das Token ein, das du bekommst.",
+  "Relié à": "Verbunden mit",
+  "Bot connecté :": "Bot verbunden:",
+  "Ouvrir dans Telegram": "In Telegram öffnen",
+  "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "Sende diesen Code von deinem Handy an deinen Bot. Er gilt einmal, 10 Minuten lang:",
+  "Relier un autre téléphone": "Anderes Handy verbinden",
+  "Nouveau code": "Neuer Code",
+  "Déconnecter": "Trennen",
+  "Parler à Nemos par Telegram": "Mit Nemos über Telegram sprechen",
+  "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "Stelle eine Frage, finde ein Meeting oder halte eine Idee vom Handy aus fest, solange dein Computer an und Nemos geöffnet ist. Über Telegram liest und antwortet Nemos nur: Es handelt nie auf deinem Computer.",
+  "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "Deine Fragen und die Antworten, auch Auszüge aus Meetings, laufen über die Server von Telegram, das sie lesen kann.",
+  "Ce jeton n'a pas la forme de ceux de @BotFather.": "Dieses Token sieht nicht aus wie die von @BotFather.",
+  "Telegram ne répond pas. Vérifie ta connexion.": "Telegram antwortet nicht. Prüfe deine Verbindung.",
+  "Telegram refuse ce jeton.": "Telegram lehnt dieses Token ab.",
+  "Ce bot est déjà utilisé ailleurs.": "Dieser Bot wird bereits woanders verwendet.",
+  "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "Einstellungen > Konnektoren > Telegram: Stelle Nemos deine Fragen vom Handy aus, solange der Computer an ist.",
+});

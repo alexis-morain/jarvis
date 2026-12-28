@@ -3212,6 +3212,23 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Nemos a la main.": "Nemos is in control.",
     "Voir la page": "See the page",
     "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Ask Nemos to open a site: the page shows on the right of the Dialogue, and “Take over” lets you carry on in Chrome.",
+    "Jeton du bot": "Bot token",
+    "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "In Telegram, write /newbot to @BotFather, then paste the token it gives you here.",
+    "Relié à": "Linked to",
+    "Bot connecté :": "Bot connected:",
+    "Ouvrir dans Telegram": "Open in Telegram",
+    "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "Send this code to your bot from your phone. It works once, for 10 minutes:",
+    "Relier un autre téléphone": "Link another phone",
+    "Nouveau code": "New code",
+    "Déconnecter": "Disconnect",
+    "Parler à Nemos par Telegram": "Talk to Nemos through Telegram",
+    "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "Ask a question, find a meeting or keep an idea from your phone, while your computer is on and Nemos is open. Through Telegram, Nemos only reads and answers: it never acts on your computer.",
+    "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "Your questions and the answers, meeting excerpts included, go through the servers of Telegram, which can read them.",
+    "Ce jeton n'a pas la forme de ceux de @BotFather.": "This token does not look like the ones from @BotFather.",
+    "Telegram ne répond pas. Vérifie ta connexion.": "Telegram is not answering. Check your connection.",
+    "Telegram refuse ce jeton.": "Telegram refuses this token.",
+    "Ce bot est déjà utilisé ailleurs.": "This bot is already used elsewhere.",
+    "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "Settings > Connectors > Telegram: ask Nemos your questions from your phone, while the computer is on.",
   };
   // sentences with a variable part
   const RULES = [

@@ -42,7 +42,8 @@ pub const FILES: [&str; 18] = [
     "imports-autres-outils.json",
 ];
 // mcp.json is an access: the addresses and arguments of the servers often carry a token
-pub const SECRET_FILES: [&str; 3] = ["MES_CLES.txt", "agenda.json", "mcp.json"];
+// telegram.json says whose phone may ask questions
+pub const SECRET_FILES: [&str; 4] = ["MES_CLES.txt", "agenda.json", "mcp.json", "telegram.json"];
 pub const FOLDERS: [&str; 4] = ["sessions", "reunions", "savoir-faire", "notes"];
 pub const MAX_ENTRY: u64 = 1024 * 1024 * 1024;
 pub const MAX_ZIP: u64 = 0xffff_fff0; // no zip64

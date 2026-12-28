@@ -4027,3 +4027,23 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Voir la page": "查看页面",
   "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "让 Nemos 打开一个网站：页面会显示在对话右侧，点“接管”即可在 Chrome 中继续。",
 });
+// the Telegram bot (#774)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Jeton du bot": "机器人令牌",
+  "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "在 Telegram 中向 @BotFather 发送 /newbot，然后把它给你的令牌粘贴到这里。",
+  "Relié à": "已关联",
+  "Bot connecté :": "机器人已连接：",
+  "Ouvrir dans Telegram": "在 Telegram 中打开",
+  "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "用手机把这个代码发给你的机器人。只能使用一次，10 分钟内有效：",
+  "Relier un autre téléphone": "关联另一部手机",
+  "Nouveau code": "新代码",
+  "Déconnecter": "断开连接",
+  "Parler à Nemos par Telegram": "通过 Telegram 与 Nemos 对话",
+  "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "在电脑开机且 Nemos 打开时，用手机提问、查找会议或记下想法。通过 Telegram，Nemos 只阅读和回答：绝不会在你的电脑上执行操作。",
+  "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "你的问题和回答（包括会议摘录）会经过 Telegram 的服务器，Telegram 可以读取它们。",
+  "Ce jeton n'a pas la forme de ceux de @BotFather.": "这个令牌不像 @BotFather 给出的格式。",
+  "Telegram ne répond pas. Vérifie ta connexion.": "Telegram 没有响应。请检查网络连接。",
+  "Telegram refuse ce jeton.": "Telegram 拒绝了这个令牌。",
+  "Ce bot est déjà utilisé ailleurs.": "这个机器人已在别处使用。",
+  "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "设置 > 连接器 > Telegram：电脑开机时，用手机向 Nemos 提问。",
+});

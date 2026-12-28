@@ -25,6 +25,7 @@
     { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
     { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Nemos regarde la dernière fenêtre que tu utilisais et te répond." },
+    { id: "telegram-bot", text: "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé." },
     { id: "browser-live", studio: "navigateur", text: "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome." },
     { id: "home-artefacts", text: "Épingle une maquette du Dialogue, ou importe un artefact de Claude : ils restent sous tes agents, dans la barre de gauche, et peuvent s'installer comme app." },
     { id: "design-window", text: "Barre de gauche, onglet Agents, Design : règle tes couleurs, tes textes, ton logo, tes boutons et tes cartes. Nemos les suit dans ses documents et ses maquettes." },

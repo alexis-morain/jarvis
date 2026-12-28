@@ -4027,3 +4027,23 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Voir la page": "Посмотреть страницу",
   "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Попроси Nemos открыть сайт: страница появится справа от Диалога, а «Взять управление» позволит продолжить в Chrome.",
 });
+// the Telegram bot (#774)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Jeton du bot": "Токен бота",
+  "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "В Telegram напиши /newbot боту @BotFather и вставь сюда полученный токен.",
+  "Relié à": "Связано с",
+  "Bot connecté :": "Бот подключён:",
+  "Ouvrir dans Telegram": "Открыть в Telegram",
+  "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "Отправь этот код своему боту с телефона. Он действует один раз, 10 минут:",
+  "Relier un autre téléphone": "Связать другой телефон",
+  "Nouveau code": "Новый код",
+  "Déconnecter": "Отключить",
+  "Parler à Nemos par Telegram": "Говорить с Nemos через Telegram",
+  "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "Задай вопрос, найди встречу или сохрани идею с телефона, пока компьютер включён, а Nemos открыт. Через Telegram Nemos только читает и отвечает: он никогда не действует на твоём компьютере.",
+  "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "Твои вопросы и ответы, включая фрагменты встреч, проходят через серверы Telegram, который может их прочитать.",
+  "Ce jeton n'a pas la forme de ceux de @BotFather.": "Этот токен не похож на токены от @BotFather.",
+  "Telegram ne répond pas. Vérifie ta connexion.": "Telegram не отвечает. Проверь подключение.",
+  "Telegram refuse ce jeton.": "Telegram отклоняет этот токен.",
+  "Ce bot est déjà utilisé ailleurs.": "Этот бот уже используется в другом месте.",
+  "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "Настройки > Коннекторы > Telegram: задавай вопросы Nemos с телефона, пока компьютер включён.",
+});

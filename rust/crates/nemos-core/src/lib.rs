@@ -96,6 +96,7 @@ pub mod stt_live;
 pub mod studios;
 pub mod summary_templates;
 pub mod task_apps;
+pub mod telegram;
 pub mod tools;
 pub mod transcribe;
 pub mod tts;

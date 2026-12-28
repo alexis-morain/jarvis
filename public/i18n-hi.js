@@ -4027,3 +4027,23 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Voir la page": "पेज देखो",
   "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "Nemos से कोई साइट खोलने को कहो: पेज संवाद के दाईं ओर दिखता है, और «नियंत्रण लो» से तुम Chrome में आगे बढ़ सकते हो।",
 });
+// the Telegram bot (#774)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Jeton du bot": "बॉट का टोकन",
+  "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "Telegram में @BotFather को /newbot लिखो, फिर उसका दिया टोकन यहाँ चिपकाओ।",
+  "Relié à": "इससे जुड़ा",
+  "Bot connecté :": "बॉट जुड़ा है:",
+  "Ouvrir dans Telegram": "Telegram में खोलो",
+  "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "अपने फ़ोन से यह कोड अपने बॉट को भेजो। यह एक बार, 10 मिनट तक चलता है:",
+  "Relier un autre téléphone": "दूसरा फ़ोन जोड़ो",
+  "Nouveau code": "नया कोड",
+  "Déconnecter": "डिस्कनेक्ट करो",
+  "Parler à Nemos par Telegram": "Telegram से Nemos से बात करो",
+  "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "जब कंप्यूटर चालू हो और Nemos खुला हो, तब फ़ोन से सवाल पूछो, कोई मीटिंग ढूँढो या कोई विचार सहेजो। Telegram पर Nemos केवल पढ़ता और जवाब देता है: वह तुम्हारे कंप्यूटर पर कभी कुछ नहीं करता।",
+  "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "तुम्हारे सवाल और जवाब, मीटिंग के अंश सहित, Telegram के सर्वरों से गुज़रते हैं, जो उन्हें पढ़ सकता है।",
+  "Ce jeton n'a pas la forme de ceux de @BotFather.": "यह टोकन @BotFather के टोकन जैसा नहीं है।",
+  "Telegram ne répond pas. Vérifie ta connexion.": "Telegram जवाब नहीं दे रहा। अपना कनेक्शन जाँचो।",
+  "Telegram refuse ce jeton.": "Telegram इस टोकन को अस्वीकार करता है।",
+  "Ce bot est déjà utilisé ailleurs.": "यह बॉट पहले से कहीं और इस्तेमाल हो रहा है।",
+  "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "सेटिंग > कनेक्टर > Telegram: कंप्यूटर चालू हो तो फ़ोन से Nemos से सवाल पूछो।",
+});

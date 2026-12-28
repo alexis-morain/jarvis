@@ -4027,3 +4027,23 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Voir la page": "عرض الصفحة",
   "Demande à Nemos d'ouvrir un site : la page s'affiche à droite du Dialogue, et « Prendre la main » te laisse continuer dans Chrome.": "اطلب من Nemos فتح موقع: تظهر الصفحة بجانب الحوار، ويتيح لك «تولَّ التحكم» المتابعة في Chrome.",
 });
+// the Telegram bot (#774)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Jeton du bot": "رمز البوت",
+  "Dans Telegram, écris /newbot à @BotFather, puis colle ici le jeton qu'il te donne.": "في Telegram، اكتب ‎/newbot إلى ‎@BotFather، ثم ألصق هنا الرمز الذي يعطيك إياه.",
+  "Relié à": "مرتبط بـ",
+  "Bot connecté :": "البوت المتصل:",
+  "Ouvrir dans Telegram": "فتح في Telegram",
+  "Envoie ce code à ton bot depuis ton téléphone. Il marche une fois, pendant 10 minutes :": "أرسل هذا الرمز إلى البوت من هاتفك. يعمل مرة واحدة، لمدة 10 دقائق:",
+  "Relier un autre téléphone": "ربط هاتف آخر",
+  "Nouveau code": "رمز جديد",
+  "Déconnecter": "قطع الاتصال",
+  "Parler à Nemos par Telegram": "التحدث إلى Nemos عبر Telegram",
+  "Pose une question, retrouve une réunion ou garde une idée depuis ton téléphone, quand ton ordinateur est allumé et Nemos ouvert. Par Telegram, Nemos ne fait que lire et répondre : il n'agit jamais sur ton ordinateur.": "اطرح سؤالًا أو اعثر على اجتماع أو احفظ فكرة من هاتفك، ما دام حاسوبك يعمل وNemos مفتوحًا. عبر Telegram، يقرأ Nemos ويجيب فقط: لا ينفّذ أي شيء على حاسوبك أبدًا.",
+  "Tes questions et les réponses, extraits de réunion compris, passent par les serveurs de Telegram, qui peut les lire.": "تمر أسئلتك والإجابات، بما فيها مقتطفات الاجتماعات، عبر خوادم Telegram الذي يمكنه قراءتها.",
+  "Ce jeton n'a pas la forme de ceux de @BotFather.": "هذا الرمز لا يشبه رموز ‎@BotFather.",
+  "Telegram ne répond pas. Vérifie ta connexion.": "لا يستجيب Telegram. تحقق من اتصالك.",
+  "Telegram refuse ce jeton.": "يرفض Telegram هذا الرمز.",
+  "Ce bot est déjà utilisé ailleurs.": "هذا البوت مستخدم بالفعل في مكان آخر.",
+  "Réglages > Connecteurs > Telegram : pose tes questions à Nemos depuis ton téléphone, quand l'ordinateur est allumé.": "الإعدادات > الموصلات > Telegram: اطرح أسئلتك على Nemos من هاتفك ما دام الحاسوب يعمل.",
+});

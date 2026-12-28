@@ -14,6 +14,7 @@ Nemos tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémétr
 | Écran, fenêtre, fichiers joints | Pas gardés | Vers l'IA choisie, seulement quand tu le demandes |
 | Clés API et mots de passe | `MES_CLES.txt`, **non chiffré** | Vers le service concerné seulement ; jamais dans la page ni dans les journaux |
 | Signalement (drapeau en haut des apps) | Rien de plus | Seulement quand tu l'envoies : ton message, la version, ton e-mail si tu le donnes, et la conversation affichée dans le formulaire, sauf si tu la retires. Le tout arrive par e-mail à l'équipe de Nemos |
+| Telegram, si tu relies un bot | Le jeton dans `MES_CLES.txt`, ton identifiant dans `telegram.json` | Tes questions et les réponses de Nemos, extraits de réunion compris, passent par les serveurs de Telegram. Un seul téléphone est écouté, et Nemos ne fait que lire et répondre |
 | Sauvegarde `.zip` | Là où tu l'enregistres, **non chiffrée** ; clés et accès dedans seulement si tu coches la case | Nulle part |
 
 Avec une clé Gemini gratuite, Google peut utiliser ce qu'il reçoit pour améliorer ses produits. Usage par usage : [politique de confidentialité](https://nemos-suite.com/confidentialite.html).
