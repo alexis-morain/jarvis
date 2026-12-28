@@ -5432,9 +5432,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         if method == Method::DELETE {
             sessions::delete_session(&paths.data_dir, &id);
-            // "Refaire" empties a conversation that goes on: its documents stay
+            // "Refaire" empties a conversation that goes on: its documents and damaged copies stay
             if query_param(&query, "keepDocs") != "1" {
                 documents::delete_all(&paths.data_dir, &id);
+                sessions::delete_copies(&paths.data_dir, &id);
             }
             return json_response(&json!({ "ok": true }));
         }

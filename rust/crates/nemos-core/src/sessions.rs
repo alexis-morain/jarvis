@@ -271,11 +271,16 @@ pub fn write_tags(data_dir: &Path, id: &str, tags: Option<&Value>) -> Option<Vec
 }
 
 pub fn delete_session(data_dir: &Path, id: &str) {
+    if valid_id(id) {
+        let _ = fs::remove_file(session_file(data_dir, id));
+    }
+}
+
+/// The damaged copies put aside: they go only when the user deletes the conversation, not when "Refaire" empties it.
+pub fn delete_copies(data_dir: &Path, id: &str) {
     if !valid_id(id) {
         return;
     }
-    let _ = fs::remove_file(session_file(data_dir, id));
-    // deleted for good: the damaged copies put aside go too
     let copy = format!("{id}.abime-");
     for entry in fs::read_dir(sessions_dir(data_dir))
         .into_iter()
@@ -355,6 +360,8 @@ mod tests {
         assert_eq!(now["messages"].as_array().unwrap().len(), 4);
         assert_eq!(list_sessions(dir).as_array().unwrap().len(), 1);
         delete_session(dir, id);
+        assert_eq!(fs::read_dir(dir.join("sessions")).unwrap().count(), 1);
+        delete_copies(dir, id);
         assert_eq!(fs::read_dir(dir.join("sessions")).unwrap().count(), 0);
     }
 
