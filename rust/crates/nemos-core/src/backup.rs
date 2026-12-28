@@ -505,7 +505,7 @@ fn count_of(names: &[String], json: JsonLookup<'_>) -> Counts {
     }
     fn sessions() -> Option<&'static Regex> {
         static RE: OnceLock<Regex> = OnceLock::new();
-        regex(&RE, r"^sessions/[^/]+\.json$")
+        regex(&RE, r"^sessions/[^/.]+\.json$")
     }
     fn know_how() -> Option<&'static Regex> {
         static RE: OnceLock<Regex> = OnceLock::new();

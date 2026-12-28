@@ -39,16 +39,21 @@ pub fn key_name(id: &str, kind: &str) -> String {
     format!("CONNECTOR_{}_{}", id.to_uppercase(), suffix)
 }
 
+fn is_list(v: &Value) -> bool {
+    v.get("connectors").is_some_and(Value::is_array)
+}
+
 /// Read `connectors.json`; a missing or damaged file reads as an empty list, like Node.
 pub fn read(data_dir: &Path) -> Vec<Map<String, Value>> {
     let path = data_dir.join("connectors.json");
-    let Ok(text) = std::fs::read_to_string(&path) else {
-        return Vec::new();
-    };
-    let Ok(v) = serde_json::from_str::<Value>(&text) else {
-        return Vec::new();
-    };
-    let Some(arr) = v.get("connectors").and_then(Value::as_array) else {
+    // read as `write` judges it: what one takes for sound, the other must not take for empty
+    let v =
+        crate::safe_file::read_json(&path, is_list).map_or(None, crate::safe_file::Found::value);
+    let Some(arr) = v
+        .as_ref()
+        .and_then(|v| v.get("connectors"))
+        .and_then(Value::as_array)
+    else {
         return Vec::new();
     };
     arr.iter()
@@ -65,8 +70,7 @@ pub fn read(data_dir: &Path) -> Vec<Map<String, Value>> {
 fn write(data_dir: &Path, list: &[Map<String, Value>]) -> Result<(), String> {
     let path = data_dir.join("connectors.json");
     let doc = json!({ "connectors": list });
-    let shape = |v: &Value| v.get("connectors").is_some_and(Value::is_array);
-    crate::safe_file::write_json(&path, &doc, shape)
+    crate::safe_file::write_json(&path, &doc, is_list)
         .map_err(|_| crate::safe_file::NOT_SAVED.to_owned())
 }
 
@@ -976,5 +980,16 @@ mod tests {
             crate::safe_file::testing::asides(d.path(), "connectors"),
             ["{ cut"]
         );
+    }
+
+    #[test]
+    fn a_list_with_a_byte_order_mark_is_read() {
+        let d = tempfile::tempdir().unwrap();
+        let text = format!(
+            "\u{feff}{}",
+            json!({ "connectors": [{ "id": "abcdef1", "type": "webhook" }] })
+        );
+        std::fs::write(d.path().join("connectors.json"), text).unwrap();
+        assert_eq!(read(d.path()).len(), 1);
     }
 }

@@ -153,7 +153,7 @@ fn read_sessions(dir: &Path) -> Vec<Value> {
         let Ok(text) = fs::read_to_string(&p) else {
             continue;
         };
-        let Ok(s) = serde_json::from_str::<Value>(&text) else {
+        let Ok(s) = serde_json::from_str::<Value>(text.trim_start_matches('\u{feff}')) else {
             continue;
         };
         if s.is_object() && s.get("messages").is_some_and(Value::is_array) {

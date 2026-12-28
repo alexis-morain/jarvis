@@ -20,16 +20,21 @@ pub const IDLE_MS: u64 = 10 * 60000;
 /// Per server, in the prompt.
 pub const MAX_TOOLS: usize = 40;
 
+fn is_list(v: &Value) -> bool {
+    v.get("servers").is_some_and(Value::is_array)
+}
+
 /// `{ servers: [ ... ] }`, dropping entries whose id does not look like Node's.
 pub fn read(data_dir: &Path) -> Vec<Map<String, Value>> {
     let path = data_dir.join("mcp.json");
-    let Ok(text) = std::fs::read_to_string(&path) else {
-        return Vec::new();
-    };
-    let Ok(v) = serde_json::from_str::<Value>(&text) else {
-        return Vec::new();
-    };
-    let Some(arr) = v.get("servers").and_then(Value::as_array) else {
+    // read as `write` judges it: what one takes for sound, the other must not take for empty
+    let v =
+        crate::safe_file::read_json(&path, is_list).map_or(None, crate::safe_file::Found::value);
+    let Some(arr) = v
+        .as_ref()
+        .and_then(|v| v.get("servers"))
+        .and_then(Value::as_array)
+    else {
         return Vec::new();
     };
     arr.iter()
@@ -39,13 +44,13 @@ pub fn read(data_dir: &Path) -> Vec<Map<String, Value>> {
         .collect()
 }
 
-fn write(data_dir: &Path, servers: &[Map<String, Value>]) {
+fn write(data_dir: &Path, servers: &[Map<String, Value>]) -> Result<(), String> {
     let path = data_dir.join("mcp.json");
     let doc = json!({ "servers": servers });
-    let shape = |v: &Value| v.get("servers").is_some_and(Value::is_array);
-    if let Err(e) = crate::safe_file::write_json(&path, &doc, shape) {
+    crate::safe_file::write_json(&path, &doc, is_list).map_err(|e| {
         eprintln!("[Nemos] mcp.json non enregistré : {e}");
-    }
+        crate::safe_file::NOT_SAVED.to_owned()
+    })
 }
 
 /// Node's `/^[a-z0-9]{6,20}$/`.
@@ -484,7 +489,7 @@ pub fn create(data_dir: &Path, body: &Value) -> Result<Map<String, Value>, Strin
     env.apply(data_dir)?;
     hd.apply(data_dir)?;
     servers.push(s);
-    write(data_dir, &servers);
+    write(data_dir, &servers)?;
     let out = view(&servers[servers.len() - 1], &read_keys(data_dir));
     Ok(json!({ "ok": true, "server": out })
         .as_object()
@@ -629,7 +634,7 @@ pub fn update(data_dir: &Path, id: &str, body: &Value) -> Result<Map<String, Val
     for a in applied {
         a.apply(data_dir)?;
     }
-    write(data_dir, &servers);
+    write(data_dir, &servers)?;
     let out = view(
         &servers
             .iter()
@@ -654,16 +659,21 @@ pub fn remove(data_dir: &Path, id: &str) -> Result<Map<String, Value>, String> {
         return Err("Serveur MCP introuvable.".to_owned());
     };
     let s = servers.remove(pos);
+    // the list first: a server still in it keeps its keys
+    write(data_dir, &servers)?;
     for kind in ["ENV", "HEADER"] {
         let field = if kind == "ENV" { "env" } else { "headers" };
         if let Some(rows) = s.get(field).and_then(Value::as_array) {
             for e in rows.iter().filter_map(Value::as_object) {
                 let key = e.get("key").and_then(Value::as_str).unwrap_or("");
-                remove_key(data_dir, &secret_name(id, kind, key))?;
+                if let Err(e) = remove_key(data_dir, &secret_name(id, kind, key)) {
+                    servers.insert(pos, s.clone());
+                    write(data_dir, &servers)?;
+                    return Err(e);
+                }
             }
         }
     }
-    write(data_dir, &servers);
     Ok(json!({ "ok": true }).as_object().unwrap().clone())
 }
 
@@ -838,7 +848,7 @@ pub(crate) fn set_field(data_dir: &Path, id: &str, key: &str, value: Value) {
         .find(|s| s.get("id").and_then(Value::as_str) == Some(id))
     {
         s.insert(key.to_owned(), value);
-        write(data_dir, &servers);
+        let _ = write(data_dir, &servers);
     }
 }
 
@@ -1001,7 +1011,7 @@ pub async fn test(data_dir: &Path, id: &str) -> Value {
             t.insert("error".into(), Value::String(error.clone()));
         }
     }
-    write(data_dir, &fresh);
+    let _ = write(data_dir, &fresh);
     let out = if error.is_empty() {
         let about = if server_name.is_empty() {
             String::new()
@@ -1325,7 +1335,7 @@ fn remember_yes(data_dir: &Path, server_id: &str, tool: &Map<String, Value>) {
             .to_owned(),
     );
     s.insert("allow".into(), json!(allow));
-    write(data_dir, &servers);
+    let _ = write(data_dir, &servers);
 }
 
 fn mark_of(server: &Map<String, Value>, tool: &Map<String, Value>) -> &'static str {
@@ -1666,7 +1676,7 @@ pub async fn may_run(data_dir: &Path, id: &str, guarded: bool, full: bool) -> bo
                             if !tools.is_empty() {
                                 s.insert("tools".into(), Value::Array(tools));
                                 s.insert("toolsAt".into(), Value::String(iso_now()));
-                                write(data_dir, &d);
+                                let _ = write(data_dir, &d);
                             }
                         }
                     }
@@ -2095,7 +2105,7 @@ fn set_oauth_field(data_dir: &Path, id: &str, key: &str, value: Value) {
     {
         if let Some(o) = s.get_mut("oauth").and_then(Value::as_object_mut) {
             o.insert(key.to_owned(), value);
-            write(data_dir, &servers);
+            let _ = write(data_dir, &servers);
         }
     }
 }
@@ -2171,7 +2181,9 @@ pub async fn save_connection(
                 );
             }
         }
-        write(data_dir, &d);
+        if let Err(e) = write(data_dir, &d) {
+            return json!({ "error": e });
+        }
     }
     let target_id = target.get("id").and_then(Value::as_str).unwrap_or("");
     let mut s = if !target_id.is_empty() {
@@ -2254,7 +2266,9 @@ pub async fn save_connection(
     } else {
         d.push(s.clone());
     }
-    write(data_dir, &d);
+    if let Err(e) = write(data_dir, &d) {
+        return json!({ "error": e });
+    }
     let t = test(data_dir, &id).await;
     if let Some(e) = t.get("error").and_then(Value::as_str) {
         return json!({ "error": e });
@@ -2446,7 +2460,7 @@ mod tests {
         let send = obj(json!({ "name": "send", "readOnly": false }));
         let server =
             json!({ "id": "mail01", "name": "Mail", "tools": [read_tool.clone(), send.clone()] });
-        write(&d, &[obj(server)]);
+        write(&d, &[obj(server)]).unwrap();
         let get = || super::read(&d).remove(0);
         // free at first, but not after outside content
         assert!(runs(&get(), &read_tool, false, false));
@@ -2486,7 +2500,7 @@ mod tests {
         let read_tool = obj(json!({ "name": "search", "readOnly": true }));
         let server = json!({ "id": "mail01", "name": "Mail", "transport": "http", "url": "https://a.example/mcp",
             "ask": ["search"], "tools": [read_tool.clone(), send.clone()] });
-        write(&d, &[obj(server)]);
+        write(&d, &[obj(server)]).unwrap();
         let get = || super::read(&d).remove(0);
         let set = |level: &str| {
             update(&d, "mail01", &json!({ "toolLevels": { "send": level } })).unwrap();
@@ -2593,5 +2607,16 @@ mod tests {
         // an unknown server id is refused with Node's sentence
         let missing = test(&d, "zzzzzz999999").await;
         assert_eq!(missing["error"], "Serveur MCP introuvable.");
+    }
+
+    #[test]
+    fn a_list_with_a_byte_order_mark_is_read() {
+        let d = tempfile::tempdir().unwrap();
+        let text = format!(
+            "\u{feff}{}",
+            json!({ "servers": [{ "id": "abcdef1", "name": "x" }] })
+        );
+        std::fs::write(d.path().join("mcp.json"), text).unwrap();
+        assert_eq!(read(d.path()).len(), 1);
     }
 }

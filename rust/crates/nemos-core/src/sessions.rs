@@ -62,8 +62,12 @@ pub fn read_session(data_dir: &Path, id: &str) -> Option<Value> {
     if !valid_id(id) {
         return None;
     }
-    let text = fs::read_to_string(session_file(data_dir, id)).ok()?;
-    serde_json::from_str::<Value>(&text).ok()
+    load(&session_file(data_dir, id))
+}
+
+/// Read as `save` judges it: what one takes for sound, the other must not take for empty.
+fn load(f: &Path) -> Option<Value> {
+    safe_file::read_json(f, is_session).ok()?.value()
 }
 
 pub fn list_sessions(data_dir: &Path) -> Value {
@@ -79,10 +83,7 @@ pub fn list_sessions(data_dir: &Path) -> Value {
         if !name.strip_suffix(".json").is_some_and(valid_id) {
             continue;
         }
-        let Ok(text) = fs::read_to_string(entry.path()) else {
-            continue;
-        };
-        let Ok(s) = serde_json::from_str::<Value>(&text) else {
+        let Some(s) = load(&entry.path()) else {
             continue;
         };
         let messages = s
@@ -270,20 +271,25 @@ pub fn write_tags(data_dir: &Path, id: &str, tags: Option<&Value>) -> Option<Vec
 }
 
 pub fn delete_session(data_dir: &Path, id: &str) {
-    if valid_id(id) {
-        let _ = fs::remove_file(session_file(data_dir, id));
+    if !valid_id(id) {
+        return;
+    }
+    let _ = fs::remove_file(session_file(data_dir, id));
+    // deleted for good: the damaged copies put aside go too
+    let copy = format!("{id}.abime-");
+    for entry in fs::read_dir(sessions_dir(data_dir))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        if entry.file_name().to_string_lossy().starts_with(&copy) {
+            let _ = fs::remove_file(entry.path());
+        }
     }
 }
 
 pub fn store_summary(data_dir: &Path, id: &str, data: &Value) -> bool {
-    if !valid_id(id) {
-        return false;
-    }
-    let path = session_file(data_dir, id);
-    let Ok(text) = fs::read_to_string(&path) else {
-        return false;
-    };
-    let Ok(mut s) = serde_json::from_str::<Value>(&text) else {
+    let Some(mut s) = read_session(data_dir, id) else {
         return false;
     };
     if let (Some(target), Some(source)) = (s.as_object_mut(), data.as_object()) {
@@ -348,6 +354,23 @@ mod tests {
         let now = read_session(dir, id).unwrap();
         assert_eq!(now["messages"].as_array().unwrap().len(), 4);
         assert_eq!(list_sessions(dir).as_array().unwrap().len(), 1);
+        delete_session(dir, id);
+        assert_eq!(fs::read_dir(dir.join("sessions")).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn a_byte_order_mark_loses_nothing() {
+        let d = tempfile::tempdir().unwrap();
+        let (dir, id) = (d.path(), "2026-12-28-abcde");
+        let turn = |q| log_assistant_turn(dir, id, q, "r", "", "", &Value::Null);
+        turn("une");
+        let file = session_file(dir, id);
+        let text = format!("\u{feff}{}", fs::read_to_string(&file).unwrap());
+        fs::write(&file, text).unwrap();
+        assert_eq!(list_sessions(dir).as_array().unwrap().len(), 1);
+        turn("deux");
+        let now = read_session(dir, id).unwrap();
+        assert_eq!(now["messages"].as_array().unwrap().len(), 4);
     }
 
     #[test]
