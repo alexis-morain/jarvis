@@ -193,6 +193,16 @@
     $("tip-up").setAttribute("aria-pressed", v === 1 ? "true" : "false");
     $("tip-down").setAttribute("aria-pressed", v === -1 ? "true" : "false");
   }
+  // In the Dialogue the banner has its own line above the text bar, so it covers nothing (#811). Elsewhere it floats.
+  const ROOT = document.documentElement, home = box.parentNode, next = box.nextElementSibling, wrap = document.querySelector(".composer-wrap");
+  function place() {
+    const inline = ROOT.dataset.view === "dialog" && !!wrap;
+    if ((box.parentNode === wrap) === inline) return;
+    if (inline) wrap.prepend(box); else home.insertBefore(box, next);
+  }
+  place();
+  new MutationObserver(place).observe(ROOT, { attributes: true, attributeFilter: ["data-view"] });
+
   function hide() { box.hidden = true; box.classList.remove("whatsnew"); }
 
   // Release notes shown once after an update, in place of a tip (issue #118). Rendered as text only, never as HTML.

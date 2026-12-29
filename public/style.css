@@ -1569,6 +1569,19 @@ html.welcoming .update-card, html.welcoming .update-chip { display: none; }
 /* "Le saviez-vous ?" tip banner (tips.js): bottom left, never over the guided first launch */
 .tip-banner { position: fixed; left: 16px; bottom: 16px; z-index: 19; width: min(320px, calc(100vw - 32px)); padding: 10px 14px; background: var(--soft); border: 1px solid var(--line); border-radius: var(--arrondi-10); font-size: var(--taille-14); color: var(--ink); display: flex; flex-direction: column; gap: var(--espace-4); animation: tip-in .3s ease-out; }
 .tip-banner[hidden] { display: none; }
+/* the Dialogue: a line of its own above the text bar (tips.js moves it there), and the sphere gives up the height it takes (#811) */
+.composer-wrap > .tip-banner { position: static; box-sizing: border-box; width: 100%; margin-bottom: var(--espace-8); }
+:where(.composer-wrap) > .tip-banner:not(:where(.whatsnew)) { display: grid; grid-template-columns: 1fr auto; column-gap: var(--espace-16); }
+.composer-wrap > .tip-banner:not(.whatsnew) .tip-head { grid-column: 1 / -1; }
+.composer-wrap > .tip-banner:not(.whatsnew) .tip-foot { flex-direction: column; align-items: flex-end; justify-content: center; }
+.composer-wrap > .tip-banner[hidden], .composer-wrap:has(> .composer-panel:not([hidden])) > .tip-banner { display: none; }
+.composer-wrap > .tip-banner .wn-text { max-height: min(20vh, 100vh - 480px); }
+@media (min-height: 561px) { html:not(.welcoming, .tutoring) .stage:has(> .composer-wrap > .tip-banner:not([hidden])) .orb-wrap { width: min(var(--orb), max(80px, 100vh - 550px)); min-width: 80px; margin-block: var(--espace-4); } }
+/* under that height the conversation would have no line left: the banner waits for a taller window */
+@media (max-height: 560px) { .composer-wrap > .tip-banner { display: none; } }
+/* elsewhere it floats beside the left panel, not on it; a small window has no free corner: it waits for the Dialogue */
+@media (min-width: 861px) { body:has(#left-panel:not([hidden])) > .tip-banner { inset-inline: 266px auto; } }
+@media (max-width: 1000px), (max-height: 700px) { body > .tip-banner { display: none; } }
 .tip-head { display: flex; align-items: center; gap: var(--espace-8); }
 .tip-head strong { color: var(--deep); font-weight: 600; }
 .tip-x { margin-left: auto; background: none; border: none; color: var(--muted); font-size: var(--taille-18); line-height: 1; cursor: pointer; padding: 0 var(--espace-2); }
@@ -1579,7 +1592,7 @@ html.welcoming .update-card, html.welcoming .update-chip { display: none; }
 .wn { display: none; flex-direction: column; gap: var(--espace-4); }
 .tip-banner.whatsnew .wn { display: flex; }
 .tip-banner.whatsnew > .tip-head, .tip-banner.whatsnew > .tip-text, .tip-banner.whatsnew > .tip-foot { display: none; }
-.wn-text { white-space: pre-wrap; max-height: 40vh; overflow-y: auto; }
+.wn-text { white-space: pre-wrap; max-height: 15vh; overflow-y: auto; }
 .tip-votes { display: flex; gap: var(--espace-2); }
 .tip-vote { background: none; border: none; color: var(--muted); cursor: pointer; padding: 3px 5px; border-radius: var(--arrondi-8); line-height: 0; }
 .tip-vote:hover { color: var(--ink); background: var(--line); }
