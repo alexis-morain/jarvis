@@ -1584,16 +1584,16 @@ html.welcoming .update-card, html.welcoming .update-chip { display: none; }
   :where(html:not(.welcoming, .tutoring)) .stage:has(> .composer-wrap > .tip-banner:not([hidden])) > .log { flex: 1 1 0; }
   :where(html:not(.welcoming, .tutoring)) .stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) > .log { min-height: 72px; }
   /* two columns: the rows are shared, so the row of the sphere takes what the text bar and the banner leave */
-  :where(html:not(.welcoming, .tutoring)) :where(.workmain.wide) .stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) { grid-template-rows: auto 0 minmax(80px, 4fr) auto auto minmax(0, 1fr) minmax(0, auto); }
+  :where(html:not(.welcoming, .tutoring)) :where(.workmain.wide) .stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) { grid-template-rows: auto auto minmax(80px, 4fr) auto auto minmax(0, 1fr) minmax(0, auto); }
   :where(html:not(.welcoming, .tutoring)) :where(.workmain.wide) .stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) > .composer-wrap { align-self: stretch; }
-  :where(html:not(.welcoming, .tutoring)) :where(.workmain.wide) .stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) > .orb-wrap { align-self: end; height: 100%; max-height: var(--orb); margin: 0; }
+  :where(html:not(.welcoming, .tutoring)) :where(.workmain.wide) .stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) > .orb-wrap { align-self: end; height: 100%; --orb: min(30vw, 46vh, 300px); max-height: var(--orb); margin: 0; }
 }
 .composer-wrap > .tip-banner[hidden], .composer-wrap:has(> .composer-panel:not([hidden])) > .tip-banner { display: none; }
 /* a low window has no room for it above the text bar once a bar or a long question is there: the banner waits for a taller one */
-@media (max-height: 700px) { .composer-wrap > .tip-banner { display: none; } }
+@media (max-height: 700.98px) { .composer-wrap > .tip-banner { display: none; } }
 /* elsewhere it floats beside the left panel, not on it; a small window has no free corner: it waits for the Dialogue */
 @media (min-width: 861px) { body:has(#left-panel:not([hidden])) > .tip-banner { inset-inline: 266px auto; } }
-@media (max-width: 1000px), (max-height: 700px) { body > .tip-banner { display: none; } }
+@media (max-width: 1000px), (max-height: 700.98px) { body > .tip-banner { display: none; } }
 .tip-head { display: flex; align-items: center; gap: var(--espace-8); }
 .tip-head strong { color: var(--deep); font-weight: 600; }
 .tip-x { margin-left: auto; background: none; border: none; color: var(--muted); font-size: var(--taille-18); line-height: 1; cursor: pointer; padding: 0 var(--espace-2); }

@@ -51,6 +51,20 @@ const shown = "\\.stage:has\\(> \\.composer-wrap > \\.tip-banner:not\\(\\[hidden
 assert.ok(new RegExp(shown + "> \\.orb-wrap \\{[^}]*flex: 0 1000 auto").test(css), "the sphere makes room for the banner");
 assert.ok(new RegExp(shown + "\\.composer-wrap > :not\\(\\.tip-banner\\) \\{[^}]*flex: none").test(css), "the text bar never shrinks");
 assert.ok(/\.composer-wrap > \.tip-banner \{[^}]*min-height: 0; overflow-y: auto/.test(css), "a squeezed banner scrolls");
+// each of these was needed to keep the text bar and the buttons in reach at some size, measured in a real page
+const from = css.indexOf("@media (min-height: 701px) {\n  :where(html:not(.welcoming, .tutoring))"), roomy = css.slice(from, css.indexOf("\n}\n", from));
+assert.ok(from > 0, "the layout changes only in a window tall enough, and not under the welcome guide or a tutorial");
+for (const l of roomy.split("\n").slice(1)) if (l.includes("{")) assert.ok(l.startsWith("  :where(html:not(.welcoming, .tutoring)) "), l);
+const rule = (end, body) => assert.ok(roomy.split("\n").some((l) => l.includes(end + " {") && l.includes(body)), end + " { " + body);
+rule(":not([hidden])) .composer-wrap", "flex: 0 1 auto; min-height: 0; display: flex");
+rule(":not([hidden])) > .log", "flex: 1 1 0");
+rule(".stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) > .log", "min-height: 72px");
+// two columns: the second row holds the agent picker when a bar takes the first one, so it is never 0
+rule(".stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden]))", "grid-template-rows: auto auto minmax(80px, 4fr) auto auto minmax(0, 1fr) minmax(0, auto)");
+rule(".stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) > .composer-wrap", "align-self: stretch");
+rule(".stage.has-conv:has(> .composer-wrap > .tip-banner:not([hidden])) > .orb-wrap", "height: 100%");
+assert.ok(css.includes("@media (max-height: 700.98px) { .composer-wrap > .tip-banner { display: none; } }"), "a low window: it waits");
+assert.ok(css.includes("@media (max-width: 1000px), (max-height: 700.98px) { body > .tip-banner { display: none; } }"), "a small window has no free corner");
 // a banner that waits for a taller window is not on screen: it must not hold back the donation bar
-assert.ok(/tip\.checkVisibility\(\)/.test(fs.readFileSync(path.join(pub, "donate.js"), "utf8")), "donate.js looks at what is on screen");
+assert.ok(/tip\.offsetHeight/.test(fs.readFileSync(path.join(pub, "donate.js"), "utf8")), "donate.js looks at what is on screen");
 console.log("tip-banner: ok");
