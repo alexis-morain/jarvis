@@ -45,6 +45,12 @@ assert.strictEqual(page("notes").order(page("notes").wrap), "text-form", "opened
 
 // on its own line it takes part in the layout: a fixed banner would still cover what is under it
 assert.ok(/\.composer-wrap > \.tip-banner \{[^}]*position: static/.test(css), "above the text bar it is not a floating box");
-// the page has no spare height: the sphere shrinks while the banner is there, or the text bar leaves the window
-assert.ok(/\.stage:has\([^{]*\.tip-banner:not\(\[hidden\]\)\) \.orb-wrap \{[^}]*width: min\(var\(--orb\)/.test(css), "the sphere makes room for the banner");
+// the page has no spare height: the sphere gives way first, then the text of the banner, never the text bar (a fixed
+// reserve forgot the information bars and a long question)
+const shown = "\\.stage:has\\(> \\.composer-wrap > \\.tip-banner:not\\(\\[hidden\\]\\)\\) ";
+assert.ok(new RegExp(shown + "> \\.orb-wrap \\{[^}]*flex: 0 1000 auto").test(css), "the sphere makes room for the banner");
+assert.ok(new RegExp(shown + "\\.composer-wrap > :not\\(\\.tip-banner\\) \\{[^}]*flex: none").test(css), "the text bar never shrinks");
+assert.ok(/\.composer-wrap > \.tip-banner \{[^}]*min-height: 0; overflow-y: auto/.test(css), "a squeezed banner scrolls");
+// a banner that waits for a taller window is not on screen: it must not hold back the donation bar
+assert.ok(/tip\.checkVisibility\(\)/.test(fs.readFileSync(path.join(pub, "donate.js"), "utf8")), "donate.js looks at what is on screen");
 console.log("tip-banner: ok");
