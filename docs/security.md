@@ -8,7 +8,7 @@ Nemos runs on your computer, with no account, no server of its own and no teleme
 
 | Data | On your computer | What may leave it |
 |---|---|---|
-| Voice (dictation, dialogue) | Not kept | To the model you chose; nothing with Windows dictation or transcription on this PC. macOS dictation may go through Apple's servers, unless "Keep dictation on this Mac" is on (Settings > AI), possible for the languages installed on the Mac; the Assistant's Live keeps its own service. The word "Nemos", and hands-free without the system's dictation, use the web component's speech recognition, which may send the sound to its publisher |
+| Voice (dictation, dialogue) | Not kept | To the model you chose; nothing with Windows dictation or transcription on this PC. macOS dictation may go through Apple's servers, unless "Keep dictation on this Mac" is on (Settings > Model use), possible for the languages installed on the Mac; the Assistant's Live keeps its own service. The word "Nemos" with the sentence after it, and hands-free without the system's dictation, use the web component's speech recognition, which may send the sound to its publisher |
 | Meetings | Notes and transcript; the audio is deleted once transcribed | The audio to the transcription service you chose, the text to the AI you chose for summaries and questions |
 | Conversations, memories, profile, calendar | Readable files | To the AI you chose, with your questions; nothing with a local AI (Ollama, LM Studio…) |
 | Screen, window, attached files | Not kept | To the AI you chose, only when you ask |

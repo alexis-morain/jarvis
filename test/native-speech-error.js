@@ -145,23 +145,48 @@ const page = (started = "s1", SR, staysHere = false) => {
   const cut = (text, a, z) => { const i = text.indexOf(a), j = text.indexOf(z, i); assert.ok(i >= 0 && j > i, a); return text.slice(i, j + z.length); };
   const opened = async (n = 5) => { for (let i = 0; i < n; i++) await tick(); };
 
-  // a pause in the same dictation opens it again: asked again too, and what was said is kept
-  {
-    const app2 = { made: [], places: ["free", "here"], finished: 0 };
+  // a pause in the same dictation opens it again: asked again too, and what was said is written once
+  const pause = async (os, then, act = () => {}) => {
+    const seen = { made: [], written: [], said: [] };
+    let answer = null;
+    const places = [Promise.resolve("free"), new Promise((ok) => { answer = ok; })];
     const ctx = {
-      rec: null, listenMode: null, busy: false, sttEngine: "chrome", sttFallback: false, chromeDownUntil: 0, SPEECH_LOCALE: "fr-FR", pttBuffer: "", pttInterim: "", pttDictate: false, pttClip: false,
-      SR: function () { this.starts = 0; this.start = () => { this.starts++; }; app2.made.push(this); },
-      window: { NEMOS_OS: "mac", NemosSpeech: { place: async () => app2.places.shift() } },
-      useClip: () => false, stopSpeaking() {}, stopRecognition() {}, setMode() {}, addMsg() {}, pttStatus: () => "", whenVisible: (f) => f(), finishPTT: () => { app2.finished++; }, startNativePTT: () => assert.fail("starts over"),
+      rec: null, nativeSession: "", pttReleased: false, listenMode: null, busy: false, sttEngine: "chrome", sttFallback: false, chromeDownUntil: 0, SPEECH_LOCALE: "fr-FR", pttBuffer: "", pttInterim: "", pttDictate: false, pttClip: false,
+      // as the real one: stop() after the end does nothing, and gives no second onend
+      SR: function () { this.starts = 0; this.start = () => { this.starts++; }; this.stop = () => {}; seen.made.push(this); },
+      window: { NEMOS_OS: os, NemosSpeech: { place: () => places.shift() } },
+      useClip: () => false, stopSpeaking() {}, setMode() {}, addMsg: (_, m) => seen.said.push(m), pttStatus: () => "", whenVisible: (f) => f(), startNativePTT: () => assert.fail("starts over"),
     };
+    ctx.stopRecognition = () => { ctx.rec = null; };
+    ctx.finishPTT = () => { seen.written.push(ctx.pttBuffer); ctx.pttBuffer = ""; };
     vm.createContext(ctx);
-    vm.runInContext(fn("startBrowserSpeech") + fn("startPTT"), ctx);
+    vm.runInContext(fn("startBrowserSpeech") + fn("startPTT") + fn("stopPTT"), ctx);
     ctx.startPTT(true);
     await opened();
     ctx.pttBuffer = "déjà dit";
-    app2.made[0].onend();
+    seen.made[0].onend();
+    const atOnce = seen.made[0].starts;
+    act(ctx);
+    answer(then);
     await opened();
-    assert.deepStrictEqual([app2.made.length, app2.made[0].starts, app2.finished, ctx.pttBuffer, ctx.listenMode], [1, 1, 1, "déjà dit", null]);
+    return [seen.made.length, seen.made[0].starts, atOnce, seen.written, seen.said.length, ctx.listenMode];
+  };
+  assert.deepStrictEqual(await pause("mac", "free"), [1, 2, 1, [], 0, "ptt"]);
+  assert.deepStrictEqual(await pause("mac", "here"), [1, 1, 1, ["déjà dit"], 0, null]);
+  assert.deepStrictEqual(await pause("mac", "unknown"), [1, 1, 1, ["déjà dit"], 1, null]);
+  assert.deepStrictEqual(await pause("win", "here"), [1, 2, 2, [], 0, "ptt"]);
+  for (const then of ["free", "here", "unknown"])   // the key goes up before the answer
+    assert.deepStrictEqual(await pause("mac", then, (ctx) => ctx.stopPTT()), [1, 1, 1, ["déjà dit"], 0, null]);
+
+  // native-speech.js missing on a Mac: nothing listens
+  {
+    const seen = { started: 0, off: 0 }, r = { start: () => { seen.started++; } };
+    const ctx = { rec: r, listenMode: "ptt", window: { NEMOS_OS: "mac" } };
+    vm.createContext(ctx);
+    vm.runInContext(fn("startBrowserSpeech"), ctx);
+    ctx.startBrowserSpeech(r, "ptt", () => assert.fail("listens"), () => { seen.off++; });
+    await opened();
+    assert.deepStrictEqual(seen, { started: 0, off: 1 });
   }
 
   // the Assistant's microphone
@@ -204,17 +229,19 @@ const page = (started = "s1", SR, staysHere = false) => {
     assert.strictEqual(await sphere("MacIntel", engine, null), "said");
     assert.strictEqual(await sphere("Win32", engine, null), other);
   }
-  // held keys, a pause: the sphere asks again as well
-  {
-    const made = [], places = ["here"], done = [];
-    const ctx = { window: {}, SR: function () { this.start = () => {}; made.push(this); }, voicePlace: async () => places.shift(), micMessage: String, openClip() {} };
+  // held keys, a pause: the sphere asks again as well, and a release meanwhile opens nothing
+  for (const [place, release, opens] of [["here", false, 1], ["free", false, 2], ["free", true, 1]]) {
+    const made = [], done = [];
+    let up = null;
+    const ctx = { window: {}, SR: function () { this.start = this.stop = () => {}; made.push(this); }, voicePlace: async () => place, micMessage: String, openClip() {} };
     vm.createContext(ctx);
     vm.runInContext(cut(src("voice.js"), "function openBrowser(io, hold)", "\n  }\n"), ctx);
-    ctx.openBrowser({ alive: () => true, on() {}, words() {}, done: (t) => done.push(t), fail() {} }, true);
+    ctx.openBrowser({ alive: () => true, on: (f) => { up = f; }, words() {}, done: (t) => done.push(t), fail() {} }, true);
     made[0].onresult({ resultIndex: 0, results: [Object.assign([{ transcript: "déjà dit" }], { isFinal: true })] });
     made[0].onend();
+    if (release) up();
     await opened();
-    assert.deepStrictEqual([made.length, done], [1, ["déjà dit"]]);
+    assert.deepStrictEqual([made.length, done], [opens, opens === 1 ? ["déjà dit"] : []]);
   }
   // and loads native-speech.js once: a second copy would forget the session of the first
   {

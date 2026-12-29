@@ -1044,7 +1044,8 @@ function startPTT(dictate = false) {
       // asked again: the setting may have been turned on since; what was said so far is kept
       const end = () => { listenMode = null; finishPTT(); };
       rec = r;
-      startBrowserSpeech(r, "ptt", end, end);
+      r._started = false;   // it has ended: a release before the answer must not wait for a second onend
+      startBrowserSpeech(r, "ptt", end, (error) => { addMsg("error", error); end(); });
       return;
     }
     finishPTT();
