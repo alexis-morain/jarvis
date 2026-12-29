@@ -723,8 +723,8 @@ const browserMayListen = () => !(window.NemosSpeech && window.NemosSpeech.staysH
 function startBrowserSpeech(r, mode, again, off) {
   const mine = () => rec === r && listenMode === mode;
   const begin = () => { if (mine()) try { r.start(); r._started = true; } catch (_) {} };
-  if (window.NEMOS_OS !== "mac" || !window.NemosSpeech) return begin();
-  window.NemosSpeech.place().then((place) => {
+  if (window.NEMOS_OS !== "mac") return begin();
+  (window.NemosSpeech ? window.NemosSpeech.place() : Promise.resolve("unknown")).then((place) => {
     if (!mine()) return;
     if (place === "free") return begin();
     rec = null;
@@ -1041,7 +1041,10 @@ function startPTT(dictate = false) {
   r.onend = () => {
     if (rec === r) rec = null;
     if (listenMode === "ptt") {
-      try { r.start(); rec = r; } catch (_) {}
+      // asked again: the setting may have been turned on since; what was said so far is kept
+      const end = () => { listenMode = null; finishPTT(); };
+      rec = r;
+      startBrowserSpeech(r, "ptt", end, end);
       return;
     }
     finishPTT();

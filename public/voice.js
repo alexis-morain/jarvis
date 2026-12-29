@@ -138,20 +138,27 @@
     document.head.append(s);
   }));
 
+  // As native-speech.js's place(), which this page loads only for those who chose the system's engine.
+  async function voicePlace() {
+    if (!/Mac/i.test(navigator.platform)) return "free";
+    try {
+      const r = await fetch("/api/native-speech/here?language=" + encodeURIComponent(window.SPEECH_LOCALE || "fr-FR"), { signal: AbortSignal.timeout(3000) });
+      const { here } = await r.json();
+      return !r.ok || typeof here !== "boolean" ? "unknown" : here ? "here" : "free";
+    } catch (_) { return "unknown"; }
+  }
+
   async function open(io, hold) {
     const asked = choice().catch(() => known || { live: false, engine: "chrome" });
     const { live, engine } = known || await asked;
     if (!io.alive()) return;
     if (live && await openLive(io, hold)) return;
     if (engine === "windows" || engine === "apple") return openSystem(io, hold);
-    // on a Mac, what this page knew may be old: nothing else opens before the server has said the voice may leave (#846)
-    if (/Mac/i.test(navigator.platform)) {
-      const here = await fetch("/api/native-speech/here?language=" + encodeURIComponent(window.SPEECH_LOCALE || "fr-FR"), { signal: AbortSignal.timeout(3000) })
-        .then((r) => r.json()).then((r) => r.here).catch(() => null);
-      if (!io.alive()) return;
-      if (here === true) return openSystem(io, hold);
-      if (here !== false) return io.fail("Le serveur de Nemos ne répond pas.");
-    }
+    // what this page knew may be old: nothing else opens before the server has said the voice may leave (#846)
+    const place = await voicePlace();
+    if (!io.alive()) return;
+    if (place === "here") return openSystem(io, hold);
+    if (place === "unknown") return io.fail("Le serveur de Nemos ne répond pas.");
     if (engine === "chrome" && SR) return openBrowser(io, hold);
     return openClip(io, hold);
   }
@@ -307,7 +314,10 @@
       };
       r.onend = () => {
         // while the keys are held, a pause must not end the question
-        if (hold && !stopped && io.alive()) return start();
+        if (hold && !stopped && io.alive()) {
+          // asked again: the setting may have been turned on since; what was said so far is kept
+          return voicePlace().then((place) => { if (place === "free" && !stopped && io.alive()) start(); else io.done(all()); });
+        }
         io.done(all());
       };
       r.start();

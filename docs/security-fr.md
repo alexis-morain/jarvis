@@ -8,7 +8,7 @@ Nemos tourne sur ton ordinateur, sans compte ni serveur à lui, sans télémétr
 
 | Donnée | Sur ton ordinateur | Ce qui peut en sortir |
 |---|---|---|
-| Voix (dictée, dialogue) | Pas gardée | Vers le modèle choisi ; rien avec la dictée de Windows ou la transcription sur ce PC. La dictée de macOS peut passer par les serveurs d'Apple, sauf avec « Garder la dictée sur ce Mac » (Réglages > IA), possible pour les langues installées sur le Mac. Le mot « Nemos », et les mains libres sans la dictée du système, passent par la reconnaissance vocale du composant web, qui peut envoyer le son à son éditeur |
+| Voix (dictée, dialogue) | Pas gardée | Vers le modèle choisi ; rien avec la dictée de Windows ou la transcription sur ce PC. La dictée de macOS peut passer par les serveurs d'Apple, sauf avec « Garder la dictée sur ce Mac » (Réglages > IA), possible pour les langues installées sur le Mac ; le Live de l'Assistant garde son propre service. Le mot « Nemos », et les mains libres sans la dictée du système, passent par la reconnaissance vocale du composant web, qui peut envoyer le son à son éditeur |
 | Réunions | Notes et transcription ; l'audio est supprimé une fois transcrit | L'audio vers le service de transcription choisi, le texte vers l'IA choisie pour les synthèses et les questions |
 | Conversations, souvenirs, profil, agenda | Fichiers lisibles | Vers l'IA choisie, avec tes questions ; rien avec une IA locale (Ollama, LM Studio…) |
 | Écran, fenêtre, fichiers joints | Pas gardés | Vers l'IA choisie, seulement quand tu le demandes |
